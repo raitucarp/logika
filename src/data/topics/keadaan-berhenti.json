@@ -1,0 +1,1607 @@
+{
+  "sectionId": "tur-mac-hal",
+  "slug": "keadaan-berhenti",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Lampion Emas dan Lampion Soga",
+  "originalTitle": "Halting States",
+  "texPath": "content/turing-machines/machines-computations/halting-states.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/halting-states.tex",
+  "concepts": [
+    {
+      "id": "kbh-old-halt",
+      "kind": "Penjelasan",
+      "label": "Berhenti Menurut Definisi Kita",
+      "formula": "M \\text{ berhenti di } \\langle C, m, q \\rangle \\iff \\delta(q, \\sigma) \\text{ tak terdefinisi, dengan } \\sigma = C(m)",
+      "summary": "Sejauh ini mesin Turing kita berhenti hanya ketika tidak ada instruksi yang bisa dijalankan. Bila mesin berada dalam keadaan $q$ dan kepala membaca simbol $\\sigma$, sedangkan fungsi transisi parsial $\\delta(q, \\sigma)$ tidak terdefinisi, mesin berhenti. Tidak ada keadaan khusus yang menandai selesainya pekerjaan.",
+      "connectionNote": "Kereta kepala kuningan buatan Meilin di sanggar barongsai Pangkalpinang berhenti begitu saja ketika tak ada kartu perintah untuk mata yang sedang terbuka dan pasak yang sedang dirabanya. Tak ada bunyi, tak ada lampu."
+    },
+    {
+      "id": "kbh-gap",
+      "kind": "Penjelasan",
+      "label": "Celah di Tabel Mesin",
+      "formula": "\\delta(q_0, 0) \\text{ kosong di tabel mesin genap}",
+      "summary": "Di tabel mesin, setiap baris adalah keadaan dan setiap kolom adalah simbol. Sel yang kosong adalah pasangan $\\langle q, \\sigma \\rangle$ tanpa instruksi, jadi tempat mesin mungkin berhenti. Pada mesin genap, sel $\\langle q_0, 0 \\rangle$ kosong: mesin berhenti ketika membaca kosong dalam keadaan $q_0$.",
+      "connectionNote": "Suk Ahan menunjuk lubang kosong di papan kartu perintah: \"Di situ keretamu diam. Bukan karena ia tahu sudah selesai, tetapi karena tak ada yang menyuruhnya bergerak.\""
+    },
+    {
+      "id": "kbh-h-defn",
+      "kind": "Definisi",
+      "label": "Keadaan Berhenti",
+      "formula": "h \\in Q",
+      "summary": "Banyak penyajian mesin Turing memakai satu keadaan khusus, keadaan berhenti $h$, yang termasuk himpunan keadaan $Q$. Gagasannya sederhana: ketika mesin sudah menyelesaikan pekerjaannya (ia siap menerima masukan, atau sudah selesai menulis keluaran), ia masuk ke keadaan $h$ dan berhenti di sana.",
+      "connectionNote": "Meilin memasang tali dari kereta ke Menara Lampion. Kereta yang selesai bekerja menarik tali itu dan lampion emas menyala: inilah keadaan h."
+    },
+    {
+      "id": "kbh-two",
+      "kind": "Penjelasan",
+      "label": "Dua Keadaan Berhenti: Terima dan Tolak",
+      "formula": "h \\text{ (terima)}, \\quad r \\text{ (tolak)}",
+      "summary": "Sebagian mesin punya dua keadaan berhenti. Yang satu menerima masukan, yang lain menolaknya. Dalam contoh naskah, keadaan berhenti untuk menerima ditulis $h$ dan keadaan untuk menolak ditulis $r$ (dari kata Inggris reject).",
+      "connectionNote": "Menara Lampion punya dua lampion: emas untuk barisan yang bisa dipasangkan semuanya, soga untuk barisan yang menyisakan satu kepala tanpa ekor."
+    },
+    {
+      "id": "kbh-even-recall",
+      "kind": "Contoh",
+      "label": "Mengingat Mesin Genap",
+      "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\quad \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle,\\quad \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+      "summary": "Mesin genap dari bagian Menggambarkan Mesin Turing punya dua keadaan, $q_0$ dan $q_1$, dan tiga instruksi. Ia berhenti jika dan hanya jika banyaknya coretan $1$ di pita genap (dengan anggapan semua coretan ada sebelum kosong pertama). Bila ganjil, ia terus bergeser ke kanan tanpa akhir.",
+      "connectionNote": "Mata kereta yang terbuka berarti belum ada kepala barongsai yang menunggu; mata terpejam berarti ada satu kepala yang menunggu ekornya."
+    },
+    {
+      "id": "kbh-even-trace-even",
+      "kind": "Contoh",
+      "label": "Empat Coretan: Mesin Genap Berhenti",
+      "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}\\,\\ldots \\quad \\delta(q_0, 0)\\text{ tak terdefinisi}",
+      "summary": "Dimulai pada $\\triangleright\\,1_{q_0}\\,1\\,1\\,1\\,0$, mesin genap bergantian antara $q_1$ dan $q_0$ sambil bergeser ke kanan. Setelah empat langkah ia membaca kosong dalam keadaan $q_0$. Tidak ada instruksi untuk $\\langle q_0, 0 \\rangle$, jadi mesin berhenti. Menurut bagian sebelumnya, masukan itu diterima.",
+      "connectionNote": "Empat pemain berbaris, kereta merabanya kepala, ekor, kepala, ekor, lalu diam di lubang kosong dengan mata terbuka."
+    },
+    {
+      "id": "kbh-even-trace-odd",
+      "kind": "Contoh",
+      "label": "Tiga Coretan: Mesin Genap Tak Pernah Berhenti",
+      "formula": "\\triangleright\\,1\\,1\\,1\\,0_{q_1}\\,\\ldots \\quad \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+      "summary": "Dengan tiga coretan, mesin genap tiba di kosong pertama dalam keadaan $q_1$. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku di sana, dan karena pita berisi kosong tanpa batas ke kanan, instruksi itu berlaku lagi dan lagi. Mesin tak pernah berhenti dan tidak menerima masukannya.",
+      "connectionNote": "Pada malam Asiong datang sendirian, kereta terus menggelinding ke kanan, keluar pintu sanggar, menyusuri rel di gang, mencari ekor yang tak pernah ada."
+    },
+    {
+      "id": "kbh-add-h",
+      "kind": "Contoh",
+      "label": "Menambahkan Keadaan Berhenti ke Mesin Genap",
+      "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle",
+      "summary": "Contoh pertama naskah mengubah mesin genap. Alih-alih berhenti diam-diam di $q_0$ ketika masukan genap, mesin diberi satu instruksi baru yang mengirimnya ke keadaan berhenti: $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$. Keadaannya kini $q_0$, $q_1$, dan $h$; tiga instruksi lama tetap.",
+      "connectionNote": "Satu kartu perintah baru di sel yang dulu kosong: mata terbuka dan lubang kosong berarti tarik tali emas."
+    },
+    {
+      "id": "kbh-N",
+      "kind": "Penjelasan",
+      "label": "Arti N dalam Instruksi Berhenti",
+      "formula": "\\langle h, 0, N \\rangle: \\text{ tulis } 0 \\text{ di atas } 0, \\text{ kepala diam}",
+      "summary": "Arah $N$ berarti kepala tidak bergeser. Instruksi $\\langle h, 0, N \\rangle$ yang dijalankan saat membaca $0$ menulis ulang simbol yang sama dan tidak menggeser kepala. Satu-satunya yang berubah adalah keadaan. Isi pita dan posisi kepala tetap seperti sebelum langkah itu.",
+      "connectionNote": "Kereta tidak maju dan tidak menancapkan apa pun. Ia hanya menarik tali."
+    },
+    {
+      "id": "kbh-h-no-instr",
+      "kind": "Penjelasan",
+      "label": "Di Keadaan h Tak Ada Instruksi",
+      "formula": "\\delta(h, \\sigma) \\text{ tak terdefinisi untuk setiap } \\sigma \\in \\Sigma",
+      "summary": "Pengayaan. Mesin dengan keadaan berhenti tetap cocok dengan definisi kita. Tak ada instruksi yang keluar dari $h$, jadi begitu mesin masuk $h$, $\\delta(h, \\sigma)$ tak terdefinisi untuk simbol apa pun yang sedang dibaca, dan mesin berhenti menurut definisi lama juga. Keadaan $h$ adalah sel kosong yang disengaja dan diberi nama.",
+      "connectionNote": "Di papan kartu perintah, baris untuk lampion emas sengaja dibiarkan kosong seluruhnya."
+    },
+    {
+      "id": "kbh-trace-h",
+      "kind": "Contoh",
+      "label": "Telusur dengan Keadaan h",
+      "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0} \\;\\Rightarrow\\; \\triangleright\\,1\\,1\\,1\\,1\\,0_{h}",
+      "summary": "Pengayaan. Pada masukan empat coretan, mesin yang baru berjalan sama seperti mesin genap selama empat langkah. Pada langkah kelima instruksi $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$ membawanya ke $h$. Di sana tak ada instruksi, jadi mesin berhenti setelah lima langkah, dengan pita yang sama persis.",
+      "connectionNote": "Satu tarikan tali setelah pemain keempat, dan lampion emas menyala di atas papan barisan."
+    },
+    {
+      "id": "kbh-add-r",
+      "kind": "Contoh",
+      "label": "Mengganti Putaran Abadi dengan Keadaan Tolak",
+      "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle \\;\\leadsto\\; \\delta(q_1, 0) = \\langle r, 0, N \\rangle",
+      "summary": "Contoh kedua naskah memperluas yang pertama. Ketika mesin menemukan bahwa masukannya ganjil, mesin lama tak pernah berhenti. Kini instruksi yang berputar itu diganti dengan instruksi menuju keadaan tolak: $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$. Keadaannya $q_0$, $q_1$, $h$, dan $r$.",
+      "connectionNote": "Kartu \"terus ke kanan mencari ekor\" dicabut dari papan perintah. Di tempatnya Meilin memasang kartu \"tarik tali soga\"."
+    },
+    {
+      "id": "kbh-trace-r",
+      "kind": "Contoh",
+      "label": "Tiga Coretan Kini Ditolak",
+      "formula": "\\triangleright\\,1\\,1\\,1\\,0_{q_1} \\;\\Rightarrow\\; \\triangleright\\,1\\,1\\,1\\,0_{r}",
+      "summary": "Pengayaan. Pada masukan tiga coretan, mesin baru tiba di kosong pertama dalam keadaan $q_1$ setelah tiga langkah. Langkah keempat membawanya ke $r$, dan mesin berhenti di sana. Yang dulu berjalan selamanya kini selesai dalam empat langkah dengan jawaban: tolak.",
+      "connectionNote": "Asiong berdiri sendirian di ujung barisan, kereta menarik tali, dan lampion soga menyala. Tak ada yang perlu mengejar kereta ke gang."
+    },
+    {
+      "id": "kbh-table",
+      "kind": "Contoh",
+      "label": "Tabel Mesin Setelah Diubah",
+      "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & 0, h, N & 1, q_1, R & \\\\ q_1 & 0, r, N & 1, q_0, R & \\\\ h & & & \\\\ r & & & \\end{array}",
+      "summary": "Pengayaan. Dalam bentuk tabel mesin seperti di bagian Menggambarkan Mesin Turing, setiap sel berisi simbol yang ditulis, keadaan baru, dan arah. Baris $q_0$ dan $q_1$ kini terisi untuk $0$ dan $1$. Seluruh celah terkumpul di baris $h$ dan $r$, dan di kolom $\\triangleright$, yang tidak pernah dibaca pada masukan berbentuk deret coretan.",
+      "connectionNote": "Papan kartu perintah kini rapi: lubang-lubang kosong hanya tersisa di dua baris lampion."
+    },
+    {
+      "id": "kbh-accept-meaning",
+      "kind": "Penjelasan",
+      "label": "Menerima dan Menolak",
+      "formula": "\\text{terima} \\iff \\text{berhenti di } h, \\qquad \\text{tolak} \\iff \\text{berhenti di } r",
+      "summary": "Dengan keadaan berhenti khusus, menerima berarti berhenti di $h$ dan menolak berarti berhenti di $r$. Tanpa keadaan itu, mesin genap menerima dengan berhenti dan tidak menerima dengan berjalan selamanya. Menerima di sini tidak berarti baik. Artinya hanya jawaban ya untuk pertanyaan yang dikerjakan mesin, misalnya apakah banyaknya coretan genap.",
+      "connectionNote": "Lampion soga tidak mempermalukan Asiong. Ia hanya menjawab pertanyaan apakah barisan malam itu habis dipasangkan."
+    },
+    {
+      "id": "kbh-advantage",
+      "kind": "Penjelasan",
+      "label": "Keuntungan Keadaan Berhenti Khusus",
+      "summary": "Menambahkan keadaan berhenti khusus bisa menguntungkan dalam kasus seperti mesin genap, karena ia membuat eksplisit kapan mesin menerima atau menolak masukan tertentu. Kita tak perlu memeriksa keadaan terakhir dan simbol yang dibaca untuk tahu jawabannya; cukup lihat keadaan berhenti mana yang dimasuki.",
+      "connectionNote": "Suk Ahan tak perlu lagi membungkuk memeriksa mata kereta. Cukup menoleh ke menara: emas atau soga."
+    },
+    {
+      "id": "kbh-no-power",
+      "kind": "Penjelasan",
+      "label": "Tak Ada Daya Hitung yang Bertambah",
+      "summary": "Naskah menegaskan: menambah keadaan berhenti khusus tidak menambah daya hitung. Apa pun yang bisa dikerjakan mesin dengan keadaan berhenti juga bisa dikerjakan mesin yang berhenti karena kehabisan instruksi, dan sebaliknya. Keadaan berhenti mengubah cara mesin mengumumkan selesainya, bukan apa yang bisa ia hitung.",
+      "connectionNote": "\"Lampu itu tak membuat keretamu lebih pintar,\" kata Suk Ahan. \"Ia hanya membuatnya berterus terang.\""
+    },
+    {
+      "id": "kbh-convert",
+      "kind": "Penjelasan",
+      "label": "Cara Mengubah Mesin Mana Pun",
+      "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\;\\leadsto\\; \\delta'(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+      "summary": "Pengayaan, yang dinyatakan juga di bagian Mesin Berdisiplin. Untuk memberi keadaan berhenti tunggal pada mesin mana pun, tambahkan keadaan baru $h$, lalu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang tak punya instruksi tambahkan $\\langle h, \\sigma, N \\rangle$. Mesin baru berhenti tepat ketika mesin lama berhenti, dengan pita yang sama, hanya satu langkah lebih lambat.",
+      "connectionNote": "Untuk setiap lubang kosong di papan perintah, satu kartu yang sama bunyinya: jangan sentuh pasak, jangan bergeser, tarik tali emas."
+    },
+    {
+      "id": "kbh-r-changes",
+      "kind": "Penjelasan",
+      "label": "Keadaan Tolak Mengubah Perilaku",
+      "summary": "Pengayaan. Menambahkan $h$ ke mesin genap tidak mengubah kapan ia berhenti. Mengganti putaran dengan $r$ berbeda: mesin baru berhenti pada masukan ganjil yang dulu membuatnya berjalan selamanya. Itu bisa dilakukan karena kita tahu persis di mana mesin genap terjebak, yaitu membaca kosong dalam keadaan $q_1$. Untuk mesin sembarang, pengetahuan seperti itu tidak selalu tersedia.",
+      "connectionNote": "Meilin tahu persis di lubang mana keretanya mulai tersesat. Karena itulah ia bisa memasang tali soga tepat di situ."
+    },
+    {
+      "id": "kbh-why-keep",
+      "kind": "Penjelasan",
+      "label": "Mengapa Definisi Lama Dipertahankan",
+      "summary": "Gagasan berhenti yang kurang formal, yaitu berhenti saat tak ada instruksi, juga punya keuntungan. Menurut naskah, definisi berhenti yang dipakai sepanjang bab ini membuat bukti masalah penghentian intuitif dan mudah ditunjukkan. Karena itu naskah tetap memakai definisi aslinya.",
+      "connectionNote": "Sanggar memasang lampion untuk latihan, tetapi buku catatan Meilin tetap menulis aturan dasarnya: kereta selesai bila tak ada kartu untuknya."
+    },
+    {
+      "id": "kbh-trap-h-fn",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Dua Huruf h",
+      "formula": "h \\in Q \\quad\\text{berbeda dengan}\\quad h(e, n) \\in \\{0, 1\\}",
+      "summary": "Pengayaan. Di bab berikutnya, Ketakterputusan, huruf $h$ juga dipakai untuk fungsi penghentian $h(e, n)$, yang bernilai $1$ bila mesin $M_e$ berhenti pada masukan $n$ dan $0$ bila tidak. Keadaan berhenti $h$ adalah anggota $Q$ di dalam satu mesin. Fungsi penghentian adalah fungsi tentang semua mesin. Keduanya tidak boleh tertukar.",
+      "connectionNote": "Lampion emas di satu menara berbeda dengan buku besar yang mencatat menara mana saja yang pernah menyala."
+    },
+    {
+      "id": "kbh-trap-r-general",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Tak Setiap Putaran Bisa Diganti r",
+      "summary": "Pengayaan. Seandainya ada cara terhitung untuk mengubah setiap mesin menjadi mesin yang selalu berhenti, berhenti di $h$ bila mesin lama berhenti dan di $r$ bila mesin lama berjalan selamanya, kita bisa memutuskan masalah penghentian. Bab Ketakterputusan akan membuktikan bahwa masalah itu tak terputuskan; kamu sudah bertemu versi fungsi rekursifnya di Bab 30. Jadi perbaikan seperti pada mesin genap tidak bisa dilakukan untuk semua mesin sekaligus.",
+      "connectionNote": "Meilin bisa memasang tali soga untuk keretanya sendiri. Ia tak bisa membuat satu alat yang memasang tali soga di setiap kereta yang pernah dirakit siapa pun."
+    },
+    {
+      "id": "kbh-combine",
+      "kind": "Penjelasan",
+      "label": "Tautan: Menggabungkan Mesin",
+      "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle \\text{ bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+      "summary": "Pengayaan. Bagian Menggabungkan Mesin Turing memakai definisi lama secara langsung. Untuk merangkai $M$ dengan $M'$, setiap pasangan tanpa instruksi di $M$ diberi instruksi menuju keadaan awal $M'$. Perhatikan bentuknya: sama dengan instruksi menuju $h$, hanya tujuannya keadaan awal mesin berikutnya.",
+      "connectionNote": "Tali emas yang sama bisa disambungkan ke kereta kedua alih-alih ke lampion."
+    },
+    {
+      "id": "kbh-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Mesin Ganjil Berlampion",
+      "summary": "Rancang mesin dengan keadaan $q_0$, $q_1$, $h$, dan $r$ yang, pada masukan berupa deret coretan, berhenti di $h$ bila banyaknya coretan ganjil dan di $r$ bila genap. Tuliskan fungsi transisinya, lalu telusuri konfigurasinya untuk tiga dan empat coretan. Petunjuk: cukup tukar tujuan dua instruksi yang membaca $0$.",
+      "connectionNote": "Untuk liong naga, aturannya lain. Coba bayangkan sanggar yang justru membutuhkan satu pemain sisa untuk memegang bola mutiara."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 06",
+    "headline": "Mesin yang Mengumumkan Selesainya",
+    "subheadline": "Di sebuah sanggar barongsai di Pangkalpinang, satu barongsai dimainkan dua orang, kepala dan ekor, dan setiap malam barisan pemain harus diperiksa: habiskah mereka dipasangkan? Kereta kuningan yang memeriksa barisan itu dulu berhenti diam-diam, atau menggelinding selamanya mencari ekor yang tak ada. Bagian ini memperkenalkan keadaan berhenti: keadaan khusus h yang dimasuki mesin ketika pekerjaannya selesai, dan keadaan tolak r untuk jawaban tidak. Sesudahnya kamu bisa menambahkan instruksi δ(q₀, 0) = ⟨h, 0, N⟩ pada mesin genap, mengganti putaran abadinya dengan δ(q₁, 0) = ⟨r, 0, N⟩, menelusuri hasilnya, dan menjelaskan mengapa semua ini tidak menambah daya hitung.",
+    "heroImage": "/images/keadaan-berhenti/hero.webp",
+    "takeaways": [
+      {
+        "title": "Berhenti karena kehabisan instruksi",
+        "detail": "Menurut definisi kita, mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan $q$ dan simbol $\\sigma$ yang sedang dibaca. Tidak ada keadaan khusus untuk selesai; mesin genap, misalnya, berhenti di $q_0$ karena sel $\\langle q_0, 0 \\rangle$ di tabelnya kosong."
+      },
+      {
+        "title": "Keadaan berhenti h",
+        "detail": "Banyak penyajian memakai keadaan khusus $h \\in Q$. Ketika mesin selesai bekerja, ia masuk ke $h$ dan berhenti di sana. Mesin genap mendapat satu instruksi baru: $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$."
+      },
+      {
+        "title": "Terima di h, tolak di r",
+        "detail": "Sebagian mesin punya dua keadaan berhenti, satu untuk menerima dan satu untuk menolak. Mesin genap yang dulu berjalan selamanya pada masukan ganjil kini berhenti di $r$, karena putaran $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ diganti dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$."
+      },
+      {
+        "title": "Lebih eksplisit, bukan lebih kuat",
+        "detail": "Keadaan berhenti khusus membuat jelas kapan mesin menerima atau menolak. Tetapi tidak ada daya hitung yang bertambah: setiap mesin bisa diberi keadaan $h$ dengan instruksi $\\langle h, \\sigma, N \\rangle$ di setiap celah tabelnya, dan $h$ sendiri hanyalah keadaan tanpa instruksi."
+      },
+      {
+        "title": "Mengapa definisi lama tetap dipakai",
+        "detail": "Berhenti karena tak ada instruksi juga punya keuntungan. Menurut naskah, definisi itu membuat bukti masalah penghentian intuitif dan mudah ditunjukkan, jadi bab ini tetap memakainya."
+      },
+      {
+        "title": "Perbaikan yang tak bisa diborong",
+        "detail": "Pengayaan. Kita bisa mengganti putaran mesin genap dengan $r$ karena kita tahu persis di mana ia terjebak. Tak ada cara terhitung untuk melakukan hal itu pada setiap mesin; kalau ada, masalah penghentian akan terputuskan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kepala Tanpa Ekor",
+      "body": "Di Pangkalpinang, menjelang Cap Go Meh, sanggar-sanggar barongsai berlatih sampai larut. Bunyi tambur, gong, dan simbal terdengar dari gang-gang di sekitar Pasar Pagi. Satu barongsai singa dimainkan dua orang. Pemain kepala memegang kepala singa yang berat, membuka dan menutup mulutnya, mengedipkan matanya. Pemain ekor membungkuk di belakang, memegang pinggang pemain kepala, dan menjadi badan serta kaki belakang singa.\nKarena itu pelatih barongsai selalu menghitung barisan pemainnya dengan cara yang aneh. Ia tidak berkata satu, dua, tiga, empat. Ia berkata kepala, ekor, kepala, ekor. Bila hitungan berakhir di ekor, semua pemain kebagian pasangan. Bila berakhir di kepala, ada satu kepala yang menunggu ekornya.\nTopik ini membahas mesin Turing yang mengerjakan hitungan seperti itu, yaitu mesin genap, dan satu pertanyaan sederhana tentangnya: bagaimana mesin mengumumkan bahwa pekerjaannya selesai? Sejauh ini mesin kita berhenti diam-diam ketika tak ada instruksi lagi. Banyak buku memberi mesin keadaan khusus untuk itu, keadaan berhenti $h$, dan kadang keadaan tolak $r$. Kita akan melihat apa yang berubah ketika keadaan itu ditambahkan, dan apa yang sama sekali tidak berubah."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kereta yang terus mencari ekor ↔ kereta yang menarik tali lampion soga",
+      "initialTex": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle \\qquad (\\text{masukan ganjil: tak pernah berhenti})",
+      "swappedTex": "\\delta(q_1, 0) = \\langle r, 0, N \\rangle \\qquad (\\text{masukan ganjil: berhenti di } r)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pangkalpinang",
+        "title": "Sanggar di Gang Dekat Pasar Pagi",
+        "analogy": "Di sebuah gang dekat Pasar Pagi Pangkalpinang, Suk Ahan sudah tiga puluh tahun melatih barongsai di bekas gudang keluarga. Dulu ia mekanik di bengkel kapal keruk timah; tangannya masih hafal baut, rantai, dan timba-timba baja. Cucunya, Meilin, baru lulus dari SMK jurusan mekatronika. Untuk sanggar kakeknya ia merakit Mesin Pasang: sebuah papan barisan panjang berlubang tempat setiap pemain yang datang menancapkan satu pasak timah, rel kecil di atas papan itu, dan kereta berkepala singa kuningan yang menyusuri rel sambil meraba lubang demi lubang. Di ujung papan berdiri Menara Lampion, tiang bambu bertingkat yang menunggu dinyalakan.",
+        "explanation": "Bab ini membangun mesin Turing dari pita, kepala baca-tulis, dan keadaan. Di bagian Menggambarkan Mesin Turing kita sudah membaca diagram keadaan dan tabel mesin, dan menelusuri mesin genap. Di bagian Konfigurasi dan Komputasi kita mendefinisikan dengan tepat kapan mesin berhenti: ketika ia berada dalam keadaan $q$, membaca simbol $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi.\nBagian ini pendek dalam naskah, tetapi menyentuh pertanyaan yang muncul di banyak buku: perlukah mesin punya keadaan khusus untuk berhenti? Naskah menjawab dengan dua contoh pada mesin genap, lalu menimbang untung ruginya.",
+        "formula": "\\delta(q, \\sigma)\\ \\text{tak terdefinisi} \\;\\Longrightarrow\\; \\text{mesin berhenti}",
+        "formulaCaption": "Aturan dasar bab ini: mesin berhenti ketika tak ada instruksi.",
+        "image": "/images/keadaan-berhenti/hero.webp",
+        "imageCaption": "Senja di sanggar barongsai dekat Pasar Pagi Pangkalpinang: papan barisan berpasak timah, kereta berkepala singa kuningan di atas rel, kepala-kepala barongsai yang beristirahat di rak, Menara Lampion di ujung papan, dan kolong bekas tambang timah yang berkilau di belakang gang."
+      },
+      {
+        "id": "sec-recap-halt",
+        "badge": "Ingatan · Definisi Berhenti",
+        "title": "Diam Karena Tak Ada yang Menyuruh",
+        "analogy": "Kereta Meilin tidak punya otak. Di punggungnya ada papan kecil berisi kartu-kartu perintah, satu kartu untuk setiap pasangan mata dan rabaan: mata terbuka dan pasak, mata terpejam dan pasak, mata terpejam dan lubang kosong. Setiap kartu berkata apa yang harus ditancapkan atau dicabut, ke mana bergeser, dan mata mana yang harus dibuka. Bila kereta meraba sesuatu yang tak punya kartu, ia tidak bergerak lagi. Ia tidak tahu bahwa ia sudah selesai. Ia hanya tidak disuruh apa-apa.",
+        "explanation": "Ingat definisi dari bagian Konfigurasi dan Komputasi. Mesin $M$ berhenti pada masukan $I$ setelah $k$ langkah bila konfigurasi ke-$k$ adalah $\\langle C, m, q \\rangle$, simbol ke-$m$ dari $C$ adalah $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi. Fungsi transisi $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$ adalah fungsi parsial justru supaya ada pasangan tanpa instruksi.\nDalam definisi ini tidak ada keadaan yang istimewa selain keadaan awal $q_0$. Mesin bisa berhenti dalam keadaan apa pun, asalkan pada saat itu ia membaca simbol yang tak punya instruksi untuk keadaan tersebut.",
+        "formula": "C_k = \\langle C, m, q \\rangle,\\quad C(m) = \\sigma,\\quad \\delta(q, \\sigma)\\uparrow",
+        "formulaCaption": "Berhenti setelah k langkah. Tanda ↑ berarti tak terdefinisi, seperti di Bab 29–30."
+      },
+      {
+        "id": "sec-recap-even",
+        "badge": "Ingatan · Mesin Genap",
+        "title": "Kepala, Ekor, Kepala, Ekor",
+        "analogy": "Meilin memberi keretanya dua cara memandang. Mata terbuka berarti belum ada kepala barongsai yang menunggu pasangan. Mata terpejam berarti ada satu kepala yang menunggu ekornya. Kereta mulai dengan mata terbuka di lubang pertama. Meraba pasak, ia menganggap pemain itu kepala, memejamkan mata, lalu bergeser ke kanan. Meraba pasak berikutnya, ia menganggap pemain itu ekor, membuka mata, lalu bergeser lagi. Begitu seterusnya: kepala, ekor, kepala, ekor.",
+        "explanation": "Mesin genap punya dua keadaan, $q_0$ dan $q_1$, abjad $\\Sigma = \\{\\triangleright, 0, 1\\}$, dan tiga instruksi:\n$\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$.\nIa tidak pernah mengubah pita; setiap instruksi menulis ulang simbol yang sama. Keadaannya saja yang bergantian. Mesin ini berhenti jika dan hanya jika banyaknya coretan di pita genap, dengan anggapan semua coretan datang sebelum kosong pertama.",
+        "formula": "M = \\langle \\{q_0, q_1\\},\\ \\{\\triangleright, 0, 1\\},\\ q_0,\\ \\delta \\rangle",
+        "formulaCaption": "Mesin genap sebagai kuadrupel, seperti di bagian Definisi Mesin Turing."
+      },
+      {
+        "id": "sec-recap-even-trace",
+        "badge": "Ingatan · Telusur Genap",
+        "title": "Empat Pemain, Kereta Diam",
+        "analogy": "Malam pertama, empat pemain datang: Fikri si penabuh gong, dua kakak beradik dari gang sebelah, dan Meilin sendiri. Empat pasak tertancap. Kereta meraba kepala, ekor, kepala, ekor, lalu tiba di lubang kosong dengan mata terbuka. Tak ada kartu untuk mata terbuka dan lubang kosong, jadi kereta diam. Suk Ahan membungkuk, melihat mata yang terbuka, dan mengangguk: dua singa lengkap.",
+        "explanation": "Telusuran naskah untuk empat coretan, dengan keadaan ditulis sebagai indeks di bawah simbol yang sedang dibaca:\n$\\triangleright\\,1_{q_0}\\,1\\,1\\,1\\,0$, lalu $\\triangleright\\,1\\,1_{q_1}\\,1\\,1\\,0$, lalu $\\triangleright\\,1\\,1\\,1_{q_0}\\,1\\,0$, lalu $\\triangleright\\,1\\,1\\,1\\,1_{q_1}\\,0$, lalu $\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}$.\nPada konfigurasi terakhir mesin dalam keadaan $q_0$ dan membaca $0$. Tidak ada instruksi untuk itu, jadi mesin berhenti setelah empat langkah. Naskah menyebut masukan itu diterima.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}\\,\\ldots",
+        "formulaCaption": "Berhenti di q₀ karena sel ⟨q₀, 0⟩ kosong."
+      },
+      {
+        "id": "sec-recap-odd",
+        "badge": "Ingatan · Telusur Ganjil",
+        "title": "Malam Asiong Datang Sendirian",
+        "analogy": "Malam kedua, Asiong, sepuluh tahun, datang paling akhir. Lima pasak tertancap. Kereta meraba kepala, ekor, kepala, ekor, kepala, lalu tiba di lubang kosong dengan mata terpejam. Ada kartu untuk itu: tetap terpejam, geser ke kanan. Kereta bergeser, meraba kosong lagi, bergeser lagi. Rel Meilin ternyata menyambung keluar pintu dan menyusuri gang. Fikri mengejar kereta itu sampai ke depan warung martabak, dan kereta masih saja mencari ekor untuk Asiong.",
+        "explanation": "Dengan masukan ganjil, misalnya tiga coretan, telusurannya: $\\triangleright\\,1_{q_0}\\,1\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,1\\,0$, $\\triangleright\\,1\\,1\\,1_{q_0}\\,0$, $\\triangleright\\,1\\,1\\,1\\,0_{q_1}$.\nKini mesin membaca $0$ dalam keadaan $q_1$, dan instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku. Karena pita berisi kosong tanpa batas ke kanan, instruksi yang sama berlaku lagi di setiap langkah. Mesin tetap di $q_1$, bergeser makin jauh ke kanan, dan tidak pernah berhenti. Masukan itu tidak diterima.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,0\\,0\\,0_{q_1}\\,\\ldots \\quad (\\text{dan seterusnya})",
+        "formulaCaption": "Mata terpejam di atas kosong yang tak berujung."
+      },
+      {
+        "id": "sec-gap",
+        "badge": "Ingatan · Tabel Mesin",
+        "title": "Lubang Kosong di Papan Perintah",
+        "analogy": "Meilin menyusun kartu-kartu perintah di papan kecil berpetak: baris untuk mata terbuka dan mata terpejam, kolom untuk lubang kosong, pasak, dan sumbat kuningan di ujung kiri papan barisan. Suk Ahan menunjuk satu petak yang tak berisi kartu, di baris mata terbuka dan kolom lubang kosong. \"Di sini keretamu diam,\" katanya. \"Kalau mau tahu di mana sebuah mesin bisa berhenti, cari petak yang kosong.\"",
+        "explanation": "Bagian Menggambarkan Mesin Turing menyebut satu keunggulan tabel mesin: titik-titik henti mudah ditemukan. Setiap celah di tabel adalah tempat mesin mungkin berhenti. Pada diagram keadaan atau daftar instruksi, titik henti tidak selalu langsung terlihat.\nTabel mesin genap punya celah di $\\langle q_0, 0 \\rangle$, dan juga di kolom $\\triangleright$. Celah di kolom $\\triangleright$ tidak pernah tersentuh pada masukan berupa deret coretan, karena kepala mulai di petak $1$ dan hanya bergeser ke kanan.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & & 1, q_1, R & \\\\ q_1 & 0, q_1, R & 1, q_0, R & \\end{array}",
+        "formulaCaption": "Tabel mesin genap: sel kosong di baris q₀, kolom 0, adalah tempat ia berhenti."
+      },
+      {
+        "id": "sec-h-idea",
+        "badge": "Gagasan · Keadaan Berhenti",
+        "title": "Lampion yang Menyala Saat Selesai",
+        "analogy": "Suk Ahan tak suka membungkuk memeriksa mata kereta setiap malam. \"Barongsai saja tahu cara berpamitan,\" katanya. \"Di akhir pertunjukan ia memberi hormat. Keretamu diam saja seperti mogok.\" Meilin lalu memasang seutas tali dari kereta ke Menara Lampion di ujung papan. Bila pekerjaan kereta selesai, ia menarik tali itu, dan lampion emas di puncak menara menyala.",
+        "explanation": "Naskah membuka dengan pengamatan: walaupun kita mendefinisikan mesin berhenti hanya ketika tak ada instruksi untuk dijalankan, penyajian mesin Turing yang lazim punya keadaan berhenti khusus $h$, dengan $h \\in Q$.\nGagasan di balik keadaan berhenti sederhana. Ketika mesin sudah menyelesaikan pekerjaannya (ia siap menerima masukan, atau sudah selesai menulis keluaran), ia masuk ke keadaan $h$, dan di sana ia berhenti.",
+        "formula": "h \\in Q",
+        "formulaCaption": "Keadaan berhenti adalah salah satu keadaan mesin, bukan sesuatu di luar mesin.",
+        "image": "/images/keadaan-berhenti/section-emas.webp",
+        "imageCaption": "Kereta berkepala singa kuningan berhenti di lubang kosong pertama, tali emasnya tertarik, dan lampion emas di puncak Menara Lampion menyala di atas papan barisan."
+      },
+      {
+        "id": "sec-h-member",
+        "badge": "Penjelasan · h Anggota Q",
+        "title": "Lampion Itu Bagian dari Kereta",
+        "analogy": "Fikri bertanya apakah lampion itu semacam alat tambahan di luar Mesin Pasang. Meilin menggeleng. Di papan perintah, lampion emas mendapat barisnya sendiri, seperti mata terbuka dan mata terpejam. Bedanya, seluruh baris itu sengaja dibiarkan kosong. Begitu kereta berada di baris itu, tak ada kartu yang bisa menyuruhnya bergerak lagi.",
+        "explanation": "Penting dicatat bahwa $h$ adalah anggota himpunan keadaan $Q$. Mesin dengan keadaan berhenti tetap sebuah kuadrupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ seperti definisi kita; $h$ hanyalah salah satu anggota $Q$ yang diberi peran khusus.\nPengayaan: agar $h$ benar-benar keadaan berhenti, tidak boleh ada instruksi yang keluar darinya. Maka $\\delta(h, \\sigma)$ tak terdefinisi untuk setiap $\\sigma \\in \\Sigma$, dan begitu mesin masuk $h$, ia berhenti, juga menurut definisi lama. Keadaan berhenti bukan aturan berhenti yang baru, melainkan celah tabel yang disengaja dan diberi nama.",
+        "formula": "\\delta(h, \\sigma)\\uparrow \\text{ untuk setiap } \\sigma \\in \\Sigma",
+        "formulaCaption": "Baris h di tabel mesin kosong seluruhnya."
+      },
+      {
+        "id": "sec-two-states",
+        "badge": "Gagasan · Terima dan Tolak",
+        "title": "Dua Lampion di Satu Menara",
+        "analogy": "Menara Lampion buatan Meilin bertingkat dua. Di puncak tergantung lampion emas. Setingkat di bawahnya tergantung lampion soga, merah tua seperti warna kain kepala singa yang sudah lama dipakai. Satu lampion untuk barisan yang habis dipasangkan, satu lagi untuk barisan yang menyisakan seorang pemain.",
+        "explanation": "Naskah melanjutkan: sebagian mesin punya dua keadaan berhenti, satu yang menerima masukan dan satu yang menolak masukan. Pada contoh di bagian ini, keadaan berhenti yang menerima tetap ditulis $h$, dan keadaan berhenti yang menolak ditulis $r$.\nKedua keadaan itu sama-sama keadaan berhenti: tak ada instruksi yang keluar dari keduanya. Yang membedakan hanya artinya. Berhenti di $h$ berarti menerima, berhenti di $r$ berarti menolak.",
+        "formula": "h, r \\in Q,\\qquad \\delta(h, \\sigma)\\uparrow,\\quad \\delta(r, \\sigma)\\uparrow",
+        "formulaCaption": "Dua keadaan berhenti: terima dan tolak."
+      },
+      {
+        "id": "sec-ex1",
+        "badge": "Contoh 1 · Keadaan h",
+        "title": "Satu Kartu untuk Petak yang Kosong",
+        "analogy": "Meilin mengambil sebuah kartu baru dan menyelipkannya di petak yang dulu kosong, baris mata terbuka, kolom lubang kosong. Bunyi kartunya: jangan tancapkan apa pun, jangan bergeser, tarik tali emas. Tiga kartu lama tidak disentuh.",
+        "explanation": "Contoh pertama naskah mengubah mesin genap. Alih-alih membiarkan mesin berhenti di keadaan $q_0$ bila masukannya genap, kita menambahkan instruksi yang mengirim mesin ke keadaan berhenti:\n$\\delta(q_0, 0) = \\langle h, 0, N \\rangle$.\nDiagram keadaannya kini punya tiga simpul. Dari $q_0$ ada panah berlabel $1, 1, R$ ke $q_1$ dan panah berlabel $0, 0, N$ ke $h$. Dari $q_1$ ada panah berlabel $1, 1, R$ kembali ke $q_0$ dan lingkaran berlabel $0, 0, R$ ke dirinya sendiri. Dari $h$ tidak ada panah sama sekali.",
+        "formula": "q_0 \\xrightarrow{\\;0,\\,0,\\,N\\;} h",
+        "formulaCaption": "Satu-satunya panah baru di diagram."
+      },
+      {
+        "id": "sec-N",
+        "badge": "Penjelasan · Arah N",
+        "title": "Kereta yang Hanya Menarik Tali",
+        "analogy": "Fikri heran kenapa kartu baru itu menyuruh kereta diam di tempat. \"Kalau ia bergeser lagi, ia akan meraba lubang yang lain,\" jawab Meilin. \"Pekerjaannya sudah selesai di sini. Aku cuma mau ia mengumumkannya.\"",
+        "explanation": "Ingat bahwa arah dalam instruksi bisa $L$, $R$, atau $N$; $N$ berarti kepala tidak bergeser. Instruksi $\\langle h, 0, N \\rangle$ yang dijalankan saat membaca $0$ menulis $0$ di atas $0$ dan tidak menggeser kepala.\nMenurut definisi langkah di bagian Konfigurasi dan Komputasi, konfigurasi $\\langle C, m, q_0 \\rangle$ menghasilkan $\\langle C, m, h \\rangle$ dalam satu langkah: isi pita $C$ dan posisi $m$ tetap, hanya keadaan yang berganti. Karena keluaran dibaca dari isi pita, keluaran mesin juga tidak berubah.",
+        "formula": "\\langle C, m, q_0 \\rangle \\;\\to\\; \\langle C, m, h \\rangle",
+        "formulaCaption": "Langkah ke h tidak menyentuh pita."
+      },
+      {
+        "id": "sec-ex1-trace",
+        "badge": "Contoh 1 · Telusur",
+        "title": "Lima Langkah dan Satu Lampion",
+        "analogy": "Malam ketiga, empat pemain lagi. Kereta meraba kepala, ekor, kepala, ekor, tiba di lubang kosong dengan mata terbuka, dan kali ini ada kartunya. Tali tertarik. Lampion emas menyala, dan dari ujung gudang Suk Ahan bisa melihatnya tanpa beranjak dari kursi.",
+        "explanation": "Pengayaan: telusuran mesin baru pada empat coretan. Empat langkah pertama sama persis dengan mesin genap, sampai $\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}$. Langkah kelima menjalankan $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$ dan menghasilkan $\\triangleright\\,1\\,1\\,1\\,1\\,0_{h}$.\nDi keadaan $h$ tidak ada instruksi, jadi mesin berhenti setelah lima langkah. Mesin genap berhenti setelah empat langkah di $q_0$; mesin baru berhenti setelah lima langkah di $h$, dengan isi pita yang sama.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0} \\;\\to\\; \\triangleright\\,1\\,1\\,1\\,1\\,0_{h}",
+        "formulaCaption": "Langkah tambahan yang hanya mengganti keadaan."
+      },
+      {
+        "id": "sec-ex1-odd",
+        "badge": "Contoh 1 · Masukan Ganjil",
+        "title": "Lampion Emas Tak Menolong Asiong",
+        "analogy": "Malam keempat Asiong datang lagi, sendirian di ujung barisan. Kereta tiba di lubang kosong dengan mata terpejam. Kartu lama masih ada di petak itu: tetap terpejam, geser ke kanan. Lampion emas tak menyala, dan Fikri sekali lagi berlari mengejar kereta ke gang.",
+        "explanation": "Perhatikan apa yang tidak diubah oleh contoh pertama. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ masih ada. Pada masukan ganjil, mesin yang baru tiba di kosong pertama dalam keadaan $q_1$ dan bergeser ke kanan selamanya, persis seperti mesin genap.\nJadi menambahkan $h$ saja tidak mengubah masukan mana yang membuat mesin berhenti. Ia hanya mengubah keadaan tempat mesin berhenti pada masukan genap. Naskah menulis: ketika mesin menentukan bahwa masukannya ganjil, ia tak pernah berhenti.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,0_{q_1}\\,\\ldots \\quad \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "formulaCaption": "Putaran abadi masih tersimpan di petak mata terpejam, lubang kosong."
+      },
+      {
+        "id": "sec-ex2",
+        "badge": "Contoh 2 · Keadaan r",
+        "title": "Mencabut Kartu Pencari Ekor",
+        "analogy": "Malam itu Meilin mencabut kartu \"tetap terpejam, geser ke kanan\". Di tempatnya ia menyelipkan kartu baru: jangan tancapkan apa pun, jangan bergeser, tarik tali soga. Fikri, yang masih terengah-engah, bertepuk tangan paling keras.",
+        "explanation": "Contoh kedua naskah memperluas contoh pertama. Mesin genap yang menemukan masukan ganjil tak pernah berhenti. Kita bisa mengubahnya agar memiliki keadaan tolak dengan mengganti instruksi yang berputar itu dengan instruksi yang menuju keadaan tolak $r$:\n$\\delta(q_1, 0) = \\langle r, 0, N \\rangle$.\nDiagramnya kini punya empat simpul. Lingkaran di $q_1$ hilang, diganti panah berlabel $0, 0, N$ dari $q_1$ ke $r$. Panah-panah lain sama dengan contoh pertama.",
+        "formula": "q_1 \\xrightarrow{\\;0,\\,0,\\,N\\;} r",
+        "formulaCaption": "Lingkaran yang tak berujung diganti satu panah ke keadaan tolak.",
+        "image": "/images/keadaan-berhenti/section-soga.webp",
+        "imageCaption": "Seorang anak berdiri sendirian di ujung barisan pasak, kereta kuningan berhenti di lubang kosong dengan mata terpejam, dan lampion soga menyala di tingkat bawah Menara Lampion."
+      },
+      {
+        "id": "sec-ex2-machine",
+        "badge": "Contoh 2 · Mesin Lengkap",
+        "title": "Empat Kartu, Empat Keadaan",
+        "analogy": "Papan perintah Mesin Pasang kini berisi empat kartu. Dua kartu meraba pasak dan bergantian membuka dan memejamkan mata. Dua kartu meraba lubang kosong dan menarik salah satu tali. Baris lampion emas dan lampion soga kosong seluruhnya.",
+        "explanation": "Pengayaan: kumpulkan seluruh mesin hasil contoh kedua. Keadaannya $Q = \\{q_0, q_1, h, r\\}$, abjadnya tetap $\\{\\triangleright, 0, 1\\}$, keadaan awalnya $q_0$, dan fungsi transisinya:\n$\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$, $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$.\nTidak ada instruksi lain. Khususnya, tak ada instruksi yang keluar dari $h$ atau $r$.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & 0, h, N & 1, q_1, R & \\\\ q_1 & 0, r, N & 1, q_0, R & \\\\ h & & & \\\\ r & & & \\end{array}",
+        "formulaCaption": "Tabel mesin genap yang sudah diberi keadaan h dan r."
+      },
+      {
+        "id": "sec-ex2-trace",
+        "badge": "Contoh 2 · Telusur Ganjil",
+        "title": "Lampion Soga untuk Barisan Ganjil",
+        "analogy": "Malam kelima, tiga pemain saja yang datang: Fikri, Meilin, dan Asiong. Kereta meraba kepala, ekor, kepala, lalu tiba di lubang kosong dengan mata terpejam. Kartu baru bekerja. Tali soga tertarik, lampion merah tua menyala, dan kereta diam di tempatnya. Tak ada yang perlu berlari ke gang malam itu.",
+        "explanation": "Pengayaan: telusuran mesin hasil contoh kedua pada tiga coretan.\n$\\triangleright\\,1_{q_0}\\,1\\,1\\,0$, lalu $\\triangleright\\,1\\,1_{q_1}\\,1\\,0$, lalu $\\triangleright\\,1\\,1\\,1_{q_0}\\,0$, lalu $\\triangleright\\,1\\,1\\,1\\,0_{q_1}$, lalu $\\triangleright\\,1\\,1\\,1\\,0_{r}$.\nLangkah keempat menjalankan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$. Di $r$ tak ada instruksi, jadi mesin berhenti setelah empat langkah. Masukan yang dulu membuat mesin berjalan selamanya kini dijawab: tolak.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,0_{q_1} \\;\\to\\; \\triangleright\\,1\\,1\\,1\\,0_{r}",
+        "formulaCaption": "Mata terpejam di lubang kosong kini berarti tarik tali soga."
+      },
+      {
+        "id": "sec-ex2-even",
+        "badge": "Contoh 2 · Telusur Genap",
+        "title": "Barisan Genap Tetap Mendapat Emas",
+        "analogy": "Suk Ahan ingin memastikan kartu baru tidak merusak yang lama. Ia menyuruh dua pemain menancapkan pasak, lalu enam. Dua kali kereta berhenti dengan mata terbuka, dan dua kali lampion emas yang menyala.",
+        "explanation": "Pengayaan: pada masukan genap, mesin hasil contoh kedua berjalan persis seperti mesin hasil contoh pertama. Instruksi yang diganti, $\\delta(q_1, 0)$, hanya dipakai bila mesin membaca kosong dalam keadaan $q_1$, dan itu hanya terjadi bila banyaknya coretan ganjil.\nUntuk dua coretan, misalnya: $\\triangleright\\,1_{q_0}\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,0$, $\\triangleright\\,1\\,1\\,0_{q_0}$, $\\triangleright\\,1\\,1\\,0_{h}$. Mesin berhenti di $h$ setelah tiga langkah.",
+        "formula": "\\triangleright\\,1\\,1\\,0_{q_0} \\;\\to\\; \\triangleright\\,1\\,1\\,0_{h}",
+        "formulaCaption": "Kartu baru tidak tersentuh oleh barisan genap."
+      },
+      {
+        "id": "sec-three-machines",
+        "badge": "Perbandingan · Tiga Mesin",
+        "title": "Tiga Papan Perintah Berjajar",
+        "analogy": "Meilin memotret papan kartu perintah dari ketiga malam itu dan menempelkan fotonya berjajar di dinding sanggar. Papan pertama punya tiga kartu dan satu petak kosong yang tak bernama. Papan kedua punya empat kartu dan satu baris lampion emas yang kosong. Papan ketiga punya empat kartu, tanpa kartu pencari ekor, dan dua baris lampion yang kosong. Suk Ahan memandanginya lama. \"Yang berubah cuma satu dua kartu,\" katanya, \"tapi malam-malamnya jadi lain sekali.\"",
+        "explanation": "Pengayaan: bandingkan ketiga mesin pada masukan deret $n$ coretan.\nMesin genap yang asli berhenti di $q_0$ setelah $n$ langkah bila $n$ genap, dan tak pernah berhenti bila $n$ ganjil.\nMesin hasil contoh pertama berhenti di $h$ setelah $n + 1$ langkah bila $n$ genap, dan tak pernah berhenti bila $n$ ganjil.\nMesin hasil contoh kedua berhenti di $h$ setelah $n + 1$ langkah bila $n$ genap, dan di $r$ setelah $n + 1$ langkah bila $n$ ganjil.\nDua mesin pertama berhenti pada masukan yang sama persis; perbedaannya hanya nama keadaan tempat berhenti. Mesin ketiga berhenti pada lebih banyak masukan, karena satu instruksinya memang diganti.",
+        "formula": "\\begin{array}{l|c|c} & n \\text{ genap} & n \\text{ ganjil} \\\\ \\hline \\text{asli} & q_0,\\ n \\text{ langkah} & \\text{tak berhenti} \\\\ \\text{contoh 1} & h,\\ n+1 & \\text{tak berhenti} \\\\ \\text{contoh 2} & h,\\ n+1 & r,\\ n+1 \\end{array}",
+        "formulaCaption": "Di mana dan kapan ketiga mesin berhenti."
+      },
+      {
+        "id": "sec-always-halts",
+        "badge": "Pengayaan · Selalu Berhenti",
+        "title": "Tak Ada Lagi Kereta yang Tersesat",
+        "analogy": "Sejak malam itu, berapa pun pemain yang datang, kereta selalu berhenti di papan barisan. Fikri menggulung rel yang menjulur ke gang. Ia tak membutuhkannya lagi.",
+        "explanation": "Pengayaan. Mesin hasil contoh kedua berhenti pada setiap masukan berbentuk deret $n$ coretan. Alasannya: selama membaca coretan, setiap langkah menggeser kepala satu petak ke kanan, jadi setelah $n$ langkah kepala tiba di kosong pertama. Di sana keadaannya $q_0$ bila $n$ genap dan $q_1$ bila $n$ ganjil, dan kedua pasangan $\\langle q_0, 0 \\rangle$ dan $\\langle q_1, 0 \\rangle$ kini membawa mesin ke keadaan berhenti.\nJadi mesin berhenti setelah tepat $n + 1$ langkah: di $h$ bila $n$ genap, di $r$ bila $n$ ganjil. Ini berlaku juga untuk $n = 0$: konfigurasi awal untuk masukan kosong adalah $\\langle \\triangleright 0, 1, q_0 \\rangle$, jadi petak $1$ ada dan berisi $0$; mesin langsung menjalankan $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$ dan berhenti di $h$ setelah satu langkah. Mesin genap yang asli hanya berhenti untuk $n$ genap, setelah $n$ langkah.",
+        "formula": "1^n \\;\\mapsto\\; \\begin{cases} h & n \\text{ genap} \\\\ r & n \\text{ ganjil} \\end{cases} \\qquad (n + 1 \\text{ langkah})",
+        "formulaCaption": "Setiap deret coretan kini mendapat jawaban."
+      },
+      {
+        "id": "sec-accept",
+        "badge": "Penjelasan · Menerima dan Menolak",
+        "title": "Soga Bukan Hukuman",
+        "analogy": "Asiong cemberut melihat lampion soga menyala karena dirinya. Suk Ahan menepuk bahunya. \"Lampion itu tidak menilai kau. Ia cuma menjawab pertanyaan apakah barisan malam ini habis dipasangkan. Malam ini jawabannya tidak, itu saja.\" Lalu ia menyodorkan simbal. \"Lagi pula, singa butuh pemain simbal.\"",
+        "explanation": "Dengan dua keadaan berhenti, menerima berarti berhenti di $h$ dan menolak berarti berhenti di $r$. Pada mesin genap tanpa keadaan khusus, menerima berarti berhenti, dan tidak menerima berarti berjalan selamanya; begitulah naskah memakai kata menerima di bagian Menggambarkan Mesin Turing.\nKata menerima dan menolak di sini tidak bermakna baik atau buruk. Mesin genap menjawab pertanyaan apakah banyaknya coretan genap. Ia menerima bila jawabannya ya dan menolak bila jawabannya tidak. Mesin lain bisa menjawab pertanyaan yang sebaliknya, seperti pada latihan di akhir bagian ini.",
+        "formula": "\\text{terima} \\iff \\text{berhenti di } h, \\qquad \\text{tolak} \\iff \\text{berhenti di } r",
+        "formulaCaption": "Arti dua keadaan berhenti."
+      },
+      {
+        "id": "sec-advantage",
+        "badge": "Timbangan · Keuntungan",
+        "title": "Cukup Menoleh ke Menara",
+        "analogy": "Sebelum ada menara, Suk Ahan harus berjalan ke ujung papan dan membungkuk memeriksa mata kereta. Kalau keretanya tak kunjung diam, ia tak pernah tahu apakah harus menunggu sebentar lagi atau menyuruh Fikri mengejar. Kini ia cukup menoleh ke Menara Lampion dari kursinya.",
+        "explanation": "Naskah menimbang: menambah keadaan berhenti khusus bisa menguntungkan dalam kasus seperti ini, karena ia membuat eksplisit kapan mesin menerima atau menolak masukan tertentu.\nPada mesin genap yang asli, untuk tahu jawabannya kita harus melihat keadaan dan simbol pada konfigurasi terakhir. Lebih buruk lagi, jawaban tidak berupa berjalan selamanya, dan berjalan selamanya tidak pernah bisa disaksikan sampai selesai. Dengan $h$ dan $r$, kedua jawaban berupa peristiwa yang terjadi dalam waktu berhingga.",
+        "formula": "\\text{berjalan selamanya} \\;\\leadsto\\; \\text{berhenti di } r",
+        "formulaCaption": "Jawaban tidak menjadi peristiwa yang bisa disaksikan."
+      },
+      {
+        "id": "sec-no-power",
+        "badge": "Timbangan · Daya Hitung",
+        "title": "Lampion Tidak Membuat Kereta Lebih Pintar",
+        "analogy": "Fikri, mahasiswa teknik mesin, bertanya apakah Mesin Pasang kini bisa mengerjakan lebih banyak hal. Suk Ahan tertawa. \"Lampion itu tak membuat keretamu lebih pintar. Ia hanya membuatnya berterus terang. Pekerjaan yang bisa ia kerjakan sama saja; yang berubah cuma caranya bilang sudah.\"",
+        "explanation": "Naskah menegaskan bahwa tidak ada daya hitung yang diperoleh dengan menambahkan keadaan berhenti khusus. Apa pun yang bisa dihitung mesin dengan keadaan berhenti khusus bisa dihitung mesin yang berhenti karena kehabisan instruksi, dan sebaliknya.\nPengayaan, alasannya dua arah. Mesin dengan keadaan berhenti $h$ sudah merupakan mesin menurut definisi kita, karena tak ada instruksi yang keluar dari $h$; masuk ke $h$ berarti berhenti menurut definisi lama juga. Sebaliknya, setiap mesin bisa diberi keadaan berhenti tunggal tanpa mengubah kapan ia berhenti dan apa keluarannya, seperti dijelaskan di bagian berikut.",
+        "formula": "\\text{mesin dengan } h \\;\\rightleftarrows\\; \\text{mesin tanpa } h",
+        "formulaCaption": "Dua cara berhenti, satu daya hitung."
+      },
+      {
+        "id": "sec-convert",
+        "badge": "Pengayaan · Cara Mengubah",
+        "title": "Satu Kartu yang Sama di Setiap Petak Kosong",
+        "analogy": "Meilin mencoba resep itu pada kereta lain di bengkelnya, kereta tua yang dulu dirakit kakeknya untuk menghitung timba kapal keruk. Ia mencari setiap petak kosong di papan perintahnya, lalu menyelipkan kartu yang sama di semuanya: jangan sentuh apa pun, jangan bergeser, tarik tali emas. Kereta tua itu berhenti di tempat yang sama seperti dulu, hanya kini sambil menyalakan lampion.",
+        "explanation": "Pengayaan, yang juga dinyatakan di bagian Mesin Berdisiplin. Untuk memberi mesin $M$ sebuah keadaan berhenti tunggal: tambahkan keadaan baru $h$, lalu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang tak punya instruksi di $M$, tambahkan $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$.\nMesin baru berjalan persis seperti $M$ sampai saat $M$ berhenti. Pada saat itu mesin baru masih punya satu langkah: ia menulis ulang simbol yang sama, tidak bergeser, dan masuk ke $h$. Jadi mesin baru berhenti tepat ketika $M$ berhenti, satu langkah lebih lambat, dengan isi pita dan keluaran yang sama.",
+        "formula": "\\delta(q, \\sigma)\\uparrow \\;\\leadsto\\; \\delta'(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+        "formulaCaption": "Mengisi setiap celah tabel dengan instruksi menuju h."
+      },
+      {
+        "id": "sec-r-special",
+        "badge": "Pengayaan · Mengapa r Mungkin",
+        "title": "Meilin Tahu di Mana Keretanya Tersesat",
+        "analogy": "Suk Ahan bertanya, mengapa tali soga bisa dipasang tepat di petak mata terpejam, lubang kosong. Meilin menjawab tanpa ragu: \"Karena aku tahu di situlah keretaku mulai tersesat. Setiap kali ia lewat ujung barisan dengan mata terpejam, ia tak akan pernah menemukan pasak lagi.\"",
+        "explanation": "Pengayaan. Bandingkan dua perubahan. Menambah $h$ mengisi celah tabel dan tidak mengubah kapan mesin berhenti. Mengganti $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ dengan $\\langle r, 0, N \\rangle$ mengubah perilaku: mesin baru berhenti pada masukan yang dulu membuatnya berjalan selamanya.\nPerubahan kedua aman karena kita mengenal mesin genap dengan baik. Kita tahu bahwa begitu ia membaca kosong dalam keadaan $q_1$, pada masukan berbentuk deret coretan ia tak akan pernah menemukan coretan lagi. Mengganti putaran itu dengan $r$ tidak membuang jawaban apa pun yang mungkin datang kelak, karena memang tak ada yang akan datang.",
+        "formula": "\\langle q_1, 0 \\rangle \\text{ pada masukan } 1^n \\;\\Longrightarrow\\; \\text{tak ada } 1 \\text{ lagi di kanan}",
+        "formulaCaption": "Pengetahuan khusus tentang mesin genap yang membenarkan perubahan itu."
+      },
+      {
+        "id": "sec-trap-general",
+        "badge": "Jebakan · Tak Bisa Diborong",
+        "title": "Tali Soga untuk Setiap Kereta di Dunia",
+        "analogy": "Fikri bersemangat. \"Kita buat alat yang memasang tali soga di kereta mana saja! Alat itu cari tahu di mana kereta akan tersesat, lalu pasang talinya di situ.\" Meilin terdiam lama. Malam itu ia bermimpi rel Mesin Pasang terus memanjang melewati kolong, melewati laut, naik ke laut bintang, dan ribuan kereta milik orang lain menggelinding di atasnya tanpa ada yang tahu mana yang kelak berhenti.",
+        "explanation": "Pengayaan. Andaikan ada prosedur terhitung yang mengubah setiap mesin $M$ menjadi mesin $M^*$ yang selalu berhenti: di $h$ bila $M$ berhenti pada masukan itu, dan di $r$ bila $M$ berjalan selamanya. Menjalankan $M^*$ lalu melihat keadaan berhentinya akan memutuskan apakah $M$ berhenti. Itu sama dengan memecahkan masalah penghentian.\nBab berikutnya, Ketakterputusan, membuktikan bahwa masalah penghentian untuk mesin Turing tak terputuskan; kamu sudah bertemu versi fungsi rekursifnya di Bab 30. Jadi perbaikan seperti pada mesin genap hanya bisa dikerjakan mesin demi mesin, dengan pengetahuan khusus, tidak untuk semua mesin sekaligus.",
+        "formula": "M \\mapsto M^* \\text{ terhitung untuk semua } M \\;\\Longrightarrow\\; \\text{masalah penghentian terputuskan}",
+        "formulaCaption": "Mustahil, karena masalah penghentian tak terputuskan.",
+        "image": "/images/keadaan-berhenti/section-rel.webp",
+        "imageCaption": "Rel kecil Mesin Pasang memanjang keluar dari sanggar, melewati kolong bekas tambang, lalu naik ke laut bintang; kereta-kereta kuningan menggelinding di atasnya dan tak satu pun lampion di sepanjang rel menyala."
+      },
+      {
+        "id": "sec-why-keep",
+        "badge": "Timbangan · Definisi Lama",
+        "title": "Buku Catatan Tetap Memakai Aturan Lama",
+        "analogy": "Menara Lampion dipakai setiap latihan. Tetapi di halaman pertama buku catatan Mesin Pasang, Meilin tetap menulis aturan dasarnya seperti semula: kereta selesai bila tak ada kartu untuknya. \"Lampion itu hiasan yang jujur,\" katanya. \"Aturan dasarnya tetap yang paling sederhana.\"",
+        "explanation": "Naskah menutup dengan timbangan sebaliknya. Gagasan berhenti yang kurang formal, yaitu berhenti saat tak ada instruksi, juga punya keuntungan. Definisi berhenti yang dipakai sejauh ini di bab ini membuat bukti masalah penghentian intuitif dan mudah ditunjukkan. Karena alasan itu, naskah tetap memakai definisi aslinya.\nJadi di seluruh bab ini dan bab berikutnya, mesin berhenti ketika tak ada instruksi yang berlaku. Mesin dengan keadaan berhenti tetap boleh dipakai, karena ia hanyalah kasus khusus: mesin yang semua titik hentinya dikumpulkan di satu atau dua keadaan tanpa instruksi.",
+        "formula": "\\text{berhenti} \\iff \\delta(q, \\sigma)\\uparrow",
+        "formulaCaption": "Definisi yang dipertahankan."
+      },
+      {
+        "id": "sec-why-easy",
+        "badge": "Tautan · Bukti Masalah Penghentian",
+        "title": "Mesin J yang Berhenti atau Mengembara",
+        "analogy": "Fikri membawa catatan kuliahnya ke sanggar. Di sana ada mesin kecil bernama J yang mirip sekali dengan kereta Meilin sebelum diberi tali soga: bila membaca kosong di awal, ia diam; bila tidak, ia mengembara ke kanan selamanya.",
+        "explanation": "Naskah tidak merinci mengapa definisi lama memudahkan bukti; berikut tafsiran yang ditandai sebagai pengayaan. Dalam bukti ketakterputusan masalah penghentian di bab berikutnya, sebuah mesin $S$, yang boleh diandaikan berdisiplin sehingga berhenti sambil membaca petak $1$, dirangkai dengan mesin $J$ yang berhenti bila dimulai pada masukan $0$ dan, bila tidak, mengembara ke kanan tanpa pernah berhenti. Bukti itu hanya membutuhkan dua kemungkinan: mesin rangkaian berhenti, atau tidak.\nDengan definisi lama, berhenti berarti satu hal saja, dan mengembara selamanya cukup dibuat dengan satu instruksi yang berputar, persis seperti $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ pada mesin genap. Tidak perlu memeriksa keadaan berhenti mana yang dimasuki, atau membedakan menolak dari tidak berhenti.",
+        "formula": "S \\frown J:\\quad \\text{berhenti} \\;\\text{atau}\\; \\text{mengembara ke kanan selamanya}",
+        "formulaCaption": "Bukti di bab Ketakterputusan hanya membedakan dua nasib."
+      },
+      {
+        "id": "sec-combine",
+        "badge": "Tautan · Menggabungkan Mesin",
+        "title": "Tali Emas yang Disambung ke Kereta Kedua",
+        "analogy": "Meilin punya rencana untuk Cap Go Meh: kereta kedua yang menghitung penabuh tambur, gong, dan simbal. Ia tak perlu lampion di antara keduanya. Tali emas kereta pertama cukup disambungkan ke tuas kereta kedua.",
+        "explanation": "Pengayaan. Bagian Menggabungkan Mesin Turing memakai definisi lama secara langsung. Untuk merangkai $M$ dengan $M'$, setiap pasangan $\\langle q, \\sigma \\rangle$ dengan $q \\in Q$ dan $\\delta(q, \\sigma)$ tak terdefinisi diberi instruksi $\\langle q_0', \\sigma, N \\rangle$, menuju keadaan awal $M'$.\nBentuk instruksi itu sama dengan instruksi menuju $h$ di bagian sebelumnya; hanya tujuannya yang berbeda. Celah-celah tabel $M$ adalah tempat sambungan dipasang, dan itulah sebabnya definisi berhenti sebagai celah tabel begitu praktis.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle \\quad\\text{bila } q \\in Q,\\ \\delta(q, \\sigma)\\uparrow",
+        "formulaCaption": "Merangkai mesin: celah tabel menjadi sambungan."
+      },
+      {
+        "id": "sec-disciplined",
+        "badge": "Tautan · Mesin Berdisiplin",
+        "title": "Satu Lampion Saja, di Tempat yang Sama",
+        "analogy": "Suk Ahan, mantan mekanik kapal keruk, punya tuntutan lain: kereta harus selalu pulang ke lubang pertama sebelum menarik tali, supaya pagi harinya tak perlu dicari. Meilin mencatatnya untuk rakitan berikutnya.",
+        "explanation": "Pengayaan. Bagian berikutnya, Mesin Berdisiplin, merujuk balik ke bagian ini. Mesin dengan satu keadaan berhenti $h$ dijamin berhenti, kalau ia berhenti, di $h$; dalam hal itu ia lebih berdisiplin daripada mesin pada umumnya.\nMesin berdisiplin menuntut lebih: ia punya satu keadaan berhenti $h$, berhenti sambil membaca petak $1$, tidak pernah menghapus $\\triangleright$, dan tidak pernah mencoba bergeser ke kiri dari petak $0$. Keadaan berhenti tunggal adalah syarat pertamanya.",
+        "formula": "\\text{berdisiplin} \\;\\Longrightarrow\\; \\text{satu keadaan berhenti } h",
+        "formulaCaption": "Keadaan berhenti tunggal sebagai syarat pertama mesin berdisiplin."
+      },
+      {
+        "id": "sec-trap-h",
+        "badge": "Jebakan · Dua Huruf h",
+        "title": "Lampion Emas Bukan Buku Besar",
+        "analogy": "Di catatan kuliah Fikri ada huruf h lagi, kali ini sebuah fungsi yang mendaftar mesin mana saja yang berhenti. Meilin tertawa. \"Lampion emasku menyala di satu menara. Fungsimu itu buku besar untuk semua menara di dunia.\"",
+        "explanation": "Pengayaan. Di bab Ketakterputusan, huruf $h$ dipakai lagi untuk fungsi penghentian: $h(e, n) = 1$ bila mesin $M_e$ berhenti pada masukan $n$, dan $0$ bila tidak. Jangan tertukar dengan keadaan berhenti.\nKeadaan berhenti $h$ adalah anggota $Q$ dari satu mesin tertentu; ia bagian dari mesin itu sendiri. Fungsi penghentian $h(e, n)$ adalah fungsi pada pasangan bilangan yang berbicara tentang semua mesin; bab berikutnya membuktikan bahwa fungsi itu tidak terhitung oleh mesin Turing.",
+        "formula": "h \\in Q \\qquad\\text{vs.}\\qquad h\\colon \\mathbb{N}^2 \\to \\{0, 1\\}",
+        "formulaCaption": "Huruf yang sama, dua benda yang sangat berbeda."
+      },
+      {
+        "id": "sec-trap-speed",
+        "badge": "Jebakan · Bukan Jalan Pintas",
+        "title": "Lampion Tidak Mempercepat Kereta",
+        "analogy": "Asiong mengira lampion bisa menyala lebih dulu, sebelum kereta sampai di ujung barisan. Meilin menunjukkan kartu-kartunya. Tali hanya bisa ditarik oleh kartu yang meraba lubang kosong, dan kereta hanya sampai di lubang kosong setelah meraba setiap pasak satu per satu.",
+        "explanation": "Pengayaan. Keadaan berhenti tidak memberi mesin pengetahuan baru. Mesin genap yang diberi $h$ dan $r$ tetap harus membaca setiap coretan; ia hanya tahu genap atau ganjil setelah tiba di kosong pertama. Bahkan ia berhenti satu langkah lebih lambat daripada mesin genap yang asli pada masukan genap.\nIni sejalan dengan pernyataan naskah bahwa tidak ada daya hitung yang bertambah. Instruksi menuju $h$ dan $r$ dijalankan seperti instruksi lain, satu langkah pada satu waktu, menurut keadaan dan simbol yang sedang dibaca.",
+        "formula": "n \\text{ genap}:\\; n \\text{ langkah (asli)} \\quad\\text{vs.}\\quad n + 1 \\text{ langkah (dengan } h)",
+        "formulaCaption": "Mengumumkan selesai memakan satu langkah."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Mesin Berdisiplin",
+        "title": "Lampion Dinyalakan, Rel Digulung",
+        "analogy": "Pada malam Cap Go Meh, sanggar Suk Ahan berangkat dengan tiga singa lengkap. Asiong berjalan di depan memukul simbal. Di gudang yang kosong, Menara Lampion masih menyala emas, dan rel yang dulu menjulur ke gang tergulung rapi di sudut.",
+        "explanation": "Ringkasan bagian ini. Definisi kita: mesin berhenti ketika tak ada instruksi. Banyak penyajian memakai keadaan berhenti khusus $h \\in Q$, kadang dengan keadaan tolak $r$. Mesin genap bisa diberi $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$, dan putarannya bisa diganti dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$. Keadaan berhenti membuat penerimaan dan penolakan eksplisit, tetapi tidak menambah daya hitung, dan definisi lama dipertahankan karena memudahkan bukti masalah penghentian.\nBagian berikutnya menambah syarat lain yang membuat mesin lebih berdisiplin: berhenti di petak $1$, tidak menghapus $\\triangleright$, dan tidak bergeser ke kiri dari petak $0$.",
+        "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle, \\qquad \\delta(q_1, 0) = \\langle r, 0, N \\rangle",
+        "formulaCaption": "Dua instruksi yang dibawa pulang dari bagian ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Mesin Pasang di Sanggar Suk Ahan",
+    "subtitle": "Sebuah cerpen tentang pelatih barongsai tua yang dulu mekanik kapal keruk timah, cucunya yang merakit kereta kuningan pemeriksa barisan, penabuh gong yang terus mengejar kereta ke gang, dan seorang bocah yang selalu datang sendirian, di Pangkalpinang menjelang Cap Go Meh",
+    "setting": "Pangkalpinang, Pulau Bangka, pada pekan-pekan menjelang Cap Go Meh: gang-gang sempit di sekitar Pasar Pagi dengan rumah toko tua dan warung kopi, bunyi tambur, gong, dan simbal dari sanggar-sanggar barongsai, kolong-kolong bekas tambang timah yang airnya hijau kebiruan di pinggir kota, warung martabak Bangka yang buka sampai malam, dan sebuah bekas gudang keluarga yang menjadi sanggar barongsai Suk Ahan, berisi rak kepala-kepala singa, papan barisan panjang berpasak timah, rel kecil dari onderdil kapal keruk, kereta berkepala singa kuningan, dan Menara Lampion dari bambu",
+    "backgroundImage": "/images/keadaan-berhenti/cerpen-latar.webp",
+    "paragraphs": [
+      "Menjelang Cap Go Meh, bunyi tambur terdengar dari banyak gang di sekitar Pasar Pagi Pangkalpinang. Di bekas gudang keluarganya, Suk Ahan melatih barongsai sejak sore sampai lewat isya. Tiga puluh tahun lalu ia masih mekanik di bengkel kapal keruk timah; tangannya hafal rantai, baut, dan timba-timba baja yang mengeruk pasir dasar laut. Kini tangannya memegang pemukul tambur. Kebiasaan lamanya cuma satu yang tersisa: setiap kali para pemain berbaris, ia menghitung mereka dengan suara keras, bukan satu, dua, tiga, empat, melainkan kepala, ekor, kepala, ekor. Satu barongsai dimainkan dua orang. Bila hitungannya berakhir di ekor, semua singa lengkap. Bila berakhir di kepala, ada yang harus pulang tanpa singa.",
+      "Cucunya, Meilin, baru lulus dari SMK jurusan mekatronika. Ia bosan mendengar kakeknya menghitung sampai serak, jadi ia merakit Mesin Pasang dari onderdil kapal keruk yang masih menumpuk di belakang gudang. Di lantai ia membentangkan papan barisan, sebilah papan panjang berlubang. Setiap pemain yang datang menancapkan sebatang pasak timah di lubang kosong paling kiri yang tersisa. Ujung kiri papan ditutup sumbat kuningan berbentuk kepala naga kecil. Di atas papan, Meilin memasang rel dari potongan lengan timba, dan di atas rel itu duduk sebuah kereta kecil berkepala singa kuningan. Kereta itu meraba satu lubang setiap kali, dan matanya bisa terbuka atau terpejam.",
+      "Di punggung kereta ada papan kartu perintah berpetak. Barisnya untuk mata terbuka dan mata terpejam, kolomnya untuk lubang kosong, pasak, dan sumbat. Meilin hanya mengisi tiga petak. Mata terbuka dan pasak: pejamkan mata, geser ke kanan. Mata terpejam dan pasak: buka mata, geser ke kanan. Mata terpejam dan lubang kosong: tetap terpejam, geser ke kanan. \"Mata terbuka artinya belum ada kepala yang menunggu,\" jelasnya kepada Fikri, mahasiswa teknik mesin yang menabuh gong di sanggar. \"Mata terpejam artinya ada satu kepala yang menunggu ekornya.\" Fikri, anak Melayu dari kampung sebelah, mengangguk sambil tersenyum. Di Bangka orang suka bilang Thong Ngin Fan Ngin Jit Jong, orang Tionghoa dan orang Melayu itu sama saja. Di sanggar ini, semua sama-sama kepala atau ekor.",
+      "Malam pertama, empat pemain datang: Fikri, dua kakak beradik dari gang sebelah, dan Meilin sendiri. Empat pasak tertancap. Kereta berangkat dari lubang pertama dengan mata terbuka, meraba kepala, ekor, kepala, ekor, lalu tiba di lubang kosong dengan mata terbuka. Tak ada kartu untuk petak itu, jadi kereta diam. Tidak ada bunyi, tidak ada apa-apa. Suk Ahan harus bangkit dari kursinya, berjalan ke ujung papan, dan membungkuk melihat mata kuningan itu. \"Terbuka,\" katanya. \"Dua singa lengkap.\" Lalu ia mengetuk kepala kereta dengan buku jarinya. \"Kau tak tahu kau sudah selesai, ya? Kau cuma tak disuruh apa-apa lagi.\"",
+      "Malam kedua, Asiong datang paling akhir. Ia baru sepuluh tahun dan selalu ingin jadi kepala. Lima pasak tertancap. Kereta meraba kepala, ekor, kepala, ekor, kepala, lalu tiba di lubang kosong dengan mata terpejam. Ada kartu untuk itu: tetap terpejam, geser ke kanan. Kereta bergeser, meraba kosong, bergeser lagi. Meilin lupa bahwa ia memasang rel lebih panjang daripada papan, menembus celah pintu dan menyusuri gang untuk percobaan. Fikri berlari mengejar kereta itu sampai ke depan warung martabak, dan ketika ia menangkapnya, mata kuningan itu masih terpejam. Suk Ahan tertawa sampai terbatuk. \"Keretamu tak salah. Ia sedang mencari ekor untuk Asiong. Kalau relnya sampai ke laut, ia akan mencarinya sampai ke laut.\"",
+      "Esok sorenya Suk Ahan mengajukan keluhan resmi. \"Barongsai saja tahu cara berpamitan. Di akhir pertunjukan ia menunduk memberi hormat. Keretamu diam saja seperti mesin mogok, atau lari seperti maling ayam.\" Meilin membawa bambu dan dua lampion kertas dari Pasar Pagi. Di ujung papan barisan ia mendirikan Menara Lampion, tiang bambu bertingkat dua: lampion emas di puncak, lampion soga, merah tua seperti kain kepala singa yang sudah lama dipakai, setingkat di bawahnya. Dari kereta ia menarik seutas tali ke lampion emas.",
+      "Lalu Meilin menyelipkan satu kartu baru di petak yang dulu kosong, baris mata terbuka, kolom lubang kosong. Bunyinya: jangan tancapkan apa pun, jangan bergeser, tarik tali emas. Di papan perintah ia juga menambah satu baris untuk lampion emas dan membiarkan baris itu kosong seluruhnya. \"Kalau keretanya sudah di baris lampion, tak ada kartu yang bisa menyuruhnya bergerak lagi,\" katanya. Fikri memandangi baris kosong itu lama. \"Jadi lampion emas itu bukan aturan berhenti yang baru. Ia petak kosong yang sengaja dibuat dan diberi nama.\" Meilin mengangguk. Malam itu, dengan empat pemain, kereta meraba kepala, ekor, kepala, ekor, lalu tiba di lubang kosong dengan mata terbuka dan menarik tali. Lampion emas menyala. Suk Ahan melihatnya dari kursi tanpa bangkit.",
+      "Tetapi malam keempat Asiong datang lagi, sendirian di ujung barisan, dan lampion emas tak menyala. Kereta tiba di lubang kosong dengan mata terpejam, dan kartu lama masih ada di petak itu. Fikri sudah menebak apa yang terjadi dan berdiri di pintu, siap menangkap. \"Lampionmu cuma mengubah cara keretamu berhenti kalau barisannya genap,\" katanya terengah-engah, kereta di pelukannya. \"Kalau ganjil, ia masih lari ke gang.\"",
+      "Meilin mencabut kartu \"tetap terpejam, geser ke kanan\" dari papan perintah. Di tempatnya ia menyelipkan kartu baru: jangan tancapkan apa pun, jangan bergeser, tarik tali soga. Lalu ia menarik tali kedua ke lampion soga dan menambah satu baris kosong lagi di papan perintah. \"Kenapa tak dari dulu?\" tanya Fikri. \"Karena dulu aku belum tahu persis di mana keretaku tersesat,\" jawab Meilin. \"Sekarang aku tahu. Kalau ia sampai di lubang kosong dengan mata terpejam, tak akan ada pasak lagi di kanannya. Pemain selalu menancap dari kiri, tak pernah melompat. Mencari terus tak akan menemukan apa-apa.\"",
+      "Malam kelima hanya tiga pemain yang datang: Fikri, Meilin, dan Asiong. Kereta meraba kepala, ekor, kepala, lalu tiba di lubang kosong dengan mata terpejam dan menarik tali. Lampion soga menyala, merah tua di bawah lampion emas yang padam. Tak ada yang berlari ke gang. Asiong cemberut, merasa lampu merah itu menyala karena dirinya. Suk Ahan menepuk bahunya. \"Lampion itu tidak menilai kau. Ia cuma menjawab satu pertanyaan: habiskah barisan malam ini dipasangkan? Malam ini jawabannya tidak, itu saja.\" Lalu ia menyodorkan sepasang simbal. \"Lagi pula, singa butuh pemain simbal. Tanpa simbal, singa tak tahu kapan harus mengangguk.\"",
+      "Fikri bertanya apakah sekarang Mesin Pasang bisa mengerjakan lebih banyak hal. Suk Ahan menggeleng. \"Lampion itu tak membuat keretamu lebih pintar. Ia hanya membuatnya berterus terang.\" Untuk membuktikannya, Meilin mengambil kereta tua dari rak, kereta yang dulu dirakit kakeknya untuk menghitung timba kapal keruk. Ia mencari setiap petak kosong di papan perintah kereta tua itu dan menyelipkan kartu yang sama di semuanya: jangan sentuh apa pun, jangan bergeser, tarik tali emas. Kereta tua itu berhenti di tempat yang sama seperti dulu, setelah langkah yang sama, ditambah satu tarikan tali. \"Apa pun yang bisa dikerjakan kereta berlampion bisa dikerjakan kereta tanpa lampion,\" kata Meilin. \"Lampionnya cuma cara bilang sudah.\"",
+      "Fikri justru makin bersemangat. \"Kita buat alat yang memasang tali soga di kereta siapa saja! Alat itu cari tahu di mana kereta akan tersesat, lalu pasang talinya di situ. Tak ada lagi kereta yang lari ke laut.\" Meilin terdiam lama. Ia ingat kenapa ia bisa memasang tali soga di keretanya sendiri: karena ia tahu persis petak mana yang membuatnya tersesat. Malam itu ia bermimpi rel Mesin Pasang memanjang melewati gang, melewati kolong bekas tambang yang airnya memantulkan bulan, melewati laut, lalu naik ke laut bintang. Ribuan kereta buatan orang lain menggelinding di atasnya, mata mereka terpejam atau terbuka, dan tak seorang pun tahu kereta mana yang kelak berhenti.",
+      "Esok harinya Fikri membawa catatan kuliahnya. Dosennya memang membicarakan keadaan berhenti, keadaan terima dan tolak, tetapi lalu berkata bahwa buku tetap memakai aturan lama: mesin berhenti bila tak ada instruksi. Alasannya, aturan itu membuat bukti masalah penghentian terasa wajar dan mudah ditunjukkan. Di bukti itu ada mesin kecil bernama J yang diam bila mulai di atas kosong, dan bila tidak, mengembara ke kanan selamanya. \"Mirip keretamu sebelum diberi tali soga,\" kata Fikri. Fikri juga menceritakan bagian lain catatannya: bila ada alat yang memasang tali soga di setiap kereta, masalah penghentian akan terpecahkan, padahal di bab berikutnya masalah itu dibuktikan tak terputuskan. Meilin membuka buku catatan Mesin Pasang dan, di halaman pertama, tetap menulis aturan dasarnya seperti semula: kereta selesai bila tak ada kartu untuknya.",
+      "Pada malam Cap Go Meh, enam pemain berbaris di papan. Kereta meraba kepala, ekor, kepala, ekor, kepala, ekor, lalu menarik tali emas. Tiga singa lengkap berangkat ke jalan, diiringi tambur Suk Ahan, gong Fikri, dan simbal Asiong yang berjalan paling depan dengan dada membusung. Gudang ditinggal kosong. Di sudut, rel yang dulu menjulur ke gang sudah tergulung rapi. Di ujung papan barisan, Menara Lampion masih menyala emas.",
+      "Larut malam, Suk Ahan pulang lebih dulu karena lututnya tak lagi kuat mengikuti arak-arakan. Ia duduk di kursinya dan memandangi kereta kuningan yang diam dengan mata terbuka di bawah lampion emas. Ia ingat bengkel kapal keruk, ingat rantai timba yang berputar siang malam dan baru berhenti kalau mandor menarik tuas. \"Mesin yang baik tahu kapan ia selesai,\" gumamnya. Lalu ia ingat kereta tua yang dulu lari ke gang, dan tersenyum. \"Tapi mesin yang jujur juga boleh diam saja, asal kita tahu cara membaca diamnya.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/keadaan-berhenti/cerpen-intermezzo-1.webp",
+        "caption": "Malam ketiga di sanggar Suk Ahan: lampion emas menyala untuk pertama kalinya di puncak Menara Lampion, kereta berkepala singa kuningan diam di lubang kosong dengan mata terbuka, dan Suk Ahan menoleh dari kursinya tanpa bangkit.",
+        "quote": "Jadi lampion emas itu bukan aturan berhenti yang baru. Ia petak kosong yang sengaja dibuat dan diberi nama."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/keadaan-berhenti/cerpen-intermezzo-2.webp",
+        "caption": "Asiong memeluk sepasang simbal di ujung papan barisan, lampion soga menyala di tingkat bawah menara, dan Suk Ahan menepuk bahunya.",
+        "quote": "Lampion itu tidak menilai kau. Ia cuma menjawab satu pertanyaan."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Papan barisan berlubang dengan pasak timah",
+        "texConcept": "Pita mesin Turing berisi coretan $1$ dan kosong $0$",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0\\,\\ldots",
+        "explanation": "Setiap lubang adalah satu petak. Pasak adalah coretan, lubang kosong adalah simbol kosong."
+      },
+      {
+        "storyElement": "Sumbat kuningan berbentuk kepala naga di ujung kiri papan",
+        "texConcept": "Simbol awal $\\triangleright$ di petak $0$",
+        "formula": "\\triangleright",
+        "explanation": "Penanda ujung kiri pita; kepala mulai di petak sebelah kanannya."
+      },
+      {
+        "storyElement": "Kereta berkepala singa kuningan di atas rel",
+        "texConcept": "Kepala baca-tulis yang membaca satu petak dan bergeser",
+        "formula": "D \\in \\{L, R, N\\}",
+        "explanation": "Kereta hanya meraba satu lubang pada satu waktu dan bergeser ke kanan atau diam."
+      },
+      {
+        "storyElement": "Mata terbuka: belum ada kepala yang menunggu",
+        "texConcept": "Keadaan $q_0$ mesin genap",
+        "formula": "q_0",
+        "explanation": "Sejauh ini banyaknya coretan yang dibaca genap."
+      },
+      {
+        "storyElement": "Mata terpejam: ada satu kepala yang menunggu ekornya",
+        "texConcept": "Keadaan $q_1$ mesin genap",
+        "formula": "q_1",
+        "explanation": "Sejauh ini banyaknya coretan yang dibaca ganjil."
+      },
+      {
+        "storyElement": "Papan kartu perintah berpetak di punggung kereta",
+        "texConcept": "Tabel mesin dan fungsi transisi $\\delta$",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "explanation": "Setiap kartu adalah satu instruksi untuk satu pasangan keadaan dan simbol."
+      },
+      {
+        "storyElement": "Tiga kartu pertama Meilin",
+        "texConcept": "Tiga instruksi mesin genap",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "explanation": "Kereta tidak pernah mencabut atau menancapkan pasak; ia hanya berganti mata dan bergeser."
+      },
+      {
+        "storyElement": "Petak kosong di baris mata terbuka, kolom lubang kosong",
+        "texConcept": "Celah tabel di $\\langle q_0, 0 \\rangle$",
+        "formula": "\\delta(q_0, 0)\\uparrow",
+        "explanation": "Di celah tabel mesin mungkin berhenti; di sinilah mesin genap berhenti pada masukan genap."
+      },
+      {
+        "storyElement": "Kereta yang diam tanpa bunyi pada malam pertama",
+        "texConcept": "Berhenti karena tak ada instruksi",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}",
+        "explanation": "Definisi berhenti bab ini: tak ada instruksi untuk keadaan dan simbol yang sedang dibaca."
+      },
+      {
+        "storyElement": "Kereta yang lari ke gang mencari ekor untuk Asiong",
+        "texConcept": "Mesin genap pada masukan ganjil tak pernah berhenti",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "explanation": "Pita berisi kosong tanpa batas ke kanan, jadi instruksi yang sama berlaku selamanya."
+      },
+      {
+        "storyElement": "Menara Lampion dari bambu",
+        "texConcept": "Keadaan berhenti khusus sebagai anggota $Q$",
+        "formula": "h, r \\in Q",
+        "explanation": "Lampion mendapat baris sendiri di papan perintah, seperti keadaan lain."
+      },
+      {
+        "storyElement": "Lampion emas",
+        "texConcept": "Keadaan berhenti $h$ (menerima)",
+        "formula": "h",
+        "explanation": "Kereta yang selesai dan menjawab ya menarik tali emas."
+      },
+      {
+        "storyElement": "Kartu jangan tancap, jangan bergeser, tarik tali emas",
+        "texConcept": "Instruksi baru contoh pertama",
+        "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle",
+        "explanation": "Menulis ulang simbol yang sama dan tidak bergeser; hanya keadaan yang berganti."
+      },
+      {
+        "storyElement": "Baris lampion yang dibiarkan kosong seluruhnya",
+        "texConcept": "Tak ada instruksi yang keluar dari $h$ dan $r$",
+        "formula": "\\delta(h, \\sigma)\\uparrow,\\ \\delta(r, \\sigma)\\uparrow",
+        "explanation": "Karena itu masuk ke keadaan berhenti berarti berhenti, juga menurut definisi lama."
+      },
+      {
+        "storyElement": "Lampion soga",
+        "texConcept": "Keadaan tolak $r$",
+        "formula": "r",
+        "explanation": "Kereta yang selesai dan menjawab tidak menarik tali soga."
+      },
+      {
+        "storyElement": "Kartu pencari ekor dicabut, diganti kartu tarik tali soga",
+        "texConcept": "Contoh kedua: mengganti putaran dengan instruksi menuju $r$",
+        "formula": "\\delta(q_1, 0) = \\langle r, 0, N \\rangle",
+        "explanation": "Masukan ganjil yang dulu membuat mesin berjalan selamanya kini ditolak dalam waktu berhingga."
+      },
+      {
+        "storyElement": "\"Sekarang aku tahu di mana keretaku tersesat\"",
+        "texConcept": "Pengetahuan khusus tentang mesin genap",
+        "explanation": "Penggantian dengan $r$ aman karena di $\\langle q_1, 0 \\rangle$ tak ada coretan lagi di kanan pada masukan berbentuk deret coretan."
+      },
+      {
+        "storyElement": "\"Lampion itu tidak menilai kau\"",
+        "texConcept": "Menerima dan menolak hanya jawaban ya atau tidak",
+        "explanation": "Menerima berarti berhenti di $h$, menolak berarti berhenti di $r$; keduanya menjawab pertanyaan yang dikerjakan mesin."
+      },
+      {
+        "storyElement": "\"Ia hanya membuatnya berterus terang\"",
+        "texConcept": "Tak ada daya hitung yang bertambah",
+        "explanation": "Keadaan berhenti membuat penerimaan dan penolakan eksplisit, bukan memperluas apa yang bisa dihitung."
+      },
+      {
+        "storyElement": "Kereta tua kakek yang semua petak kosongnya diisi kartu tarik tali emas",
+        "texConcept": "Mengubah mesin sembarang menjadi mesin berkeadaan berhenti tunggal",
+        "formula": "\\delta'(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+        "explanation": "Berhenti di tempat yang sama, dengan pita yang sama, satu langkah lebih lambat."
+      },
+      {
+        "storyElement": "Alat pemasang tali soga untuk setiap kereta di dunia",
+        "texConcept": "Prosedur yang akan memecahkan masalah penghentian",
+        "explanation": "Kalau setiap mesin bisa diubah menjadi mesin yang selalu berhenti di $h$ atau $r$, masalah penghentian terputuskan; padahal bab berikutnya membuktikan sebaliknya."
+      },
+      {
+        "storyElement": "Mesin J di catatan kuliah Fikri",
+        "texConcept": "Mesin dalam bukti masalah penghentian di bab Ketakterputusan",
+        "explanation": "Berhenti bila mulai di atas kosong, mengembara ke kanan selamanya bila tidak; definisi lama membuatnya sederhana."
+      },
+      {
+        "storyElement": "Halaman pertama buku catatan Mesin Pasang",
+        "texConcept": "Definisi berhenti yang dipertahankan naskah",
+        "formula": "\\text{berhenti} \\iff \\delta(q, \\sigma)\\uparrow",
+        "explanation": "Naskah tetap memakai definisi asli karena membuat bukti masalah penghentian intuitif."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mimin si Mentilin dan Dua Lentera",
+    "subtitle": "Dongeng ceria tentang mentilin kecil bermata besar yang menghitung barisan untuk Pawai Singa Daun, kukang tua yang lambat tetapi bijak, dan seekor landak yang datang sendirian, di hutan pelawan Pulau Bangka",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pawai Singa Daun",
+        "text": "Di hutan pelawan, pohon-pohonnya berbatang merah seperti dicat senja. Malam ini bulan bulat, dan hewan-hewan hutan bersiap untuk Pawai Singa Daun! Singa daun dibuat dari daun pelawan yang dirangkai. Satu singa daun dibawa dua hewan: satu di depan jadi kepala, satu di belakang jadi ekor. Pelanduk, Tupai, Musang, dan Burung Murai berbaris di atas batang kayu yang rebah. \"Cukupkah kita untuk singa-singa daun ini?\" tanya Tupai.",
+        "image": "/images/keadaan-berhenti/fabel-1.webp",
+        "parentTip": "Satu singa butuh dua pembawa. Ajak anak memasangkan kaus kaki atau sandal di rumah, lalu tanyakan: adakah yang tidak kebagian pasangan?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Mimin Menghitung",
+        "text": "Mimin si mentilin kecil punya mata yang besar sekali. Ia melompat dari ujung batang kayu dan menghitung sambil lompat-lompat. \"Kepala!\" Ia memejamkan satu matanya, tanda ada kepala yang menunggu. \"Ekor!\" Matanya terbuka lagi. \"Kepala! Ekor!\" Lalu batang kayunya habis. Mimin diam saja di ujung batang, kedua matanya terbuka lebar. Teman-temannya saling pandang. \"Mimin, sudah selesai? Kok diam saja?\"",
+        "image": "/images/keadaan-berhenti/fabel-2.webp",
+        "parentTip": "Mimin selesai, tetapi tidak memberi tahu siapa pun. Tanyakan kepada anak: bagaimana teman-temannya bisa tahu Mimin sudah selesai?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lala Datang Sendirian",
+        "text": "Malam berikutnya, datang Lala si landak dengan duri-durinya yang berkilau. Kini ada lima hewan. Mimin menghitung lagi. \"Kepala! Ekor! Kepala! Ekor! Kepala!\" Satu matanya terpejam. Batang kayunya habis, tetapi Mimin tidak berhenti. Ia terus melompat ke dalam hutan yang gelap. \"Aku cari ekor untuk Lala!\" serunya dari kejauhan. Lompat, lompat, lompat. Tak ada siapa-siapa di sana, dan Mimin tak pulang-pulang.",
+        "image": "/images/keadaan-berhenti/fabel-3.webp",
+        "parentTip": "Mimin mencari sesuatu yang tidak ada, jadi ia tak akan pernah selesai. Ajak anak berpikir: kapan sebaiknya kita berhenti mencari?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Lentera dari Tok Kukang",
+        "text": "Pelan sekali, Tok Kukang yang sudah tua datang membawa dua lentera kecil. Yang satu bercahaya emas, yang satu merah tua. \"Mimin, dengar baik-baik,\" katanya lambat-lambat. \"Kalau batang kayunya habis dan matamu terbuka, angkat lentera emas. Kalau batang kayunya habis dan matamu terpejam, jangan masuk hutan. Angkat lentera merah, lalu tetaplah di sini.\" Mimin mengangguk sampai telinganya bergoyang.",
+        "image": "/images/keadaan-berhenti/fabel-4.webp",
+        "parentTip": "Lentera emas berarti \"selesai, semua berpasangan\". Lentera merah berarti \"selesai, ada yang tanpa pasangan\". Dua-duanya artinya selesai. Mainkan bersama: angkat tangan kanan atau tangan kiri sesudah menghitung."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Lala Memukul Tabuh",
+        "text": "Malam pawai tiba. Mimin menghitung lima hewan, dan di ujung batang kayu ia mengangkat lentera merah. Ia tidak lari ke hutan. Lala menunduk sedih. \"Lentera merah itu karena aku, ya?\" Tok Kukang tersenyum. \"Lentera merah tidak marah padamu. Ia hanya bilang ada satu kepala tanpa ekor. Nah, pawai butuh pemukul tabuh!\" Maka Lala berjalan paling depan, memukul tabuh kayu, dum, dum, dum, dan dua singa daun menari di belakangnya di bawah bulan.",
+        "image": "/images/keadaan-berhenti/fabel-5.webp",
+        "parentTip": "Menjawab \"tidak\" juga sebuah jawaban yang baik, asal diberikan dengan jelas. Tanyakan kepada anak: lebih enak mana, Mimin yang lari ke hutan atau Mimin yang mengangkat lentera merah?"
+      }
+    ],
+    "moral": "Selesai pun perlu diberitahukan. Kalau semua sudah berpasangan, angkat lentera emas. Kalau ada yang tanpa pasangan, jangan mencari ke hutan yang kosong selamanya; angkat lentera merah, katakan dengan jujur, lalu carikan tempat yang lain untuk teman yang tersisa."
+  },
+  "poem": {
+    "title": "Pantun Berkait Menara Lampion",
+    "subtitle": "Sembilan bait pantun berkait, baris kedua dan keempat setiap bait menjadi baris pertama dan ketiga bait berikutnya, tentang kereta yang berhenti diam-diam, kereta yang mencari ekor selamanya, dan dua lampion yang membuat selesai menjadi terang, dari sanggar barongsai di Pangkalpinang",
+    "image": "/images/keadaan-berhenti/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Tambur dipukul di Pasar Pagi,",
+          "kepala dan ekor berbaris rapi,",
+          "kereta kuningan meraba lagi,",
+          "pasak demi pasak dihitung pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Kepala dan ekor berbaris rapi,",
+          "satu singa dua pemain,",
+          "pasak demi pasak dihitung pasti,",
+          "mata terbuka, terpejam bergantian."
+        ]
+      },
+      {
+        "lines": [
+          "Satu singa dua pemain,",
+          "lubang kosong di ujung papan,",
+          "mata terbuka, terpejam bergantian,",
+          "tak ada kartu, kereta pun diam."
+        ]
+      },
+      {
+        "lines": [
+          "Lubang kosong di ujung papan,",
+          "Asiong datang seorang diri,",
+          "tak ada kartu, kereta pun diam,",
+          "tapi yang terpejam terus berlari."
+        ]
+      },
+      {
+        "lines": [
+          "Asiong datang seorang diri,",
+          "rel menjulur menembus gang,",
+          "tapi yang terpejam terus berlari,",
+          "mencari ekor yang tak kunjung datang."
+        ]
+      },
+      {
+        "lines": [
+          "Rel menjulur menembus gang,",
+          "Meilin menyelipkan kartu baru,",
+          "mencari ekor yang tak kunjung datang,",
+          "diganti tali lampion soga dulu."
+        ]
+      },
+      {
+        "lines": [
+          "Meilin menyelipkan kartu baru,",
+          "lampion emas di puncak menara,",
+          "diganti tali lampion soga dulu,",
+          "jawaban tidak kini bersuara."
+        ]
+      },
+      {
+        "lines": [
+          "Lampion emas di puncak menara,",
+          "kereta tak bertambah pandai,",
+          "jawaban tidak kini bersuara,",
+          "hanya selesai yang kini terurai."
+        ]
+      },
+      {
+        "lines": [
+          "Kereta tak bertambah pandai,",
+          "tambur dipukul di Pasar Pagi,",
+          "hanya selesai yang kini terurai,",
+          "kereta kuningan meraba lagi."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun berkait adalah bentuk pantun Melayu yang bait-baitnya saling mengunci: baris kedua dan keempat sebuah bait diulang sebagai baris pertama dan ketiga bait berikutnya. Bentuk ini dipilih karena mirip cara kereta Meilin bekerja, membawa yang baru dibaca ke langkah berikutnya, satu petak demi satu petak. Bait pertama sampai ketiga menggambarkan mesin genap yang berhenti diam-diam di celah tabel. Bait keempat dan kelima adalah putaran abadi δ(q₁, 0) = ⟨q₁, 0, R⟩. Bait keenam dan ketujuh memasang lampion soga dan emas, yaitu keadaan r dan h. Bait kedelapan mengulang pesan naskah: tak ada daya hitung yang bertambah. Bait terakhir mengunci kembali ke bait pertama, seperti barisan baru yang menunggu dihitung besok malam. Baris-baris sampiran tidak selalu berima sempurna dengan isinya, kebebasan yang lazim dalam pantun berkait lisan."
+  },
+  "verse": {
+    "surahTitle": "Lampion di Ujung Barisan",
+    "subtitle": "Sembilan ayat alegoris tentang diam yang tak bernama, pencarian yang tak berujung, lampion yang dinyalakan, dan kejujuran untuk berkata tidak",
+    "invocation": "Dengan kesabaran pelatih yang menghitung kepala dan ekor sampai serak, dan dengan keberanian untuk mengumumkan selesai, juga ketika jawabannya tidak.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah barisan yang dihitung satu per satu. Penghitung tidak melompati siapa pun, dan tidak menghitung siapa pun dua kali; ia hanya berganti mata.",
+        "gloss": "Mesin genap bergantian antara $q_0$ dan $q_1$ setiap kali membaca $1$, dan selalu bergeser ke kanan."
+      },
+      {
+        "number": 2,
+        "text": "Ada penghitung yang diam karena tak ada lagi yang menyuruhnya. Diamnya benar, tetapi tak bernama, dan orang harus membungkuk untuk membacanya.",
+        "gloss": "Mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi; untuk tahu jawabannya, lihat keadaan terakhir."
+      },
+      {
+        "number": 3,
+        "text": "Dan ada penghitung yang terus berjalan mencari pasangan bagi yang tersisa, melewati lubang-lubang kosong, melewati gang, sampai ke laut. Yang dicarinya tidak ada, dan ia tidak tahu.",
+        "gloss": "$\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$: pada masukan ganjil mesin genap tak pernah berhenti."
+      },
+      {
+        "number": 4,
+        "text": "Maka dinyalakanlah lampion di ujung barisan, dan diamnya penghitung diberi nama. Lampion itu bagian dari penghitung, bukan tamu dari luar.",
+        "gloss": "Keadaan berhenti $h \\in Q$; instruksi baru $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$."
+      },
+      {
+        "number": 5,
+        "text": "Dari lampion itu tak ada jalan keluar. Siapa yang sampai kepadanya, berhenti. Demikianlah selesai menjadi sebuah tempat, bukan sekadar kehabisan perintah.",
+        "gloss": "$\\delta(h, \\sigma)$ tak terdefinisi untuk setiap $\\sigma$; masuk ke $h$ berarti berhenti."
+      },
+      {
+        "number": 6,
+        "text": "Lalu dinyalakanlah lampion kedua bagi yang tersisa. Pencarian yang sia-sia dicabut, dan sebagai gantinya ditarik seutas tali. Jawaban tidak, yang dulu tak pernah tiba, kini tiba dalam waktunya.",
+        "gloss": "Putaran diganti dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$; masukan ganjil kini ditolak di $r$."
+      },
+      {
+        "number": 7,
+        "text": "Ketahuilah, lampion tidak menambah kepandaian penghitung. Apa yang sanggup ia hitung sebelum lampion dinyalakan, itu pula yang sanggup ia hitung sesudahnya.",
+        "gloss": "Tak ada daya hitung yang bertambah dengan menambahkan keadaan berhenti khusus."
+      },
+      {
+        "number": 8,
+        "text": "Tali kedua hanya bisa dipasang oleh yang tahu di mana penghitungnya tersesat. Tak ada tangan yang sanggup memasangnya pada setiap penghitung yang pernah dibuat.",
+        "gloss": "Pengayaan: mengubah setiap mesin menjadi mesin yang selalu berhenti di $h$ atau $r$ akan memecahkan masalah penghentian."
+      },
+      {
+        "number": 9,
+        "text": "Maka simpanlah aturan yang paling sederhana di halaman pertama: penghitung selesai bila tak ada lagi yang menyuruhnya. Dari kesederhanaan itu, kelak, batas segala penghitung akan diperlihatkan.",
+        "gloss": "Naskah mempertahankan definisi lama karena membuat bukti masalah penghentian intuitif dan mudah ditunjukkan."
+      }
+    ],
+    "closingReflection": "Bagian ini mengajarkan bahwa selesai bisa diam, bisa juga diumumkan. Mesin yang mengumumkan selesainya tidak lebih pandai daripada mesin yang diam, hanya lebih jujur kepada yang menunggunya. Dan jawaban tidak, bila memang bisa diketahui, lebih baik diucapkan daripada dicari tanpa akhir di lorong yang kosong."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Perlukah Mesin Punya Tempat untuk Selesai?",
+    "setting": "Di sanggar barongsai dekat Pasar Pagi Pangkalpinang, larut malam setelah latihan, ketika kepala-kepala singa sudah digantung di rak, Menara Lampion di ujung papan barisan masih menyala emas, dan sebuah kereta kuningan diam di atas rel dengan mata terbuka",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah kereta yang diam itu. Menurut definisi kita di bab ini, kapan sebuah mesin Turing berhenti?",
+        "choices": [
+          {
+            "label": "Ketika ia berada dalam keadaan $q$, membaca simbol $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi.",
+            "nextId": "t2",
+            "insight": "Tepat. Fungsi transisi itu parsial, dan setiap pasangan tanpa instruksi adalah tempat mesin bisa berhenti. Tak ada keadaan istimewa untuk selesai."
+          },
+          {
+            "label": "Ketika ia sudah menyelesaikan tugasnya dan mendapat jawaban.",
+            "nextId": "t2",
+            "insight": "Mesin tidak tahu kapan tugasnya selesai. Ia berhenti semata-mata karena tidak ada instruksi untuk keadaan dan simbol yang sedang dihadapinya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ingat mesin genap: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Pada masukan empat coretan, di mana ia berhenti?",
+        "choices": [
+          {
+            "label": "Di kosong pertama, dalam keadaan $q_0$, karena tidak ada instruksi untuk $\\langle q_0, 0 \\rangle$.",
+            "nextId": "t3",
+            "insight": "Benar. Setelah empat langkah ia membaca $0$ dalam keadaan $q_0$, dan sel itu di tabelnya kosong."
+          },
+          {
+            "label": "Di coretan terakhir, dalam keadaan $q_1$.",
+            "nextId": "t3",
+            "insight": "Di coretan terakhir ada instruksi $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, jadi mesin masih bergeser. Ia baru berhenti di kosong pertama, dalam keadaan $q_0$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dan pada masukan tiga coretan?",
+        "choices": [
+          {
+            "label": "Ia tiba di kosong pertama dalam keadaan $q_1$, lalu bergeser ke kanan selamanya.",
+            "nextId": "t4",
+            "insight": "Tepat. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku di setiap petak kosong, dan pita kosong tak berbatas ke kanan. Mesin tak pernah berhenti."
+          },
+          {
+            "label": "Ia berhenti di kosong pertama dalam keadaan $q_1$.",
+            "nextId": "t4",
+            "insight": "Di $\\langle q_1, 0 \\rangle$ ada instruksi, jadi mesin tidak berhenti. Ia terus bergeser ke kanan di atas kosong tanpa akhir."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Banyak buku memberi mesin keadaan khusus $h$, keadaan berhenti, tempat mesin masuk ketika pekerjaannya selesai. Apakah $h$ sesuatu di luar mesin?",
+        "choices": [
+          {
+            "label": "Tidak. $h$ adalah anggota himpunan keadaan $Q$.",
+            "nextId": "t5",
+            "insight": "Benar, naskah menulis $h \\in Q$. Mesin dengan keadaan berhenti tetap kuadrupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ biasa."
+          },
+          {
+            "label": "Ya, $h$ adalah tanda di luar mesin yang menyala saat mesin berhenti.",
+            "nextId": "t5",
+            "insight": "Lampion di cerita kita memang tampak di luar kereta, tetapi dalam naskah $h \\in Q$: ia keadaan mesin seperti $q_0$ dan $q_1$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila mesin masuk ke $h$ dan ia harus berhenti di sana, instruksi apa yang boleh keluar dari $h$?",
+        "choices": [
+          {
+            "label": "Tidak ada. $\\delta(h, \\sigma)$ harus tak terdefinisi untuk setiap $\\sigma$.",
+            "nextId": "t6",
+            "insight": "Tepat. Maka masuk ke $h$ berarti berhenti, juga menurut definisi lama. Keadaan berhenti adalah celah tabel yang disengaja dan diberi nama."
+          },
+          {
+            "label": "Satu instruksi yang membawa mesin kembali ke $q_0$.",
+            "nextId": "t6",
+            "insight": "Kalau ada instruksi keluar dari $h$, mesin akan berjalan lagi dan $h$ bukan tempat berhenti. Baris $h$ di tabel harus kosong."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah menambahkan satu instruksi pada mesin genap agar ia masuk ke $h$ bila masukannya genap. Instruksi apa?",
+        "choices": [
+          {
+            "label": "$\\delta(q_0, 0) = \\langle h, 0, N \\rangle$.",
+            "nextId": "t7",
+            "insight": "Benar. Instruksi itu mengisi celah $\\langle q_0, 0 \\rangle$, menulis ulang $0$, tidak menggeser kepala, dan hanya mengganti keadaan menjadi $h$."
+          },
+          {
+            "label": "$\\delta(q_1, 0) = \\langle h, 0, N \\rangle$.",
+            "nextId": "t7",
+            "insight": "Mesin membaca kosong dalam keadaan $q_1$ justru bila masukannya ganjil. Untuk masukan genap, celah yang diisi adalah $\\langle q_0, 0 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Setelah ditambah $h$, apakah mesin itu kini berhenti pada masukan ganjil?",
+        "choices": [
+          {
+            "label": "Tidak. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ masih ada, jadi ia masih berjalan selamanya.",
+            "nextId": "t8",
+            "insight": "Tepat. Contoh pertama hanya mengubah di mana mesin berhenti pada masukan genap, bukan masukan mana yang membuatnya berhenti."
+          },
+          {
+            "label": "Ya, karena sekarang ia punya keadaan berhenti.",
+            "nextId": "t8",
+            "insight": "Punya $h$ tidak berarti mesin pasti mencapainya. Pada masukan ganjil mesin tidak pernah membaca $0$ dalam keadaan $q_0$, jadi ia tak pernah sampai ke $h$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah lalu mengganti instruksi yang berputar itu. Dengan apa, dan apa akibatnya?",
+        "choices": [
+          {
+            "label": "Dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$; kini masukan ganjil membuat mesin berhenti di keadaan tolak $r$.",
+            "nextId": "t9",
+            "insight": "Benar. Pada tiga coretan mesin berhenti di $r$ setelah empat langkah. Kini setiap deret coretan dijawab: $h$ untuk genap, $r$ untuk ganjil."
+          },
+          {
+            "label": "Dengan $\\delta(q_1, 0) = \\langle q_0, 0, R \\rangle$, supaya mesin kembali ke keadaan awal.",
+            "nextId": "t9",
+            "insight": "Instruksi itu membuat mesin membaca kosong berikutnya dalam keadaan $q_0$ lalu berhenti, sehingga masukan ganjil malah tampak seperti diterima. Naskah memakai keadaan tolak: $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila setiap mesin bisa diberi keadaan berhenti, apakah mesin seperti itu menghitung lebih banyak fungsi daripada mesin yang berhenti karena kehabisan instruksi?",
+        "choices": [
+          {
+            "label": "Tidak. Naskah menegaskan tidak ada daya hitung yang bertambah.",
+            "nextId": "t10",
+            "insight": "Tepat. Setiap mesin bisa diberi $h$ dengan instruksi $\\langle h, \\sigma, N \\rangle$ di setiap celah tabelnya, tanpa mengubah kapan ia berhenti dan apa keluarannya, dan sebaliknya mesin dengan $h$ sudah mesin menurut definisi kita."
+          },
+          {
+            "label": "Ya, karena mesin dengan $r$ bisa menjawab tidak.",
+            "nextId": "t10",
+            "insight": "Mesin dengan $r$ memang menjawab tidak secara eksplisit, tetapi mesin tanpa keadaan khusus pun bisa menjawab dengan berhenti dalam keadaan atau keluaran tertentu. Naskah menegaskan: tidak ada daya hitung yang bertambah."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kita bisa mengganti putaran mesin genap dengan $r$ karena kita tahu persis di mana ia terjebak. Andaikan ada prosedur yang melakukan hal itu pada setiap mesin, sehingga setiap mesin berhenti di $h$ bila aslinya berhenti dan di $r$ bila aslinya berjalan selamanya. Apa yang akan kita dapat?",
+        "choices": [
+          {
+            "label": "Cara memutuskan masalah penghentian, padahal masalah itu tak terputuskan.",
+            "nextId": "t11",
+            "insight": "Benar. Jalankan mesin hasil ubahan, lihat apakah ia berhenti di $h$ atau $r$, dan kita tahu apakah mesin aslinya berhenti. Bab berikutnya membuktikan bahwa ini mustahil; kamu sudah melihat versi fungsi rekursifnya di Bab 30."
+          },
+          {
+            "label": "Mesin yang lebih rapi, tetapi tak ada akibat lain.",
+            "nextId": "t11",
+            "insight": "Akibatnya jauh lebih besar: prosedur itu akan memutuskan masalah penghentian. Karena masalah itu tak terputuskan, prosedur seperti itu tak mungkin ada."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kalau keadaan berhenti begitu jelas, mengapa naskah tetap memakai definisi lama?",
+        "choices": [
+          {
+            "label": "Karena definisi lama membuat bukti masalah penghentian intuitif dan mudah ditunjukkan.",
+            "nextId": "t12",
+            "insight": "Itulah alasan naskah. Dalam bukti itu cukup ada dua nasib, berhenti atau tidak, dan mesin yang mengembara selamanya cukup dibuat dengan satu instruksi yang berputar."
+          },
+          {
+            "label": "Karena keadaan berhenti membuat mesin lebih lambat satu langkah.",
+            "nextId": "t12",
+            "insight": "Satu langkah tambahan memang ada, tetapi bukan itu alasannya. Naskah berkata definisi lama membuat bukti masalah penghentian intuitif dan mudah ditunjukkan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menimbang dua cara berhenti. Mesin kita berhenti ketika tak ada instruksi. Banyak buku memberi mesin keadaan berhenti $h \\in Q$, kadang juga keadaan tolak $r$. Mesin genap bisa diberi $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$, dan putarannya bisa diganti dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$. Hasilnya lebih eksplisit, tetapi tidak lebih kuat. Di bagian berikutnya, keadaan berhenti tunggal akan menjadi syarat pertama mesin berdisiplin."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Meilin · Sanggar Barongsai Pangkalpinang",
+    "authorHandle": "@meilin_mesinpasang",
+    "authorBio": "Lulusan SMK mekatronika. Merakit kereta kuningan dari onderdil kapal keruk untuk sanggar barongsai Akung di dekat Pasar Pagi. Kadang jadi kepala, lebih sering jadi ekor.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Keretaku pernah lari ke gang sampai depan warung martabak, gara-gara satu bocah datang sendirian ke latihan barongsai. Sekarang di ujung papan ada dua lampion. Utas tentang KEADAAN BERHENTI di mesin Turing, dan kenapa lampion itu tidak bikin keretaku lebih pintar:",
+        "likes": "1,3 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mesin Pasang = mesin genap. Mata terbuka (q₀) = belum ada kepala yang nunggu. Mata terpejam (q₁) = ada kepala yang nunggu ekor. Tiap ketemu pasak, ganti mata dan geser kanan.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "likes": "512",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Barisan genap: kereta sampai di lubang kosong dengan mata terbuka. Gak ada kartu buat itu, jadi dia DIAM. Itu definisi berhenti di buku: gak ada instruksi. Masalahnya, Akung harus bangun dan membungkuk buat lihat matanya.",
+        "formula": "\\delta(q_0, 0)\\ \\text{tak terdefinisi}",
+        "likes": "604",
+        "reposts": "121",
+        "reply": {
+          "handle": "@suk_ahan_tambur",
+          "displayName": "Suk Ahan (akun dibikinin cucu)",
+          "time": "4 jam lalu",
+          "text": "Lutut tua ini sudah capek membungkuk tiap malam. Barongsai saja tahu memberi hormat di akhir main."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Barisan ganjil: kereta sampai di lubang kosong dengan mata TERPEJAM. Ada kartunya: tetap terpejam, geser kanan. Pitanya kosong tanpa ujung, jadi dia nyari ekor SELAMANYA. Mesin genap gak pernah berhenti di masukan ganjil.",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "likes": "733",
+        "reposts": "156",
+        "reply": {
+          "handle": "@fikri_gong",
+          "displayName": "Fikri",
+          "time": "4 jam lalu",
+          "text": "Saksi mata. Aku yang lari ngejar. Martabaknya enak sih."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Perbaikan 1: kartu baru di petak kosong (mata terbuka, lubang kosong): jangan sentuh, jangan geser, tarik tali EMAS. Di buku: keadaan berhenti h, dan h itu anggota Q. Baris h di tabel sengaja kosong, jadi masuk h = berhenti.",
+        "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle",
+        "likes": "689",
+        "reposts": "140"
+      },
+      {
+        "index": 6,
+        "text": "5/ Perbaikan 2: cabut kartu pencari ekor, ganti dengan tarik tali SOGA. Keadaan tolak r. Sekarang tiga pemain = lampion soga, empat langkah, selesai. Bisa begini karena aku TAHU persis di petak mana keretaku tersesat.",
+        "formula": "\\delta(q_1, 0) = \\langle r, 0, N \\rangle",
+        "likes": "802",
+        "reposts": "174"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tapi: TAK ADA daya hitung yang bertambah. Kereta mana pun bisa dikasih lampion emas: isi tiap petak kosong dengan kartu (h, simbol yang sama, N). Berhenti di tempat yang sama, satu langkah lebih lambat. Lampion cuma bikin kereta berterus terang.",
+        "formula": "\\delta(q, \\sigma)\\uparrow \\;\\leadsto\\; \\langle h, \\sigma, N \\rangle",
+        "likes": "915",
+        "reposts": "203"
+      },
+      {
+        "index": 8,
+        "text": "7/ Dan jangan mimpi bikin alat yang masang tali soga di SEMUA kereta. Itu sama dengan memecahkan masalah penghentian, yang tak terputuskan. Makanya buku tetap pakai aturan lama, berhenti = gak ada instruksi, karena bukti masalah penghentian jadi gampang. Lampion buat latihan; aturan dasar tetap di halaman satu. Selesai.",
+        "likes": "1,1 rb",
+        "reposts": "297"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sanggar barongsai di Pangkalpinang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Mesin yang diam belum tentu tahu ia selesai; mungkin ia hanya tak disuruh apa-apa lagi.",
+        "resonance": "Menurut definisi kita, mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi, bukan ketika ia tahu tugasnya beres."
+      },
+      {
+        "number": "02",
+        "text": "Keadaan berhenti adalah petak kosong yang sengaja dibuat dan diberi nama.",
+        "resonance": "$h \\in Q$ dan $\\delta(h, \\sigma)$ tak terdefinisi untuk setiap $\\sigma$."
+      },
+      {
+        "number": "03",
+        "text": "Mencari yang tidak ada tidak pernah selesai, betapa pun rajinnya pencari.",
+        "resonance": "Mesin genap pada masukan ganjil menjalankan $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ selamanya."
+      },
+      {
+        "number": "04",
+        "text": "Jawaban tidak yang diucapkan lebih berguna daripada jawaban tidak yang terus ditunda.",
+        "resonance": "Mengganti putaran dengan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$ membuat penolakan terjadi dalam waktu berhingga."
+      },
+      {
+        "number": "05",
+        "text": "Lampion tidak membuat mesin lebih pintar; ia membuatnya berterus terang.",
+        "resonance": "Tidak ada daya hitung yang bertambah dengan menambahkan keadaan berhenti khusus."
+      },
+      {
+        "number": "06",
+        "text": "Menolak bukan menghukum; menolak adalah menjawab tidak dengan jelas.",
+        "resonance": "Berhenti di $r$ berarti jawaban tidak untuk pertanyaan yang dikerjakan mesin, misalnya apakah banyaknya coretan genap."
+      },
+      {
+        "number": "07",
+        "text": "Kau bisa menambal mesinmu sendiri karena kau tahu di mana ia tersesat; kau tak bisa menambal semua mesin di dunia.",
+        "resonance": "Pengayaan: mengubah setiap mesin menjadi mesin yang selalu berhenti di $h$ atau $r$ akan memecahkan masalah penghentian."
+      },
+      {
+        "number": "08",
+        "text": "Aturan yang paling sederhana sering kali yang paling berguna untuk membuktikan hal yang paling dalam.",
+        "resonance": "Naskah tetap memakai berhenti sebagai ketiadaan instruksi, karena membuat bukti masalah penghentian intuitif dan mudah."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Menghitung Kepala dan Ekor",
+    "subtitle": "Catatan batin seorang pelatih barongsai tua pada malam Cap Go Meh, sendirian di sanggar di bawah lampion emas yang dipasang cucunya, Pangkalpinang",
+    "paragraphs": [
+      "Lutut ini sudah tak sanggup ikut arak-arakan, biar anak-anak saja yang membawa singa ke jalan, aku duduk di sini dengan tambur yang masih hangat dan lampion emas yang menyala di atas kepala, dulu aku sendiri yang menghitung, kepala, ekor, kepala, ekor, sampai suaraku serak setiap Cap Go Meh, dan kalau hitungannya jatuh di kepala aku harus memilih siapa yang pulang tanpa singa, itu pekerjaan paling berat dalam setahun, lebih berat dari mengangkat kepala singa yang dari kayu dan kertas itu, sekarang ada kereta kuningan Meilin yang menghitung untukku, dan ada lampion yang menjawab untukku, aku tinggal menoleh.",
+      "Di bengkel kapal keruk dulu semua mesin berhenti dengan cara yang sama, rantai timba berputar siang malam, mengeruk pasir, menuang pasir, mengeruk lagi, dan baru diam kalau mandor menarik tuas, tak pernah ada mesin yang tahu sendiri kapan pekerjaannya beres, kami yang tahu, dari bunyinya, dari getarannya, dari pasir yang sudah tak berkilau lagi, kereta pertama Meilin juga begitu, diam saja di ujung papan, aku yang harus membungkuk membaca matanya, terbuka atau terpejam, dan malam si Asiong itu, astaga, keretanya lari ke gang, si Fikri berlari seperti dikejar anjing, kereta itu tidak salah, ia cuma setia pada kartunya, cari ekor, cari ekor, sampai ke laut kalau relnya sampai ke laut.",
+      "Kata Meilin lampion itu tak membuat keretanya lebih pintar, dan aku yang mengajarinya kalimat itu, tapi malam ini aku ragu sedikit, bukan soal pintar, soal sopan, mesin yang menyalakan lampu ketika selesai itu sopan, seperti singa yang menunduk di akhir pertunjukan, dan mesin yang menyalakan lampu soga alih-alih lari ke laut itu lebih sopan lagi, tapi Fikri bilang di kampusnya buku tetap memakai aturan lama, mesin selesai kalau tak ada perintah, karena dengan aturan itu mereka bisa membuktikan ada pertanyaan yang tak bisa dijawab mesin mana pun, aneh, aturan yang paling tak sopan justru yang dipakai untuk membuktikan hal yang paling dalam, sudahlah, tambur di jalan sudah terdengar mendekat, mereka pulang, tiga singa lengkap, dan Asiong di depan dengan simbalnya."
+    ]
+  },
+  "song": {
+    "title": "Tarik Tali Lampion",
+    "artist": "Kelompok Dambus Gang Pasar Pagi",
+    "album": "Almanak Mesin Turing · Lagu Keenam",
+    "tempo": "104 BPM · Irama dambus Bangka",
+    "keySignature": "A Minor",
+    "coverImage": "/images/keadaan-berhenti/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di gang Pasar Pagi tambur berbunyi,",
+          "kepala dan ekor berbaris lagi,",
+          "kereta kuningan meraba lubang,",
+          "mata terbuka, mata terpejam bergantian datang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Habis barisan, kereta pun diam,",
+          "tak ada kartu di lubang yang hitam,",
+          "tapi Asiong datang sendiri,",
+          "kereta berlari mencari ekor ke tepi."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tarik tali lampion, tarik talinya,",
+          "emas bila genap, soga bila ganjilnya,",
+          "jangan cari ekor ke ujung dunia,",
+          "kata tidak pun sebuah jawabannya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu yang berputar dicabut perlahan,",
+          "tali soga dipasang sebagai gantian,",
+          "karena Meilin tahu di mana tersesat,",
+          "di lubang kosong dengan mata terpejam rapat."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampion tak membuat kereta pandai,",
+          "hanya berterus terang bila usai,",
+          "dan tali soga untuk semua kereta di dunia,",
+          "tak ada tangan yang sanggup memasangnya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tarik tali lampion, emas menyala,", "barisan lengkap, singa pun menari di jalan raya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan iringan dambus, alat musik petik Melayu Bangka yang ujung lehernya diukir seperti kepala rusa, ditemani gendang dan gong kecil, lalu pada reff disusupi pukulan tambur dan simbal barongsai. Bait 1 dan 2 dipetik ringan, setiap baris ditutup satu petikan pendek seperti kereta yang meraba lubang. Pada baris \"kereta berlari mencari ekor ke tepi\", dambus mengulang satu pola pendek berkali-kali dan makin cepat, meniru putaran yang tak pernah selesai. Reff tiba-tiba dibuka dengan satu pukulan gong dan simbal serentak, seperti tali yang ditarik. Bridge hampir tanpa iringan, hanya dambus dan suara. Outro ditutup dengan satu pukulan gong panjang yang dibiarkan bergema, lalu diam, karena lagu ini, tidak seperti kereta di bait kedua, tahu kapan harus selesai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Papan Barisan, Rel, dan Menara Lampion",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari gang dekat Pasar Pagi Pangkalpinang ke sebuah sanggar barongsai, mengikuti kereta kuningan di atas papan barisan, lalu merasakan beda antara diam yang tak bernama, pencarian yang tak berujung, dan lampion yang menyala saat pekerjaan selesai.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Gang yang Penuh Bunyi Tambur",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di gang sempit pada senja hari. Dari sebuah pintu gudang yang terbuka terdengar tambur, gong, dan simbal. Di dalam, kepala-kepala singa tergantung di rak, matanya berkilau. Di lantai terbentang papan panjang berlubang, beberapa lubangnya sudah berisi pasak timah. Tariklah napas, dan perhatikan rel kecil di atas papan, dengan kereta berkepala singa kuningan yang menunggu di ujung kirinya.",
+        "sensoryCue": "Dengarkan dentum tambur yang terasa sampai ke dada, dan cium bau minyak mesin bercampur kertas lampion.",
+        "image": "/images/keadaan-berhenti/guided-1.webp",
+        "conceptAnchor": "Pita berisi coretan dan kosong, $\\triangleright\\,1\\,1\\,1\\,1\\,0\\,\\ldots$, dan kepala yang mulai di petak $1$ dalam keadaan $q_0$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kepala, Ekor, Kepala, Ekor",
+        "durationSeconds": 40,
+        "prompt": "Ikuti kereta itu berjalan. Setiap kali ia meraba pasak, matanya berganti: terbuka menjadi terpejam, terpejam menjadi terbuka. Hitunglah dalam hati bersamanya: kepala, ekor, kepala, ekor. Lalu ia tiba di lubang kosong dengan mata terbuka, dan diam. Tak ada bunyi. Rasakan betapa sunyinya diam itu, dan betapa kau harus mendekat untuk tahu apa artinya.",
+        "sensoryCue": "Rasakan dinginnya pasak timah di ujung jarimu dan sunyi tiba-tiba ketika roda kereta berhenti berderak.",
+        "conceptAnchor": "Mesin genap berhenti di $\\langle q_0, 0 \\rangle$ karena tak ada instruksi di sana."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Rel yang Menjulur ke Gang",
+        "durationSeconds": 45,
+        "prompt": "Sekarang bayangkan satu pemain lagi menancapkan pasak, sendirian di ujung barisan. Kereta tiba di lubang kosong dengan mata terpejam, dan kali ini ia tidak diam. Ia terus menggelinding ke kanan, keluar pintu, menyusuri gang, melewati kolong yang airnya memantulkan bulan, makin jauh dan makin kecil. Biarkan dirimu menatapnya pergi. Ia tidak salah; ia hanya mencari sesuatu yang tidak ada.",
+        "sensoryCue": "Dengarkan derak roda yang makin jauh dan makin pelan, tetapi tidak pernah benar-benar berhenti.",
+        "conceptAnchor": "$\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku di setiap petak kosong; mesin tak pernah berhenti."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Lampion Dinyalakan",
+        "durationSeconds": 40,
+        "prompt": "Kembali ke sanggar. Di ujung papan kini berdiri menara bambu dengan dua lampion, emas di atas dan soga di bawah, masing-masing tersambung seutas tali ke kereta. Bayangkan barisan genap: kereta tiba dengan mata terbuka dan menarik tali, dan cahaya emas memenuhi ruangan. Bayangkan barisan ganjil: kereta tiba dengan mata terpejam, tidak lari ke mana pun, dan menarik tali yang lain. Cahaya merah tua yang tenang menyala.",
+        "sensoryCue": "Rasakan hangat cahaya lampion di wajahmu, dan lega karena tak ada yang perlu dikejar.",
+        "conceptAnchor": "$\\delta(q_0, 0) = \\langle h, 0, N \\rangle$ dan $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$: terima di $h$, tolak di $r$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Halaman Pertama Buku Catatan",
+        "durationSeconds": 35,
+        "prompt": "Akhirnya, bayangkan sebuah buku catatan terbuka di meja kerja. Di halaman pertama tertulis satu aturan sederhana: kereta selesai bila tak ada kartu untuknya. Lampion-lampion masih menyala di belakangmu, tetapi kau tahu mereka tidak menambah kepandaian kereta. Mereka hanya membuat selesai menjadi terang. Tarik napas panjang, hembuskan perlahan, dan bawa pulang aturan yang sederhana itu.",
+        "sensoryCue": "Rasakan kertas buku yang sedikit kasar di bawah telapak tanganmu, dan cahaya lampion yang perlahan meredup.",
+        "conceptAnchor": "Tidak ada daya hitung yang bertambah; naskah tetap memakai definisi berhenti sebagai ketiadaan instruksi."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keadaan berhenti di bab Komputasi Mesin Turing: apa arti berhenti menurut definisi kita, apa itu keadaan berhenti $h$ dan keadaan tolak $r$, dua contoh naskah pada mesin genap, telusuran langkah demi langkah, mengapa tidak ada daya hitung yang bertambah, jebakan-jebakan yang lazim, dan hubungannya dengan mesin berdisiplin, penggabungan mesin, dan masalah penghentian.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas bagian ini?",
+        "answer": "Bagian ini membahas keadaan berhenti: keadaan khusus $h$ dalam himpunan keadaan $Q$ yang dimasuki mesin ketika pekerjaannya selesai. Naskah menunjukkan dua contoh pada mesin genap, satu dengan keadaan berhenti $h$ dan satu lagi dengan keadaan tolak $r$, lalu menimbang untung ruginya dan memutuskan tetap memakai definisi berhenti yang lama.",
+        "formula": "h \\in Q"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Kapan mesin Turing berhenti menurut definisi bab ini?",
+        "answer": "Ketika tak ada instruksi yang bisa dijalankan. Bila mesin dalam keadaan $q$, membaca simbol $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi, mesin berhenti. Karena $\\delta$ fungsi parsial, pasangan tanpa instruksi selalu mungkin ada.",
+        "formula": "\\delta(q, \\sigma)\\ \\text{tak terdefinisi} \\Rightarrow \\text{berhenti}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu keadaan berhenti?",
+        "answer": "Keadaan berhenti $h$ adalah salah satu keadaan mesin, $h \\in Q$, yang dimasuki mesin ketika ia sudah menyelesaikan pekerjaannya, misalnya sudah selesai menulis keluaran. Begitu masuk ke $h$, mesin berhenti di sana.",
+        "formula": "h \\in Q"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa beda keadaan berhenti untuk menerima dan untuk menolak?",
+        "answer": "Sebagian mesin punya dua keadaan berhenti. Yang satu menerima masukan, yang lain menolaknya. Dalam contoh naskah keduanya ditulis $h$ dan $r$. Berhenti di $h$ berarti jawabannya ya, berhenti di $r$ berarti jawabannya tidak.",
+        "formula": "h: \\text{terima}, \\quad r: \\text{tolak}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Instruksi apa yang ditambahkan pada contoh pertama?",
+        "answer": "$\\delta(q_0, 0) = \\langle h, 0, N \\rangle$. Pada mesin genap, pasangan $\\langle q_0, 0 \\rangle$ tadinya tak punya instruksi, dan di sanalah mesin berhenti pada masukan genap. Instruksi baru mengisi celah itu dan mengirim mesin ke $h$.",
+        "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Instruksi apa yang diganti pada contoh kedua?",
+        "answer": "Instruksi yang membuat mesin genap berputar selamanya pada masukan ganjil, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$, diganti dengan instruksi menuju keadaan tolak, $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$.",
+        "formula": "\\delta(q_1, 0) = \\langle r, 0, N \\rangle"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti N pada $\\langle h, 0, N \\rangle$?",
+        "answer": "$N$ berarti kepala tidak bergeser. Instruksi $\\langle h, 0, N \\rangle$ yang dijalankan saat membaca $0$ menulis $0$ di atas $0$ dan diam di tempat. Satu-satunya perubahan adalah keadaan, dari $q_0$ menjadi $h$; isi pita dan posisi kepala tetap.",
+        "formula": "\\langle C, m, q_0 \\rangle \\to \\langle C, m, h \\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis fungsi transisi lengkap mesin hasil contoh kedua?",
+        "answer": "Keadaannya $q_0$, $q_1$, $h$, $r$, dengan empat instruksi: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$, $\\delta(q_1, 0) = \\langle r, 0, N \\rangle$. Tak ada instruksi yang keluar dari $h$ atau $r$. Daftar lengkap ini adalah ringkasan kita; naskah menyajikannya sebagai diagram keadaan.",
+        "formula": "Q = \\{q_0, q_1, h, r\\}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Seperti apa telusuran mesin hasil contoh kedua pada tiga coretan?",
+        "answer": "$\\triangleright\\,1_{q_0}\\,1\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,1\\,0$, $\\triangleright\\,1\\,1\\,1_{q_0}\\,0$, $\\triangleright\\,1\\,1\\,1\\,0_{q_1}$, $\\triangleright\\,1\\,1\\,1\\,0_{r}$. Mesin berhenti di $r$ setelah empat langkah. Mesin genap yang asli, pada masukan yang sama, tak pernah berhenti.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,0_{q_1} \\to \\triangleright\\,1\\,1\\,1\\,0_{r}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau mesin genap diberi $h$, apakah ia otomatis berhenti pada masukan ganjil?",
+        "answer": "Tidak. Contoh pertama hanya menambahkan $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ masih ada, jadi pada masukan ganjil mesin tetap bergeser ke kanan selamanya. Baru contoh kedua, yang mengganti instruksi itu dengan menuju $r$, membuat mesin berhenti pada masukan ganjil."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah keadaan berhenti menambah daya hitung mesin Turing?",
+        "answer": "Tidak. Naskah menegaskan bahwa tidak ada daya hitung yang diperoleh dengan menambahkan keadaan berhenti khusus. Keadaan berhenti hanya membuat eksplisit kapan mesin menerima atau menolak."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah keadaan $h$ di sini sama dengan fungsi $h$ di bab Ketakterputusan?",
+        "answer": "Bukan. Keadaan berhenti $h$ adalah anggota $Q$ dari satu mesin. Di bab Ketakterputusan, $h(e, n)$ adalah fungsi penghentian yang bernilai $1$ bila mesin $M_e$ berhenti pada masukan $n$ dan $0$ bila tidak. Huruf yang sama, benda yang sangat berbeda.",
+        "formula": "h \\in Q \\quad\\text{vs.}\\quad h(e, n) \\in \\{0, 1\\}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah menolak berarti mesin rusak atau gagal?",
+        "answer": "Tidak. Menolak berarti mesin berhenti dengan jawaban tidak untuk pertanyaan yang dikerjakannya. Mesin genap menolak masukan ganjil karena pertanyaannya adalah apakah banyaknya coretan genap. Justru mesin genap yang asli, yang berjalan selamanya pada masukan ganjil, tidak pernah memberi jawaban yang bisa disaksikan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan keadaan berhenti dalam cerita sanggar barongsai?",
+        "answer": "Lampion emas di Menara Lampion. Kereta kuningan yang selesai memeriksa barisan genap menarik tali emas, persis seperti mesin yang menjalankan $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$. Lampion soga adalah keadaan tolak $r$. Lampion-lampion itu punya baris sendiri di papan kartu perintah, seperti $h$ dan $r$ adalah anggota $Q$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa kereta Meilin lari ke gang pada malam Asiong datang?",
+        "answer": "Karena kartu untuk mata terpejam dan lubang kosong berbunyi tetap terpejam, geser ke kanan, padanan $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Kereta mencari ekor untuk kepala terakhir, dan karena tak ada pasak lagi di kanan, pencarian itu tak pernah selesai, seperti mesin genap pada masukan ganjil."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana memberi keadaan berhenti tunggal pada mesin sembarang?",
+        "answer": "Pengayaan, yang juga dinyatakan di bagian Mesin Berdisiplin: tambahkan keadaan baru $h$, lalu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang tak punya instruksi, tambahkan $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$. Mesin baru berhenti tepat ketika mesin lama berhenti, dengan pita yang sama, satu langkah lebih lambat.",
+        "formula": "\\delta'(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah tetap memakai definisi berhenti yang lama?",
+        "answer": "Karena gagasan berhenti yang kurang formal, berhenti saat tak ada instruksi, juga menguntungkan: menurut naskah, definisi itu membuat bukti masalah penghentian intuitif dan mudah ditunjukkan. Tafsiran kami: bukti itu hanya perlu dua nasib, berhenti atau tidak, dan mesin yang mengembara selamanya cukup dibuat dengan satu instruksi yang berputar."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bisakah setiap mesin diubah agar selalu berhenti di $h$ atau $r$?",
+        "answer": "Pengayaan. Tidak dengan prosedur terhitung yang berlaku untuk semua mesin. Bila prosedur seperti itu ada, menjalankan mesin hasil ubahan dan melihat apakah ia berhenti di $h$ atau $r$ akan memutuskan masalah penghentian, padahal bab berikutnya membuktikan masalah itu tak terputuskan. Pada mesin genap kita bisa melakukannya karena kita tahu persis di mana ia terjebak."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan menggabungkan mesin?",
+        "answer": "Pengayaan. Untuk merangkai $M$ dengan $M'$, setiap pasangan $\\langle q, \\sigma \\rangle$ dengan $q \\in Q$ yang tak punya instruksi di $M$ diberi instruksi $\\langle q_0', \\sigma, N \\rangle$ menuju keadaan awal $M'$. Bentuknya sama dengan instruksi menuju $h$; definisi berhenti sebagai celah tabel membuat penggabungan ini sederhana.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang datang sesudah bagian ini?",
+        "answer": "Bagian Mesin Berdisiplin. Mesin dengan satu keadaan berhenti dijamin berhenti, kalau berhenti, di $h$, jadi lebih berdisiplin daripada mesin umumnya. Mesin berdisiplin menuntut lebih: satu keadaan berhenti $h$, berhenti sambil membaca petak $1$, tidak pernah menghapus $\\triangleright$, dan tidak pernah bergeser ke kiri dari petak $0$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keadaan berhenti, bagian dari bab Turing Machine Computations di Open Logic: pengamatan bahwa penyajian yang lazim memakai keadaan berhenti khusus $h \\in Q$, gagasan di baliknya, contoh mesin genap yang diberi keadaan berhenti dan kemudian keadaan tolak, serta timbangan untung ruginya. Sesudahnya ada catatan tambahan yang ditandai: membaca dua diagram keadaan, telusuran langkah demi langkah, mengapa $h$ tak punya instruksi, cara memberi keadaan berhenti pada mesin mana pun, batas perbaikan dengan keadaan tolak, tautan ke bukti masalah penghentian dan penggabungan mesin, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Keadaan Berhenti",
+        "body": "Walaupun kita telah mendefinisikan mesin kita agar berhenti hanya ketika tidak ada instruksi untuk dijalankan, penyajian mesin Turing yang lazim memiliki sebuah keadaan berhenti khusus $h$, sedemikian sehingga $h \\in Q$.\nGagasan di balik keadaan berhenti sederhana: ketika mesin telah menyelesaikan operasinya (ia siap menerima masukan, atau telah selesai menulis keluaran), ia masuk ke keadaan $h$, tempat ia berhenti. Sebagian mesin memiliki dua keadaan berhenti, satu yang menerima masukan dan satu yang menolak masukan.",
+        "formula": "h \\in Q"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Keadaan Berhenti (terjemahan naskah)",
+        "body": "Untuk menjelaskan konsep ini, mari kita mulai dengan sebuah ubahan dari mesin genap. Alih-alih membuat mesin berhenti di keadaan $q_0$ bila masukannya genap, kita dapat menambahkan sebuah instruksi untuk mengirim mesin ke keadaan berhenti.\n[Diagram keadaan: simpul awal $q_0$, simpul $q_1$ di kanannya, dan simpul $h$ di bawah $q_0$. Panah dari $q_0$ ke $q_1$ berlabel $1, 1, R$; panah dari $q_0$ ke $h$ berlabel $0, 0, N$; lingkaran di $q_1$ berlabel $0, 0, R$; panah dari $q_1$ kembali ke $q_0$ berlabel $1, 1, R$.]",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_0, 0) = \\langle h, 0, N \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh, Lanjutan: Keadaan Tolak (terjemahan naskah)",
+        "body": "Mari kita kembangkan contoh ini lebih jauh. Ketika mesin menentukan bahwa masukannya ganjil, ia tidak pernah berhenti. Kita dapat mengubah mesin agar memuat sebuah keadaan tolak dengan mengganti instruksi yang berputar itu dengan sebuah instruksi untuk pergi ke keadaan tolak $r$.\n[Diagram keadaan: simpul awal $q_0$, simpul $q_1$ di kanannya, simpul $h$ di bawah $q_0$, dan simpul $r$ di bawah $q_1$. Panah dari $q_0$ ke $q_1$ berlabel $1, 1, R$; panah dari $q_0$ ke $h$ berlabel $0, 0, N$; panah dari $q_1$ ke $r$ berlabel $0, 0, N$; panah dari $q_1$ kembali ke $q_0$ berlabel $1, 1, R$.]",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_0, 0) = \\langle h, 0, N \\rangle,\\ \\delta(q_1, 0) = \\langle r, 0, N \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Untung dan Rugi",
+        "body": "Menambahkan keadaan berhenti khusus dapat menguntungkan dalam kasus seperti ini, karena ia membuat eksplisit kapan mesin menerima atau menolak masukan tertentu. Akan tetapi, penting dicatat bahwa tidak ada daya hitung yang diperoleh dengan menambahkan keadaan berhenti khusus. Demikian pula, gagasan berhenti yang kurang formal memiliki keuntungannya sendiri. Definisi berhenti yang dipakai sejauh ini di bab ini membuat bukti Masalah Penghentian intuitif dan mudah ditunjukkan. Karena alasan ini, kami melanjutkan dengan definisi kami yang asli."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tentang Terjemahan \"Siap Menerima Masukan\"",
+        "body": "Pengayaan. Naskah Inggris menulis bahwa mesin masuk ke $h$ ketika ia telah menyelesaikan operasinya, \"it is ready to accept input, or has finished writing the output\". Frasa pertama paling wajar dibaca sebagai: mesin sudah siap menyatakan masukannya diterima, seperti mesin genap yang menerima masukan genap. Frasa kedua berlaku untuk mesin yang menghitung keluaran, misalnya mesin pengganda, yang masuk ke $h$ setelah selesai menulis. Kami menerjemahkannya secara harfiah di blok pertama dan mencatat tafsiran ini di sini."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tiga Mesin Berdampingan",
+        "body": "Pengayaan. Pada masukan deret $n$ coretan: mesin genap yang asli berhenti di $q_0$ setelah $n$ langkah bila $n$ genap dan tak pernah berhenti bila $n$ ganjil; mesin hasil contoh pertama berhenti di $h$ setelah $n + 1$ langkah bila $n$ genap dan tak pernah berhenti bila $n$ ganjil; mesin hasil contoh kedua berhenti setelah $n + 1$ langkah, di $h$ bila $n$ genap dan di $r$ bila $n$ ganjil. Contoh pertama hanya memberi nama pada titik henti yang sudah ada. Contoh kedua menciptakan titik henti baru di tempat yang dulu berupa putaran abadi."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Diagram Pertama sebagai Tabel",
+        "body": "Pengayaan, bukan bagian naskah. Label panah $\\sigma, \\sigma', D$ dibaca: bila membaca $\\sigma$, tulis $\\sigma'$, geser ke arah $D$, lalu pindah ke keadaan di ujung panah. Diagram pertama memberi empat instruksi, dan baris $h$ di tabel mesinnya kosong:\n$q_0$: membaca $0$ menjadi $0, h, N$; membaca $1$ menjadi $1, q_1, R$.\n$q_1$: membaca $0$ menjadi $0, q_1, R$; membaca $1$ menjadi $1, q_0, R$.\n$h$: tak ada instruksi.",
+        "formula": "\\begin{array}{c|c|c} & 0 & 1 \\\\ \\hline q_0 & 0, h, N & 1, q_1, R \\\\ q_1 & 0, q_1, R & 1, q_0, R \\\\ h & & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Diagram Kedua sebagai Tabel",
+        "body": "Pengayaan. Diagram kedua mengganti isi satu sel, $\\langle q_1, 0 \\rangle$, dari $0, q_1, R$ menjadi $0, r, N$, dan menambahkan baris $r$ yang kosong. Semua celah kini berada di baris $h$ dan $r$ (serta di kolom $\\triangleright$, yang tak pernah dibaca pada masukan berbentuk deret coretan karena kepala mulai di petak $1$ dan hanya bergeser ke kanan).",
+        "formula": "\\begin{array}{c|c|c} & 0 & 1 \\\\ \\hline q_0 & 0, h, N & 1, q_1, R \\\\ q_1 & 0, r, N & 1, q_0, R \\\\ h & & \\\\ r & & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Telusur Empat Coretan dengan h",
+        "body": "Pengayaan. Dengan notasi telusuran dari bagian Menggambarkan Mesin Turing (keadaan ditulis di bawah simbol yang sedang dibaca), mesin hasil contoh pertama pada empat coretan berjalan:\n$\\triangleright\\,1_{q_0}\\,1\\,1\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,1\\,1\\,0$, $\\triangleright\\,1\\,1\\,1_{q_0}\\,1\\,0$, $\\triangleright\\,1\\,1\\,1\\,1_{q_1}\\,0$, $\\triangleright\\,1\\,1\\,1\\,1\\,0_{q_0}$, $\\triangleright\\,1\\,1\\,1\\,1\\,0_{h}$.\nMesin genap yang asli berhenti pada konfigurasi kelima (setelah empat langkah) di $q_0$. Mesin baru menambahkan satu langkah dan berhenti di $h$, dengan isi pita yang sama.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_{h}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Telusur Tiga Coretan dengan r",
+        "body": "Pengayaan. Mesin hasil contoh kedua pada tiga coretan:\n$\\triangleright\\,1_{q_0}\\,1\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,1\\,0$, $\\triangleright\\,1\\,1\\,1_{q_0}\\,0$, $\\triangleright\\,1\\,1\\,1\\,0_{q_1}$, $\\triangleright\\,1\\,1\\,1\\,0_{r}$.\nIa berhenti di $r$ setelah empat langkah. Secara umum, pada $n$ coretan mesin itu berhenti setelah tepat $n + 1$ langkah: di $h$ bila $n$ genap dan di $r$ bila $n$ ganjil, karena setiap coretan dilewati dengan satu langkah ke kanan dan kosong pertama memicu satu langkah terakhir. Ini berlaku juga untuk $n = 0$: konfigurasi awal untuk masukan kosong adalah $\\langle \\triangleright 0, 1, q_0 \\rangle$, jadi petak $1$ ada dan berisi $0$; mesin langsung menjalankan $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$ dan berhenti di $h$ setelah satu langkah.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,0_{r}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa h Tak Punya Instruksi",
+        "body": "Pengayaan. Naskah tidak menulisnya secara terang, tetapi diagram-diagramnya menunjukkan: tak ada panah yang keluar dari $h$ atau $r$. Jadi $\\delta(h, \\sigma)$ dan $\\delta(r, \\sigma)$ tak terdefinisi untuk setiap $\\sigma$. Akibatnya, mesin dengan keadaan berhenti tetap mesin menurut definisi kita, dan masuk ke $h$ atau $r$ berarti berhenti menurut definisi kita juga. Keadaan berhenti tidak membawa aturan berhenti yang baru; ia mengumpulkan titik henti ke keadaan yang diberi nama.",
+        "formula": "\\delta(h, \\sigma)\\uparrow,\\quad \\delta(r, \\sigma)\\uparrow \\quad (\\sigma \\in \\Sigma)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Memberi Keadaan Berhenti pada Mesin Mana Pun",
+        "body": "Pengayaan; konstruksi ini dinyatakan di bagian Mesin Berdisiplin. Untuk mesin $M$ sembarang, tambahkan keadaan baru $h$, lalu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ dengan $\\delta(q, \\sigma)$ tak terdefinisi, tambahkan instruksi $\\langle h, \\sigma, N \\rangle$. Mesin baru menjalankan instruksi yang sama dengan $M$ selama $M$ belum berhenti. Ketika $M$ berhenti, mesin baru menjalankan satu langkah lagi yang tidak mengubah pita maupun posisi kepala, lalu berhenti di $h$. Jadi kedua mesin berhenti pada masukan yang sama, dengan keluaran yang sama. Inilah satu arah dari pernyataan naskah bahwa tidak ada daya hitung yang bertambah; arah lainnya adalah catatan sebelumnya.",
+        "formula": "\\delta(q, \\sigma)\\uparrow \\;\\leadsto\\; \\delta'(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Batas Perbaikan dengan Keadaan Tolak",
+        "body": "Pengayaan. Contoh kedua berbeda sifatnya dari contoh pertama: ia mengubah perilaku mesin, sebab masukan ganjil yang dulu membuat mesin berjalan selamanya kini membuatnya berhenti di $r$. Penggantian itu sah karena kita tahu bahwa begitu mesin genap membaca kosong dalam keadaan $q_1$, tak ada coretan lagi di kanannya. Tidak ada prosedur terhitung yang melakukan hal serupa untuk setiap mesin, yaitu mengubahnya menjadi mesin yang berhenti di $h$ bila mesin asli berhenti dan di $r$ bila tidak: prosedur seperti itu akan memutuskan masalah penghentian, yang dibuktikan tak terputuskan di bab Ketakterputusan (versi fungsi rekursifnya sudah muncul di Bab 30)."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Definisi Lama dan Bukti Masalah Penghentian",
+        "body": "Pengayaan, berupa tafsiran. Naskah hanya berkata bahwa definisi lama membuat bukti masalah penghentian intuitif. Dalam bukti itu, di bab Ketakterputusan, sebuah mesin $S$, yang boleh diandaikan berdisiplin sehingga berhenti sambil membaca petak $1$, dirangkai dengan mesin $J$ yang berhenti bila dimulai pada masukan $0$ dan, bila tidak, mengembara ke kanan tanpa pernah berhenti. Argumennya hanya membedakan dua nasib, berhenti atau tidak berhenti. Dengan definisi lama, berhenti berarti satu hal saja, dan mengembara selamanya cukup dibuat dengan satu instruksi yang berputar seperti $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$.",
+        "formula": "S \\frown J"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tautan ke Menggabungkan Mesin",
+        "body": "Pengayaan. Bagian Menggabungkan Mesin Turing merangkai $M$ dengan $M'$ dengan cara memberi setiap pasangan $\\langle q, \\sigma \\rangle$, $q \\in Q$, yang tak punya instruksi di $M$ sebuah instruksi $\\langle q_0', \\sigma, N \\rangle$. Bentuknya persis instruksi menuju keadaan berhenti; bedanya, tujuannya keadaan awal mesin berikutnya. Celah tabel, yang menurut definisi lama adalah titik henti, menjadi titik sambung.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sejarah",
+        "body": "Pengayaan. Mesin dalam makalah Alan Turing tahun 1936 justru dirancang untuk tidak berhenti: mesin yang baik, menurut Turing, terus mencetak angka-angka sebuah bilangan real tanpa akhir. Pertanyaan tentang berhenti baru menjadi pusat perhatian kemudian; istilah masalah penghentian (halting problem) biasanya dikaitkan dengan Martin Davis pada tahun 1950-an, yang mesinnya berhenti ketika tak ada instruksi yang berlaku, seperti definisi bab ini. Pasangan keadaan terima dan tolak menjadi kebiasaan di buku-buku teori automata dan teori komputasi, misalnya buku Michael Sipser yang menulisnya $q_{\\text{accept}}$ dan $q_{\\text{reject}}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Dua Coretan dan Satu Coretan",
+        "body": "Pengayaan. Pada dua coretan, mesin hasil contoh kedua berjalan $\\triangleright\\,1_{q_0}\\,1\\,0$, $\\triangleright\\,1\\,1_{q_1}\\,0$, $\\triangleright\\,1\\,1\\,0_{q_0}$, $\\triangleright\\,1\\,1\\,0_{h}$, dan berhenti di $h$ setelah tiga langkah. Pada satu coretan: $\\triangleright\\,1_{q_0}\\,0$, $\\triangleright\\,1\\,0_{q_1}$, $\\triangleright\\,1\\,0_{r}$, berhenti di $r$ setelah dua langkah. Bandingkan dengan mesin genap yang asli: pada dua coretan ia berhenti di $q_0$ setelah dua langkah, dan pada satu coretan ia tak pernah berhenti.",
+        "formula": "\\triangleright\\,1\\,1\\,0_{h} \\qquad \\triangleright\\,1\\,0_{r}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Mesin Ganjil Berlampion",
+        "body": "Rancang mesin dengan keadaan $q_0$, $q_1$, $h$, $r$ yang, pada masukan deret $n$ coretan, berhenti di $h$ bila $n$ ganjil dan di $r$ bila $n$ genap. Tuliskan fungsi transisinya dan telusuri untuk $n = 3$ dan $n = 4$. Mengapa mesin ini sama sekali tidak lebih sulit dirancang daripada mesin genap?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Celah Mesin Pengganda",
+        "body": "Ambil mesin pengganda dari bagian Menggambarkan Mesin Turing. Susun tabel mesinnya, tandai semua celah, lalu beri mesin itu keadaan berhenti tunggal $h$ dengan konstruksi $\\langle h, \\sigma, N \\rangle$. Celah mana yang benar-benar tercapai bila mesin dimulai pada deret coretan?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Hitung Langkahnya",
+        "body": "Buktikan bahwa mesin hasil contoh kedua, pada masukan deret $n$ coretan, berhenti setelah tepat $n + 1$ langkah. Petunjuk: tunjukkan dengan induksi bahwa setelah $k \\le n$ langkah kepala membaca petak $k + 1$ dalam keadaan $q_0$ bila $k$ genap dan $q_1$ bila $k$ ganjil."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Sanggar Barongsai di Pangkalpinang",
+        "body": "Di sepanjang topik ini, Mesin Pasang buatan Meilin menjadi mesin genap. Papan barisan berlubang adalah pita, pasak timah adalah coretan $1$, lubang kosong adalah $0$, dan sumbat kuningan di ujung kiri adalah $\\triangleright$. Kereta berkepala singa kuningan adalah kepala baca-tulis; mata terbuka adalah $q_0$ dan mata terpejam adalah $q_1$. Kereta yang diam tanpa bunyi adalah mesin yang berhenti karena tak ada instruksi. Kereta yang lari ke gang adalah putaran $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Lampion emas adalah $h$ dan lampion soga adalah $r$, keduanya punya baris kosong sendiri di papan kartu perintah. Dan halaman pertama buku catatan Meilin, yang tetap menulis aturan lama, adalah keputusan naskah untuk mempertahankan definisinya yang asli."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Halting States}\n\n\\begin{explain}\nAlthough we have defined our machines to halt only when there\nis no instruction to carry out, common representations of Turing\nmachines have a dedicated \\emph{halting state}~$h$, such that\n$h \\in Q$.\n\nThe idea behind a halting state is simple: when the machine has\nfinished operation (it is ready to accept input, or has finished\nwriting the output), it goes into a state~$h$ where it halts. Some\nmachines have two halting states, one that accepts input and one that\nrejects input.\n\\end{explain}\n\n\\begin{ex}\\emph{Halting States}.\nTo elucidate this concept, let us begin with an alteration of the\neven machine. Instead of having the machine halt in state~$q_0$\nif the input is even, we can add an instruction to send the machine\ninto a halting state.\n\\[\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial, state]         (A)                     {$q_0$};\n  \\node[state]         (B) [right of=A] {$q_1$};\n  \\node[state]         (C) [below of=A] {$h$};\n\n  \\path (A) edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{R}} (B)\n  \t    edge node {\\TMtrans{\\TMblank}{\\TMblank}{N}} (C)\n        (B) edge [loop above] node {\\TMtrans{\\TMblank}{\\TMblank}{R}} (B)\n            edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{R}} (A);\n\\end{tikzpicture}\n\\]\n\nLet us further expand the example. When the machine determines that the input\nis odd, it never halts. We can alter the machine to\ninclude a \\emph{reject} state by replacing the looping instruction with an\ninstruction to go to a reject state~$r$.\n\\[\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial,state]         (A)                     {$q_0$};\n  \\node[state]         (B) [right of=A] {$q_1$};\n  \\node[state]         (C) [below of=A] {$h$};\n  \\node[state]         (D) [below of=B] {$r$};\n\n  \\path (A) edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{R}} (B)\n  \t    edge node {\\TMtrans{\\TMblank}{\\TMblank}{N}} (C)\n        (B) edge node {\\TMtrans{\\TMblank}{\\TMblank}{N}} (D)\n            edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{R}} (A);\n\\end{tikzpicture}\n\\]\n\\end{ex}\n\n\\begin{explain}\nAdding a dedicated halting state can be advantageous in cases like\nthis, where it makes explicit when the machine accepts/rejects certain\ninputs.  However, it is important to note that no computing power is\ngained by adding a dedicated halting state. Similarly, a less\nformal notion of halting has its own advantages. The definition of\nhalting used so far in this chapter makes the proof of the\n\\emph{Halting Problem} intuitive and easy to demonstrate. For this\nreason, we continue with our original definition.\n\\end{explain}",
+    "sourceExcerpts": [
+      {
+        "heading": "Halting States",
+        "text": "Our machines halt only when no instruction applies, but common presentations use a dedicated halting state h in Q, entered when the machine has finished its work. Some machines have two halting states: one accepting and one rejecting.",
+        "formula": "h \\in Q"
+      },
+      {
+        "heading": "Example: adding a halting state",
+        "text": "The even machine is altered so that, instead of halting in q0 on even input, an instruction sends it into the halting state.",
+        "formula": "\\delta(q_0, 0) = \\langle h, 0, N \\rangle"
+      },
+      {
+        "heading": "Example: adding a reject state",
+        "text": "On odd input the even machine never halts; replacing the looping instruction with one leading to a reject state r makes the rejection explicit.",
+        "formula": "\\delta(q_1, 0) = \\langle r, 0, N \\rangle"
+      },
+      {
+        "heading": "Advantages and the original definition",
+        "text": "A dedicated halting state makes acceptance and rejection explicit, but adds no computing power. The less formal notion of halting makes the proof of the Halting Problem intuitive, so the chapter keeps its original definition."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1579 @@
+{
+  "sectionId": "tur-und-int",
+  "slug": "mengapa-ketakterputusan",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Lampu yang Tak Pernah Bisa Dijanjikan",
+  "originalTitle": "Introduction",
+  "texPath": "content/turing-machines/undecidability/introduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/introduction.tex",
+  "concepts": [
+    {
+      "id": "mtk-too-many",
+      "kind": "Penjelasan",
+      "label": "Fungsi yang Tampak Mustahil Dihitung",
+      "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada selang 1 detik ke-}n",
+      "summary": "Naskah membuka dengan kesan yang wajar: tampaknya tidak setiap fungsi, bahkan tidak setiap fungsi aritmetis, bisa terhitung. Ada terlalu banyak fungsi, dan sebagian berperilaku terlalu rumit. Contohnya fungsi $f(n)$ yang nilainya adalah banyaknya partikel di alam semesta yang meluruh pada selang satu detik ke-$n$ sesudah suatu saat awal. Fungsi seperti ini terasa seperti calon kuat fungsi yang tak akan pernah bisa kita hitung.",
+      "connectionNote": "Di ruang uji tak merusak Balai Yasa Pengok, pencacah Geiger berdetak tak beraturan setiap kali radiografi las selesai. Bayu, siswa magang, bertanya apakah ada mesin yang bisa menuliskan semua detak itu lebih dulu."
+    },
+    {
+      "id": "mtk-imagine-vs-prove",
+      "kind": "Penjelasan",
+      "label": "Tak Terbayangkan Tidak Sama dengan Terbukti Mustahil",
+      "summary": "Tidak bisa membayangkan cara menghitung sebuah fungsi adalah satu hal. Membuktikan bahwa fungsi itu tak terhitung adalah hal lain sama sekali. Naskah menekankan bahwa fungsi yang tampak rumit tanpa harapan pun, dalam arti abstrak, mungkin saja terhitung. Jadi kesan \"terlalu liar untuk dihitung\" belum menjadi bukti apa pun.",
+      "connectionNote": "Pak Darsono, pensiunan mandor, menggeleng ketika Bayu bilang detak Geiger mustahil dihitung. \"Kamu belum membuktikan apa-apa, Le. Kamu cuma belum kebayang caranya.\""
+    },
+    {
+      "id": "mtk-finite-table",
+      "kind": "Proposisi",
+      "label": "Fungsi Berdomain Berhingga Selalu Terhitung",
+      "formula": "\\text{domain } f \\text{ berhingga} \\;\\Longrightarrow\\; f \\text{ terhitung}",
+      "summary": "Andaikan alam semesta berhingga dalam waktu: suatu hari ia mengerut menjadi satu titik, seperti diramalkan sebagian teori kosmologi. Maka hanya ada berhingga detik sejak saat awal, dan $f(n)$ hanya terdefinisi untuk berhingga banyak $n$. Setiap fungsi yang terdefinisi hanya untuk berhingga banyak masukan adalah terhitung: kita bisa mendaftar semua keluarannya dalam satu tabel besar, atau menyandikannya dalam satu diagram transisi mesin Turing yang sangat besar.",
+      "connectionNote": "Pak Darsono menunjuk buku besar kuno di lemari arsip. \"Kalau detiknya cuma sampai kiamat, ya tulis saja semua di buku. Bukunya tebal sekali, tapi tetap buku.\""
+    },
+    {
+      "id": "mtk-abstract-sense",
+      "kind": "Penjelasan",
+      "label": "Terhitung dalam Arti Abstrak",
+      "summary": "Kata \"dalam arti abstrak\" penting. Bila domainnya berhingga, tabel yang benar ada, dan mesin yang membaca tabel itu ada. Kita tidak perlu tahu isi tabelnya untuk yakin bahwa mesinnya ada. Keterhitungan adalah pertanyaan tentang ada atau tidaknya mesin, bukan tentang apakah kita sanggup menemukannya hari ini. (Catatan penjelas, bukan klaim tambahan dari naskah.)",
+      "connectionNote": "Tak seorang pun di Balai Yasa tahu angka detak pada detik ke-satu miliar. Tetapi di antara semua buku besar yang mungkin, satu di antaranya berisi angka yang benar, dan buku itu bisa dibaca mesin."
+    },
+    {
+      "id": "mtk-yes-no",
+      "kind": "Contoh",
+      "label": "Pertanyaan Ya/Tidak sebagai Fungsi 1/0",
+      "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & \\text{bila } n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Kita sering tertarik pada kasus khusus: fungsi yang nilainya menjawab pertanyaan ya/tidak. Pertanyaan \"apakah $n$ bilangan prima?\" dikaitkan dengan fungsi $\\mathrm{isprime}(n)$, yang bernilai $1$ bila $n$ prima dan $0$ bila tidak. Ya menjadi $1$, tidak menjadi $0$.",
+      "connectionNote": "Bayu iseng bertanya apakah nomor rel uji 211 itu prima. Ratri menjawab dengan menyalakan lampu menara: menyala untuk ya, padam untuk tidak."
+    },
+    {
+      "id": "mtk-effectively-decided",
+      "kind": "Definisi",
+      "label": "Terputuskan secara Efektif",
+      "formula": "\\text{pertanyaan terputuskan secara efektif} \\iff \\text{fungsi } 1/0 \\text{-nya terhitung secara efektif}",
+      "summary": "Sebuah pertanyaan ya/tidak dikatakan dapat diputuskan secara efektif (effectively decided) bila fungsi bernilai $1/0$ yang terkait dengannya terhitung secara efektif. Jadi soal memutuskan dipulangkan ke soal menghitung: memutuskan sebuah pertanyaan sama dengan menghitung fungsi jawabannya.",
+      "connectionNote": "Penguji yang diimpikan Pak Hendro, kepala balai, adalah mesin pemutus: masukkan sebuah pita, dan ia selalu selesai dengan lampu menyala atau padam."
+    },
+    {
+      "id": "mtk-fix-model",
+      "kind": "Penjelasan",
+      "label": "Memilih Satu Model Perhitungan",
+      "summary": "Untuk membuktikan secara matematis bahwa ada fungsi yang tak bisa dihitung secara efektif, atau masalah yang tak bisa diputuskan secara efektif, kita harus memilih satu model perhitungan tertentu, lalu menunjukkan bahwa ada fungsi yang tak bisa dihitungnya atau masalah yang tak bisa diputuskannya. Pernyataan \"tak ada cara\" baru bermakna bila \"cara\" sudah didefinisikan dengan tepat.",
+      "connectionNote": "Ratri menolak berdebat soal \"mesin apa saja\". Ia menunjuk lori langsir berpita di rel uji: \"Kita sepakati dulu mesinnya yang ini. Pita, kepala baca, keadaan, instruksi. Baru kita bicara apa yang mustahil.\""
+    },
+    {
+      "id": "mtk-tm-model",
+      "kind": "Penjelasan",
+      "label": "Mesin Turing sebagai Modelnya",
+      "summary": "Model yang dipakai bab ini adalah mesin Turing dari Bab 31: pita berpetak, kepala baca-tulis, himpunan keadaan berhingga, dan fungsi transisi $\\delta$. Kita bisa menunjukkan, misalnya, bahwa tidak setiap fungsi bisa dihitung oleh mesin Turing, dan tidak setiap masalah bisa diputuskan oleh mesin Turing.",
+      "connectionNote": "Lori langsir berpita di Balai Yasa adalah mesin Turing dari kayu jati dan kuningan: rantai bilah berlubang sebagai pita, sisir kuningan sebagai kepala baca-tulis."
+    },
+    {
+      "id": "mtk-ctt",
+      "kind": "Penjelasan",
+      "label": "Tesis Church–Turing Memperluas Hasilnya",
+      "formula": "\\text{tak terhitung oleh mesin Turing} \\;\\overset{\\text{tesis}}{\\Longrightarrow}\\; \\text{tak terhitung secara efektif}",
+      "summary": "Sesudah menunjukkan bahwa mesin Turing tak cukup kuat untuk menghitung setiap fungsi, kita bisa bersandar pada tesis Church–Turing untuk menyimpulkan bahwa bukan hanya mesin Turing yang tak sanggup: tak ada prosedur efektif apa pun yang sanggup. Tesis ini bukan teorema; ia adalah keyakinan yang didukung banyak bukti bahwa setiap fungsi yang terhitung secara efektif adalah terhitung oleh mesin Turing.",
+      "connectionNote": "\"Kalau lori pita tak bisa, mesin lain juga tak bisa?\" tanya Bayu. Ratri: \"Itu bukan dibuktikan, itu tesis. Tapi sampai sekarang setiap mesin yang pernah dirancang orang bisa ditiru lori pita.\""
+    },
+    {
+      "id": "mtk-number-machines",
+      "kind": "Penjelasan",
+      "label": "Kunci: Memberi Nomor kepada Mesin",
+      "summary": "Kunci untuk membuktikan hasil negatif seperti ini adalah fakta bahwa kita bisa memberi nomor kepada mesin Turing itu sendiri. Cara termudah adalah mencacahnya: tetapkan satu cara baku menuliskan mesin Turing beserta programnya, lalu daftarkan semuanya secara sistematis. Bagian berikutnya, Mencacah Mesin Turing, mengerjakan ini dengan rinci.",
+      "connectionNote": "Di lemari arsip Balai Yasa ada Buku Induk Pita: setiap pita instruksi yang pernah dan mungkin dibuat mendapat satu baris bernomor, diurutkan menurut panjang lalu menurut urutan lubangnya."
+    },
+    {
+      "id": "mtk-machines-denumerable",
+      "kind": "Proposisi",
+      "label": "Mesin Turing Terbilang",
+      "formula": "M_1, M_2, M_3, \\dots",
+      "summary": "Karena setiap mesin Turing bisa dituliskan secara berhingga, semua mesin Turing bisa disusun dalam satu daftar $M_1, M_2, M_3, \\dots$. Akibatnya himpunan fungsi yang terhitung oleh mesin Turing hanya terbilang tak hingga (denumerable): setiap mesin menghitung paling banyak satu fungsi, jadi fungsinya tak lebih banyak daripada mesinnya.",
+      "connectionNote": "Buku Induk Pita tak pernah habis halamannya, tetapi setiap pita punya baris. Pita yang dirakit besok pun sudah punya nomornya hari ini."
+    },
+    {
+      "id": "mtk-functions-nonenumerable",
+      "kind": "Proposisi",
+      "label": "Fungsi dari ℕ ke {0, 1} Tak Terbilang",
+      "formula": "\\{0,1\\}^{\\mathbb{N}} = \\{\\, f \\mid f \\colon \\mathbb{N} \\to \\{0,1\\} \\,\\} \\text{ tak terbilang}",
+      "summary": "Sebaliknya, himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$, bahkan hanya dari $\\mathbb{N}$ ke $\\{0, 1\\}$, tak terbilang (nonenumerable). Kamu sudah melihat buktinya di Teori Himpunan Naif lewat metode diagonal: setiap fungsi $\\mathbb{N} \\to \\{0, 1\\}$ adalah barisan biner tak hingga, dan barisan biner tak hingga tidak muat di daftar mana pun.",
+      "connectionNote": "Setiap pola nyala-padam lampu jawaban untuk nomor rel 0, 1, 2, dan seterusnya adalah satu fungsi ke $\\{0, 1\\}$. Pola seperti itu jauh lebih banyak daripada baris di Buku Induk."
+    },
+    {
+      "id": "mtk-cardinality",
+      "kind": "Proposisi",
+      "label": "Pasti Ada Fungsi Tak Terhitung",
+      "formula": "\\{\\, f \\colon \\mathbb{N} \\to \\{0,1\\} \\mid f \\text{ terhitung oleh mesin Turing} \\,\\} \\subsetneq \\{0,1\\}^{\\mathbb{N}}",
+      "summary": "Begitu kita tahu mesin Turing bisa dicacah, keberadaan fungsi yang tak terhitung oleh mesin Turing menyusul dari pertimbangan kardinalitas sederhana. Fungsi terhitung hanya terbilang tak hingga, sedangkan fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ tak terbilang. Jadi pasti ada fungsi $\\mathbb{N} \\to \\{0, 1\\}$, dan dengan begitu masalah ya/tidak, yang tak punya mesin sama sekali.",
+      "connectionNote": "Ratri menulis di papan: lebih banyak pola lampu daripada pita. \"Jadi ada pola lampu yang tak bisa dinyalakan pita mana pun. Kita belum tahu pola yang mana, tapi pasti ada.\""
+    },
+    {
+      "id": "mtk-specific",
+      "kind": "Penjelasan",
+      "label": "Dari \"Pasti Ada\" ke Contoh Tertentu",
+      "summary": "Argumen kardinalitas hanya berkata fungsi tak terhitung itu ada; ia tak menunjuk satu pun. Naskah lalu menjanjikan lebih: kita juga bisa mendefinisikan fungsi dan masalah tertentu yang dapat dibuktikan tak terhitung dan tak terputuskan. Salah satunya adalah masalah penghentian.",
+      "connectionNote": "\"Pasti ada\" tak membuat Pak Hendro puas. Ia ingin tahu satu pertanyaan konkret yang tak bisa dijawab mesin mana pun, dan pertanyaan itu ternyata datang dari mejanya sendiri."
+    },
+    {
+      "id": "mtk-description-input",
+      "kind": "Penjelasan",
+      "label": "Deskripsi Mesin sebagai Masukan",
+      "summary": "Mesin Turing dapat dideskripsikan secara berhingga dengan mendaftar instruksinya. Deskripsi seperti itu, yaitu program sebuah mesin Turing, tentu dapat dipakai sebagai masukan bagi mesin Turing lain. Jadi kita bisa membicarakan mesin Turing yang memutuskan pertanyaan tentang mesin Turing lain.",
+      "connectionNote": "Pita instruksi sebuah lori langsir bisa dimasukkan ke celah baca lori lain. Bagi lori kedua, pita itu hanyalah deretan lubang yang harus dibaca."
+    },
+    {
+      "id": "mtk-halting-question",
+      "kind": "Definisi",
+      "label": "Pertanyaan Penghentian",
+      "formula": "(M, n) \\;\\mapsto\\; \\begin{cases} 1 & M \\text{ kelak berhenti pada masukan } n \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Pertanyaan yang sangat menarik: \"Apakah mesin Turing yang diberikan ini kelak berhenti bila dijalankan pada masukan $n$?\" Akan menyenangkan bila ada mesin Turing yang memutuskannya, semacam mesin Turing pengendali mutu yang memastikan mesin-mesin Turing tidak terjebak dalam putaran tanpa akhir. Definisi resmi fungsi berhenti $h(e, n)$ dan masalah penghentian ada di bagian Masalah Penghentian bab ini.",
+      "connectionNote": "Pak Hendro memesan Penguji Serba-Pita sesudah satu lori langsir berputar semalaman di meja putar dan menutup jalan keluar los perakitan."
+    },
+    {
+      "id": "mtk-turing-proved",
+      "kind": "Proposisi",
+      "label": "Turing: Mesin Penguji Itu Tak Ada",
+      "formula": "\\neg\\exists H \\;\\forall M \\,\\forall n\\; (H(\\ulcorner M \\urcorner, n) \\text{ selalu berhenti, dengan keluaran } 1 \\text{ tepat bila } M \\text{ berhenti pada } n)",
+      "summary": "Fakta menarik yang dibuktikan Turing: mesin Turing seperti itu tak mungkin ada. Tak ada satu mesin Turing pun yang, bila dijalankan pada masukan berupa deskripsi sebuah mesin Turing $M$ dan sebuah bilangan $n$, selalu berhenti dengan keluaran $1$ atau $0$ sesuai apakah $M$ berhenti atau tidak bila dijalankan pada masukan $n$. Pada formula di atas, $\\ulcorner M \\urcorner$ adalah singkatan kita untuk deskripsi $M$.",
+      "connectionNote": "Ratri membuktikan pada akhir pekan bahwa Penguji Serba-Pita tak bisa dirakit, berapa pun banyak kuningan dan jatinya."
+    },
+    {
+      "id": "mtk-bab30-link",
+      "kind": "Penjelasan",
+      "label": "Versi Pita dari Teorema yang Sudah Kamu Kenal",
+      "summary": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: fungsi $h(e, x)$, bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Yang baru di Bab 32 adalah semua bagiannya dibangun dari mesin pita: deskripsi mesin dicacah, mesin universal dirakit dari instruksi, dan penghentian berarti kepala baca-tulis benar-benar tiba di keadaan tanpa instruksi.",
+      "connectionNote": "Di Balai Yasa, berhenti tidak abstrak: lori tiba di keadaan tanpa instruksi, sisir kuningan terangkat, dan lampu menara di ujung rel uji menyala."
+    },
+    {
+      "id": "mtk-reduce-others",
+      "kind": "Penjelasan",
+      "label": "Satu Masalah Tak Terputuskan Melahirkan yang Lain",
+      "summary": "Begitu kita punya contoh masalah tak terputuskan yang tertentu, kita bisa memakainya untuk menunjukkan bahwa masalah lain juga tak terputuskan. Caranya: tunjukkan bahwa pemutus untuk masalah baru akan memberi pemutus untuk masalah yang sudah diketahui mustahil. Bagian Masalah Keputusan nanti melakukannya untuk validitas.",
+      "connectionNote": "\"Kalau ada mesin yang bisa menjawab soal B, aku bisa pakai untuk menjawab soal penghentian,\" kata Ratri. \"Karena soal penghentian mustahil, mesin soal B pun mustahil.\""
+    },
+    {
+      "id": "mtk-decision-problem",
+      "kind": "Proposisi",
+      "label": "Masalah Keputusan Tak Terpecahkan",
+      "formula": "\\neg\\exists M \\;\\forall \\varphi\\; \\left(M(\\varphi) \\text{ berhenti dengan } \\begin{cases} 1 & \\vDash \\varphi \\\\ 0 & \\nvDash \\varphi \\end{cases}\\right)",
+      "summary": "Salah satu masalah tak terputuskan yang termasyhur adalah pertanyaan \"Apakah formula orde pertama $\\varphi$ valid?\" Tak ada mesin Turing yang, diberi masukan sebuah formula orde pertama $\\varphi$, dijamin berhenti dengan keluaran $1$ atau $0$ sesuai apakah $\\varphi$ valid atau tidak. Secara historis, soal mencari prosedur efektif untuk masalah ini disebut \"masalah keputusan\" saja (Entscheidungsproblem), dan kita berkata bahwa masalah keputusan tak terpecahkan.",
+      "connectionNote": "Pak Hendro tersenyum masam: bahkan bagian logika di gedung diklat, yang mengajari mandor muda menimbang kalimat, tak bisa diganti satu mesin pemeriksa validitas."
+    },
+    {
+      "id": "mtk-church-turing-theorem",
+      "kind": "Penjelasan",
+      "label": "Teorema Church–Turing, Bukan Tesis",
+      "summary": "Turing dan Church membuktikan hasil ini secara terpisah pada waktu yang hampir bersamaan, sehingga hasil ini juga disebut Teorema Church–Turing. Jangan tertukar dengan tesis Church–Turing: tesis adalah keyakinan tentang batas \"terhitung secara efektif\", sedangkan teorema adalah hasil terbukti bahwa validitas orde pertama tak terputuskan.",
+      "connectionNote": "Bayu menulis dua baris di buku catatannya: tesis, yang dipercaya; teorema, yang dibuktikan. Nama orangnya sama, isinya berbeda."
+    },
+    {
+      "id": "mtk-chapter-map",
+      "kind": "Penjelasan",
+      "label": "Peta Bab 32",
+      "summary": "Bab ini menjalankan rencana pengantar langkah demi langkah: mencacah mesin Turing, merakit mesin Turing universal, membuktikan bahwa masalah penghentian tak terputuskan, merumuskan masalah keputusan, menuliskan mesin Turing sebagai kalimat orde pertama, memverifikasi representasi itu, menyimpulkan bahwa masalah keputusan tak terpecahkan, dan menutup dengan teorema Trakhtenbrot tentang validitas pada struktur berhingga.",
+      "connectionNote": "Ratri menempel delapan lembar rencana kerja di dinding ruang mutu, satu untuk setiap langkah, berurutan seperti gerbong di rel uji."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 01",
+    "headline": "Lampu yang Tak Pernah Bisa Dijanjikan",
+    "subheadline": "Di Balai Yasa Pengok, bengkel besar lokomotif di Yogyakarta, setiap lori langsir berpita menyalakan lampu menara ketika ia berhenti, dan kepala balai menginginkan satu mesin penguji yang menjamin lampu itu lebih dulu. Bagian ini membuka Bab 32: mengapa fungsi yang tampak liar belum tentu tak terhitung, mengapa fungsi berdomain berhingga selalu terhitung, bagaimana pertanyaan ya/tidak menjadi fungsi 1/0, dan mengapa memberi nomor kepada mesin Turing langsung menjamin adanya fungsi tak terhitung. Sesudahnya kamu bisa mengadu banyaknya mesin dengan banyaknya fungsi, mendaftar fungsi berdomain berhingga dalam satu tabel, dan menjelaskan apa yang ditanyakan masalah penghentian dan masalah keputusan.",
+    "heroImage": "/images/mengapa-ketakterputusan/hero.webp",
+    "takeaways": [
+      {
+        "title": "Liar belum berarti tak terhitung",
+        "detail": "Fungsi $f(n)$ yang menghitung partikel meluruh pada detik ke-$n$ terasa mustahil dihitung. Tetapi tak mampu membayangkan caranya berbeda jauh dari membuktikan bahwa caranya tidak ada."
+      },
+      {
+        "title": "Domain berhingga, selalu terhitung",
+        "detail": "Fungsi yang terdefinisi hanya pada berhingga banyak masukan selalu terhitung: semua keluarannya muat dalam satu tabel besar, atau dalam satu diagram transisi mesin Turing yang sangat besar."
+      },
+      {
+        "title": "Ya/tidak menjadi 1/0",
+        "detail": "Pertanyaan \"apakah $n$ prima?\" adalah fungsi $\\mathrm{isprime}(n)$ yang bernilai $1$ atau $0$. Sebuah pertanyaan ya/tidak terputuskan secara efektif bila fungsi $1/0$-nya terhitung secara efektif."
+      },
+      {
+        "title": "Pilih model, lalu bersandar pada tesis",
+        "detail": "Hasil negatif hanya bisa dibuktikan untuk satu model perhitungan yang tetap, di sini mesin Turing. Tesis Church–Turing lalu memperluasnya: yang tak bisa dihitung mesin Turing tak bisa dihitung prosedur efektif mana pun."
+      },
+      {
+        "title": "Mesin terbilang, fungsi tak terbilang",
+        "detail": "Mesin Turing bisa dicacah $M_1, M_2, M_3, \\dots$, sedangkan fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ tak terbilang. Jadi pasti ada fungsi, bahkan masalah ya/tidak, yang tak punya mesin."
+      },
+      {
+        "title": "Dua contoh tertentu",
+        "detail": "Masalah penghentian: tak ada mesin yang, diberi deskripsi mesin $M$ dan bilangan $n$, selalu berhenti dengan $1$ atau $0$ sesuai apakah $M$ berhenti pada $n$. Masalah keputusan: tak ada mesin yang memutuskan validitas setiap formula orde pertama."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lori yang Berputar Semalaman",
+      "body": "Di Balai Yasa Yogyakarta, yang oleh orang kampung sekitarnya disebut Balai Yasa Pengok, lokomotif-lokomotif tua dibongkar, diperiksa, dan dirakit kembali. Dalam cerita kita, bengkel itu kini juga merawat generasi baru: lori langsir berpita, kereta kecil dari jati dan kuningan yang bergerak menurut pita instruksi berlubang. Di ujung rel uji berdiri sebuah menara. Lampunya menyala ketika lori yang sedang diuji tiba di keadaan berhenti.\nSuatu malam, satu lori tidak pernah berhenti. Ia maju dua petak, mundur dua petak, berbelok di meja putar, lalu mengulang dari awal sampai subuh, dan menutup jalan keluar los perakitan. Paginya Pak Hendro, kepala balai, memesan sesuatu kepada Ratri, insinyur mutu: satu mesin penguji. Masukkan pita lori mana pun dan nomor rel awalnya, dan mesin itu harus selalu selesai dengan jawaban, menyala bila lori itu kelak berhenti dan padam bila tidak.\nBab ini membuktikan bahwa mesin seperti itu tak bisa dirakit. Bagian pembuka ini menyiapkan jalannya: apa artinya sebuah fungsi tak terhitung, apa artinya sebuah pertanyaan tak terputuskan, dan mengapa memberi nomor kepada mesin adalah kuncinya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: banyaknya pita di Buku Induk ↔ banyaknya pola lampu jawaban",
+      "initialTex": "M_1, M_2, M_3, \\dots \\quad \\text{(semua mesin Turing: terbilang tak hingga)}",
+      "swappedTex": "\\{0,1\\}^{\\mathbb{N}} \\text{ tak terbilang} \\;\\Longrightarrow\\; \\exists f \\colon \\mathbb{N} \\to \\{0,1\\} \\text{ yang tak terhitung}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Balai Yasa Pengok",
+        "title": "Menara di Ujung Rel Uji",
+        "analogy": "Balai Yasa Pengok berdiri di Demangan, di sisi timur Kota Yogyakarta: los-los perakitan beratap tinggi, rel yang bercabang ke meja putar, derek jembatan yang mengangkat badan lokomotif, dan bau oli bercampur debu besi. Dalam cerita kita, di ujung rel uji kini berdiri Menara Berhenti, tiang jati berlapis kuningan dengan satu lampu kaca di puncaknya. Setiap lori langsir berpita yang diuji dijalankan pada nomor rel awalnya. Bila kepala baca-tulisnya tiba di keadaan berhenti, sisir kuningannya terangkat dan lampu menara menyala. Ratri, insinyur mutu, mencatat setiap nyala di buku jaga. Pak Darsono, pensiunan mandor yang kini berjualan di angkringan depan gerbang, sudah melihat lampu itu menyala ribuan kali.",
+        "explanation": "Bab 31 sudah memberimu mesin Turing: pita berpetak, kepala baca-tulis, keadaan, dan fungsi transisi $\\delta$. Kamu sudah melihat mesin yang berhenti dan mesin yang berjalan tanpa akhir, mesin yang menghitung fungsi bilangan unar, dan mesin yang digabungkan.\nBab 32 berbalik arah. Pertanyaannya bukan lagi apa yang bisa dihitung mesin Turing, melainkan apa yang tidak bisa. Bagian pembuka ini menjelaskan mengapa pertanyaan itu sulit dijawab dengan serius, dan alat apa yang kita butuhkan.",
+        "formula": "\\text{apa yang } \\textbf{tidak} \\text{ bisa dihitung mesin Turing?}",
+        "formulaCaption": "Pertanyaan yang membuka Bab 32.",
+        "image": "/images/mengapa-ketakterputusan/hero.webp",
+        "imageCaption": "Senja di Balai Yasa Pengok: los perakitan beratap tinggi, lori-lori langsir berpita di rel uji, dan Menara Berhenti dengan lampu kaca di ujung rel."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Mesin Pita",
+        "title": "Apa yang Sudah Ada di Tanganmu",
+        "analogy": "Lori langsir berpita adalah mesin Turing dari kayu dan logam. Pitanya rantai bilah jati yang berpetak; setiap petak berlubang atau tidak. Kepala baca-tulisnya sisir kuningan yang bisa membaca lubang, melubangi, atau menutup lubang dengan pasak. Keadaannya ditunjukkan oleh roda gigi kecil di kabin, dan buku instruksinya terpatri di cakram kuningan.",
+        "explanation": "Mesin Turing $M$ punya himpunan keadaan berhingga, abjad pita berhingga, keadaan awal, dan fungsi transisi $\\delta$ yang parsial. Ia berhenti ketika tak ada instruksi untuk pasangan keadaan dan simbol yang sedang dibacanya. Bilangan $n$ biasanya diberikan sebagai masukan dalam bentuk unar, deretan $n$ coretan.\nSemua ini berhingga: berhingga keadaan, berhingga simbol, berhingga instruksi. Fakta sederhana ini nanti menjadi kunci seluruh bab.",
+        "formula": "\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "formulaCaption": "Fungsi transisi parsial dari Bab 31: setiap mesin hanya punya berhingga instruksi."
+      },
+      {
+        "id": "sec-too-many",
+        "badge": "Gagasan · Terlalu Banyak Fungsi",
+        "title": "Kesan Pertama yang Wajar",
+        "analogy": "Bayu, siswa SMK yang magang di ruang mutu, memandangi buku jaga Ratri. \"Mbak, mesin kita cuma bisa yang rapi-rapi. Tambah satu, kali dua. Dunia kan nggak serapi itu.\"",
+        "explanation": "Naskah memulai dengan kesan yang wajar: tampaknya jelas bahwa tidak setiap fungsi, bahkan tidak setiap fungsi aritmetis, bisa terhitung. Ada terlalu banyak fungsi, dan perilaku sebagian di antaranya terlalu rumit.\nTetapi kesan bukan bukti. Bagian ini mengajarkan dua cara berpikir yang lebih tajam: kadang fungsi yang tampak liar ternyata terhitung, dan kadang kita bisa membuktikan ada fungsi tak terhitung tanpa menunjuk satu pun.",
+        "formula": "\\text{fungsi aritmetis: } f \\colon \\mathbb{N} \\to \\mathbb{N}",
+        "formulaCaption": "Fungsi dari bilangan asli ke bilangan asli, jenis fungsi yang dihitung mesin pita pada masukan unar."
+      },
+      {
+        "id": "sec-decay",
+        "badge": "Contoh · Detak Peluruhan",
+        "title": "Fungsi dari Partikel yang Meluruh",
+        "analogy": "Di ruang uji tak merusak, Ratri memeriksa las sambungan rangka dengan radiografi. Di meja ada pencacah Geiger untuk keselamatan, yang berdetak tak beraturan: tik, tik-tik, sunyi, tik. Bayu menghitung detaknya per detik dan menulis deretan bilangan yang tak berpola. \"Mesin mana bisa menuliskan ini lebih dulu?\"",
+        "explanation": "Naskah memberi contoh fungsi yang lahir dari perilaku acak atau kacau, misalnya peluruhan partikel radioaktif. Mulailah menghitung selang satu detik dari suatu saat tertentu, dan definisikan $f(n)$ sebagai banyaknya partikel di alam semesta yang meluruh pada selang satu detik ke-$n$ sesudah saat awal itu.\nFungsi ini tampak seperti calon kuat fungsi yang tak akan pernah bisa kita harapkan untuk dihitung. Tak ada rumus, tak ada pola, dan tak seorang pun bisa mengamati seluruh alam semesta.",
+        "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada selang 1 detik ke-}n",
+        "formulaCaption": "Contoh naskah tentang fungsi yang tampak mustahil dihitung.",
+        "image": "/images/mengapa-ketakterputusan/section-pencacah.webp",
+        "imageCaption": "Meja ruang uji tak merusak: pencacah Geiger berbadan kuningan, pita kertas detak yang menjulur, dan sambungan las rangka lokomotif di bawah lampu kerja."
+      },
+      {
+        "id": "sec-imagine",
+        "badge": "Penjelasan · Membayangkan dan Membuktikan",
+        "title": "Belum Kebayang Bukan Berarti Mustahil",
+        "analogy": "Malamnya, di angkringan depan gerbang, Bayu bercerita soal detak Geiger. Pak Darsono menuang wedang jahe. \"Kamu belum membuktikan apa-apa, Le. Kamu cuma belum kebayang caranya. Dulu orang juga nggak kebayang lokomotif bisa jalan tanpa uap.\"",
+        "explanation": "Naskah menegaskan: tidak mampu membayangkan bagaimana sebuah fungsi dihitung adalah satu hal, dan benar-benar membuktikan bahwa fungsi itu tak terhitung adalah hal lain sama sekali. Bahkan fungsi yang tampak rumit tanpa harapan, dalam arti abstrak, mungkin saja terhitung.\nPelajaran metodenya: hasil negatif seperti \"tak terhitung\" menuntut bukti, bukan rasa putus asa. Kita butuh definisi yang tepat dan argumen yang tak bisa dibantah.",
+        "formula": "\\text{tak terbayangkan} \\;\\not\\Longrightarrow\\; \\text{tak terhitung}",
+        "formulaCaption": "Kesulitan membayangkan bukan bukti ketakterhitungan."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Proposisi · Alam Semesta Berhingga",
+        "title": "Kalau Detiknya Ada Ujungnya",
+        "analogy": "Pak Darsono menunjuk ke arah gudang arsip. \"Di sana ada buku besar zaman dulu, catatan setiap lokomotif yang pernah masuk. Tebal-tebal. Kalau detikmu cuma sampai kiamat, ya tulis saja semua. Bukunya tebal sekali, tapi tetap buku.\"",
+        "explanation": "Naskah mengandaikan alam semesta berhingga dalam waktu: suatu hari, di masa yang sangat jauh, alam semesta mengerut menjadi satu titik, seperti diramalkan sebagian teori kosmologi. Maka hanya ada berhingga detik, walau banyaknya luar biasa besar, sejak saat awal, dan $f(n)$ hanya terdefinisi untuk berhingga banyak $n$.\nDan setiap fungsi yang terdefinisi hanya untuk berhingga banyak masukan adalah terhitung. Kita bisa mendaftar semua keluarannya dalam satu tabel besar, atau menyandikannya dalam satu diagram transisi mesin Turing yang sangat besar.",
+        "formula": "\\operatorname{dom}(f) \\text{ berhingga} \\;\\Longrightarrow\\; f \\text{ terhitung}",
+        "formulaCaption": "Fungsi berdomain berhingga selalu terhitung."
+      },
+      {
+        "id": "sec-finite-machine",
+        "badge": "Penjelasan · Tabel Menjadi Mesin",
+        "title": "Satu Keadaan untuk Setiap Baris Tabel",
+        "analogy": "Ratri menggambar di papan: lori yang membaca coretan satu per satu, dan setiap kali membaca coretan ia pindah ke keadaan berikutnya. Keadaan ke-$k$ artinya \"sudah membaca $k$ coretan\". Begitu bertemu petak kosong, lori tahu persis berapa masukannya, lalu menulis jawaban yang sudah terpatri untuk baris itu.",
+        "explanation": "Inilah gambaran kasar mengapa tabel berhingga bisa menjadi mesin Turing (penjelasan tambahan yang mengikuti kalimat naskah tentang diagram transisi yang sangat besar). Misalkan $f$ terdefinisi hanya untuk $n = 0, 1, \\dots, N$. Buat keadaan $q_0, q_1, \\dots, q_N$. Di keadaan $q_k$, bila kepala membaca coretan, ia bergerak ke kanan dan pindah ke $q_{k+1}$. Bila ia membaca petak kosong di $q_k$, maka masukannya tepat $k$, dan mesin menjalankan bagian penulis yang mencetak $f(k)$ coretan lalu berhenti.\nKarena $N$ berhingga, banyaknya keadaan dan instruksi berhingga. Diagramnya raksasa, tetapi tetap sebuah mesin Turing.",
+        "formula": "q_k \\xrightarrow{\\;1 \\,\\mid\\, 1,\\, R\\;} q_{k+1} \\qquad q_k \\xrightarrow{\\;0\\;} \\text{tulis } f(k) \\text{ coretan, berhenti}",
+        "formulaCaption": "Sketsa: satu keadaan untuk setiap baris tabel. Di sini $1$ adalah coretan dan $0$ petak kosong."
+      },
+      {
+        "id": "sec-abstract",
+        "badge": "Lanjutan · Ada dan Diketahui",
+        "title": "Terhitung dalam Arti Abstrak",
+        "analogy": "\"Tapi Pak, nggak ada yang tahu isi bukunya,\" protes Bayu. Pak Darsono terkekeh. \"Nggak tahu isinya bukan berarti bukunya nggak ada. Di antara semua buku yang mungkin ditulis, ada satu yang benar. Mesin tinggal membacanya.\"",
+        "explanation": "Naskah memakai frasa \"dalam arti abstrak\". Maksudnya: keterhitungan bertanya apakah ada mesin yang menghitung fungsi itu, bukan apakah kita sanggup menemukan mesin itu hari ini. Bila domain $f$ berhingga, tabel yang benar ada, jadi mesin yang membaca tabel itu ada, walaupun tak seorang pun tahu isi tabelnya.\nCatatan penjelas: inilah sebabnya ketakterhitungan harus dibuktikan dengan cara lain. Kita tak bisa sekadar berkata \"aku tak tahu jawabannya\"; kita harus menunjukkan bahwa tidak ada mesin, di antara semua mesin, yang benar.",
+        "formula": "f \\text{ terhitung} \\iff \\exists M \\; (M \\text{ menghitung } f)",
+        "formulaCaption": "Keterhitungan adalah pernyataan tentang ada, bukan tentang tahu."
+      },
+      {
+        "id": "sec-yesno",
+        "badge": "Definisi · Pertanyaan Ya/Tidak",
+        "title": "Ya Menjadi 1, Tidak Menjadi 0",
+        "analogy": "Bayu iseng bertanya, \"Nomor rel uji 211 itu prima, nggak?\" Ratri menekan tuas di panel. Lampu menara menyala. \"Ya.\" Bayu menunjuk rel sebelahnya, nomor 201. Lampu padam. \"Tidak. Tiga kali enam puluh tujuh.\"",
+        "explanation": "Kita sering tertarik pada kasus khusus: fungsi yang nilainya menjawab pertanyaan ya/tidak. Misalnya pertanyaan \"apakah $n$ bilangan prima?\" dikaitkan dengan fungsi $\\mathrm{isprime}(n)$, yang bernilai $1$ bila $n$ prima dan $0$ bila tidak.\nSetiap pertanyaan ya/tidak tentang bilangan asli bisa diubah dengan cara ini menjadi fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$. Di bab Komputabilitas kamu mengenal fungsi seperti ini sebagai fungsi karakteristik sebuah himpunan atau relasi.",
+        "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & \\text{bila } n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Contoh naskah: pertanyaan \"apakah n prima?\" sebagai fungsi bernilai 1/0."
+      },
+      {
+        "id": "sec-effective",
+        "badge": "Definisi · Terputuskan secara Efektif",
+        "title": "Memutuskan Berarti Menghitung Jawabannya",
+        "analogy": "Ratri menjelaskan kepada Bayu: lampu menara yang dinyalakan tangan bukan pemutus. Pemutus adalah lori yang, diberi nomor rel apa pun, selalu tiba di keadaan berhenti dengan lampu menyala atau padam yang benar.",
+        "explanation": "Naskah mendefinisikan: sebuah pertanyaan ya/tidak dapat diputuskan secara efektif (effectively decided) bila fungsi bernilai $1/0$ yang terkait dengannya terhitung secara efektif.\nDua syarat tersirat di situ. Prosedurnya harus selalu selesai, untuk setiap masukan; dan jawabannya harus selalu benar. Prosedur yang kadang berjalan selamanya tidak memutuskan apa pun, walaupun setiap kali ia selesai, jawabannya benar.",
+        "formula": "P \\text{ terputuskan secara efektif} \\iff \\chi_P \\text{ terhitung secara efektif}",
+        "formulaCaption": "Di sini $\\chi_P$ adalah fungsi 1/0 yang terkait dengan pertanyaan $P$."
+      },
+      {
+        "id": "sec-isprime-decidable",
+        "badge": "Contoh · Prima Itu Terputuskan",
+        "title": "Satu Pertanyaan yang Pasti Selesai",
+        "analogy": "Bayu mencoba sendiri dengan kapur: untuk 211, ia membagi dengan 2, 3, 5, 7, 11, 13. Tak ada yang habis membagi, dan 17 kali 17 sudah lebih dari 211. \"Berhenti. Prima.\" Ratri mengangguk. \"Pertanyaan ini selalu selesai, berapa pun nomornya.\"",
+        "explanation": "Contoh tambahan (bukan dari naskah): $\\mathrm{isprime}$ terhitung. Untuk $n \\geq 2$, periksa setiap $d$ dengan $2 \\leq d < n$, apakah $d$ habis membagi $n$. Banyaknya pemeriksaan berhingga, jadi prosedur ini selalu selesai, dan jawabannya benar. Kamu sudah melihat di Bab 29 bahwa relasi \"prima\" bahkan rekursif primitif.\nJadi \"apakah $n$ prima?\" terputuskan secara efektif. Pertanyaan-pertanyaan yang akan kita temui di bab ini berbeda: tak ada batas pemeriksaan yang bisa dihitung lebih dulu.",
+        "formula": "\\mathrm{isprime}(n) = 1 \\iff n \\geq 2 \\;\\land\\; \\forall d \\, (2 \\leq d < n \\to d \\nmid n)",
+        "formulaCaption": "Kuantor terbatas: hanya berhingga $d$ yang perlu diperiksa."
+      },
+      {
+        "id": "sec-fix-model",
+        "badge": "Strategi · Memilih Model",
+        "title": "Sepakati Dulu Mesinnya",
+        "analogy": "Pak Hendro ingin tahu apakah \"mesin apa saja\" bisa menjadi penguji. Ratri menolak berdebat soal mesin apa saja. Ia menunjuk lori di rel uji. \"Kita sepakati dulu mesinnya yang ini: pita, kepala, keadaan, instruksi. Baru kita bisa membuktikan apa yang mustahil untuknya.\"",
+        "explanation": "Untuk membuktikan secara matematis bahwa ada fungsi yang tak bisa dihitung secara efektif, atau masalah yang tak bisa diputuskan secara efektif, kita harus memilih satu model perhitungan tertentu, lalu menunjukkan bahwa ada fungsi yang tak bisa dihitungnya atau masalah yang tak bisa diputuskannya.\nAlasannya: \"prosedur efektif\" adalah gagasan informal. Pernyataan \"tak ada prosedur efektif untuk $X$\" tak bisa dibuktikan sebelum kata \"prosedur\" diberi arti matematis yang tepat. Mesin Turing memberi arti itu.",
+        "formula": "\\text{tak ada mesin Turing yang menghitung } f",
+        "formulaCaption": "Bentuk hasil negatif yang bisa dibuktikan."
+      },
+      {
+        "id": "sec-ctt",
+        "badge": "Tautan · Tesis Church–Turing",
+        "title": "Dari Lori Pita ke Prosedur Apa Pun",
+        "analogy": "\"Jadi kalau lori pita nggak bisa, mesin lain juga nggak bisa?\" tanya Bayu. Ratri berpikir sebentar. \"Itu nggak dibuktikan. Itu tesis. Tapi sampai sekarang, setiap mesin yang pernah dirancang orang, dari kalkulator sampai komputer di kantor balai, bisa ditiru lori pita, walaupun lambat sekali.\"",
+        "explanation": "Naskah: kita bisa menunjukkan bahwa tidak setiap fungsi bisa dihitung oleh mesin Turing, dan tidak setiap masalah bisa diputuskan oleh mesin Turing. Lalu kita bisa bersandar pada tesis Church–Turing untuk menyimpulkan bahwa bukan hanya mesin Turing yang tak cukup kuat menghitung setiap fungsi: tak ada prosedur efektif yang cukup kuat.\nTesis Church–Turing, yang dibahas di Bab 31, menyatakan bahwa setiap fungsi yang terhitung secara efektif adalah terhitung oleh mesin Turing. Ia bukan teorema, karena \"terhitung secara efektif\" tidak didefinisikan secara formal.",
+        "formula": "\\text{terhitung secara efektif} \\;\\overset{\\text{tesis}}{=}\\; \\text{terhitung oleh mesin Turing}",
+        "formulaCaption": "Tesis Church–Turing mengangkat hasil tentang mesin Turing menjadi hasil tentang prosedur efektif."
+      },
+      {
+        "id": "sec-numbering",
+        "badge": "Gagasan · Memberi Nomor",
+        "title": "Kunci Semua Hasil Negatif",
+        "analogy": "Di gudang arsip Balai Yasa ada lemari khusus: Buku Induk Pita. Ratri menyusunnya dengan aturan yang kaku. Setiap pita instruksi ditulis dengan cara baku, lalu didaftar menurut panjangnya, dan yang sama panjang menurut urutan lubangnya. Pita pertama, pita kedua, pita ketiga, dan seterusnya. Pita yang baru dirakit besok pun sudah punya barisnya.",
+        "explanation": "Naskah: kunci untuk membuktikan hasil negatif seperti ini adalah fakta bahwa kita bisa memberi nomor kepada mesin Turing itu sendiri. Cara termudah adalah mencacahnya: tetapkan satu cara baku untuk menuliskan mesin Turing beserta programnya, lalu daftarkan semuanya secara sistematis.\nIni mungkin karena setiap mesin Turing berhingga: berhingga keadaan, berhingga simbol, berhingga instruksi. Bagian berikutnya, Mencacah Mesin Turing, menunjukkan caranya dengan rinci, termasuk cara menangani mesin yang hanya berbeda nama keadaan dan simbolnya.",
+        "formula": "M_1, \\; M_2, \\; M_3, \\; \\dots",
+        "formulaCaption": "Semua mesin Turing dalam satu daftar.",
+        "image": "/images/mengapa-ketakterputusan/section-buku-induk.webp",
+        "imageCaption": "Lemari arsip Buku Induk Pita: gulungan rantai bilah jati berlubang tersusun di rak menurut panjangnya, dengan tali penanda berwarna di setiap gulungan."
+      },
+      {
+        "id": "sec-denumerable",
+        "badge": "Proposisi · Mesin Terbilang",
+        "title": "Fungsi Terhitung Hanya Terbilang",
+        "analogy": "Setiap lori dengan pitanya memberi satu pola lampu jawaban: untuk nomor rel awal $0, 1, 2, \\dots$, lampu jawaban di kabinnya menyala bila ia berhenti dengan jawaban ya, dan padam bila tidak, termasuk bila ia tak pernah berhenti. Satu pita, satu pola. Jadi banyaknya pola yang bisa dibuat lori tak lebih dari banyaknya baris di Buku Induk.",
+        "explanation": "Karena mesin Turing bisa dicacah, himpunan semua mesin Turing terbilang. Setiap mesin menghitung paling banyak satu fungsi, sehingga himpunan fungsi yang terhitung oleh mesin Turing juga paling banyak terbilang. Naskah menyebutnya terbilang tak hingga (denumerable); tak hingga karena untuk setiap bilangan $k$ ada mesin yang menghitung fungsi konstan $k$.\nBanyak mesin boleh menghitung fungsi yang sama. Itu tidak mengganggu argumen: fungsi tetap tak lebih banyak daripada mesin.",
+        "formula": "e \\mapsto \\text{fungsi yang dihitung } M_e \\quad \\text{surjektif ke fungsi-fungsi terhitung}",
+        "formulaCaption": "Daftar mesin menghasilkan daftar fungsi terhitung, mungkin dengan pengulangan."
+      },
+      {
+        "id": "sec-nonenumerable",
+        "badge": "Ingatan · Metode Diagonal",
+        "title": "Pola Lampu Terlalu Banyak untuk Didaftar",
+        "analogy": "Ratri menulis daftar pola lampu, satu baris per pita, dan setiap kolom adalah nomor rel. Lalu ia membuat pola baru: di kolom ke-$n$, ia mengambil kebalikan dari baris ke-$n$. Pola baru itu berbeda dari setiap baris, setidaknya di satu kolom. \"Daftar mana pun pasti ketinggalan satu pola.\"",
+        "explanation": "Himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$, bahkan hanya dari $\\mathbb{N}$ ke $\\{0, 1\\}$, tak terbilang (nonenumerable). Kamu sudah membuktikannya di Teori Himpunan Naif dengan metode diagonal. Ingat kembali: diberi daftar apa pun $f_0, f_1, f_2, \\dots$ dari fungsi $\\mathbb{N} \\to \\{0, 1\\}$, definisikan $g(n) = 1 - f_n(n)$. Maka $g(n) \\neq f_n(n)$ untuk setiap $n$, jadi $g$ tidak ada di daftar itu.\nKarena setiap daftar ketinggalan setidaknya satu fungsi, tak ada daftar yang memuat semuanya.",
+        "formula": "g(n) = 1 - f_n(n) \\neq f_n(n)",
+        "formulaCaption": "Diagonal Cantor: fungsi baru yang berbeda dari setiap baris."
+      },
+      {
+        "id": "sec-cardinality",
+        "badge": "Kesimpulan · Kardinalitas",
+        "title": "Pasti Ada Fungsi Tanpa Mesin",
+        "analogy": "Ratri menutup buku induk. \"Lebih banyak pola lampu daripada pita. Jadi ada pola lampu yang tak bisa dinyalakan pita mana pun.\" Bayu bertanya pola yang mana. Ratri mengangkat bahu. \"Belum tahu. Tapi pasti ada, dan jumlahnya jauh lebih banyak daripada yang bisa.\"",
+        "explanation": "Naskah: begitu kita melihat bahwa mesin Turing bisa dicacah, keberadaan fungsi yang tak terhitung oleh mesin Turing menyusul dari pertimbangan kardinalitas sederhana. Himpunan fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ tak terbilang, sedangkan himpunan fungsi yang terhitung oleh mesin Turing hanya terbilang tak hingga.\nKarena setiap fungsi $\\mathbb{N} \\to \\{0, 1\\}$ adalah jawaban sebuah pertanyaan ya/tidak, ini juga berarti ada masalah ya/tidak yang tak terputuskan oleh mesin Turing.",
+        "formula": "\\{\\, f \\colon \\mathbb{N} \\to \\{0,1\\} \\mid f \\text{ terhitung oleh mesin Turing} \\,\\} \\subsetneq \\{0,1\\}^{\\mathbb{N}}",
+        "formulaCaption": "Yang terbilang tak bisa menutupi yang tak terbilang."
+      },
+      {
+        "id": "sec-specific",
+        "badge": "Gagasan · Menunjuk Satu Contoh",
+        "title": "\"Pasti Ada\" Belum Cukup",
+        "analogy": "Pak Hendro tidak puas. \"Jadi ada pertanyaan yang nggak bisa dijawab mesin, tapi kamu nggak bisa bilang yang mana? Itu kayak bilang ada baut kendor di lokomotif tanpa nunjuk bautnya.\"",
+        "explanation": "Argumen kardinalitas menjamin keberadaan, tetapi tidak menunjuk. Naskah melanjutkan: kita juga bisa mendefinisikan fungsi dan masalah tertentu yang dapat dibuktikan tak terhitung dan tak terputuskan.\nContoh tertentu jauh lebih berguna. Ia memberi tahu kita pertanyaan mana yang tak perlu dicoba dipecahkan dengan mesin, dan ia bisa dipakai untuk membuktikan ketakterputusan pertanyaan lain.",
+        "formula": "\\exists f \\text{ tak terhitung} \\quad \\text{versus} \\quad \\text{fungsi } h \\text{ ini tak terhitung}",
+        "formulaCaption": "Keberadaan versus contoh yang ditunjuk."
+      },
+      {
+        "id": "sec-description",
+        "badge": "Penjelasan · Program sebagai Masukan",
+        "title": "Pita yang Dibaca Pita Lain",
+        "analogy": "Ratri melepas pita instruksi dari satu lori dan menyelipkannya ke celah baca lori lain. Bagi lori kedua, pita itu hanya deretan petak berlubang dan tak berlubang. Ia tidak menjalankan instruksi itu; ia membacanya, seperti membaca bilangan.",
+        "explanation": "Naskah: mesin Turing dapat dideskripsikan secara berhingga dengan mendaftar instruksinya. Deskripsi seperti itu, yaitu program mesin Turing, tentu dapat dipakai sebagai masukan bagi mesin Turing lain. Jadi kita bisa membicarakan mesin Turing yang memutuskan pertanyaan tentang mesin Turing lain.\nIni langkah yang halus tetapi penting. Mesin bukan hanya pelaku; deskripsinya juga data. Pada bagian Mesin Turing Universal kamu akan melihat satu mesin yang membaca deskripsi mesin lain lalu menirunya.",
+        "formula": "\\ulcorner M \\urcorner \\;=\\; \\text{deskripsi berhingga dari } M",
+        "formulaCaption": "Notasi kita untuk deskripsi sebuah mesin, yang bisa ditulis di pita."
+      },
+      {
+        "id": "sec-halting",
+        "badge": "Masalah · Mesin Pengendali Mutu",
+        "title": "Penguji Serba-Pita",
+        "analogy": "Pesanan Pak Hendro tertulis rapi di kertas berkop balai: satu mesin penguji. Celah pertama untuk pita lori mana pun. Celah kedua untuk nomor rel awal. Mesin itu harus selalu berhenti, dan lampu menaranya menyala bila lori itu kelak berhenti, padam bila lori itu berputar selamanya. Dengan begitu, tak ada lagi lori yang menutup los perakitan semalaman.",
+        "explanation": "Naskah: satu pertanyaan yang sangat menarik adalah \"Apakah mesin Turing yang diberikan ini kelak berhenti bila dijalankan pada masukan $n$?\" Akan menyenangkan bila ada mesin Turing yang memutuskan pertanyaan ini. Bayangkan ia sebagai mesin Turing pengendali mutu yang memastikan mesin-mesin Turing tidak terjebak dalam putaran tanpa akhir dan semacamnya.\nInilah masalah penghentian (halting problem). Fungsi berhenti $h(e, n)$ dan definisi resminya ada di bagian Masalah Penghentian bab ini.",
+        "formula": "(\\ulcorner M \\urcorner, n) \\;\\mapsto\\; \\begin{cases} 1 & M \\text{ kelak berhenti pada masukan } n \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi yang harus dihitung Penguji Serba-Pita.",
+        "image": "/images/mengapa-ketakterputusan/section-penguji.webp",
+        "imageCaption": "Rancangan Penguji Serba-Pita di meja ruang mutu: kotak jati bersudut kuningan dengan dua celah di atas, satu untuk rantai pita dan satu untuk tongkat penanda rel, dan satu lampu kaca yang belum menyala."
+      },
+      {
+        "id": "sec-turing",
+        "badge": "Teorema · Inti Bab",
+        "title": "Turing: Penguji Itu Tak Bisa Ada",
+        "analogy": "Ratri mengerjakan rancangan penguji selama seminggu. Hari Sabtu ia mengetuk pintu kantor kepala balai, membawa satu lembar kertas dan bukan satu kotak kuningan. \"Pak, mesinnya nggak bisa dibuat. Bukan karena kita kurang pandai. Ini bisa dibuktikan.\"",
+        "explanation": "Naskah: fakta menarik yang dibuktikan Turing adalah bahwa mesin Turing seperti itu tak mungkin ada. Tak ada satu mesin Turing pun yang, bila dijalankan pada masukan berupa deskripsi sebuah mesin Turing $M$ dan sebuah bilangan $n$, selalu berhenti dengan keluaran $1$ atau $0$ sesuai apakah $M$ akan berhenti atau tidak bila dijalankan pada masukan $n$.\nBuktinya ada di bagian Masalah Penghentian. Untuk saat ini, cukup pegang bentuk pernyataannya: yang mustahil adalah satu mesin yang benar untuk semua pasangan $(M, n)$.",
+        "formula": "\\neg\\exists H \\;\\forall M \\,\\forall n\\; (H(\\ulcorner M \\urcorner, n) \\text{ selalu berhenti, dengan keluaran } 1 \\text{ tepat bila } M \\text{ berhenti pada } n)",
+        "formulaCaption": "Ketakterputusan masalah penghentian, dalam bentuk yang dijanjikan pengantar."
+      },
+      {
+        "id": "sec-bab30",
+        "badge": "Tautan · Bab 30",
+        "title": "Teorema Lama, Bahan Baru",
+        "analogy": "Bayu ingat buku Komputabilitas yang dipinjamnya dari perpustakaan sekolah. \"Mbak, ini kan sudah dibuktikan pakai fungsi rekursif?\" Ratri mengangguk. \"Iya. Sekarang kita bikin dari pita, kepala, dan lampu. Yang dulu cuma lambang $\\mathrm{Un}$, sekarang jadi lori sungguhan.\"",
+        "explanation": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: fungsi $h(e, x)$, bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Di sana, indeks $e$ datang dari teorema bentuk normal Kleene.\nYang baru di Bab 32: indeks datang dari pencacahan deskripsi mesin, fungsi universal menjadi mesin Turing universal yang dirakit, dan \"berhenti\" berarti kepala baca-tulis benar-benar tiba di pasangan keadaan dan simbol yang tak punya instruksi. Bukti di bab ini juga memakai mesin berdisiplin dan penggabungan mesin dari Bab 31.",
+        "formula": "h(e, x) \\text{ (Bab 30)} \\quad\\leftrightarrow\\quad h(e, n) \\text{ untuk } M_e \\text{ (Bab 32)}",
+        "formulaCaption": "Teorema yang sama dari dua model perhitungan."
+      },
+      {
+        "id": "sec-trap-wait",
+        "badge": "Jebakan · Jalankan Saja",
+        "title": "Menjalankan Lori Tidak Cukup",
+        "analogy": "\"Kenapa nggak dijalankan saja lorinya, Mbak? Kalau lampunya nyala, ya berhenti.\" Ratri menunjuk catatan malam itu: lori yang berputar sampai subuh. \"Kalau lampunya belum nyala, kapan kamu berani bilang nggak akan nyala?\"",
+        "explanation": "Menjalankan $M$ pada $n$ memang menjawab separuh pertanyaan: bila $M$ berhenti, kita akan melihatnya. Tetapi bila $M$ belum berhenti sesudah sejuta langkah, kita belum tahu apa-apa; mungkin ia berhenti pada langkah berikutnya.\nPemutus harus selalu berhenti, termasuk ketika jawabannya \"tidak\". Prosedur \"jalankan dan tunggu\" tidak berhenti ketika jawabannya tidak, jadi ia bukan pemutus. (Penjelasan tambahan yang selaras dengan naskah Bab 30 dan Bab 32.)",
+        "formula": "\\text{jalankan } M \\text{ pada } n: \\quad \\text{berhenti} \\Rightarrow \\text{\"ya\"}, \\quad \\text{belum berhenti} \\Rightarrow \\text{?}",
+        "formulaCaption": "Menunggu hanya bisa menjawab ya."
+      },
+      {
+        "id": "sec-trap-specific",
+        "badge": "Jebakan · Semua Sekaligus",
+        "title": "Bukan Berarti Tak Ada yang Bisa Diuji",
+        "analogy": "Pak Hendro bertanya cemas, \"Berarti selama ini pengujian kita percuma?\" Ratri tertawa. \"Nggak, Pak. Lori yang cuma maju lima petak terus berhenti, jelas berhenti. Lori yang maju-mundur di dua petak tanpa instruksi berhenti, jelas nggak. Yang mustahil itu satu mesin yang benar untuk semua lori.\"",
+        "explanation": "Teorema Turing tidak berkata bahwa kita tak pernah bisa tahu apakah sebuah mesin tertentu berhenti. Untuk banyak mesin tertentu, jawabannya mudah dibuktikan. Yang mustahil adalah satu mesin Turing yang memberi jawaban benar untuk setiap pasangan $(M, n)$ dan selalu berhenti.\nTak terputuskan adalah sifat sebuah masalah, yaitu sekumpulan pertanyaan yang tak hingga banyaknya, bukan sifat satu pertanyaan.",
+        "formula": "\\text{tak terputuskan} \\;=\\; \\text{tak ada satu mesin untuk } \\textbf{semua} \\text{ kasus}",
+        "formulaCaption": "Ketakterputusan adalah klaim tentang keseragaman."
+      },
+      {
+        "id": "sec-reduce",
+        "badge": "Strategi · Menurunkan Ketakterputusan",
+        "title": "Satu Pintu Terkunci Mengunci Pintu Lain",
+        "analogy": "Ratri menjelaskan ke Bayu dengan perumpamaan bengkel. \"Andaikan ada mesin yang bisa menjawab soal B. Kalau mesin itu bisa aku pakai untuk merakit Penguji Serba-Pita, padahal Penguji mustahil, berarti mesin soal B juga mustahil.\"",
+        "explanation": "Naskah: begitu kita punya contoh masalah tak terputuskan yang tertentu, kita bisa memakainya untuk menunjukkan bahwa masalah lain juga tak terputuskan.\nPola argumennya: andaikan ada mesin yang memutuskan masalah baru $B$. Tunjukkan bahwa dari mesin itu kita bisa merakit mesin yang memutuskan masalah penghentian. Karena mesin kedua mustahil, mesin pertama juga mustahil. Bab Teori Komputabilitas menyebut pola ini reduksi.",
+        "formula": "\\text{pemutus } B \\;\\Longrightarrow\\; \\text{pemutus masalah penghentian} \\;\\Longrightarrow\\; \\bot",
+        "formulaCaption": "Bila $B$ terputuskan, masalah penghentian pun terputuskan; mustahil."
+      },
+      {
+        "id": "sec-decision",
+        "badge": "Masalah Keputusan · Validitas",
+        "title": "Apakah Formula Ini Valid?",
+        "analogy": "Di ruang diklat, para mandor muda belajar menimbang kalimat laporan: \"bila semua baut terkunci, maka rangka aman\" dan sebagainya. Pak Hendro berangan-angan punya satu mesin pemeriksa validitas untuk semua kalimat seperti itu. Ratri menggeleng pelan. \"Itu juga masuk daftar yang mustahil, Pak.\"",
+        "explanation": "Naskah: satu masalah tak terputuskan yang termasyhur adalah pertanyaan \"Apakah formula orde pertama $\\varphi$ valid?\" Tak ada mesin Turing yang, diberi masukan sebuah formula orde pertama $\\varphi$, dijamin berhenti dengan keluaran $1$ atau $0$ sesuai apakah $\\varphi$ valid atau tidak.\nSecara historis, soal mencari prosedur yang menjawab pertanyaan ini secara efektif disebut \"masalah keputusan\" saja, dalam bahasa Jerman Entscheidungsproblem. Maka kita berkata bahwa masalah keputusan tak terpecahkan.",
+        "formula": "\\varphi \\;\\mapsto\\; \\begin{cases} 1 & \\text{bila } \\vDash \\varphi \\\\ 0 & \\text{bila tidak} \\end{cases} \\quad \\text{tidak terhitung oleh mesin Turing}",
+        "formulaCaption": "Masalah keputusan untuk logika orde pertama tak terpecahkan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Church dan Turing",
+        "title": "Dua Bukti, Hampir Bersamaan",
+        "analogy": "Bayu senang mendengar bahwa dua orang di dua tempat menemukan hal yang sama hampir bersamaan. \"Kayak dua bengkel yang bikin sambungan rel yang sama tanpa janjian.\"",
+        "explanation": "Naskah: Turing dan Church membuktikan hasil ini secara terpisah pada waktu yang hampir bersamaan, sehingga hasil ini juga disebut Teorema Church–Turing.\nCatatan sejarah tambahan: masalah keputusan dirumuskan oleh David Hilbert dan Wilhelm Ackermann dalam buku logika mereka tahun 1928. Alonzo Church menerbitkan jawabannya pada 1936 lewat kalkulus lambda, dan Alan Turing pada 1936 lewat makalah yang memperkenalkan mesinnya, \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Jangan tertukar: tesis Church–Turing adalah keyakinan tentang batas keterhitungan, sedangkan teorema Church–Turing adalah hasil terbukti tentang validitas.",
+        "formula": "\\text{Teorema Church–Turing: validitas orde pertama tak terputuskan}",
+        "formulaCaption": "Nama yang sama dengan tesisnya, tetapi isinya berbeda."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Peta Bab 32",
+        "title": "Delapan Langkah Menuju Bukti",
+        "analogy": "Ratri menempel delapan lembar rencana kerja di dinding ruang mutu, berurutan seperti gerbong di rel uji. Lembar pertama bertuliskan pekerjaan yang paling membosankan dan paling penting: memberi nomor setiap pita.",
+        "explanation": "Bab ini menjalankan rencana pengantar langkah demi langkah. Pertama, Mencacah Mesin Turing: setiap mesin mendapat deskripsi baku dan nomor. Lalu Mesin Turing Universal: satu mesin yang meniru mesin bernomor mana pun. Lalu Masalah Penghentian: bukti bahwa fungsi berhenti tak terhitung. Sesudahnya Masalah Keputusan, Mesin Turing dalam Kalimat, Verifikasi Representasi, dan Masalah Keputusan Tak Terpecahkan, yang bersama-sama mereduksi masalah penghentian ke validitas. Bab ditutup dengan Teorema Trakhtenbrot tentang validitas pada struktur berhingga.",
+        "formula": "\\text{cacah} \\to \\text{universal} \\to \\text{berhenti} \\to \\text{validitas} \\to \\text{Trakhtenbrot}",
+        "formulaCaption": "Jalan Bab 32 dari pita ke logika."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pesanan untuk Ruang Mutu",
+    "subtitle": "Sebuah cerpen tentang insinyur mutu yang diminta merakit mesin penguji untuk semua lori berpita, siswa magang yang menghitung detak pencacah Geiger, dan pensiunan mandor yang berjualan wedang di depan gerbang, di Balai Yasa Pengok, Yogyakarta",
+    "setting": "Balai Yasa Yogyakarta, yang oleh orang kampung sekitarnya disebut Balai Yasa Pengok, di Demangan, sisi timur Kota Yogyakarta, pada satu pekan musim hujan: los-los perakitan beratap tinggi tempat lokomotif dibongkar dan dirakit kembali, derek jembatan, meja putar dan rel-rel yang bercabang, ruang uji tak merusak dengan pencacah Geiger dan lampu kerja, ruang mutu dengan papan tulis dan buku jaga, gudang arsip berisi buku-buku besar lama, dan generasi baru penghuni bengkel: lori langsir berpita dari jati dan kuningan yang bergerak menurut rantai bilah berlubang, diuji di rel uji yang ujungnya dijaga Menara Berhenti berlampu kaca; di luar gerbang, angkringan Pak Darsono dengan gerobak, ceret di atas anglo, dan sego kucing yang dibungkus daun pisang",
+    "backgroundImage": "/images/mengapa-ketakterputusan/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul enam pagi, Balai Yasa Pengok sudah berbunyi. Derek jembatan berderit di atas badan lokomotif yang rodanya baru dilepas, kompresor menghela napas panjang, dan di sela semua itu terdengar ketukan kecil yang khas: sisir kuningan lori langsir berpita yang sedang membaca pitanya. Lori-lori itu generasi baru penghuni bengkel, kereta kecil dari jati dan kuningan yang bergerak menurut rantai bilah berlubang. Setiap bilah adalah satu petak. Berlubang atau tidak berlubang, hanya itu isinya. Di ujung rel uji berdiri Menara Berhenti, tiang jati berlapis kuningan dengan satu lampu kaca. Lampu itu menyala setiap kali lori yang diuji tiba di keadaan berhenti. Ratri, insinyur mutu, mencatat setiap nyala di buku jaga sejak empat tahun lalu.",
+      "Pagi itu buku jaganya punya satu baris yang ganjil. Lori Prenjak, lori langsir bernomor tujuh belas, dijalankan pukul sembilan malam dan tak pernah menyalakan lampu. Ia maju dua petak, mundur dua petak, berbelok di meja putar, lalu mengulang dari awal. Sampai subuh. Lori di belakangnya tertahan, dan jalan keluar los perakitan tertutup. Pukul tujuh, Pak Hendro, kepala balai, memanggil Ratri ke kantornya dan menyerahkan selembar kertas berkop balai. \"Saya mau satu mesin penguji. Celah satu untuk pita lori mana pun, celah dua untuk nomor rel awal. Mesinnya harus selalu selesai, dan lampunya menyala kalau lori itu kelak berhenti, padam kalau tidak. Supaya kejadian semalam tidak terulang.\"",
+      "Ratri membawa kertas itu ke ruang uji tak merusak, tempat Bayu, siswa SMK yang magang tiga bulan, sedang membereskan film radiografi las. Di meja ada pencacah Geiger yang dipakai untuk keselamatan setiap kali sumber radiografi dibuka. Bunyinya tak beraturan: tik, tik-tik, sunyi, tik. Bayu sudah setengah jam menghitung detaknya per detik dan menuliskannya di buku: tiga, nol, satu, empat, nol, nol, dua. \"Mbak, ini nggak ada polanya sama sekali,\" katanya. \"Kalau ada fungsi f(n) yang isinya banyaknya partikel yang meluruh di detik ke-n, nggak mungkin ada mesin yang bisa menghitungnya, kan? Apalagi kalau partikelnya seluruh alam semesta.\" Ratri tidak langsung menjawab. Ia menyimpan pertanyaan itu, seperti menyimpan baut yang belum tahu tempatnya.",
+      "Malamnya mereka mampir ke angkringan Pak Darsono di depan gerbang. Pak Darsono empat puluh tahun menjadi mandor perawatan di dalam pagar itu, dan sejak pensiun ia menjual wedang jahe, sego kucing, dan sate usus kepada orang-orang yang dulu menjadi anak buahnya. Bayu mengulang pertanyaannya tentang detak Geiger. Pak Darsono menuang wedang sambil tersenyum. \"Kamu belum membuktikan apa-apa, Le. Kamu cuma belum kebayang caranya. Belum kebayang itu bukan mustahil. Dulu waktu saya masih muda, orang di sini juga nggak kebayang lokomotif bisa jalan tanpa ketel uap.\"",
+      "Ia lalu bercerita tentang gudang arsip. \"Di sana ada buku-buku besar zaman dulu. Setiap lokomotif yang pernah masuk balai ini ada catatannya, satu baris satu kejadian. Tebal-tebal.\" Ia menunjuk langit yang mendung. \"Katanya ada ilmuwan yang bilang alam semesta suatu hari mengerut jadi satu titik. Kalau begitu, detikmu ada ujungnya. Ya tulis saja semua detaknya di buku. Bukunya tebal sekali, tapi tetap buku. Dan buku bisa dibaca mesin.\" Ratri tertawa kecil. Ia mengeluarkan bolpoin dan menggambar di bungkus kertas nasi: lori yang membaca coretan satu per satu, pindah ke keadaan berikutnya setiap kali bertemu coretan, dan begitu bertemu petak kosong, langsung tahu berapa masukannya dan menulis jawaban yang sudah terpatri untuk baris itu.",
+      "\"Tapi nggak ada yang tahu isi bukunya, Pak,\" protes Bayu. Pak Darsono mengangguk. \"Betul. Tapi nggak tahu isinya bukan berarti bukunya nggak ada. Dari semua buku yang mungkin ditulis, ada satu yang benar. Lori yang membaca buku itu juga ada, walaupun kita nggak bisa menunjuk yang mana.\" Ratri menambahkan pelan, \"Terhitung itu soal ada mesinnya atau nggak, Bay. Bukan soal kita sanggup nemu mesinnya hari ini.\" Bayu memandangi gambar di bungkus nasi itu lama, lalu memasukkannya ke saku seperti menyimpan karcis.",
+      "Esok paginya Bayu menguji pengertian barunya. \"Mbak, nomor rel uji 211 itu prima, nggak?\" Ratri menyalakan lampu menara dengan tuas tangan. Menyala. Bayu menunjuk rel sebelahnya, nomor 201. Ratri menurunkan tuas. Padam. \"Tiga kali enam puluh tujuh,\" katanya. \"Setiap pertanyaan ya atau tidak bisa kita jadikan fungsi: ya jadi satu, tidak jadi nol. Pertanyaannya bisa diputuskan kalau fungsi satu-nol itu bisa dihitung, dan prosedurnya selalu selesai.\" Bayu mencoba sendiri dengan kapur: membagi 211 dengan dua, tiga, lima, tujuh, sebelas, tiga belas. Tak ada yang habis. Tujuh belas kali tujuh belas sudah lebih dari 211. \"Berhenti. Prima.\" Ratri mengangguk. \"Yang ini selalu selesai. Pesanan Pak Hendro juga pertanyaan ya atau tidak. Bedanya, aku nggak tahu kapan harus berhenti memeriksa.\"",
+      "Tiga hari Ratri mencoba merakit penguji. Setiap rancangan berakhir dengan cara yang sama: menjalankan lori yang diuji dan menunggu. Bila lampunya menyala, penguji tahu jawabannya ya. Bila lampunya belum menyala, penguji tidak tahu apa-apa, dan penguji yang tidak tahu apa-apa tidak boleh berhenti. Hari keempat ia mengganti pertanyaannya. Bukan lagi \"bagaimana merakit penguji\", melainkan \"bagaimana membuktikan penguji itu tak bisa dirakit\". Untuk itu ia harus menyepakati dulu apa itu mesin. Pak Hendro sempat bertanya, \"Kalau lori nggak bisa, mesin lain mungkin bisa?\" Ratri menjawab hati-hati, \"Itu nggak bisa dibuktikan, Pak, itu namanya tesis. Tapi sampai sekarang, setiap mesin yang pernah dirancang orang, dari kalkulator sampai komputer di kantor Bapak, bisa ditiru lori pita, walaupun lambat sekali. Jadi kalau lori nggak bisa, saya berani bilang nggak ada prosedur yang bisa.\"",
+      "Ia mulai dari pekerjaan yang paling membosankan: Buku Induk Pita. Setiap pita instruksi ia tulis dengan cara baku, lalu ia daftar menurut panjangnya, dan pita yang sama panjang menurut urutan lubangnya. Pita pertama, pita kedua, pita ketiga, dan seterusnya, tanpa akhir, tetapi setiap pita punya baris. Bayu membantu menggulung contoh-contoh pita dan menyusunnya di rak gudang arsip, di sebelah buku-buku besar Pak Darsono. \"Pita yang besok dirakit sudah punya nomornya dari sekarang,\" kata Ratri. \"Karena setiap pita cuma punya berhingga petak dan berhingga instruksi.\"",
+      "Lalu Ratri menggambar tabel di papan tulis ruang mutu. Setiap baris adalah satu pita dari Buku Induk. Setiap kolom adalah satu nomor rel awal: nol, satu, dua, dan seterusnya. Isi setiap kotak: menyala bila lori berpita itu, dijalankan pada nomor rel itu, berhenti dengan jawaban ya; padam bila tidak, termasuk bila ia tak pernah berhenti. \"Setiap baris itu satu pola lampu,\" katanya. \"Satu pita, satu pola. Sekarang aku bikin pola baru: di kolom ke-n, aku ambil kebalikan dari baris ke-n.\" Ia menyusuri diagonal dengan kapur, membalik setiap kotak. \"Pola ini beda dari setiap baris, paling sedikit di satu kolom. Jadi pola lampu lebih banyak daripada pita. Ada pola yang tak bisa dinyalakan pita mana pun.\" Bayu mengenali gambar itu dari pelajaran himpunan. \"Ini diagonal Cantor, Mbak.\" \"Betul. Dipakai di bengkel.\"",
+      "Pak Hendro mampir sore itu dan membaca papan tulis dengan dahi berkerut. \"Jadi ada pertanyaan yang nggak bisa dijawab mesin, tapi kamu nggak bisa bilang yang mana? Itu kayak bilang ada baut kendor di lokomotif tanpa nunjuk bautnya.\" Ratri tertawa, lalu berhenti tertawa. Ia mengambil kertas berkop balai dari mejanya. \"Bautnya ada di sini, Pak. Pesanan Bapak sendiri.\" Ia melepas pita instruksi dari satu lori dan menyelipkannya ke celah baca lori lain. Lori kedua berderak, membaca bilah demi bilah. \"Pita itu bisa dibaca mesin lain, seperti bilangan. Jadi kita bisa bertanya soal mesin kepada mesin. Penguji yang Bapak pesan itu mesin pengendali mutu untuk semua mesin.\"",
+      "Hari Sabtu, Ratri mengetuk pintu kantor kepala balai membawa satu lembar kertas, bukan satu kotak kuningan. \"Pak, mesinnya nggak bisa dibuat. Bukan karena kita kurang pandai, dan bukan karena kurang kuningan. Ini sudah dibuktikan orang sejak tahun 1936. Nggak ada satu mesin pun yang, dikasih pita lori mana pun dan nomor rel mana pun, selalu selesai dengan lampu yang benar.\" Pak Hendro menatap kertas itu lama. \"Berarti selama ini pengujian kita percuma?\" \"Nggak, Pak. Lori yang cuma maju lima petak terus berhenti, jelas berhenti. Lori Prenjak, yang maju-mundur di dua petak tanpa instruksi berhenti, jelas nggak. Untuk lori tertentu kita sering bisa tahu. Yang mustahil itu satu mesin yang benar untuk semua lori.\"",
+      "Bayu yang ikut masuk memberanikan diri. \"Tapi kenapa nggak dijalankan saja, Pak? Kalau lampunya nyala, ya berhenti.\" Ratri membuka buku jaga di halaman malam itu. \"Kalau lampunya belum nyala, kapan kamu berani bilang nggak akan nyala? Sejam? Semalam? Seminggu?\" Pak Hendro mengusap wajahnya, lalu teringat sesuatu. \"Kalau begitu, mesin pemeriksa kalimat laporan buat kelas mandor muda di ruang diklat, yang menilai apakah sebuah kalimat logika itu valid, itu juga...\" Ratri mengangguk. \"Itu juga mustahil, Pak. Namanya masalah keputusan. Church dan Turing membuktikannya hampir bersamaan, terpisah. Dan caranya justru lewat penguji ini: kalau ada pemeriksa validitas, penguji lori bisa dirakit dari situ. Karena penguji lori mustahil, pemeriksa validitas juga mustahil.\"",
+      "Malam itu angkringan sepi karena hujan. Pak Darsono mendengarkan cerita Bayu sambil mengipas anglo. Lalu ia memandang ke balik pagar, ke arah menara di ujung rel uji yang lampunya padam. \"Empat puluh tahun saya di dalam,\" katanya. \"Lampu yang nyala itu kabar. Lampu yang belum nyala itu belum kabar apa-apa. Saya nggak pernah berani janji soal lampu yang belum nyala. Ternyata nggak ada mesin yang berani juga. Ya sudah. Berarti saya nggak bodoh-bodoh amat.\" Bayu tertawa, dan Pak Darsono menambahkan sepotong tempe bacem ke piringnya tanpa ditanya.",
+      "Senin pagi, Ratri menempel delapan lembar rencana kerja di dinding ruang mutu, berurutan seperti gerbong di rel uji. Mencacah pita. Merakit lori peniru semua lori. Membuktikan penguji mustahil. Menuliskan lori sebagai kalimat. Memeriksa bahwa kalimatnya jujur. Menyimpulkan bahwa pemeriksa validitas mustahil. Dan satu lembar terakhir tentang dunia-dunia kecil yang berhingga. Di bawahnya Bayu menempel bungkus nasi bergambar lori dan tabel, sudah lecek. Di luar jendela, di rel uji, sebuah lori baru sedang menggeret pitanya bilah demi bilah, dan lampu menara belum menyala. Ratri memandanginya sebentar, lalu kembali bekerja. Ada pertanyaan yang hanya bisa dijawab dengan menunggu, dan tak apa-apa untuk menunggu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/mengapa-ketakterputusan/cerpen-intermezzo-1.webp",
+        "caption": "Malam berhujan di angkringan depan gerbang Balai Yasa: Pak Darsono menuang wedang jahe dari ceret di atas anglo, sementara Ratri menggambar lori dan tabel di bungkus kertas nasi dan Bayu memperhatikan.",
+        "quote": "Nggak tahu isinya bukan berarti bukunya nggak ada."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/mengapa-ketakterputusan/cerpen-intermezzo-2.webp",
+        "caption": "Di ruang mutu, Ratri menyelipkan pita instruksi satu lori ke celah baca lori lain, sementara Pak Hendro berdiri di depan papan tulis yang penuh tabel nyala-padam.",
+        "quote": "Bautnya ada di sini, Pak. Pesanan Bapak sendiri."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lori langsir berpita dari jati dan kuningan",
+        "texConcept": "Mesin Turing",
+        "formula": "\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "explanation": "Rantai bilah berlubang adalah pita berpetak, sisir kuningan adalah kepala baca-tulis, roda gigi kabin adalah keadaan, dan cakram instruksi adalah fungsi transisi yang berhingga."
+      },
+      {
+        "storyElement": "Lampu Menara Berhenti yang menyala",
+        "texConcept": "Mesin berhenti pada sebuah masukan",
+        "explanation": "Lori tiba di pasangan keadaan dan simbol yang tak punya instruksi. Berhenti dalam bab ini selalu berarti berhenti sungguhan, bukan sekadar melambat."
+      },
+      {
+        "storyElement": "Lori Prenjak yang maju-mundur sampai subuh",
+        "texConcept": "Mesin yang tak pernah berhenti pada masukan tertentu",
+        "explanation": "Ada mesin yang terjebak dalam putaran tanpa akhir. Penguji yang dipesan harus mengenali kasus seperti ini lebih dulu, tanpa menunggu."
+      },
+      {
+        "storyElement": "Detak pencacah Geiger per detik",
+        "texConcept": "Fungsi peluruhan partikel dari naskah",
+        "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada detik ke-}n",
+        "explanation": "Contoh naskah tentang fungsi yang lahir dari perilaku acak dan tampak tak mungkin dihitung."
+      },
+      {
+        "storyElement": "\"Belum kebayang itu bukan mustahil\"",
+        "texConcept": "Membayangkan berbeda dari membuktikan",
+        "explanation": "Naskah: tidak mampu membayangkan cara menghitung sebuah fungsi berbeda jauh dari membuktikan bahwa fungsi itu tak terhitung."
+      },
+      {
+        "storyElement": "Alam semesta yang mengerut jadi satu titik",
+        "texConcept": "Andaian waktu berhingga",
+        "explanation": "Bila alam semesta berhingga dalam waktu, f hanya terdefinisi untuk berhingga banyak detik."
+      },
+      {
+        "storyElement": "Buku besar yang tebal sekali, tapi tetap buku",
+        "texConcept": "Fungsi berdomain berhingga selalu terhitung",
+        "formula": "\\operatorname{dom}(f) \\text{ berhingga} \\Longrightarrow f \\text{ terhitung}",
+        "explanation": "Semua keluaran bisa didaftar dalam satu tabel besar atau disandikan dalam satu diagram transisi mesin Turing yang sangat besar."
+      },
+      {
+        "storyElement": "Gambar lori di bungkus kertas nasi",
+        "texConcept": "Mesin dengan satu keadaan untuk setiap baris tabel",
+        "formula": "q_k \\xrightarrow{1 \\mid 1, R} q_{k+1}",
+        "explanation": "Keadaan ke-k berarti sudah membaca k coretan; di petak kosong mesin menulis jawaban untuk k lalu berhenti. Sketsa penjelas, bukan isi naskah."
+      },
+      {
+        "storyElement": "\"Nggak tahu isinya bukan berarti bukunya nggak ada\"",
+        "texConcept": "Terhitung dalam arti abstrak",
+        "explanation": "Keterhitungan adalah soal ada atau tidaknya mesin, bukan soal apakah kita tahu mesin yang mana."
+      },
+      {
+        "storyElement": "Lampu menyala untuk 211, padam untuk 201",
+        "texConcept": "Fungsi isprime",
+        "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "explanation": "Pertanyaan ya/tidak dijadikan fungsi bernilai 1 atau 0."
+      },
+      {
+        "storyElement": "\"Bisa diputuskan kalau fungsi satu-nol itu bisa dihitung\"",
+        "texConcept": "Terputuskan secara efektif",
+        "explanation": "Sebuah pertanyaan ya/tidak terputuskan secara efektif bila fungsi 1/0 yang terkait terhitung secara efektif."
+      },
+      {
+        "storyElement": "Bayu membagi 211 sampai tujuh belas",
+        "texConcept": "Pertanyaan yang pemeriksaannya berbatas",
+        "explanation": "Contoh tambahan: keprimaan terputuskan karena hanya berhingga pembagi yang perlu diperiksa."
+      },
+      {
+        "storyElement": "Ratri menyepakati dulu apa itu mesin",
+        "texConcept": "Memilih satu model perhitungan",
+        "explanation": "Hasil negatif hanya bisa dibuktikan setelah model perhitungannya tetap; di bab ini modelnya mesin Turing."
+      },
+      {
+        "storyElement": "\"Itu namanya tesis\"",
+        "texConcept": "Tesis Church–Turing",
+        "explanation": "Yang tak terhitung oleh mesin Turing dianggap tak terhitung oleh prosedur efektif apa pun. Ini keyakinan yang didukung bukti, bukan teorema."
+      },
+      {
+        "storyElement": "Buku Induk Pita",
+        "texConcept": "Pencacahan mesin Turing",
+        "formula": "M_1, M_2, M_3, \\dots",
+        "explanation": "Setiap mesin ditulis dengan cara baku lalu didaftar secara sistematis, sehingga setiap mesin mendapat nomor."
+      },
+      {
+        "storyElement": "Satu pita, satu pola lampu",
+        "texConcept": "Fungsi terhitung hanya terbilang tak hingga",
+        "explanation": "Setiap mesin menghitung paling banyak satu fungsi, jadi fungsi terhitung tak lebih banyak daripada mesin."
+      },
+      {
+        "storyElement": "Pola baru dengan membalik diagonal",
+        "texConcept": "Fungsi dari ℕ ke {0, 1} tak terbilang",
+        "formula": "g(n) = 1 - f_n(n)",
+        "explanation": "Metode diagonal dari Teori Himpunan Naif menunjukkan tak ada daftar yang memuat semua fungsi ℕ → {0, 1}."
+      },
+      {
+        "storyElement": "\"Ada pola yang tak bisa dinyalakan pita mana pun\"",
+        "texConcept": "Keberadaan fungsi tak terhitung lewat kardinalitas",
+        "explanation": "Yang terbilang tak bisa menutupi yang tak terbilang, jadi pasti ada fungsi, dan masalah ya/tidak, tanpa mesin."
+      },
+      {
+        "storyElement": "Baut kendor yang tak ditunjuk",
+        "texConcept": "Bedanya keberadaan dan contoh tertentu",
+        "explanation": "Argumen kardinalitas tidak menunjuk fungsi tertentu; naskah menjanjikan contoh tertentu, yaitu masalah penghentian."
+      },
+      {
+        "storyElement": "Pita satu lori diselipkan ke celah baca lori lain",
+        "texConcept": "Deskripsi mesin sebagai masukan",
+        "explanation": "Program mesin Turing berhingga, jadi bisa ditulis di pita dan dibaca mesin lain."
+      },
+      {
+        "storyElement": "Penguji Serba-Pita pesanan Pak Hendro",
+        "texConcept": "Mesin Turing pengendali mutu untuk masalah penghentian",
+        "explanation": "Diberi deskripsi M dan bilangan n, selalu berhenti dengan 1 atau 0 sesuai apakah M berhenti pada n. Turing membuktikan mesin seperti itu tak ada."
+      },
+      {
+        "storyElement": "\"Kalau lampunya belum nyala, kapan kamu berani bilang nggak akan nyala?\"",
+        "texConcept": "Menunggu hanya menjawab ya",
+        "explanation": "Menjalankan M pada n hanya memastikan jawaban ya; pemutus harus berhenti juga ketika jawabannya tidak."
+      },
+      {
+        "storyElement": "Pemeriksa validitas untuk kelas mandor muda",
+        "texConcept": "Masalah keputusan (Entscheidungsproblem)",
+        "explanation": "Tak ada mesin Turing yang memutuskan validitas setiap formula orde pertama. Church dan Turing membuktikannya secara terpisah; hasilnya disebut Teorema Church–Turing."
+      },
+      {
+        "storyElement": "Delapan lembar rencana kerja seperti gerbong",
+        "texConcept": "Peta Bab 32",
+        "explanation": "Pencacahan, mesin universal, masalah penghentian, masalah keputusan, representasi, verifikasi, ketakterpecahan, dan teorema Trakhtenbrot."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cici si Cicak dan Mbah Tokek Penjawab",
+    "subtitle": "Dongeng ceria tentang cicak kecil yang suka bertanya, tokek tua yang mengaku bisa menjawab semua pertanyaan ya atau tidak, kunang-kunang yang berkedip, dan sebuah lori mainan yang berputar di halaman bengkel kereta",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Malam di Halaman Bengkel",
+        "text": "Malam turun di halaman bengkel kereta. Lampu-lampu kerja sudah padam, rel-rel berkilau kena cahaya bulan, dan hewan-hewan kecil keluar bermain. Ada Cici, cicak kecil yang ekornya lincah. Cici suka sekali bertanya. \"Kenapa bulan ikut jalan? Kenapa rel dingin? Kenapa kunang-kunang menyala?\" Teman-temannya sampai tertawa. \"Cici, pertanyaanmu tak ada habisnya!\"",
+        "image": "/images/mengapa-ketakterputusan/fabel-1.webp",
+        "parentTip": "Anak-anak bertanya tanpa habis, dan itu bagus. Ajak anak membedakan dua jenis pertanyaan: yang jawabannya ya atau tidak, dan yang jawabannya sebuah cerita."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Mbah Tokek si Penjawab",
+        "text": "Di atas tiang lampu tinggal Mbah Tokek yang sudah sangat tua. Kulitnya bertotol jingga, suaranya keras sekali. Mbah Tokek bisa menjawab pertanyaan ya atau tidak dengan menghitung suaranya sendiri. \"Tokek! Ya. Tokek! Tidak. Tokek! Ya!\" Hewan-hewan berbaris membawa pertanyaan. \"Apakah besok hujan?\" \"Tokek, tokek, tokek... ya!\" Semua bersorak. \"Aku bisa menjawab semua pertanyaan ya atau tidak,\" kata Mbah Tokek bangga. \"Semua-muanya.\"",
+        "image": "/images/mengapa-ketakterputusan/fabel-2.webp",
+        "parentTip": "Banyak keluarga di Jawa mengenal permainan menghitung bunyi tokek, ya-tidak-ya-tidak. Pertanyaan ya atau tidak bisa dijawab dengan satu atau nol. Tanyakan kepada anak: apakah benar ada yang bisa menjawab semua pertanyaan?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kunang-Kunang yang Berkedip",
+        "text": "Cici menunjuk kunang-kunang di semak dekat rel. \"Mbah, berapa kunang-kunang yang berkedip di setiap detik malam ini?\" Mbah Tokek terdiam. \"Itu terlalu liar, Cici. Tak ada yang bisa menghitungnya!\" Tetapi Bu Burung Hantu, yang bertengger di atap gudang, berkata pelan, \"Malam ini ada ujungnya. Kalau kita catat semua kedipan di daun-daun, daunnya banyak sekali, tapi tetap ada ujungnya. Daftar yang panjang tetaplah daftar.\"",
+        "image": "/images/mengapa-ketakterputusan/fabel-3.webp",
+        "parentTip": "Sesuatu yang tampak terlalu rumit belum tentu tak bisa dikerjakan. Kalau banyaknya terbatas, semuanya bisa ditulis dalam satu daftar panjang. Ajak anak membuat daftar hal-hal kecil, misalnya mobil yang lewat selama satu menit."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lori Mainan yang Berputar",
+        "text": "Di tengah halaman ada lori mainan di atas rel melingkar. Kincir kecil di atapnya berputar kena angin, dan lori itu berjalan, tuk-tuk-tuk. \"Mbah, apakah lori ini nanti berhenti?\" tanya Cici. \"Tokek, tokek... ya!\" Tetapi lori itu terus berjalan. Mereka menunggu, menunggu, menunggu. Kadang lori berhenti ketika angin reda, kadang lori terus berjalan sampai pagi. Mbah Tokek menggaruk kepalanya. \"Hmm. Untuk pertanyaan yang ini, aku harus menunggu dulu. Dan kalau belum berhenti, aku tak tahu apa-apa.\"",
+        "image": "/images/mengapa-ketakterputusan/fabel-4.webp",
+        "parentTip": "Menunggu bisa memberi tahu kita bahwa sesuatu sudah berhenti, tetapi tidak bisa memastikan bahwa sesuatu tak akan pernah berhenti. Coba putar sebuah mainan bersama anak dan rasakan bedanya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Lebih Banyak Pertanyaan",
+        "text": "Cici berpikir keras. \"Mbah, pertanyaanku tak ada habisnya, dan cara Mbah menjawab cuma satu. Bagaimana kalau ada pertanyaan yang tak bisa dijawab oleh siapa pun dengan cara apa pun?\" Mbah Tokek tersenyum, untuk pertama kalinya tanpa sombong. \"Mungkin memang ada, Cici. Ada pertanyaan yang bisa dihitung jawabannya, dan ada yang tidak.\" Malam itu mereka semua duduk di bawah lampu menara, menonton lori mainan berputar. Tak ada yang tahu kapan ia berhenti, dan tak apa-apa.",
+        "image": "/images/mengapa-ketakterputusan/fabel-5.webp",
+        "parentTip": "Bagian ini mengajarkan bahwa tidak semua pertanyaan punya cara menjawab yang pasti selesai. Itu bukan hal yang menakutkan. Ajak anak menghargai kejujuran berkata \"aku belum tahu\"."
+      }
+    ],
+    "moral": "Banyak pertanyaan bisa dijawab dengan berhitung, dan pertanyaan yang tampak liar pun kadang bisa dijawab dengan daftar yang panjang. Tetapi tak ada satu cara yang bisa menjawab semua pertanyaan, apalagi pertanyaan tentang kapan sesuatu berhenti. Jujur berkata \"aku belum tahu\" lebih baik daripada berlagak tahu segalanya."
+  },
+  "poem": {
+    "title": "Geguritan Menara Berhenti",
+    "subtitle": "Sepuluh bait geguritan tentang detak Geiger yang tak berpola, buku besar yang tetap buku, lampu menyala dan padam, buku induk semua pita, diagonal yang membalik, dan mesin penguji yang tak pernah bisa dirakit, dari Balai Yasa Pengok, Yogyakarta",
+    "image": "/images/mengapa-ketakterputusan/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Pengok, derek berderit sebelum azan subuh selesai,",
+          "lori-lori kecil membaca rantai bilah jati,",
+          "berlubang, tak berlubang, petak demi petak,",
+          "dan di ujung rel, menara menunggu dengan sabar."
+        ]
+      },
+      {
+        "lines": [
+          "Pencacah Geiger berdetak seperti hujan yang ragu,",
+          "tik, tik-tik, sunyi, lalu tik lagi,",
+          "anak magang menulis bilangan tanpa pola,",
+          "dan bertanya: mesin mana sanggup mendahului ini?"
+        ]
+      },
+      {
+        "lines": [
+          "Belum terbayang, kata lelaki tua di angkringan,",
+          "belum tentu mustahil, Le, belum tentu,",
+          "yang kau punya hanya rasa tak sanggup,",
+          "dan rasa tak sanggup bukanlah bukti."
+        ]
+      },
+      {
+        "lines": [
+          "Bila semesta kelak mengerut menjadi satu titik,",
+          "detik-detiknya pun ada ujungnya,",
+          "tulislah semua di buku besar yang tebal sekali,",
+          "tebal sekali, tetapi tetap sebuah buku."
+        ]
+      },
+      {
+        "lines": [
+          "Ada dan diketahui adalah dua rel yang berbeda,",
+          "kita tak tahu isi buku yang benar,",
+          "tetapi di antara semua buku yang mungkin,",
+          "satu di antaranya benar, dan mesin bisa membacanya."
+        ]
+      },
+      {
+        "lines": [
+          "Dua ratus sebelas: lampu menara menyala,",
+          "dua ratus satu: lampu menara padam,",
+          "ya menjadi satu, tidak menjadi nol,",
+          "pertanyaan menjadi fungsi, fungsi menjadi kerja."
+        ]
+      },
+      {
+        "lines": [
+          "Di gudang arsip, pita-pita digulung dan dinomori,",
+          "yang pendek dahulu, lalu yang lebih panjang,",
+          "pita yang besok dirakit sudah punya barisnya,",
+          "karena setiap mesin hanya berhingga petak dan perintah."
+        ]
+      },
+      {
+        "lines": [
+          "Di papan tulis, kapur menyusuri diagonal,",
+          "membalik nyala menjadi padam, padam menjadi nyala,",
+          "pola baru lahir yang tak dikenal satu baris pun,",
+          "lebih banyak pola lampu daripada pita di buku induk."
+        ]
+      },
+      {
+        "lines": [
+          "Kepala balai memesan penguji untuk semua lori,",
+          "satu celah untuk pita, satu celah untuk rel,",
+          "selalu selesai, selalu benar, menyala atau padam,",
+          "dan Turing telah lama berkata: penguji itu tak ada."
+        ]
+      },
+      {
+        "lines": [
+          "Malam berhujan, menara di ujung rel masih gelap,",
+          "sebuah lori masih menggeret pitanya bilah demi bilah,",
+          "lampu yang menyala adalah kabar,",
+          "lampu yang belum menyala belum kabar apa-apa."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk geguritan, puisi bebas berbahasa Jawa modern yang tumbuh di Yogyakarta dan sekitarnya. Geguritan tidak terikat jumlah suku kata dan rima seperti tembang macapat, sehingga cocok untuk menjaga isi matematikanya tetap tepat; di sini ia ditulis dalam bahasa Indonesia dengan napas dan citraan Jawa. Kesepuluh baitnya mengikuti jalan pikiran pengantar Bab 32: bengkel lori berpita sebagai dunia mesin Turing; fungsi peluruhan $f(n)$ yang tampak mustahil dihitung; beda antara tak terbayangkan dan terbukti tak terhitung; andaian waktu berhingga yang membuat $f$ berdomain berhingga sehingga terhitung lewat satu tabel besar; arti terhitung dalam arti abstrak; fungsi $\\mathrm{isprime}(n)$ sebagai pertanyaan ya/tidak yang bernilai $1$ atau $0$; pencacahan mesin $M_1, M_2, M_3, \\dots$; metode diagonal yang menunjukkan $\\{0, 1\\}^{\\mathbb{N}}$ tak terbilang sehingga pasti ada fungsi tak terhitung; mesin penguji untuk masalah penghentian yang dibuktikan Turing tak mungkin ada; dan penutup tentang menunggu, yang hanya bisa menjawab ya."
+  },
+  "verse": {
+    "surahTitle": "Lampu yang Belum Menyala",
+    "subtitle": "Sembilan ayat alegoris tentang fungsi yang tampak liar, daftar yang berujung, pertanyaan yang menjadi bilangan, mesin yang dinomori, pola yang lebih banyak daripada mesin, dan penguji yang tak bisa dirakit",
+    "invocation": "Dengan kesabaran penjaga menara yang mencatat setiap nyala tanpa menjanjikan nyala berikutnya, dan kejujuran akal yang membedakan apa yang belum terbayang dari apa yang terbukti mustahil.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah detak yang datang tanpa pola, satu per satu, dari sesuatu yang meluruh dalam diam. Engkau berkata: tak ada yang sanggup menuliskannya lebih dulu. Tetapi perkataanmu baru sebuah rasa, belum sebuah bukti.",
+        "gloss": "Fungsi peluruhan $f(n)$ tampak tak terhitung, tetapi kesan itu belum membuktikan apa pun."
+      },
+      {
+        "number": 2,
+        "text": "Bila segala detik ada ujungnya, maka segala jawaban muat dalam satu kitab. Kitab itu tebal melampaui umur para penulis, namun ia tetap kitab, dan apa yang tertulis dapat dibaca.",
+        "gloss": "Fungsi yang terdefinisi hanya pada berhingga banyak masukan selalu terhitung lewat satu tabel besar."
+      },
+      {
+        "number": 3,
+        "text": "Jangan mengira bahwa yang tidak engkau ketahui pasti tidak ada. Di antara segala kitab yang mungkin, satu kitab benar adanya, walaupun tak seorang pun dapat menunjuknya.",
+        "gloss": "Terhitung dalam arti abstrak: mesinnya ada, walaupun kita tak tahu mesin yang mana."
+      },
+      {
+        "number": 4,
+        "text": "Setiap pertanyaan yang jawabnya ya atau tidak dapat dijadikan bilangan: ya menjadi satu, tidak menjadi nol. Barangsiapa sanggup menghitung bilangan itu untuk setiap masukan, ia telah memutuskan pertanyaannya.",
+        "gloss": "Pertanyaan ya/tidak terputuskan secara efektif bila fungsi $1/0$-nya, seperti $\\mathrm{isprime}(n)$, terhitung secara efektif."
+      },
+      {
+        "number": 5,
+        "text": "Sebelum berkata \"tak ada jalan\", tetapkanlah dahulu apa itu jalan. Sebab kemustahilan tidak dapat dibuktikan tentang sesuatu yang belum diberi bentuk.",
+        "gloss": "Hasil negatif dibuktikan untuk satu model perhitungan yang tetap, yaitu mesin Turing, lalu diperluas dengan tesis Church–Turing."
+      },
+      {
+        "number": 6,
+        "text": "Setiap mesin dapat dituliskan dengan perintah yang berhingga, maka setiap mesin dapat diberi nomor, dan semua mesin berdiri dalam satu barisan yang tak berujung namun tak terlewat satu pun.",
+        "gloss": "Mesin Turing dapat dicacah: $M_1, M_2, M_3, \\dots$."
+      },
+      {
+        "number": 7,
+        "text": "Tetapi pola-pola cahaya lebih banyak daripada barisan itu. Ambillah kebalikan dari setiap baris pada tempatnya sendiri, dan engkau mendapati pola yang tidak dikenali oleh satu baris pun.",
+        "gloss": "Fungsi $\\mathbb{N} \\to \\{0, 1\\}$ tak terbilang (diagonal $g(n) = 1 - f_n(n)$), jadi ada fungsi yang tak terhitung oleh mesin Turing."
+      },
+      {
+        "number": 8,
+        "text": "Ada yang memohon satu penjaga bagi segala mesin, yang selalu berkata benar tentang berhenti atau tidaknya masing-masing. Ketahuilah, penjaga semacam itu tidak dapat dibuat, sekalipun dari kuningan yang paling murni.",
+        "gloss": "Turing membuktikan tak ada mesin yang memutuskan masalah penghentian untuk semua $M$ dan semua $n$."
+      },
+      {
+        "number": 9,
+        "text": "Dan dari satu pintu yang terkunci, terkunci pula pintu-pintu lain: bahkan pertanyaan tentang kebenaran yang berlaku di segala dunia tak memiliki penjaga yang selalu selesai.",
+        "gloss": "Lewat reduksi dari masalah penghentian, validitas formula orde pertama tak terputuskan: masalah keputusan tak terpecahkan, Teorema Church–Turing."
+      }
+    ],
+    "closingReflection": "Ada dua cara keliru menghadapi pertanyaan yang sulit. Yang pertama adalah berputus asa terlalu cepat: menganggap sesuatu mustahil hanya karena kita belum terbayang caranya. Yang kedua adalah percaya terlalu jauh: mengira bahwa setiap pertanyaan yang jelas, yang jawabannya selalu ya atau tidak, pasti punya cara menjawab yang selalu selesai. Pengantar Bab 32 menolak keduanya. Ia mengajak kita membuktikan, bukan menduga: menetapkan apa itu mesin, memberi nomor kepada setiap mesin, lalu melihat dengan jernih bahwa jawaban lebih banyak daripada mesin. Yang tersisa adalah kerendahan hati penjaga menara, yang mencatat setiap lampu yang menyala tanpa pernah menjanjikan lampu yang belum menyala."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Mengapa Ada yang Tak Bisa Dihitung?",
+    "setting": "Di angkringan depan gerbang Balai Yasa Pengok pada malam berhujan, di bawah terpal yang meneteskan air, dengan ceret wedang di atas anglo, deru kompresor yang sesekali terdengar dari balik pagar, dan lampu Menara Berhenti di ujung rel uji yang masih padam",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, dengarlah pencacah Geiger dari ruang uji itu: detaknya tak berpola. Andaikan $f(n)$ adalah banyaknya partikel di alam semesta yang meluruh pada detik ke-$n$. Apakah $f$ pasti tak terhitung?",
+        "choices": [
+          {
+            "label": "Belum tentu. Aku tak bisa membayangkan cara menghitungnya, tetapi itu belum bukti bahwa caranya tidak ada.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menegaskan: tak mampu membayangkan cara menghitung sebuah fungsi berbeda jauh dari membuktikan bahwa fungsi itu tak terhitung."
+          },
+          {
+            "label": "Pasti tak terhitung, karena ia acak dan tak punya rumus.",
+            "nextId": "t2",
+            "insight": "Tak punya rumus yang kita kenal bukan bukti. Naskah justru menunjukkan bahwa fungsi yang tampak rumit tanpa harapan pun, dalam arti abstrak, bisa terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Andaikan alam semesta berhingga dalam waktu, sehingga hanya ada berhingga detik. Apa yang terjadi pada $f$?",
+        "choices": [
+          {
+            "label": "$f$ hanya terdefinisi untuk berhingga banyak $n$, jadi semua nilainya bisa didaftar dalam satu tabel besar. Maka $f$ terhitung.",
+            "nextId": "t3",
+            "insight": "Benar. Setiap fungsi yang terdefinisi hanya untuk berhingga banyak masukan terhitung: daftarkan keluarannya dalam tabel, atau sandikan dalam satu diagram transisi mesin Turing yang sangat besar."
+          },
+          {
+            "label": "Tetap tak terhitung, karena tabelnya terlalu besar untuk ditulis manusia.",
+            "nextId": "t3",
+            "insight": "Ukuran tak menjadi masalah selama berhingga. Mesin Turing boleh punya keadaan sebanyak apa pun, asalkan berhingga. Tabel raksasa tetaplah tabel."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Tetapi tak seorang pun tahu isi tabel itu. Bagaimana kita bisa berkata $f$ terhitung bila kita tak bisa menuliskan mesinnya?",
+        "choices": [
+          {
+            "label": "Terhitung berarti ada mesin yang menghitungnya. Tabel yang benar ada, jadi mesinnya ada, walaupun kita tak tahu yang mana.",
+            "nextId": "t4",
+            "insight": "Tepat. Itulah arti \"dalam arti abstrak\" di naskah. Keterhitungan adalah soal ada, bukan soal tahu."
+          },
+          {
+            "label": "Kalau begitu $f$ tidak terhitung, karena mesinnya tak bisa ditemukan.",
+            "nextId": "t4",
+            "insight": "Itu mencampur ada dengan tahu. Di antara semua tabel yang mungkin, satu tabel benar, dan mesin yang membacanya ada. Definisi keterhitungan hanya menuntut keberadaan mesin itu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang pertanyaan ya/tidak, misalnya \"apakah $n$ prima?\" Bagaimana engkau menjadikannya urusan menghitung?",
+        "choices": [
+          {
+            "label": "Jadikan fungsi $\\mathrm{isprime}(n)$ yang bernilai $1$ bila $n$ prima dan $0$ bila tidak. Pertanyaannya terputuskan secara efektif bila fungsi itu terhitung secara efektif.",
+            "nextId": "t5",
+            "insight": "Benar, itu definisi naskah. Ya menjadi $1$, tidak menjadi $0$, dan memutuskan sama dengan menghitung fungsi jawabannya."
+          },
+          {
+            "label": "Cukup ada orang yang tahu jawabannya untuk setiap $n$.",
+            "nextId": "t5",
+            "insight": "Tahu satu per satu belum cukup. Yang dituntut adalah satu prosedur efektif yang selalu selesai dengan jawaban benar, yaitu fungsi $1/0$ yang terhitung secara efektif."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila kita ingin membuktikan bahwa ada fungsi yang tak bisa dihitung secara efektif, dari mana kita harus mulai?",
+        "choices": [
+          {
+            "label": "Tetapkan dulu satu model perhitungan tertentu, misalnya mesin Turing, lalu tunjukkan ada fungsi yang tak bisa dihitungnya.",
+            "nextId": "t6",
+            "insight": "Tepat. \"Prosedur efektif\" itu informal. Kemustahilan hanya bisa dibuktikan tentang sesuatu yang sudah didefinisikan dengan tepat."
+          },
+          {
+            "label": "Coba semua cara menghitung yang terpikir, dan bila semuanya gagal, fungsinya tak terhitung.",
+            "nextId": "t6",
+            "insight": "Daftar cara yang terpikir tak pernah lengkap. Naskah meminta kita memilih satu model yang tetap dan membuktikan batasnya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Andaikan kita sudah membuktikan bahwa sebuah fungsi tak terhitung oleh mesin Turing. Apa yang mengizinkan kita berkata bahwa ia tak terhitung oleh prosedur efektif apa pun?",
+        "choices": [
+          {
+            "label": "Tesis Church–Turing: setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah bersandar pada tesis ini. Ingat bahwa ia tesis, bukan teorema, karena \"terhitung secara efektif\" tidak didefinisikan secara formal."
+          },
+          {
+            "label": "Teorema yang membuktikan bahwa mesin Turing adalah komputer terkuat.",
+            "nextId": "t7",
+            "insight": "Tak ada teorema seperti itu. Yang ada adalah tesis Church–Turing, yang didukung banyak bukti: setiap model perhitungan yang diusulkan ternyata setara dengan mesin Turing."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata kunci hasil negatif adalah memberi nomor kepada mesin Turing. Mengapa setiap mesin Turing bisa diberi nomor?",
+        "choices": [
+          {
+            "label": "Karena setiap mesin bisa dituliskan secara berhingga: berhingga keadaan, simbol, dan instruksi. Tetapkan cara baku menuliskannya, lalu daftarkan semuanya secara sistematis.",
+            "nextId": "t8",
+            "insight": "Tepat. Deskripsi yang berhingga bisa disusun dalam satu daftar $M_1, M_2, M_3, \\dots$, dan bagian berikutnya mengerjakannya dengan rinci."
+          },
+          {
+            "label": "Karena banyaknya mesin Turing berhingga.",
+            "nextId": "t8",
+            "insight": "Banyaknya mesin tak berhingga. Yang berhingga adalah setiap mesin. Karena setiap mesin berhingga, semua mesin bisa didaftar satu per satu tanpa ada yang terlewat."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mesin bisa didaftar. Fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ tidak bisa. Apa kesimpulanmu?",
+        "choices": [
+          {
+            "label": "Fungsi terhitung oleh mesin Turing hanya terbilang, sedangkan fungsi ke $\\{0, 1\\}$ tak terbilang. Jadi ada fungsi, bahkan masalah ya/tidak, yang tak punya mesin.",
+            "nextId": "t9",
+            "insight": "Benar. Inilah pertimbangan kardinalitas sederhana di naskah. Setiap mesin menghitung paling banyak satu fungsi, jadi fungsi terhitung tak lebih banyak daripada mesin."
+          },
+          {
+            "label": "Kita harus mencari mesin yang lebih kuat agar semua fungsi tercakup.",
+            "nextId": "t9",
+            "insight": "Selama setiap mesin dideskripsikan secara berhingga, mesinnya tetap terbilang, dan diagonal tetap menemukan fungsi yang terlewat. Masalahnya bukan kekuatan, melainkan banyaknya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Argumen itu menjamin keberadaan. Apakah ia menunjuk satu fungsi tak terhitung tertentu?",
+        "choices": [
+          {
+            "label": "Tidak. Ia hanya berkata pasti ada. Untuk contoh tertentu kita butuh masalah seperti masalah penghentian.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah melanjutkan dengan menjanjikan fungsi dan masalah tertentu yang dapat dibuktikan tak terhitung dan tak terputuskan."
+          },
+          {
+            "label": "Ya, fungsi diagonalnya adalah contoh tertentu.",
+            "nextId": "t10",
+            "insight": "Separuh benar. Pola diagonal terhadap daftar mesin memang pola tertentu, tetapi untuk menuliskannya kita harus tahu apa yang dilakukan $M_n$ pada masukan $n$, termasuk apakah ia berhenti, dan di situlah masalah penghentian muncul. Pengantar sendiri memakai argumen kardinalitas hanya untuk keberadaan; contoh tertentu yang dijanjikan naskah adalah masalah penghentian."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Seseorang memesan mesin pengendali mutu: diberi deskripsi mesin $M$ dan bilangan $n$, ia selalu berhenti dengan $1$ bila $M$ berhenti pada $n$, dan $0$ bila tidak. Mengapa tidak cukup menjalankan $M$ pada $n$ dan menunggu?",
+        "choices": [
+          {
+            "label": "Karena bila $M$ tidak pernah berhenti, menunggu tak pernah selesai, padahal pemutus harus selalu berhenti.",
+            "nextId": "t11",
+            "insight": "Benar. Menunggu hanya bisa menjawab ya. Turing membuktikan bahwa tak ada mesin, dengan cara apa pun, yang selalu memberi jawaban benar."
+          },
+          {
+            "label": "Cukup, asal kita menunggu cukup lama.",
+            "nextId": "t11",
+            "insight": "Berapa lama yang cukup? Mesin yang belum berhenti sesudah sejuta langkah masih bisa berhenti pada langkah berikutnya, atau tak pernah. Tak ada batas waktu yang berlaku untuk semua mesin."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila masalah penghentian tak terputuskan, bagaimana itu menolong kita tentang masalah lain, misalnya validitas formula orde pertama?",
+        "choices": [
+          {
+            "label": "Tunjukkan bahwa pemutus validitas akan memberi pemutus penghentian. Karena yang kedua mustahil, yang pertama juga mustahil.",
+            "nextId": "t12",
+            "insight": "Tepat. Itulah cara bab ini membuktikan bahwa masalah keputusan tak terpecahkan, hasil yang juga disebut Teorema Church–Turing."
+          },
+          {
+            "label": "Tak ada hubungannya; validitas harus dibuktikan tak terputuskan dari awal.",
+            "nextId": "t12",
+            "insight": "Naskah justru menunjukkan jalan pintasnya: satu masalah tak terputuskan yang tertentu bisa dipakai untuk menunjukkan bahwa masalah lain juga tak terputuskan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang peta seluruh bab. Fungsi yang tampak liar belum tentu tak terhitung; fungsi berdomain berhingga selalu terhitung. Pertanyaan ya/tidak menjadi fungsi $1/0$, dan memutuskan berarti menghitung fungsi itu. Mesin Turing bisa dicacah, fungsi ke $\\{0, 1\\}$ tidak, maka pasti ada yang tak terhitung. Masalah penghentian memberi contoh tertentu, dan dari sana masalah keputusan ikut tak terpecahkan. Di bagian berikutnya, kita mulai dari langkah pertama: mencacah mesin Turing."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ratri · Ruang Mutu Balai Yasa",
+    "authorHandle": "@ratri_relpengok",
+    "authorBio": "Insinyur mutu di bengkel lokomotif, Yogyakarta. Menguji lori langsir berpita di rel uji. Pencatat setia lampu Menara Berhenti. Kadang menggambar mesin di bungkus nasi.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Bos minta aku merakit MESIN PENGUJI: masukkan pita lori mana pun + nomor rel awal, mesin itu SELALU selesai, lampunya nyala kalau lori itu kelak berhenti, padam kalau nggak. Seminggu kemudian aku bawa satu lembar kertas, bukan mesin. Utas tentang kenapa ada yang TAK BISA DIHITUNG:",
+        "likes": "2,1 rb",
+        "reposts": "538"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mulai dari anak magang. Dia hitung detak Geiger per detik: 3, 0, 1, 4, 0, 0, 2. \"Nggak mungkin ada mesin yang bisa ngitung ini kan, Mbak?\" Jawabanku: belum tentu. Belum kebayang caranya ≠ terbukti nggak ada caranya.",
+        "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada detik ke-}n",
+        "likes": "812",
+        "reposts": "190"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kalau alam semesta suatu hari mengerut jadi satu titik, detiknya ada ujungnya. Fungsi yang cuma terdefinisi di BERHINGGA masukan SELALU terhitung: tulis semua jawabannya di satu tabel raksasa, atau satu diagram transisi mesin Turing yang raksasa. Nggak tahu isi tabelnya? Nggak masalah. Mesinnya ADA.",
+        "formula": "\\operatorname{dom}(f) \\text{ berhingga} \\Longrightarrow f \\text{ terhitung}",
+        "likes": "944",
+        "reposts": "231",
+        "reply": {
+          "handle": "@darsono_angkringan",
+          "displayName": "Pak Darsono (akun dibuatkan Bayu)",
+          "time": "3 jam lalu",
+          "text": "Bukunya tebal sekali, tapi tetap buku. Sudah saya bilang di angkringan."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Pertanyaan ya/tidak = fungsi 1/0. \"Apakah n prima?\" jadi isprime(n). Pertanyaannya TERPUTUSKAN secara efektif kalau fungsi 1/0-nya terhitung secara efektif. Rel 211? Lampu nyala. Rel 201? Padam, 3 × 67.",
+        "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "likes": "706",
+        "reposts": "148"
+      },
+      {
+        "index": 5,
+        "text": "4/ Mau buktikan sesuatu MUSTAHIL? Sepakati dulu apa itu mesin. Aku pakai mesin Turing (lori pita kami ya mesin Turing dari jati). Lalu tesis Church–Turing: yang nggak bisa dihitung mesin Turing, nggak bisa dihitung prosedur efektif apa pun. Itu tesis, bukan teorema, tapi belum pernah dibantah.",
+        "likes": "655",
+        "reposts": "127"
+      },
+      {
+        "index": 6,
+        "text": "5/ KUNCI: beri nomor ke setiap mesin. Setiap pita berhingga, jadi semua pita bisa didaftar: pendek dulu, lalu yang lebih panjang. M1, M2, M3, ... Di balai kami namanya Buku Induk Pita. Pita yang dirakit besok sudah punya nomor dari sekarang.",
+        "formula": "M_1, M_2, M_3, \\dots",
+        "likes": "1,2 rb",
+        "reposts": "301",
+        "reply": {
+          "handle": "@bayu_magang_smk",
+          "displayName": "Bayu",
+          "time": "3 jam lalu",
+          "text": "Yang nggulung contoh pitanya aku. Tanganku bau oli sampai sekarang.",
+          "nestedReply": {
+            "handle": "@ratri_relpengok",
+            "displayName": "Ratri · Ruang Mutu Balai Yasa",
+            "time": "3 jam lalu",
+            "text": "Itu bau ilmu, Bay."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Lalu diagonal Cantor. Satu pita = satu pola lampu jawaban (nyala/padam untuk rel 0, 1, 2, ...; lori yang nggak berhenti dihitung padam). Balik diagonal tabelnya, dapat pola yang beda dari SEMUA baris. Pola lampu lebih banyak daripada pita. Jadi PASTI ada pertanyaan ya/tidak yang nggak punya mesin. Kita belum tahu yang mana. Tapi pasti ada.",
+        "formula": "g(n) = 1 - f_n(n)",
+        "likes": "1,5 rb",
+        "reposts": "402"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bos protes: \"Kayak bilang ada baut kendor tanpa nunjuk bautnya.\" Bautnya ternyata pesanannya sendiri. Mesin penguji = mesin pengendali mutu untuk MASALAH PENGHENTIAN. Turing membuktikan: nggak ada mesin yang, dikasih deskripsi M dan n, selalu berhenti dengan 1/0 yang benar. Dari situ: validitas formula orde pertama juga tak terputuskan (Church & Turing, 1936). Bukti lengkapnya? Delapan lembar di dinding ruang mutu. Mulai besok, lembar pertama: mencacah pita.",
+        "likes": "1,8 rb",
+        "reposts": "466",
+        "reply": {
+          "handle": "@hendro_kabalai",
+          "displayName": "Hendro",
+          "time": "2 jam lalu",
+          "text": "Saya terima kertasnya. Lori Prenjak tetap diperbaiki besok pagi."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari rel uji dan angkringan di depan gerbang Balai Yasa Pengok.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Belum terbayang bukanlah terbukti mustahil.",
+        "resonance": "Fungsi peluruhan $f(n)$ tampak tak terhitung, tetapi naskah mengingatkan: membayangkan dan membuktikan adalah dua hal yang berbeda."
+      },
+      {
+        "number": "02",
+        "text": "Buku yang tebal sekali tetaplah sebuah buku.",
+        "resonance": "Fungsi yang terdefinisi hanya pada berhingga banyak masukan selalu terhitung lewat satu tabel atau satu diagram transisi yang besar."
+      },
+      {
+        "number": "03",
+        "text": "Tidak tahu mesinnya tidak sama dengan tidak ada mesinnya.",
+        "resonance": "Terhitung dalam arti abstrak: $f$ terhitung bila ada $M$ yang menghitungnya, entah kita bisa menunjuknya atau tidak."
+      },
+      {
+        "number": "04",
+        "text": "Memutuskan sebuah pertanyaan berarti menghitung jawabannya, setiap kali, sampai selesai.",
+        "resonance": "Pertanyaan ya/tidak terputuskan secara efektif bila fungsi $1/0$-nya, seperti $\\mathrm{isprime}$, terhitung secara efektif."
+      },
+      {
+        "number": "05",
+        "text": "Sepakati dulu apa itu mesin, baru bicara apa yang mustahil baginya.",
+        "resonance": "Hasil negatif dibuktikan untuk mesin Turing, lalu diperluas ke semua prosedur efektif lewat tesis Church–Turing."
+      },
+      {
+        "number": "06",
+        "text": "Mesin bisa dibariskan; jawaban tidak.",
+        "resonance": "Mesin Turing terbilang, $M_1, M_2, M_3, \\dots$, sedangkan fungsi $\\mathbb{N} \\to \\{0, 1\\}$ tak terbilang. Maka ada fungsi tanpa mesin."
+      },
+      {
+        "number": "07",
+        "text": "Lampu yang menyala adalah kabar; lampu yang belum menyala belum kabar apa-apa.",
+        "resonance": "Menjalankan $M$ pada $n$ hanya memastikan jawaban ya. Turing membuktikan tak ada mesin yang selalu memutuskan masalah penghentian."
+      },
+      {
+        "number": "08",
+        "text": "Satu pintu yang terkunci rapat mengunci banyak pintu lain.",
+        "resonance": "Dari ketakterputusan masalah penghentian, bab ini menurunkan ketakterpecahan masalah keputusan: validitas orde pertama tak terputuskan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun di Bawah Lampu Menara",
+    "subtitle": "Catatan batin seorang pensiunan mandor perawatan pada malam berhujan, ketika insinyur mutu dan anak magang bercerita bahwa mesin penguji untuk semua lori tak bisa dirakit, di angkringan depan gerbang Balai Yasa Pengok",
+    "paragraphs": [
+      "Anglonya harus dikipas terus kalau hujan begini, arangnya lembap, ceret lama mendidihnya, dan anak itu, Bayu, sudah tiga malam ke sini membawa pertanyaan yang aneh-aneh, kemarin soal detak Geiger, katanya nggak ada mesin yang bisa ngitung, saya bilang kamu belum kebayang saja, Le, belum kebayang itu bukan mustahil, dulu waktu saya baru masuk, lokomotif uap terakhir masih di sini, dan kami semua nggak kebayang mesin bisa jalan tanpa ketel, nyatanya bisa, jadi saya hati-hati sekali dengan kata mustahil, kata itu berat, harus dipikul dengan bukti.",
+      "Tapi malam ini lain, Mbak Ratri sendiri yang bilang mustahil, dan dia bawa kertas, bukan perasaan, katanya ada orang namanya Turing yang membuktikan bahwa nggak ada mesin yang bisa menguji semua lori, selalu selesai, selalu benar, nyala atau padam, dan saya teringat semua malam jaga di rel uji, empat puluh tahun, lampu menara nyala, saya catat, lampu menara belum nyala, saya tunggu, nggak pernah sekali pun saya berani janji ke mandor atas bahwa lori yang ini nggak akan berhenti, paling-paling saya bilang belum, Pak, belum, dan ternyata kata belum itu jujur, ternyata mesin juga nggak bisa lebih dari belum.",
+      "Buku-buku besar di gudang arsip itu dulu saya yang menyampul, setiap lokomotif satu baris, dan kata Mbak Ratri sekarang di sebelahnya ada buku induk pita, semua pita dinomori, yang besok dirakit pun sudah punya nomor, aneh rasanya, seperti anak yang belum lahir sudah punya kursi, tapi katanya pola lampu jauh lebih banyak daripada pita, jadi ada pola yang nggak akan pernah dinyalakan lori mana pun, dan saya pikir itu bukan kabar sedih, itu kabar bahwa dunia lebih lebar daripada bengkel, Bayu sudah pulang, hujan reda, lampu menara di ujung sana masih padam, ada lori yang masih jalan, ya sudah, saya tunggu saja, menunggu juga pekerjaan, sejak dulu."
+    ]
+  },
+  "song": {
+    "title": "Lampu Menara Belum Menyala",
+    "artist": "Orkes Keroncong Rel Pengok",
+    "album": "Almanak Mesin Turing · Lagu Kesebelas",
+    "tempo": "96 BPM · Irama keroncong",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/mengapa-ketakterputusan/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Detak Geiger di ruang uji,",
+          "tak berpola, tak bisa diduga,",
+          "belum terbayang bukan berarti",
+          "mustahil sudah terbukti nyata."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Bila detik ada ujungnya,",
+          "tulis semua di buku tebal,",
+          "tebal sekali, tetap bukunya,",
+          "dan mesinnya ada, walau tak dikenal."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu menara, belum menyala,",
+          "siapa berani berjanji kapan,",
+          "yang menyala, itulah kabar,",
+          "yang belum, sabar, jangan diramalkan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pita dinomori satu per satu,",
+          "di buku induk tak satu terlewat,",
+          "tapi pola lampu lebih dari itu,",
+          "diagonal dibalik, satu tersesat."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Penguji untuk semua lori dipesan,", "Turing berkata: tak bisa dirakitkan."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Hujan reda di depan gerbang,",
+          "wedang jahe masih mengepul,",
+          "ada lori yang masih berjalan,",
+          "dan kita menunggu, tak perlu menghitung."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama keroncong yang akrab di Yogyakarta: cak dan cuk bersahutan seperti ketukan sisir kuningan membaca bilah pita, cello dipetik menirukan derak roda lori di sambungan rel, flute mengisi sela-sela baris, dan biola memimpin melodi yang mengalun. Bait 1 dan 2 dinyanyikan pelan seperti cerita di angkringan. Reff naik setengah oktaf, dan pada kata \"belum menyala\" semua alat berhenti sejenak, menyisakan satu petikan cuk, seperti lampu yang ditunggu. Bait 3 mempercepat cak pada baris \"diagonal dibalik\". Bridge hampir tanpa iringan, hanya suara dan satu nada flute panjang. Outro kembali ke tempo awal, dan lagu ditutup dengan satu petikan cello yang dibiarkan menggantung, seperti lori yang masih berjalan ketika lagunya selesai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rel Uji sampai ke Menara Berhenti",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari ruang uji tak merusak di Balai Yasa Pengok, lewat gudang arsip dan papan tulis ruang mutu, sampai ke Menara Berhenti di ujung rel uji, lalu merasakan mengapa ada pertanyaan yang tak bisa dijawab mesin mana pun.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Detak di Ruang Uji",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di ruang uji yang remang. Di depanmu pencacah Geiger berdetak tak beraturan: tik, tik-tik, sunyi, tik. Tariklah napas pelan. Rasakan dorongan untuk berkata \"tak mungkin ada yang bisa menghitung ini\". Lalu lepaskan dorongan itu dengan napas keluar. Belum terbayang bukanlah terbukti mustahil.",
+        "sensoryCue": "Dengarkan detak yang tak berpola dan dengung lampu kerja di atas meja.",
+        "image": "/images/mengapa-ketakterputusan/guided-1.webp",
+        "conceptAnchor": "Fungsi peluruhan $f(n)$ tampak tak terhitung, tetapi kesan bukanlah bukti."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Buku Besar di Gudang Arsip",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke gudang arsip. Udara berbau kertas tua dan oli. Di rak, buku-buku besar bersampul kain berjajar sampai ke langit-langit. Bayangkan satu buku yang tebalnya tak terkira, berisi detak setiap detik sampai akhir waktu. Rasakan beratnya di tanganmu. Tebal sekali, tetapi tetap sebuah buku, dan apa yang tertulis bisa dibaca.",
+        "sensoryCue": "Rasakan kain sampul yang kasar dan debu halus di ujung jari.",
+        "conceptAnchor": "Fungsi yang terdefinisi hanya pada berhingga banyak masukan selalu terhitung lewat satu tabel besar."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Rak Pita yang Bernomor",
+        "durationSeconds": 35,
+        "prompt": "Di sebelah buku-buku besar ada rak gulungan pita: rantai bilah jati berlubang, yang pendek di rak atas, yang lebih panjang di bawahnya. Setiap gulungan bertali penanda. Susuri rak itu dengan matamu. Ia tak pernah berakhir, tetapi setiap pita punya tempatnya. Tak satu pun terlewat.",
+        "sensoryCue": "Dengarkan bunyi bilah kayu yang beradu pelan ketika sebuah gulungan disentuh.",
+        "conceptAnchor": "Mesin Turing bisa dicacah, $M_1, M_2, M_3, \\dots$, karena setiap mesin dideskripsikan secara berhingga."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Diagonal di Papan Tulis",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke ruang mutu. Di papan tulis ada tabel besar: setiap baris satu pita, setiap kolom satu nomor rel, setiap kotak menyala atau padam. Ambil kapur, dan susuri diagonalnya dari kiri atas ke kanan bawah. Di setiap kotak diagonal, balik isinya. Rasakan pola baru yang lahir di bawah kapurmu, pola yang berbeda dari setiap baris. Ada lebih banyak pola daripada pita.",
+        "sensoryCue": "Rasakan kapur yang berdecit pelan dan debunya jatuh di punggung tanganmu.",
+        "conceptAnchor": "Fungsi $\\mathbb{N} \\to \\{0, 1\\}$ tak terbilang, sedangkan fungsi terhitung hanya terbilang: pasti ada fungsi tanpa mesin."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Menara di Ujung Rel",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah ke rel uji. Hujan baru reda, rel berkilau. Jauh di ujung, Menara Berhenti berdiri dengan lampu kaca yang padam. Sebuah lori masih menggeret pitanya, bilah demi bilah. Bayangkan seseorang meminta satu mesin yang selalu tahu lebih dulu apakah lampu itu kelak menyala, untuk lori mana pun. Biarkan dirimu menerima bahwa mesin seperti itu tak ada. Tarik napas panjang. Lampu yang menyala adalah kabar. Lampu yang belum menyala belum kabar apa-apa. Dan tak apa-apa untuk menunggu.",
+        "sensoryCue": "Hirup bau besi basah dan dengarkan derak lori yang menjauh.",
+        "conceptAnchor": "Masalah penghentian tak terputuskan: tak ada mesin yang, diberi deskripsi $M$ dan $n$, selalu berhenti dengan jawaban benar."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang pengantar Bab 32: mengapa fungsi yang tampak liar belum tentu tak terhitung, mengapa fungsi berdomain berhingga selalu terhitung, apa arti terputuskan secara efektif, mengapa kita harus memilih satu model, bagaimana pencacahan mesin dan kardinalitas menjamin adanya fungsi tak terhitung, apa yang ditanyakan masalah penghentian dan masalah keputusan, jebakan-jebakan yang lazim, serta hubungannya dengan Bab 30 dan Bab 31.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa pertanyaan utama Bab 32?",
+        "answer": "Bab 31 bertanya apa yang bisa dihitung mesin Turing. Bab 32 bertanya apa yang tidak bisa: fungsi mana yang tak terhitung dan masalah mana yang tak terputuskan. Bagian pembuka ini menjelaskan mengapa pertanyaan itu menuntut bukti yang hati-hati, dan menyiapkan alat utamanya: memberi nomor kepada mesin Turing."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa fungsi peluruhan partikel dijadikan contoh?",
+        "answer": "Karena ia tampak seperti calon terkuat fungsi tak terhitung: nilainya, banyaknya partikel yang meluruh pada detik ke-$n$, lahir dari proses acak tanpa pola. Naskah memakainya untuk menunjukkan bahwa kesan \"terlalu liar\" belum membuktikan apa pun.",
+        "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada selang 1 detik ke-}n"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa fungsi berdomain berhingga selalu terhitung?",
+        "answer": "Karena semua keluarannya bisa didaftar dalam satu tabel berhingga. Mesin Turing yang membaca masukannya, mencocokkannya dengan baris tabel, lalu menulis keluaran baris itu hanya membutuhkan berhingga keadaan dan instruksi. Naskah menyebut dua cara: tabel besar atau diagram transisi mesin Turing yang sangat besar.",
+        "formula": "\\operatorname{dom}(f) \\text{ berhingga} \\Longrightarrow f \\text{ terhitung}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti \"dapat diputuskan secara efektif\"?",
+        "answer": "Sebuah pertanyaan ya/tidak dapat diputuskan secara efektif bila fungsi bernilai $1/0$ yang terkait dengannya terhitung secara efektif. Artinya ada prosedur yang, untuk setiap masukan, selalu selesai dan memberi jawaban yang benar. Untuk mesin Turing kita memakai kata terputuskan."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathrm{isprime}(n)$?",
+        "answer": "Itu nama fungsi untuk pertanyaan \"apakah $n$ bilangan prima?\". Nilainya $1$ bila $n$ prima dan $0$ bila tidak. Misalnya $\\mathrm{isprime}(211) = 1$ dan $\\mathrm{isprime}(201) = 0$ karena $201 = 3 \\cdot 67$.",
+        "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & \\text{bila } n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $M_1, M_2, M_3, \\dots$?",
+        "answer": "Itu daftar semua mesin Turing dalam satu pencacahan yang tetap. $M_e$ adalah mesin ke-$e$ dalam daftar, dan $e$ disebut indeksnya. Satu mesin boleh muncul lebih dari sekali, misalnya bila dua deskripsinya hanya berbeda urutan instruksi. Rinciannya ada di bagian Mencacah Mesin Turing dan Mesin Turing Universal.",
+        "formula": "M_1, M_2, M_3, \\dots"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\{0, 1\\}^{\\mathbb{N}}$?",
+        "answer": "Himpunan semua fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$, sama dengan himpunan semua barisan biner tak hingga. Setiap anggotanya adalah jawaban untuk satu pertanyaan ya/tidak tentang bilangan asli. Teori Himpunan Naif menunjukkan bahwa himpunan ini tak terbilang.",
+        "formula": "\\{0,1\\}^{\\mathbb{N}} = \\{\\, f \\mid f \\colon \\mathbb{N} \\to \\{0,1\\} \\,\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda terbilang, terbilang tak hingga, dan tak terbilang?",
+        "answer": "Terbilang (enumerable) berarti kosong atau bisa didaftar. Terbilang tak hingga (denumerable) berarti tak hingga tetapi bisa didaftar, seperti $\\mathbb{N}$ dan himpunan semua mesin Turing. Tak terbilang (nonenumerable) berarti tidak muat di daftar mana pun, seperti $\\{0, 1\\}^{\\mathbb{N}}$. Jangan tertukar dengan terhitung (computable), yang berarti ada mesin yang menghitungnya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dimaksud \"deskripsi mesin Turing\"?",
+        "answer": "Daftar berhingga yang menuliskan keadaan, abjad, keadaan awal, dan instruksi sebuah mesin dengan cara baku. Karena berhingga, deskripsi itu bisa ditulis di pita dan dibaca mesin lain. Di halaman ini kita kadang menulisnya $\\ulcorner M \\urcorner$; naskah sendiri cukup menyebut \"deskripsi $M$\".",
+        "formula": "\\ulcorner M \\urcorner"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau tak seorang pun tahu isi tabelnya, bagaimana fungsi itu bisa disebut terhitung?",
+        "answer": "Terhitung berarti ada mesin yang menghitungnya, bukan bahwa kita tahu mesin yang mana. Bila domainnya berhingga, di antara semua tabel yang mungkin ada satu yang benar, dan mesin yang membaca tabel itu ada. Inilah maksud naskah dengan \"dalam arti abstrak\"."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup menjalankan mesin $M$ pada $n$ untuk tahu apakah ia berhenti?",
+        "answer": "Menjalankan $M$ hanya memastikan jawaban ya: bila ia berhenti, kita melihatnya. Bila ia belum berhenti, kita tak pernah tahu apakah ia akan berhenti nanti. Pemutus harus selalu berhenti, juga ketika jawabannya tidak, jadi \"jalankan dan tunggu\" bukan pemutus."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema Turing berarti kita tak pernah bisa tahu apakah sebuah program berhenti?",
+        "answer": "Tidak. Untuk banyak mesin tertentu, jawabannya mudah dibuktikan. Yang mustahil adalah satu mesin Turing yang selalu berhenti dan menjawab benar untuk setiap pasangan $(M, n)$. Tak terputuskan adalah sifat sebuah masalah yang memuat tak hingga banyak pertanyaan, bukan sifat satu pertanyaan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah tesis Church–Turing sama dengan Teorema Church–Turing?",
+        "answer": "Tidak. Tesis Church–Turing adalah keyakinan, tanpa bukti formal, bahwa setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing. Teorema Church–Turing adalah hasil terbukti bahwa masalah keputusan tak terpecahkan: validitas formula orde pertama tak terputuskan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa yang diwakili Buku Induk Pita?",
+        "answer": "Pencacahan mesin Turing. Setiap pita instruksi ditulis dengan cara baku, lalu didaftar menurut panjangnya dan urutan lubangnya, sehingga setiap pita, juga yang baru dirakit besok, punya nomor. Itulah daftar $M_1, M_2, M_3, \\dots$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Dalam cerita, mengapa Penguji Serba-Pita tak bisa dirakit?",
+        "answer": "Penguji itu adalah mesin pengendali mutu untuk masalah penghentian: diberi pita lori mana pun dan nomor rel awal, ia harus selalu berhenti dengan jawaban yang benar. Turing membuktikan bahwa tak ada mesin Turing seperti itu, dan lewat tesis Church–Turing, tak ada prosedur efektif seperti itu. Buktinya ada di bagian Masalah Penghentian."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa kita harus memilih satu model perhitungan?",
+        "answer": "Karena \"prosedur efektif\" adalah gagasan informal. Pernyataan \"tak ada prosedur untuk $X$\" baru bisa dibuktikan bila \"prosedur\" diberi arti matematis yang tepat. Naskah memilih mesin Turing, membuktikan batasnya, lalu memakai tesis Church–Turing untuk memperluas kesimpulannya ke semua prosedur efektif."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana argumen kardinalitas bekerja dengan tepat?",
+        "answer": "Mesin Turing bisa dicacah, dan setiap mesin menghitung paling banyak satu fungsi, sehingga himpunan fungsi yang terhitung oleh mesin Turing terbilang. Himpunan semua fungsi $\\mathbb{N} \\to \\{0, 1\\}$ tak terbilang, karena diagonal $g(n) = 1 - f_n(n)$ selalu berbeda dari setiap fungsi di daftar mana pun. Himpunan yang terbilang tak bisa sama dengan himpunan yang tak terbilang, jadi ada fungsi $\\mathbb{N} \\to \\{0, 1\\}$ yang tak terhitung.",
+        "formula": "g(n) = 1 - f_n(n)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan masalah penghentian di Bab 30?",
+        "answer": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: $h(e, x)$, bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Bab 32 membuktikan teorema yang setara langsung dari mesin pita: indeks datang dari pencacahan deskripsi mesin, dan buktinya memakai mesin berdisiplin dan penggabungan mesin dari Bab 31."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa itu masalah keputusan (Entscheidungsproblem)?",
+        "answer": "Soal mencari prosedur efektif yang, diberi formula orde pertama $\\varphi$, selalu menjawab dengan benar apakah $\\varphi$ valid. Secara historis ini disebut \"masalah keputusan\" saja. Church dan Turing membuktikan, secara terpisah dan hampir bersamaan, bahwa prosedur seperti itu tak ada. Bab ini membuktikannya dengan mereduksi masalah penghentian ke validitas.",
+        "formula": "\\varphi \\mapsto \\begin{cases} 1 & \\vDash \\varphi \\\\ 0 & \\nvDash \\varphi \\end{cases} \\text{ tidak terhitung}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sisa Bab 32?",
+        "answer": "Mencacah Mesin Turing, Mesin Turing Universal, Masalah Penghentian, Masalah Keputusan, Mesin Turing dalam Kalimat, Verifikasi Representasi, Masalah Keputusan Tak Terpecahkan, dan Teorema Trakhtenbrot. Urutannya mengikuti rencana di pengantar: nomori mesin, rakit mesin universal, buktikan masalah penghentian tak terputuskan, lalu reduksikan ke validitas."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli pengantar bab Undecidability dari bagian Turing Machines di Open Logic: fungsi yang tampak tak terhitung, fungsi berdomain berhingga yang selalu terhitung, pertanyaan ya/tidak sebagai fungsi $1/0$, perlunya memilih satu model perhitungan dan bersandar pada tesis Church–Turing, pencacahan mesin Turing dan argumen kardinalitas, masalah penghentian, serta masalah keputusan. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, tabel yang menjadi mesin, ada dan diketahui, terbilang dan terhitung, mengingat metode diagonal, menunggu hanya menjawab ya, tesis dan teorema, tautan ke Bab 30 dan Bab 31, catatan sejarah, peta bab, contoh dan latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar",
+        "body": "Mungkin tampak jelas bahwa tidak setiap fungsi, bahkan tidak setiap fungsi aritmetis, dapat terhitung. Ada terlalu banyak fungsi, dan perilakunya terlalu rumit. Misalnya fungsi-fungsi yang didefinisikan dari peluruhan partikel radioaktif, atau dari perilaku kacau atau acak lainnya. Andaikan kita mulai menghitung selang satu detik dari suatu saat tertentu, dan definisikan fungsi $f(n)$ sebagai banyaknya partikel di alam semesta yang meluruh pada selang satu detik ke-$n$ sesudah saat awal itu. Fungsi ini tampak seperti calon fungsi yang tak akan pernah bisa kita harapkan untuk dihitung.",
+        "formula": "f(n) = \\text{banyaknya partikel yang meluruh pada selang 1 detik ke-}n"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Tetapi tidak mampu membayangkan bagaimana seseorang akan menghitung fungsi seperti itu adalah satu hal, dan benar-benar membuktikan bahwa fungsi itu tak terhitung adalah hal lain sama sekali. Bahkan, fungsi yang tampak rumit tanpa harapan pun, dalam arti abstrak, mungkin saja terhitung. Misalnya, andaikan alam semesta berhingga dalam waktu: suatu hari, di masa yang sangat jauh, alam semesta akan mengerut menjadi satu titik, seperti diramalkan sebagian teori kosmologi. Maka hanya ada berhingga detik (walau luar biasa banyak) sejak saat awal itu yang membuat $f(n)$ terdefinisi. Dan setiap fungsi yang terdefinisi hanya untuk berhingga banyak masukan adalah terhitung: kita bisa mendaftar keluarannya dalam satu tabel besar, atau menyandikannya dalam satu diagram transisi keadaan mesin Turing yang sangat besar.",
+        "formula": "\\operatorname{dom}(f) \\text{ berhingga} \\;\\Longrightarrow\\; f \\text{ terhitung}"
+      },
+      {
+        "kind": "ex",
+        "title": "Pertanyaan Ya/Tidak (terjemahan naskah)",
+        "body": "Kita sering tertarik pada kasus khusus, yaitu fungsi-fungsi yang nilainya memberi jawaban atas pertanyaan ya/tidak. Misalnya, pertanyaan \"apakah $n$ bilangan prima?\" dikaitkan dengan fungsi\n$\\mathrm{isprime}(n) = 1$ bila $n$ prima, dan $\\mathrm{isprime}(n) = 0$ bila tidak.",
+        "formula": "\\mathrm{isprime}(n) = \\begin{cases} 1 & \\text{bila } n \\text{ prima} \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "defn",
+        "title": "Terputuskan secara Efektif (terjemahan naskah)",
+        "body": "Kita katakan bahwa sebuah pertanyaan ya/tidak dapat diputuskan secara efektif (effectively decided) bila fungsi bernilai $1/0$ yang terkait dengannya terhitung secara efektif.",
+        "formula": "P \\text{ terputuskan secara efektif} \\iff \\chi_P \\text{ terhitung secara efektif}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Memilih Model, Lalu Bersandar pada Tesis",
+        "body": "Untuk membuktikan secara matematis bahwa ada fungsi yang tak dapat dihitung secara efektif, atau masalah yang tak dapat diputuskan secara efektif, kita harus menetapkan satu model perhitungan tertentu, lalu menunjukkan bahwa ada fungsi yang tak dapat dihitungnya atau masalah yang tak dapat diputuskannya. Misalnya, kita dapat menunjukkan bahwa tidak setiap fungsi dapat dihitung oleh mesin Turing, dan tidak setiap masalah dapat diputuskan oleh mesin Turing. Lalu kita dapat bersandar pada tesis Church–Turing untuk menyimpulkan bahwa bukan hanya mesin Turing yang tidak cukup kuat untuk menghitung setiap fungsi, tetapi tak ada prosedur efektif yang cukup kuat."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Memberi Nomor kepada Mesin",
+        "body": "Kunci untuk membuktikan hasil negatif seperti itu adalah fakta bahwa kita dapat memberikan bilangan kepada mesin-mesin Turing itu sendiri. Cara termudah melakukannya adalah dengan mencacah mesin-mesin itu, misalnya dengan menetapkan satu cara tertentu untuk menuliskan mesin Turing dan programnya, lalu mendaftarnya secara sistematis. Begitu kita melihat bahwa ini dapat dilakukan, keberadaan fungsi yang tak terhitung oleh mesin Turing menyusul dari pertimbangan kardinalitas sederhana: himpunan fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ (sebenarnya, bahkan hanya dari $\\mathbb{N}$ ke $\\{0, 1\\}$) tak terbilang, tetapi karena kita dapat mencacah semua mesin Turing, himpunan fungsi yang terhitung oleh mesin Turing hanya terbilang tak hingga.",
+        "formula": "\\{\\, f \\mid f \\text{ terhitung oleh mesin Turing} \\,\\} \\text{ terbilang tak hingga}, \\quad \\{0,1\\}^{\\mathbb{N}} \\text{ tak terbilang}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Masalah Penghentian",
+        "body": "Kita juga dapat mendefinisikan fungsi dan masalah tertentu yang dapat kita buktikan berturut-turut tak terhitung dan tak terputuskan. Salah satu masalah seperti itu adalah yang disebut Masalah Penghentian (Halting Problem). Mesin Turing dapat dideskripsikan secara berhingga dengan mendaftar instruksinya. Deskripsi seperti itu, yaitu program mesin Turing, tentu dapat dipakai sebagai masukan bagi mesin Turing lain. Jadi kita dapat meninjau mesin Turing yang memutuskan pertanyaan tentang mesin Turing lain. Satu pertanyaan yang sangat menarik adalah ini: \"Apakah mesin Turing yang diberikan kelak berhenti bila dijalankan pada masukan $n$?\" Akan menyenangkan bila ada mesin Turing yang dapat memutuskan pertanyaan ini: bayangkan ia sebagai mesin Turing pengendali mutu yang memastikan mesin-mesin Turing tidak terjebak dalam putaran tanpa akhir dan semacamnya. Fakta menariknya, yang dibuktikan Turing, adalah bahwa mesin Turing seperti itu tak mungkin ada. Tak mungkin ada satu mesin Turing yang, bila dijalankan pada masukan yang terdiri atas deskripsi sebuah mesin Turing $M$ dan sebuah bilangan $n$, akan selalu berhenti dengan keluaran $1$ atau $0$ sesuai apakah $M$ akan berhenti atau tidak bila dijalankan pada masukan $n$.",
+        "formula": "(\\ulcorner M \\urcorner, n) \\mapsto \\begin{cases} 1 & M \\text{ berhenti pada } n \\\\ 0 & \\text{bila tidak} \\end{cases} \\quad \\text{tidak terhitung oleh mesin Turing}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Masalah Keputusan",
+        "body": "Begitu kita punya contoh masalah tak terputuskan yang tertentu, kita dapat memakainya untuk menunjukkan bahwa masalah lain juga tak terputuskan. Misalnya, satu masalah tak terputuskan yang termasyhur adalah pertanyaan \"Apakah formula orde pertama $\\varphi$ valid?\". Tak ada mesin Turing yang, diberi masukan sebuah formula orde pertama $\\varphi$, dijamin berhenti dengan keluaran $1$ atau $0$ sesuai apakah $\\varphi$ valid atau tidak. Secara historis, soal mencari prosedur untuk memecahkan masalah ini secara efektif disebut \"masalah keputusan\" saja; jadi kita katakan bahwa masalah keputusan tak terpecahkan. Turing dan Church membuktikan hasil ini secara terpisah pada waktu yang hampir bersamaan, sehingga hasil ini juga disebut Teorema Church–Turing.",
+        "formula": "\\varphi \\mapsto \\begin{cases} 1 & \\vDash \\varphi \\\\ 0 & \\nvDash \\varphi \\end{cases} \\quad \\text{tidak terhitung oleh mesin Turing}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\mathbb{N}$ adalah himpunan bilangan asli $\\{0, 1, 2, \\dots\\}$. $f \\colon \\mathbb{N} \\to \\{0, 1\\}$ dibaca \"$f$ fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$\". $\\{0, 1\\}^{\\mathbb{N}}$ adalah himpunan semua fungsi seperti itu. $\\mathrm{isprime}(n)$ dibaca \"is-prime dari $n$\", fungsi jawaban untuk \"apakah $n$ prima?\". $M_e$ adalah mesin Turing ke-$e$ dalam pencacahan yang tetap. $\\ulcorner M \\urcorner$ adalah singkatan halaman ini untuk deskripsi mesin $M$; naskah tidak memakai lambang ini. $\\vDash \\varphi$ dibaca \"$\\varphi$ valid\": benar di setiap struktur. Naskah menulis formula dengan huruf Yunani $\\varphi$, sama seperti bagian lain situs ini.",
+        "formula": "\\mathbb{N}, \\quad \\{0,1\\}^{\\mathbb{N}}, \\quad M_e, \\quad \\ulcorner M \\urcorner, \\quad \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tabel yang Menjadi Mesin",
+        "body": "Penjelasan tambahan untuk kalimat naskah tentang diagram transisi yang sangat besar. Misalkan $f$ terdefinisi hanya untuk $n = 0, 1, \\dots, N$, dan masukan $n$ diberikan dalam bentuk unar. Buat keadaan $q_0, q_1, \\dots, q_N$. Di keadaan $q_k$, bila kepala membaca coretan $1$, ia bergerak ke kanan dan pindah ke $q_{k+1}$. Bila ia membaca petak kosong $0$ di $q_k$, maka masukannya tepat $k$, dan mesin masuk ke bagian penulis yang mencetak keluaran $f(k)$ lalu berhenti. Setiap bagian penulis berhingga, dan ada $N + 1$ bagian, jadi seluruh mesin berhingga. Diagramnya raksasa, tetapi tetap sebuah mesin Turing.",
+        "formula": "q_k \\xrightarrow{\\;1 \\,\\mid\\, 1,\\, R\\;} q_{k+1}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Ada dan Diketahui",
+        "body": "Kata \"dalam arti abstrak\" di naskah penting. $f$ terhitung bila ada mesin Turing yang menghitungnya. Untuk fungsi berdomain berhingga, tabel yang benar ada, jadi mesin pembaca tabel itu ada, walaupun tak seorang pun tahu isi tabelnya. Akibatnya, ketakterhitungan tak bisa dibuktikan dengan berkata \"aku tak tahu cara menghitungnya\". Kita harus menunjukkan bahwa tak satu pun dari semua mesin menghitung fungsi itu. Pencacahan mesin dan argumen diagonal memberi cara untuk berbicara tentang semua mesin sekaligus."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Terbilang dan Terhitung",
+        "body": "Dua kata ini mirip tetapi artinya berbeda. Terbilang (enumerable) adalah sifat himpunan: himpunan itu kosong atau bisa didaftar. Terbilang tak hingga (denumerable) berarti tak hingga dan bisa didaftar. Terhitung (computable) adalah sifat fungsi: ada mesin Turing yang menghitungnya. Kalimat naskah memakai keduanya sekaligus: himpunan fungsi yang terhitung oleh mesin Turing hanya terbilang tak hingga, sedangkan himpunan semua fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ tak terbilang."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengingat Metode Diagonal",
+        "body": "Dari Teori Himpunan Naif: diberi daftar apa pun $f_0, f_1, f_2, \\dots$ dari fungsi $\\mathbb{N} \\to \\{0, 1\\}$, definisikan $g(n) = 1 - f_n(n)$. Untuk setiap $n$, $g(n) \\neq f_n(n)$, jadi $g$ berbeda dari $f_n$ setidaknya di titik $n$. Maka $g$ tidak ada di daftar itu, dan tak ada daftar yang memuat semua fungsi $\\mathbb{N} \\to \\{0, 1\\}$. Gabungkan dengan fakta bahwa fungsi yang terhitung oleh mesin Turing bisa didaftar (lewat $M_1, M_2, M_3, \\dots$), dan kamu mendapat fungsi $\\mathbb{N} \\to \\{0, 1\\}$ yang tak terhitung.",
+        "formula": "g(n) = 1 - f_n(n) \\neq f_n(n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menunggu Hanya Menjawab Ya",
+        "body": "Untuk mengetahui apakah $M$ berhenti pada $n$, kita bisa menjalankan $M$ pada $n$. Bila $M$ berhenti, kita mengetahuinya. Bila $M$ belum berhenti sesudah langkah ke-sejuta, kita belum tahu apa-apa. Sebuah pemutus harus selalu berhenti, juga ketika jawabannya tidak. Jadi \"jalankan dan tunggu\" bukan pemutus. Teorema Turing lebih kuat: bukan hanya cara ini yang gagal, tetapi setiap cara yang bisa dijalankan mesin Turing."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tesis dan Teorema",
+        "body": "Nama Church dan Turing muncul pada dua hal yang berbeda. Tesis Church–Turing (Bab 31) menyatakan bahwa setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing; ia tak bisa dibuktikan secara formal karena \"terhitung secara efektif\" adalah gagasan informal. Teorema Church–Turing adalah hasil yang dibuktikan di bab ini: masalah keputusan untuk logika orde pertama tak terpecahkan. Tesis dipakai untuk menafsirkan teorema: karena tak ada mesin Turing yang memutuskan validitas, tak ada prosedur efektif yang memutuskannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bab 30 dan Bab 31",
+        "body": "Kamu sudah bertemu versi fungsi rekursif masalah penghentian di Bab 30: $h(e, x)$, bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Di sana indeks datang dari teorema bentuk normal Kleene. Di Bab 32, indeks datang dari pencacahan deskripsi mesin, mesin universal dirakit sebagai mesin Turing, dan bukti masalah penghentian memakai mesin berdisiplin dan penggabungan mesin dari Bab 31. Kedua jalan sampai pada teorema yang setara, sesuai tesis Church–Turing dan kesetaraan model-model perhitungan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan tambahan di luar naskah. Masalah keputusan dirumuskan dengan tegas oleh David Hilbert dan Wilhelm Ackermann dalam buku mereka tentang logika teoretis tahun 1928. Pada 1936, Alonzo Church menerbitkan bukti bahwa masalah itu tak terpecahkan dengan memakai kalkulus lambda, dan Alan Turing, secara terpisah, menerbitkan bukti yang sama lewat makalah yang memperkenalkan mesinnya, \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Kata Jerman Entscheidungsproblem berarti masalah keputusan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Peta Bab 32",
+        "body": "Rencana pengantar dijalankan berurutan. Mencacah Mesin Turing: setiap mesin mendapat deskripsi baku berupa deret bilangan bulat positif. Mesin Turing Universal: satu mesin $U$ yang meniru mesin berindeks mana pun. Masalah Penghentian: fungsi berhenti $h(e, n)$ tak terhitung. Masalah Keputusan, Mesin Turing dalam Kalimat, Verifikasi Representasi, dan Masalah Keputusan Tak Terpecahkan: kalimat-kalimat orde pertama yang menggambarkan mesin, sehingga pemutus validitas akan memberi pemutus penghentian. Teorema Trakhtenbrot: validitas pada struktur berhingga pun tak terputuskan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Keprimaan Terputuskan",
+        "body": "Contoh di luar naskah. Untuk memutuskan apakah $n$ prima: bila $n < 2$, jawab $0$. Bila tidak, periksa setiap $d$ dengan $2 \\leq d < n$; bila ada $d$ yang habis membagi $n$, jawab $0$, dan bila tidak ada, jawab $1$. Banyaknya pemeriksaan berhingga untuk setiap $n$, jadi prosedur ini selalu berhenti dan jawabannya benar. Maka $\\mathrm{isprime}$ terhitung secara efektif, dan menurut Bab 29 bahkan rekursif primitif. Misalnya untuk $211$, tak ada pembagi antara $2$ dan $210$, jadi $\\mathrm{isprime}(211) = 1$; untuk $201 = 3 \\cdot 67$, $\\mathrm{isprime}(201) = 0$.",
+        "formula": "\\mathrm{isprime}(n) = 1 \\iff n \\geq 2 \\land \\forall d\\,(2 \\leq d < n \\to d \\nmid n)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Tabel untuk Fungsi Berdomain Berhingga",
+        "body": "Misalkan $f(0) = 2$, $f(1) = 0$, $f(2) = 1$, dan $f$ tak terdefinisi untuk $n \\geq 3$. Dengan masukan unar dan abjad $\\{0, 1\\}$, rancang diagram transisi mesin Turing yang menghitung $f$ mengikuti gagasan \"satu keadaan untuk setiap baris tabel\". Berapa keadaan yang kamu butuhkan? Bagaimana mesinmu berperilaku pada masukan $3$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Dari Fungsi ke Pertanyaan",
+        "body": "Tunjukkan bahwa ada himpunan $A \\subseteq \\mathbb{N}$ sehingga pertanyaan \"apakah $n \\in A$?\" tak terputuskan oleh mesin Turing. Petunjuk: hubungkan himpunan bagian $\\mathbb{N}$ dengan fungsi karakteristiknya, lalu pakai argumen kardinalitas naskah."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Satu Pertanyaan Tidak Pernah Tak Terputuskan",
+        "body": "Misalkan $M_0$ mesin tertentu dan $n_0$ bilangan tertentu. Jelaskan mengapa pertanyaan tunggal \"apakah $M_0$ berhenti pada $n_0$?\" selalu terputuskan dalam arti abstrak, walaupun kita mungkin tak tahu jawabannya. Petunjuk: salah satu dari dua mesin yang langsung menulis $1$ atau langsung menulis $0$ pasti benar. Apa hubungannya dengan catatan \"ada dan diketahui\"?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Balai Yasa Pengok, Yogyakarta",
+        "body": "Dalam cerita, Ratri, insinyur mutu di Balai Yasa Pengok, menguji lori langsir berpita, mesin Turing dari jati dan kuningan yang menyalakan lampu Menara Berhenti ketika berhenti. Bayu, siswa magang, menghitung detak pencacah Geiger, yaitu fungsi peluruhan $f(n)$, dan Pak Darsono, pensiunan mandor, mengingatkan bahwa belum terbayang bukan berarti mustahil, dan bahwa buku yang tebal sekali tetaplah buku: fungsi berdomain berhingga terhitung. Lampu menyala untuk rel $211$ dan padam untuk rel $201$ adalah $\\mathrm{isprime}$. Buku Induk Pita adalah pencacahan $M_1, M_2, M_3, \\dots$, dan tabel nyala-padam yang diagonalnya dibalik adalah argumen kardinalitas. Penguji Serba-Pita pesanan Pak Hendro adalah mesin pengendali mutu untuk masalah penghentian, yang dibuktikan Turing tak mungkin ada, dan pemeriksa validitas untuk kelas mandor adalah masalah keputusan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Introduction}\n\nIt might seem obvious that not every function, even every arithmetical\nfunction, can be computable. There are just too many, whose behavior\nis too complicated.  Functions defined from the decay of radioactive\nparticles, for instance, or other chaotic or random behavior. Suppose\nwe start counting 1-second intervals from a given time, and define the\nfunction $f(n)$ as the number of particles in the universe that decay\nin the $n$-th 1-second interval after that initial moment.  This seems\nlike a candidate for a function we cannot ever hope to compute.\n\nBut it is one thing to not be able to imagine how one would compute\nsuch functions, and quite another to actually prove that they are\nuncomputable.  In fact, even functions that seem hopelessly\ncomplicated may, in an abstract sense, be computable.  For instance,\nsuppose the universe is finite in time---some day, in the very distant\nfuture the universe will contract into a single point, as some\ncosmological theories predict. Then there is only a finite (but\nincredibly large) number of seconds from that initial moment for which\n$f(n)$ is defined.  And any function which is defined for only finitely\nmany inputs is computable: we could list the outputs in one big table,\nor code it in one very big Turing machine state transition diagram.\n\nWe are often interested in special cases of functions whose values give\nthe answers to yes/no questions.  For instance, the question ``is $n$\na prime number?'' is associated with the function\n\\[\n\\fn{isprime}(n) = \\begin{cases}\n  1 & \\text{if $n$ is prime}\\\\\n  0 & \\text{otherwise.}\n  \\end{cases}\n\\]\nWe say that a yes/no question can be \\emph{effectively decided}, if\nthe associated $1/0$-valued function is effectively computable.\n\nTo prove mathematically that there are functions which cannot be\neffectively computed, or problems that cannot be effectively decided, it\nis essential to fix a specific model of computation, and show\nthat there are functions it cannot compute or problems it cannot\ndecide.  We can show, for instance, that not every function can be\ncomputed by Turing machines, and not every problem can be decided by\nTuring machines.  We can then appeal to the Church--Turing thesis to\nconclude that not only are Turing machines not powerful enough to\ncompute every function, but no effective procedure can.\n\nThe key to proving such negative results is the fact that we can\nassign numbers to Turing machines themselves.  The easiest way to do\nthis is to enumerate them, perhaps by fixing a specific way to write\ndown Turing machines and their programs, and then listing them in a\nsystematic fashion.  Once we see that this can be done, then the\nexistence of Turing-uncomputable functions follows by simple\ncardinality considerations: the set of functions from $\\Nat$ to~$\\Nat$ (in\nfact, even just from $\\Nat$ to $\\{0, 1\\}$) is !!{nonenumerable}, but\nsince we can enumerate all the Turing machines, the set of Turing-computable\nfunctions is only !!{denumerable}.\n\nWe can also define \\emph{specific} functions and problems which we can\nprove to be uncomputable and undecidable, respectively.  One such\nproblem is the so-called \\emph{Halting Problem.} Turing machines can\nbe finitely described by listing their instructions.  Such a\ndescription of a Turing machine, i.e., a Turing machine program, can\nof course be used as input to another Turing machine.  So we can\nconsider Turing machines that decide questions about other Turing\nmachines.  One particularly interesting question is this: ``Does the\ngiven Turing machine eventually halt when started on input~$n$?''  It\nwould be nice if there were a Turing machine that could decide this\nquestion: think of it as a quality-control Turing machine which\nensures that Turing machines don't get caught in infinite loops and\nsuch.  The interesting fact, which Turing proved, is that there cannot\nbe such a Turing machine. There cannot be a single Turing machine\nwhich, when started on input consisting of a description of a Turing\nmachine $M$ and some number~$n$, will always halt with either output\n$1$ or $0$ according to whether $M$ would have halted when\nstarted on input $n$ or not.\n\nOnce we have examples of specific undecidable problems we can use them\nto show that other problems are undecidable, too.  For instance, one\ncelebrated undecidable problem is the question, ``Is the first-order\n!!{formula}~$!A$ valid?''.  There is no Turing machine which, given as\ninput a first-order !!{formula}~$!A$, is guaranteed to halt with\noutput $1$ or $0$ according to whether $!A$ is valid or not.\nHistorically, the question of finding a procedure to effectively solve\nthis problem was called simply ``the'' decision problem; and so we say\nthat the decision problem is unsolvable.  Turing and Church proved this\nresult independently at around the same time, so it is also called the\nChurch--Turing Theorem.",
+    "sourceExcerpts": [
+      {
+        "heading": "Computable in an Abstract Sense",
+        "text": "Functions that seem hopelessly complicated, such as the number of particles decaying in the n-th second, may still be computable in an abstract sense: any function defined for only finitely many inputs is computable, by a big table or a very big Turing machine.",
+        "formula": "f(n)"
+      },
+      {
+        "heading": "Effectively Decided",
+        "text": "A yes/no question can be effectively decided if the associated 1/0-valued function, such as isprime(n), is effectively computable.",
+        "formula": "\\mathrm{isprime}(n) \\in \\{0, 1\\}"
+      },
+      {
+        "heading": "Cardinality",
+        "text": "Turing machines can be enumerated, so the Turing-computable functions are only denumerable, while the functions from N to {0, 1} are nonenumerable. Hence there are Turing-uncomputable functions.",
+        "formula": "M_1, M_2, M_3, \\dots"
+      },
+      {
+        "heading": "Halting and Decision Problems",
+        "text": "No Turing machine, given a description of M and a number n, always halts with 1 or 0 according to whether M halts on n. Likewise, no Turing machine decides whether a first-order formula is valid: the decision problem is unsolvable (Church–Turing Theorem).",
+        "formula": "\\vDash \\varphi \\;?"
+      }
+    ]
+  }
+}

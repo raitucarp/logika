@@ -1,0 +1,1720 @@
+{
+  "sectionId": "tur-und-rep",
+  "slug": "mesin-turing-dalam-kalimat",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Kitab Kalimat untuk Penabuh di Paglak",
+  "originalTitle": "Representing Turing Machines",
+  "texPath": "content/turing-machines/undecidability/representing-tms.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/representing-tms.tex",
+  "concepts": [
+    {
+      "id": "rep-recall-plan",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Rencana untuk Masalah Keputusan",
+      "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada masukan } w",
+      "summary": "Di bagian sebelumnya, strategi untuk membuktikan bahwa masalah keputusan tak terpecahkan sudah digariskan: untuk setiap mesin $M$ dan masukan $w$, tuliskan secara efektif kalimat $\\tau(M, w)$ yang memerikan instruksi $M$ dan masukan $w$, serta kalimat $\\alpha(M, w)$ yang berkata \"$M$ suatu saat berhenti\", sedemikian sehingga $\\tau(M, w) \\to \\alpha(M, w)$ valid tepat bila $M$ berhenti pada $w$. Bagian ini mengerjakan langkah pertamanya: menuliskan kedua kalimat itu.",
+      "connectionNote": "Kang Haris, ketua panitia festival, hanya ingin satu jaminan: angklung di paglak berbunyi tepat ketika Si Ceret berhenti menuang. Arum menjawab dengan sebuah buku tulis."
+    },
+    {
+      "id": "rep-two-parts",
+      "kind": "Penjelasan",
+      "label": "Dua Bagian Bahasa",
+      "summary": "Untuk menyatakan mesin Turing dan perilakunya dengan kalimat logika orde pertama, kita perlu bahasa yang cocok. Bahasanya terdiri dari dua bagian: predikat untuk memerikan konfigurasi mesin, dan ekspresi untuk menomori langkah eksekusi (\"saat\") dan posisi pada pita.",
+      "connectionNote": "Arum hanya punya dua jenis kata: kata untuk mencatat apa yang terlihat di jalan desa, dan kata untuk menyebut meja ke berapa dan ketukan lesung ke berapa."
+    },
+    {
+      "id": "rep-q",
+      "kind": "Definisi",
+      "label": "Predikat Keadaan $Q_q$",
+      "formula": "Q_q(\\overline{m}, \\overline{n})",
+      "summary": "Untuk setiap keadaan $q$ ada predikat dua tempat $Q_q(x, y)$. Secara intuitif, $Q_q(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, $M$ berada di keadaan $q$ dan membaca petak ke-$m$\". Satu predikat sekaligus mencatat keadaan mesin dan posisi kepala baca-tulisnya.",
+      "connectionNote": "\"Si Ceret berpita hijau di meja tiga, pada ketukan kedua\" ditulis Arum sebagai $Q_{\\text{hijau}}(\\overline{3}, \\overline{2})$."
+    },
+    {
+      "id": "rep-s",
+      "kind": "Definisi",
+      "label": "Predikat Simbol $S_\\sigma$",
+      "formula": "S_\\sigma(\\overline{m}, \\overline{n})",
+      "summary": "Untuk setiap simbol $\\sigma$ dari abjad $\\Sigma$ ada predikat dua tempat $S_\\sigma(x, y)$. Secara intuitif, $S_\\sigma(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, petak ke-$m$ berisi simbol $\\sigma$\". Predikat-predikat ini memerikan isi pita.",
+      "connectionNote": "\"Cangkir di meja dua penuh pada ketukan nol\" menjadi $S_1(\\overline{2}, \\overline{0})$, dengan $1$ sebagai lambang cangkir penuh."
+    },
+    {
+      "id": "rep-zero-succ",
+      "kind": "Definisi",
+      "label": "Konstanta Nol dan Fungsi Penerus",
+      "formula": "0, \\qquad x \\mapsto x'",
+      "summary": "Untuk menyatakan posisi kepala dan banyaknya langkah yang sudah dijalankan, kita perlu cara menyatakan bilangan. Bahasa ini memakai konstanta $0$ dan fungsi satu tempat $'$, fungsi penerus. Menurut kebiasaan, $'$ ditulis sesudah argumennya, tanpa tanda kurung: $x'$, bukan $'(x)$.",
+      "connectionNote": "Ilham menghitung dengan cara yang sama: nol, lalu satu petik, dua petik, tiga petik, seperti menorehkan garis pada batang bambu."
+    },
+    {
+      "id": "rep-numeral",
+      "kind": "Definisi",
+      "label": "Numeral $\\overline{n}$",
+      "formula": "\\overline{0} = 0, \\qquad \\overline{n+1} = \\overline{n}'",
+      "summary": "Untuk setiap bilangan $n$ ada term kanonik $\\overline{n}$, numeral untuk $n$, yang mewakili $n$ di dalam $\\mathcal{L}_M$. $\\overline{0}$ adalah $0$, $\\overline{1}$ adalah $0'$, $\\overline{2}$ adalah $0''$, dan seterusnya. Secara formal: $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$.",
+      "connectionNote": "Di Kitab Kalimat, meja ketiga ditulis $0'''$: nol dengan tiga petik."
+    },
+    {
+      "id": "rep-double-duty",
+      "kind": "Penjelasan",
+      "label": "Satu Numeral, Dua Tugas",
+      "summary": "Term $\\overline{0}$, yaitu $0$, menamai petak paling kiri pada pita sekaligus saat sebelum langkah eksekusi pertama (konfigurasi awal). Term $\\overline{1}$, yaitu $0'$, menamai petak di sebelah kanan petak paling kiri sekaligus saat sesudah langkah pertama, dan seterusnya. Tempat argumen di dalam $Q_q$ atau $S_\\sigma$ yang menentukan apakah sebuah numeral dibaca sebagai posisi atau sebagai saat.",
+      "connectionNote": "Nol adalah meja gapura dan juga saat sebelum lesung berbunyi pertama kali. Di argumen pertama ia meja, di argumen kedua ia ketukan."
+    },
+    {
+      "id": "rep-less",
+      "kind": "Definisi",
+      "label": "Predikat Urutan $<$",
+      "formula": "x < y",
+      "summary": "Bahasa ini juga memuat predikat $<$ untuk menyatakan urutan posisi pada pita (dibaca \"di kiri\") sekaligus urutan langkah eksekusi (dibaca \"sebelum\").",
+      "connectionNote": "Satu kata dipakai Arum untuk dua hal: meja di sebelah barat, dan ketukan yang lebih dulu."
+    },
+    {
+      "id": "rep-language",
+      "kind": "Definisi",
+      "label": "Bahasa $\\mathcal{L}_M$",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle \\ \\leadsto\\ \\mathcal{L}_M = \\{Q_q : q \\in Q\\} \\cup \\{S_\\sigma : \\sigma \\in \\Sigma\\} \\cup \\{0, \\ ', \\ <\\}",
+      "summary": "Diberikan mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, bahasa $\\mathcal{L}_M$ terdiri atas: predikat dua tempat $Q_q(x, y)$ untuk setiap keadaan $q \\in Q$; predikat dua tempat $S_\\sigma(x, y)$ untuk setiap simbol $\\sigma \\in \\Sigma$; konstanta $0$; fungsi satu tempat $'$; dan predikat dua tempat $<$. Karena $Q$ dan $\\Sigma$ berhingga, $\\mathcal{L}_M$ hanya punya berhingga banyak lambang tak logis.",
+      "connectionNote": "Si Ceret punya dua warna pita dan cangkirnya hanya bisa berada dalam tiga wujud, jadi kamus Arum cukup satu halaman."
+    },
+    {
+      "id": "rep-ax-succ",
+      "kind": "Definisi",
+      "label": "Aksioma: Setiap Bilangan Sebelum Penerusnya",
+      "formula": "\\forall x\\, (x < x')",
+      "summary": "Kalimat pertama dari $\\tau(M, w)$ berkata bahwa setiap bilangan lebih kecil daripada penerusnya: $\\forall x\\, (x < x')$.",
+      "connectionNote": "Setiap meja ada di sebelah barat meja sesudahnya, dan setiap ketukan datang sebelum ketukan berikutnya."
+    },
+    {
+      "id": "rep-ax-trans",
+      "kind": "Definisi",
+      "label": "Aksioma: $<$ Transitif",
+      "formula": "\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)",
+      "summary": "Kalimat kedua menjamin bahwa $<$ transitif: bila $x < y$ dan $y < z$, maka $x < z$.",
+      "connectionNote": "Kalau meja dua di barat meja tiga, dan meja tiga di barat meja empat, meja dua pun di barat meja empat."
+    },
+    {
+      "id": "rep-init-state",
+      "kind": "Definisi",
+      "label": "Aksioma: Keadaan Awal",
+      "formula": "Q_{q_0}(\\overline{1}, \\overline{0})",
+      "summary": "Setelah $0$ langkah, yaitu sebelum mesin mulai, $M$ berada di keadaan awal $q_0$ dan membaca petak $1$. Kalimatnya: $Q_{q_0}(\\overline{1}, \\overline{0})$.",
+      "connectionNote": "Pada ketukan nol, Si Ceret berpita hijau dan berdiri di meja satu, tepat di timur meja gapura."
+    },
+    {
+      "id": "rep-init-tape",
+      "kind": "Definisi",
+      "label": "Aksioma: Isi Pita Awal",
+      "formula": "S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})",
+      "summary": "Untuk masukan $w = \\sigma_{i_1} \\dots \\sigma_{i_k}$, petak $0$ sampai $k$ berisi simbol $\\triangleright, \\sigma_{i_1}, \\dots, \\sigma_{i_k}$: $S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$.",
+      "connectionNote": "Meja gapura memegang kendi tanda, lalu meja satu dan meja dua memegang cangkir penuh: itulah masukan festival tahun ini."
+    },
+    {
+      "id": "rep-init-blank",
+      "kind": "Definisi",
+      "label": "Aksioma: Selebihnya Kosong",
+      "formula": "\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))",
+      "summary": "Selebihnya, pita kosong: setiap petak di sebelah kanan petak $k$ berisi simbol kosong $0$ pada saat $0$. Kalimatnya: $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$.",
+      "connectionNote": "Semua meja sesudah meja dua memegang cangkir kosong, sejauh apa pun deretnya."
+    },
+    {
+      "id": "rep-frame",
+      "kind": "Definisi",
+      "label": "Formula Tetap $\\varphi(x, y)$",
+      "formula": "\\forall z\\, \\big(((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y')\\big)",
+      "summary": "Misalkan $\\varphi(x, y)$ adalah konjungsi semua formula berbentuk $\\forall z\\, (((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y'))$ untuk $\\sigma \\in \\Sigma$. Formula $\\varphi(\\overline{m}, \\overline{n})$ dipakai untuk menyatakan \"selain di petak $m$, isi pita setelah $n+1$ langkah sama dengan setelah $n$ langkah\".",
+      "connectionNote": "Kalimat yang paling sering dilupakan: semua meja selain meja tempat Si Ceret bekerja tidak berubah isinya."
+    },
+    {
+      "id": "rep-right",
+      "kind": "Definisi",
+      "label": "Aksioma Instruksi Geser Kanan",
+      "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+      "summary": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$, kalimat ini berkata: bila setelah $y$ langkah mesin di keadaan $q_i$ membaca petak $x$ yang berisi $\\sigma$, maka setelah $y+1$ langkah mesin membaca petak $x+1$ di keadaan $q_j$, petak $x$ kini berisi $\\sigma'$, dan setiap petak selain $x$ berisi simbol yang sama seperti setelah $y$ langkah.",
+      "connectionNote": "Aturan pertama Si Ceret: di cangkir penuh dengan pita hijau, biarkan cangkirnya, tetap hijau, maju satu meja ke timur."
+    },
+    {
+      "id": "rep-left",
+      "kind": "Definisi",
+      "label": "Aksioma Instruksi Geser Kiri",
+      "formula": "\\begin{aligned} & \\forall x\\, \\forall y\\, \\big((Q_{q_i}(x', y) \\land S_{\\sigma}(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))\\big) \\land {} \\\\ & \\forall y\\, \\big((Q_{q_i}(\\overline{0}, y) \\land S_{\\sigma}(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y))\\big) \\end{aligned}",
+      "summary": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', L \\rangle$, kalimatnya punya dua konjungsi. Yang pertama tidak dimulai dengan \"bila membaca petak $x$\", melainkan \"bila membaca petak $x+1$\": geser kiri berarti langkah berikutnya mesin membaca petak $x$, sedangkan petak yang ditulisi adalah $x+1$. Cara ini dipakai karena bahasa kita tidak punya pengurangan atau fungsi pendahulu. Konjungsi kedua mengurus kasus petak $0$: mesin yang membaca petak $0$ dan diminta bergeser kiri tetap di tempat.",
+      "connectionNote": "Kamus Arum tidak punya kata \"meja sebelumnya\", jadi ia menulis aturan mundur dari sudut meja sesudahnya."
+    },
+    {
+      "id": "rep-stay",
+      "kind": "Definisi",
+      "label": "Aksioma Instruksi Diam",
+      "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+      "summary": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', N \\rangle$, kalimatnya sama dengan kalimat geser kanan, kecuali bahwa setelah $y+1$ langkah mesin tetap membaca petak $x$: $Q_{q_j}(x, y')$, bukan $Q_{q_j}(x', y')$.",
+      "connectionNote": "Aturan kedua Si Ceret: di cangkir kosong dengan pita hijau, tuang kopi, ganti pita menjadi merah, dan jangan bergeser."
+    },
+    {
+      "id": "rep-t",
+      "kind": "Definisi",
+      "label": "Kalimat $\\tau(M, w)$",
+      "formula": "\\tau(M, w) = \\text{konjungsi semua kalimat di atas}",
+      "summary": "$\\tau(M, w)$ adalah konjungsi semua kalimat di atas untuk mesin $M$ dan masukan $w$: dua aksioma tentang bilangan dan $<$, tiga aksioma tentang konfigurasi masukan, dan satu kalimat untuk setiap instruksi. Karena $M$ hanya punya berhingga banyak instruksi, $\\tau(M, w)$ benar-benar sebuah kalimat, bukan himpunan tak berhingga.",
+      "connectionNote": "Kitab Kalimat Si Ceret: tujuh baris di halaman pertama buku tulis Arum."
+    },
+    {
+      "id": "rep-e",
+      "kind": "Definisi",
+      "label": "Kalimat Berhenti $\\alpha(M, w)$",
+      "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)",
+      "summary": "Untuk menyatakan bahwa $M$ suatu saat berhenti, kita perlu kalimat yang berkata \"setelah sejumlah langkah, fungsi transisi tak terdefinisi\". Misalkan $X$ himpunan semua pasangan $\\langle q, \\sigma \\rangle$ sehingga $\\delta(q, \\sigma)$ tak terdefinisi. Maka $\\alpha(M, w)$ adalah kalimat $\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$.",
+      "connectionNote": "Kalimat terakhir di Kitab: ada meja dan ada ketukan, tempat warna pita dan isi cangkir Si Ceret tidak punya aturan."
+    },
+    {
+      "id": "rep-e-h",
+      "kind": "Penjelasan",
+      "label": "Bila Ada Keadaan Berhenti $h$",
+      "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, Q_h(x, y)",
+      "summary": "Bila mesin Turing yang dipakai punya keadaan berhenti $h$ yang ditentukan, kalimatnya lebih mudah lagi: $\\exists x\\, \\exists y\\, Q_h(x, y)$ menyatakan bahwa mesin suatu saat berhenti.",
+      "connectionNote": "Kalau Si Ceret punya pita khusus berwarna emas yang hanya dipasang ketika ia berhenti, Mbah Wiro cukup bertanya: adakah saat ketika pitanya emas?"
+    },
+    {
+      "id": "rep-prop",
+      "kind": "Proposisi",
+      "label": "Urutan Numeral Mengikuti dari $\\tau(M, w)$",
+      "formula": "m < k \\implies \\tau(M, w) \\vDash \\overline{m} < \\overline{k}",
+      "summary": "Bila $m < k$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$. Naskah menyerahkan buktinya sebagai latihan.",
+      "connectionNote": "Mbah Wiro tidak perlu melihat deret meja untuk tahu bahwa meja dua di barat meja lima. Dua kalimat pertama di Kitab sudah cukup."
+    },
+    {
+      "id": "rep-prob",
+      "kind": "Latihan",
+      "label": "Latihan: Buktikan Proposisinya",
+      "summary": "Buktikan proposisi di atas. Petunjuk naskah: pakai induksi pada $k - m$.",
+      "connectionNote": "Ilham mencobanya dengan jari: selisih satu dulu, lalu selisih dua, lalu seterusnya."
+    },
+    {
+      "id": "rep-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Kitab Kalimat Si Ceret",
+      "formula": "\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle, \\quad \\delta(q_0, 0) = \\langle q_1, 1, N \\rangle",
+      "summary": "Contoh tambahan di luar naskah. Mesin dengan $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, dan dua instruksi di atas menambahkan satu coretan pada blok coretan masukan. Untuk $w = 11$, $\\tau(M, w)$ memuat $Q_{q_0}(\\overline{1}, \\overline{0})$, $S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0})$, $\\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))$, dua aksioma urutan, dan satu kalimat untuk tiap instruksi. Pasangan tanpa instruksi adalah $\\langle q_0, \\triangleright \\rangle$, $\\langle q_1, \\triangleright \\rangle$, $\\langle q_1, 0 \\rangle$, dan $\\langle q_1, 1 \\rangle$.",
+      "connectionNote": "Pita hijau adalah $q_0$, pita merah adalah $q_1$, kendi tanda adalah $\\triangleright$, cangkir kosong adalah $0$, dan cangkir penuh adalah $1$."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 06",
+    "headline": "Mesin yang Bisa Dibaca Tanpa Dilihat",
+    "subheadline": "Di Desa Kemiren, Banyuwangi, Si Ceret menuang kopi di sepanjang deret meja festival, sementara Mbah Wiro menunggu di paglak di tengah sawah tanpa bisa melihat jalan desa. Arum menuliskan mesin itu menjadi kalimat. Bagian ini membangun bahasa ℒ_M dengan predikat keadaan, predikat simbol pita, konstanta 0, fungsi penerus ′, dan predikat <, lalu menyusun kalimat τ(M, w) yang memerikan jalannya mesin M pada masukan w, serta kalimat α(M, w) yang berkata “mesin ini suatu saat berhenti”. Sesudahnya kamu bisa menerjemahkan pita, kepala baca-tulis, dan setiap instruksi mesin Turing menjadi kalimat logika orde pertama.",
+    "heroImage": "/images/mesin-turing-dalam-kalimat/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua jenis kata",
+        "detail": "$Q_q(\\overline{m}, \\overline{n})$: setelah $n$ langkah mesin di keadaan $q$ membaca petak $m$. $S_\\sigma(\\overline{m}, \\overline{n})$: setelah $n$ langkah petak $m$ berisi $\\sigma$. Satu predikat untuk tiap keadaan, satu untuk tiap simbol."
+      },
+      {
+        "title": "Bilangan dari nol dan petik",
+        "detail": "Konstanta $0$ dan fungsi penerus $'$ memberi numeral $\\overline{0} = 0$, $\\overline{n+1} = \\overline{n}'$. Numeral yang sama menamai petak dan saat; $<$ berarti \"di kiri\" dan juga \"sebelum\"."
+      },
+      {
+        "title": "Kalimat untuk awal",
+        "detail": "$Q_{q_0}(\\overline{1}, \\overline{0})$, lalu $S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$, lalu $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$."
+      },
+      {
+        "title": "Satu kalimat per instruksi",
+        "detail": "Instruksi geser kanan, geser kiri, dan diam masing-masing menjadi kalimat jika-maka dari saat $y$ ke saat $y'$. Formula tetap $\\varphi(x, y)$ menjaga agar petak lain tidak berubah."
+      },
+      {
+        "title": "Tanpa kurang satu",
+        "detail": "Bahasa $\\mathcal{L}_M$ tidak punya pengurangan. Karena itu kalimat geser kiri berbunyi \"bila membaca petak $x'$, maka berikutnya membaca petak $x$\", ditambah satu konjungsi khusus untuk petak $\\overline{0}$."
+      },
+      {
+        "title": "Kalimat berhenti",
+        "detail": "$\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$, dengan $X$ pasangan yang tak punya instruksi; atau $\\exists x\\, \\exists y\\, Q_h(x, y)$ bila ada keadaan berhenti $h$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Angklung di Tengah Sawah",
+      "body": "Di Desa Kemiren, di kaki Gunung Ijen, orang Osing punya cara menjamu tamu yang tak biasa. Pada hari Festival Ngopi Sepuluh Ewu, setiap rumah di sepanjang jalan utama desa menggelar meja dan cangkir kopi di depan pintunya. Tamu berjalan dari ujung ke ujung, singgah di meja mana saja, dan kopi selalu disuguhkan tanpa bayar.\nDi tengah sawah, agak jauh dari jalan, berdiri paglak: dangau bambu di atas tiang-tiang tinggi. Dulu para petani memainkan angklung di sana untuk menghibur orang yang memanen. Dari atas paglak, orang bisa melihat padi sampai ke kaki gunung, tetapi tidak bisa melihat jalan desa, sebab atap-atap rumah menghalanginya.\nTopik ini bertanya: bagaimana orang di paglak bisa tahu persis apa yang terjadi di jalan desa, ketukan demi ketukan, tanpa melihatnya? Jawabannya adalah langkah pertama menuju salah satu hasil terbesar logika: menuliskan sebuah mesin Turing menjadi kalimat logika orde pertama."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kalimat di Kitab ↔ apa yang terjadi di jalan desa",
+      "initialTex": "Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0})",
+      "swappedTex": "\\text{ketukan } 0:\\ \\text{Si Ceret hijau di meja } 1;\\ \\text{meja } 0 \\text{ kendi tanda};\\ \\text{meja } 1, 2 \\text{ cangkir penuh}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kemiren, Banyuwangi",
+        "title": "Deret Meja di Jalan Desa Osing",
+        "analogy": "Pagi hari festival, jalan utama Kemiren sudah dipenuhi meja. Rumah-rumah Osing beratap tikel, baresan, dan crocogan berderet rapat, dan di depan setiap pintu ada satu meja dengan cangkir-cangkir kopi. Tahun ini panitia punya pembantu baru. Arum, siswi SMK jurusan mekatronika, merakit Si Ceret: robot bambu berceret kuningan yang meluncur di atas rel tipis di sepanjang deret meja, menuang kopi ke cangkir yang kosong.",
+        "explanation": "Ini bagian keenam bab Ketakterputusan. Di bagian sebelumnya kita sudah melihat rencananya: untuk membuktikan bahwa masalah keputusan logika orde pertama tak terpecahkan, kita akan mereduksi masalah penghentian kepadanya. Langkah pertama rencana itu adalah menulis, untuk setiap mesin Turing $M$ dan masukan $w$, dua kalimat: $\\tau(M, w)$ yang memerikan jalannya mesin, dan $\\alpha(M, w)$ yang berkata \"mesin ini suatu saat berhenti\".\nBagian ini mengerjakan langkah tersebut. Sesudah membacanya kamu bisa membangun bahasa $\\mathcal{L}_M$ untuk mesin mana pun, menulis numeral, menerjemahkan konfigurasi awal dan setiap instruksi menjadi kalimat, merumuskan kalimat berhenti, dan menurunkan urutan numeral dari $\\tau(M, w)$.",
+        "formula": "M, w \\ \\leadsto\\ \\tau(M, w),\\ \\alpha(M, w)",
+        "formulaCaption": "Dari sebuah mesin dan sebuah masukan, dua kalimat. Itulah yang dibangun di topik ini.",
+        "image": "/images/mesin-turing-dalam-kalimat/hero.webp",
+        "imageCaption": "Sore hari Festival Ngopi Sepuluh Ewu di Kemiren: deret meja dan cangkir di depan rumah-rumah Osing, Si Ceret yang meluncur di rel kuningan di sepanjang meja, dan jauh di tengah sawah, paglak tempat Mbah Wiro menunggu dengan angklungnya."
+      },
+      {
+        "id": "sec-recall-plan",
+        "badge": "Ingatan · Masalah Keputusan",
+        "title": "Mengapa Mesin Harus Dijadikan Kalimat",
+        "analogy": "Kang Haris, ketua panitia, punya satu permintaan. \"Angklung paglak harus berbunyi tepat saat Si Ceret selesai, supaya tamu di pematang tahu kopi sudah siap.\" Masalahnya, Mbah Wiro di paglak tidak bisa melihat jalan desa. Arum berpikir: kalau Mbah tidak bisa melihat, Mbah harus bisa membaca.",
+        "explanation": "Logika orde pertama disebut terputuskan bila ada metode efektif untuk menentukan apakah sebuah kalimat valid. Bab ini membuktikan bahwa metode itu tidak ada. Caranya: seandainya ada mesin Turing yang memutuskan validitas, kita bisa memakainya untuk menghitung fungsi berhenti $h(e, w)$, padahal $h$ sudah terbukti tak terhitung-Turing.\nJembatannya adalah sepasang kalimat yang memenuhi: $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$ berhenti pada masukan $w$. Kalimat-kalimat itu juga harus bisa ditulis secara efektif dari $M$ dan $w$. Topik ini menuliskannya; bagian berikutnya membuktikan bahwa keduanya bekerja.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "formulaCaption": "Sasaran akhir. Di topik ini kita baru menulis kedua kalimatnya."
+      },
+      {
+        "id": "sec-recall-fol",
+        "badge": "Ingatan · Bahasa Orde Pertama",
+        "title": "Kamus Kecil yang Dipilih Sendiri",
+        "analogy": "Arum ingat pelajaran logika dari kakak kelasnya: bahasa orde pertama itu seperti kamus yang boleh dipilih sendiri. Ada kata untuk benda, ada kata untuk mengubah benda menjadi benda lain, ada kata untuk menyatakan hubungan. Sisanya, yaitu \"dan\", \"atau\", \"jika\", \"semua\", dan \"ada\", sudah tersedia untuk siapa saja.",
+        "explanation": "Ingat dari bab-bab Logika Orde Pertama: sebuah bahasa orde pertama $\\mathcal{L}$ ditentukan oleh lambang-lambang tak logisnya, yaitu konstanta, lambang fungsi, dan predikat, masing-masing dengan banyak tempatnya. Dari lambang-lambang itu kita membangun term, formula, dan kalimat dengan penghubung $\\lnot, \\land, \\lor, \\to$ dan kuantor $\\forall, \\exists$.\nSebuah kalimat $\\varphi$ valid, ditulis $\\vDash \\varphi$, bila $\\varphi$ benar di setiap struktur. $\\Gamma \\vDash \\varphi$ berarti $\\varphi$ benar di setiap struktur tempat semua anggota $\\Gamma$ benar. Di bagian ini kita memilih kamus khusus untuk setiap mesin: bahasa $\\mathcal{L}_M$.",
+        "formula": "\\mathcal{L} = \\text{konstanta} \\cup \\text{lambang fungsi} \\cup \\text{predikat}",
+        "formulaCaption": "Yang kita pilih hanyalah lambang tak logis. Penghubung dan kuantor tetap sama."
+      },
+      {
+        "id": "sec-recall-config",
+        "badge": "Ingatan · Mesin dan Konfigurasi",
+        "title": "Pita, Kepala, Keadaan",
+        "analogy": "Si Ceret hanya tahu tiga hal tentang dirinya pada setiap saat: warna pita di lehernya, meja tempat ia berdiri, dan isi cangkir di depannya. Seluruh deret meja, dengan isi cangkirnya masing-masing, adalah pita. Apa yang dikerjakan Si Ceret berikutnya ditentukan sepenuhnya oleh warna pita dan isi cangkir di depannya.",
+        "explanation": "Ingat dari Bab 31: mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ punya himpunan keadaan $Q$, abjad $\\Sigma$ yang memuat simbol awal $\\triangleright$ dan simbol kosong $0$, keadaan awal $q_0$, dan fungsi transisi parsial $\\delta : Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ berarti: di keadaan $q$ membaca $\\sigma$, tulis $\\sigma'$, pindah ke keadaan $q'$, lalu geser ke kiri ($L$), ke kanan ($R$), atau diam ($N$).\nKonfigurasi mencatat keadaan, posisi kepala baca-tulis, dan isi pita. Mesin dimulai di keadaan $q_0$, membaca petak $1$, dengan $\\triangleright$ di petak $0$ dan masukan di petak-petak sesudahnya. Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan dan simbol saat itu.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\quad D \\in \\{L, R, N\\}",
+        "formulaCaption": "Satu instruksi: baca, tulis, ganti keadaan, geser."
+      },
+      {
+        "id": "sec-two-parts",
+        "badge": "Gagasan · Dua Bagian Bahasa",
+        "title": "Kata untuk yang Terlihat, Kata untuk Menghitung",
+        "analogy": "Malam sebelum festival, Arum membuka buku tulis kosong. \"Isun butuh dua jenis kata,\" katanya kepada Ilham, sepupunya yang berumur sembilan tahun. \"Kata untuk mencatat apa yang terlihat di jalan: warna pita Si Ceret dan isi cangkir. Lalu kata untuk menyebut meja ke berapa dan ketukan lesung ke berapa.\"",
+        "explanation": "Naskah membangun bahasa $\\mathcal{L}_M$ dari dua bagian. Bagian pertama adalah predikat untuk memerikan konfigurasi mesin: siapa di mana, dalam keadaan apa, dan petak mana berisi apa. Bagian kedua adalah ekspresi untuk menomori langkah eksekusi, yang disebut \"saat\", dan posisi pada pita. Karena kedua jenis nomor itu sama-sama bilangan asli, satu sistem numeral cukup untuk keduanya.",
+        "formula": "\\underbrace{Q_q,\\ S_\\sigma}_{\\text{konfigurasi}} \\qquad \\underbrace{0,\\ ',\\ <}_{\\text{bilangan}}",
+        "formulaCaption": "Kiri: kata untuk mencatat. Kanan: kata untuk menghitung.",
+        "image": "/images/mesin-turing-dalam-kalimat/section-meja.webp",
+        "imageCaption": "Deret meja di depan rumah-rumah Osing, dilihat dari gapura desa: meja pertama memegang kendi tanah liat sebagai tanda awal, cangkir-cangkir berjajar di meja berikutnya, dan rel kuningan tipis mengikuti deret itu ke timur."
+      },
+      {
+        "id": "sec-q",
+        "badge": "Definisi · Predikat Keadaan",
+        "title": "Pita Hijau di Meja Tiga",
+        "analogy": "\"Q itu untuk Si Ceret,\" tulis Arum. \"Satu Q untuk tiap warna pita. Q-hijau dengan dua isian: meja dan ketukan.\" Ilham membaca pelan, \"Q-hijau, meja tiga, ketukan dua.\" Artinya: pada ketukan kedua, Si Ceret berpita hijau dan berdiri di meja tiga. Satu kalimat pendek sudah memuat warna pita dan tempat Si Ceret sekaligus.",
+        "explanation": "Untuk setiap keadaan $q \\in Q$, bahasa $\\mathcal{L}_M$ memuat predikat dua tempat $Q_q(x, y)$. Secara intuitif, $Q_q(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, $M$ berada di keadaan $q$ dan membaca petak ke-$m$\". Jadi predikat ini sekaligus memerikan keadaan mesin dan posisi kepala baca-tulisnya. Perhatikan urutannya: argumen pertama adalah posisi, argumen kedua adalah saat.",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\quad \\text{\"setelah } n \\text{ langkah, di keadaan } q \\text{, membaca petak } m\\text{\"}",
+        "formulaCaption": "Argumen pertama: tempat. Argumen kedua: waktu."
+      },
+      {
+        "id": "sec-s",
+        "badge": "Definisi · Predikat Simbol",
+        "title": "Cangkir Penuh di Meja Dua",
+        "analogy": "\"S untuk cangkir,\" lanjut Arum. Cangkir di festival hanya bisa berada dalam tiga wujud yang penting bagi Si Ceret: kosong, penuh, atau kendi tanda di meja gapura. Maka ada tiga S: S-kosong, S-penuh, S-kendi. \"S-penuh, meja dua, ketukan nol\" berarti cangkir di meja dua sudah penuh sebelum lesung berbunyi.",
+        "explanation": "Untuk setiap simbol $\\sigma \\in \\Sigma$, bahasa $\\mathcal{L}_M$ memuat predikat dua tempat $S_\\sigma(x, y)$. Secara intuitif, $S_\\sigma(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, petak ke-$m$ berisi simbol $\\sigma$\". Predikat-predikat ini memerikan isi pita. Bila abjadnya $\\{\\triangleright, 0, 1\\}$, kita punya tepat tiga predikat simbol: $S_\\triangleright$, $S_0$, dan $S_1$.",
+        "formula": "S_\\sigma(\\overline{m}, \\overline{n}) \\quad \\text{\"setelah } n \\text{ langkah, petak } m \\text{ berisi } \\sigma\\text{\"}",
+        "formulaCaption": "Satu predikat untuk setiap simbol abjad."
+      },
+      {
+        "id": "sec-zero-succ",
+        "badge": "Definisi · Nol dan Penerus",
+        "title": "Nol, lalu Petik, Petik, Petik",
+        "analogy": "Ilham bertanya, \"Bagaimana menulis meja tujuh kalau kata angka tidak ada?\" Arum menunjuk batang bambu di sudut rumah, tempat neneknya dulu menorehkan garis untuk menghitung karung gabah. \"Mulai dari nol. Setiap kali maju satu, tambahkan satu torehan.\" Dalam Kitab, torehan itu berupa tanda petik di belakang angka nol.",
+        "explanation": "Untuk menyatakan posisi kepala dan banyaknya langkah, kita butuh cara menyatakan bilangan. Bahasa $\\mathcal{L}_M$ memakai konstanta $0$ dan fungsi satu tempat $'$, fungsi penerus. Menurut kebiasaan, $'$ ditulis sesudah argumennya dan tanda kurungnya ditiadakan, jadi kita menulis $x'$, $0'$, dan $0''$, bukan $'(x)$ atau $'('(0))$. Dua lambang ini cukup untuk menamai setiap bilangan asli.",
+        "formula": "0, \\quad 0', \\quad 0'', \\quad 0''', \\quad \\dots",
+        "formulaCaption": "Tak ada angka lain di dalam bahasa ini. Hanya nol dan penerus."
+      },
+      {
+        "id": "sec-numeral",
+        "badge": "Definisi · Numeral",
+        "title": "Nama Baku untuk Setiap Bilangan",
+        "analogy": "Ilham menulis di sampul belakang buku: nol untuk nol, nol-petik untuk satu, nol-petik-petik untuk dua. \"Capek kalau sampai seratus,\" keluhnya. Arum tertawa. \"Makanya kita singkat. Di atas angkanya kita beri garis. Garis itu artinya: tulis nol, lalu petik sebanyak angka ini.\"",
+        "explanation": "Untuk setiap bilangan $n$ ada term kanonik $\\overline{n}$, numeral untuk $n$, yang mewakili $n$ di dalam $\\mathcal{L}_M$. $\\overline{0}$ adalah $0$, $\\overline{1}$ adalah $0'$, $\\overline{2}$ adalah $0''$, dan seterusnya. Secara formal, numeral didefinisikan dengan rekursi: $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$. Penting dicatat bahwa $\\overline{n}$ bukan lambang baru di dalam bahasa; ia singkatan di luar bahasa untuk sebuah term yang panjangnya bertambah bersama $n$.",
+        "formula": "\\overline{0} = 0, \\qquad \\overline{n+1} = \\overline{n}'",
+        "formulaCaption": "Garis di atas angka adalah singkatan kita, bukan bagian dari bahasa."
+      },
+      {
+        "id": "sec-double-duty",
+        "badge": "Penjelasan · Satu Nama, Dua Tugas",
+        "title": "Nol Adalah Meja Gapura dan Saat Sebelum Lesung",
+        "analogy": "\"Kok meja dan ketukan memakai nol yang sama?\" tanya Ilham. Arum menunjuk kalimat Q-hijau. \"Lihat tempatnya. Nol di isian pertama artinya meja gapura. Nol di isian kedua artinya saat sebelum Mbok Sri memukul lesung pertama kali. Satu nama, dua tugas, tapi tak pernah tertukar, karena tempatnya sudah menentukan.\"",
+        "explanation": "Term $\\overline{0}$, yaitu $0$, menamai petak paling kiri pada pita sekaligus saat sebelum langkah eksekusi pertama, yaitu konfigurasi awal. Term $\\overline{1}$, yaitu $0'$, menamai petak di sebelah kanan petak paling kiri sekaligus saat sesudah langkah pertama, dan seterusnya. Tidak ada kerancuan, karena di dalam $Q_q(x, y)$ dan $S_\\sigma(x, y)$ argumen pertama selalu posisi dan argumen kedua selalu saat.",
+        "formula": "Q_q(\\underbrace{\\overline{m}}_{\\text{petak}}, \\underbrace{\\overline{n}}_{\\text{saat}})",
+        "formulaCaption": "Tempat argumen yang menentukan apakah numeral berarti petak atau saat."
+      },
+      {
+        "id": "sec-less",
+        "badge": "Definisi · Di Kiri dan Sebelum",
+        "title": "Satu Kata untuk Barat dan untuk Dahulu",
+        "analogy": "Kata terakhir di kamus Arum adalah tanda \"<\". Di antara meja, ia berarti \"di sebelah barat\", karena deret meja dimulai dari gapura di ujung barat jalan. Di antara ketukan, ia berarti \"lebih dulu\". Ilham mengangguk: barat dan dahulu, dua-duanya artinya lebih dekat ke nol.",
+        "explanation": "Bahasa $\\mathcal{L}_M$ memuat predikat dua tempat $<$. Predikat ini menyatakan urutan posisi pada pita, saat ia berarti \"di kiri\", dan urutan langkah eksekusi, saat ia berarti \"sebelum\". Seperti numeral, $<$ bertugas ganda, dan kedua tugas itu cocok karena posisi maupun saat sama-sama dinomori dengan bilangan asli dari $0$.",
+        "formula": "\\overline{2} < \\overline{5} \\quad \\text{\"petak 2 di kiri petak 5\" atau \"saat 2 sebelum saat 5\"}",
+        "formulaCaption": "Satu predikat urutan untuk ruang dan waktu."
+      },
+      {
+        "id": "sec-language",
+        "badge": "Definisi · Bahasa ℒ_M",
+        "title": "Kamus Satu Halaman",
+        "analogy": "Arum menyalin seluruh kamusnya di halaman pertama: dua kata Q untuk dua warna pita, tiga kata S untuk tiga wujud cangkir, lalu nol, petik, dan tanda kurang dari. \"Sudah. Hanya ini kata yang boleh dipakai di Kitab,\" katanya. Untuk mesin lain dengan lebih banyak warna dan lebih banyak wujud cangkir, kamusnya akan lebih panjang, tetapi bentuknya tetap sama.",
+        "explanation": "Diberikan mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, bahasa $\\mathcal{L}_M$ terdiri atas:\n1. Predikat dua tempat $Q_q(x, y)$ untuk setiap keadaan $q \\in Q$. 2. Predikat dua tempat $S_\\sigma(x, y)$ untuk setiap simbol $\\sigma \\in \\Sigma$. 3. Konstanta $0$. 4. Fungsi satu tempat $'$. 5. Predikat dua tempat $<$.\nKarena $Q$ dan $\\Sigma$ berhingga, $\\mathcal{L}_M$ hanya punya berhingga banyak lambang tak logis, dan daftarnya bisa dibaca langsung dari deskripsi mesin.",
+        "formula": "\\mathcal{L}_M = \\{Q_q : q \\in Q\\} \\cup \\{S_\\sigma : \\sigma \\in \\Sigma\\} \\cup \\{0,\\ ',\\ <\\}",
+        "formulaCaption": "Bahasa yang dibangun khusus untuk mesin M.",
+        "image": "/images/mesin-turing-dalam-kalimat/cerpen-intermezzo-1.webp",
+        "imageCaption": "Buku tulis Arum terbuka di atas meja bambu: halaman kiri berisi sederet tanda tanpa huruf yang bisa dibaca, halaman kanan berisi gambar pita-pita berwarna dan tiga wujud cangkir."
+      },
+      {
+        "id": "sec-axioms-plan",
+        "badge": "Gagasan · Tiga Kelompok Kalimat",
+        "title": "Aturan Hitungan, Keadaan Awal, Aturan Langkah",
+        "analogy": "Arum membagi Kitab menjadi tiga bagian. Bagian pertama: aturan tentang hitungan, supaya Mbah Wiro tahu meja mana di barat meja mana. Bagian kedua: keadaan jalan desa sebelum lesung berbunyi. Bagian ketiga: aturan tentang apa yang dilakukan Si Ceret pada setiap ketukan. \"Dari tiga bagian ini, Mbah bisa menebak semuanya,\" katanya. \"Bukan menebak,\" ralat Ilham. \"Menurunkan.\"",
+        "explanation": "Setelah bahasanya siap, naskah mendaftar \"aksioma\" $\\tau(M, w)$, yaitu kalimat-kalimat yang bersama-sama memerikan perilaku $M$ ketika dijalankan pada masukan $w$. Ada kalimat yang menetapkan syarat bagi $0$, $'$, dan $<$; kalimat yang memerikan konfigurasi masukan; dan kalimat yang memerikan konfigurasi $M$ sesudah ia menjalankan sebuah instruksi tertentu.",
+        "formula": "\\tau(M, w) = \\underbrace{\\text{urutan}}_{2} \\land \\underbrace{\\text{awal}}_{3} \\land \\underbrace{\\text{instruksi}}_{\\text{satu per instruksi}}",
+        "formulaCaption": "Tiga kelompok kalimat yang bersama-sama menjadi τ(M, w)."
+      },
+      {
+        "id": "sec-ax-order",
+        "badge": "Aksioma · Bilangan dan Urutan",
+        "title": "Dua Kalimat tentang Barat dan Timur",
+        "analogy": "Kalimat pertama Kitab: \"Setiap meja ada di barat meja sesudahnya.\" Kalimat kedua: \"Kalau meja pertama di barat meja kedua, dan meja kedua di barat meja ketiga, maka meja pertama di barat meja ketiga.\" Keduanya juga berlaku untuk ketukan, karena kata-katanya sama.",
+        "explanation": "Kelompok pertama berisi dua aksioma tentang bilangan dan $<$:\n(a) Kalimat yang berkata bahwa setiap bilangan lebih kecil daripada penerusnya: $\\forall x\\, (x < x')$.\n(b) Kalimat yang menjamin bahwa $<$ transitif: $\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)$.\nHanya dua sifat ini yang diminta naskah. Bersama-sama, keduanya cukup untuk menurunkan $\\overline{m} < \\overline{k}$ setiap kali $m < k$, seperti yang akan kita lihat di proposisi bagian ini.",
+        "formula": "\\forall x\\, (x < x') \\qquad \\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)",
+        "formulaCaption": "Penerus selalu lebih besar, dan urutan bisa dirantai."
+      },
+      {
+        "id": "sec-init",
+        "badge": "Aksioma · Konfigurasi Awal",
+        "title": "Jalan Desa Sebelum Lesung Berbunyi",
+        "analogy": "Bagian kedua Kitab memotret jalan desa pada ketukan nol. Si Ceret berpita hijau di meja satu, menghadap cangkir pertama. Meja gapura memegang kendi tanah liat, tanda bahwa di situlah ujung barat deret. Meja satu dan meja dua memegang cangkir penuh, sisa tamu pagi. Itulah masukan festival hari ini.",
+        "explanation": "Kelompok kedua memerikan konfigurasi masukan untuk $w = \\sigma_{i_1} \\dots \\sigma_{i_k}$:\n(a) Setelah $0$ langkah, sebelum mesin mulai, $M$ berada di keadaan awal $q_0$ dan membaca petak $1$: $Q_{q_0}(\\overline{1}, \\overline{0})$.\n(b) $k + 1$ petak pertama berisi simbol $\\triangleright, \\sigma_{i_1}, \\dots, \\sigma_{i_k}$: $S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\qquad S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})",
+        "formulaCaption": "Keadaan awal dan isi pita awal, ditulis pada saat nol."
+      },
+      {
+        "id": "sec-blank",
+        "badge": "Aksioma · Sisa Pita",
+        "title": "Semua Cangkir Sesudahnya Kosong",
+        "analogy": "\"Lalu meja-meja sesudah meja dua?\" tanya Ilham. \"Ada ratusan.\" Arum tidak menulis ratusan kalimat. Ia menulis satu: \"Untuk setiap meja, kalau meja itu di timur meja dua, cangkirnya kosong pada ketukan nol.\" Satu kalimat dengan kata \"setiap\" menggantikan deret yang tak ada ujungnya.",
+        "explanation": "(c) Selebihnya, pita kosong: $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$. Kuantor universal di sini penting. Pita mesin Turing tak berhingga panjangnya, jadi kita tidak bisa mendaftar petak satu per satu. Satu kalimat berkuantor menyatakan bahwa setiap petak di kanan petak $k$ berisi simbol kosong $0$ pada saat awal.",
+        "formula": "\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))",
+        "formulaCaption": "Satu kalimat untuk tak berhingga banyak petak kosong."
+      },
+      {
+        "id": "sec-frame",
+        "badge": "Aksioma · Formula Tetap",
+        "title": "Siapa yang Menjamin Cangkir Lain Tidak Berubah?",
+        "analogy": "Arum sudah menulis aturan untuk meja tempat Si Ceret bekerja. Ilham mengerutkan dahi. \"Kak, kalau Si Ceret di meja tiga, siapa yang menjamin cangkir di meja tujuh tidak tiba-tiba kosong? Mbah kan tidak melihat.\" Arum terdiam. Benar juga. Bagi orang yang hanya membaca, apa yang tidak ditulis bisa saja terjadi. Maka ia menambahkan kalimat tetap: setiap meja di barat atau di timur meja kerja Si Ceret, isinya pada ketukan berikutnya sama dengan isinya sekarang.",
+        "explanation": "Sebelum kalimat instruksi, naskah mendefinisikan $\\varphi(x, y)$ sebagai konjungsi semua formula berbentuk\n$\\forall z\\, (((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y'))$, untuk setiap $\\sigma \\in \\Sigma$.\nFormula $\\varphi(\\overline{m}, \\overline{n})$ menyatakan \"selain di petak $m$, isi pita setelah $n+1$ langkah sama dengan setelah $n$ langkah\". Syarat $z < x \\lor x < z$ adalah cara naskah menyebut \"$z$ bukan $x$\" dengan predikat urutan. Satu alasan yang masuk akal (catatan penyusun): $\\tau(M, w)$ tidak menjamin bahwa dua numeral berbeda menamai objek yang berbeda, sedangkan $\\overline{i} < \\overline{m}$ untuk $i < m$ memang mengikuti dari $\\tau(M, w)$, seperti proposisi di akhir bagian ini. Tanpa $\\varphi$, kalimat-kalimat lain tidak mengatakan apa pun tentang petak yang tidak disentuh mesin.",
+        "formula": "\\forall z\\, \\big(((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y')\\big)",
+        "formulaCaption": "Satu konjungsi untuk setiap simbol σ. Petak yang bukan x tidak berubah."
+      },
+      {
+        "id": "sec-right",
+        "badge": "Aksioma · Geser Kanan",
+        "title": "Aturan Hijau di Cangkir Penuh",
+        "analogy": "Aturan pertama Si Ceret: kalau pitanya hijau dan cangkir di depannya penuh, biarkan cangkir itu penuh, tetap berpita hijau, lalu maju satu meja ke timur. Arum menuliskannya: \"Untuk setiap meja x dan ketukan y: jika pada ketukan y Si Ceret hijau di meja x dan cangkir x penuh, maka pada ketukan sesudah y Si Ceret hijau di meja sesudah x, cangkir x penuh, dan semua meja lain tetap.\"",
+        "explanation": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$, $\\tau(M, w)$ memuat kalimat di bawah. Kalimat ini berkata: bila setelah $y$ langkah mesin di keadaan $q_i$ membaca petak $x$ yang berisi $\\sigma$, maka setelah $y+1$ langkah mesin membaca petak $x+1$ di keadaan $q_j$, petak $x$ kini berisi $\\sigma'$, dan setiap petak selain $x$ berisi simbol yang sama seperti setelah $y$ langkah. Perhatikan bahwa \"$x+1$\" dan \"$y+1$\" ditulis $x'$ dan $y'$.",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "formulaCaption": "Dari saat y ke saat y′: kepala pindah ke x′, petak x ditulisi σ′, sisanya tetap.",
+        "image": "/images/mesin-turing-dalam-kalimat/section-aturan.webp",
+        "imageCaption": "Si Ceret di depan sebuah meja: ceret kuningan miring di atas cangkir, pita hijau di lehernya, roda kayunya di atas rel kuningan, dan di belakangnya deret meja yang menghilang ke timur."
+      },
+      {
+        "id": "sec-left",
+        "badge": "Aksioma · Geser Kiri",
+        "title": "Aturan Mundur Tanpa Kata Mundur",
+        "analogy": "Si Ceret tahun lalu punya aturan untuk mundur ke barat. Arum ingin Kitabnya bisa menampung aturan seperti itu juga. Tapi ia terbentur: kamusnya tidak punya kata \"meja sebelumnya\". Yang ada hanya petik, yang artinya \"sesudah\". Lalu ia tersenyum. \"Balik saja cara bicaranya. Jangan bilang: kalau di meja x, mundur ke meja sebelum x. Bilang: kalau di meja sesudah x, mundur ke meja x.\"",
+        "explanation": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', L \\rangle$, $\\tau(M, w)$ memuat kalimat di bawah.\nLuangkan waktu untuk memikirkan cara kerjanya. Sekarang kita tidak memulai dengan \"bila membaca petak $x$\", melainkan \"bila membaca petak $x+1$\". Geser kiri berarti bahwa pada langkah berikutnya mesin membaca petak $x$, sedangkan petak yang ditulisi adalah $x+1$. Kita melakukannya dengan cara ini karena bahasa kita tidak punya pengurangan atau fungsi pendahulu.",
+        "formula": "\\begin{aligned} & \\forall x\\, \\forall y\\, \\big((Q_{q_i}(x', y) \\land S_{\\sigma}(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))\\big) \\land {} \\\\ & \\forall y\\, \\big((Q_{q_i}(\\overline{0}, y) \\land S_{\\sigma}(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y))\\big) \\end{aligned}",
+        "formulaCaption": "Konjungsi pertama untuk petak 1, 2, 3, dan seterusnya. Konjungsi kedua untuk petak 0."
+      },
+      {
+        "id": "sec-left-edge",
+        "badge": "Penjelasan · Tepi Kiri",
+        "title": "Di Meja Gapura, Mundur Berarti Diam",
+        "analogy": "Ilham menemukan celah. \"Kalau Si Ceret di meja gapura lalu disuruh mundur, ia mau ke mana?\" Tak ada meja di barat gapura, hanya pagar. Arum menambahkan kalimat khusus: kalau Si Ceret di meja nol dan aturannya mundur, ia tetap di meja nol, tetapi pitanya berganti dan cangkirnya diisi seperti biasa, dan meja-meja lain tetap.",
+        "explanation": "Bilangan berbentuk $x+1$ adalah $1, 2, \\dots$, jadi konjungsi pertama tidak mencakup kasus ketika mesin membaca petak $0$ dan diminta bergeser ke kiri. Tentu saja mesin tidak bisa bergeser ke kiri dari petak $0$; ia tetap di tempat.\nKasus khusus itu diurus konjungsi kedua. Ia berkata: bila setelah $y$ langkah mesin membaca petak $0$ di keadaan $q_i$ dan petak $0$ berisi $\\sigma$, maka setelah $y+1$ langkah mesin masih membaca petak $0$, kini di keadaan $q_j$, simbol di petak $0$ adalah $\\sigma'$, dan petak-petak selain petak $0$ berisi simbol yang sama seperti setelah $y$ langkah.",
+        "formula": "\\forall y\\, \\big((Q_{q_i}(\\overline{0}, y) \\land S_{\\sigma}(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y))\\big)",
+        "formulaCaption": "Di petak 0, geser kiri sama dengan diam."
+      },
+      {
+        "id": "sec-stay",
+        "badge": "Aksioma · Diam",
+        "title": "Aturan Hijau di Cangkir Kosong",
+        "analogy": "Aturan kedua Si Ceret: kalau pitanya hijau dan cangkir di depannya kosong, tuang kopi ke cangkir itu, ganti pitanya menjadi merah, dan jangan bergeser. Kalimatnya hampir sama dengan aturan geser kanan. Bedanya hanya satu: pada ketukan berikutnya Si Ceret masih di meja x, bukan di meja sesudah x.",
+        "explanation": "Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', N \\rangle$, $\\tau(M, w)$ memuat kalimat di bawah. Bandingkan dengan kalimat geser kanan: satu-satunya perbedaan adalah $Q_{q_j}(x, y')$ menggantikan $Q_{q_j}(x', y')$. Petak yang ditulisi tetap $x$, dan formula tetap $\\varphi(x, y)$ menjaga semua petak lainnya.",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "formulaCaption": "Kepala tetap di x pada saat y′."
+      },
+      {
+        "id": "sec-t",
+        "badge": "Definisi · Kalimat τ(M, w)",
+        "title": "Seluruh Kitab dalam Satu Kalimat",
+        "analogy": "Malam itu Kitab selesai: dua kalimat hitungan, tiga kalimat awal, dan satu kalimat untuk setiap aturan Si Ceret. Arum menyambung semuanya dengan kata \"dan\". \"Kenapa disambung?\" tanya Ilham. \"Supaya Mbah tahu semuanya berlaku bersamaan. Satu kalimat panjang, bukan tumpukan catatan.\"",
+        "explanation": "Misalkan $\\tau(M, w)$ adalah konjungsi semua kalimat di atas untuk mesin Turing $M$ dan masukan $w$. Mengikuti naskah, kalimat-kalimat utama bagian ini dinamai dengan huruf Yunani: $\\tau(M, w)$ untuk pemerian mesin, $\\alpha(M, w)$ untuk kalimat berhenti, dan $\\varphi(x, y)$ untuk formula tetap. Karena $M$ hanya punya berhingga banyak instruksi dan $w$ hanya berhingga panjang, konjungsi ini berhingga, jadi $\\tau(M, w)$ benar-benar satu kalimat dari $\\mathcal{L}_M$. Lebih dari itu, $\\tau(M, w)$ bisa disusun secara mekanis dari deskripsi $M$ dan $w$: cukup membaca daftar instruksi satu per satu dan menulis kalimat yang sesuai.",
+        "formula": "\\tau(M, w) = \\forall x\\, (x < x') \\land \\dots \\land Q_{q_0}(\\overline{1}, \\overline{0}) \\land \\dots \\land \\bigwedge_{\\text{instruksi}} (\\dots)",
+        "formulaCaption": "Konjungsi berhingga: satu kalimat, bisa ditulis tanpa berpikir."
+      },
+      {
+        "id": "sec-e",
+        "badge": "Definisi · Kalimat Berhenti",
+        "title": "Adakah Saat Tanpa Aturan?",
+        "analogy": "Kalimat terakhir Arum bukan aturan, melainkan pertanyaan yang dijadikan pernyataan. Kapan Si Ceret berhenti? Ketika warna pitanya dan isi cangkir di depannya tidak punya aturan sama sekali. Pita merah di depan cangkir penuh, misalnya, tidak punya aturan. Maka ia menulis: \"Ada meja dan ada ketukan, sehingga Si Ceret berpita merah di meja itu dan cangkirnya penuh, atau ... \" dan seterusnya untuk setiap pasangan tanpa aturan.",
+        "explanation": "Untuk menyatakan bahwa $M$ suatu saat berhenti, kita harus menemukan kalimat yang berkata \"setelah sejumlah langkah, fungsi transisi akan tak terdefinisi\". Misalkan $X$ himpunan semua pasangan $\\langle q, \\sigma \\rangle$ sehingga $\\delta(q, \\sigma)$ tak terdefinisi. Maka $\\alpha(M, w)$ adalah kalimat di bawah.\nKarena $Q$ dan $\\Sigma$ berhingga, $X$ juga berhingga, sehingga disjungsinya berhingga dan $\\alpha(M, w)$ sungguh sebuah kalimat.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)",
+        "formulaCaption": "Ada petak x dan saat y tempat keadaan dan simbolnya tak punya instruksi.",
+        "image": "/images/mesin-turing-dalam-kalimat/section-paglak.webp",
+        "imageCaption": "Paglak di tengah sawah Kemiren pada senja hari: dangau bambu di atas tiang-tiang tinggi, Mbah Wiro duduk memegang angklung, lentera kecil menyala, dan di kejauhan atap-atap rumah menutupi jalan desa."
+      },
+      {
+        "id": "sec-e-h",
+        "badge": "Variasi · Keadaan Berhenti h",
+        "title": "Pita Emas untuk Tanda Selesai",
+        "analogy": "Kang Haris mengusulkan cara yang lebih gampang. \"Kenapa Si Ceret tidak diberi pita emas saja ketika selesai? Jadi Mbah cukup bertanya: adakah ketukan ketika pitanya emas?\" Arum setuju: kalau mesinnya punya keadaan berhenti khusus, kalimat berhentinya jauh lebih pendek.",
+        "explanation": "Bila kita memakai mesin Turing dengan keadaan berhenti $h$ yang ditentukan, seperti di Bab 31, keadaannya lebih mudah lagi. Kalimat $\\alpha(M, w)$ cukup berbunyi $\\exists x\\, \\exists y\\, Q_h(x, y)$: ada petak dan ada saat ketika mesin berada di keadaan $h$. Kalimat ini menyatakan bahwa mesin suatu saat berhenti.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, Q_h(x, y)",
+        "formulaCaption": "Dengan keadaan berhenti h, satu predikat sudah cukup."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Urutan Numeral",
+        "title": "Meja Dua di Barat Meja Lima",
+        "analogy": "Di paglak, Ilham menguji Mbah Wiro. \"Mbah, meja dua di barat meja lima, kan?\" Mbah Wiro tidak menoleh ke arah desa. Ia membuka Kitab. \"Meja dua di barat meja tiga, itu kalimat pertama. Meja tiga di barat meja empat, meja empat di barat meja lima. Lalu kalimat kedua merantainya.\" Ia menutup Kitab. \"Iya, di barat.\"",
+        "explanation": "Proposisi: bila $m < k$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$. Artinya, di setiap struktur tempat $\\tau(M, w)$ benar, kalimat $\\overline{m} < \\overline{k}$ juga benar. Fakta ini dibutuhkan nanti, misalnya untuk memakai formula tetap $\\varphi$: kita perlu tahu bahwa petak $i$ dan petak $m$ berbeda, yaitu $\\overline{i} < \\overline{m}$ atau $\\overline{m} < \\overline{i}$. Naskah menyerahkan buktinya sebagai latihan, dengan petunjuk: pakai induksi pada $k - m$.",
+        "formula": "m < k \\implies \\tau(M, w) \\vDash \\overline{m} < \\overline{k}",
+        "formulaCaption": "Urutan bilangan asli tercermin dalam konsekuensi semantik τ(M, w)."
+      },
+      {
+        "id": "sec-prop-proof",
+        "badge": "Pengayaan · Jalan Latihan",
+        "title": "Selisih Satu, lalu Selisih Berikutnya",
+        "analogy": "Ilham mencoba sendiri dengan jari. Selisih satu: meja dua dan meja tiga, langsung dari kalimat pertama. Selisih dua: meja dua dan meja empat; meja dua di barat meja tiga, meja tiga di barat meja empat, dan kalimat kedua merantainya. \"Kalau selisih dua sudah bisa, selisih tiga tinggal satu rantai lagi,\" katanya puas.",
+        "explanation": "Ini satu jalan menyelesaikan latihan; naskah sendiri tidak menuliskan buktinya. Kita buktikan dengan induksi pada $d = k - m \\geq 1$ bahwa $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$.\nLangkah dasar, $d = 1$: maka $\\overline{k} = \\overline{m+1} = \\overline{m}'$. Di setiap struktur yang memenuhi $\\tau(M, w)$, kalimat $\\forall x\\, (x < x')$ benar, jadi khususnya $\\overline{m} < \\overline{m}'$ benar.\nLangkah induksi: misalkan klaimnya berlaku untuk selisih $d$, dan $k - m = d + 1$. Maka $(k - 1) - m = d$, sehingga $\\tau(M, w) \\vDash \\overline{m} < \\overline{k-1}$ menurut hipotesis induksi, dan $\\tau(M, w) \\vDash \\overline{k-1} < \\overline{k}$ menurut langkah dasar. Di setiap struktur yang memenuhi $\\tau(M, w)$ kedua kalimat itu benar, dan aksioma transitivitas memberi $\\overline{m} < \\overline{k}$.",
+        "formula": "\\overline{m} < \\overline{k-1} \\ \\land \\ \\overline{k-1} < \\overline{k} \\ \\Longrightarrow\\ \\overline{m} < \\overline{k}",
+        "formulaCaption": "Dua aksioma urutan dan induksi pada selisih."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh Berjalan · Si Ceret",
+        "title": "Kitab Kalimat Si Ceret, Lengkap",
+        "analogy": "Inilah isi lengkap Kitab yang dibawa Ilham ke paglak. Si Ceret berpita hijau (q₀) atau merah (q₁). Cangkirnya kosong (0), penuh (1), atau kendi tanda di meja gapura (▷). Aturannya hanya dua: hijau di cangkir penuh, maju; hijau di cangkir kosong, tuang, jadi merah, diam. Masukannya: dua cangkir penuh di meja satu dan dua.",
+        "explanation": "Contoh tambahan di luar naskah. Mesin $M$ punya $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, dan instruksi $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$ serta $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$. Untuk $w = 11$, kalimat $\\tau(M, w)$ adalah konjungsi dari:\n$\\forall x\\, (x < x')$; $\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)$; $Q_{q_0}(\\overline{1}, \\overline{0})$; $S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0})$; $\\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))$;\n$\\forall x\\, \\forall y\\, ((Q_{q_0}(x, y) \\land S_1(x, y)) \\to (Q_{q_0}(x', y') \\land S_1(x, y') \\land \\varphi(x, y)))$; dan $\\forall x\\, \\forall y\\, ((Q_{q_0}(x, y) \\land S_0(x, y)) \\to (Q_{q_1}(x, y') \\land S_1(x, y') \\land \\varphi(x, y)))$.\nDi sini $\\varphi(x, y)$ adalah konjungsi tiga formula tetap, untuk $\\sigma = \\triangleright$, $0$, dan $1$.",
+        "formula": "\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle, \\qquad \\delta(q_0, 0) = \\langle q_1, 1, N \\rangle",
+        "formulaCaption": "Mesin penambah satu coretan, ditulis sebagai tujuh kalimat."
+      },
+      {
+        "id": "sec-example-e",
+        "badge": "Contoh Berjalan · Kalimat Berhenti",
+        "title": "Empat Pasangan Tanpa Aturan",
+        "analogy": "Arum mendaftar semua pasangan warna pita dan isi cangkir yang tidak punya aturan. Hijau di depan kendi tanda: tak ada aturan. Merah di depan kendi, merah di depan cangkir kosong, merah di depan cangkir penuh: semuanya tak ada aturan. Empat pasangan, empat kemungkinan berhenti, disambung dengan kata \"atau\".",
+        "explanation": "Untuk mesin contoh, $\\delta$ terdefinisi hanya pada $\\langle q_0, 1 \\rangle$ dan $\\langle q_0, 0 \\rangle$. Maka $X = \\{\\langle q_0, \\triangleright \\rangle, \\langle q_1, \\triangleright \\rangle, \\langle q_1, 0 \\rangle, \\langle q_1, 1 \\rangle\\}$, dan\n$\\alpha(M, w) = \\exists x\\, \\exists y\\, ((Q_{q_0}(x, y) \\land S_\\triangleright(x, y)) \\lor (Q_{q_1}(x, y) \\land S_\\triangleright(x, y)) \\lor (Q_{q_1}(x, y) \\land S_0(x, y)) \\lor (Q_{q_1}(x, y) \\land S_1(x, y)))$.\nPerhatikan bahwa $\\alpha(M, w)$ sama sekali tidak bergantung pada $w$; hanya $\\tau(M, w)$ yang memuat masukan.",
+        "formula": "X = \\{\\langle q_0, \\triangleright \\rangle, \\langle q_1, \\triangleright \\rangle, \\langle q_1, 0 \\rangle, \\langle q_1, 1 \\rangle\\}",
+        "formulaCaption": "Semua pasangan keadaan dan simbol yang tak punya instruksi."
+      },
+      {
+        "id": "sec-example-trace",
+        "badge": "Contoh Berjalan · Tiga Ketukan",
+        "title": "Apa yang Dibaca Mbah Wiro",
+        "analogy": "Mbah Wiro membaca Kitab seperti membaca hitungan musim tanam. Ketukan nol: hijau di meja satu, cangkir penuh. Aturan pertama: ketukan satu, hijau di meja dua. Cangkir penuh lagi: ketukan dua, hijau di meja tiga. Cangkir meja tiga kosong, menurut kalimat sisa pita. Aturan kedua: ketukan tiga, merah di meja tiga, cangkirnya kini penuh. Merah di cangkir penuh tak punya aturan. \"Ketukan ketiga,\" gumamnya, dan ia meraih angklungnya.",
+        "explanation": "Ini penelusuran intuitif, bukan bukti. Mesin contoh pada $w = 11$ menjalankan tiga langkah: dari $q_0$ di petak $1$ ke $q_0$ di petak $2$, ke $q_0$ di petak $3$, lalu menulis $1$ di petak $3$ dan pindah ke $q_1$ tanpa bergeser. Pada saat $3$, mesin di keadaan $q_1$ membaca $1$, dan $\\langle q_1, 1 \\rangle \\in X$, jadi mesin berhenti.\nSetiap langkah ini terasa \"mengikuti\" dari kalimat-kalimat $\\tau(M, w)$. Bagian berikutnya, Verifikasi Representasi, membuktikan dengan cermat bahwa memang $\\tau(M, w) \\vDash Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3})$ dan seterusnya, sehingga $\\tau(M, w) \\vDash \\alpha(M, w)$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\leadsto Q_{q_0}(\\overline{2}, \\overline{1}) \\leadsto Q_{q_0}(\\overline{3}, \\overline{2}) \\leadsto Q_{q_1}(\\overline{3}, \\overline{3})",
+        "formulaCaption": "Jejak keadaan dan posisi kepala selama tiga ketukan."
+      },
+      {
+        "id": "sec-trap-zeros",
+        "badge": "Jebakan · Dua Nol",
+        "title": "Nol yang Kosong dan Nol yang Pertama",
+        "analogy": "Ilham sempat bingung membaca \"S-nol, x, nol\". Arum menjelaskan: yang pertama adalah nama wujud cangkir kosong, dipasang di bawah huruf S. Yang kedua adalah meja gapura atau ketukan pertama, ditulis di dalam kurung. \"Yang satu tempel di S, yang satu duduk di kursi isian,\" katanya.",
+        "explanation": "Naskah memakai lambang $0$ untuk dua hal yang berbeda. Di indeks $S_0$, $0$ adalah simbol kosong pada pita, salah satu anggota $\\Sigma$. Di dalam argumen, $0$ adalah konstanta bahasa $\\mathcal{L}_M$ yang menamai petak paling kiri atau saat awal. Jadi $S_0(x, \\overline{0})$ dibaca \"setelah $0$ langkah, petak $x$ kosong\". Di naskah aslinya, konstanta dicetak dengan huruf khusus bahasa objek, sehingga perbedaannya terlihat; di sini kita membedakannya dari tempatnya.",
+        "formula": "S_{\\underbrace{0}_{\\text{simbol kosong}}}(x, \\underbrace{\\overline{0}}_{\\text{saat awal}})",
+        "formulaCaption": "Simbol pita di indeks, konstanta bahasa di argumen."
+      },
+      {
+        "id": "sec-trap-predecessor",
+        "badge": "Jebakan · Tak Ada Kurang Satu",
+        "title": "Jangan Menulis x − 1",
+        "analogy": "Kang Haris membaca aturan mundur di Kitab dan berkomentar, \"Ribet amat. Tulis saja meja x kurang satu.\" Arum menggeleng. \"Kamusnya tidak punya kata kurang. Kalau isun pakai kata di luar kamus, Mbah tidak wajib memahaminya.\"",
+        "explanation": "Godaan yang wajar adalah menulis kalimat geser kiri sebagai \"bila membaca petak $x$, maka berikutnya membaca petak $x - 1$\". Tetapi $\\mathcal{L}_M$ tidak punya lambang pengurangan maupun fungsi pendahulu; satu-satunya lambang fungsi adalah $'$. Karena itu naskah memindahkan sudut pandang: kalimatnya berbicara tentang petak $x'$ dan petak $x$, yang keduanya bisa ditulis. Harga yang dibayar adalah kasus petak $0$, yang bukan penerus apa pun, sehingga perlu konjungsi tersendiri.",
+        "formula": "\\text{bukan } Q_{q_j}(x - 1, y') \\quad \\text{melainkan} \\quad Q_{q_i}(x', y) \\to Q_{q_j}(x, y')",
+        "formulaCaption": "Hanya lambang yang ada di ℒ_M yang boleh dipakai."
+      },
+      {
+        "id": "sec-trap-sentence",
+        "badge": "Jebakan · Kalimat Bukan Mesin",
+        "title": "Kitab Tidak Menjalankan Apa-Apa",
+        "analogy": "Ilham bertanya, \"Jadi Kitab ini sama dengan Si Ceret?\" Arum berpikir sejenak. \"Bukan. Si Ceret menuang kopi. Kitab tidak menuang apa-apa. Kitab hanya berkata: kalau semua kalimat ini benar, maka begini dan begini.\" Kitab adalah gambaran, bukan pelaku.",
+        "explanation": "$\\tau(M, w)$ adalah sebuah kalimat, objek sintaktis yang berhingga. Ia tidak \"berjalan\" dan tidak \"berhenti\". Yang bisa kita tanyakan tentangnya adalah hal-hal semantik: struktur mana yang memenuhinya, dan kalimat apa yang menjadi konsekuensi semantiknya. Seluruh gagasan bagian ini adalah bahwa perilaku mesin, yang terbentang dalam waktu, bisa dicerminkan oleh konsekuensi semantik dari satu kalimat yang diam.",
+        "formula": "M \\text{ berjalan pada } w \\quad \\longleftrightarrow \\quad \\tau(M, w) \\vDash \\ \\dots",
+        "formulaCaption": "Mesin bergerak dalam waktu; kalimat hanya punya konsekuensi."
+      },
+      {
+        "id": "sec-effective",
+        "badge": "Penjelasan · Ditulis Secara Mekanis",
+        "title": "Kitab yang Bisa Ditulis Siapa Saja",
+        "analogy": "Arum menyadari sesuatu yang menyenangkan. Untuk menulis Kitab, ia tidak perlu tahu kapan Si Ceret berhenti, atau apakah ia berhenti. Ia hanya menyalin daftar aturan ke dalam bentuk kalimat, satu per satu. Robot juru tulis pun bisa mengerjakannya.",
+        "explanation": "Rencana bab ini menuntut agar $\\tau(M, w)$ dan $\\alpha(M, w)$ bisa diperikan secara efektif dari $M$ dan $w$. Konstruksi bagian ini memenuhi tuntutan itu: setiap kalimat diperoleh dari satu bagian deskripsi mesin dengan pola yang tetap, dan untuk menulisnya kita tidak perlu menjalankan mesin sama sekali. Ini penting, sebab kalau untuk menulis $\\alpha(M, w)$ kita harus tahu dulu apakah $M$ berhenti, reduksinya tidak akan berguna.",
+        "formula": "\\langle M, w \\rangle \\ \\mapsto\\ \\tau(M, w) \\to \\alpha(M, w) \\quad \\text{(prosedur mekanis)}",
+        "formulaCaption": "Menyalin aturan, bukan menjalankan mesin."
+      },
+      {
+        "id": "sec-note-left",
+        "badge": "Penjelasan · Formula Tetap pada Geser Kiri",
+        "title": "Petak Mana yang Ditulisi?",
+        "analogy": "Saat menyalin aturan mundur, Arum berhenti lama di satu kata. Pada aturan mundur, Si Ceret menuang di meja sesudah x, lalu berdiri di meja x. Jadi meja yang berubah isinya adalah meja sesudah x. \"Kalau begitu, kalimat tetapnya harus menjaga semua meja selain meja sesudah x,\" pikirnya.",
+        "explanation": "Pada konjungsi pertama kalimat geser kiri, formula tetap yang dipasang adalah $\\varphi(x', y)$, bukan $\\varphi(x, y)$. Alasannya: kepala membaca petak $x'$, menulis $\\sigma'$ di sana, lalu mendarat di petak $x$. Petak yang berubah isinya adalah $x'$, jadi formula tetap harus menjaga semua petak selain $x'$, termasuk petak $x$ tempat kepala mendarat. Seandainya dipasang $\\varphi(x, y)$, petak $x'$ ikut dijaga: bila $\\sigma' \\neq \\sigma$, kalimat itu meminta petak $x'$ berisi $\\sigma$ sekaligus $\\sigma'$ pada saat $y'$, dan tak ada yang menjamin isi petak $x$. Di konjungsi kedua, petak yang ditulisi adalah $\\overline{0}$, jadi $\\varphi(\\overline{0}, y)$ sudah tepat.",
+        "formula": "(Q_{q_i}(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))",
+        "formulaCaption": "Konjungsi pertama geser kiri: formula tetap berpusat di petak yang ditulisi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Verifikasi",
+        "title": "Apakah Kitab Itu Jujur?",
+        "analogy": "Malam festival usai. Angklung berbunyi tepat pada ketukan ketiga, dan tamu-tamu bersorak. Tapi Arum belum tenang. \"Hari ini cocok. Bagaimana isun tahu Kitab ini selalu cocok, untuk mesin apa pun dan masukan apa pun?\" Mbah Wiro menepuk bahunya. \"Itu kerja besok.\"",
+        "explanation": "Bagian berikutnya, Verifikasi Representasi, membuktikan dua arah. Pertama, bila $M$ berhenti pada $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid; buktinya dengan induksi pada banyak langkah, memakai kalimat $\\chi(M, w, n)$ yang memerikan konfigurasi setelah $n$ langkah. Kedua, bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, maka $M$ berhenti pada $w$; buktinya dengan membangun struktur berdomain $\\mathbb{N}$ yang menafsirkan $Q_q$ dan $S_\\sigma$ menurut jalannya mesin yang sebenarnya.",
+        "formula": "M \\text{ berhenti pada } w \\iff \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+        "formulaCaption": "Yang akan dibuktikan di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kitab Kalimat untuk Mbah Wiro",
+    "subtitle": "Sebuah cerpen tentang siswi SMK yang merakit robot penuang kopi untuk festival desanya, penabuh angklung tua yang menunggu di paglak tanpa bisa melihat jalan desa, seorang bocah yang selalu bertanya siapa yang menjamin, dan buku tulis yang mengubah sebuah mesin menjadi kalimat, di Kemiren, Banyuwangi",
+    "setting": "Desa Adat Kemiren di Kecamatan Glagah, Banyuwangi, pada hari Festival Ngopi Sepuluh Ewu: jalan utama desa yang diapit rumah-rumah Osing beratap tikel, baresan, dan crocogan, meja dan cangkir kopi di depan setiap pintu, aroma kopi yang disangrai di wajan tanah liat, para perempuan yang memainkan gedhogan di lesung panjang dekat balai desa, sawah di tepi desa dengan kiling bambu yang berdengung di ujung tiang dan paglak tempat angklung dimainkan, Gunung Ijen di kaki langit, dan di sepanjang deret meja, rel kuningan tipis tempat Si Ceret meluncur, robot penuang kopi dari bambu dan kuningan rakitan Arum",
+    "backgroundImage": "/images/mesin-turing-dalam-kalimat/cerpen-latar.webp",
+    "paragraphs": [
+      "Pada hari Festival Ngopi Sepuluh Ewu, jalan utama Kemiren berubah menjadi satu meja panjang. Setiap rumah Osing, yang beratap tikel, baresan, atau crocogan, menggelar mejanya sendiri di depan pintu, lengkap dengan cangkir-cangkir dan kopi yang disangrai pagi itu di wajan tanah liat. Tamu datang dari Banyuwangi kota, dari Bali, dari mana-mana, berjalan dari ujung barat ke ujung timur, singgah di meja mana saja. Orang Kemiren tidak menjual kopinya hari itu. Mereka menyuguhkannya.",
+      "Tahun ini panitia punya pembantu baru. Arum, siswi kelas sebelas jurusan mekatronika, merakit robot penuang dari bambu, kuningan, dan roda-roda kayu bekas gerobak. Namanya Si Ceret, karena kepalanya memang sebuah ceret kuningan tua milik neneknya. Ia meluncur di atas rel tipis yang dipasang Arum dan anak-anak muda desa di sepanjang tepi meja, dari meja gapura di ujung barat ke timur. Setiap kali lesung berbunyi, Si Ceret bergerak satu meja, atau diam, menurut warna pita di lehernya dan isi cangkir di depannya.",
+      "Masalahnya datang dari Kang Haris, ketua panitia. \"Angklung paglak harus berbunyi tepat saat Si Ceret selesai,\" katanya. \"Itu tanda bagi tamu di pematang bahwa kopi di jalan sudah siap.\" Paglak itu berdiri di tengah sawah, di atas tiang-tiang bambu yang tinggi. Di sana duduk Mbah Wiro, kakek Arum, penabuh angklung paglak paling tua di desa. Dari atas paglak ia bisa melihat padi sampai ke kaki Ijen, tetapi tidak jalan desa. Atap-atap rumah menutupinya.",
+      "\"Mbah tidak bisa melihat Si Ceret,\" kata Kang Haris. \"Bagaimana Mbah tahu kapan berhenti?\" Arum diam sebentar, lalu menjawab dengan kalimat yang kelak ia ulang-ulang: \"Mbah tidak perlu melihat. Isun tuliskan.\" Malam itu ia membuka buku tulis kosong di bale-bale, dan Ilham, sepupunya yang berumur sembilan tahun, duduk di sebelahnya dengan pensil dan pertanyaan yang tak habis-habis.",
+      "\"Isun butuh dua jenis kata,\" kata Arum. \"Kata untuk yang terlihat: warna pita Si Ceret dan isi cangkir. Dan kata untuk menghitung: meja ke berapa, ketukan ke berapa.\" Ia menulis Q untuk Si Ceret, satu Q untuk tiap warna pita, dan S untuk cangkir, satu S untuk tiap wujudnya: kosong, penuh, dan kendi tanah liat yang selalu berdiri di meja gapura sebagai tanda ujung barat. Setiap kata itu punya dua kursi isian. Kursi pertama untuk meja, kursi kedua untuk ketukan.",
+      "Ilham bertanya bagaimana menulis meja ketujuh kalau tak boleh ada angka. Arum menunjuk batang bambu di sudut, tempat nenek mereka dulu menorehkan garis setiap kali satu karung gabah masuk lumbung. \"Mulai dari nol. Setiap maju satu, tambah satu petik.\" Meja gapura adalah nol. Meja sesudahnya nol-petik. Ilham menulis nol dengan tujuh petik untuk meja ketujuh, lalu tertawa karena pensilnya hampir habis. \"Nol juga untuk saat sebelum Mbok Sri memukul lesung pertama kali,\" tambah Arum. \"Kursinya yang menentukan.\"",
+      "Halaman pertama Kitab berisi dua kalimat tentang hitungan: setiap nomor ada di barat nomor sesudahnya, dan kalau satu nomor di barat nomor kedua, sedangkan nomor kedua di barat nomor ketiga, maka yang pertama di barat yang ketiga. Halaman kedua memotret jalan desa sebelum lesung berbunyi. Si Ceret berpita hijau di meja satu. Meja gapura memegang kendi. Meja satu dan meja dua memegang cangkir penuh, sisa tamu pagi. Dan, dengan satu kalimat saja, semua meja sesudah meja dua memegang cangkir kosong, sejauh apa pun deretnya.",
+      "Lalu aturan. Si Ceret tahun ini hanya punya dua. Kalau pitanya hijau dan cangkirnya penuh, biarkan, tetap hijau, maju satu meja. Kalau pitanya hijau dan cangkirnya kosong, tuang, ganti pita merah, jangan bergeser. Arum menulis aturan pertama dengan hati-hati: untuk setiap meja dan setiap ketukan, jika pada ketukan itu Si Ceret hijau di meja itu dan cangkirnya penuh, maka pada ketukan sesudahnya Si Ceret hijau di meja sesudahnya, dan cangkir di meja itu tetap penuh.",
+      "Ilham membacanya dua kali, lalu mengerutkan dahi. \"Kak, kalau Si Ceret di meja tiga, siapa yang menjamin cangkir di meja tujuh tidak tiba-tiba kosong? Mbah kan tidak melihat.\" Arum membuka mulut untuk menjawab, lalu menutupnya lagi. Bagi orang yang hanya membaca, apa yang tidak ditulis bisa saja terjadi. Maka ia menambahkan satu kalimat lagi pada setiap aturan: semua meja di barat atau di timur meja tempat Si Ceret bekerja, isinya pada ketukan berikutnya sama dengan isinya sekarang. Ia menyebutnya kalimat tetap.",
+      "Untuk berjaga-jaga, Arum juga menulis bentuk aturan mundur, sebab Si Ceret tahun lalu pernah dipasangi aturan kembali ke barat. Ia terbentur di sini. Kamusnya tidak punya kata meja sebelumnya. Lama ia memandangi halaman itu, sampai ia menemukan akal: jangan bilang kalau di meja x mundur ke meja sebelum x, tetapi bilang kalau di meja sesudah x, mundur ke meja x. Untuk meja gapura, yang tak punya meja di baratnya, ia menulis kalimat khusus: di sana, mundur berarti diam.",
+      "Kalimat terakhir paling ia sukai. Kapan Si Ceret berhenti? Ketika warna pitanya dan isi cangkir di depannya tidak punya aturan sama sekali. Arum mendaftar semua pasangan tanpa aturan: hijau di depan kendi, merah di depan kendi, merah di depan cangkir kosong, merah di depan cangkir penuh. Lalu ia menulis: ada meja dan ada ketukan, sehingga salah satu pasangan itu terjadi di sana. \"Kalau kalimat ini mengikuti dari semua yang di atas,\" katanya, \"Mbah boleh menabuh.\"",
+      "Esok sorenya, Ilham berlari menyusuri pematang membawa Kitab ke paglak. Kiling-kiling bambu berdengung di ujung tiang. Mbah Wiro membaca dengan kacamata yang diikat karet, pelan, seperti membaca hitungan musim tanam. Ketukan nol: hijau di meja satu, cangkir penuh. Aturan pertama: ketukan satu, hijau di meja dua. Penuh lagi: ketukan dua, hijau di meja tiga. Cangkir meja tiga kosong, kata kalimat tentang sisa meja. Aturan kedua: ketukan tiga, merah di meja tiga, cangkirnya kini penuh. Merah di depan cangkir penuh tidak punya aturan.",
+      "\"Ketukan ketiga,\" gumam Mbah Wiro. Ilham ingin menguji kakeknya. \"Mbah, meja dua di barat meja lima, kan?\" Mbah Wiro tidak menoleh ke arah desa. \"Meja dua di barat meja tiga, itu kalimat pertama. Tiga di barat empat, empat di barat lima. Kalimat kedua merantainya.\" Dari kejauhan terdengar gedhogan: Mbok Sri dan para perempuan mulai memukul lesung. Satu. Dua. Mbah Wiro mengangkat angklungnya. Tiga. Angklung paglak berbunyi, dan dari jalan desa terdengar sorak tamu yang melihat Si Ceret menuang cangkir terakhirnya lalu berhenti.",
+      "Malamnya, Kang Haris datang ke rumah Arum dengan wajah tak percaya. \"Mbah tidak melihat apa-apa, tapi tepat sekali.\" Mbah Wiro, yang sedang menyeruput kopinya, berkata dalam bahasa Osing yang pendek, \"Isun sing weruh. Isun maca.\" Aku tidak melihat, aku membaca. Arum tersenyum, tetapi di dalam hatinya ada pertanyaan baru. Kitab ini cocok untuk Si Ceret hari ini. Apakah cara menulis seperti ini selalu jujur, untuk mesin apa pun? Dan kalau sebuah mesin tak pernah berhenti, apakah kalimat terakhir itu tak akan pernah mengikuti?",
+      "Ketika rumah sudah sepi, Arum menulis judul di sampul buku: Kitab Kalimat Si Ceret. Ilham sudah tertidur di bale-bale dengan pensil di tangan. Di luar, meja-meja sudah dilipat, tetapi rel kuningan masih berkilau terkena lampu jalan. Dalam mimpinya malam itu, Arum melihat deret meja yang terus memanjang melewati gapura timur, melewati sawah, naik ke langit, dan di setiap meja ada cangkir kecil berisi bintang. Jauh di ujungnya berdiri sebuah paglak, dan lenteranya belum menyala."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/mesin-turing-dalam-kalimat/cerpen-intermezzo-1.webp",
+        "caption": "Malam sebelum festival, di bale-bale rumah Osing: Arum menulis di buku tulis dengan lampu minyak, Ilham menghitung torehan di batang bambu dengan jarinya, dan Si Ceret berdiri diam di sudut dengan pita hijau di lehernya.",
+        "quote": "Mulai dari nol. Setiap maju satu, tambah satu petik."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/mesin-turing-dalam-kalimat/cerpen-intermezzo-2.webp",
+        "caption": "Senja di paglak: Mbah Wiro membaca Kitab Kalimat dengan kacamata berikat karet, Ilham duduk di sebelahnya, kiling bambu berdengung di ujung tiang, dan dari kejauhan terdengar gedhogan.",
+        "quote": "Isun sing weruh. Isun maca."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Deret meja di sepanjang jalan desa, mulai dari meja gapura",
+        "texConcept": "Pita mesin Turing, dengan petak $0, 1, 2, \\dots$",
+        "formula": "\\overline{0}, \\overline{1}, \\overline{2}, \\dots",
+        "explanation": "Setiap meja adalah satu petak, dinomori dari ujung kiri."
+      },
+      {
+        "storyElement": "Kendi tanah liat di meja gapura",
+        "texConcept": "Simbol awal $\\triangleright$ di petak $0$",
+        "formula": "S_\\triangleright(\\overline{0}, \\overline{0})",
+        "explanation": "Tanda ujung kiri pita, sudah ada sebelum mesin mulai."
+      },
+      {
+        "storyElement": "Cangkir kosong, cangkir penuh",
+        "texConcept": "Simbol kosong $0$ dan simbol $1$ dari abjad $\\Sigma$",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\}",
+        "explanation": "Isi cangkir adalah simbol yang tertulis di petak."
+      },
+      {
+        "storyElement": "Si Ceret yang berdiri di satu meja",
+        "texConcept": "Kepala baca-tulis yang membaca satu petak",
+        "formula": "Q_q(\\overline{m}, \\overline{n})",
+        "explanation": "Posisi kepala dicatat oleh argumen pertama predikat keadaan."
+      },
+      {
+        "storyElement": "Warna pita di leher Si Ceret: hijau, merah",
+        "texConcept": "Keadaan $q_0$ dan $q_1$",
+        "formula": "Q = \\{q_0, q_1\\}",
+        "explanation": "Satu predikat Q untuk setiap keadaan."
+      },
+      {
+        "storyElement": "Ketukan lesung gedhogan",
+        "texConcept": "Langkah eksekusi, disebut saat",
+        "formula": "y, \\ y', \\ y''",
+        "explanation": "Setiap ketukan adalah satu langkah; saat dinomori dengan numeral yang sama dengan petak."
+      },
+      {
+        "storyElement": "Kata Q dengan dua kursi isian",
+        "texConcept": "Predikat dua tempat $Q_q(x, y)$",
+        "formula": "Q_q(x, y)",
+        "explanation": "Setelah y langkah, mesin di keadaan q membaca petak x."
+      },
+      {
+        "storyElement": "Kata S untuk setiap wujud cangkir",
+        "texConcept": "Predikat dua tempat $S_\\sigma(x, y)$",
+        "formula": "S_\\sigma(x, y)",
+        "explanation": "Setelah y langkah, petak x berisi σ."
+      },
+      {
+        "storyElement": "Torehan di batang bambu: nol, lalu petik demi petik",
+        "texConcept": "Konstanta $0$, fungsi penerus $'$, dan numeral $\\overline{n}$",
+        "formula": "\\overline{0} = 0, \\ \\overline{n+1} = \\overline{n}'",
+        "explanation": "Setiap bilangan punya nama baku yang dibangun dari nol dan penerus."
+      },
+      {
+        "storyElement": "\"Kursinya yang menentukan\"",
+        "texConcept": "Numeral bertugas ganda: posisi dan saat",
+        "formula": "Q_q(\\overline{0}, \\overline{0})",
+        "explanation": "Argumen pertama dibaca sebagai petak, argumen kedua sebagai saat."
+      },
+      {
+        "storyElement": "\"Di barat\" dan \"lebih dulu\"",
+        "texConcept": "Predikat $<$",
+        "formula": "x < y",
+        "explanation": "Satu predikat untuk urutan petak dan urutan saat."
+      },
+      {
+        "storyElement": "Halaman pertama Kitab: dua kalimat hitungan",
+        "texConcept": "Aksioma penerus dan transitivitas",
+        "formula": "\\forall x\\, (x < x'), \\ \\ \\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)",
+        "explanation": "Syarat minimal bagi 0, ′, dan <."
+      },
+      {
+        "storyElement": "Halaman kedua Kitab: potret jalan desa sebelum lesung berbunyi",
+        "texConcept": "Aksioma konfigurasi masukan",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0})",
+        "explanation": "Keadaan awal, posisi awal di petak 1, dan masukan w = 11."
+      },
+      {
+        "storyElement": "\"Semua meja sesudah meja dua memegang cangkir kosong\"",
+        "texConcept": "Aksioma sisa pita kosong",
+        "formula": "\\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))",
+        "explanation": "Satu kalimat berkuantor untuk tak berhingga banyak petak."
+      },
+      {
+        "storyElement": "Aturan pertama: hijau di cangkir penuh, maju",
+        "texConcept": "Kalimat instruksi geser kanan",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "explanation": "Di sini $q_i = q_j = q_0$ dan $\\sigma = \\sigma' = 1$."
+      },
+      {
+        "storyElement": "Aturan kedua: hijau di cangkir kosong, tuang, jadi merah, diam",
+        "texConcept": "Kalimat instruksi diam",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "explanation": "Di sini $q_i = q_0$, $q_j = q_1$, $\\sigma = 0$, dan $\\sigma' = 1$."
+      },
+      {
+        "storyElement": "Pertanyaan Ilham: siapa yang menjamin cangkir di meja tujuh?",
+        "texConcept": "Formula tetap $\\varphi(x, y)$",
+        "formula": "\\forall z\\, \\big(((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y')\\big)",
+        "explanation": "Tanpa kalimat ini, τ(M, w) tidak berkata apa pun tentang petak yang tidak disentuh."
+      },
+      {
+        "storyElement": "Aturan mundur ditulis dari sudut meja sesudahnya",
+        "texConcept": "Kalimat geser kiri tanpa pengurangan",
+        "formula": "\\begin{aligned} & \\forall x\\, \\forall y\\, \\big((Q_{q_i}(x', y) \\land S_{\\sigma}(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))\\big) \\land {} \\\\ & \\forall y\\, \\big((Q_{q_i}(\\overline{0}, y) \\land S_{\\sigma}(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y))\\big) \\end{aligned}",
+        "explanation": "Bahasa tidak punya fungsi pendahulu, jadi kalimat berbicara tentang x′ dan x."
+      },
+      {
+        "storyElement": "Di meja gapura, mundur berarti diam",
+        "texConcept": "Konjungsi kedua kalimat geser kiri",
+        "formula": "Q_{q_i}(\\overline{0}, y) \\land S_\\sigma(\\overline{0}, y) \\to Q_{q_j}(\\overline{0}, y') \\land \\dots",
+        "explanation": "Mesin di petak 0 yang diminta bergeser kiri tetap di petak 0."
+      },
+      {
+        "storyElement": "Kitab Kalimat Si Ceret, disambung dengan kata \"dan\"",
+        "texConcept": "Kalimat $\\tau(M, w)$",
+        "formula": "\\tau(M, w)",
+        "explanation": "Konjungsi berhingga dari semua kalimat di atas."
+      },
+      {
+        "storyElement": "Daftar pasangan warna pita dan isi cangkir tanpa aturan",
+        "texConcept": "Himpunan $X$ pasangan $\\langle q, \\sigma \\rangle$ dengan $\\delta(q, \\sigma)$ tak terdefinisi",
+        "formula": "X = \\{\\langle q, \\sigma \\rangle : \\delta(q, \\sigma) \\text{ tak terdefinisi}\\}",
+        "explanation": "Pasangan yang membuat mesin berhenti."
+      },
+      {
+        "storyElement": "\"Ada meja dan ada ketukan, sehingga salah satu pasangan itu terjadi\"",
+        "texConcept": "Kalimat berhenti $\\alpha(M, w)$",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)",
+        "explanation": "Mesin suatu saat berada pada keadaan dan simbol yang tak punya instruksi."
+      },
+      {
+        "storyElement": "Mbah Wiro merantai meja dua, tiga, empat, lima",
+        "texConcept": "Proposisi urutan numeral",
+        "formula": "m < k \\implies \\tau(M, w) \\vDash \\overline{m} < \\overline{k}",
+        "explanation": "Dibuktikan dengan induksi pada k − m."
+      },
+      {
+        "storyElement": "\"Isun sing weruh. Isun maca.\"",
+        "texConcept": "Konsekuensi semantik dari $\\tau(M, w)$",
+        "formula": "\\tau(M, w) \\vDash \\alpha(M, w)",
+        "explanation": "Arah inilah yang dibuktikan dengan cermat di bagian berikutnya, untuk mesin yang berhenti."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kuntul Putih dan Bajing di Tiang Pagar",
+    "subtitle": "Dongeng ceria tentang seekor kuntul yang berdiri di tengah sawah dan tak bisa melihat jalan desa, seekor bajing yang melompat dari tiang ke tiang setiap kali lesung berbunyi, dan seekor prenjak yang membawa kabar dengan kata-kata yang sangat sedikit",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kuntul di Tengah Sawah",
+        "text": "Di sawah dekat Desa Kemiren, Kuntul Putih berdiri dengan satu kaki di pematang. Ia punya tugas penting. Kalau pesta di desa sudah siap, ia harus mengepakkan sayapnya lebar-lebar, supaya semua burung tahu. Tapi dari tengah sawah, Kuntul tidak bisa melihat jalan desa. Yang terlihat hanya atap-atap rumah. \"Bagaimana aku tahu kapan pestanya siap?\" tanyanya.",
+        "image": "/images/mesin-turing-dalam-kalimat/fabel-1.webp",
+        "parentTip": "Ajak anak berdiri di balik pintu, lalu tanyakan: apa yang terjadi di ruang sebelah? Bagaimana kita bisa tahu tanpa melihat?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bajing dan Tiang-Tiang Pagar",
+        "text": "Di jalan desa, Cik Bajing sedang bekerja. Di sepanjang jalan ada tiang-tiang pagar bambu, berjajar dari gapura sampai jauh. Di atas tiang ada cekungan kecil untuk kemiri. Setiap kali lesung berbunyi, \"thok!\", Cik Bajing melompat ke tiang berikutnya. Kalau tiangnya sudah berisi kemiri, ia lompat lagi. Kalau tiangnya kosong, ia menaruh satu kemiri, lalu duduk. Pestanya siap!",
+        "image": "/images/mesin-turing-dalam-kalimat/fabel-2.webp",
+        "parentTip": "Jajarkan beberapa gelas plastik. Biarkan anak melompatkan jarinya dari gelas ke gelas setiap kali kamu bertepuk tangan."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Prenjak yang Hemat Kata",
+        "text": "Prenjak terbang ke sawah membawa kabar. Tapi Prenjak hanya tahu sedikit kata. Ia tidak tahu angka! Ia hanya bilang \"nol\" untuk tiang di gapura, dan \"satu lagi\" untuk tiang sesudahnya. \"Bajing di tiang nol-satu-lagi, sebelum thok pertama,\" cicitnya. \"Tiang nol-satu-lagi berisi kemiri. Tiang nol-satu-lagi-satu-lagi juga berisi kemiri. Tiang-tiang sesudahnya kosong semua.\"",
+        "image": "/images/mesin-turing-dalam-kalimat/fabel-3.webp",
+        "parentTip": "Hitung bersama anak dengan cara Prenjak: nol, satu lagi, satu lagi, satu lagi. Setiap \"satu lagi\" tambah satu jari."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Aturan Cik Bajing",
+        "text": "Prenjak juga membawa aturan. \"Kalau Bajing di tiang berkemiri, thok berikutnya ia di tiang satu lagi. Kalau Bajing di tiang kosong, ia menaruh kemiri dan duduk.\" Lalu satu lagi: \"Tiang-tiang yang tidak disentuh Bajing, isinya tetap.\" Kuntul memejamkan mata dan menghitung. Thok satu, tiang kedua. Thok dua, tiang ketiga. Tiang ketiga kosong...",
+        "image": "/images/mesin-turing-dalam-kalimat/fabel-4.webp",
+        "parentTip": "Tanyakan: kalau Bajing tidak menyentuh sebuah tiang, apakah kemirinya bisa hilang sendiri? Mengapa kita perlu mengatakannya?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Sayap Terbuka pada Thok Ketiga",
+        "text": "Thok! Thok! Thok! Pada thok ketiga, Kuntul Putih mengepakkan sayapnya lebar-lebar. Tepat saat itu, di jalan desa, Cik Bajing menaruh kemirinya dan duduk. Semua burung bersorak dan terbang ke pesta. \"Kau kan tidak melihat?\" tanya Prenjak heran. Kuntul tersenyum. \"Aku tidak melihat. Tapi kata-katamu jelas, dan aturannya lengkap. Jadi aku tahu.\"",
+        "image": "/images/mesin-turing-dalam-kalimat/fabel-5.webp",
+        "parentTip": "Ajak anak menceritakan sesuatu kepada orang yang matanya tertutup, dengan kata-kata sejelas mungkin, lalu lihat apakah ia bisa menebak dengan tepat."
+      }
+    ],
+    "moral": "Kita bisa mengetahui sesuatu yang tidak kita lihat, asalkan ceritanya jelas dan aturannya lengkap. Kata-kata yang sedikit pun cukup, kalau dipakai dengan teliti. Dan jangan lupa mengatakan hal yang tidak berubah, sebab bagi yang hanya mendengar, yang tidak dikatakan bisa saja terjadi."
+  },
+  "poem": {
+    "title": "Basanan Kitab di Kemiren",
+    "subtitle": "Sepuluh bait bersampiran sawah, lesung, dan cangkir kopi Kemiren tentang kata-kata yang sedikit, nol dan petiknya, potret jalan desa sebelum ketukan pertama, aturan yang disalin menjadi kalimat, dan angklung yang berbunyi tanpa melihat",
+    "image": "/images/mesin-turing-dalam-kalimat/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kopi disangrai di wajan tanah,",
+          "asapnya naik ke atap tikel;",
+          "mesin berjalan di pita yang panjang,",
+          "kalimat diam tak ikut bergerak."
+        ]
+      },
+      {
+        "lines": [
+          "Paglak tinggi di tengah sawah,",
+          "kiling berdengung di ujung tiang;",
+          "yang tak terlihat boleh dibaca,",
+          "asal kalimatnya terang benderang."
+        ]
+      },
+      {
+        "lines": [
+          "Satu Q untuk satu warna,",
+          "satu S untuk satu cangkir;",
+          "kursi pertama tempat meja,",
+          "kursi kedua ketukan bergulir."
+        ]
+      },
+      {
+        "lines": [
+          "Torehan bambu di sudut rumah,",
+          "satu karung satu goresan;",
+          "nol diberi petik demi petik,",
+          "setiap bilangan punya sebutan."
+        ]
+      },
+      {
+        "lines": [
+          "Gapura barat memegang kendi,",
+          "dua cangkir penuh sejak pagi;",
+          "sebelum lesung pertama berbunyi,",
+          "Kitab memotret jalan desa ini."
+        ]
+      },
+      {
+        "lines": [
+          "Cangkir kosong berjajar ke timur,",
+          "tak terhitung sampai ke Ijen;",
+          "satu kalimat berkata semua,",
+          "tak perlu didaftar satu per satu."
+        ]
+      },
+      {
+        "lines": [
+          "Hijau bertemu cangkir yang penuh,",
+          "maju selangkah ke meja sesudah;",
+          "meja lain jangan berubah,",
+          "formula tetap menjaga semuanya."
+        ]
+      },
+      {
+        "lines": [
+          "Tak ada kata kurang satu,",
+          "petik hanya bisa menambah;",
+          "aturan mundur dibalik bicaranya,",
+          "dari meja sesudah ke meja di bawah."
+        ]
+      },
+      {
+        "lines": [
+          "Merah di depan cangkir yang penuh,",
+          "tak ada aturan, mesin berhenti;",
+          "ada meja, ada ketukan,",
+          "itulah kalimat penanda henti."
+        ]
+      },
+      {
+        "lines": [
+          "Gedhogan tiga kali berbunyi,",
+          "angklung paglak menjawab segera;",
+          "isun sing weruh, isun maca,",
+          "kalimat jujur, tak perlu mata."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam pola sampiran dan isi yang akrab dalam pantun Melayu dan dalam basanan, pantun berbahasa Osing yang hidup dalam tembang-tembang Banyuwangi. Rimanya dijaga longgar agar isi matematikanya tetap tepat. Sampirannya diambil dari Kemiren: kopi yang disangrai di wajan tanah liat, atap tikel, paglak dan kiling di tengah sawah, torehan pada bambu, kendi di meja gapura, dan gedhogan. Isinya mengikuti urutan bagian ini: perbedaan antara mesin yang berjalan dan kalimat yang diam; predikat $Q_q(x, y)$ dan $S_\\sigma(x, y)$ dengan argumen pertama untuk petak dan argumen kedua untuk saat; numeral $\\overline{n}$ dari $0$ dan $'$; aksioma konfigurasi awal $Q_{q_0}(\\overline{1}, \\overline{0})$ dan $S_\\triangleright(\\overline{0}, \\overline{0}) \\land \\dots$; kalimat berkuantor $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$; kalimat instruksi dan formula tetap $\\varphi(x, y)$; kalimat geser kiri yang ditulis tanpa pengurangan; kalimat berhenti $\\alpha(M, w)$; dan bait penutup tentang membaca sebagai ganti melihat."
+  },
+  "verse": {
+    "surahTitle": "Kalimat yang Menggantikan Mata",
+    "subtitle": "Sembilan ayat alegoris tentang kata yang sedikit, nama yang dibangun dari nol, potret sebelum permulaan, aturan yang disalin, hal yang tak berubah, dan kejujuran sebuah gambaran",
+    "invocation": "Dengan ketelitian juru tulis yang menyalin aturan tanpa menambah, dan kerendahan hati penabuh yang membaca sebelum menabuh.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin yang berjalan di sepanjang pita, dan kalimat yang diam di halaman. Yang pertama bergerak dalam waktu; yang kedua tidak bergerak sama sekali, namun memuat seluruh perjalanannya.",
+        "gloss": "$M$ berjalan langkah demi langkah; $\\tau(M, w)$ adalah satu kalimat berhingga yang memerikan seluruh jalannya."
+      },
+      {
+        "number": 2,
+        "text": "Pilihlah kata-katamu dengan sedikit. Satu kata untuk setiap keadaan, satu kata untuk setiap tanda, dan beberapa kata untuk menghitung. Lebih dari itu tidak diperlukan.",
+        "gloss": "Bahasa $\\mathcal{L}_M$: predikat $Q_q$ untuk tiap $q \\in Q$, $S_\\sigma$ untuk tiap $\\sigma \\in \\Sigma$, serta $0$, $'$, dan $<$."
+      },
+      {
+        "number": 3,
+        "text": "Setiap bilangan dapat dipanggil dari nol, dengan menambahkan satu langkah demi satu langkah. Nama yang panjang tetap nama yang benar.",
+        "gloss": "Numeral $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$."
+      },
+      {
+        "number": 4,
+        "text": "Satu nama boleh memikul dua tugas, asal tempatnya jelas. Di kursi yang satu ia menunjuk tempat; di kursi yang lain ia menunjuk waktu.",
+        "gloss": "$\\overline{n}$ menamai petak ke-$n$ dan saat setelah $n$ langkah; $<$ berarti \"di kiri\" dan \"sebelum\"."
+      },
+      {
+        "number": 5,
+        "text": "Tuliskan keadaan sebelum permulaan dengan lengkap, sebab dari sanalah segala yang sesudahnya diturunkan. Dan yang tak terhitung banyaknya cukup disebut dengan satu kata: setiap.",
+        "gloss": "Aksioma konfigurasi awal, termasuk $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$."
+      },
+      {
+        "number": 6,
+        "text": "Salinlah setiap aturan menjadi satu kalimat: jika demikian sekarang, maka demikian sesudahnya. Jangan menambah dan jangan mengurangi.",
+        "gloss": "Satu kalimat jika-maka untuk setiap instruksi geser kanan, geser kiri, atau diam."
+      },
+      {
+        "number": 7,
+        "text": "Katakan pula apa yang tidak berubah. Bagi yang hanya membaca, apa yang tidak dikatakan bisa saja terjadi.",
+        "gloss": "Formula tetap $\\varphi(x, y)$: petak selain $x$ tidak berubah dari saat $y$ ke saat $y'$."
+      },
+      {
+        "number": 8,
+        "text": "Bila kata-katamu tak mampu melangkah mundur, ubahlah sudut pandangmu: bicaralah dari tempat sesudahnya. Dan di tepi yang tak punya tempat sebelumnya, katakan bahwa ia tetap.",
+        "gloss": "Kalimat geser kiri memakai $x'$ dan $x$ karena tak ada pendahulu; petak $\\overline{0}$ diurus tersendiri."
+      },
+      {
+        "number": 9,
+        "text": "Akhirnya, tuliskan tanda selesai: ada suatu tempat dan suatu saat ketika tak ada lagi aturan yang berlaku. Siapa yang membaca dengan jujur akan tahu kapan harus menabuh, meski tak pernah melihat.",
+        "gloss": "Kalimat berhenti $\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$."
+      }
+    ],
+    "closingReflection": "Ada pengetahuan yang datang dari mata, dan ada pengetahuan yang datang dari membaca dengan teliti. Bagian ini mengajarkan bahwa sebuah mesin, yang bergerak dalam waktu, bisa digantikan oleh satu kalimat yang diam, asalkan kalimat itu ditulis dengan jujur: memotret awalnya dengan lengkap, menyalin setiap aturannya tanpa menambah, dan menyebut pula apa yang tidak berubah. Dari kalimat seperti itu, orang yang tak pernah melihat mesinnya pun dapat menurunkan apa yang akan terjadi. Pelajaran ini bukan untuk mesin saja. Ia juga tentang cara kita bercerita kepada orang yang tidak hadir."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Mesin Dibaca Tanpa Dilihat?",
+    "setting": "Di atas paglak di tengah sawah Kemiren, pada sore hari festival, ketika kiling bambu berdengung di ujung tiang, gedhogan belum terdengar dari desa, dan sebuah buku tulis bersampul cokelat terbuka di pangkuan, berisi kalimat-kalimat yang memerikan robot penuang kopi di jalan desa",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, dari paglak ini engkau tak bisa melihat jalan desa. Namun engkau ingin tahu apa yang dikerjakan sebuah mesin Turing $M$ di sana, langkah demi langkah. Apa yang engkau butuhkan?",
+        "choices": [
+          {
+            "label": "Seseorang yang menuliskan apa yang terjadi, dengan kata-kata yang tetap artinya.",
+            "nextId": "t2",
+            "insight": "Tepat. Kita butuh bahasa. Naskah membangun bahasa khusus $\\mathcal{L}_M$ untuk setiap mesin, lalu menulis kalimat-kalimat di dalamnya."
+          },
+          {
+            "label": "Teropong yang cukup kuat.",
+            "nextId": "t2",
+            "insight": "Teropong hanya memindahkan mata. Yang kita cari adalah cara mengetahui tanpa mata: lewat kalimat yang bisa dibaca dan dari mana kita bisa menurunkan akibat-akibatnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila engkau mau mencatat konfigurasi mesin, hal-hal apa yang harus bisa engkau katakan?",
+        "choices": [
+          {
+            "label": "Keadaan mesin, petak yang dibaca kepala, dan isi setiap petak, pada setiap saat.",
+            "nextId": "t3",
+            "insight": "Benar. Karena itu ada dua jenis predikat: $Q_q(x, y)$ untuk keadaan dan posisi kepala, $S_\\sigma(x, y)$ untuk isi petak. Keduanya punya argumen untuk petak dan untuk saat."
+          },
+          {
+            "label": "Cukup keadaan mesin saja.",
+            "nextId": "t3",
+            "insight": "Keadaan saja belum cukup. Instruksi berikutnya bergantung juga pada simbol yang dibaca, dan simbol itu bergantung pada isi pita serta posisi kepala."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kalimat $Q_q(\\overline{m}, \\overline{n})$ dibaca \"setelah $n$ langkah, $M$ di keadaan $q$ membaca petak $m$\". Mengapa satu predikat untuk setiap keadaan, dan bukan satu predikat dengan tiga argumen, yang ketiganya keadaan?",
+        "choices": [
+          {
+            "label": "Karena keadaan bukan anggota domain; kita tidak punya nama untuknya di dalam bahasa.",
+            "nextId": "t4",
+            "insight": "Tepat. Di $\\mathcal{L}_M$ hanya bilangan yang dinamai oleh term. Keadaan dan simbol \"dimasukkan\" ke dalam nama predikatnya. Karena $Q$ dan $\\Sigma$ berhingga, banyaknya predikat tetap berhingga."
+          },
+          {
+            "label": "Karena predikat tiga tempat dilarang dalam logika orde pertama.",
+            "nextId": "t4",
+            "insight": "Tidak dilarang. Predikat boleh punya banyak tempat berapa pun. Alasannya lain: keadaan bukan bilangan, sedangkan semua term di $\\mathcal{L}_M$ hanya menamai bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang bilangan. Bahasa kita hanya punya $0$ dan $'$. Bagaimana engkau menulis bilangan tiga?",
+        "choices": [
+          {
+            "label": "Sebagai $0'''$, yaitu numeral $\\overline{3}$.",
+            "nextId": "t5",
+            "insight": "Benar. $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$. Numeral adalah singkatan di luar bahasa untuk term yang dibangun dari nol dan penerus."
+          },
+          {
+            "label": "Dengan lambang $3$.",
+            "nextId": "t5",
+            "insight": "Lambang $3$ tidak ada di $\\mathcal{L}_M$. Kita menulis $\\overline{3}$ sebagai singkatan, tetapi yang sesungguhnya ada di dalam kalimat adalah $0'''$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Numeral $\\overline{0}$ menamai petak paling kiri dan juga saat sebelum langkah pertama. Tidakkah itu membingungkan?",
+        "choices": [
+          {
+            "label": "Tidak, sebab argumen pertama selalu petak dan argumen kedua selalu saat.",
+            "nextId": "t6",
+            "insight": "Tepat. Di $Q_q(\\overline{0}, \\overline{0})$, nol pertama adalah petak dan nol kedua adalah saat. Begitu pula $<$ bertugas ganda: \"di kiri\" dan \"sebelum\"."
+          },
+          {
+            "label": "Ya, seharusnya dipakai dua sistem bilangan.",
+            "nextId": "t6",
+            "insight": "Bisa saja, tetapi tidak perlu. Posisi dan saat sama-sama dinomori bilangan asli dari nol, dan tempat argumen sudah membedakan maknanya. Hemat lambang membuat kalimatnya lebih sederhana."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebelum mesin berjalan, apa yang harus dikatakan $\\tau(M, w)$ tentang saat $\\overline{0}$, bila masukannya $w = \\sigma_{i_1} \\dots \\sigma_{i_k}$?",
+        "choices": [
+          {
+            "label": "Bahwa mesin di $q_0$ membaca petak $1$; bahwa petak $0$ sampai $k$ berisi $\\triangleright, \\sigma_{i_1}, \\dots, \\sigma_{i_k}$; dan bahwa sisanya kosong.",
+            "nextId": "t7",
+            "insight": "Lengkap. $Q_{q_0}(\\overline{1}, \\overline{0})$, lalu $S_\\triangleright(\\overline{0}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$, lalu $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$."
+          },
+          {
+            "label": "Cukup isi petak-petak masukan.",
+            "nextId": "t7",
+            "insight": "Kurang. Tanpa $Q_{q_0}(\\overline{1}, \\overline{0})$ kita tak tahu di mana kepala dan dalam keadaan apa. Tanpa kalimat sisa pita, petak-petak di kanan masukan boleh berisi apa saja."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Ambil instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$. Kalimatnya berkata: bila pada saat $y$ mesin di $q_i$ membaca $\\sigma$ di petak $x$, maka pada saat $y'$ ... apa?",
+        "choices": [
+          {
+            "label": "Mesin di $q_j$ membaca petak $x'$, petak $x$ berisi $\\sigma'$, dan petak lain tetap.",
+            "nextId": "t8",
+            "insight": "Benar: $Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)$. Ketiga bagiannya perlu."
+          },
+          {
+            "label": "Mesin di $q_j$ membaca petak $x'$ yang berisi $\\sigma'$.",
+            "nextId": "t8",
+            "insight": "Hati-hati: $\\sigma'$ ditulis di petak $x$, tempat kepala berada sebelum bergeser, bukan di petak $x'$. Dan jangan lupa bagian ketiga: petak-petak lain tidak berubah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita perlu $\\varphi(x, y)$? Bukankah sudah jelas bahwa mesin hanya mengubah petak yang dibacanya?",
+        "choices": [
+          {
+            "label": "Jelas bagi kita yang tahu cara kerja mesin, tetapi tidak bagi kalimat. Yang tidak dikatakan tidak ikut menjadi konsekuensi.",
+            "nextId": "t9",
+            "insight": "Tepat. Konsekuensi semantik hanya mengenal apa yang dipaksakan kalimat di setiap struktur. Ada struktur yang memenuhi kalimat lain tetapi mengubah petak-petak jauh. $\\varphi(x, y)$ menutup kemungkinan itu."
+          },
+          {
+            "label": "Memang tidak perlu; itu hanya untuk kerapian.",
+            "nextId": "t9",
+            "insight": "Perlu. Tanpa $\\varphi(x, y)$, dari $\\tau(M, w)$ kita tak bisa menurunkan isi petak yang tidak disentuh mesin pada saat-saat berikutnya, dan pemerian konfigurasi akan berlubang."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Di dalam $\\varphi(x, y)$ tertulis $z < x \\lor x < z$. Mengapa tidak ditulis $z \\neq x$ saja?",
+        "choices": [
+          {
+            "label": "Karena urutan antarnumeral memang mengikuti dari $\\tau(M, w)$, sedangkan \"berbeda\" belum tentu.",
+            "nextId": "t10",
+            "insight": "Itu satu alasan yang masuk akal, meski naskah tidak menyebutnya. Bila $i < m$, maka $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$; tetapi tak ada kalimat di $\\tau(M, w)$ yang memaksa $\\overline{i}$ dan $\\overline{m}$ menamai objek berbeda. Dengan rumusan urutan, syarat \"petak lain\" benar-benar bisa dipenuhi dari $\\tau(M, w)$."
+          },
+          {
+            "label": "Keduanya sama saja, hanya soal selera.",
+            "nextId": "t10",
+            "insight": "Tidak persis sama. Di struktur sembarang yang memenuhi $\\tau(M, w)$, dua numeral berbeda boleh saja menamai objek yang sama, jadi $\\lnot (\\overline{i} = \\overline{m})$ tidak selalu mengikuti. Sebaliknya $\\overline{i} < \\overline{m}$ mengikuti untuk $i < m$, sehingga rumusan dengan $<$ bisa dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang instruksi geser kiri. Mengapa kalimatnya dimulai dengan \"bila mesin membaca petak $x'$\" dan bukan \"bila mesin membaca petak $x$\"?",
+        "choices": [
+          {
+            "label": "Karena kita tak bisa menulis \"petak sebelum $x$\": bahasa tidak punya pengurangan atau fungsi pendahulu.",
+            "nextId": "t11",
+            "insight": "Tepat. Dengan memulai dari $x'$, petak tujuan cukup ditulis $x$. Harga yang dibayar: petak $0$ bukan penerus apa pun, sehingga perlu konjungsi kedua."
+          },
+          {
+            "label": "Karena mesin selalu membaca petak sesudah yang sebelumnya.",
+            "nextId": "t11",
+            "insight": "Bukan itu. Alasannya bahasa: $\\mathcal{L}_M$ hanya bisa \"menambah satu\". Kalimat geser kiri berbicara tentang petak $x'$ dan $x$ agar tidak memerlukan \"kurang satu\"."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apa yang dikatakan konjungsi kedua kalimat geser kiri?",
+        "choices": [
+          {
+            "label": "Bila mesin membaca petak $\\overline{0}$ dan diminta bergeser kiri, ia tetap di petak $\\overline{0}$, ganti keadaan, tulis $\\sigma'$, dan petak lain tetap.",
+            "nextId": "t12",
+            "insight": "Benar. Mesin tak bisa bergeser kiri dari petak $0$, jadi ia tetap di tempat. Formula tetapnya $\\varphi(\\overline{0}, y)$."
+          },
+          {
+            "label": "Bahwa mesin berhenti di petak nol.",
+            "nextId": "t12",
+            "insight": "Tidak. Mesin tidak berhenti; ia hanya tidak bergeser. Konfigurasinya berubah seperti biasa: keadaan menjadi $q_j$ dan petak $0$ berisi $\\sigma'$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, bagaimana kita mengatakan \"mesin suatu saat berhenti\"?",
+        "choices": [
+          {
+            "label": "Ada petak $x$ dan saat $y$ tempat keadaan dan simbol yang dibaca membentuk pasangan tanpa instruksi.",
+            "nextId": "t13",
+            "insight": "Benar: $\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$. Dengan keadaan berhenti $h$, cukup $\\exists x\\, \\exists y\\, Q_h(x, y)$."
+          },
+          {
+            "label": "Dengan kalimat \"untuk setiap saat, mesin berhenti\".",
+            "nextId": "t13",
+            "insight": "Itu terlalu kuat. Mesin berhenti pada suatu saat, bukan pada setiap saat. Yang kita butuhkan adalah kuantor eksistensial: ada saat $y$ seperti itu."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Kini kita punya $\\tau(M, w)$ dan $\\alpha(M, w)$. Yang akan dibuktikan di bagian berikutnya adalah: $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$ berhenti pada $w$. Bila itu benar, dan bila validitas bisa diputuskan oleh suatu mesin, apa yang akan terjadi? Renungkanlah sambil menunggu gedhogan pertama dari desa. Bacalah dulu; angklung bisa menunggu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Arum · Juru Tulis Si Ceret",
+    "authorHandle": "@arum_siceret",
+    "authorBio": "Siswi SMK mekatronika, Banyuwangi. Merakit Si Ceret, robot penuang kopi untuk festival desa. Cucu penabuh angklung paglak. Lebih percaya kalimat daripada mata.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Festival desa kemarin: robotku Si Ceret menuang kopi di deret meja, dan kakekku harus menabuh angklung di paglak TEPAT saat robot berhenti. Masalahnya, dari paglak beliau sama sekali tidak bisa melihat jalan desa. Solusiku: aku tulis robotnya jadi KALIMAT logika. Utas tentang menyatakan mesin Turing dalam logika orde pertama:",
+        "likes": "2,1 rb",
+        "reposts": "604"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kamusnya kecil. Untuk tiap keadaan mesin (warna pita robotku) ada satu predikat Q. Untuk tiap simbol (isi cangkir) ada satu predikat S. Dua-duanya punya dua isian: petak (meja ke berapa) dan saat (ketukan lesung ke berapa).",
+        "formula": "Q_q(x, y), \\qquad S_\\sigma(x, y)",
+        "likes": "811",
+        "reposts": "152"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bilangan? Tidak ada angka. Hanya 0 dan tanda petik (fungsi penerus). Tiga ditulis 0‴. Nol itu meja gapura DAN saat sebelum ketukan pertama. Isian pertama = tempat, isian kedua = waktu. Tanda < artinya \"di kiri\" atau \"sebelum\".",
+        "formula": "\\overline{0} = 0, \\quad \\overline{n+1} = \\overline{n}'",
+        "likes": "736",
+        "reposts": "131"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kalimat awal: robot di keadaan awal di petak 1 pada saat 0; petak 0 berisi tanda ▷; petak 1..k berisi masukan; SEMUA petak sesudahnya kosong. Yang terakhir satu kalimat dengan \"untuk setiap\". Pita tak berujung, kalimatnya tetap satu.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_\\triangleright(\\overline{0}, \\overline{0}) \\land \\dots \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))",
+        "likes": "690",
+        "reposts": "118",
+        "reply": {
+          "handle": "@haris_ngopi",
+          "displayName": "Kang Haris · Panitia Festival",
+          "time": "3 jam",
+          "text": "Pantas semalam bukunya tebal sekali Tapi hasilnya pas, angklung bunyi di ketukan ketiga."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Tiap instruksi = satu kalimat jika-maka. Geser kanan: kalau saat y di keadaan qi membaca σ di petak x, maka saat y′ di keadaan qj membaca petak x′, petak x berisi σ′, dan petak lain TETAP. Bagian \"petak lain tetap\" itu wajib. Sepupuku yang 9 tahun yang menemukannya.",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "likes": "1,2 rb",
+        "reposts": "287",
+        "reply": {
+          "handle": "@ilham_kemiren",
+          "displayName": "Ilham",
+          "time": "3 jam",
+          "text": "Soalnya Mbah kan nggak lihat. Kalau nggak ditulis, cangkir di meja tujuh bisa saja kosong sendiri.",
+          "nestedReply": {
+            "handle": "@arum_siceret",
+            "displayName": "Arum · Juru Tulis Si Ceret",
+            "time": "2 jam",
+            "text": "Betul. Bagi yang cuma membaca, yang tidak ditulis bisa saja terjadi. Namanya formula tetap φ(x, y)."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian paling licik: geser KIRI. Bahasa kita tidak punya \"kurang satu\". Jadi kalimatnya dibalik: kalau membaca petak x′, berikutnya membaca petak x. Untuk petak 0 (tak ada yang di kirinya) ada kalimat khusus: geser kiri di sana artinya diam.",
+        "formula": "Q_{q_i}(x', y) \\land S_\\sigma(x', y) \\to Q_{q_j}(x, y') \\land \\dots",
+        "likes": "944",
+        "reposts": "201"
+      },
+      {
+        "index": 7,
+        "text": "6/ Kalimat berhenti: kumpulkan semua pasangan (keadaan, simbol) yang TIDAK punya instruksi. Lalu tulis: ada petak x dan saat y tempat salah satu pasangan itu terjadi. Kalau mesinnya punya keadaan berhenti h, cukup: ada petak dan saat ketika mesin di keadaan h.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)",
+        "likes": "1,0 rb",
+        "reposts": "233"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa repot? Karena bab ini mau membuktikan bahwa tak ada mesin yang bisa memutuskan validitas kalimat logika orde pertama. Kalimat τ(M, w) → α(M, w) akan valid tepat bila mesinnya berhenti. Itu dibuktikan di bagian berikut. Hari ini cukup: mesin bisa dibaca tanpa dilihat. Kakekku: \"Isun sing weruh. Isun maca.\"",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "likes": "2,4 rb",
+        "reposts": "715"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari deret meja kopi di Kemiren.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tak terlihat masih bisa dibaca, asal kalimatnya jujur.",
+        "resonance": "Perilaku $M$ pada $w$ dicerminkan oleh konsekuensi semantik kalimat $\\tau(M, w)$."
+      },
+      {
+        "number": "02",
+        "text": "Satu nama boleh memikul dua tugas, bila kursinya berbeda.",
+        "resonance": "$\\overline{n}$ menamai petak dan saat; argumen pertama $Q_q(x, y)$ adalah petak, argumen kedua adalah saat."
+      },
+      {
+        "number": "03",
+        "text": "Setiap bilangan bisa dipanggil dari nol, satu petik demi satu petik.",
+        "resonance": "$\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$."
+      },
+      {
+        "number": "04",
+        "text": "Yang tak berujung cukup disebut dengan satu kata: setiap.",
+        "resonance": "$\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$ memerikan tak berhingga banyak petak kosong."
+      },
+      {
+        "number": "05",
+        "text": "Katakan juga apa yang tidak berubah.",
+        "resonance": "Formula tetap $\\varphi(x, y)$: selain di petak $x$, isi pita pada saat $y'$ sama dengan pada saat $y$."
+      },
+      {
+        "number": "06",
+        "text": "Bila tak bisa melangkah mundur, bicaralah dari tempat sesudahnya.",
+        "resonance": "Kalimat geser kiri memakai $Q_{q_i}(x', y) \\to Q_{q_j}(x, y')$ karena tak ada fungsi pendahulu."
+      },
+      {
+        "number": "07",
+        "text": "Berhenti adalah saat ketika tak ada lagi aturan.",
+        "resonance": "$\\alpha(M, w)$: ada $x, y$ dengan $Q_q(x, y) \\land S_\\sigma(x, y)$ untuk suatu $\\langle q, \\sigma \\rangle$ tanpa instruksi."
+      },
+      {
+        "number": "08",
+        "text": "Menyalin aturan tidak menuntut tahu akhirnya.",
+        "resonance": "$\\tau(M, w)$ dan $\\alpha(M, w)$ ditulis secara mekanis dari $M$ dan $w$, tanpa menjalankan mesinnya."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Menunggu Ketukan Ketiga di Paglak",
+    "subtitle": "Pikiran seorang penabuh angklung tua di paglak tengah sawah, pada sore festival ketika ia harus menabuh tepat saat robot cucunya berhenti, tanpa bisa melihat jalan desa",
+    "paragraphs": [
+      "Angin dari Ijen dingin juga sore ini, kiling di ujung tiang berdengung terus, dulu waktu muda isun main angklung di paglak ini sampai tangan pegal, orang panen di bawah tertawa-tawa, sekarang isun disuruh menunggu robot, robot cucu sendiri, lucu, Arum bilang Mbah tidak usah melihat, Mbah baca saja, buku tulis cokelat ini isinya huruf Q dan S dan nol yang diberi petik-petik seperti torehan bambu di lumbung, isun ingat nenek mereka menoreh bambu itu tiap karung gabah masuk, nol, nol petik, nol petik petik, ternyata cara menghitung paling tua masih dipakai cucu yang sekolah mesin.",
+      "Ketukan nol, hijau di meja satu, cangkirnya penuh, ada aturan untuk itu, maju, ketukan satu hijau di meja dua, penuh lagi, maju, ketukan dua hijau di meja tiga, meja tiga kosong, kata kalimat yang ada setiapnya itu, semua meja sesudah meja dua kosong, jadi isi, jadi merah, diam, ketukan tiga merah di meja tiga, cangkirnya penuh, aturan untuk merah tidak ada, berarti berhenti, isun baca lagi dari atas, sama, Ilham tanya meja dua di barat meja lima, ya di barat, dua kalimat pertama itu sudah cukup, aneh, isun tidak melihat apa-apa tapi isun tahu, seperti tahu hujan akan turun dari bau tanah.",
+      "Dari jauh lesung mulai, Mbok Sri pasti yang pegang alu paling depan, satu, angklung isun angkat, dua, jangan cepat-cepat, kalimatnya bilang tiga, tiga, sekarang, bunyi, tamu di pematang menoleh, dari jalan desa ada sorak, berarti cocok, berarti Kitab itu jujur, tapi Arum tadi pagi tanya, kalau ada robot yang tak pernah berhenti, Mbah tahu dari mana, isun tidak jawab, isun juga tidak tahu, mungkin ada hal yang tetap tak bisa dibaca meski kalimatnya jujur, sudahlah, lenteranya isun nyalakan dulu, langit sudah gelap, bintangnya banyak sekali, seperti cangkir-cangkir kecil yang berjajar tanpa ujung."
+    ]
+  },
+  "song": {
+    "title": "Isun Maca",
+    "artist": "Paglak Kemiren",
+    "album": "Almanak Ketakterputusan · Lagu Keenam",
+    "tempo": "96 BPM · Irama kendang kempul",
+    "keySignature": "A Minor",
+    "coverImage": "/images/mesin-turing-dalam-kalimat/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di jalan desa meja berjajar,",
+          "cangkir kopi rapi sebaris lebar,",
+          "Si Ceret meluncur di rel kuningan,",
+          "satu ketukan, satu tujuan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mbah di paglak tak bisa melihat,",
+          "atap rumah menutup rapat,",
+          "cucunya menulis kata yang sedikit,",
+          "nol dan petik, nol dan petik."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Isun maca, isun maca,",
+          "Q dan S di setiap ketukan,",
+          "tak usah mata, cukup kata,",
+          "kalimat jujur jadi pegangan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Hijau di cangkir yang penuh, maju,",
+          "hijau di cangkir kosong, tuang dulu,",
+          "meja yang lain jangan berganti,",
+          "tulis juga yang tetap di sini."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tak ada kata kurang satu,",
+          "aturan mundur dibalik begitu,",
+          "ada meja, ada ketukan,",
+          "tempat aturan tak lagi berjalan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Ketukan ketiga, angklung berbunyi,", "isun sing weruh, isun maca lagi."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama kendang kempul, musik populer berbahasa Osing yang lahir di Banyuwangi: kendang yang lincah, kempul yang menandai akhir frasa, kluncing yang berdenting, dan biola yang melengking seperti pada iringan gandrung. Bait-bait awal dinyanyikan ringan, seperti orang bercerita di depan meja kopi. Reff memasukkan angklung bambu, dimainkan dengan pola berulang yang mengingatkan pada angklung paglak di tengah sawah, dan baris \"isun maca\" dinyanyikan bersahut-sahutan. Bridge hampir tanpa kendang; yang terdengar hanya ketukan lesung yang ditirukan dengan kayu, tiga kali, pelan. Outro ditutup dengan satu sapuan angklung panjang yang dibiarkan bergaung, seperti bunyi yang dikirim dari paglak ke jalan desa yang tak terlihat."
+  },
+  "guidedImagery": {
+    "title": "Dari Deret Meja Kopi ke Paglak di Tengah Sawah",
+    "intro": "Duduklah dengan nyaman, punggung tegak tapi santai, tangan di pangkuan. Kita akan berjalan menyusuri jalan desa Osing pada hari festival, lalu naik ke sebuah paglak di tengah sawah, dan merasakan bagaimana sebuah mesin bisa diketahui tanpa dilihat.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Deret Meja di Jalan Desa",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan dirimu berdiri di gapura barat sebuah desa. Di depanmu, jalan lurus diapit rumah-rumah beratap tinggi, dan di depan setiap rumah ada satu meja dengan cangkir kopi. Hitung pelan meja-meja itu dari gapura: nol, satu, dua, tiga. Rasakan bahwa deret itu tak tampak ujungnya. Tariklah napas.",
+        "sensoryCue": "Hirup aroma kopi yang baru disangrai, hangat dan sedikit berasap.",
+        "image": "/images/mesin-turing-dalam-kalimat/guided-1.webp",
+        "conceptAnchor": "Pita mesin Turing dengan petak $0, 1, 2, \\dots$; petak $0$ berisi $\\triangleright$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Robot dengan Pita di Leher",
+        "durationSeconds": 35,
+        "prompt": "Lihat sebuah robot kecil dari bambu dan kuningan berdiri di meja pertama. Di lehernya ada pita hijau. Setiap kali terdengar ketukan lesung, robot itu melihat cangkir di depannya, lalu maju atau menuang. Perhatikan bahwa yang menentukan langkahnya hanya dua hal: warna pitanya dan isi cangkir di depannya.",
+        "sensoryCue": "Dengar bunyi lesung dari kejauhan, berat dan teratur: thok, thok, thok.",
+        "conceptAnchor": "Keadaan $q$, simbol yang dibaca $\\sigma$, dan instruksi $\\delta(q, \\sigma)$; satu ketukan adalah satu langkah."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Menuliskan yang Terlihat",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan kau memegang buku tulis. Kau hanya boleh memakai sedikit kata: satu kata untuk setiap warna pita, satu kata untuk setiap isi cangkir, nol, dan tanda petik. Tuliskan dalam hati: pada ketukan nol, pita hijau di meja satu. Rasakan betapa sederhana kata-katanya, dan betapa tepat artinya.",
+        "sensoryCue": "Rasakan tekstur kertas buku tulis di bawah telapak tanganmu, sedikit kasar.",
+        "conceptAnchor": "Predikat $Q_q(x, y)$ dan $S_\\sigma(x, y)$, numeral $\\overline{n}$; misalnya $Q_{q_0}(\\overline{1}, \\overline{0})$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Yang Tidak Berubah",
+        "durationSeconds": 40,
+        "prompt": "Lihat lagi deret meja. Robot hanya menyentuh satu cangkir setiap ketukan. Semua cangkir lain diam. Ucapkan dalam hati: semua meja yang lain tetap seperti tadi. Sadari bahwa kalimat ini sering terlupa, padahal tanpa kalimat ini, orang yang hanya membaca tidak tahu bahwa cangkir-cangkir itu diam.",
+        "sensoryCue": "Rasakan keheningan cangkir-cangkir yang tidak disentuh, seperti napas yang tertahan.",
+        "conceptAnchor": "Formula tetap $\\varphi(x, y)$: selain di petak $x$, isi pita pada saat $y'$ sama dengan pada saat $y$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Naik ke Paglak",
+        "durationSeconds": 45,
+        "prompt": "Kini berjalanlah ke sawah dan naiklah ke paglak, dangau bambu di atas tiang yang tinggi. Dari sini jalan desa tak terlihat. Bukalah buku tulismu dan bacalah pelan-pelan, ketukan demi ketukan, sampai kau menemukan saat ketika tak ada aturan yang berlaku. Di saat itulah, angkat angklungmu. Biarkan bunyinya mengalir ke desa yang tak terlihat. Lalu bernapaslah perlahan dan kembalilah ke ruanganmu.",
+        "sensoryCue": "Dengar dengung kiling bambu di ujung tiang dan rasakan angin sawah di pipimu.",
+        "conceptAnchor": "Kalimat berhenti $\\alpha(M, w)$; bagian berikutnya membuktikan bahwa $\\tau(M, w) \\vDash \\alpha(M, w)$ bila $M$ berhenti pada $w$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang cara menyatakan mesin Turing dalam logika orde pertama: apa isi bahasa $\\mathcal{L}_M$, mengapa ada numeral, bagaimana membaca $Q_q(x, y)$ dan $S_\\sigma(x, y)$, kalimat-kalimat apa saja yang membentuk $\\tau(M, w)$, apa itu formula tetap $\\varphi(x, y)$, mengapa geser kiri ditulis berbeda, bagaimana kalimat berhenti $\\alpha(M, w)$ disusun, jebakan yang lazim, serta tempat bagian ini dalam bukti bahwa masalah keputusan tak terpecahkan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa tujuan bagian ini?",
+        "answer": "Untuk setiap mesin Turing $M$ dan masukan $w$, menuliskan dua kalimat logika orde pertama: $\\tau(M, w)$ yang memerikan jalannya $M$ pada $w$, dan $\\alpha(M, w)$ yang berkata \"$M$ suatu saat berhenti\". Kedua kalimat ini nanti dipakai untuk mereduksi masalah penghentian ke masalah keputusan.",
+        "formula": "M, w \\leadsto \\tau(M, w), \\ \\alpha(M, w)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa saja lambang di bahasa $\\mathcal{L}_M$?",
+        "answer": "Predikat dua tempat $Q_q$ untuk setiap keadaan $q$, predikat dua tempat $S_\\sigma$ untuk setiap simbol $\\sigma$, konstanta $0$, fungsi satu tempat $'$ (penerus), dan predikat dua tempat $<$.",
+        "formula": "\\{Q_q\\}_{q \\in Q} \\cup \\{S_\\sigma\\}_{\\sigma \\in \\Sigma} \\cup \\{0, \\ ', \\ <\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa bahasanya bergantung pada mesin?",
+        "answer": "Karena setiap keadaan dan setiap simbol mesin mendapat predikatnya sendiri. Mesin dengan lima keadaan dan tiga simbol memberi lima predikat $Q_q$ dan tiga predikat $S_\\sigma$. Karena itu bahasanya ditulis $\\mathcal{L}_M$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti $Q_q(\\overline{m}, \\overline{n})$?",
+        "answer": "Setelah $n$ langkah, $M$ berada di keadaan $q$ dan membaca petak ke-$m$. Satu predikat sekaligus mencatat keadaan dan posisi kepala baca-tulis."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa arti $S_\\sigma(\\overline{m}, \\overline{n})$?",
+        "answer": "Setelah $n$ langkah, petak ke-$m$ berisi simbol $\\sigma$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu numeral $\\overline{n}$?",
+        "answer": "Term kanonik untuk bilangan $n$: $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$. Jadi $\\overline{3}$ adalah $0'''$. Garis di atas adalah singkatan kita; di dalam bahasa yang ada hanyalah $0$ dan $'$.",
+        "formula": "\\overline{3} = 0'''"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa penerus ditulis $x'$, bukan $'(x)$?",
+        "answer": "Itu kebiasaan yang dipakai naskah: lambang fungsi penerus ditulis sesudah argumennya dan tanda kurungnya ditiadakan, supaya numeral seperti $0''$ mudah dibaca."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $<$ punya dua arti?",
+        "answer": "Di antara petak, $<$ berarti \"di kiri\"; di antara saat, ia berarti \"sebelum\". Keduanya cocok karena petak dan saat sama-sama dinomori bilangan asli dari $0$, dan argumen di dalam $Q_q$ atau $S_\\sigma$ menentukan mana yang dimaksud."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Kalimat apa saja yang membentuk $\\tau(M, w)$?",
+        "answer": "Dua aksioma tentang bilangan dan $<$, yaitu $\\forall x\\, (x < x')$ dan transitivitas; tiga aksioma konfigurasi masukan, yaitu keadaan awal, isi pita awal, dan sisa pita kosong; serta satu kalimat untuk setiap instruksi $M$. $\\tau(M, w)$ adalah konjungsi semuanya."
+      },
+      {
+        "id": "faq-10",
+        "category": "Dasar",
+        "question": "Mengapa mesin dimulai di petak 1, bukan petak 0?",
+        "answer": "Karena petak $0$ selalu berisi simbol awal $\\triangleright$ dan masukan dimulai di petak $1$, mengikuti konvensi mesin Turing di Bab 31. Kalimatnya: $Q_{q_0}(\\overline{1}, \\overline{0})$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0})"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah formula tetap $\\varphi(x, y)$ benar-benar perlu?",
+        "answer": "Ya. Tanpa $\\varphi(x, y)$, kalimat instruksi hanya berbicara tentang petak yang dibaca dan petak tempat kepala berpindah. Tidak ada yang memaksa petak-petak lain tetap isinya, sehingga dari $\\tau(M, w)$ kita tidak bisa menurunkan isi petak-petak itu pada saat-saat berikutnya.",
+        "formula": "\\forall z\\, \\big(((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y')\\big)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah kalimat geser kiri ditulis dengan $x - 1$?",
+        "answer": "Tidak. $\\mathcal{L}_M$ tidak punya pengurangan maupun fungsi pendahulu. Karena itu kalimatnya berbunyi \"bila membaca petak $x'$, maka berikutnya membaca petak $x$\", ditambah konjungsi khusus untuk petak $\\overline{0}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Simbol kosong $0$ dan konstanta $0$ itu sama?",
+        "answer": "Tidak. Di indeks $S_0$, $0$ adalah simbol kosong pada pita. Di dalam argumen, $0$ adalah konstanta bahasa yang menamai petak paling kiri atau saat awal. Jadi $S_0(x, \\overline{0})$ berarti \"pada saat awal, petak $x$ kosong\"."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\tau(M, w)$ \"menjalankan\" mesin?",
+        "answer": "Tidak. $\\tau(M, w)$ adalah sebuah kalimat berhingga. Ia tidak berjalan dan tidak berhenti. Yang mencerminkan jalannya mesin adalah konsekuensi semantiknya: kalimat-kalimat yang benar di setiap struktur yang memenuhi $\\tau(M, w)$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana $\\alpha(M, w)$ disusun?",
+        "answer": "Kumpulkan himpunan $X$ semua pasangan $\\langle q, \\sigma \\rangle$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Lalu $\\alpha(M, w)$ berkata: ada petak $x$ dan saat $y$ sehingga untuk salah satu pasangan itu, $Q_q(x, y) \\land S_\\sigma(x, y)$.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana bila mesinnya punya keadaan berhenti $h$?",
+        "answer": "Maka $\\alpha(M, w)$ cukup ditulis $\\exists x\\, \\exists y\\, Q_h(x, y)$: ada saat ketika mesin berada di keadaan $h$.",
+        "formula": "\\exists x\\, \\exists y\\, Q_h(x, y)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa isi proposisi di bagian ini, dan bagaimana membuktikannya?",
+        "answer": "Bila $m < k$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$. Naskah menyerahkannya sebagai latihan dengan petunjuk induksi pada $k - m$. Untuk selisih $1$, pakai $\\forall x\\, (x < x')$. Untuk selisih lebih besar, pakai hipotesis induksi untuk $\\overline{m} < \\overline{k-1}$, langkah dasar untuk $\\overline{k-1} < \\overline{k}$, lalu transitivitas.",
+        "formula": "m < k \\implies \\tau(M, w) \\vDash \\overline{m} < \\overline{k}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah $\\tau(M, w)$ bisa ditulis tanpa menjalankan $M$?",
+        "answer": "Bisa, dan itu penting. Setiap kalimat dalam $\\tau(M, w)$ dan $\\alpha(M, w)$ dibaca langsung dari deskripsi $M$ dan dari $w$ dengan pola tetap. Penyusunannya mekanis, sehingga bisa dipakai dalam reduksi masalah penghentian ke masalah keputusan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa yang diwakili formula tetap?",
+        "answer": "Pertanyaan Ilham: \"siapa yang menjamin cangkir di meja tujuh tidak tiba-tiba kosong?\" Bagi Mbah Wiro yang hanya membaca, apa yang tidak ditulis bisa saja terjadi. Formula tetap menuliskan bahwa semua meja selain meja kerja Si Ceret tidak berubah, persis seperti $\\varphi(x, y)$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa Mbah Wiro di paglak, bukan di jalan desa?",
+        "answer": "Karena inti bagian ini adalah mengetahui jalannya mesin tanpa melihatnya, hanya dari kalimat. Mbah Wiro mewakili pembaca yang hanya punya $\\tau(M, w)$ dan harus menurunkan apa yang terjadi. Apakah penurunan itu selalu tepat dibuktikan di bagian berikutnya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang cara menyatakan mesin Turing dengan kalimat logika orde pertama, bagian keenam bab Undecidability di Open Logic: penjelasan pembuka tentang bahasa yang dibutuhkan, definisi bahasa $\\mathcal{L}_M$, daftar kalimat yang membentuk $\\tau(M, w)$ termasuk formula tetap $\\varphi(x, y)$ dan kalimat untuk instruksi geser kanan, geser kiri, dan diam, kalimat berhenti $\\alpha(M, w)$, serta proposisi tentang urutan numeral dan latihannya. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, dua nol, mengapa geser kiri ditulis berbeda, satu jalan menyelesaikan latihan, mengapa formula tetap pada geser kiri ditulis $\\varphi(x', y)$, sifat mekanis konstruksi ini, tautan ke bagian sekitarnya, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Penjelasan Pembuka (terjemahan naskah)",
+        "body": "Untuk menyatakan mesin Turing dan perilakunya dengan kalimat logika orde pertama, kita harus mendefinisikan bahasa yang cocok. Bahasa itu terdiri dari dua bagian: predikat untuk memerikan konfigurasi mesin, dan ekspresi untuk menomori langkah eksekusi (\"saat\") serta posisi pada pita.\nKita memperkenalkan dua jenis predikat, keduanya dua tempat: untuk setiap keadaan $q$, sebuah predikat $Q_q$, dan untuk setiap simbol pita $\\sigma$, sebuah predikat $S_\\sigma$. Yang pertama memungkinkan kita memerikan keadaan $M$ dan posisi kepala pitanya; yang kedua memungkinkan kita memerikan isi pita.\nUntuk menyatakan posisi kepala pita dan banyaknya langkah yang telah dijalankan, kita perlu cara menyatakan bilangan. Ini dilakukan dengan sebuah konstanta $0$ dan fungsi satu tempat $'$, fungsi penerus. Menurut kebiasaan, fungsi ini ditulis sesudah argumennya (dan tanda kurungnya kita tiadakan).\nUntuk setiap bilangan $n$ ada term kanonik $\\overline{n}$, numeral untuk $n$, yang mewakilinya di $\\mathcal{L}_M$. $\\overline{0}$ adalah $0$, $\\overline{1}$ adalah $0'$, $\\overline{2}$ adalah $0''$, dan seterusnya. Lebih formal: $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$. Term $\\overline{0}$, yaitu $0$, menamai posisi paling kiri pada pita sekaligus saat sebelum langkah eksekusi pertama (konfigurasi awal). Term $\\overline{1}$, yaitu $0'$, menamai petak di sebelah kanan petak paling kiri, dan saat sesudah langkah eksekusi pertama, dan seterusnya.\nKita juga memperkenalkan predikat $<$ untuk menyatakan urutan posisi pita (ketika ia berarti \"di kiri\") sekaligus urutan langkah eksekusi (ketika ia berarti \"sebelum\").\nSetelah bahasanya siap, kita mendaftar \"aksioma\" $\\tau(M, w)$, yaitu kalimat-kalimat yang bersama-sama memerikan perilaku $M$ ketika dijalankan pada masukan $w$. Akan ada kalimat yang menetapkan syarat bagi $0$, $'$, dan $<$, kalimat yang memerikan konfigurasi masukan, dan kalimat yang memerikan konfigurasi $M$ sesudah ia menjalankan sebuah instruksi tertentu.",
+        "formula": "\\overline{0} = 0, \\qquad \\overline{n+1} = \\overline{n}'"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahasa $\\mathcal{L}_M$",
+        "body": "Diberikan mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, bahasa $\\mathcal{L}_M$ terdiri atas:\n1. Predikat dua tempat $Q_q(x, y)$ untuk setiap keadaan $q \\in Q$. Secara intuitif, $Q_q(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, $M$ berada di keadaan $q$ dan membaca petak ke-$m$\".\n2. Predikat dua tempat $S_\\sigma(x, y)$ untuk setiap simbol $\\sigma \\in \\Sigma$. Secara intuitif, $S_\\sigma(\\overline{m}, \\overline{n})$ menyatakan \"setelah $n$ langkah, petak ke-$m$ berisi simbol $\\sigma$\".\n3. Sebuah konstanta $0$.\n4. Sebuah fungsi satu tempat $'$.\n5. Sebuah predikat dua tempat $<$.",
+        "formula": "\\mathcal{L}_M = \\{Q_q : q \\in Q\\} \\cup \\{S_\\sigma : \\sigma \\in \\Sigma\\} \\cup \\{0, \\ ', \\ <\\}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Aksioma tentang Bilangan dan $<$",
+        "body": "Kalimat-kalimat yang memerikan kerja mesin Turing $M$ pada masukan $w = \\sigma_{i_1} \\dots \\sigma_{i_k}$ adalah sebagai berikut.\n1. Aksioma yang memerikan bilangan dan $<$:\n(a) Kalimat yang berkata bahwa setiap bilangan lebih kecil daripada penerusnya: $\\forall x\\, (x < x')$.\n(b) Kalimat yang menjamin bahwa $<$ transitif: $\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)$.",
+        "formula": "\\forall x\\, (x < x') \\qquad \\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Aksioma tentang Konfigurasi Masukan",
+        "body": "2. Aksioma yang memerikan konfigurasi masukan:\n(a) Setelah $0$ langkah, sebelum mesin mulai, $M$ berada di keadaan awal $q_0$ dan membaca petak $1$: $Q_{q_0}(\\overline{1}, \\overline{0})$.\n(b) $k + 1$ petak pertama berisi simbol $\\triangleright, \\sigma_{i_1}, \\dots, \\sigma_{i_k}$: $S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$.\n(c) Selebihnya, pita kosong: $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\qquad S_{\\triangleright}(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0}) \\qquad \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Formula Tetap $\\varphi(x, y)$",
+        "body": "3. Aksioma yang memerikan peralihan dari satu konfigurasi ke konfigurasi berikutnya.\nUntuk keperluan berikut, misalkan $\\varphi(x, y)$ adalah konjungsi semua formula berbentuk $\\forall z\\, (((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y'))$, dengan $\\sigma \\in \\Sigma$. Kita memakai $\\varphi(\\overline{m}, \\overline{n})$ untuk menyatakan \"selain di petak $m$, pita setelah $n+1$ langkah sama dengan setelah $n$ langkah\".",
+        "formula": "\\forall z\\, \\big(((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y')\\big)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Instruksi Geser Kanan",
+        "body": "(a) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$, kalimat di bawah. Kalimat ini berkata bahwa bila, setelah $y$ langkah, mesin berada di keadaan $q_i$ dan membaca petak $x$ yang berisi simbol $\\sigma$, maka setelah $y+1$ langkah mesin membaca petak $x+1$, berada di keadaan $q_j$, petak $x$ kini berisi $\\sigma'$, dan setiap petak selain $x$ berisi simbol yang sama seperti setelah $y$ langkah.",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Instruksi Geser Kiri",
+        "body": "(b) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', L \\rangle$, kalimat di bawah.\nLuangkan waktu untuk memikirkan cara kerjanya: sekarang kita tidak memulai dengan \"bila membaca petak $x$ ...\" tetapi \"bila membaca petak $x+1$ ...\". Geser ke kiri berarti pada langkah berikutnya mesin membaca petak $x$. Tetapi petak yang ditulisi adalah $x+1$. Kita melakukannya dengan cara ini karena kita tidak punya pengurangan atau fungsi pendahulu.\nPerhatikan bahwa bilangan berbentuk $x+1$ adalah $1, 2, \\dots$, jadi ini tidak mencakup kasus ketika mesin membaca petak $0$ dan diminta bergeser ke kiri (yang tentu tidak bisa dilakukannya; ia hanya tetap di tempat). Kasus khusus itu diurus konjungsi kedua: ia berkata bahwa bila, setelah $y$ langkah, mesin membaca petak $0$ di keadaan $q_i$ dan petak $0$ berisi simbol $\\sigma$, maka setelah $y+1$ langkah ia masih membaca petak $0$, kini berada di keadaan $q_j$, simbol di petak $0$ adalah $\\sigma'$, dan petak-petak selain petak $0$ berisi simbol yang sama seperti setelah $y$ langkah.",
+        "formula": "\\begin{aligned} & \\forall x\\, \\forall y\\, \\big((Q_{q_i}(x', y) \\land S_{\\sigma}(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))\\big) \\land {} \\\\ & \\forall y\\, \\big((Q_{q_i}(\\overline{0}, y) \\land S_{\\sigma}(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y))\\big) \\end{aligned}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Instruksi Diam",
+        "body": "(c) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', N \\rangle$, kalimat di bawah.",
+        "formula": "\\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)"
+      },
+      {
+        "kind": "defn",
+        "title": "Kalimat $\\tau(M, w)$",
+        "body": "Misalkan $\\tau(M, w)$ adalah konjungsi semua kalimat di atas untuk mesin Turing $M$ dan masukan $w$.",
+        "formula": "\\tau(M, w)"
+      },
+      {
+        "kind": "defn",
+        "title": "Kalimat $\\alpha(M, w)$",
+        "body": "Untuk menyatakan bahwa $M$ suatu saat berhenti, kita harus menemukan kalimat yang berkata \"setelah sejumlah langkah, fungsi transisi akan tak terdefinisi\". Misalkan $X$ himpunan semua pasangan $\\langle q, \\sigma \\rangle$ sehingga $\\delta(q, \\sigma)$ tak terdefinisi. Maka $\\alpha(M, w)$ adalah kalimat di bawah.\nBila kita memakai mesin Turing dengan keadaan berhenti $h$ yang ditentukan, keadaannya lebih mudah lagi: kalimat $\\alpha(M, w)$ berupa $\\exists x\\, \\exists y\\, Q_h(x, y)$ menyatakan bahwa mesin suatu saat berhenti.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\Big(\\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))\\Big)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Bila $m < k$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$.",
+        "formula": "m < k \\implies \\tau(M, w) \\vDash \\overline{m} < \\overline{k}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Latihan."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Buktikan proposisi di atas. (Petunjuk: pakai induksi pada $k - m$.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$Q_q(x, y)$ dibaca \"Q-q dari $x$ dan $y$\": setelah $y$ langkah, mesin di keadaan $q$ membaca petak $x$. $S_\\sigma(x, y)$ dibaca \"S-sigma dari $x$ dan $y$\": setelah $y$ langkah, petak $x$ berisi $\\sigma$. $x'$ dibaca \"$x$ aksen\" atau \"penerus $x$\". $\\overline{n}$ dibaca \"numeral $n$\". $\\triangleright$ adalah simbol awal di petak $0$, dan $0$ di indeks $S_0$ adalah simbol kosong. $R$, $L$, dan $N$ adalah arah geser: kanan, kiri, dan diam. Naskah menamai kalimat-kalimat utamanya dengan huruf Yunani: $\\tau(M, w)$, dibaca \"tau\", untuk pemerian jalannya mesin; $\\alpha(M, w)$, dibaca \"alfa\", untuk kalimat berhenti; dan $\\varphi(x, y)$, dibaca \"fi\", untuk formula tetap. $\\tau(M, w) \\vDash \\psi$ berarti $\\psi$ benar di setiap struktur yang memenuhi $\\tau(M, w)$.",
+        "formula": "Q_q(x, y), \\quad S_\\sigma(x, y), \\quad x', \\quad \\overline{n}, \\quad \\triangleright"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Nol",
+        "body": "Naskah memakai lambang $0$ untuk simbol kosong pada pita dan juga untuk konstanta bahasa. Di naskah aslinya konstanta dicetak dengan huruf khusus bahasa objek sehingga keduanya tampak berbeda. Cara aman membedakannya: $0$ yang menempel sebagai indeks $S_0$ adalah simbol pita; $0$ atau $\\overline{n}$ yang duduk sebagai argumen adalah term yang menamai bilangan.",
+        "formula": "S_0(x, \\overline{0})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Keadaan Masuk ke Nama Predikat",
+        "body": "Term-term di $\\mathcal{L}_M$ hanya menamai bilangan. Keadaan dan simbol pita tidak punya nama sebagai objek, jadi mereka \"dimasukkan\" ke nama predikat: satu $Q_q$ untuk setiap $q$, satu $S_\\sigma$ untuk setiap $\\sigma$. Karena $Q$ dan $\\Sigma$ berhingga, banyaknya predikat tetap berhingga, dan setiap kalimat tetap berhingga."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Satu Jalan Menyelesaikan Latihan",
+        "body": "Naskah tidak menuliskan bukti proposisi; berikut satu jalan yang mengikuti petunjuknya. Buktikan dengan induksi pada $d = k - m \\geq 1$.\nDasar ($d = 1$): $\\overline{k} = \\overline{m}'$, dan $\\forall x\\, (x < x')$ benar di setiap struktur yang memenuhi $\\tau(M, w)$, jadi $\\overline{m} < \\overline{m}'$ benar di sana.\nLangkah ($d \\to d + 1$): bila $k - m = d + 1$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k-1}$ menurut hipotesis induksi dan $\\tau(M, w) \\vDash \\overline{k-1} < \\overline{k}$ menurut kasus dasar. Aksioma transitivitas, yang juga benar di setiap struktur seperti itu, memberi $\\overline{m} < \\overline{k}$.",
+        "formula": "\\overline{m} < \\overline{k-1} \\land \\overline{k-1} < \\overline{k} \\Longrightarrow \\overline{m} < \\overline{k}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa \"Petak Lain\" Ditulis dengan $<$",
+        "body": "Di $\\varphi(x, y)$, \"$z$ bukan $x$\" ditulis $z < x \\lor x < z$. Naskah tidak menyebut alasannya. Satu alasan yang masuk akal: tak ada kalimat di $\\tau(M, w)$ yang memaksa dua numeral berbeda menamai objek berbeda, sedangkan proposisi di atas menjamin $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$ bila $i < m$. Dengan rumusan urutan, premis \"$z$ bukan $x$\" untuk dua numeral berbeda selalu bisa dipenuhi dari $\\tau(M, w)$.",
+        "formula": "i < m \\implies \\tau(M, w) \\vDash \\overline{i} < \\overline{m} \\lor \\overline{m} < \\overline{i}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa $\\varphi(x', y)$ pada Geser Kiri",
+        "body": "Pada konjungsi pertama kalimat geser kiri, petak yang ditulisi adalah $x'$, bukan $x$. Karena itu formula tetapnya $\\varphi(x', y)$, yaitu \"selain di petak yang ditulisi, pita tidak berubah\". Seandainya dipasang $\\varphi(x, y)$, formula itu akan menjaga semua petak selain $x$, termasuk $x'$, sehingga bila $\\sigma' \\neq \\sigma$ petak $x'$ diminta berisi $\\sigma$ sekaligus $\\sigma'$ pada saat $y'$, dan tak ada yang menjamin isi petak $x$. Bagian Verifikasi Representasi memakai rumusan yang sama, $\\varphi(\\overline{l}', \\overline{n})$, saat menurunkan konfigurasi berikutnya.",
+        "formula": "\\dots \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Konstruksi yang Mekanis",
+        "body": "Bagian sebelumnya meminta agar $\\tau(M, w)$ dan $\\alpha(M, w)$ bisa diperikan secara efektif dari $M$ dan $w$. Konstruksi di sini memenuhinya: setiap kalimat dibaca dari satu bagian deskripsi mesin (keadaan awal, masukan, satu instruksi, atau daftar pasangan tanpa instruksi) dengan pola yang tetap. Kita tidak perlu menjalankan $M$ untuk menulisnya, apalagi tahu apakah $M$ berhenti."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bagian Sekitar",
+        "body": "Bagian sebelumnya, Masalah Keputusan, menggariskan rencana: tunjukkan bahwa $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ jika dan hanya jika $M$ berhenti pada $w$. Bagian ini menulis kedua kalimatnya. Bagian berikutnya, Verifikasi Representasi, membuktikan kedua arah: dengan induksi pada banyak langkah memakai kalimat konfigurasi $\\chi(M, w, n)$, dan dengan struktur berdomain $\\mathbb{N}$ yang menafsirkan predikat menurut jalannya mesin. Sesudah itu, bagian Masalah Keputusan Tak Terpecahkan menuntaskan reduksinya.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Penambah Satu Coretan",
+        "body": "Contoh di luar naskah. Ambil $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$. Untuk $w = 11$, $\\tau(M, w)$ adalah konjungsi dari $\\forall x\\, (x < x')$, transitivitas $<$, $Q_{q_0}(\\overline{1}, \\overline{0})$, $S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0})$, $\\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))$, dan dua kalimat instruksi:\n$\\forall x\\, \\forall y\\, ((Q_{q_0}(x, y) \\land S_1(x, y)) \\to (Q_{q_0}(x', y') \\land S_1(x, y') \\land \\varphi(x, y)))$ dan $\\forall x\\, \\forall y\\, ((Q_{q_0}(x, y) \\land S_0(x, y)) \\to (Q_{q_1}(x, y') \\land S_1(x, y') \\land \\varphi(x, y)))$.\nPasangan tanpa instruksi: $X = \\{\\langle q_0, \\triangleright \\rangle, \\langle q_1, \\triangleright \\rangle, \\langle q_1, 0 \\rangle, \\langle q_1, 1 \\rangle\\}$. Mesin ini berhenti setelah $3$ langkah di keadaan $q_1$, membaca $1$ di petak $3$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\leadsto Q_{q_0}(\\overline{2}, \\overline{1}) \\leadsto Q_{q_0}(\\overline{3}, \\overline{2}) \\leadsto Q_{q_1}(\\overline{3}, \\overline{3})"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Tulis Kalimat Instruksi",
+        "body": "Tulis kalimat di $\\tau(M, w)$ untuk instruksi $\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$, lengkap dengan kedua konjungsinya, dan sebutkan apa arti masing-masing bagiannya dalam kata-kata."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Kalimat Berhenti",
+        "body": "Sebuah mesin dengan $Q = \\{q_0, q_1, q_2\\}$ dan $\\Sigma = \\{\\triangleright, 0, 1\\}$ punya instruksi untuk pasangan $\\langle q_0, 0 \\rangle$, $\\langle q_0, 1 \\rangle$, $\\langle q_1, 1 \\rangle$, dan $\\langle q_2, 0 \\rangle$ saja. Tentukan $X$ dan tuliskan $\\alpha(M, w)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Masukan Kosong",
+        "body": "Tuliskan aksioma konfigurasi masukan bila $w$ adalah barisan kosong ($k = 0$). Kalimat mana yang berubah bentuk, dan mengapa mesin tetap dimulai dengan membaca petak $1$?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kitab Kalimat di Kemiren",
+        "body": "Di cerita, deret meja di jalan desa adalah pita, meja gapura dengan kendi tanah liat adalah petak $0$ berisi $\\triangleright$, cangkir kosong dan penuh adalah simbol $0$ dan $1$, pita hijau dan merah di leher Si Ceret adalah keadaan $q_0$ dan $q_1$, dan setiap ketukan gedhogan adalah satu langkah. Kitab Kalimat Arum adalah $\\tau(M, w)$ ditambah $\\alpha(M, w)$; pertanyaan Ilham tentang cangkir di meja tujuh adalah alasan adanya $\\varphi(x, y)$; dan Mbah Wiro di paglak adalah pembaca yang hanya punya kalimat, tanpa mata.",
+        "formula": "\\tau(M, w) \\to \\alpha(M, w)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Representing Turing Machines}\n\n\\begin{explain}\nIn order to represent Turing machines and their behavior by !!a{sentence}\nof first-order logic, we have to define a suitable language. The\nlanguage consists of two parts: !!{predicate}s for describing\nconfigurations of the machine, and expressions for numbering execution\nsteps (``moments'') and positions on the tape.\n\nWe introduce two kinds of !!{predicate}s, both of them 2-place: For\neach state~$q$, !!a{predicate}~$\\Obj Q_q$, and for each tape\nsymbol~$\\sigma$, !!a{predicate}~$\\Obj S_\\sigma$. The former allow us\nto describe the state of~$M$ and the position of its tape head, the\nlatter allow us to describe the contents of the tape.  \n\nIn order to express the positions of the tape head and the number of\nsteps executed, we need a way to express numbers. This is done using\n!!a{constant}~$\\Obj 0$, and a $1$-place function~$\\prime$, the\nsuccessor function. By convention it is written \\emph{after} its\nargument (and we leave out the parentheses).\n\nFor each number $n$ there is a canonical term~$\\num{n}$, the\n\\emph{numeral} for~$n$, which represents it in~$\\Lang L_M$. $\\num{0}$\nis $\\Obj 0$, $\\num{1}$ is $\\Obj 0'$, $\\num{2}$ is $\\Obj 0''$, and so\non. More formally:\n\\begin{align*}\n\\num{0} & = \\Obj 0 \\\\\n\\num{n+1} &= \\num{n}'\n\\end{align*}\nThe term $\\num{0}$, i.e., $\\Obj 0$ names the leftmost position on the\ntape as well as the time before the first execution step (the initial\nconfiguration). The term $\\num{1}$, i.e., $\\Obj 0'$ names the square\nto the right of the leftmost square, and the time after the first\nexecution step, and so on.\n\nWe also introduce !!a{predicate}~$<$ to express both the ordering of\ntape positions (when it means ``to the left of'') and execution steps\n(then it means ``before'').\n\nOnce we have the language in place, we list the ``axioms'' of $!T(M,\nw)$, i.e., the !!{sentence}s which, taken together, describe the\nbehavior of~$M$ when run on input~$w$.  There will be !!{sentence}s\nwhich lay down conditions on $\\Obj 0$, $\\prime$, and $<$,\n!!{sentence}s that describe the input configuration, and\n!!{sentence}s that describe what the configuration of $M$ is after it\nexecutes a particular instruction.\n\\end{explain}\n\n\\begin{defn}\n  \\ollabel{defn:tm-descr}\nGiven a Turing machine $M = \\tuple{Q, \\Sigma, q_0, \\delta}$, the\nlanguage~$\\Lang L_M$ consists of:\n\\begin{enumerate}\n\\item A two-place !!{predicate} $\\Obj Q_q(x, y)$ for every state~$q \\in\n  Q$.  Intuitively, $\\Obj Q_q(\\num{m}, \\num{n})$ expresses ``after $n$\n  steps, $M$ is in state~$q$ scanning the $m$th square.''\n\\item A two-place !!{predicate} $\\Obj S_\\sigma(x, y)$ for every\n  symbol~$\\sigma\\in \\Sigma$.  Intuitively, $\\Obj S_\\sigma(\\num{m},\n  \\num{n})$ expresses ``after $n$ steps, the $m$th square contains\n  symbol~$\\sigma$.''\n\\item A !!{constant} $\\Obj 0$\n\\item A one-place !!{function} $\\prime$\n\\item A two-place !!{predicate} $<$\n\\end{enumerate}\n\\end{defn}\n\nThe !!{sentence}s describing the operation of the Turing machine~$M$ on\ninput $w = \\sigma_{i_1}\\dots\\sigma_{i_k}$ are the following:\n\\begin{enumerate}\n\\item Axioms describing numbers and~$<$:\n\\begin{enumerate}\n\\item !!^a{sentence} that says that every number is less than its successor:\n\\[\n\\lforall[x][x < x']\n\\]\n\\item !!^a{sentence} that ensures that $<$ is transitive:\n\\[\n\\lforall[x][\\lforall[y][\\lforall[z][\n      ((x < y \\land y < z) \\lif x < z)]]]\n\\]\n\\end{enumerate}\n\\item Axioms describing the input configuration:\n\\begin{enumerate}\n\\item After $0$~steps---before the machine starts---$M$ is in\n  the initial state~$q_0$, scanning square~$1$:\n\\[\n\\Obj Q_{q_0}(\\num{1}, \\num{0})\n\\]\n\\item The first $k+1$ squares contain the symbols $\\TMendtape$,\n  $\\sigma_{i_1}$, \\dots, $\\sigma_{i_k}$:\n\\[\n\\Obj S_\\TMendtape(\\num{0}, \\num{0}) \\land\n\\Obj S_{\\sigma_{i_1}}(\\num{1}, \\num{0}) \\land\n\\dots \\land\n\\Obj S_{\\sigma_{i_k}}(\\num{k}, \\num{0})\n\\]\n\\item Otherwise, the tape is empty:\n\\[\n\\lforall[x][(\\num{k} < x \\lif \\Obj S_\\TMblank(x, \\num{0}))]\n\\]\n\\end{enumerate}\n\\item Axioms describing the transition from one configuration to\n  the next:\n\nFor the following, let $!A(x, y)$ be the conjunction of all !!{formula}s\nof the form\n\\[\n\\lforall[z][\n  (((z < x \\lor x < z) \\land \\Obj S_\\sigma(z, y))\n  \\lif \\Obj S_\\sigma(z, y'))]\n\\]\nwhere $\\sigma \\in \\Sigma$.  We use $!A(\\num{m},\\num{n})$ to express\n``other than at square~$m$, the tape after $n+1$ steps is the same as\nafter $n$ steps.''\n\\begin{enumerate}\n\\item \\ollabel{rep-right} For every instruction $\\delta(q_i, \\sigma) =\n  \\tuple{q_j, \\sigma', \\TMright}$, the !!{sentence}:\n\\begin{align*}\n& \\lforall[x][\\lforall[y][(\n   (\\Obj Q_{q_i}(x, y) \\land \\Obj S_{\\sigma}(x, y)) \\lif {}]] \\\\\n&\\qquad   (\\Obj Q_{q_j}(x', y') \\land \\Obj S_{\\sigma'}(x, y') \\land\n!A(x, y)))\n\\end{align*}\nThis says that if, after~$y$ steps, the machine is in state~$q_i$\nscanning square~$x$ which contains symbol~$\\sigma$, then after $y+1$\nsteps it is scanning square~$x+1$, is in state~$q_j$, square~$x$ now\ncontains~$\\sigma'$, and every square other than~$x$ contains the\nsame symbol as it did after~$y$ steps.\n\n\\item \\ollabel{rep-left} For every instruction $\\delta(q_i, \\sigma) =\n  \\tuple{q_j, \\sigma', \\TMleft}$, the !!{sentence}:\n\\begin{align*}\n& \\lforall[x][\\lforall[y][\n    ((\\Obj Q_{q_i}(x', y) \\land \\Obj S_{\\sigma}(x', y)) \\lif {}]]\\\\\n& \\qquad   (\\Obj Q_{q_j}(x, y') \\land \\Obj S_{\\sigma'}(x', y') \\land\n!A(x', y))) \\land {}\\\\\n& \\lforall[y][((\\Obj Q_{q_i}(\\num{0}, y) \\land \\Obj S_{\\sigma}(\\num{0},\n    y)) \\lif {}]\\\\\n& \\qquad (\\Obj Q_{q_j}(\\num{0}, y') \\land \\Obj S_{\\sigma'}(\\num{0},\n  y') \\land !A(\\num{0}, y)))\n\\end{align*}\nTake a moment to think about how this works: now we don't start with\n``if scanning square~$x$ \\dots'' but: ``if scanning square $x+1$\n\\dots'' A move to the left means that in the next step the machine is\nscanning square~$x$.  But the square that is written on is~$x+1$.  We\ndo it this way since we don't have subtraction or a predecessor\nfunction.\n\nNote that numbers of the form $x+1$ are $1$, $2$, \\dots, i.e., this\ndoesn't cover the case where the machine is scanning square~$0$ and is\nsupposed to move left (which of course it can't---it just stays\nput). That special case is covered by the second conjunction: it says\nthat if, after $y$ steps, the machine is scanning square~$0$ in state\n$q_i$ and square~$0$ contains symbol~$\\sigma$, then after $y+1$ steps\nit's still scanning square~$0$, is now in state~$q_j$, the symbol on\nsquare~$0$ is $\\sigma'$, and the squares other than square~$0$ contain\nthe same symbols they contained after $y$~steps.\n\\item \\ollabel{rep-stay} For every instruction $\\delta(q_i, \\sigma) =\n  \\tuple{q_j, \\sigma', \\TMstay}$, the !!{sentence}:\n\\begin{align*}\n& \\lforall[x][\\lforall[y][(\n   (\\Obj Q_{q_i}(x, y) \\land \\Obj S_{\\sigma}(x, y)) \\lif {}]] \\\\\n&\\qquad   (\\Obj Q_{q_j}(x, y') \\land \\Obj S_{\\sigma'}(x, y') \\land\n!A(x, y)))\n\\end{align*}\n\\end{enumerate}\n\\end{enumerate}\nLet $!T(M, w)$ be the conjunction of all the above !!{sentence}s for Turing\nmachine~$M$ and input~$w$.\n\nIn order to express that~$M$ eventually halts, we have to find a\n!!{sentence} that says ``after some number of steps, the transition\nfunction will be undefined.''  Let $X$~be the set of all pairs\n$\\tuple{q, \\sigma}$ such that~$\\delta(q, \\sigma)$ is undefined.  Let\n$!E(M, w)$ then be the !!{sentence}\n\\[\n\\lexists[x][\\lexists[y][(\\bigvee_{\\tuple{q, \\sigma} \\in\n      X}(\\Obj Q_q(x, y) \\land \\Obj S_\\sigma(x, y)))]]\n\\]\n\nIf we use a Turing machine with a designated halting state~$h$, it\nis even easier: then the !!{sentence}~$!E(M, w)$\n\\[\n\\lexists[x][\\lexists[y][\\Obj Q_h(x, y)]]\n\\]\nexpresses that the machine eventually halts.\n\n\\begin{prop}\n\\ollabel{prop:mlessk}\nIf $m < k$, then $!T(M, w) \\Entails \\num{m} < \\num{k}$\n\\end{prop}\n\n\\begin{proof}\nExercise.\n\\end{proof}\n\n\\begin{prob}\nProve \\olref[tur][und][rep]{prop:mlessk}.\n(Hint: use induction on $k-m$).\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "A Language for a Machine",
+        "text": "To represent a Turing machine by a first-order sentence, one uses two-place predicates for states and for tape symbols, a constant 0, a successor function written after its argument, and a predicate < ordering both tape positions and execution steps. Numerals name both squares and moments.",
+        "formula": "Q_q(\\overline{m}, \\overline{n}), \\quad S_\\sigma(\\overline{m}, \\overline{n})"
+      },
+      {
+        "heading": "The Axioms τ(M, w)",
+        "text": "The sentence τ(M, w) conjoins axioms saying that every number is less than its successor and that < is transitive, axioms describing the initial configuration, and one sentence per instruction describing the next configuration, with a frame condition φ(x, y) keeping other squares unchanged.",
+        "formula": "\\forall x\\, (x < x'), \\quad Q_{q_0}(\\overline{1}, \\overline{0})"
+      },
+      {
+        "heading": "Moving Left Without Subtraction",
+        "text": "Because the language has no predecessor, the sentence for a left move speaks of a machine scanning square x+1 and then scanning square x; a second conjunct handles the leftmost square, where a left move leaves the head in place.",
+        "formula": "Q_{q_i}(x', y) \\land S_\\sigma(x', y) \\to Q_{q_j}(x, y') \\land \\dots"
+      },
+      {
+        "heading": "The Halting Sentence",
+        "text": "α(M, w) says that at some square and some step, the machine is in a state reading a symbol for which the transition function is undefined; with a designated halting state h it simply says the machine is in h at some point. If m < k, τ(M, w) entails that the numeral for m is less than the numeral for k.",
+        "formula": "\\exists x\\, \\exists y\\, Q_h(x, y)"
+      }
+    ]
+  }
+}

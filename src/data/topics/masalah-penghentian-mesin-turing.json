@@ -1,0 +1,1680 @@
+{
+  "sectionId": "tur-und-hal",
+  "slug": "masalah-penghentian-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Sabuk Kulit yang Tak Bisa Diramal Ujungnya",
+  "originalTitle": "The Halting Problem",
+  "texPath": "content/turing-machines/undecidability/halting-problem.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/halting-problem.tex",
+  "concepts": [
+    {
+      "id": "mpmt-index",
+      "kind": "Definisi",
+      "label": "Indeks Mesin Turing",
+      "formula": "M_1,\\; M_2,\\; M_3,\\; \\dots",
+      "summary": "Kita menetapkan satu pencacahan deskripsi mesin Turing. Setiap mesin lalu mendapat sebuah indeks, yaitu tempatnya dalam daftar $M_1, M_2, M_3, \\dots$. Kita menulis $M_e$ untuk mesin ke-$e$. Pencacahan ini dibangun di bagian Mencacah Mesin Turing dan dipakai di bagian Mesin Turing Universal.",
+      "connectionNote": "Di bengkel Bu Sri di Jalan Sawo, Magetan, setiap kartu pola untuk Si Plong punya nomor di Buku Pola. Kartu nomor $e$ adalah mesin $M_e$."
+    },
+    {
+      "id": "mpmt-many-indices",
+      "kind": "Penjelasan",
+      "label": "Satu Mesin, Banyak Nomor",
+      "summary": "Sebuah mesin bisa punya lebih dari satu indeks. Dua deskripsi mesin yang sama boleh berbeda urutan instruksinya, dan deskripsi yang berbeda mendapat indeks yang berbeda. Yang penting: dari indeks kita bisa menghitung deskripsinya, dan dari deskripsi kita bisa menghitung sebuah indeksnya.",
+      "connectionNote": "Pak Darmaji pernah menyalin satu kartu pola dengan baris yang diurutkan lain. Kartu salinan itu tercatat dengan nomor lain di Buku Pola, padahal Si Plong bekerja persis sama."
+    },
+    {
+      "id": "mpmt-count",
+      "kind": "Penjelasan",
+      "label": "Pasti Ada yang Tak Terhitung",
+      "formula": "\\{M_e\\} \\text{ terbilang},\\quad \\{f \\mid f\\colon \\mathbb{N} \\to \\mathbb{N}\\} \\text{ tak terbilang}",
+      "summary": "Himpunan deskripsi mesin Turing terbilang, jadi himpunan mesin Turing juga terbilang. Himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang. Karena itu pasti ada fungsi yang tidak terhitung-Turing. Tetapi argumen ukuran ini tidak menunjuk satu fungsi tertentu. Bagian ini menunjuk satu: fungsi berhenti.",
+      "connectionNote": "Laras berkata kepada ibunya: \"Kartu pola bisa dinomori semua, tetapi cara mengisi sabuk tak bisa. Jadi pasti ada pola yang tak dikerjakan kartu mana pun. Pertanyaannya: yang mana?\""
+    },
+    {
+      "id": "mpmt-h",
+      "kind": "Definisi",
+      "label": "Fungsi Berhenti h",
+      "formula": "h(e, n) = \\begin{cases} 0 & \\text{bila } M_e \\text{ tidak berhenti pada masukan } n \\\\ 1 & \\text{bila } M_e \\text{ berhenti pada masukan } n \\end{cases}",
+      "summary": "Fungsi berhenti $h$ menerima dua bilangan: indeks $e$ dan masukan $n$. Nilainya $1$ bila mesin $M_e$, yang dimulai pada masukan $n$, kelak berhenti, dan $0$ bila tidak pernah berhenti. $h$ adalah fungsi total: untuk setiap pasangan, nilainya ada.",
+      "connectionNote": "Kotak kuningan Si Weruh yang ditawarkan Mas Yudi mengaku menghitung $h$: masukkan nomor kartu $e$ dan sabuk berlubang $n$, maka Si Weruh berhenti dengan satu lubang (artinya $1$) atau sabuk polos (artinya $0$)."
+    },
+    {
+      "id": "mpmt-problem",
+      "kind": "Definisi",
+      "label": "Masalah Penghentian",
+      "summary": "Masalah penghentian adalah masalah menentukan, untuk sembarang $e$ dan $n$, apakah mesin Turing $M_e$ berhenti bila dimulai pada masukan $n$ guratan, yaitu $n$ buah simbol $1$. Masalah ini terpecahkan oleh mesin Turing tepat bila fungsi $h$ terhitung-Turing.",
+      "connectionNote": "Paguyuban perajin kulit Jalan Sawo ingin satu alat pemeriksa mutu: sebelum kartu pelanggan dipasang, alat itu harus tahu apakah Si Plong kelak berhenti atau melubangi sabuk sampai ke sawah."
+    },
+    {
+      "id": "mpmt-unary",
+      "kind": "Penjelasan",
+      "label": "Masukan dan Keluaran di Pita",
+      "formula": "n \\;\\mapsto\\; 1^n, \\qquad 1 \\;\\mapsto\\; 1, \\qquad 0 \\;\\mapsto\\; \\text{pita kosong}",
+      "summary": "Bilangan ditulis unar: masukan $n$ adalah $n$ buah $1$ mulai dari petak $1$. Pasangan $\\langle e, n\\rangle$ ditulis $1^e\\,0\\,1^n$. Keluaran $1$ berarti satu $1$ di pita; keluaran $0$ berarti pita kosong, karena $1^0$ adalah barisan kosong.",
+      "connectionNote": "Di Rel Sabuk, $1$ adalah lubang dan $0$ adalah petak polos. Petak $0$ diberi cap kuningan $\\triangleright$, ujung kiri sabuk."
+    },
+    {
+      "id": "mpmt-s",
+      "kind": "Definisi",
+      "label": "Fungsi s: Mesin pada Nomornya Sendiri",
+      "formula": "s(e) = \\begin{cases} 0 & \\text{bila } M_e \\text{ tidak berhenti pada masukan } e \\\\ 1 & \\text{bila } M_e \\text{ berhenti pada masukan } e \\end{cases}",
+      "summary": "Fungsi $s$ hanya menanyakan satu hal: apakah mesin ke-$e$ berhenti bila diberi masukan berupa nomornya sendiri, $e$ buah $1$? Jadi $s(e) = h(e, e)$. Naskah membuktikan bahwa $s$ tidak terhitung-Turing, lalu memakai itu untuk $h$.",
+      "connectionNote": "Laras menyebut alat khusus untuk $s$ \"Weruh Diri\": ia hanya ditanya tentang kartu nomor $e$ pada sabuk berlubang $e$."
+    },
+    {
+      "id": "mpmt-diag",
+      "kind": "Penjelasan",
+      "label": "s Membaca Diagonal",
+      "summary": "Bayangkan tabel raksasa: baris $e$, kolom $n$, isi $h(e, n)$. Fungsi $s$ membaca diagonalnya, $s(e) = h(e, e)$. Bukti lema nanti membangun mesin yang berbuat kebalikan dari diagonal itu, sehingga mesin tersebut tak mungkin muncul sebagai baris mana pun. Ini pengayaan untuk membantu membaca bukti; naskah tidak menggambar tabelnya.",
+      "connectionNote": "Laras menggambar tabel itu dengan kapur di papan pola: kartu ke bawah, panjang sabuk ke samping, lalu melingkari petak-petak diagonal."
+    },
+    {
+      "id": "mpmt-dis",
+      "kind": "Proposisi",
+      "label": "Setiap Fungsi Terhitung Punya Mesin Berdisiplin",
+      "formula": "f \\text{ terhitung-Turing} \\;\\Longrightarrow\\; f \\text{ dihitung oleh mesin berdisiplin}",
+      "summary": "Mesin berdisiplin punya satu keadaan berhenti $h$, berhenti (bila berhenti) sambil membaca petak $1$, tak pernah menghapus $\\triangleright$ di petak $0$, dan tak pernah mencoba bergerak ke kiri dari petak $0$. Proposisi di bagian Mesin Berdisiplin: setiap fungsi yang terhitung-Turing juga dihitung oleh mesin berdisiplin.",
+      "connectionNote": "Pak Darmaji mewajibkan setiap kartu pola mengembalikan kepala Si Plong ke petak pertama sebelum lampu henti menyala, supaya mesin berikutnya tahu dari mana mulai membaca."
+    },
+    {
+      "id": "mpmt-cmb",
+      "kind": "Definisi",
+      "label": "Menggandeng Mesin: M ⌢ M′",
+      "formula": "\\delta''(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & q \\in Q,\\ \\delta(q, \\sigma) \\text{ terdefinisi} \\\\ \\delta'(q, \\sigma) & q \\in Q' \\\\ \\langle q_0', \\sigma, N\\rangle & q \\in Q,\\ \\delta(q, \\sigma) \\text{ tak terdefinisi} \\end{cases}",
+      "summary": "Mesin $M \\frown M'$ menjalankan $M$, dan begitu $M$ akan berhenti, ia masuk ke keadaan awal $q_0'$ milik $M'$ tanpa mengubah isi pita maupun posisi kepala. Keadaan kedua mesin dinamai ulang dulu supaya tidak ada yang sama. Hasilnya sebuah mesin Turing biasa.",
+      "connectionNote": "Di Rel Sabuk, menggandeng berarti menjahit dua kartu pola menjadi satu kartu panjang: baris-baris kartu pertama, lalu baris-baris kartu kedua."
+    },
+    {
+      "id": "mpmt-J",
+      "kind": "Definisi",
+      "label": "Mesin Pembangkang J",
+      "summary": "Mesin $J$ berhenti bila dimulai pada masukan $0$, yaitu bila di keadaan awal ia membaca $0$ di petak tepat di kanan $\\triangleright$. Bila tidak, ia berjalan ke kanan selamanya dan tak pernah berhenti. Pita mesin Turing tak berujung ke kanan, jadi perjalanan itu memang tak pernah selesai.",
+      "connectionNote": "Pak Darmaji merakit $J$ dan menamainya Si Mbalela, si pembangkang: petak pertama polos, ia diam; petak pertama berlubang, ia menggelinding keluar pintu belakang menyusuri rel menuju sawah."
+    },
+    {
+      "id": "mpmt-J-table",
+      "kind": "Contoh",
+      "label": "Satu Cara Menulis J",
+      "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle,\\quad \\delta(q_1, 0) = \\langle q_1, 0, R\\rangle,\\quad \\delta(q_1, 1) = \\langle q_1, 1, R\\rangle",
+      "summary": "Pengayaan, bukan dari naskah: tiga instruksi ini sudah cukup. Di $q_0$, bila membaca $0$ tidak ada instruksi, jadi mesin berhenti di petak $1$. Bila membaca $1$, ia pindah ke $q_1$, dan di $q_1$ ia selalu bergerak ke kanan, apa pun yang dibacanya. Bila ingin satu keadaan berhenti khusus, tambahkan $\\delta(q_0, 0) = \\langle h, 0, N\\rangle$.",
+      "connectionNote": "Kartu pola Si Mbalela hanya tiga baris. Danu, adik Laras, heran: \"Mesin sependek ini bisa menjatuhkan alat semahal itu?\""
+    },
+    {
+      "id": "mpmt-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: s Tidak Terhitung-Turing",
+      "formula": "s \\text{ tidak terhitung-Turing}",
+      "summary": "Bukti dengan kontradiksi. Andaikan mesin $S$ menghitung $s$, dan tanpa mengurangi keumuman $S$ berdisiplin. Gandeng $S$ dengan $J$. Mesin $S \\frown J$ adalah sebuah mesin Turing, jadi ia $M_e$ untuk suatu $e$. Jalankan $M_e$ pada masukan $e$: bila ia berhenti, ia tidak berhenti; bila tidak berhenti, ia berhenti. Kedua kasus mustahil, jadi $S$ tidak ada.",
+      "connectionNote": "Malam itu Laras menjahit kartu Weruh Diri dengan kartu Si Mbalela, mencari nomor kartu gabungannya di Buku Pola, lalu bertanya: apa yang terjadi bila kartu itu dijalankan pada sabuk berlubang sebanyak nomornya sendiri?"
+    },
+    {
+      "id": "mpmt-SJ-index",
+      "kind": "Penjelasan",
+      "label": "S ⌢ J Punya Nomor",
+      "formula": "S \\frown J = M_e \\text{ untuk suatu } e",
+      "summary": "Langkah kunci bukti lema: $S \\frown J$ bukan benda khayal di luar daftar. Ia mesin Turing biasa, jadi muncul di suatu tempat dalam pencacahan, dengan indeks $e$. Karena itu kita boleh bertanya tentang $s(e)$, yaitu tentang perilaku mesin gabungan itu sendiri pada nomornya sendiri.",
+      "connectionNote": "Buku Pola memuat semua kartu yang mungkin. Kartu jahitan Laras pun ada di dalamnya, di halaman yang jauh sekali."
+    },
+    {
+      "id": "mpmt-case1",
+      "kind": "Penjelasan",
+      "label": "Kasus 1: M_e Berhenti pada e",
+      "summary": "Maka $s(e) = 1$, jadi $S$ pada masukan $e$ berhenti dengan satu $1$ di pita. Lalu $J$ mulai dengan $1$ di petak $1$, sehingga $J$ tidak berhenti. Tetapi $M_e$ adalah $S \\frown J$, jadi $M_e$ berjalan ke kanan selamanya. Jadi $M_e$ tidak berhenti pada masukan $e$: bertentangan.",
+      "connectionNote": "Bila kartu gabungan kelak berhenti, Weruh Diri melubangi petak pertama, dan Si Mbalela pun menggelinding keluar pintu tanpa kembali."
+    },
+    {
+      "id": "mpmt-case2",
+      "kind": "Penjelasan",
+      "label": "Kasus 2: M_e Tidak Berhenti pada e",
+      "summary": "Maka $s(e) = 0$, jadi $S$ pada masukan $e$ berhenti dengan pita kosong. $J$ yang dimulai pada pita kosong langsung berhenti. Jadi $M_e$, yang berbuat seperti $S$ lalu $J$, berhenti pada masukan $e$: bertentangan.",
+      "connectionNote": "Bila kartu gabungan tak pernah berhenti, Weruh Diri membiarkan sabuk polos, dan Si Mbalela langsung diam. Lampu henti menyala: kartu itu berhenti juga."
+    },
+    {
+      "id": "mpmt-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: Masalah Penghentian Tak Terpecahkan",
+      "formula": "h \\text{ tidak terhitung-Turing}",
+      "summary": "Teorema ketakterpecahan masalah penghentian: fungsi $h$ tidak terhitung-Turing. Andaikan mesin $H$ menghitung $h$. Gandeng mesin penyalin, yang mengubah $1^e$ menjadi $1^e\\,0\\,1^e$ lalu kembali ke awal, dengan $H$. Mesin gabungan itu menghitung $h(e, e) = s(e)$. Padahal $s$ tidak terhitung-Turing, jadi $H$ tidak ada.",
+      "connectionNote": "Si Weruh milik Mas Yudi akhirnya kalah oleh mesin sederhana yang dirakit Pak Darmaji dari sisa sabuk: Si Kembar, penyalin lubang."
+    },
+    {
+      "id": "mpmt-copier",
+      "kind": "Penjelasan",
+      "label": "Mesin Penyalin",
+      "formula": "1^n \\;\\longmapsto\\; 1^n \\frown 0 \\frown 1^n",
+      "summary": "Ada mesin berdisiplin yang, dimulai pada masukan $1^n$, berhenti dengan keluaran $1^n \\frown 0 \\frown 1^n$. Membuatnya adalah soal latihan di bagian Mesin Berdisiplin. Bukti teorema hanya memakai keberadaannya: dengan penyalin, masukan $e$ menjadi pasangan $\\langle e, e\\rangle$ yang siap dibaca $H$.",
+      "connectionNote": "Si Kembar meraba setiap lubang di sabuk, lalu melubangi tiruannya di sebelah kanan, dipisah satu petak polos."
+    },
+    {
+      "id": "mpmt-s-prime",
+      "kind": "Latihan",
+      "label": "Soal: s′ Parsial Itu Terhitung",
+      "formula": "s'(e) = \\begin{cases} 1 & \\text{bila } M_e \\text{ berhenti pada masukan } e \\\\ \\text{tak terdefinisi} & \\text{bila } M_e \\text{ tidak berhenti pada masukan } e \\end{cases}",
+      "summary": "Soal naskah: tunjukkan bahwa fungsi parsial $s'$ terhitung-Turing. Petunjuk (pengayaan): salin $e$ menjadi $\\langle e, e\\rangle$, jalankan mesin Turing universal $U$, dan bila $U$ berhenti, hapus keluarannya lalu tulis satu $1$. Bila $M_e$ tak berhenti pada $e$, $U$ pun tak berhenti, dan $s'(e)$ memang tak terdefinisi.",
+      "connectionNote": "Mas Yudi akhirnya mengaku: Si Weruh hanya bisa menyalakan lampu \"berhenti\" sesudah melihat sendiri Si Plong berhenti. Laras menjawab: \"Itu jujur. Itu $s'$, bukan $s$.\""
+    },
+    {
+      "id": "mpmt-3halt",
+      "kind": "Latihan",
+      "label": "Soal: Masalah Tiga-Henti",
+      "summary": "Soal naskah: masalah 3-Halt menanyakan apakah sembarang mesin Turing berhenti bila dimulai pada tiga $1$ di pita yang selain itu kosong. Buktikan bahwa masalah ini tak terpecahkan. Petunjuk (pengayaan): dari $e$ dan $n$, rakit mesin yang menghapus masukannya, menulis $1^n$, kembali ke petak $1$, lalu berbuat seperti $M_e$.",
+      "connectionNote": "Bu Sri bertanya apakah alat yang hanya memeriksa sabuk tiga lubang bisa dibuat. Laras menggeleng: kartu mana pun bisa diawali baris yang mengganti tiga lubang itu."
+    },
+    {
+      "id": "mpmt-e-neq-n",
+      "kind": "Latihan",
+      "label": "Soal: Kasus e ≠ n Sudah Cukup",
+      "summary": "Soal naskah: tunjukkan bahwa bila masalah penghentian terpecahkan untuk pasangan $M_e$ dan $n$ dengan $e \\neq n$, maka ia juga terpecahkan untuk $e = n$. Petunjuk (pengayaan): satu mesin punya banyak indeks. Dari $e$, hitung indeks lain $e' \\neq e$ untuk mesin yang berbuat persis seperti $M_e$; lalu tanyakan pasangan $\\langle e', e\\rangle$.",
+      "connectionNote": "Pak Darmaji tertawa: \"Jadi kalau alatnya menolak kartu yang ditanya tentang nomornya sendiri, cukup salin kartunya dengan urutan baris lain.\""
+    },
+    {
+      "id": "mpmt-descriptions",
+      "kind": "Latihan",
+      "label": "Soal: Deskripsi sebagai Masukan",
+      "summary": "Soal naskah: bisakah ada mesin Turing yang memutuskan masalah penghentian bila masukannya deskripsi mesin, bukan indeks? Jawaban (pengayaan): tidak. Dari indeks, deskripsi bisa dihitung secara efektif. Mesin pemutus untuk deskripsi, digandeng di belakang mesin penerjemah indeks ke deskripsi, akan menghitung $h$.",
+      "connectionNote": "Mas Yudi mencoba lagi: \"Bagaimana kalau Si Weruh membaca kartunya langsung, tidak nomornya?\" Laras: \"Nomor dan kartu bisa saling diterjemahkan oleh mesin. Sama saja.\""
+    },
+    {
+      "id": "mpmt-total",
+      "kind": "Penjelasan",
+      "label": "h Ada, tetapi Tak Terhitung",
+      "formula": "\\forall e\\; \\forall n\\; (h(e, n) \\in \\{0, 1\\})",
+      "summary": "Jangan rancu antara \"fungsi yang ada\" dan \"fungsi yang terhitung\". Setiap mesin, pada setiap masukan, berhenti atau tidak, jadi $h(e, n)$ selalu punya nilai. Teorema bagian ini tidak menyangkal itu. Yang disangkal adalah adanya mesin Turing yang, dimulai pada $1^e\\,0\\,1^n$, selalu berhenti dengan keluaran $h(e, n)$.",
+      "connectionNote": "Pak Darmaji: \"Setiap kartu memang berhenti atau tidak, Nduk. Aku cuma tak bisa tahu semuanya lebih dulu.\" Laras: \"Persis, Pak. Jawabannya ada. Mesin penemunya yang tidak ada.\""
+    },
+    {
+      "id": "mpmt-bounded",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan Berbatas Itu Terputuskan",
+      "formula": "M_e \\text{ berhenti pada } n \\text{ dalam paling banyak } N \\text{ langkah}\\,?",
+      "summary": "Pengayaan, bukan dari naskah. Bila kita menambahkan batas langkah $N$, pertanyaannya berubah dan menjadi terputuskan: jalankan $M_e$ pada $n$ paling banyak $N$ langkah, lalu jawab. Pencarian itu selalu selesai. Tetapi tak ada satu $N$ yang benar untuk semua mesin, jadi batas waktu tidak memecahkan masalah penghentian.",
+      "connectionNote": "Keputusan paguyuban: sabuk yang belum berhenti sesudah satu gulungan dicap \"belum berhenti\", bukan \"tidak berhenti\". Cap itu jujur karena ia menjawab pertanyaan berbatas."
+    },
+    {
+      "id": "mpmt-next",
+      "kind": "Penjelasan",
+      "label": "Menuju Masalah Keputusan",
+      "summary": "Sesudah punya satu masalah yang terbukti tak terpecahkan, kita bisa menularkannya. Bagian berikutnya menyusun, untuk setiap mesin dan masukan, sebuah kalimat orde pertama yang valid tepat bila mesin itu berhenti. Maka masalah keputusan (Entscheidungsproblem) juga tak terpecahkan.",
+      "connectionNote": "Di akhir cerita, Laras menulis di buku catatannya: \"Kalau mesin pemeriksa kalimat logika ada, Si Weruh juga ada.\" Itu pekerjaan bagian berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 04",
+    "headline": "Tak Ada Mesin Pita yang Meramal Semua Mesin Pita",
+    "subheadline": "Di Jalan Sawo, Magetan, sebuah mesin pelubang sabuk kulit menjalankan kartu pola pelanggan petak demi petak, dan kadang tak pernah berhenti. Seorang penjual menawarkan kotak kuningan yang konon bisa meramal lebih dulu: kartu ini kelak berhenti atau tidak. Bagian ini membuktikan, dengan mesin pita yang dirakit dari bagian-bagian Bab 31, bahwa fungsi berhenti h(e, n) tidak terhitung-Turing. Sesudahnya kamu bisa menggandeng sebuah penjawab berhenti dengan mesin pembangkang J sampai keduanya runtuh pada nomornya sendiri, memakai mesin penyalin untuk memindahkan kemustahilan itu ke kasus umum, dan menjelaskan mengapa separuh jawabannya, \"ya, berhenti\", tetap bisa dihitung.",
+    "heroImage": "/images/masalah-penghentian-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Fungsi berhenti h",
+        "detail": "$h(e, n) = 1$ bila mesin $M_e$ berhenti pada masukan $n$, dan $0$ bila tidak. Masalah penghentian menanyakan apakah satu mesin Turing bisa menghitung $h$ untuk semua $e$ dan $n$."
+      },
+      {
+        "title": "Mulai dari diagonal s",
+        "detail": "$s(e) = h(e, e)$ hanya menanyakan apakah $M_e$ berhenti pada nomornya sendiri. Naskah lebih dulu membuktikan bahwa $s$ tidak terhitung-Turing."
+      },
+      {
+        "title": "Mesin pembangkang J",
+        "detail": "$J$ berhenti bila petak pertamanya kosong, dan berjalan ke kanan selamanya bila tidak. Gandeng dengan penghitung $s$ yang berdisiplin, dan mesin $S \\frown J = M_e$ berhenti pada $e$ jika dan hanya jika tidak berhenti."
+      },
+      {
+        "title": "Dari s ke h lewat penyalin",
+        "detail": "Bila $H$ menghitung $h$, maka penyalin $1^e \\mapsto 1^e\\,0\\,1^e$ yang digandeng dengan $H$ menghitung $s$. Karena $s$ tak terhitung-Turing, $h$ juga tidak."
+      },
+      {
+        "title": "Separuh jawaban tetap bisa",
+        "detail": "Fungsi parsial $s'$, yang bernilai $1$ bila $M_e$ berhenti pada $e$ dan tak terdefinisi bila tidak, justru terhitung-Turing: jalankan saja $M_e$ lewat mesin universal."
+      },
+      {
+        "title": "Apa yang baru dari mesin pita",
+        "detail": "Kamu sudah bertemu masalah penghentian versi fungsi rekursif di Bab 29 dan Bab 30. Di sini buktinya dirakit dari mesin nyata: disiplin, gandengan $\\frown$, pita tak berujung ke kanan, dan penyalin."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sabuk yang Terus Memanjang",
+      "body": "Di Jalan Sawo, Magetan, toko-toko kulit berderet: ikat pinggang, sepatu, tas, dompet, semuanya berbau kulit samak yang baru diminyaki. Di belakang salah satu toko, Pak Darmaji menjalankan mesin pelubang tua bernama Si Plong. Mesin itu berjalan di atas rel kayu, membaca sabuk kulit panjang petak demi petak, meraba lubang dan melubangi, menurut kartu pola yang dipasang di perutnya.\nKebanyakan kartu membuat Si Plong berhenti, dan lampu kecil di menara kayu ujung rel menyala. Tetapi sesekali sebuah kartu pelanggan membuat Si Plong terus berjalan ke kanan, melubangi sabuk sambungan demi sambungan, dan tak ada yang tahu apakah ia kelak berhenti. Pak Darmaji hanya bisa menunggu.\nLalu datang seorang penjual membawa kotak kuningan bernama Si Weruh: \"Pasang nomor kartunya, pasang sabuknya, dan Si Weruh akan bilang lebih dulu, berhenti atau tidak.\" Topik ini membuktikan bahwa kotak seperti itu, bila ia sendiri sebuah mesin Turing, tidak mungkin ada."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: Weruh Diri ↔ Weruh Diri yang digandeng Si Mbalela, lalu ditanya tentang nomornya sendiri",
+      "initialTex": "s(e) = \\begin{cases} 1 & M_e \\text{ berhenti pada } e \\\\ 0 & \\text{bila tidak} \\end{cases} \\qquad (\\text{andaikan } S \\text{ menghitungnya})",
+      "swappedTex": "S \\frown J = M_e:\\quad M_e \\text{ berhenti pada } e \\iff s(e) = 0 \\iff M_e \\text{ tidak berhenti pada } e"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Jalan Sawo, Magetan",
+        "title": "Mesin Pelubang di Kaki Lawu",
+        "analogy": "Magetan duduk di kaki timur Gunung Lawu. Pagi hari kabut turun dari arah Sarangan, dan di Jalan Sawo pintu-pintu toko kulit mulai dibuka. Bu Sri, ketua paguyuban perajin, punya bengkel sabuk di belakang tokonya. Di sana terbentang Rel Sabuk: rel kayu jati yang panjang, di atasnya sabuk kulit berpetak, ditandai jahitan tipis tiap sejengkal. Si Plong, kereta kecil dari jati dan kuningan, bergeser petak demi petak. Jarum perabanya membaca: berlubang atau polos. Pelubangnya menulis: membuat lubang, atau menyumbat lubang dengan sumbat kulit. Di ujung rel berdiri menara kayu dengan satu lampu, Lampu Henti, yang menyala begitu Si Plong berhenti.",
+        "explanation": "Si Plong adalah mesin Turing: pita berpetak yang tak berujung ke kanan, kepala baca-tulis yang bergeser satu petak setiap langkah, sejumlah berhingga keadaan, dan fungsi transisi $\\delta$ yang menentukan apa yang ditulis, ke mana bergerak, dan keadaan berikutnya. Simbol $\\triangleright$ menandai petak $0$, simbol $0$ adalah kosong, dan simbol $1$ adalah guratan.\nMesin Turing berhenti bila tak ada instruksi untuk pasangan keadaan dan simbol yang sedang dibaca. Pertanyaan bagian ini: adakah satu mesin Turing yang bisa memutuskan, untuk setiap mesin dan setiap masukan, apakah mesin itu kelak berhenti?",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; \\text{mesin berhenti}",
+        "formulaCaption": "Lampu Henti menyala ketika kartu pola tak punya baris untuk keadaan dan petak yang sedang dibaca.",
+        "image": "/images/masalah-penghentian-mesin-turing/hero.webp",
+        "imageCaption": "Pagi berkabut di bengkel sabuk Jalan Sawo, Magetan: Rel Sabuk terbentang dari bengkel ke pintu belakang, Si Plong berhenti di petak pertama, menara kayu dengan lampu henti di ujung rel, dan lereng Lawu yang membiru di kejauhan."
+      },
+      {
+        "id": "sec-link",
+        "badge": "Ingatan · Bab 29 dan Bab 30",
+        "title": "Pertanyaan Lama, Mesin Baru",
+        "analogy": "Laras, anak Bu Sri, pulang dari Surabaya untuk libur semester. Ia kuliah informatika. \"Aku sudah belajar teorema ini dua kali,\" katanya kepada Pak Darmaji, \"sekali lewat fungsi rekursif, sekali lewat fungsi universal. Tapi belum pernah lewat mesin yang bisa kupegang.\"",
+        "explanation": "Kamu sudah bertemu masalah penghentian versi fungsi rekursif di Bab 29, lalu di Bab 30 lewat fungsi universal $\\mathrm{Un}(e, x)$ dan pencarian $\\mu$. Di sana mesin hanya disebut sekilas. Di Bab 32 ini semuanya dibangun dari mesin pita.\nYang baru: kita memakai bagian-bagian Bab 31 secara harfiah. Fungsi dihitung dengan bilangan unar di pita. Mesin berdisiplin menjamin kepala berhenti di petak $1$. Dua mesin digandeng menjadi $M \\frown M'$. Mesin pembangkang $J$ berjalan ke kanan selamanya di pita yang tak berujung. Dan mesin penyalin menggandakan masukan. Bukti naskah adalah rakitan dari potongan-potongan itu.",
+        "formula": "\\text{Bab 30: } g(e)\\downarrow \\iff g(e)\\uparrow \\;(\\text{mustahil}) \\qquad \\text{Bab 32: } S \\frown J = M_e",
+        "formulaCaption": "Diagonal yang sama, kini dirakit dari dua kartu pola yang dijahit."
+      },
+      {
+        "id": "sec-index",
+        "badge": "Ingatan · Buku Pola",
+        "title": "Setiap Kartu Punya Nomor",
+        "analogy": "Di lemari bengkel ada Buku Pola, warisan kakek Laras. Buku itu tidak berisi gambar sabuk, tetapi daftar semua kartu pola yang mungkin, disusun menurut aturan yang tetap. Kartu apa pun yang pernah dibuat, atau kelak dibuat, punya halaman dan nomor di sana.",
+        "explanation": "Naskah menetapkan satu pencacahan deskripsi mesin Turing. Setiap mesin lalu mendapat indeks: tempatnya dalam daftar $M_1, M_2, M_3, \\dots$. Bagian Mencacah Mesin Turing menunjukkan bahwa setiap mesin bisa ditulis sebagai barisan bilangan bulat positif, dan himpunan barisan seperti itu terbilang.\nSatu mesin bisa punya beberapa indeks, misalnya bila instruksinya ditulis dalam urutan berbeda. Yang penting, pencacahan bisa dipilih sehingga deskripsi bisa dihitung dari indeks, dan sebuah indeks bisa dihitung dari deskripsi.",
+        "formula": "e \\;\\longmapsto\\; M_e",
+        "formulaCaption": "Nomor e di Buku Pola menunjuk kartu pola, yaitu mesin M_e."
+      },
+      {
+        "id": "sec-count",
+        "badge": "Gagasan · Argumen Ukuran",
+        "title": "Pasti Ada Sabuk yang Tak Terkerjakan",
+        "analogy": "\"Kartu pola bisa dinomori satu per satu,\" kata Laras, \"tapi cara mengisi sabuk tak berujung dengan lubang dan petak polos tak bisa dinomori begitu. Jadi pasti ada pola yang tak dikerjakan kartu mana pun.\" Pak Darmaji mengangguk pelan, lalu bertanya: \"Pola yang mana?\"",
+        "explanation": "Kita sudah tahu dari Bagian Teori Himpunan Naif bahwa ada fungsi yang tidak terhitung-Turing. Himpunan deskripsi mesin Turing terbilang, sehingga himpunan mesin Turing juga terbilang. Himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang.\nTetapi argumen ukuran tidak menunjuk satu fungsi pun. Pertanyaan Pak Darmaji tepat: fungsi yang mana? Bagian ini memberi contoh tertentu, yaitu fungsi berhenti.",
+        "formula": "|\\{M_e \\mid e \\in \\mathbb{N}\\}| \\le |\\mathbb{N}| < |\\mathbb{N}^{\\mathbb{N}}|",
+        "formulaCaption": "Mesin terbilang, fungsi tidak; tetapi argumen ini tak menunjuk contoh."
+      },
+      {
+        "id": "sec-defn-h",
+        "badge": "Definisi · Fungsi Berhenti",
+        "title": "Kotak Kuningan yang Mengaku Tahu",
+        "analogy": "Mas Yudi datang dari Surabaya dengan mobil bak terbuka dan sebuah kotak kuningan berukir sulur. Namanya Si Weruh, dari kata Jawa yang berarti tahu. Di depannya ada dua celah: satu untuk sabuk nomor kartu, satu untuk sabuk masukan. \"Masukkan nomor kartu sebagai deretan lubang, lalu sabuk pelanggan. Si Weruh akan berhenti dan memberi jawaban: satu lubang di petak pertama kalau kartunya kelak berhenti, sabuk polos kalau tidak.\"",
+        "explanation": "Definisi naskah. Fungsi berhenti $h$ didefinisikan oleh\n$h(e, n) = 0$ bila mesin $M_e$ tidak berhenti pada masukan $n$, dan\n$h(e, n) = 1$ bila mesin $M_e$ berhenti pada masukan $n$.\nIni fungsi total: setiap mesin, pada setiap masukan, berhenti atau tidak, jadi $h(e, n)$ selalu bernilai $0$ atau $1$. Pertanyaannya bukan apakah $h$ ada, melainkan apakah ada mesin Turing yang menghitungnya.",
+        "formula": "h(e, n) = \\begin{cases} 0 & M_e \\text{ tidak berhenti pada } n \\\\ 1 & M_e \\text{ berhenti pada } n \\end{cases}",
+        "formulaCaption": "Si Weruh mengaku menghitung h: satu lubang untuk 1, sabuk polos untuk 0.",
+        "image": "/images/masalah-penghentian-mesin-turing/section-weruh.webp",
+        "imageCaption": "Mas Yudi membuka tutup Si Weruh, kotak kuningan berukir sulur dengan dua celah sabuk, di atas meja potong bengkel; Bu Sri dan Laras memandanginya dengan ragu."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Definisi · Masalah Penghentian",
+        "title": "Pemeriksa Mutu untuk Semua Kartu",
+        "analogy": "Paguyuban perajin punya alasan kuat untuk membeli. Pelanggan kini mengirim kartu pola sendiri lewat pesanan daring, dan beberapa kartu membuat Si Plong melubangi sabuk sampai gulungan habis. \"Kami cuma ingin pemeriksa mutu,\" kata Bu Sri. \"Sebelum kartu dipasang, kami ingin tahu: berhenti atau tidak.\"",
+        "explanation": "Definisi naskah. Masalah penghentian adalah masalah menentukan, untuk sembarang $e$ dan $n$, apakah mesin Turing $M_e$ berhenti untuk masukan berupa $n$ guratan.\nPendahuluan bab ini menyebut mesin seperti itu \"mesin Turing pemeriksa mutu\" yang menjaga agar mesin lain tidak terjebak dalam pengulangan tanpa akhir. Memecahkan masalah penghentian dengan mesin Turing berarti menemukan mesin yang menghitung $h$: dimulai pada pasangan $\\langle e, n\\rangle$, ia selalu berhenti, dengan keluaran $1$ atau $0$ yang benar.",
+        "formula": "\\langle e, n\\rangle \\;\\longmapsto\\; h(e, n) \\in \\{0, 1\\}",
+        "formulaCaption": "Yang diminta: satu mesin yang selalu berhenti dan selalu benar, untuk semua pasangan."
+      },
+      {
+        "id": "sec-input",
+        "badge": "Penjelasan · Lubang dan Petak Polos",
+        "title": "Bagaimana Nomor Masuk ke Sabuk",
+        "analogy": "Pak Darmaji menunjukkan cara memasukkan bilangan. Nomor kartu $5$ berarti lima lubang berturut-turut mulai dari petak pertama, sesudah cap kuningan. Dua bilangan dipisah satu petak polos. \"Jawaban satu\" berarti satu lubang. \"Jawaban nol\" berarti sabuk polos sama sekali.",
+        "explanation": "Naskah memakai bilangan unar dari bagian Bilangan Unar. Masukan $n$ adalah $1^n$, yaitu $n$ buah $1$ mulai dari petak $1$; bila $n = 0$, barisan itu kosong. Pasangan $\\langle e, n\\rangle$ ditulis $1^e\\,0\\,1^n$. Sebuah mesin menghitung $f$ bila, dimulai pada masukan seperti itu, ia berhenti dengan keluaran $1^{f(\\dots)}$.\nJadi untuk fungsi bernilai $0$ atau $1$: keluaran $1$ adalah satu guratan, dan keluaran $0$ adalah pita kosong. Rincian kecil ini nanti menentukan apa yang dilihat mesin $J$.",
+        "formula": "\\triangleright\\, \\underbrace{1 \\cdots 1}_{e}\\, 0\\, \\underbrace{1 \\cdots 1}_{n}\\, 0\\, 0 \\cdots",
+        "formulaCaption": "Pasangan ⟨e, n⟩ di Rel Sabuk: cap kuningan, e lubang, satu petak polos, n lubang."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Strategi · Lewat Fungsi s",
+        "title": "Mulai dari Pertanyaan yang Lebih Kecil",
+        "analogy": "Laras tidak langsung menyerang Si Weruh. \"Kita mulai dari alat yang lebih sederhana,\" katanya. \"Alat yang hanya ditanya satu jenis soal: apakah kartu nomor $e$ berhenti kalau sabuknya berlubang $e$, sebanyak nomornya sendiri. Kalau alat sekecil itu pun mustahil, Si Weruh lebih mustahil lagi.\"",
+        "explanation": "Naskah menunjukkan bahwa $h$ tidak terhitung-Turing dengan lebih dulu menunjukkan bahwa fungsi lain yang berkaitan, $s$, tidak terhitung-Turing. Bukti itu bergantung pada dua fakta dari Bab 31:\npertama, apa pun yang bisa dihitung mesin Turing bisa dihitung mesin Turing berdisiplin (bagian Mesin Berdisiplin);\nkedua, dua mesin Turing bisa digandeng menjadi satu mesin (bagian Menggandeng Mesin Turing).",
+        "formula": "s \\text{ tak terhitung} \\;\\Longrightarrow\\; h \\text{ tak terhitung}",
+        "formulaCaption": "Rencana dua langkah: runtuhkan alat kecil, lalu tunjukkan alat besar akan menghasilkan alat kecil."
+      },
+      {
+        "id": "sec-defn-s",
+        "badge": "Definisi · Fungsi s",
+        "title": "Weruh Diri: Kartu pada Nomornya Sendiri",
+        "analogy": "Laras menamai alat kecil itu Weruh Diri. Masukannya hanya satu sabuk: $e$ lubang. Ia harus berhenti dengan satu lubang bila kartu nomor $e$, dijalankan pada sabuk $e$ lubang itu, kelak berhenti, dan dengan sabuk polos bila tidak.",
+        "explanation": "Definisi naskah. Fungsi $s$ didefinisikan oleh\n$s(e) = 0$ bila mesin $M_e$ tidak berhenti pada masukan $e$, dan\n$s(e) = 1$ bila mesin $M_e$ berhenti pada masukan $e$.\nDengan kata lain $s(e) = h(e, e)$. Ini pertanyaan penghentian yang dibatasi pada pasangan \"mesin, nomornya sendiri\". Masukan $e$ di sini dipakai dua kali: sebagai nama mesin dan sebagai banyaknya guratan.",
+        "formula": "s(e) = h(e, e)",
+        "formulaCaption": "Weruh Diri hanya ditanya tentang diagonal."
+      },
+      {
+        "id": "sec-diagonal",
+        "badge": "Suplemen · Tabel Diagonal",
+        "title": "Papan Kapur dengan Petak Melingkar",
+        "analogy": "Di papan pola, Laras menggambar tabel: nomor kartu ke bawah, banyak lubang sabuk ke samping. Di setiap petak ia menulis $1$ atau $0$. Lalu ia melingkari petak-petak dari pojok kiri atas menurun miring ke kanan. \"Weruh Diri hanya membaca yang dilingkari. Si Mbalela nanti akan membalik setiap lingkaran.\"",
+        "explanation": "Pengayaan untuk membantu membaca bukti; naskah tidak memakai tabel. Bayangkan tabel tak berhingga dengan isi $h(e, n)$ di baris $e$, kolom $n$. Fungsi $s$ adalah diagonalnya.\nMesin yang akan kita rakit berperilaku begini pada masukan $e$: berhenti tepat bila $s(e) = 0$. Jadi pada kolom $e$, perilakunya berlawanan dengan baris $e$. Mesin seperti itu tak bisa sama dengan baris mana pun di kolom diagonalnya. Padahal setiap mesin adalah salah satu baris. Inilah pola diagonal yang sama dengan bukti Cantor dari Bagian Teori Himpunan Naif.",
+        "formula": "\\begin{array}{c|cccc} & 1 & 2 & 3 & \\cdots \\\\ \\hline M_1 & \\boxed{h(1,1)} & h(1,2) & h(1,3) & \\cdots \\\\ M_2 & h(2,1) & \\boxed{h(2,2)} & h(2,3) & \\cdots \\\\ M_3 & h(3,1) & h(3,2) & \\boxed{h(3,3)} & \\cdots \\end{array}",
+        "formulaCaption": "Petak berbingkai adalah s(e) = h(e, e)."
+      },
+      {
+        "id": "sec-tool-dis",
+        "badge": "Alat 1 · Mesin Berdisiplin",
+        "title": "Kembali ke Petak Pertama Sebelum Lampu Menyala",
+        "analogy": "Aturan paling tua di bengkel Pak Darmaji: setiap kartu pola harus mengembalikan Si Plong ke petak pertama sebelum lampu henti menyala, tak boleh mengikis cap kuningan, dan tak boleh mendorong kereta melewati ujung kiri rel. \"Biar orang berikutnya tidak bingung mulai dari mana.\"",
+        "explanation": "Dari bagian Mesin Berdisiplin: mesin $M$ berdisiplin bila (1) ia punya satu keadaan berhenti khusus $h$, (2) bila berhenti, ia berhenti sambil membaca petak $1$, (3) ia tak pernah menghapus $\\triangleright$ di petak $0$, dan (4) ia tak pernah mencoba bergerak ke kiri dari petak $0$.\nProposisinya: untuk setiap mesin $M$ ada mesin berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti. Khususnya, setiap fungsi yang terhitung-Turing dihitung oleh mesin berdisiplin. Inilah arti \"tanpa mengurangi keumuman\" di bukti nanti.",
+        "formula": "M \\;\\leadsto\\; M' \\text{ berdisiplin, perilaku berhenti dan keluaran sama}",
+        "formulaCaption": "Kartu apa pun bisa diberi baris penutup yang mengembalikan kepala ke petak 1."
+      },
+      {
+        "id": "sec-tool-cmb",
+        "badge": "Alat 2 · Menggandeng Mesin",
+        "title": "Menjahit Dua Kartu Menjadi Satu",
+        "analogy": "Kartu pola dari kulit tebal bisa dijahit. Pak Darmaji menomori ulang tuas keadaan kartu kedua supaya tidak bentrok, lalu menjahit kartu kedua di bawah kartu pertama. Begitu kartu pertama kehabisan baris, Si Plong langsung membaca kartu kedua dari baris awalnya, tanpa menyentuh sabuk dan tanpa bergeser.",
+        "explanation": "Dari bagian Menggandeng Mesin Turing: untuk $M = \\langle Q, \\Sigma, q_0, \\delta\\rangle$ dan $M' = \\langle Q', \\Sigma', q_0', \\delta'\\rangle$ dengan $Q \\cap Q' = \\emptyset$, mesin $M \\frown M'$ punya keadaan $Q \\cup Q'$, abjad $\\Sigma \\cup \\Sigma'$, keadaan awal $q_0$, dan fungsi transisi $\\delta''$ yang memakai $\\delta$ di $Q$, memakai $\\delta'$ di $Q'$, dan mengirim ke $\\langle q_0', \\sigma, N\\rangle$ bila $\\delta(q, \\sigma)$ tak terdefinisi.\nCatatan penting dari bagian itu: bila $M$ tidak berdisiplin, kita tidak tahu di mana kepala berada saat $M$ berhenti. Jadi $M'$ bisa mulai di tempat yang salah.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N\\rangle \\quad \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "formulaCaption": "Saat kartu pertama akan berhenti, kartu kedua mulai di tempat yang sama."
+      },
+      {
+        "id": "sec-J",
+        "badge": "Lema · Mesin Pembangkang J",
+        "title": "Si Mbalela Menggelinding ke Sawah",
+        "analogy": "Pak Darmaji merakit kereta kecil dari sisa jati dan menamainya Si Mbalela, si pembangkang. Kartunya cuma tiga baris. Di petak pertama, kalau polos, ia diam dan lampu henti menyala. Kalau berlubang, ia mulai menggelinding ke kanan dan tak pernah berhenti: melewati ujung bengkel, keluar pintu belakang, menyusuri rel sambungan ke arah sawah. Danu mengikutinya dengan senter sampai ibunya memanggil pulang.",
+        "explanation": "Naskah memakai mesin $J$ yang berhenti bila dimulai pada masukan $0$, yaitu bila di keadaan awal ia membaca $0$ sambil memindai petak di kanan simbol ujung pita, dan bila tidak, berjalan ke kanan tanpa pernah berhenti.\nPengayaan: satu cara menulis $J$ adalah dengan tiga instruksi $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$, dan $\\delta(q_1, 1) = \\langle q_1, 1, R\\rangle$. Di $q_0$ dengan simbol $0$ tak ada instruksi, jadi mesin berhenti. Di $q_1$ selalu ada instruksi ke kanan, dan pita tak berujung ke kanan, jadi mesin tak pernah berhenti.",
+        "formula": "J \\text{ pada petak } 1:\\quad 0 \\Rightarrow \\text{berhenti}, \\qquad 1 \\Rightarrow \\text{ke kanan selamanya}",
+        "formulaCaption": "Si Mbalela membalik jawaban: lubang berarti jalan terus, polos berarti diam.",
+        "image": "/images/masalah-penghentian-mesin-turing/section-mbalela.webp",
+        "imageCaption": "Senja di gang belakang bengkel: Si Mbalela, kereta jati kecil berroda kuningan, menggelinding di rel sambungan menuju sawah, Danu mengikutinya dengan senter, dan lampu henti di menara bengkel tetap padam."
+      },
+      {
+        "id": "sec-SJ",
+        "badge": "Bukti Lema · Andaian",
+        "title": "Andaikan Weruh Diri Ada",
+        "analogy": "\"Andaikan Weruh Diri ada,\" kata Laras, \"sebagai kartu pola biasa. Kita boleh anggap kartunya berdisiplin, karena kartu apa pun bisa diberi baris penutup ala Pak Darmaji. Sekarang kita jahit: Weruh Diri di atas, Si Mbalela di bawah.\"",
+        "explanation": "Bukti naskah, dengan kontradiksi. Andaikan fungsi $s$ terhitung-Turing. Maka ada mesin Turing $S$ yang menghitung $s$. Tanpa mengurangi keumuman, kita boleh menganggap $S$ berdisiplin. Khususnya, ia berhenti sambil memindai petak $1$.\nMesin ini bisa \"digandeng\" dengan mesin $J$. Karena $S$ berdisiplin, $J$ mulai tepat di petak $1$, membaca keluaran $S$: satu $1$ bila $s(e) = 1$, atau $0$ dari pita kosong bila $s(e) = 0$.",
+        "formula": "S \\frown J",
+        "formulaCaption": "Kartu Weruh Diri dijahit di atas kartu Si Mbalela."
+      },
+      {
+        "id": "sec-SJ-index",
+        "badge": "Bukti Lema · Nomor Kartu Jahitan",
+        "title": "Kartu Jahitan Pun Ada di Buku Pola",
+        "analogy": "Laras membuka Buku Pola. Kartu jahitan itu memang aneh, tetapi ia tetap kartu pola, dengan baris-baris yang rapi. \"Jadi ia punya nomor,\" katanya. \"Sebut saja nomornya $e$. Sekarang kita pasang sabuk dengan $e$ lubang, sebanyak nomornya sendiri.\"",
+        "explanation": "$S \\frown J$, mesin hasil penggandengan $S$ dengan $J$, adalah sebuah mesin Turing, jadi ia adalah $M_e$ untuk suatu $e$: ia muncul di suatu tempat dalam pencacahan.\nMulai $M_e$ pada masukan $e$ guratan. Ada dua kemungkinan: $M_e$ berhenti, atau $M_e$ tidak berhenti. Kita periksa keduanya.",
+        "formula": "S \\frown J = M_e, \\qquad \\text{masukan } 1^e",
+        "formulaCaption": "Mesin gabungan, ditanya tentang nomornya sendiri."
+      },
+      {
+        "id": "sec-case1",
+        "badge": "Bukti Lema · Kasus 1",
+        "title": "Bila Kartu Jahitan Berhenti",
+        "analogy": "\"Andaikan kartu jahitan itu kelak berhenti pada $e$ lubang. Maka Weruh Diri, yang selalu benar, melubangi petak pertama dan berhenti. Lalu Si Mbalela bangun di petak pertama, meraba lubang, dan menggelinding keluar pintu. Jadi kartu jahitan tidak berhenti.\"",
+        "explanation": "Andaikan $M_e$ berhenti untuk masukan $e$ guratan. Maka $s(e) = 1$. Jadi $S$, dimulai pada $e$, berhenti dengan satu $1$ sebagai keluaran di pita. Lalu $J$ mulai dengan $1$ di pita. Dalam keadaan itu $J$ tidak berhenti.\nTetapi $M_e$ adalah mesin $S \\frown J$, jadi ia harus berbuat persis seperti $S$ yang diikuti $J$: di kasus ini, berjalan ke kanan dan tak pernah berhenti. Jadi $M_e$ tidak mungkin berhenti untuk masukan $e$ guratan.",
+        "formula": "M_e \\text{ berhenti pada } e \\Rightarrow s(e) = 1 \\Rightarrow J \\text{ tak berhenti} \\Rightarrow M_e \\text{ tak berhenti pada } e",
+        "formulaCaption": "Berhenti membawa ke tidak berhenti."
+      },
+      {
+        "id": "sec-case2",
+        "badge": "Bukti Lema · Kasus 2",
+        "title": "Bila Kartu Jahitan Tak Berhenti",
+        "analogy": "\"Sekarang andaikan kartu jahitan itu tak pernah berhenti. Weruh Diri, yang selalu benar, berhenti dengan sabuk polos. Si Mbalela bangun di petak pertama, meraba petak polos, dan langsung diam. Lampu henti menyala. Jadi kartu jahitan berhenti.\"",
+        "explanation": "Sekarang andaikan $M_e$ tidak berhenti untuk masukan $e$ guratan. Maka $s(e) = 0$, dan $S$, dimulai pada masukan $e$, berhenti dengan pita kosong. $J$, bila dimulai pada pita kosong, langsung berhenti.\nSekali lagi $M_e$ berbuat seperti $S$ yang diikuti $J$, jadi $M_e$ harus berhenti untuk masukan $e$ guratan.",
+        "formula": "M_e \\text{ tak berhenti pada } e \\Rightarrow s(e) = 0 \\Rightarrow J \\text{ berhenti} \\Rightarrow M_e \\text{ berhenti pada } e",
+        "formulaCaption": "Tidak berhenti membawa ke berhenti."
+      },
+      {
+        "id": "sec-conclude-s",
+        "badge": "Bukti Lema · Kesimpulan",
+        "title": "Yang Salah Adalah Andaiannya",
+        "analogy": "Bu Sri lama memandangi papan kapur. \"Jadi Weruh Diri tidak bisa dibuat. Bukan karena tukangnya kurang pandai.\" Laras mengangguk. \"Kalau ia ada sebagai kartu pola, kartu jahitannya membantah dirinya sendiri. Yang harus dibuang adalah andaian bahwa ia ada.\"",
+        "explanation": "Di kedua kasus kita sampai pada kontradiksi dengan andaian kita. Ini menunjukkan bahwa mesin $S$ tidak mungkin ada: $s$ tidak terhitung-Turing.\nPerhatikan yang tidak dikatakan bukti ini. Ia tidak berkata $s(e)$ tak punya nilai; setiap $s(e)$ bernilai $0$ atau $1$. Ia juga tidak berkata kita tak pernah tahu apakah mesin tertentu berhenti pada nomornya sendiri. Ia berkata: tidak ada satu mesin Turing yang menghitung $s(e)$ dengan benar untuk semua $e$.",
+        "formula": "M_e \\text{ berhenti pada } e \\iff M_e \\text{ tidak berhenti pada } e \\quad (\\text{mustahil})",
+        "formulaCaption": "Kedua cabang runtuh; maka S tidak ada."
+      },
+      {
+        "id": "sec-why-dis",
+        "badge": "Penjelasan · Mengapa Disiplin Penting",
+        "title": "Si Mbalela Harus Bangun di Tempat yang Benar",
+        "analogy": "Danu bertanya, \"Kenapa Weruh Diri harus kembali ke petak pertama? Kan sama saja?\" Pak Darmaji menggeser Si Plong ke petak kedua belas. \"Kalau Si Mbalela bangun di sini, yang ia raba bukan jawaban Weruh Diri. Mungkin cuma petak polos di ujung sabuk. Ia bisa diam padahal jawabannya satu.\"",
+        "explanation": "Gandengan $S \\frown J$ menyerahkan pita kepada $J$ di posisi kepala tempat $S$ berhenti. $J$ hanya melihat satu petak di keadaan awalnya. Agar $J$ membaca jawaban $S$, kepala harus berada di petak $1$, tempat keluaran dimulai. Inilah gunanya syarat kedua mesin berdisiplin.\nProposisi mesin berdisiplin membuat andaian ini aman: bila $s$ dihitung oleh suatu mesin, ia juga dihitung oleh mesin berdisiplin. Jadi mengambil $S$ berdisiplin tidak mempersempit apa pun.",
+        "formula": "S \\text{ berdisiplin} \\;\\Longrightarrow\\; J \\text{ mulai di petak } 1 \\text{ dan membaca } s(e)",
+        "formulaCaption": "Tanpa disiplin, Si Mbalela bisa meraba petak yang salah."
+      },
+      {
+        "id": "sec-thm",
+        "badge": "Teorema · Ketakterpecahan",
+        "title": "Si Weruh Pun Tak Bisa Dibuat",
+        "analogy": "Mas Yudi masih belum menyerah. \"Si Weruh bukan Weruh Diri. Si Weruh ditanya tentang kartu apa pun dan sabuk apa pun, tidak cuma nomor sendiri.\" Laras tersenyum. \"Justru itu. Kalau Si Weruh bisa semua, ia pasti bisa yang satu ini.\"",
+        "explanation": "Teorema naskah (ketakterpecahan masalah penghentian). Masalah penghentian tak terpecahkan, yaitu fungsi $h$ tidak terhitung-Turing.\nPolanya: kita sudah tahu satu fungsi yang tak terhitung, $s$. Kita tunjukkan bahwa mesin untuk $h$ akan memberi mesin untuk $s$. Karena mesin untuk $s$ tidak ada, mesin untuk $h$ juga tidak ada.",
+        "formula": "h \\text{ tidak terhitung-Turing}",
+        "formulaCaption": "Bila Si Weruh ada, Weruh Diri ada; Weruh Diri tidak ada."
+      },
+      {
+        "id": "sec-copier",
+        "badge": "Bukti Teorema · Mesin Penyalin",
+        "title": "Si Kembar Menggandakan Lubang",
+        "analogy": "Pak Darmaji merakit satu kereta lagi, Si Kembar. Ia meraba lubang pertama, menandainya, menggelinding ke kanan melewati satu petak polos, melubangi tiruannya, lalu kembali. Begitu terus sampai semua lubang punya kembaran. Terakhir ia mencabut tanda-tandanya dan pulang ke petak pertama. Sabuk $e$ lubang menjadi $e$ lubang, satu petak polos, $e$ lubang.",
+        "explanation": "Bukti naskah. Andaikan $h$ terhitung-Turing, misalnya oleh mesin Turing $H$. Kita bisa memakai $H$ untuk membangun mesin Turing yang menghitung $s$. Pertama, buat salinan masukan, dipisah oleh satu simbol $0$. Lalu kembali ke awal, dan jalankan $H$.\nMesin yang mengerjakan langkah pertama jelas bisa dibuat: soal latihan di bagian Mesin Berdisiplin meminta mesin berdisiplin yang, dimulai pada $1^n$, menghasilkan $1^n \\frown 0 \\frown 1^n$.",
+        "formula": "1^e \\;\\longmapsto\\; 1^e \\frown 0 \\frown 1^e",
+        "formulaCaption": "Si Kembar mengubah satu nomor menjadi pasangan ⟨e, e⟩.",
+        "image": "/images/masalah-penghentian-mesin-turing/section-kembar.webp",
+        "imageCaption": "Si Kembar, kereta pelubang berlengan dua dari jati dan kuningan, berhenti di tengah sabuk: lubang-lubang asli di kiri, satu petak polos, dan lubang-lubang tiruan di kanan, di bawah lampu gantung bengkel."
+      },
+      {
+        "id": "sec-copier-H",
+        "badge": "Bukti Teorema · Penyalin ⌢ H",
+        "title": "Si Kembar Dijahit di Atas Si Weruh",
+        "analogy": "Laras menjahit kartu Si Kembar di atas kartu yang konon ada di dalam Si Weruh. Sabuk $e$ lubang masuk, Si Kembar membuatnya $e$, polos, $e$, lalu Si Weruh menjawab apakah kartu nomor $e$ berhenti pada $e$ lubang. \"Ini Weruh Diri,\" kata Laras. \"Dan kita baru membuktikan Weruh Diri tidak ada.\"",
+        "explanation": "Bila $H$ ada, kita bisa \"menggandengnya\" dengan mesin penyalin untuk mendapat mesin baru yang menentukan apakah $M_e$ berhenti pada masukan $e$, yaitu menghitung $s$. Karena penyalin berdisiplin, $H$ mulai di petak $1$ dan membaca pasangan $\\langle e, e\\rangle$, lalu berhenti dengan keluaran $h(e, e) = s(e)$.\nTetapi kita sudah menunjukkan bahwa mesin seperti itu tak mungkin ada. Maka $h$ juga tidak terhitung-Turing.",
+        "formula": "(\\text{Penyalin} \\frown H)(e) = h(e, e) = s(e)",
+        "formulaCaption": "Si Weruh yang diberi Si Kembar menjadi Weruh Diri."
+      },
+      {
+        "id": "sec-s-prime",
+        "badge": "Soal · Separuh Jawaban",
+        "title": "Lampu yang Hanya Bisa Berkata Ya",
+        "analogy": "Malam itu Mas Yudi membuka tutup belakang Si Weruh. Di dalamnya ada Si Plong mini dan sebuah lampu. Kotak itu hanya menjalankan kartu pelanggan pada sabuknya, lalu menyalakan lampu bila kartu itu berhenti. Bila tidak berhenti, kotak itu ikut menunggu selamanya. \"Ini jujur,\" kata Laras. \"Ia tak pernah salah. Ia hanya tak selalu menjawab.\"",
+        "explanation": "Soal naskah: tunjukkan bahwa fungsi parsial $s'$ terhitung-Turing, dengan $s'(e) = 1$ bila $M_e$ berhenti pada masukan $e$, dan tak terdefinisi bila tidak.\nPetunjuk (pengayaan). Gandeng tiga mesin: penyalin $1^e \\mapsto 1^e\\,0\\,1^e$; mesin Turing universal $U$ dari bagian Mesin Turing Universal, yang pada $\\langle e, n\\rangle$ berhenti jika dan hanya jika $M_e$ berhenti pada $n$; lalu mesin kecil yang menghapus keluaran $U$ dan menulis satu $1$. Bila $M_e$ berhenti pada $e$, hasilnya $1$. Bila tidak, $U$ tak berhenti, sehingga seluruh mesin tak berhenti, tepat seperti $s'(e)$ yang tak terdefinisi.",
+        "formula": "s'(e) \\simeq \\begin{cases} 1 & M_e \\text{ berhenti pada } e \\\\ \\uparrow & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Menjalankan dan menunggu memberi \"ya\" yang pasti, tetapi tak pernah memberi \"tidak\"."
+      },
+      {
+        "id": "sec-3halt",
+        "badge": "Soal · Tiga-Henti",
+        "title": "Kalau Sabuknya Selalu Tiga Lubang",
+        "analogy": "Bu Sri menawar. \"Bagaimana kalau alatnya cuma memeriksa sabuk tiga lubang? Pesanan kami kebanyakan tiga lubang.\" Laras menggeleng. \"Kartu apa pun bisa diberi baris pembuka yang menyumbat tiga lubang itu lalu melubangi sebanyak yang kita mau.\"",
+        "explanation": "Soal naskah: masalah 3-Halt adalah masalah memberi prosedur keputusan untuk menentukan apakah sembarang mesin Turing berhenti bila dimulai pada tiga $1$ di pita yang selain itu kosong. Buktikan bahwa masalah 3-Halt tak terpecahkan.\nPetunjuk (pengayaan). Dari $e$ dan $n$, rakit mesin $M'$ yang menghapus masukannya, menulis $1^n$ mulai dari petak $1$, kembali ke petak $1$, lalu digandeng dengan $M_e$. Maka $M'$ berhenti pada tiga $1$ tepat bila $M_e$ berhenti pada $n$. Indeks $M'$ bisa dihitung secara efektif dari $e$ dan $n$. Jadi pemutus 3-Halt akan memberi mesin untuk $h$.",
+        "formula": "M' \\text{ berhenti pada } 1^3 \\iff M_e \\text{ berhenti pada } n",
+        "formulaCaption": "Masukan yang tetap tak menolong: mesin bisa menimpanya."
+      },
+      {
+        "id": "sec-e-neq-n",
+        "badge": "Soal · Kasus e ≠ n",
+        "title": "Menyalin Kartu dengan Urutan Lain",
+        "analogy": "Mas Yudi menawarkan versi baru: Si Weruh yang menolak menjawab bila nomor kartu sama dengan banyak lubang. Pak Darmaji tertawa. \"Salin saja kartunya dengan urutan baris dibalik. Nomornya beda, kerjanya sama.\"",
+        "explanation": "Soal naskah: tunjukkan bahwa bila masalah penghentian terpecahkan untuk pasangan mesin $M_e$ dan masukan $n$ dengan $e \\neq n$, maka ia juga terpecahkan untuk $e = n$.\nPetunjuk (pengayaan). Satu mesin punya banyak indeks. Dari $e$ kita bisa menghitung deskripsi $M_e$, menambahkan satu keadaan baru yang tak pernah dicapai, lalu menghitung indeks $e'$ dari deskripsi baru itu. Deskripsinya berbeda, jadi $e' \\neq e$, tetapi perilakunya sama. Maka $M_e$ berhenti pada $e$ jika dan hanya jika $M_{e'}$ berhenti pada $e$, dan pasangan $\\langle e', e\\rangle$ termasuk kasus $e' \\neq e$.",
+        "formula": "h(e, e) = h(e', e), \\qquad e' \\neq e",
+        "formulaCaption": "Diagonal bisa dipindahkan keluar diagonal dengan nomor lain untuk mesin yang sama."
+      },
+      {
+        "id": "sec-descriptions",
+        "badge": "Soal · Deskripsi sebagai Masukan",
+        "title": "Membaca Kartu, Bukan Nomornya",
+        "analogy": "\"Bagaimana kalau Si Weruh membaca kartu polanya langsung?\" tanya Mas Yudi. \"Melihat baris-barisnya, bukan nomornya.\" Laras membuka Buku Pola. \"Dari nomor ke kartu ada aturannya, dan aturan itu bisa dijalankan mesin. Kalau Si Weruh bisa membaca kartu, kita tinggal menjahit mesin penerjemah nomor di depannya.\"",
+        "explanation": "Soal naskah: kita membuktikan bahwa masalah penghentian tak terpecahkan bila masukannya bilangan $e$, yang menunjuk mesin $M_e$ lewat pencacahan. Bagaimana bila kita membolehkan deskripsi mesin dari bagian Mencacah Mesin Turing langsung sebagai masukan?\nJawaban (pengayaan): tetap tidak bisa. Bagian Mesin Turing Universal mencatat bahwa ada mesin Turing yang memulihkan deskripsi mesin berindeks $e$ dan menulisnya di pita. Mesin pemutus untuk deskripsi, digandeng di belakang mesin itu, akan menghitung $h$. Jadi pemutus seperti itu pun tidak ada.",
+        "formula": "e \\;\\longmapsto\\; \\text{deskripsi } M_e \\;\\longmapsto\\; h(e, n)",
+        "formulaCaption": "Nomor dan kartu bisa saling diterjemahkan secara efektif."
+      },
+      {
+        "id": "sec-trap-all",
+        "badge": "Jebakan · Semua, Bukan Satu",
+        "title": "Banyak Kartu Bisa Diramal",
+        "analogy": "Bu Sri sempat kecewa. \"Jadi kita tak akan pernah tahu kartu mana yang berhenti?\" Pak Darmaji mengangkat satu kartu. \"Kartu ini cuma melubangi tiga petak lalu berhenti. Aku tahu tanpa menjalankannya. Yang mustahil itu satu mesin untuk semua kartu.\"",
+        "explanation": "Teorema ini tidak berkata bahwa penghentian setiap mesin tertentu tak bisa diketahui. Untuk banyak mesin kita bisa membuktikan bahwa ia berhenti, atau bahwa ia tidak berhenti; mesin $J$ pada masukan $1$ adalah contoh yang tak pernah berhenti, dan kita tahu itu.\nYang mustahil adalah keseragaman: satu mesin Turing yang selalu berhenti dan selalu benar untuk semua pasangan $\\langle e, n\\rangle$.",
+        "formula": "\\neg\\, \\exists H\\; \\forall e\\; \\forall n\\; (H \\text{ menghitung } h(e, n))",
+        "formulaCaption": "Tak ada satu mesin untuk semua; bukan tak ada pengetahuan tentang setiap mesin."
+      },
+      {
+        "id": "sec-trap-wait",
+        "badge": "Jebakan · Menunggu Hanya Menjawab Ya",
+        "title": "Gulungan Kulit yang Belum Habis",
+        "analogy": "Danu mengusulkan, \"Tunggu saja sampai satu gulungan habis. Kalau belum berhenti juga, berarti tidak berhenti.\" Pak Darmaji menggeleng. \"Pernah ada kartu yang berhenti sesudah dua gulungan. Kalau aku mengikuti aturanmu, aku sudah salah cap.\"",
+        "explanation": "Menjalankan $M_e$ pada $n$ memang memberi jawaban \"ya, berhenti\" bila mesin itu berhenti. Itulah isi soal $s'$. Tetapi tak ada batas langkah yang berlaku untuk semua mesin: mesin yang belum berhenti setelah $N$ langkah masih bisa berhenti di langkah $N + 1$.\nBatas waktu tetap berguna dalam praktik, tetapi ia menjawab pertanyaan lain: \"apakah mesin ini berhenti dalam $N$ langkah?\" Pertanyaan berbatas itu terputuskan, karena cukup menjalankan mesin paling banyak $N$ langkah.",
+        "formula": "\\text{berhenti dalam } N \\text{ langkah} \\;\\neq\\; \\text{berhenti}",
+        "formulaCaption": "Batas waktu mengubah pertanyaannya, bukan menjawabnya."
+      },
+      {
+        "id": "sec-trap-h",
+        "badge": "Jebakan · Dua h",
+        "title": "Lampu Henti dan Kotak Weruh",
+        "analogy": "Di papan kapur, Laras menulis dua $h$ dan memberi warna berbeda. \"Yang ini lampu henti, keadaan tempat mesin berdisiplin berhenti. Yang itu yang dikerjakan Si Weruh, fungsi berhenti. Namanya sama, isinya lain.\"",
+        "explanation": "Naskah memakai huruf $h$ untuk dua hal. Di bagian Keadaan Berhenti dan Mesin Berdisiplin, $h$ adalah keadaan berhenti khusus sebuah mesin. Di bagian ini, $h$ adalah fungsi berhenti $h(e, n)$, sebuah fungsi dari pasangan bilangan ke $\\{0, 1\\}$.\nKonteks selalu menentukan: $h$ yang muncul di dalam $\\delta(q, \\sigma) = \\langle h, \\sigma, N\\rangle$ adalah keadaan; $h$ yang diberi dua argumen $h(e, n)$ adalah fungsi.",
+        "formula": "\\underbrace{\\langle h, \\sigma, N\\rangle}_{\\text{keadaan}} \\qquad \\underbrace{h(e, n)}_{\\text{fungsi}}",
+        "formulaCaption": "Satu huruf, dua makna; bacalah dari jumlah argumennya."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Perbandingan · Mesin Pita dan Fungsi Rekursif",
+        "title": "Tiga Jalan ke Satu Teorema",
+        "analogy": "Laras membuka catatan kuliahnya. Di Bab 30 ada fungsi $g$ yang membangkang lewat pencarian $\\mu$. Di sini pembangkangnya kereta kayu yang menggelinding ke sawah. \"Gagasannya sama,\" katanya. \"Bedanya, di sini aku bisa melihat ke mana ia pergi.\"",
+        "explanation": "Di Bab 30, bukti kedua mendefinisikan $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ dan memberinya indeksnya sendiri. Di sini mesin $J$ memainkan peran yang sama: ia mengubah jawaban \"berhenti\" menjadi pengembaraan tanpa akhir, dan jawaban \"tidak berhenti\" menjadi berhenti seketika.\nPerbedaannya ada pada bahan. Di Bab 30 kita memakai teorema bentuk normal dan fungsi universal. Di sini kita memakai bilangan unar, mesin berdisiplin, gandengan $\\frown$, dan pita tak berujung. Bukti lema bahkan tidak memerlukan mesin universal; mesin universal baru muncul di soal $s'$.",
+        "formula": "J \\text{ (pita)} \\quad\\leftrightarrow\\quad \\mu y\\,(h(x, x) = 0) \\text{ (fungsi rekursif)}",
+        "formulaCaption": "Pembangkang di dua bahasa: berjalan ke kanan selamanya, atau mencari μ tanpa akhir."
+      },
+      {
+        "id": "sec-church",
+        "badge": "Lanjutan · Dari Mesin ke Semua Prosedur",
+        "title": "Bukan Hanya Si Plong",
+        "analogy": "\"Tapi Si Weruh mungkin bukan mesin pita,\" protes Mas Yudi. \"Mungkin ia pakai cara lain.\" Laras menjawab pelan, \"Sejauh ini semua cara mekanis yang pernah dibuat orang bisa ditiru Si Plong. Kalau Si Weruh benar-benar mekanis, ia pun bisa.\"",
+        "explanation": "Teorema bagian ini adalah pernyataan matematika tentang mesin Turing: $h$ tidak terhitung-Turing. Pendahuluan bab ini menjelaskan langkah berikutnya: dengan tesis Church–Turing, kita menyimpulkan bahwa tak ada prosedur efektif apa pun yang memutuskan masalah penghentian.\nLangkah itu bukan teorema, melainkan tesis yang dibahas di bagian Tesis Church–Turing. Yang dibuktikan dengan ketat adalah versi mesin Turing.",
+        "formula": "h \\text{ tak terhitung-Turing} \\;\\xrightarrow{\\text{tesis Church–Turing}}\\; h \\text{ tak terhitung secara efektif}",
+        "formulaCaption": "Teorema tentang mesin, ditambah tesis tentang semua prosedur mekanis."
+      },
+      {
+        "id": "sec-blank",
+        "badge": "Pengayaan · Pita Kosong",
+        "title": "Kartu yang Dijalankan pada Sabuk Polos",
+        "analogy": "Danu punya usul terakhir. \"Kalau alatnya cuma memeriksa sabuk polos, tanpa lubang sama sekali, pasti gampang.\" Laras mengambil satu kartu dan menambahkan beberapa baris di atasnya. \"Baris-baris ini melubangi $e$ petak dulu, lalu pulang ke petak pertama. Sesudah itu kartu aslinya jalan. Jadi sabuk polos pun bisa membawa pertanyaan yang sulit.\"",
+        "explanation": "Pengayaan, bukan dari naskah, dengan pola yang sama seperti soal 3-Halt. Dari $e$, rakit mesin $M'$ yang menulis $1^e$ mulai dari petak $1$, kembali ke petak $1$, lalu digandeng dengan $M_e$. Dimulai pada pita kosong, $M'$ berhenti jika dan hanya jika $M_e$ berhenti pada masukan $e$.\nIndeks $M'$ bisa dihitung dari $e$. Jadi mesin yang memutuskan \"berhenti pada pita kosong?\" untuk semua mesin akan memberi mesin untuk $s$. Karena $s$ tak terhitung-Turing, pertanyaan pita kosong pun tak terpecahkan.",
+        "formula": "M' \\text{ berhenti pada pita kosong} \\iff M_e \\text{ berhenti pada } e",
+        "formulaCaption": "Baris pembuka yang menulis masukan mengubah pertanyaan khusus menjadi pertanyaan umum."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Turing 1936",
+        "title": "Dari Makalah Turing ke Nama yang Kita Pakai",
+        "analogy": "Di sela-sela menunggu keputusan paguyuban, Laras bercerita kepada Pak Darmaji tentang seorang pemuda Inggris yang pada tahun 1936 membayangkan mesin dengan pita berpetak, persis seperti rel di bengkel itu. Pak Darmaji tertawa. \"Berarti aku dan kakekmu cuma terlambat empat puluh tahun.\"",
+        "explanation": "Pengayaan. Alan Turing memperkenalkan mesinnya dalam makalah 1936 \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Di sana ia memakai argumen diagonal untuk membuktikan bahwa tak ada mesin yang memutuskan suatu sifat penghentian mesin lain, lalu memakai hasil itu untuk masalah keputusan. Rumusannya berbeda dari bentuk \"berhenti pada masukan $n$\" yang dipakai naskah; nama \"halting problem\" baru populer kemudian, antara lain lewat buku Martin Davis, Computability and Unsolvability (1958).\nPendahuluan bab ini mencatat inti yang tetap: Turing membuktikan bahwa tak mungkin ada mesin Turing pemeriksa mutu yang selalu tahu apakah mesin lain kelak berhenti.",
+        "formula": "1936:\\ \\text{mesin Turing dan argumen diagonal}",
+        "formulaCaption": "Gagasan pita berpetak dan diagonal lahir bersama."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Masalah Keputusan",
+        "title": "Menularkan Ketakterpecahan",
+        "analogy": "Sebelum pulang ke Surabaya, Laras menulis satu baris di buku catatannya: \"Kalau ada mesin yang bisa memeriksa kalimat logika apa pun, valid atau tidak, maka Si Weruh ada.\" Pak Darmaji membaca dari balik bahunya dan bertanya apa artinya. \"Itu bagian berikutnya, Pak.\"",
+        "explanation": "Satu masalah yang terbukti tak terpecahkan bisa dipakai untuk menunjukkan bahwa masalah lain juga tak terpecahkan. Bagian berikutnya, Masalah Keputusan, menyusun untuk setiap mesin $M$ dan masukan $w$ sebuah kalimat orde pertama yang valid tepat bila $M$ berhenti pada $w$.\nBila validitas bisa diputuskan oleh mesin Turing, masalah penghentian juga bisa. Karena tidak bisa, masalah keputusan (Entscheidungsproblem) tak terpecahkan.",
+        "formula": "\\text{penguji validitas} \\;\\Longrightarrow\\; \\text{penghitung } h",
+        "formulaCaption": "Arah reduksi: dari masalah penghentian ke masalah keputusan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Juru Weruh di Jalan Sawo",
+    "subtitle": "Sebuah cerpen tentang mesin pelubang sabuk di sebuah bengkel kulit Magetan, penjual kotak kuningan yang mengaku bisa meramal, tukang tua yang merakit kereta pembangkang, dan mahasiswi yang menjahit dua kartu pola menjadi satu",
+    "setting": "Magetan, Jawa Timur, pada masa kini, di musim libur semester: deretan toko kerajinan kulit di Jalan Sawo yang menjual ikat pinggang, sepatu, tas, dan dompet; bau kulit samak dan minyak; sebuah bengkel sabuk di belakang toko Bu Sri dengan meja potong, gulungan kulit, pelubang tangan, dan mesin jahit kulit; Rel Sabuk, rel kayu jati panjang tempat Si Plong, kereta pelubang dari jati dan kuningan, membaca dan melubangi sabuk berpetak menurut kartu pola; menara kayu kecil di ujung rel dengan Lampu Henti; Buku Pola warisan kakek di lemari; gang belakang yang menyambung ke pematang sawah; dan, setengah jam ke arah lereng, Telaga Sarangan berkabut dengan perahu motor, kuda tunggang, dan warung sate kelinci, di bawah bayang Gunung Lawu",
+    "backgroundImage": "/images/masalah-penghentian-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi, sebelum toko-toko di Jalan Sawo membuka rolling door, Pak Darmaji sudah meminyaki rel. Umurnya enam puluh delapan. Empat puluh tahun lalu ia dan kakek Laras merakit Rel Sabuk di belakang toko kulit itu: rel kayu jati sepanjang bengkel, di atasnya sabuk kulit yang dibagi petak-petak oleh jahitan benang lilin. Di atas rel bergeser Si Plong, kereta kecil dari jati berroda kuningan. Jarum perabanya membaca satu petak: berlubang atau polos. Pelubangnya menulis: membuat lubang, atau menyumbat lubang dengan sumbat kulit. Di perutnya terselip kartu pola, kartu kulit tebal berlubang yang memberi tahu apa yang harus dikerjakan di setiap keadaan. Di ujung rel berdiri menara kayu setinggi orang, dengan satu lampu di puncaknya. Begitu Si Plong tak punya perintah lagi, lampu itu menyala kuning, dan Pak Darmaji berkata, \"Wis, mandheg.\" Sudah, berhenti.",
+      "Masalahnya, tidak semua kartu membuat lampu itu menyala. Sejak toko Bu Sri menerima pesanan daring, pelanggan mulai mengirim kartu pola rancangan sendiri. Kebanyakan kartu baik-baik saja. Tetapi sesekali sebuah kartu membuat Si Plong terus bergeser ke kanan, melubangi petak demi petak, sampai Pak Darmaji harus menjahit sambungan sabuk baru di ujung rel, lalu satu lagi, lalu satu lagi. Rel sambungan itu sudah menjulur keluar pintu belakang, menyusuri gang, sampai ke tepi pematang sawah. \"Kartu yang begini,\" kata Pak Darmaji sambil menepuk mesinnya, \"aku cuma bisa menunggu. Kalau berhenti, aku tahu. Kalau belum, aku tak tahu apa-apa.\"",
+      "Laras pulang dari Surabaya pada pekan pertama libur semester. Ia kuliah informatika, semester lima, dan di kopernya ada catatan kuliah teori komputasi yang lecek. Adiknya, Danu, sebelas tahun, langsung menyeretnya ke bengkel untuk melihat sabuk terpanjang yang pernah dibuat Si Plong. \"Sudah tiga gulungan, Mbak. Belum berhenti juga.\" Laras berjongkok di samping rel, meraba lubang-lubang yang berbaris, dan tertawa kecil. \"Pak, tahu tidak, ini persis mesin Turing di buku kuliahku. Pitanya ini. Kepalanya Si Plong. Keadaannya posisi tuas kuningan itu.\" Pak Darmaji tidak tahu siapa Turing, tetapi ia senang ada yang memperhatikan relnya.",
+      "Sore itu Mas Yudi datang. Ia anak muda dari Surabaya yang bekerja untuk sebuah perusahaan rintisan alat bengkel. Di bak mobilnya ada kotak kuningan berukir sulur, sebesar koper, dengan dua celah sabuk di depan dan satu lampu di atas. \"Namanya Si Weruh, Bu,\" katanya kepada Bu Sri. \"Pemeriksa mutu. Masukkan nomor kartu pelanggan sebagai deretan lubang, satu petak polos, lalu sabuk pesanan. Si Weruh menjalankan semuanya di dalam, lalu berhenti dengan jawaban: satu lubang di petak pertama kalau kartunya kelak berhenti, sabuk polos kalau tidak. Tak ada lagi sabuk yang menjulur ke sawah.\" Harganya hampir seluruh kas paguyuban.",
+      "Bu Sri ketua paguyuban perajin kulit Jalan Sawo, dan ia tidak suka membuang uang. Malam itu ia memanggil Laras ke bengkel. \"Kamu yang kuliah. Alat itu masuk akal atau tidak?\" Laras membuka lemari dan mengeluarkan Buku Pola, buku tebal bersampul kulit peninggalan kakeknya. Buku itu tidak berisi gambar sabuk, tetapi daftar semua kartu pola yang mungkin, disusun menurut aturan yang tetap: kartu pendek dulu, lalu yang lebih panjang, baris demi baris. \"Kakek menomori semuanya, Bu. Kartu apa pun yang pernah dibuat orang, atau kelak dibuat, ada di sini dengan satu nomor. Kalau Si Weruh di dalamnya juga pakai kartu, kartunya pun ada di sini.\"",
+      "Laras tidak langsung menyerang Si Weruh. Ia menggambar alat yang lebih kecil di papan kapur. \"Namanya Weruh Diri. Ia hanya ditanya satu jenis soal: kartu nomor e, dijalankan pada sabuk berlubang e, sebanyak nomornya sendiri, berhenti atau tidak? Kalau berhenti, Weruh Diri berhenti dengan satu lubang. Kalau tidak, dengan sabuk polos. Kalau alat sekecil ini saja mustahil, Si Weruh lebih mustahil lagi.\" Pak Darmaji mengerutkan dahi. \"Kenapa sabuknya harus sebanyak nomornya sendiri?\" \"Karena di situ letak jebakannya, Pak. Nanti kelihatan.\"",
+      "Laras meminta satu kereta lagi. \"Kereta yang membangkang. Kalau petak pertama polos, ia diam. Kalau berlubang, ia jalan ke kanan dan tidak pernah berhenti.\" Pak Darmaji tertawa, lalu dalam setengah jam merakitnya dari sisa jati dan dua roda kuningan bekas. Kartunya hanya tiga baris. Di keadaan awal, bila meraba lubang, pindah ke keadaan kedua dan geser kanan. Di keadaan kedua, apa pun yang diraba, geser kanan. Di keadaan awal dengan petak polos, tak ada baris sama sekali, jadi ia berhenti. Mereka menamainya Si Mbalela. Ketika dicoba pada sabuk berlubang, Si Mbalela menggelinding keluar pintu belakang, menyusuri rel sambungan ke arah sawah, dan Danu mengikutinya dengan senter sampai Bu Sri berteriak menyuruhnya pulang.",
+      "\"Sekarang,\" kata Laras, \"andaikan Weruh Diri ada, sebagai kartu pola biasa. Dan andaikan ia berdisiplin, mengembalikan Si Plong ke petak pertama sebelum berhenti, seperti aturan Pak Darmaji.\" \"Semua kartu bisa dibuat berdisiplin,\" sahut Pak Darmaji. \"Tinggal tambah baris penutup.\" \"Nah. Lalu kita jahit dua kartu: Weruh Diri di atas, Si Mbalela di bawah.\" Pak Darmaji menomori ulang tuas keadaan kartu kedua supaya tak bentrok, lalu menjahit keduanya dengan benang lilin. Begitu kartu atas kehabisan baris, Si Plong akan langsung membaca kartu bawah, di petak yang sama, tanpa menyentuh sabuk.",
+      "Laras mengangkat kartu jahitan itu ke bawah lampu. \"Kartu ini aneh, tapi tetap kartu pola. Barisnya rapi. Jadi ia ada di Buku Pola, dengan suatu nomor. Sebut nomornya e. Sekarang pasang sabuk dengan e lubang, sebanyak nomornya sendiri, dan tanyakan: kartu jahitan ini berhenti atau tidak?\" Bu Sri, yang sejak tadi diam, mendekat ke papan kapur. Di luar, kabut dari arah Sarangan sudah turun ke jalan, dan lampu-lampu toko di Jalan Sawo satu per satu dipadamkan.",
+      "\"Andaikan kartu jahitan itu berhenti,\" kata Laras pelan. \"Maka Weruh Diri, yang selalu benar, tahu ia berhenti, lalu berhenti dengan satu lubang di petak pertama. Lalu Si Mbalela bangun di petak pertama, meraba lubang, dan menggelinding ke sawah tanpa kembali. Jadi kartu jahitan tidak berhenti.\" Ia menarik garis di papan. \"Sekarang andaikan kartu jahitan tidak berhenti. Weruh Diri tahu itu, dan berhenti dengan sabuk polos. Si Mbalela bangun, meraba petak polos, dan langsung diam. Lampu henti menyala. Jadi kartu jahitan berhenti.\" Danu memandang kakaknya. \"Dua-duanya salah?\" \"Dua-duanya mustahil. Yang salah andaian kita: Weruh Diri tidak bisa ada.\"",
+      "Danu masih penasaran. \"Kenapa Weruh Diri harus balik ke petak pertama? Kan sama saja?\" Pak Darmaji menjawab dengan tangannya. Ia menggeser Si Plong ke petak kedua belas, lalu meletakkan Si Mbalela di situ. \"Kalau Si Mbalela bangun di sini, yang ia raba bukan jawaban Weruh Diri. Mungkin cuma petak polos di ujung sabuk. Ia bisa diam padahal jawabannya satu. Makanya aturanku: setiap kartu harus pulang ke petak pertama sebelum lampu menyala.\" Laras mengangguk. \"Itu yang di buku disebut mesin berdisiplin. Dan tiap kartu bisa dibuat begitu, jadi andaian kita tidak curang.\"",
+      "Esok paginya Mas Yudi datang lagi untuk mengambil keputusan. Laras menjelaskan semuanya dari awal. Mas Yudi menyimak, lalu menggeleng. \"Tapi Si Weruh bukan Weruh Diri, Mbak. Si Weruh menjawab untuk kartu apa pun dan sabuk apa pun.\" \"Justru itu,\" kata Laras. Ia meminta Pak Darmaji merakit satu kereta lagi, Si Kembar, yang meraba setiap lubang di sabuk lalu melubangi tiruannya di sebelah kanan, dipisah satu petak polos, dan akhirnya pulang ke petak pertama. Sabuk e lubang menjadi e lubang, polos, e lubang. \"Jahit Si Kembar di atas Si Weruh. Masukkan e lubang. Si Kembar membuatnya jadi pasangan e dan e. Lalu Si Weruh menjawab apakah kartu nomor e berhenti pada e lubang. Itu Weruh Diri. Dan Weruh Diri baru saja kita buktikan tidak ada.\"",
+      "Mas Yudi terdiam lama. Lalu, dengan wajah merah, ia membuka tutup belakang kotak kuningan itu. Di dalamnya ada Si Plong mini, sebuah gulungan sabuk, dan lampu. \"Sebenarnya Si Weruh cuma menjalankan kartu pelanggan,\" akunya. \"Kalau kartunya berhenti, lampunya menyala. Kalau tidak, dia ikut menunggu. Kantor bilang, pasang saja batas waktu satu jam, sesudah itu nyatakan tidak berhenti.\" Laras tidak menertawakannya. \"Yang tanpa batas waktu itu jujur, Mas. Ia tak pernah salah bilang berhenti. Ia hanya tak selalu menjawab. Yang dengan batas waktu itu cepat, tapi bisa salah cap. Yang tak bisa dibuat hanyalah alat yang selalu menjawab dan selalu benar.\"",
+      "Siang itu Bu Sri mengajak semua orang naik ke Telaga Sarangan. Perahu-perahu motor berputar mengelilingi telaga, kuda-kuda tunggang menunggu penumpang di tepi jalan, dan asap sate kelinci naik dari warung-warung. Di bangku kayu menghadap air, Bu Sri membuat keputusan paguyuban. Si Weruh tidak dibeli. Kartu pelanggan akan dijalankan dengan jujur, dan sabuk yang belum berhenti sesudah satu gulungan akan dicap \"belum berhenti\", bukan \"tidak berhenti\". Kartu yang jelas-jelas pendek akan diperiksa Pak Darmaji dengan mata. \"Kita tidak bisa meramal semuanya,\" katanya. \"Tapi kita bisa jujur tentang apa yang belum kita tahu.\"",
+      "Malamnya, setelah semua pulang, Pak Darmaji duduk sendirian di bengkel. Rel Sabuk terbentang di depannya, menjulur keluar pintu, menyusuri gang, hilang ke dalam kabut di arah sawah, dan di ujung pandangannya seolah terus naik ke lereng Lawu dan ke langit, menjadi pita yang tak berujung. Di ujung rel sambungan, Si Mbalela masih menggelinding pelan, sebab Danu lupa mengambilnya. Lampu henti di menara tidak menyala. Pak Darmaji tersenyum. Empat puluh tahun ia menunggu kartu berhenti tanpa pernah berlagak tahu. Ternyata, pikirnya, menunggu dengan jujur itu bukan kebodohan tukang tua. Itu batas yang bisa dibuktikan."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/masalah-penghentian-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Malam pertama di bengkel: Laras berdiri di depan papan kapur dengan tabel bernomor dan petak-petak diagonal yang dilingkari, Bu Sri memegang Buku Pola bersampul kulit, dan Pak Darmaji meminyaki Si Plong di atas Rel Sabuk.",
+        "quote": "Kalau alat sekecil ini saja mustahil, Si Weruh lebih mustahil lagi."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/masalah-penghentian-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Pak Darmaji meletakkan Si Mbalela di petak kedua belas untuk menunjukkan kepada Danu mengapa setiap kartu harus pulang ke petak pertama, sementara Laras memegang kartu jahitan di bawah lampu.",
+        "quote": "Setiap kartu harus pulang ke petak pertama sebelum lampu menyala."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rel Sabuk dengan sabuk kulit berpetak yang bisa terus disambung ke kanan",
+        "texConcept": "Pita mesin Turing yang tak berujung ke kanan",
+        "formula": "\\triangleright\\, 0\\, 0\\, 0 \\cdots",
+        "explanation": "Petak $0$ diberi cap kuningan $\\triangleright$; ke kanan, pita tak pernah habis."
+      },
+      {
+        "storyElement": "Si Plong dengan jarum peraba dan pelubang",
+        "texConcept": "Kepala baca-tulis dan fungsi transisi $\\delta$",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle",
+        "explanation": "Membaca satu petak, menulis $0$ atau $1$, bergeser $L$, $R$, atau $N$, lalu berganti keadaan."
+      },
+      {
+        "storyElement": "Lubang dan petak polos",
+        "texConcept": "Simbol $1$ (guratan) dan $0$ (kosong)",
+        "formula": "1, \\quad 0",
+        "explanation": "Lubang adalah guratan, petak polos adalah simbol kosong."
+      },
+      {
+        "storyElement": "Lampu Henti di menara ujung rel",
+        "texConcept": "Mesin berhenti: tak ada instruksi untuk keadaan dan simbol saat ini",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Lampu menyala tepat ketika kartu pola tak punya baris untuk pasangan yang sedang dibaca."
+      },
+      {
+        "storyElement": "Buku Pola yang menomori semua kartu",
+        "texConcept": "Pencacahan mesin Turing dan indeks $e$",
+        "formula": "M_1, M_2, M_3, \\dots",
+        "explanation": "Setiap kartu pola, termasuk kartu jahitan, punya nomor di daftar tetap."
+      },
+      {
+        "storyElement": "Kartu yang sama disalin dengan urutan baris lain",
+        "texConcept": "Satu mesin bisa punya banyak indeks",
+        "formula": "M_e \\text{ dan } M_{e'} \\text{ sama perilakunya},\\; e \\neq e'",
+        "explanation": "Deskripsi berbeda mendapat indeks berbeda, walaupun mesinnya bekerja sama."
+      },
+      {
+        "storyElement": "Nomor kartu sebagai deretan lubang",
+        "texConcept": "Masukan unar $1^n$",
+        "formula": "n \\mapsto 1^n",
+        "explanation": "Bilangan $n$ ditulis sebagai $n$ guratan mulai dari petak $1$."
+      },
+      {
+        "storyElement": "Jawaban satu lubang atau sabuk polos",
+        "texConcept": "Keluaran $1$ atau $0$ (pita kosong)",
+        "formula": "1^1 = 1, \\qquad 1^0 = \\text{kosong}",
+        "explanation": "Fungsi bernilai $0$ atau $1$ menghasilkan satu guratan atau pita kosong."
+      },
+      {
+        "storyElement": "Si Weruh, kotak kuningan yang mengaku meramal",
+        "texConcept": "Mesin $H$ yang menghitung fungsi berhenti $h$",
+        "formula": "h(e, n) \\in \\{0, 1\\}",
+        "explanation": "Si Weruh mengaku selalu berhenti dengan jawaban benar untuk semua pasangan $\\langle e, n\\rangle$."
+      },
+      {
+        "storyElement": "Pemeriksa mutu yang diinginkan paguyuban",
+        "texConcept": "Masalah penghentian",
+        "explanation": "Menentukan untuk sembarang $e$ dan $n$ apakah $M_e$ berhenti pada masukan $n$."
+      },
+      {
+        "storyElement": "Weruh Diri, yang hanya ditanya tentang kartu pada nomornya sendiri",
+        "texConcept": "Fungsi $s(e) = h(e, e)$ dan mesin $S$",
+        "formula": "s(e) = h(e, e)",
+        "explanation": "Pertanyaan penghentian yang dibatasi pada diagonal."
+      },
+      {
+        "storyElement": "Tabel kapur dengan petak diagonal yang dilingkari",
+        "texConcept": "Diagonal tabel $h(e, n)$ (pengayaan)",
+        "explanation": "$s$ membaca diagonal; mesin gabungan membalik diagonal itu."
+      },
+      {
+        "storyElement": "Aturan Pak Darmaji: pulang ke petak pertama sebelum lampu menyala",
+        "texConcept": "Mesin berdisiplin",
+        "formula": "\\text{berhenti di petak } 1",
+        "explanation": "Setiap fungsi terhitung-Turing dihitung oleh mesin berdisiplin, jadi $S$ boleh diambil berdisiplin."
+      },
+      {
+        "storyElement": "Menjahit dua kartu pola dengan tuas yang dinomori ulang",
+        "texConcept": "Penggandengan $M \\frown M'$",
+        "formula": "M \\frown M'",
+        "explanation": "Keadaan dinamai ulang supaya terpisah; saat $M$ akan berhenti, $M'$ mulai di tempat yang sama."
+      },
+      {
+        "storyElement": "Si Mbalela, kereta yang diam di petak polos dan menggelinding ke sawah di petak berlubang",
+        "texConcept": "Mesin pembangkang $J$",
+        "formula": "J:\\; 0 \\Rightarrow \\text{berhenti},\\; 1 \\Rightarrow \\text{ke kanan selamanya}",
+        "explanation": "$J$ berhenti pada masukan $0$ dan tak pernah berhenti bila petak pertamanya berisi $1$."
+      },
+      {
+        "storyElement": "Kartu jahitan Weruh Diri dan Si Mbalela",
+        "texConcept": "Mesin $S \\frown J$",
+        "formula": "S \\frown J = M_e",
+        "explanation": "Mesin gabungan adalah mesin Turing, jadi punya indeks $e$."
+      },
+      {
+        "storyElement": "Sabuk berlubang sebanyak nomor kartu jahitan",
+        "texConcept": "Menjalankan $M_e$ pada masukan $e$",
+        "formula": "M_e(1^e)",
+        "explanation": "Mesin gabungan ditanya tentang nomornya sendiri."
+      },
+      {
+        "storyElement": "Bila kartu jahitan berhenti, Si Mbalela pergi ke sawah",
+        "texConcept": "Kasus 1 bukti lema",
+        "formula": "s(e) = 1 \\Rightarrow M_e \\text{ tak berhenti pada } e",
+        "explanation": "Berhenti mengakibatkan tidak berhenti: kontradiksi."
+      },
+      {
+        "storyElement": "Bila kartu jahitan tak berhenti, Si Mbalela langsung diam",
+        "texConcept": "Kasus 2 bukti lema",
+        "formula": "s(e) = 0 \\Rightarrow M_e \\text{ berhenti pada } e",
+        "explanation": "Tidak berhenti mengakibatkan berhenti: kontradiksi."
+      },
+      {
+        "storyElement": "Si Kembar yang menggandakan lubang",
+        "texConcept": "Mesin penyalin berdisiplin",
+        "formula": "1^n \\mapsto 1^n \\frown 0 \\frown 1^n",
+        "explanation": "Mengubah masukan $e$ menjadi pasangan $\\langle e, e\\rangle$, lalu kembali ke petak $1$."
+      },
+      {
+        "storyElement": "Si Kembar dijahit di atas Si Weruh",
+        "texConcept": "Bukti teorema: penyalin $\\frown H$ menghitung $s$",
+        "formula": "h \\text{ tidak terhitung-Turing}",
+        "explanation": "Bila $H$ ada, penyalin $\\frown H$ menghitung $s$, padahal $s$ tak terhitung-Turing."
+      },
+      {
+        "storyElement": "Isi Si Weruh yang sebenarnya: menjalankan kartu dan menunggu",
+        "texConcept": "Fungsi parsial $s'$ yang terhitung-Turing",
+        "formula": "s'(e) = 1 \\text{ atau tak terdefinisi}",
+        "explanation": "Menjalankan $M_e$ pada $e$ lewat mesin universal memberi jawaban \"ya\" yang pasti, tetapi tak pernah \"tidak\"."
+      },
+      {
+        "storyElement": "Cap \"belum berhenti\" sesudah satu gulungan",
+        "texConcept": "Pertanyaan berbatas yang terputuskan (pengayaan)",
+        "formula": "\\text{berhenti dalam } N \\text{ langkah}",
+        "explanation": "Batas waktu menjawab pertanyaan lain, bukan masalah penghentian."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Jali si Jalak Lawu dan Mbah Weruh",
+    "subtitle": "Dongeng ceria tentang burung jalak kecil di tepi Telaga Sarangan, burung hantu tua yang mengaku tahu siapa yang akan berhenti berjalan, dan seekor monyet bandel yang selalu berbuat kebalikannya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lomba Jalan di Tepi Telaga",
+        "text": "Pagi itu kabut tipis menyelimuti Telaga Sarangan. Anak-anak hewan berkumpul di jalan setapak berbatu. Mereka bermain lomba jalan! Setiap pemain melangkah dari batu ke batu, tap, tap, tap. Ada yang berhenti di batu ketiga. Ada yang berhenti di batu kesepuluh. Ada yang terus berjalan mengelilingi telaga. Jali, burung jalak kecil berbulu hitam kecokelatan, melompat-lompat gembira. \"Siapa yang akan berhenti, ya?\" tanyanya.",
+        "image": "/images/masalah-penghentian-mesin-turing/fabel-1.webp",
+        "parentTip": "Berjalan lalu berhenti mirip sebuah pekerjaan yang dimulai lalu selesai. Ajak anak berjalan di atas ubin atau batu loncatan, lalu tanyakan: di mana kamu akan berhenti?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Mbah Weruh yang Serba Tahu",
+        "text": "Di dahan cemara, duduklah Mbah Weruh, burung hantu tua bermata bulat besar. \"Huu, huu! Aku tahu semuanya,\" katanya. \"Bisikkan namamu dan berapa batu yang kau mulai, dan aku akan bersiul. Satu siulan panjang berarti kau akan berhenti. Diam saja berarti kau akan berjalan terus selamanya.\" Hewan-hewan terkagum-kagum. Kancil kecil berbisik, dan Mbah Weruh bersiul panjang. Benar saja, kancil berhenti di batu kelima!",
+        "image": "/images/masalah-penghentian-mesin-turing/fabel-2.webp",
+        "parentTip": "Mbah Weruh mengaku bisa menebak sebelum melihat. Tanyakan kepada anak: apakah ada orang yang selalu tahu apa yang akan terjadi? Bagaimana kita tahu tebakannya benar?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Kethek yang Bandel",
+        "text": "Lalu datanglah Si Kethek, monyet ekor panjang yang suka membangkang. \"Aku mau ikut!\" katanya. \"Tapi aku punya aturan sendiri. Aku akan mendengar siulan Mbah Weruh tentang aku. Kalau Mbah Weruh bersiul, aku tidak akan berhenti. Aku akan berjalan terus mengelilingi telaga. Kalau Mbah Weruh diam, aku langsung berhenti di batu pertama.\" Hewan-hewan saling pandang. Jali memiringkan kepalanya.",
+        "image": "/images/masalah-penghentian-mesin-turing/fabel-3.webp",
+        "parentTip": "Si Kethek selalu berbuat kebalikan dari tebakan tentang dirinya. Mainkan permainan kebalikan: kalau kamu bilang \"duduk\", anak berdiri, dan sebaliknya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Mbah Weruh Bingung",
+        "text": "\"Mbah,\" tanya Jali, \"Si Kethek akan berhenti atau tidak?\" Mbah Weruh membuka paruhnya untuk bersiul, lalu menutupnya lagi. \"Kalau aku bersiul, dia berjalan terus, jadi siulanku salah. Kalau aku diam, dia berhenti, jadi diamku salah.\" Bulu-bulunya mengembang. \"Huu, huu, aduh! Tak ada jawaban yang benar untuk monyet bandel ini!\" Mbah Weruh menyembunyikan kepala di balik sayapnya.",
+        "image": "/images/masalah-penghentian-mesin-turing/fabel-4.webp",
+        "parentTip": "Inilah inti cerita: tebakan apa pun tentang Si Kethek pasti salah, karena Si Kethek mendengar tebakannya lalu membalik. Tanyakan: apa yang bisa Mbah Weruh lakukan?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Menonton Bersama",
+        "text": "Jali terbang ke dahan Mbah Weruh. \"Mbah tidak perlu tahu semuanya,\" katanya lembut. \"Kita bisa menonton saja. Kalau ada yang berhenti, kita bersorak!\" Mbah Weruh mengintip dari balik sayap, lalu tersenyum. Sejak hari itu, setiap ada yang berhenti di tepi Telaga Sarangan, Mbah Weruh bersiul panjang, sesudah melihatnya sendiri. Dan yang masih berjalan? Mereka disemangati bersama-sama, tap, tap, tap!",
+        "image": "/images/masalah-penghentian-mesin-turing/fabel-5.webp",
+        "parentTip": "Mbah Weruh kini bersiul sesudah melihat, bukan sebelum. Itu cara jujur untuk tahu. Ajak anak mengamati sesuatu sampai selesai, misalnya air mendidih atau mainan putar, dan bersorak bersama ketika ia berhenti."
+      }
+    ],
+    "moral": "Tak ada yang bisa menebak dengan benar segala hal, apalagi tentang seseorang yang mendengar tebakannya lalu sengaja berbuat sebaliknya. Kalau tak bisa ditebak, kita bisa menonton dengan sabar, berkata jujur tentang apa yang sudah kita lihat, dan bersorak ketika sesuatu selesai."
+  },
+  "poem": {
+    "title": "Geguritan Rel Sabuk",
+    "subtitle": "Sepuluh bait geguritan tentang sabuk kulit berpetak, mesin pelubang yang tak pernah bisa diramal semuanya, kereta pembangkang yang menggelinding ke sawah, dan penyalin yang menggandakan lubang, dari Jalan Sawo, Magetan, di kaki Gunung Lawu",
+    "image": "/images/masalah-penghentian-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Jalan Sawo pagi masih basah,",
+          "kabut Sarangan turun pelan-pelan,",
+          "sabuk kulit terbentang di rel jati,",
+          "petak demi petak, menunggu dibaca."
+        ]
+      },
+      {
+        "lines": [
+          "Si Plong meraba: berlubang, polos,",
+          "melubangi, menyumbat, bergeser sejengkal,",
+          "kartu di perutnya berkata ke mana,",
+          "dan bila kartu diam, lampu pun menyala."
+        ]
+      },
+      {
+        "lines": [
+          "Ada kartu yang membuatnya pulang,",
+          "ada kartu yang membuatnya pergi,",
+          "melewati pintu, gang, dan pematang,",
+          "tukang tua hanya bisa menanti."
+        ]
+      },
+      {
+        "lines": [
+          "Datang kotak kuningan berukir sulur,",
+          "Si Weruh namanya, mengaku tahu:",
+          "beri nomor kartu, beri sabuknya,",
+          "kujawab lebih dulu, berhenti atau tidak."
+        ]
+      },
+      {
+        "lines": [
+          "Buku Pola dibuka di bawah lampu,",
+          "semua kartu bernomor, tak satu pun luput,",
+          "kartu yang belum dijahit pun sudah menunggu",
+          "di halaman yang jauh, dengan nomornya sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Weruh Diri ditanya satu saja:",
+          "kartu e pada sabuk e lubang,",
+          "ia harus pulang ke petak pertama,",
+          "satu lubang untuk ya, polos untuk tidak."
+        ]
+      },
+      {
+        "lines": [
+          "Si Mbalela tiga baris saja,",
+          "petak polos, ia diam di tempat,",
+          "petak berlubang, ia menggelinding ke kanan,",
+          "ke sawah, ke kabut, ke pita tak berujung."
+        ]
+      },
+      {
+        "lines": [
+          "Dua kartu dijahit benang lilin,",
+          "kartu jahitan pun punya nomor, e,",
+          "bila ia berhenti, ia pergi selamanya,",
+          "bila ia pergi, ia diam seketika."
+        ]
+      },
+      {
+        "lines": [
+          "Si Kembar meraba, menggandakan lubang,",
+          "e menjadi e, polos, e,",
+          "dijahit di atas Si Weruh yang serba tahu,",
+          "maka Si Weruh pun runtuh bersama Weruh Diri."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu henti menyala bila ia melihat,",
+          "bukan sebelum, tak pernah sebelum,",
+          "menunggu dengan jujur di kaki Lawu",
+          "ternyata batas yang bisa dibuktikan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam semangat geguritan, puisi Jawa modern yang bebas dari aturan jumlah suku kata macapat dan biasa dibacakan dengan suara yang tenang dan berirama. Karena ditulis dalam bahasa Indonesia, rimanya dibiarkan longgar supaya isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: pita mesin Turing yang tak berujung ke kanan; kepala baca-tulis yang membaca $1$ atau $0$ dan berhenti bila $\\delta$ tak terdefinisi; mesin yang berhenti dan yang tidak; mesin $H$ yang mengaku menghitung $h(e, n)$; pencacahan $M_1, M_2, \\dots$ yang memuat setiap mesin, termasuk mesin gabungan; mesin $S$ untuk $s(e) = h(e, e)$ yang berdisiplin; mesin pembangkang $J$; mesin $S \\frown J = M_e$ yang berhenti pada $e$ jika dan hanya jika tidak berhenti; penyalin $1^e \\mapsto 1^e\\,0\\,1^e$ yang mengubah $H$ menjadi $S$; dan fungsi parsial $s'$ yang hanya bisa menjawab \"ya\" sesudah melihat."
+  },
+  "verse": {
+    "surahTitle": "Sabuk yang Tak Diramal",
+    "subtitle": "Sembilan ayat alegoris tentang pita yang tak berujung, nomor bagi setiap kartu, peramal yang mustahil, pembangkang yang diberi nomornya sendiri, dan penyalin yang membuka kedok",
+    "invocation": "Dengan kesabaran tukang yang menunggu lampu menyala tanpa berlagak tahu, dan dengan kejujuran akal yang berani berkata: alat ini tak boleh ada.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah sabuk yang terbentang ke kanan tanpa ujung. Setiap petaknya menunggu diraba, dan tak ada petak terakhir yang menghentikan perjalanan.",
+        "gloss": "Pita mesin Turing tak berujung ke kanan; mesin berhenti hanya bila $\\delta$ tak terdefinisi, bukan karena pita habis."
+      },
+      {
+        "number": 2,
+        "text": "Setiap kartu diberi nomor dalam satu kitab, dan tak ada kartu yang luput darinya, bahkan kartu yang belum dijahit.",
+        "gloss": "Pencacahan $M_1, M_2, M_3, \\dots$ memuat setiap mesin Turing, termasuk mesin yang kelak kita rakit."
+      },
+      {
+        "number": 3,
+        "text": "Bila kartu berhenti, engkau mengetahuinya ketika lampu menyala. Bila ia belum berhenti, penantianmu belum mengajarkan apa pun.",
+        "gloss": "Menjalankan $M_e$ pada $n$ menyingkap $h(e, n) = 1$ bila benar, tetapi tak pernah menyingkap $h(e, n) = 0$."
+      },
+      {
+        "number": 4,
+        "text": "Datanglah yang mengaku tahu lebih dulu, tentang setiap kartu dan setiap sabuk. Ujilah ia dengan pertanyaan tentang dirinya sendiri.",
+        "gloss": "Andaikan mesin $H$ menghitung $h$; kita akan mengujinya lewat diagonal $s(e) = h(e, e)$."
+      },
+      {
+        "number": 5,
+        "text": "Yang berdisiplin pulang ke petak pertama sebelum diam, supaya yang datang sesudahnya membaca di tempat yang benar.",
+        "gloss": "Mesin berdisiplin berhenti di petak $1$; setiap fungsi terhitung-Turing dihitung oleh mesin seperti itu."
+      },
+      {
+        "number": 6,
+        "text": "Pembangkang diam bila petaknya polos, dan pergi tanpa kembali bila petaknya berlubang.",
+        "gloss": "Mesin $J$ berhenti pada masukan $0$ dan berjalan ke kanan selamanya bila membaca $1$."
+      },
+      {
+        "number": 7,
+        "text": "Jahitlah yang mengaku tahu dengan pembangkang, lalu tanyakan kepada jahitan itu tentang nomornya sendiri. Bila ia berhenti, ia pergi; bila ia pergi, ia berhenti.",
+        "gloss": "$S \\frown J = M_e$; pada masukan $e$: $M_e$ berhenti $\\iff s(e) = 0 \\iff M_e$ tidak berhenti. Maka $S$ tidak ada."
+      },
+      {
+        "number": 8,
+        "text": "Dan yang mengaku tahu segala hal, berikanlah kepadanya cermin yang menggandakan pertanyaan. Ia akan menjadi yang mengaku tahu tentang dirinya, dan runtuh bersamanya.",
+        "gloss": "Penyalin $1^e \\mapsto 1^e\\,0\\,1^e$ yang digandeng dengan $H$ menghitung $s$; karena $s$ tak terhitung-Turing, $h$ juga tidak."
+      },
+      {
+        "number": 9,
+        "text": "Maka bersiullah sesudah melihat, bukan sebelum. Kesaksian yang jujur tidak pernah keliru, walau tidak selalu datang.",
+        "gloss": "Fungsi parsial $s'$, yang bernilai $1$ bila $M_e$ berhenti pada $e$ dan tak terdefinisi bila tidak, terhitung-Turing."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati yang lahir dari sebuah rakitan. Kotak yang mengaku tahu tidak dikalahkan oleh mesin yang lebih besar, melainkan oleh kereta tiga baris dan penyalin lubang, digandeng dengan sabar dan ditanya tentang nomornya sendiri. Jawaban untuk setiap kartu tetap ada: setiap mesin berhenti atau tidak. Yang tidak ada hanyalah satu mesin yang menemukan semua jawaban itu. Kesadaran ini tidak menghentikan pekerjaan di bengkel. Kita masih memeriksa kartu satu per satu, menunggu dengan jujur, dan menulis \"belum\" ketika memang belum. Yang berubah hanyalah kita berhenti membeli peramal."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Satu Mesin Pita Meramal Semua Mesin Pita?",
+    "setting": "Di bangku kayu di tepi Telaga Sarangan pada pagi berkabut, ketika perahu-perahu motor belum berangkat dan kuda-kuda tunggang masih ditambatkan, dengan sebuah sabuk kulit berlubang tergulung di pangkuan dan lereng Lawu yang membiru di seberang air",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah sabuk di pangkuanmu. Andaikan sebuah mesin pelubang sedang menjalankan sebuah kartu pola pada sabuk seperti ini, dan ia belum berhenti. Bila engkau hanya menunggu, jawaban apa yang bisa engkau peroleh?",
+        "choices": [
+          {
+            "label": "Bila ia berhenti, aku tahu jawabannya ya. Selama ia belum berhenti, aku belum tahu apa-apa.",
+            "nextId": "t2",
+            "insight": "Tepat. Menunggu bisa membuktikan \"berhenti\", tetapi tak pernah membuktikan \"tidak akan berhenti\". Ketimpangan ini akan muncul lagi di akhir sebagai fungsi parsial $s'$."
+          },
+          {
+            "label": "Bila aku menunggu cukup lama, aku pasti tahu.",
+            "nextId": "t2",
+            "insight": "Berapa lama yang cukup? Mesin yang belum berhenti sesudah $N$ langkah masih bisa berhenti di langkah $N + 1$. Tak ada satu batas yang berlaku untuk semua mesin."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kita menomori semua mesin Turing dalam satu daftar $M_1, M_2, M_3, \\dots$, dan mendefinisikan $h(e, n) = 1$ bila $M_e$ berhenti pada masukan $n$, dan $0$ bila tidak. Apakah $h$ benar-benar fungsi, dengan nilai di setiap pasangan?",
+        "choices": [
+          {
+            "label": "Ya. Setiap mesin pada setiap masukan berhenti atau tidak, jadi h(e, n) selalu 1 atau 0.",
+            "nextId": "t3",
+            "insight": "Benar. $h$ adalah fungsi total yang sah. Pertanyaannya bukan apakah $h$ ada, melainkan apakah ada mesin Turing yang menghitungnya."
+          },
+          {
+            "label": "Tidak, karena untuk mesin yang tak berhenti kita tak pernah tahu nilainya.",
+            "nextId": "t3",
+            "insight": "Tidak tahu bukan berarti tidak ada. Mesin itu memang tak berhenti, jadi $h(e, n) = 0$. Yang kita ragukan adalah apakah sebuah mesin bisa menemukan nilai itu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah tidak langsung menyerang $h$. Ia lebih dulu memeriksa $s(e)$, yang bernilai $1$ bila $M_e$ berhenti pada masukan $e$ dan $0$ bila tidak. Mengapa memulai dari $s$?",
+        "choices": [
+          {
+            "label": "Karena s(e) = h(e, e): bila h terhitung, s pun mestinya terhitung. Jadi cukup menunjukkan s tidak.",
+            "nextId": "t4",
+            "insight": "Tepat. $s$ adalah diagonal dari $h$. Bila kita bisa meruntuhkan $s$, lalu menunjukkan bahwa mesin untuk $h$ memberi mesin untuk $s$, maka $h$ ikut runtuh."
+          },
+          {
+            "label": "Karena s lebih sulit dari h.",
+            "nextId": "t4",
+            "insight": "Justru sebaliknya. $s$ adalah kasus khusus $h$ pada pasangan $\\langle e, e\\rangle$. Bila kasus khusus saja tak bisa dihitung, kasus umumnya juga tidak."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Andaikan mesin $S$ menghitung $s$. Naskah berkata kita boleh menganggap $S$ berdisiplin, yaitu berhenti sambil membaca petak $1$. Bolehkah anggapan itu?",
+        "choices": [
+          {
+            "label": "Boleh, karena setiap fungsi yang terhitung-Turing juga dihitung oleh mesin berdisiplin.",
+            "nextId": "t5",
+            "insight": "Benar. Proposisi di bagian Mesin Berdisiplin menjamin bahwa mengambil $S$ berdisiplin tidak mempersempit apa pun. Inilah arti \"tanpa mengurangi keumuman\"."
+          },
+          {
+            "label": "Tidak boleh, karena itu menambah syarat baru yang belum tentu dipenuhi S.",
+            "nextId": "t5",
+            "insight": "Syarat itu selalu bisa dipenuhi: dari $S$ mana pun kita bisa membuat mesin berdisiplin dengan keluaran dan perilaku berhenti yang sama, misalnya dengan menambah instruksi yang menggeser kepala ke kiri sampai $\\triangleright$ lalu satu petak ke kanan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang pandanglah mesin $J$: ia berhenti bila di keadaan awal membaca $0$ di petak $1$, dan bila tidak, berjalan ke kanan selamanya. Mengapa $J$ pasti tak berhenti bila ia berjalan ke kanan?",
+        "choices": [
+          {
+            "label": "Karena pita tak berujung ke kanan, dan J selalu punya instruksi untuk bergerak ke kanan lagi.",
+            "nextId": "t6",
+            "insight": "Tepat. Mesin Turing berhenti hanya bila $\\delta$ tak terdefinisi. Bila di keadaan pengembaraan $J$ selalu punya instruksi $R$, dan pita tak pernah habis, ia tak pernah berhenti."
+          },
+          {
+            "label": "Karena suatu saat ia akan sampai di ujung pita lalu tersangkut.",
+            "nextId": "t6",
+            "insight": "Pita mesin Turing tidak punya ujung kanan. Tidak ada tempat untuk tersangkut. Justru karena itu $J$ tak pernah berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kita gandeng $S$ dengan $J$ menjadi $S \\frown J$. Mengapa disiplin $S$ penting bagi gandengan ini?",
+        "choices": [
+          {
+            "label": "Karena J mulai di posisi kepala tempat S berhenti; bila S berhenti di petak 1, J membaca jawaban S.",
+            "nextId": "t7",
+            "insight": "Benar. $J$ hanya melihat satu petak di keadaan awalnya. Bila kepala tidak di petak $1$, $J$ bisa membaca petak yang tak ada hubungannya dengan $s(e)$."
+          },
+          {
+            "label": "Tidak penting; J akan mencari sendiri jawaban S di pita.",
+            "nextId": "t7",
+            "insight": "$J$ tidak mencari apa pun. Di keadaan awal ia langsung memutuskan dari satu petak. Itulah mengapa $S$ harus mengantar kepala ke petak $1$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "$S \\frown J$ adalah sebuah mesin Turing. Apa akibatnya?",
+        "choices": [
+          {
+            "label": "Ia muncul di pencacahan, jadi ia adalah M_e untuk suatu e.",
+            "nextId": "t8",
+            "insight": "Tepat. Inilah langkah yang menutup jebakan: mesin gabungan bukan benda di luar daftar. Kita boleh bertanya tentang $s(e)$ untuk indeksnya sendiri."
+          },
+          {
+            "label": "Tidak ada akibat khusus; ia hanya alat bantu.",
+            "nextId": "t8",
+            "insight": "Akibatnya sangat khusus: karena ia mesin Turing, ia punya indeks $e$, dan $s(e)$ berbicara tentang mesin gabungan itu sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Jalankan $M_e = S \\frown J$ pada masukan $e$ guratan, dan andaikan ia berhenti. Apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Maka s(e) = 1, S berhenti dengan satu 1, J membaca 1 dan berjalan selamanya, jadi M_e tidak berhenti.",
+            "nextId": "t9",
+            "insight": "Benar. Andaian \"berhenti\" membawa ke \"tidak berhenti\". Cabang ini mustahil."
+          },
+          {
+            "label": "Maka s(e) = 0, dan J berhenti, jadi tidak ada masalah.",
+            "nextId": "t9",
+            "insight": "Bila $M_e$ berhenti pada $e$, maka menurut definisi $s(e) = 1$, bukan $0$. $S$ yang benar harus menulis satu $1$, dan $J$ lalu berjalan selamanya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dan bila $M_e$ tidak berhenti pada masukan $e$?",
+        "choices": [
+          {
+            "label": "Maka s(e) = 0, S berhenti dengan pita kosong, J langsung berhenti, jadi M_e berhenti.",
+            "nextId": "t10",
+            "insight": "Tepat. Andaian \"tidak berhenti\" membawa ke \"berhenti\". Kedua cabang mustahil, jadi andaian bahwa $S$ ada harus dibuang: $s$ tidak terhitung-Turing."
+          },
+          {
+            "label": "Maka S juga tidak berhenti, jadi M_e memang tidak berhenti.",
+            "nextId": "t10",
+            "insight": "$S$ menghitung fungsi total $s$, jadi $S$ selalu berhenti. Pada kasus ini ia berhenti dengan pita kosong, dan $J$ yang membaca $0$ langsung berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan mesin $H$ menghitung $h$. Bagaimana engkau memakai $H$ untuk menghitung $s$?",
+        "choices": [
+          {
+            "label": "Gandeng mesin penyalin 1^e ↦ 1^e 0 1^e di depan H; hasilnya menghitung h(e, e) = s(e).",
+            "nextId": "t11",
+            "insight": "Benar. Penyalin berdisiplin, jadi $H$ mulai di petak $1$ dan membaca pasangan $\\langle e, e\\rangle$. Karena $s$ tak terhitung-Turing, $H$ tidak ada."
+          },
+          {
+            "label": "Jalankan H pada e saja.",
+            "nextId": "t11",
+            "insight": "$H$ membutuhkan dua masukan, $1^e\\,0\\,1^n$. Bila hanya diberi $1^e$, ia membaca $n = 0$, yaitu $h(e, 0)$, bukan $s(e)$. Itulah gunanya mesin penyalin."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: \"Kalau begitu, menjalankan sebuah mesin dan menunggu tak ada gunanya.\" Setujukah engkau?",
+        "choices": [
+          {
+            "label": "Tidak. Menjalankan dan menunggu memberi s′: 1 bila berhenti, tak terdefinisi bila tidak. Itu terhitung-Turing.",
+            "nextId": "t12",
+            "insight": "Tepat. Lewat mesin universal $U$, kita bisa menghitung $s'$. Yang mustahil adalah mengubah \"belum berhenti\" menjadi jawaban \"tidak\" yang pasti."
+          },
+          {
+            "label": "Setuju, teorema ini berkata tak ada yang bisa diketahui tentang penghentian.",
+            "nextId": "t12",
+            "insight": "Itu membaca teorema terlalu jauh. \"Berhenti\" selalu bisa disaksikan; banyak mesin tertentu bisa dibuktikan berhenti atau tidak. Yang mustahil hanyalah satu mesin yang selalu menjawab dengan benar untuk semua pasangan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang rakitan lengkapnya. Fungsi $h(e, n)$ tidak terhitung-Turing. Jalannya: mesin $S$ untuk $s(e) = h(e, e)$, bila ada, boleh dianggap berdisiplin; digandeng dengan pembangkang $J$, ia menjadi mesin $M_e$ yang berhenti pada $e$ jika dan hanya jika tidak berhenti; maka $S$ tidak ada. Mesin $H$ untuk $h$, bila ada, digandeng di belakang penyalin akan menjadi $S$; maka $H$ pun tidak ada. Di bagian berikutnya, kemustahilan ini akan kita tularkan ke pertanyaan tentang validitas kalimat orde pertama."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laras · Rel Sabuk Jalan Sawo",
+    "authorHandle": "@laras_relsabuk",
+    "authorBio": "Mahasiswi informatika, pulang libur ke Magetan. Anak pemilik bengkel sabuk kulit. Suka mesin yang bisa dipegang. Sedang menulis catatan teori komputasi di sela-sela membantu ibu.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Ada sales datang ke bengkel ibuku bawa kotak kuningan namanya Si Weruh. Katanya: masukkan nomor kartu pola + sabuk pesanan, dia bilang LEBIH DULU apakah mesin pelubang kami kelak berhenti atau nggak. Harganya hampir seluruh kas paguyuban. Semalam aku buktikan alat itu MUSTAHIL, pakai dua kereta kayu bikinan Pak Darmaji. Utas MASALAH PENGHENTIAN versi mesin pita:",
+        "likes": "2,1 rb",
+        "reposts": "534"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mesin pelubang kami, Si Plong, itu mesin Turing beneran. Pitanya sabuk kulit berpetak di rel jati, tak terbatas ke kanan (sabuknya bisa disambung terus). Lubang = 1, petak polos = 0. Kartu pola = fungsi transisi. Kalau kartu tak punya baris untuk keadaan + petak sekarang, mesin berhenti dan lampu di menara nyala.",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\Rightarrow \\text{berhenti}",
+        "likes": "812",
+        "reposts": "143"
+      },
+      {
+        "index": 3,
+        "text": "2/ Semua kartu pola bisa dinomori (kakekku punya Buku Pola!). Kartu nomor e = mesin M_e. Si Weruh ngaku menghitung h(e, n): 1 kalau M_e berhenti pada sabuk n lubang, 0 kalau nggak. Jawaban 1 = satu lubang, jawaban 0 = sabuk polos.",
+        "formula": "h(e, n) = \\begin{cases} 1 & M_e \\text{ berhenti pada } n \\\\ 0 & \\text{tidak} \\end{cases}",
+        "likes": "703",
+        "reposts": "119"
+      },
+      {
+        "index": 4,
+        "text": "3/ Trik pertama: jangan serang Si Weruh dulu. Serang alat yang lebih kecil, Weruh Diri: cuma ditanya apakah kartu e berhenti pada sabuk e lubang, NOMORNYA SENDIRI. Itu s(e) = h(e, e). Kita boleh anggap kartunya rapi: berhenti dengan kepala di petak pertama (mesin berdisiplin). Semua kartu bisa dibikin rapi.",
+        "formula": "s(e) = h(e, e)",
+        "likes": "655",
+        "reposts": "98"
+      },
+      {
+        "index": 5,
+        "text": "4/ Pak Darmaji bikin Si Mbalela (pembangkang), kartunya cuma 3 baris: petak pertama polos → diam. Petak pertama berlubang → jalan ke kanan SELAMANYA. Pas dicoba, dia beneran keluar pintu belakang ke arah sawah. Adikku ngikutin pakai senter, sampai dipanggil pulang ibu.",
+        "formula": "J:\\; 0 \\Rightarrow \\text{berhenti},\\quad 1 \\Rightarrow \\text{ke kanan selamanya}",
+        "likes": "1,4 rb",
+        "reposts": "302"
+      },
+      {
+        "index": 6,
+        "text": "5/ Jahit kartu Weruh Diri di atas kartu Si Mbalela. Kartu jahitan ini tetap kartu pola → ada di Buku Pola dengan nomor e. Jalankan dia pada e lubang. Kalau berhenti → Weruh Diri bilang 1 → Si Mbalela pergi selamanya → nggak berhenti. Kalau nggak berhenti → Weruh Diri bilang 0 → Si Mbalela diam → berhenti. Dua-duanya mustahil. Weruh Diri nggak ada.",
+        "formula": "S \\frown J = M_e:\\; M_e(e)\\downarrow \\iff M_e(e)\\uparrow",
+        "likes": "1,9 rb",
+        "reposts": "487",
+        "reply": {
+          "handle": "@darmaji_rel",
+          "displayName": "Pak Darmaji",
+          "time": "4 jam lalu",
+          "text": "Makanya aturan saya dari dulu: kartu harus pulang ke petak pertama sebelum lampu nyala. Kalau tidak, Si Mbalela bangun di tempat yang salah.",
+          "nestedReply": {
+            "handle": "@laras_relsabuk",
+            "displayName": "Laras",
+            "time": "4 jam lalu",
+            "text": "Iya Pak, itu persis kenapa bukunya minta S berdisiplin."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Terus Si Weruh? Pak Darmaji bikin Si Kembar, penyalin: sabuk e lubang jadi e lubang, polos, e lubang, lalu balik ke petak pertama. Jahit Si Kembar di atas Si Weruh → jadilah Weruh Diri. Padahal Weruh Diri mustahil. Jadi Si Weruh juga mustahil. h nggak terhitung-Turing.",
+        "formula": "1^e \\mapsto 1^e\\,0\\,1^e,\\qquad (\\text{Penyalin} \\frown H)(e) = s(e)",
+        "likes": "1,6 rb",
+        "reposts": "411",
+        "reply": {
+          "handle": "@yudi_alatbengkel",
+          "displayName": "Mas Yudi",
+          "time": "3 jam lalu",
+          "text": "Saya ngaku, isinya cuma mesin yang menjalankan kartu lalu menunggu, plus batas waktu sejam. Maaf, Bu Sri."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Jangan salah baca: ini BUKAN \"kita nggak pernah tahu mesin berhenti atau nggak\". Banyak kartu bisa diperiksa. Dan alat yang cuma bilang \"berhenti\" SESUDAH melihat itu bisa dibuat (s′ terhitung). Yang mustahil: SATU mesin yang selalu jawab benar untuk SEMUA kartu. Bagian berikutnya: kenapa ini bikin logika orde pertama nggak bisa diperiksa mesin.",
+        "likes": "1,2 rb",
+        "reposts": "276"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bengkel sabuk di Jalan Sawo, Magetan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Lampu henti menyala sesudah mesin berhenti; tak ada lampu yang menyala untuk mesin yang tak akan berhenti.",
+        "resonance": "Menjalankan $M_e$ pada $n$ menyingkap $h(e, n) = 1$, tetapi tak pernah menyingkap $h(e, n) = 0$."
+      },
+      {
+        "number": "02",
+        "text": "Jawaban yang ada belum tentu jawaban yang bisa dirakit.",
+        "resonance": "$h$ adalah fungsi total, bernilai $0$ atau $1$ di setiap pasangan, tetapi tidak terhitung-Turing."
+      },
+      {
+        "number": "03",
+        "text": "Setiap kartu punya nomor, termasuk kartu yang dijahit untuk membantah.",
+        "resonance": "$S \\frown J$ adalah mesin Turing, jadi $S \\frown J = M_e$ untuk suatu $e$."
+      },
+      {
+        "number": "04",
+        "text": "Tanyakan kepada peramal tentang dirinya sendiri, dan dengarkan bagaimana ia terdiam.",
+        "resonance": "$s(e) = h(e, e)$; pada indeks mesin gabungan, setiap jawaban $S$ salah."
+      },
+      {
+        "number": "05",
+        "text": "Pembangkang yang paling sederhana cukup untuk meruntuhkan peramal yang paling mahal.",
+        "resonance": "Mesin $J$ hanya perlu tiga instruksi: berhenti pada $0$, berjalan ke kanan selamanya pada $1$."
+      },
+      {
+        "number": "06",
+        "text": "Pulanglah ke petak pertama sebelum diam, supaya yang datang sesudahmu membaca jawabanmu.",
+        "resonance": "$S$ diambil berdisiplin agar $J$ mulai di petak $1$ dan membaca $s(e)$."
+      },
+      {
+        "number": "07",
+        "text": "Bila yang umum bisa, yang khusus pun bisa; bila yang khusus mustahil, yang umum ikut mustahil.",
+        "resonance": "Penyalin $\\frown H$ menghitung $s$; karena $s$ tak terhitung-Turing, $h$ juga tidak."
+      },
+      {
+        "number": "08",
+        "text": "Menunggu dengan jujur bukan kebodohan; ia batas yang bisa dibuktikan.",
+        "resonance": "$s'$ terhitung-Turing, $s$ tidak: kesaksian \"berhenti\" selalu bisa, kepastian \"tidak berhenti\" tidak."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Menunggu Lampu Menyala",
+    "subtitle": "Catatan batin seorang tukang pelubang tua pada malam ketika anak majikannya membuktikan bahwa kotak peramal tak bisa ada, di bengkel sabuk Jalan Sawo, Magetan",
+    "paragraphs": [
+      "Rel ini dulu kami pasang berdua, aku dan almarhum, pakai jati sisa bongkaran rumah joglo di Plaosan, pakunya pasak, bukan besi, biar tidak berkarat kena minyak kulit, dan sejak itu tiap pagi aku meminyakinya, dan tiap kartu yang masuk aku tunggu, tunggu, tunggu sampai lampu di menara menyala, dan kalau tidak menyala aku sambung sabuknya, sambung lagi, sampai rel menjulur ke gang dan ke pematang, dan orang-orang bertanya, Pak, itu kapan selesainya, dan aku selalu jawab, aku tidak tahu, sebab aku memang tidak tahu, dan aku malu juga sebenarnya, tukang empat puluh tahun kok tidak tahu.",
+      "Lalu anak itu pulang dari Surabaya dan menyuruhku membuat kereta yang membangkang, tiga baris saja, dan aku tertawa, kereta kok disuruh nakal, tapi kurakit juga dari sisa jati dan roda kuningan bekas yang dulu kupakai untuk Si Plong yang pertama, dan ketika kereta itu menggelinding keluar pintu ke arah sawah, Danu berlari mengejarnya dengan senter, dan aku ingat waktu aku seumur dia mengejar layangan putus di sawah yang sama, berlari terus, tidak tahu kapan layangan itu jatuh, dan tidak ada yang bisa memberitahuku, tidak ada yang bisa.",
+      "Dan sekarang kotak kuningan itu sudah dibawa pulang ke Surabaya, anak muda itu malu, tapi dia anak baik, dan Bu Sri bilang sabuk yang belum berhenti dicap belum, bukan tidak, dan aku suka kata itu, belum, sebab itulah yang selama ini kukatakan dalam hati tiap malam, belum, belum, dan ternyata kata itu bukan tanda tukang yang bodoh tetapi tanda tukang yang jujur, begitu kata anak itu, ada buktinya katanya, dijahit dari dua kartu, dan di ujung rel sana Si Mbalela masih menggelinding pelan dalam gelap, lampu menara padam, dan aku tidak menunggunya lagi, aku cuma menonton, dan rasanya ringan."
+    ]
+  },
+  "song": {
+    "title": "Lampu Henti Kaki Lawu",
+    "artist": "Orkes Campursari Sekar Lawu",
+    "album": "Almanak Mesin Turing · Lagu Keempat Bab Ketakterputusan",
+    "tempo": "92 BPM · Irama campursari langgam",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/masalah-penghentian-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ing Jalan Sawo esuk wis teka,",
+          "sabuk kulit ditata di rel jati,",
+          "Si Plong meraba lubang satu-satu,",
+          "lampu menara menunggu kapan berhenti."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang kotak kuningan dari kota,",
+          "katanya tahu sebelum kita tahu,",
+          "nomor kartu, sabuk pesanan,",
+          "berhenti atau tidak, dijawab dulu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Si Mbalela, Si Mbalela,",
+          "lubang di petak, kau pergi ke sawah,",
+          "Si Mbalela, Si Mbalela,",
+          "petak yang polos, kau diam pasrah."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua kartu dijahit jadi satu,",
+          "nomornya e, sabuknya e juga,",
+          "kalau berhenti, ia pergi berlalu,",
+          "kalau pergi, ia diam seketika."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Si Kembar menggandakan lubang, e polos e,", "si kotak peramal runtuh tanpa suara."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lampu henti nyala sesudah melihat,",
+          "kabut Sarangan turun ke jalan,",
+          "yang belum berhenti dicap belum,",
+          "menunggu jujur di kaki Lawu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama campursari yang hidup di kawasan Mataraman, dari Magetan, Ngawi, sampai Madiun: gamelan berlaras pelog dan slendro berpadu dengan keyboard, kendang ciblon, bas, dan suling. Bait pertama dibuka dengan satu baris berbahasa Jawa, seperti kebiasaan lagu campursari, lalu beralih ke bahasa Indonesia. Bait 1 dan 2 dinyanyikan pelan seperti langgam. Reff naik dengan kendang yang lebih ramai, dan pada kata \"pergi ke sawah\" suling memainkan nada yang terus naik tanpa turun, seperti kereta yang menggelinding ke kanan. Bait 3 memperlambat kendang pada baris \"ia diam seketika\" sampai hampir berhenti. Bridge hampir tanpa iringan, hanya suara dan petikan siter. Outro ditutup dengan satu pukulan gong, lalu suling memainkan nada yang dibiarkan menggantung, seperti sabuk yang belum berhenti dilubangi."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rel Sabuk sampai ke Kabut",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari toko-toko kulit di Jalan Sawo ke bengkel di belakangnya, menyusuri rel tempat mesin pelubang membaca sabuk, lalu merasakan mengapa tak ada satu mesin pun yang bisa meramal semua mesin.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Rel Jati di Bengkel",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu masuk ke bengkel di belakang toko kulit. Bau kulit samak dan minyak memenuhi hidungmu. Di depanmu terbentang rel kayu jati, dan di atasnya sabuk kulit berpetak. Sebuah kereta kecil bergeser satu petak, berhenti, meraba, melubangi, bergeser lagi. Tariklah napas pelan. Tanyakan dalam hati: kapan ia akan berhenti? Lalu sadari bahwa selama ia masih bergeser, kau belum tahu.",
+        "sensoryCue": "Dengarkan ketuk pelubang di kulit dan derit roda kuningan di rel.",
+        "image": "/images/masalah-penghentian-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Mesin Turing $M_e$ pada masukan $n$ berhenti atau tidak; menunggu hanya bisa menyingkap \"berhenti\"."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Buku Pola di Lemari",
+        "durationSeconds": 30,
+        "prompt": "Bukalah lemari kayu di sudut bengkel. Di dalamnya ada buku tebal bersampul kulit. Bayangkan setiap halamannya memuat satu kartu pola, bernomor, dari yang paling pendek sampai yang sangat panjang, tak ada yang terlewat. Rasakan berat buku itu di tanganmu. Setiap mesin yang mungkin ada di dalamnya, termasuk mesin yang belum pernah dibuat siapa pun.",
+        "sensoryCue": "Rasakan sampul kulit yang halus dan bau kertas tua.",
+        "conceptAnchor": "Pencacahan $M_1, M_2, M_3, \\dots$ memuat setiap mesin Turing dengan indeksnya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kereta yang Membangkang",
+        "durationSeconds": 40,
+        "prompt": "Sekarang letakkan sebuah kereta kecil di petak pertama. Bila petak itu polos, kereta itu diam. Bila berlubang, ia mulai menggelinding ke kanan. Ikuti ia dengan matamu: melewati ujung bengkel, keluar pintu belakang, menyusuri gang, ke pematang sawah, ke dalam kabut. Ia tidak berbalik. Ia tidak berhenti. Biarkan bayangannya menjauh sampai menjadi titik kecil.",
+        "sensoryCue": "Rasakan udara dingin lereng Lawu ketika pintu belakang terbuka.",
+        "conceptAnchor": "Mesin $J$ berhenti pada masukan $0$ dan berjalan ke kanan selamanya bila membaca $1$, karena pita tak berujung."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Kartu yang Dijahit",
+        "durationSeconds": 45,
+        "prompt": "Bayangkan dua kartu kulit di tanganmu: satu milik peramal yang mengaku tahu, satu milik kereta pembangkang. Jahitlah keduanya dengan benang lilin. Cari nomor kartu jahitan itu di buku. Pasang sabuk dengan lubang sebanyak nomornya sendiri. Tanyakan: apakah ia berhenti? Rasakan bagaimana setiap jawaban berbalik: berhenti berarti pergi, pergi berarti berhenti. Biarkan kebingungan itu lewat seperti kabut, lalu sadari jawabannya: peramal itu tidak ada.",
+        "sensoryCue": "Rasakan tarikan benang lilin di antara jarimu.",
+        "conceptAnchor": "$S \\frown J = M_e$: $M_e$ berhenti pada $e$ jika dan hanya jika tidak berhenti; maka $S$, dan karena itu $s$, tak terhitung-Turing."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu yang Menyala Sesudah Melihat",
+        "durationSeconds": 35,
+        "prompt": "Kembalilah ke bengkel. Lihatlah lampu di puncak menara kayu. Ia tidak menebak. Ia hanya menyala ketika mesin benar-benar berhenti. Rasakan ketenangan itu: tak perlu tahu semuanya lebih dulu. Cukup menonton dengan jujur, dan berkata belum ketika memang belum. Tariklah napas panjang, lalu bukalah matamu perlahan.",
+        "sensoryCue": "Lihatlah cahaya kuning lampu yang hangat di tengah kabut malam.",
+        "conceptAnchor": "$s'$ terhitung-Turing: menjalankan dan menunggu memberi \"ya\" yang pasti, walau tak pernah memberi \"tidak\"."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang masalah penghentian di bab Ketakterputusan: apa yang sebenarnya ditanyakan, fungsi $h(e, n)$ dan diagonalnya $s(e)$, mesin pembangkang $J$, mengapa $S$ harus berdisiplin, bagaimana $S \\frown J$ runtuh pada nomornya sendiri, mesin penyalin, soal-soal naskah, jebakan yang lazim, dan hubungannya dengan Bab 29, Bab 30, serta masalah keputusan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang ditanyakan masalah penghentian?",
+        "answer": "Diberi indeks $e$ dan bilangan $n$, apakah mesin Turing $M_e$ berhenti bila dimulai pada masukan $n$ guratan? Yang diminta adalah satu mesin Turing yang, untuk semua $e$ dan $n$ sekaligus, selalu berhenti dengan jawaban yang benar: $1$ bila berhenti, $0$ bila tidak.",
+        "formula": "\\langle e, n\\rangle \\mapsto h(e, n)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Dua hal. Lema: fungsi $s(e)$, yang bernilai $1$ bila $M_e$ berhenti pada masukan $e$ dan $0$ bila tidak, tidak terhitung-Turing. Teorema: fungsi berhenti $h(e, n)$ tidak terhitung-Turing, yaitu masalah penghentian tak terpecahkan.",
+        "formula": "s \\text{ dan } h \\text{ tidak terhitung-Turing}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Kalau sudah tahu ada fungsi yang tak terhitung dari argumen ukuran, kenapa perlu bagian ini?",
+        "answer": "Argumen ukuran hanya berkata: mesin Turing terbilang, fungsi $\\mathbb{N} \\to \\mathbb{N}$ tidak, jadi pasti ada fungsi yang tak terhitung-Turing. Ia tidak menunjuk fungsi mana. Bagian ini menunjuk satu fungsi tertentu yang wajar dan berguna, $h$, dan membuktikan bahwa ia tak terhitung-Turing. Lebih dari itu, $h$ menjadi batu loncatan: begitu satu masalah terbukti tak terpecahkan, masalah lain bisa ditunjukkan tak terpecahkan dengan mereduksinya, seperti yang akan dilakukan bagian Masalah Keputusan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa hubungan bagian ini dengan masalah penghentian di Bab 29 dan Bab 30?",
+        "answer": "Teoremanya sama dalam semangat: tak ada prosedur mekanis yang memutuskan penghentian untuk semua program. Di Bab 29 versinya fungsi rekursif, di Bab 30 lewat fungsi universal $\\mathrm{Un}(e, x)$ dan pencarian $\\mu$. Di sini semuanya dirakit dari mesin pita: bilangan unar, mesin berdisiplin, gandengan $\\frown$, mesin $J$ yang berjalan ke kanan selamanya, dan mesin penyalin."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti M_e?",
+        "answer": "$M_e$ adalah mesin Turing ke-$e$ dalam satu pencacahan deskripsi mesin Turing yang sudah ditetapkan. Bilangan $e$ disebut indeks. Satu mesin bisa punya beberapa indeks, karena deskripsi yang berbeda, misalnya dengan urutan instruksi berbeda, mendapat indeks berbeda.",
+        "formula": "M_1, M_2, M_3, \\dots"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bilangan dimasukkan ke pita, dan bagaimana keluaran 0 atau 1 dibaca?",
+        "answer": "Bilangan ditulis unar: $n$ menjadi $1^n$, yaitu $n$ guratan mulai dari petak $1$. Pasangan $\\langle e, n\\rangle$ ditulis $1^e\\,0\\,1^n$. Keluaran $1$ adalah satu guratan; keluaran $0$ adalah pita kosong, karena $1^0$ adalah barisan kosong.",
+        "formula": "1^e\\,0\\,1^n"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti S ⌢ J?",
+        "answer": "Mesin hasil penggandengan $S$ dengan $J$: ia menjalankan $S$, dan saat $S$ akan berhenti, ia masuk ke keadaan awal $J$ tanpa mengubah pita atau posisi kepala. Keadaan $J$ dinamai ulang dulu agar tak bentrok dengan keadaan $S$. Lambang $\\frown$ juga dipakai untuk menyambung barisan, misalnya $1^n \\frown 0 \\frown 1^n$.",
+        "formula": "S \\frown J"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Huruf h dipakai untuk keadaan berhenti dan juga untuk fungsi berhenti. Apakah sama?",
+        "answer": "Tidak. Di bagian Keadaan Berhenti dan Mesin Berdisiplin, $h$ adalah keadaan berhenti khusus sebuah mesin. Di bagian ini, $h(e, n)$ adalah fungsi dari pasangan bilangan ke $\\{0, 1\\}$. Bacalah dari konteksnya: keadaan muncul di dalam instruksi seperti $\\langle h, \\sigma, N\\rangle$, fungsi muncul dengan dua argumen."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda s dan s′?",
+        "answer": "$s(e)$ adalah fungsi total: $1$ bila $M_e$ berhenti pada $e$, $0$ bila tidak. $s'(e)$ adalah fungsi parsial: $1$ bila $M_e$ berhenti pada $e$, tak terdefinisi bila tidak. $s$ tak terhitung-Turing, sedangkan $s'$ terhitung-Turing (soal naskah).",
+        "formula": "s'(e) \\simeq 1 \\text{ bila } M_e \\text{ berhenti pada } e"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah kita cukup menjalankan M_e pada n dan melihat apakah ia berhenti?",
+        "answer": "Itu hanya memberi separuh jawaban. Bila $M_e$ berhenti, kita melihatnya. Bila tidak, kita menunggu selamanya tanpa pernah bisa berkata \"tidak\". Mesin yang menghitung $h$ harus selalu berhenti, termasuk ketika jawabannya $0$. Menjalankan dan menunggu memang menghitung sesuatu, yaitu fungsi parsial $s'$ (atau versinya untuk pasangan), tetapi bukan fungsi total $h$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau kita memberi batas waktu, misalnya sejuta langkah?",
+        "answer": "Batas waktu menjawab pertanyaan lain: \"apakah $M_e$ berhenti dalam $N$ langkah?\" Pertanyaan itu terputuskan, tetapi tak ada satu $N$ yang benar untuk semua mesin; mesin yang belum berhenti sesudah $N$ langkah bisa berhenti di langkah $N + 1$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti kita tak pernah bisa tahu apakah sebuah mesin berhenti?",
+        "answer": "Tidak. Untuk banyak mesin tertentu kita bisa membuktikan bahwa ia berhenti atau tidak; misalnya $J$ pada masukan $1$ jelas tak pernah berhenti. Yang mustahil adalah satu mesin Turing yang selalu benar untuk semua pasangan $\\langle e, n\\rangle$ sekaligus."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Kalau S ⌢ J aneh dan dibuat khusus untuk membantah, kenapa ia boleh dipakai?",
+        "answer": "Karena ia tetap sebuah mesin Turing yang sah: gabungan dua mesin Turing adalah mesin Turing. Jadi ia ada di pencacahan sebagai $M_e$ untuk suatu $e$, dan $S$ yang mengaku benar untuk semua indeks juga harus benar untuk indeks itu. Bukti tidak memakai mesin itu sebagai alat praktis; ia hanya saksi bahwa andaian tentang $S$ bertentangan dengan dirinya sendiri. Semakin sederhana bahan rakitannya, semakin kuat buktinya, karena tak ada bagian yang bisa diragukan keberadaannya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa padanan setiap mesin?",
+        "answer": "Si Plong di Rel Sabuk adalah mesin Turing umum, Buku Pola adalah pencacahan, Si Weruh adalah $H$ yang mengaku menghitung $h$, Weruh Diri adalah $S$ untuk $s$, Si Mbalela adalah $J$, kartu jahitan adalah $S \\frown J = M_e$, Si Kembar adalah mesin penyalin, dan isi asli Si Weruh, yang menjalankan kartu lalu menunggu, adalah mesin untuk $s'$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa Si Mbalela digambarkan menggelinding keluar pintu ke sawah?",
+        "answer": "Itu gambaran pita mesin Turing yang tak berujung ke kanan. $J$ yang membaca $1$ terus mendapat instruksi bergerak ke kanan, dan tak pernah sampai di petak terakhir karena tak ada petak terakhir. Jadi ia tak pernah berhenti. Di cerita, rel sambungan terus disambung karena di mesin Turing pita memang selalu tersedia di sebelah kanan. Sawah, kabut, dan lereng Lawu hanyalah cara cerita menunjukkan bahwa perjalanan itu tak punya tujuan akhir."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa S boleh dianggap berdisiplin, dan apa gunanya?",
+        "answer": "Proposisi di bagian Mesin Berdisiplin menyatakan bahwa setiap fungsi yang terhitung-Turing dihitung oleh mesin berdisiplin, jadi anggapan itu tidak mempersempit apa pun. Gunanya: $J$ mulai di posisi kepala tempat $S$ berhenti. Bila $S$ berhenti di petak $1$, $J$ membaca jawaban $s(e)$ di tempat yang benar. Tanpa syarat itu, $J$ bisa saja memeriksa petak yang jauh dari keluaran $S$, dan kedua kasus bukti tidak lagi berjalan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti teorema perlu mesin penyalin?",
+        "answer": "$H$ membaca dua bilangan, $1^e\\,0\\,1^n$, sedangkan $s$ hanya diberi satu, $1^e$. Penyalin mengubah $1^e$ menjadi $1^e\\,0\\,1^e$ lalu kembali ke petak $1$, sehingga $H$ menjawab $h(e, e) = s(e)$. Jadi penyalin $\\frown H$ menghitung $s$, yang mustahil.",
+        "formula": "1^e \\mapsto 1^e \\frown 0 \\frown 1^e"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa s′ terhitung-Turing, padahal s tidak?",
+        "answer": "Karena $s'$ hanya perlu menjawab bila jawabannya \"ya\". Gandeng penyalin, mesin Turing universal $U$, dan mesin kecil yang menghapus keluaran lalu menulis satu $1$. Bila $M_e$ berhenti pada $e$, $U$ berhenti dan hasilnya $1$. Bila tidak, $U$ tak berhenti, dan $s'(e)$ memang tak terdefinisi. Ini petunjuk pengayaan untuk soal naskah. Ketimpangan antara $s$ dan $s'$ menunjukkan bahwa yang sulit bukan menyaksikan penghentian, melainkan memastikan ketiadaannya."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah hasil ini berlaku untuk semua prosedur mekanis, bukan hanya mesin Turing?",
+        "answer": "Yang dibuktikan dengan ketat adalah versi mesin Turing: $h$ tidak terhitung-Turing. Pendahuluan bab ini lalu memakai tesis Church–Turing untuk menyimpulkan bahwa tak ada prosedur efektif apa pun yang memutuskan masalah penghentian. Langkah terakhir itu bersandar pada tesis, bukan teorema."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa masalah penghentian dipakai sesudah ini?",
+        "answer": "Sebagai titik awal untuk menunjukkan bahwa masalah lain tak terpecahkan. Bagian berikutnya menyusun, untuk setiap mesin dan masukan, kalimat orde pertama yang valid tepat bila mesin itu berhenti. Maka masalah keputusan, yaitu menentukan validitas kalimat orde pertama, tak terpecahkan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang masalah penghentian, bagian dari bab Undecidability dalam bagian Turing Machines di Open Logic: pengantar tentang indeks, definisi fungsi berhenti $h(e, n)$ dan masalah penghentian, fungsi $s(e)$, lema bahwa $s$ tidak terhitung-Turing dengan bukti lewat $S \\frown J$, teorema ketakterpecahan masalah penghentian dengan bukti lewat mesin penyalin, dan empat soal naskah. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, dua makna huruf $h$, mengapa $S$ harus berdisiplin, mesin $J$ langkah demi langkah, tabel diagonal, petunjuk soal, perbandingan dengan Bab 29 dan Bab 30, tesis Church–Turing, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Masalah Penghentian",
+        "body": "Andaikan kita sudah menetapkan suatu pencacahan deskripsi mesin Turing. Dengan begitu setiap mesin Turing mendapat sebuah indeks: tempatnya dalam pencacahan $M_1$, $M_2$, $M_3$, … deskripsi mesin Turing.\nKita tahu bahwa pasti ada fungsi yang tidak terhitung-Turing: himpunan deskripsi mesin Turing, dan karena itu himpunan mesin Turing, terbilang, tetapi himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak. Tetapi kita juga bisa menemukan contoh tertentu fungsi yang tak terhitung. Salah satunya adalah fungsi berhenti.",
+        "formula": "M_1,\\; M_2,\\; M_3,\\; \\dots"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Berhenti",
+        "body": "Fungsi berhenti $h$ didefinisikan oleh\n$h(e, n) = 0$ bila mesin $M_e$ tidak berhenti untuk masukan $n$, dan\n$h(e, n) = 1$ bila mesin $M_e$ berhenti untuk masukan $n$.",
+        "formula": "h(e, n) = \\begin{cases} 0 & \\text{bila } M_e \\text{ tidak berhenti untuk masukan } n \\\\ 1 & \\text{bila } M_e \\text{ berhenti untuk masukan } n \\end{cases}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Masalah Penghentian",
+        "body": "Masalah penghentian adalah masalah menentukan (untuk sembarang $e$, $n$) apakah mesin Turing $M_e$ berhenti untuk masukan berupa $n$ guratan."
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Strategi",
+        "body": "Kita menunjukkan bahwa $h$ tidak terhitung-Turing dengan menunjukkan bahwa sebuah fungsi yang berkaitan, $s$, tidak terhitung-Turing. Bukti ini bergantung pada fakta bahwa apa pun yang bisa dihitung oleh sebuah mesin Turing bisa dihitung oleh mesin Turing berdisiplin (bagian Mesin Berdisiplin), dan fakta bahwa dua mesin Turing bisa digandeng untuk membentuk satu mesin (bagian Menggandeng Mesin Turing)."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi s",
+        "body": "Fungsi $s$ didefinisikan oleh\n$s(e) = 0$ bila mesin $M_e$ tidak berhenti untuk masukan $e$, dan\n$s(e) = 1$ bila mesin $M_e$ berhenti untuk masukan $e$.",
+        "formula": "s(e) = \\begin{cases} 0 & \\text{bila } M_e \\text{ tidak berhenti untuk masukan } e \\\\ 1 & \\text{bila } M_e \\text{ berhenti untuk masukan } e \\end{cases}"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Fungsi $s$ tidak terhitung-Turing.",
+        "formula": "s \\text{ tidak terhitung-Turing}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema (terjemahan naskah)",
+        "body": "Andaikan, untuk mendapat kontradiksi, bahwa fungsi $s$ terhitung-Turing. Maka ada mesin Turing $S$ yang menghitung $s$. Tanpa mengurangi keumuman, kita boleh menganggap bahwa $S$ berdisiplin. Khususnya, ia berhenti sambil memindai petak $1$. Mesin ini bisa \"digandeng\" dengan mesin lain, $J$, yang berhenti bila dimulai pada masukan $0$ (yaitu, bila ia membaca $0$ di keadaan awal sambil memindai petak di kanan simbol ujung pita), dan bila tidak, berkelana ke kanan tanpa pernah berhenti. $S \\frown J$, mesin yang dibuat dengan menggandeng $S$ ke $J$, adalah sebuah mesin Turing, jadi ia adalah $M_e$ untuk suatu $e$ (yaitu, ia muncul di suatu tempat dalam pencacahan). Mulai $M_e$ pada masukan $e$ buah $1$. Ada dua kemungkinan: $M_e$ berhenti, atau tidak berhenti.\n1. Andaikan $M_e$ berhenti untuk masukan $e$ buah $1$. Maka $s(e) = 1$. Jadi $S$, ketika dimulai pada $e$, berhenti dengan satu $1$ sebagai keluaran di pita. Lalu $J$ mulai dengan sebuah $1$ di pita. Dalam keadaan itu $J$ tidak berhenti. Tetapi $M_e$ adalah mesin $S \\frown J$, jadi ia harus berbuat persis seperti $S$ yang diikuti $J$ (yaitu, di kasus ini, berkelana ke kanan dan tak pernah berhenti). Jadi $M_e$ tidak mungkin berhenti untuk masukan $e$ buah $1$.\n2. Sekarang andaikan $M_e$ tidak berhenti untuk masukan $e$ buah $1$. Maka $s(e) = 0$, dan $S$, ketika dimulai pada masukan $e$, berhenti dengan pita kosong. $J$, ketika dimulai pada pita kosong, langsung berhenti. Sekali lagi, $M_e$ berbuat seperti $S$ yang diikuti $J$, jadi $M_e$ harus berhenti untuk masukan $e$ buah $1$.\nDi setiap kasus kita sampai pada kontradiksi dengan andaian kita. Ini menunjukkan bahwa mesin Turing $S$ tidak mungkin ada: $s$ tidak terhitung-Turing.",
+        "formula": "S \\frown J = M_e"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema: Ketakterpecahan Masalah Penghentian",
+        "body": "Masalah penghentian tak terpecahkan, yaitu fungsi $h$ tidak terhitung-Turing.",
+        "formula": "h \\text{ tidak terhitung-Turing}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema (terjemahan naskah)",
+        "body": "Andaikan $h$ terhitung-Turing, misalnya oleh mesin Turing $H$. Kita bisa memakai $H$ untuk membangun mesin Turing yang menghitung $s$: pertama, buat salinan masukan (dipisah oleh satu simbol $0$). Lalu kembali ke awal, dan jalankan $H$. Jelas kita bisa membuat mesin yang mengerjakan langkah pertama (lihat soal di bagian Mesin Berdisiplin tentang mesin berdisiplin yang, dimulai pada $1^n$, menghasilkan $1^n \\frown 0 \\frown 1^n$), dan bila $H$ ada, kita bisa \"menggandengnya\" dengan mesin penyalin itu untuk mendapat mesin baru yang menentukan apakah $M_e$ berhenti pada masukan $e$, yaitu menghitung $s$. Tetapi kita sudah menunjukkan bahwa mesin seperti itu tidak mungkin ada. Karena itu $h$ juga tidak terhitung-Turing.",
+        "formula": "(\\text{Penyalin} \\frown H)(e) = h(e, e) = s(e)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah 1: Masalah Tiga-Henti",
+        "body": "Masalah Tiga-Henti (3-Halt) adalah masalah memberi prosedur keputusan untuk menentukan apakah sembarang mesin Turing yang dipilih berhenti untuk masukan berupa tiga $1$ di pita yang selain itu kosong. Buktikan bahwa masalah 3-Halt tak terpecahkan.\nPetunjuk (pengayaan): dari $e$ dan $n$, rakit mesin $M'$ yang menghapus masukannya, menulis $1^n$ mulai dari petak $1$, kembali ke petak $1$, lalu digandeng dengan $M_e$. Maka $M'$ berhenti pada $111$ jika dan hanya jika $M_e$ berhenti pada $n$, dan indeks $M'$ bisa dihitung secara efektif dari $e$ dan $n$. Pemutus 3-Halt akan memberi mesin yang menghitung $h$."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah 2: Kasus e ≠ n",
+        "body": "Tunjukkan bahwa bila masalah penghentian terpecahkan untuk pasangan mesin Turing dan masukan $M_e$ dan $n$ dengan $e \\neq n$, maka ia juga terpecahkan untuk kasus $e = n$.\nPetunjuk (pengayaan): dari $e$, hitung deskripsi $M_e$, tambahkan satu keadaan baru yang tak pernah dicapai, lalu hitung indeks $e'$ dari deskripsi baru itu. Deskripsinya berbeda, jadi $e' \\neq e$, tetapi perilakunya sama, sehingga $h(e, e) = h(e', e)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah 3: Deskripsi sebagai Masukan",
+        "body": "Kita membuktikan bahwa masalah penghentian tak terpecahkan bila masukannya sebuah bilangan $e$, yang menunjuk mesin Turing $M_e$ lewat pencacahan semua mesin Turing. Bagaimana bila kita membolehkan deskripsi mesin Turing dari bagian Mencacah Mesin Turing langsung sebagai masukan? Mungkinkah ada mesin Turing yang memutuskan masalah penghentian tetapi menerima deskripsi mesin Turing, bukan indeks, sebagai masukan? Jelaskan mengapa atau mengapa tidak.\nPetunjuk (pengayaan): tidak mungkin. Dari indeks, deskripsi bisa dihitung secara efektif; bagian Mesin Turing Universal mencatat bahwa, dengan tesis Church–Turing, ada mesin Turing yang menuliskan deskripsi $M_e$ dari $e$. Pemutus untuk deskripsi yang digandeng di belakang mesin itu akan menghitung $h$."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah 4: Fungsi Parsial s′",
+        "body": "Tunjukkan bahwa fungsi parsial $s'$ yang didefinisikan oleh $s'(e) = 1$ bila mesin $M_e$ berhenti untuk masukan $e$, dan tak terdefinisi bila mesin $M_e$ tidak berhenti untuk masukan $e$, justru terhitung-Turing.\nPetunjuk (pengayaan): gandeng mesin penyalin, mesin Turing universal $U$ (yang pada $\\langle e, n\\rangle$ berhenti jika dan hanya jika $M_e$ berhenti pada $n$), dan mesin kecil yang menghapus keluaran $U$ lalu menulis satu $1$ di petak $1$.",
+        "formula": "s'(e) \\simeq \\begin{cases} 1 & M_e \\text{ berhenti pada } e \\\\ \\uparrow & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$M_e$ dibaca \"mesin ke-$e$\". $h(e, n)$ dibaca \"h dari e, n\": fungsi berhenti. $s(e)$ dibaca \"s dari e\": fungsi berhenti pada nomor sendiri. $1^n$ adalah $n$ guratan berturut-turut, dan $1^0$ adalah barisan kosong. $S \\frown J$ dibaca \"S digandeng J\". $\\triangleright$ adalah simbol ujung pita di petak $0$. Arah gerak kepala ditulis $L$ (kiri), $R$ (kanan), dan $N$ (diam). Pada $s'$, lambang $\\uparrow$ berarti tak terdefinisi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Makna Huruf h",
+        "body": "Naskah memakai $h$ untuk keadaan berhenti khusus mesin berdisiplin (bagian Keadaan Berhenti dan Mesin Berdisiplin) dan juga untuk fungsi berhenti $h(e, n)$ di bagian ini. Keduanya tidak berhubungan secara formal. Keadaan $h$ muncul di dalam instruksi, misalnya $\\delta(q, \\sigma) = \\langle h, \\sigma, N\\rangle$; fungsi $h$ selalu diberi dua argumen."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa S Harus Berdisiplin",
+        "body": "Gandengan $S \\frown J$ menyerahkan pita dan posisi kepala kepada $J$ persis seperti ditinggalkan $S$. $J$ hanya memeriksa satu petak di keadaan awalnya. Bila $S$ berhenti di petak lain, misalnya di ujung kanan bekas kerjanya, $J$ bisa membaca $0$ padahal $s(e) = 1$, dan argumen runtuh. Syarat \"berhenti sambil membaca petak $1$\" memastikan $J$ membaca tepat awal keluaran $S$: $1$ bila $s(e) = 1$, dan $0$ bila pita kosong. Proposisi di bagian Mesin Berdisiplin menjamin syarat ini bisa selalu dipenuhi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin J Langkah demi Langkah",
+        "body": "Pengayaan, bukan dari naskah. Ambil $J$ dengan instruksi $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$, dan $\\delta(q_1, 1) = \\langle q_1, 1, R\\rangle$.\nPada pita kosong: kepala di petak $1$, keadaan $q_0$, membaca $0$. Tak ada instruksi untuk $\\langle q_0, 0\\rangle$, jadi $J$ berhenti di langkah pertama.\nPada pita berisi satu $1$: kepala di petak $1$, keadaan $q_0$, membaca $1$; tulis $1$, geser ke petak $2$, masuk $q_1$. Di petak $2$ ia membaca $0$; geser ke petak $3$, tetap $q_1$. Di petak $3$, $4$, $5$, dan seterusnya hal yang sama terulang. Setelah $k$ langkah kepala berada di petak $k + 1$, dan tak pernah ada pasangan tanpa instruksi. Jadi $J$ tak pernah berhenti.",
+        "formula": "\\text{langkah } k:\\ \\text{kepala di petak } k + 1,\\ \\text{keadaan } q_1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Tabel Diagonal",
+        "body": "Pengayaan untuk membaca bukti. Susun tabel dengan baris $M_1, M_2, M_3, \\dots$ dan kolom $1, 2, 3, \\dots$; isi petak baris $e$ kolom $n$ dengan $h(e, n)$. Fungsi $s$ membaca diagonal: $s(e) = h(e, e)$.\nMesin $S \\frown J$, bila $S$ ada, berhenti pada masukan $e$ tepat bila $s(e) = 0$. Jadi barisnya berbeda dari baris $e$ di kolom $e$, untuk setiap $e$. Tetapi $S \\frown J$ sendiri adalah salah satu baris, misalnya baris $e_0$, dan di kolom $e_0$ ia harus berbeda dari dirinya sendiri. Itulah kontradiksi bukti lema, dilihat sebagai pola diagonal Cantor."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Perbandingan dengan Bab 29 dan Bab 30",
+        "body": "Kamu sudah bertemu versi fungsi rekursif teorema ini di Bab 29, dan di Bab 30 lewat fungsi universal $\\mathrm{Un}(e, x)$. Bukti kedua Bab 30 memakai $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$: pencarian $\\mu$ yang tak pernah selesai memainkan peran $J$ yang berjalan ke kanan selamanya.\nYang baru di sini: buktinya dirakit dari mesin pita. Bilangan masuk sebagai guratan unar, keluaran $0$ adalah pita kosong, $S$ harus berdisiplin agar $J$ membaca jawabannya, $J$ memanfaatkan pita yang tak berujung, dan bukti teorema memakai mesin penyalin yang nyata. Bukti lema bahkan tidak memerlukan mesin universal."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tesis Church–Turing",
+        "body": "Teorema bagian ini berbicara tentang mesin Turing. Pendahuluan bab Ketakterputusan menjelaskan bahwa, dengan tesis Church–Turing, kita boleh menyimpulkan lebih jauh: tak ada prosedur efektif apa pun yang memutuskan masalah penghentian. Langkah itu bersandar pada tesis, yang dibahas di bagian Tesis Church–Turing, bukan pada pembuktian."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Pengayaan. Alan Turing memperkenalkan mesinnya dalam makalah 1936, \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Di sana ia membuktikan bahwa tak ada mesin yang bisa memutuskan suatu sifat mesin lain dengan argumen diagonal, lalu memakai hasil itu untuk menunjukkan bahwa masalah keputusan tak terpecahkan. Rumusannya agak berbeda dari bentuk \"berhenti atau tidak\" yang dipakai sekarang; nama \"halting problem\" baru populer kemudian, antara lain lewat buku Martin Davis, Computability and Unsolvability (1958)."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Pembangkang yang Tidak Membangkang",
+        "body": "Andaikan kita mengganti $J$ dengan $J'$ yang berhenti bila membaca $1$ di petak $1$, dan berjalan ke kanan selamanya bila membaca $0$. Jelaskan mengapa $S \\frown J' = M_{e'}$ tidak menghasilkan kontradiksi.\nJawaban: $M_{e'}$ berhenti pada $e'$ jika dan hanya jika $s(e') = 1$, jika dan hanya jika $M_{e'}$ berhenti pada $e'$. Ini benar dengan sendirinya. Pembalikan jawaban oleh $J$ adalah inti bukti."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Pertanyaan Berbatas",
+        "body": "Jelaskan mengapa fungsi $b(e, n, N)$, yang bernilai $1$ bila $M_e$ berhenti pada masukan $n$ dalam paling banyak $N$ langkah dan $0$ bila tidak, terhitung, sedangkan $h$ tidak.\nJawaban: untuk menghitung $b$, cukup menjalankan $M_e$ pada $n$ paling banyak $N$ langkah, misalnya lewat simulasi seperti mesin universal yang juga menghitung langkah, lalu berhenti dan menjawab. Pencarian itu selalu selesai. Untuk $h$ tak ada batas $N$ yang berlaku untuk semua pasangan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Kerja Mesin Penyalin",
+        "body": "Pengayaan; naskah menyerahkan pembuatan penyalin sebagai soal di bagian Mesin Berdisiplin. Satu cara yang lazim memakai simbol penanda tambahan, misalnya $X$, karena abjad mesin boleh memuat simbol selain $\\triangleright$, $0$, dan $1$.\nMulai di petak $1$. Ganti $1$ paling kiri yang belum disalin dengan $X$. Bergerak ke kanan melewati sisa blok asli, melewati pemisah $0$ (yang ditulis pada putaran pertama), dan melewati salinan yang sudah ada, lalu tulis $1$ di petak kosong pertama. Bergerak ke kiri sampai menemukan $X$, ganti kembali menjadi $1$, geser satu petak ke kanan, dan ulangi. Bila yang terbaca adalah $0$ pemisah, semua guratan sudah disalin; kembali ke kiri sampai $\\triangleright$, geser satu petak ke kanan, dan berhenti. Hasilnya $1^n \\frown 0 \\frown 1^n$ dengan kepala di petak $1$: berdisiplin.",
+        "formula": "1^n \\;\\longmapsto\\; 1^n \\frown 0 \\frown 1^n,\\quad \\text{kepala di petak } 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Bukti Lema Tidak Memerlukan Mesin Universal",
+        "body": "Bukti lema hanya memakai tiga hal: andaian bahwa $S$ ada, mesin $J$ yang sangat sederhana, dan fakta bahwa gabungan mesin Turing adalah mesin Turing sehingga punya indeks. Tak ada simulasi mesin lain di dalamnya. Mesin Turing universal $U$ baru muncul bila kita ingin menghitung sesuatu yang positif, misalnya $s'$. Ini salah satu perbedaan dengan Bab 30, yang membangun fungsi universal $\\mathrm{Un}$ lebih dulu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Berhenti pada Pita Kosong",
+        "body": "Tunjukkan bahwa tak ada mesin Turing yang memutuskan, untuk sembarang $e$, apakah $M_e$ berhenti bila dimulai pada pita kosong, yaitu pada masukan $0$.\nJawaban: dari $e$, rakit mesin $M'$ yang menulis $1^e$ mulai dari petak $1$, kembali ke petak $1$, lalu digandeng dengan $M_e$. Dimulai pada pita kosong, $M'$ berhenti jika dan hanya jika $M_e$ berhenti pada $e$. Indeks $M'$ bisa dihitung dari $e$. Jadi pemutus untuk pita kosong akan memberi mesin untuk $s$, yang mustahil. Polanya sama dengan Soal Naskah 1."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Rel Sabuk di Jalan Sawo",
+        "body": "Di bengkel sabuk kulit Jalan Sawo, Magetan, Si Plong adalah mesin Turing: sabuk berpetak di rel jati adalah pita, lubang adalah $1$, petak polos adalah $0$, dan kartu pola adalah fungsi transisi. Buku Pola menomori semua kartu: kartu nomor $e$ adalah $M_e$. Si Weruh mengaku menghitung $h$. Laras mulai dari Weruh Diri, mesin $S$ untuk $s$, yang diambil berdisiplin sesuai aturan Pak Darmaji. Si Mbalela adalah $J$. Kartu jahitan $S \\frown J$ punya nomor $e$ di Buku Pola, dan pada sabuk $e$ lubang ia berhenti jika dan hanya jika tidak berhenti. Si Kembar, mesin penyalin, mengubah Si Weruh menjadi Weruh Diri. Isi asli Si Weruh, yang menjalankan kartu lalu menunggu, adalah mesin untuk $s'$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Halting Problem}\n\n\\begin{explain}\nAssume we have fixed some enumeration of Turing machine\ndescriptions.  Each Turing machine thus receives an \\emph{index}: its\nplace in the enumeration $M_1$, $M_2$, $M_3$, \\dots{} of Turing machine\ndescriptions.\n\\end{explain}\n\n\\begin{defn}[Halting function]\n The \\emph{halting function}~$h$ is defined as\n\\[\nh(e,n) =\n\\begin{cases}\n  \\text{0} & \\text{if machine~$M_e$ does not halt for input $n$} \\\\\n  \\text{1} & \\text{if machine~$M_e$ halts for input $n$}\n\\end{cases}\n\\]\n\\end{defn}\n\n\\begin{defn}[Halting problem]\nThe \\emph{Halting Problem} is the problem of determining (for any $e$, $n$)\nwhether the Turing machine~$M_e$ halts for an input of~$n$ strokes.\n\\end{defn}\n\n\\begin{defn} The function~$s$ is defined as\n\\[\ns(e) =\n\\begin{cases}\n  \\text{0} & \\text{if machine~$M_e$ does not halt for input $e$} \\\\\n  \\text{1} & \\text{if machine~$M_e$ halts for input $e$}\n\\end{cases}\n\\]\n\\end{defn}\n\n\\begin{lem}\nThe function~$s$ is not Turing computable.\n\\end{lem}\n\n\\begin{thm}[Unsolvability of the Halting Problem]\n\\ollabel{thm:halting-problem} The halting problem is unsolvable, i.e.,\nthe function~$h$ is not Turing computable.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Halting Function",
+        "text": "With a fixed enumeration M_1, M_2, M_3, … of Turing machines, the halting function h(e, n) is 1 if M_e halts on input n and 0 otherwise. The halting problem asks, for any e and n, whether M_e halts on n strokes.",
+        "formula": "h(e, n) \\in \\{0, 1\\}"
+      },
+      {
+        "heading": "The Function s",
+        "text": "s(e) is 1 if M_e halts on input e and 0 otherwise. The proof that h is not Turing computable goes through s and relies on disciplined machines and on combining machines.",
+        "formula": "s(e) = h(e, e)"
+      },
+      {
+        "heading": "The Lemma",
+        "text": "If a disciplined machine S computed s, hook it to J, which halts on input 0 and otherwise wanders right forever. S ⌢ J is some M_e, and on input e it halts if and only if it does not. So s is not Turing computable.",
+        "formula": "S \\frown J = M_e"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "If H computed h, a copier producing 1^e 0 1^e followed by H would compute s. Hence h is not Turing computable: the halting problem is unsolvable.",
+        "formula": "h \\text{ not Turing computable}"
+      }
+    ]
+  }
+}

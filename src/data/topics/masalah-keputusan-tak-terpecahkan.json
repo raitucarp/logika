@@ -1,0 +1,1685 @@
+{
+  "sectionId": "tur-und-uns",
+  "slug": "masalah-keputusan-tak-terpecahkan",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Menara yang Hanya Menyala untuk Ya",
+  "originalTitle": "The Decision Problem is Unsolvable",
+  "texPath": "content/turing-machines/undecidability/unsolvability-decision-problem.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/unsolvability-decision-problem.tex",
+  "concepts": [
+    {
+      "id": "uns-recall-decision",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Apa Itu Masalah Keputusan",
+      "formula": "\\text{logika orde pertama terputuskan} \\iff \\text{ada metode efektif untuk menentukan apakah } \\vDash \\psi",
+      "summary": "Di bagian sebelumnya, logika orde pertama disebut terputuskan bila ada metode efektif untuk menentukan, untuk kalimat $\\psi$ mana pun, apakah $\\psi$ valid. Pertanyaan apakah metode seperti itu ada disebut masalah keputusan (Entscheidungsproblem). Menurut tesis Church–Turing, setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing, jadi cukup ditunjukkan bahwa tak ada mesin Turing yang memutuskan validitas.",
+      "connectionNote": "Kotak Penimbang yang ditawarkan Pak Hendra di serambi lamin Tanjung Isuy adalah jawaban \"ya\" untuk masalah keputusan. Bagian ini membuktikan bahwa kotak itu tak mungkin ada."
+    },
+    {
+      "id": "uns-recall-halting",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Fungsi Berhenti Tak Terhitung oleh Mesin Turing",
+      "formula": "h(e, w) = \\begin{cases} 1 & \\text{bila } M_e \\text{ berhenti pada masukan } w \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Dalam bagian masalah penghentian, mesin-mesin Turing dicacah menjadi $M_1, M_2, M_3, \\dots$, dan fungsi berhenti $h(e, w)$ bernilai $1$ bila $M_e$ berhenti pada masukan $w$ dan $0$ bila tidak. Teorema ketakterpecahan masalah penghentian berkata bahwa $h$ tidak terhitung oleh mesin Turing mana pun. Kamu sudah bertemu versi fungsi rekursifnya di Bab 30; di sini semuanya dibangun dari mesin pita.",
+      "connectionNote": "Bulan lalu Yosi membuktikan bahwa Penilik Menara, mesin yang bisa meramal apakah lampu menara dermaga kelak menyala untuk lembar pola dan pita mana pun, mustahil dirakit."
+    },
+    {
+      "id": "uns-recall-sentences",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Kalimat τ(M, w) dan α(M, w)",
+      "formula": "\\tau(M, w) \\to \\alpha(M, w)",
+      "summary": "Untuk setiap mesin $M$ dan masukan $w$, bagian sebelumnya menyusun secara efektif kalimat $\\tau(M, w)$, konjungsi aksioma tentang $0$, $\\prime$, $<$, konfigurasi awal, dan setiap instruksi $M$, serta kalimat $\\alpha(M, w)$ yang berkata \"suatu saat $M$ berada dalam konfigurasi berhenti\". Bahasanya $\\mathcal{L}_M$ memuat predikat $Q_q(x, y)$ untuk keadaan dan $S_\\sigma(x, y)$ untuk isi petak.",
+      "connectionNote": "Di cerita, Yosi menyebut $\\tau(M, w)$ \"kalimat babad\": riwayat mesin yang ditulis sebagai aturan. $\\alpha(M, w)$ adalah kalimat pendek \"lampu menara kelak menyala\"."
+    },
+    {
+      "id": "uns-recall-lemmas",
+      "kind": "Proposisi",
+      "label": "Ingatan: Valid Tepat Bila Berhenti",
+      "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada masukan } w",
+      "summary": "Bagian verifikasi membuktikan dua lema. Bila $M$ berhenti pada $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid (lewat induksi pada banyaknya langkah). Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $M$ berhenti pada $w$ (lewat struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$ yang menggambarkan jalannya $M$). Dua lema inilah yang dipakai bukti di bagian ini.",
+      "connectionNote": "Kalimat babad Yosi tidak sekadar menceritakan mesin. Ia valid persis ketika lampu menara kelak menyala."
+    },
+    {
+      "id": "uns-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Masalah Keputusan Tak Terpecahkan",
+      "formula": "\\text{tidak ada mesin Turing } D \\text{ dengan } D(\\psi) = 1 \\iff \\vDash \\psi \\text{ dan } D(\\psi) = 0 \\text{ bila tidak}",
+      "summary": "Masalah keputusan tak terpecahkan: tidak ada mesin Turing $D$ yang, bila dijalankan pada pita berisi sebuah kalimat $\\psi$ logika orde pertama sebagai masukan, akhirnya berhenti dan mengeluarkan $1$ bila $\\psi$ valid dan $0$ bila tidak.",
+      "connectionNote": "Kotak Penimbang Pak Hendra dijanjikan bekerja persis seperti $D$. Teorema ini berkata tak ada kotak seperti itu, entah dari kayu ulin atau dari silikon."
+    },
+    {
+      "id": "uns-what-d",
+      "kind": "Penjelasan",
+      "label": "Apa yang Dituntut dari D",
+      "summary": "Mesin $D$ harus memenuhi tiga tuntutan sekaligus: menerima kalimat orde pertama apa pun di pitanya, selalu berhenti, dan keluarannya benar: $1$ (satu coretan) bila kalimatnya valid, $0$ (petak kosong) bila tidak. Mesin yang kadang tidak berhenti, atau yang hanya benar untuk sebagian kalimat, bukan $D$.",
+      "connectionNote": "Pak Hendra memamerkan kotaknya pada lima kalimat pendek dan kelimanya benar. Yosi mengingatkan: yang dijanjikan adalah semua kalimat, selalu berhenti, selalu benar."
+    },
+    {
+      "id": "uns-machine-e",
+      "kind": "Penjelasan",
+      "label": "Bukti: Mesin E Penyusun Kalimat",
+      "formula": "E \\colon (e, w) \\longmapsto \\tau(M_e, w) \\to \\alpha(M_e, w)",
+      "summary": "Andaikan $D$ ada. Susun mesin Turing $E$ yang, diberi nomor $e$ dari mesin $M_e$ dan masukan $w$, menghitung kalimat yang bersesuaian $\\tau(M_e, w) \\to \\alpha(M_e, w)$ lalu berhenti sambil memindai petak $1$, petak pertama keluarannya. Mesin ini bisa dibuat karena kalimat itu disusun secara efektif dari daftar instruksi $M_e$ dan dari $w$.",
+      "connectionNote": "Juru Tulis rakitan Yosi membaca nomor lembar pola dan pita masukan, lalu menenunkan kalimat babad dengan manik-manik di pita doyo, dan kepalanya kembali ke petak pertama, tepat sesudah simpul awal."
+    },
+    {
+      "id": "uns-concat",
+      "kind": "Penjelasan",
+      "label": "Bukti: Menggandeng E dengan D",
+      "formula": "E \\frown D",
+      "summary": "Mesin $E \\frown D$, diberi masukan $e$ dan $w$, mula-mula menghitung $\\tau(M_e, w) \\to \\alpha(M_e, w)$, lalu menjalankan mesin masalah keputusan $D$ pada masukan itu. Penggandengan ini sah karena $E$ berhenti sambil memindai petak $1$, petak pertama keluarannya, tempat $D$ siap mulai.",
+      "connectionNote": "Pita yang keluar dari Juru Tulis langsung diumpankan ke Kotak Penimbang, seperti benang dari satu alat tenun diteruskan ke alat berikutnya."
+    },
+    {
+      "id": "uns-equivalence",
+      "kind": "Penjelasan",
+      "label": "Bukti: Keluaran 1 Tepat Bila M_e Berhenti",
+      "formula": "(E \\frown D)(e, w) = 1 \\iff \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w",
+      "summary": "$D$ berhenti dengan keluaran $1$ bila $\\tau(M_e, w) \\to \\alpha(M_e, w)$ valid dan $0$ bila tidak. Menurut dua lema verifikasi, kalimat itu valid tepat bila $M_e$ berhenti pada $w$. Jadi $E \\frown D$, diberi $e$ dan $w$, berhenti dengan keluaran $1$ bila $M_e$ berhenti pada $w$, dan berhenti dengan keluaran $0$ bila tidak.",
+      "connectionNote": "Bila Kotak Penimbang ada, rangkaian Juru Tulis dan Kotak Penimbang akan menjawab, untuk lembar pola mana pun, apakah lampu menara kelak menyala."
+    },
+    {
+      "id": "uns-contradiction",
+      "kind": "Penjelasan",
+      "label": "Bukti: Kontradiksi dengan Masalah Penghentian",
+      "summary": "Dengan kata lain, $E \\frown D$ akan memecahkan masalah penghentian, yaitu menghitung $h(e, w)$. Tetapi menurut teorema ketakterpecahan masalah penghentian, tak ada mesin Turing seperti itu. Jadi andaian bahwa $D$ ada salah: masalah keputusan tak terpecahkan.",
+      "connectionNote": "Rangkaian itu adalah Penilik Menara, mesin yang sudah terbukti mustahil. Karena Juru Tulis jelas bisa dirakit, yang mustahil pastilah Kotak Penimbang."
+    },
+    {
+      "id": "uns-reduction",
+      "kind": "Penjelasan",
+      "label": "Tautan: Pola Reduksi",
+      "formula": "(e, w) \\longmapsto \\tau(M_e, w) \\to \\alpha(M_e, w)",
+      "summary": "Strategi bukti ini adalah mereduksi masalah penghentian ke masalah keputusan. Penerjemahan $(e, w) \\mapsto \\tau(M_e, w) \\to \\alpha(M_e, w)$ terhitung dan mengubah pertanyaan \"apakah $M_e$ berhenti pada $w$?\" menjadi pertanyaan \"apakah kalimat ini valid?\" tanpa mengubah jawabannya. Bila pertanyaan kedua terputuskan, yang pertama pun terputuskan. Bentuknya sama dengan reduksi banyak-satu dari Bab 30.",
+      "connectionNote": "Juru Tulis adalah penerjemah soal: soal tentang menara diubah menjadi soal tentang kalimat, dan jawabannya ikut terbawa utuh."
+    },
+    {
+      "id": "uns-ctt",
+      "kind": "Penjelasan",
+      "label": "Dari Mesin Turing ke Metode Efektif Apa Pun",
+      "summary": "Teorema hanya berbicara tentang mesin Turing. Untuk menyimpulkan bahwa tak ada metode efektif apa pun untuk memutuskan validitas, naskah memakai tesis Church–Turing: setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing. Bila fungsi validitas tidak terhitung oleh mesin Turing, ia juga tidak terhitung secara efektif. Langkah ini bersandar pada tesis, bukan pada teorema.",
+      "connectionNote": "Pak Hendra bertanya, \"Bagaimana kalau kotak kami bukan mesin pita?\" Yosi menjawab: selama kotak itu bekerja menurut aturan yang pasti, tesis Church–Turing berkata mesin pita bisa menirunya."
+    },
+    {
+      "id": "uns-sat-corollary",
+      "kind": "Proposisi",
+      "label": "Akibat: Keterpenuhan Tak Terputuskan",
+      "formula": "\\{\\psi \\mid \\psi \\text{ terpenuhkan}\\} \\text{ tak terputuskan}",
+      "summary": "Tak terputuskan apakah sembarang kalimat logika orde pertama terpenuhkan, yaitu apakah ada struktur yang membuatnya benar.",
+      "connectionNote": "Produk kedua Pak Hendra, Kotak Pemenuh, dijanjikan menjawab apakah sebuah kalimat bisa dibuat benar. Kotak itu pun tak mungkin ada."
+    },
+    {
+      "id": "uns-sat-shift",
+      "kind": "Penjelasan",
+      "label": "Bukti Akibat: Geser dan Tulis Negasi",
+      "formula": "\\triangleright\\, \\psi \\quad \\leadsto \\quad \\triangleright\\, \\lnot \\psi",
+      "summary": "Andaikan keterpenuhan diputuskan oleh mesin Turing $S$. Diberi kalimat $\\psi$ sebagai masukan, geser $\\psi$ satu petak ke kanan, kembali ke petak $1$, dan tulis simbol $\\lnot$. Sekarang pita memuat $\\lnot \\psi$. Jalankan $S$: ia akhirnya berhenti dengan keluaran $1$ bila $\\lnot \\psi$ terpenuhkan, atau $0$ bila $\\lnot \\psi$ tak terpenuhkan.",
+      "connectionNote": "Pembalik rakitan Yosi menggeser seluruh untaian manik satu petak, lalu mengikat manik \"tidak\" di petak pertama, tepat di sebelah simpul awal."
+    },
+    {
+      "id": "uns-sat-flip",
+      "kind": "Penjelasan",
+      "label": "Bukti Akibat: Membalik Keluaran",
+      "formula": "1 \\text{ di petak } 1 \\mapsto \\text{hapus}, \\qquad \\text{petak } 1 \\text{ kosong} \\mapsto \\text{tulis } 1",
+      "summary": "Setelah $S$ berhenti: bila ada $1$ di petak $1$, hapus; bila petak $1$ kosong, tulis $1$; lalu berhenti. Mesin ini selalu berhenti, dan keluarannya $1$ tepat bila $\\lnot \\psi$ tak terpenuhkan, $0$ bila tidak.",
+      "connectionNote": "Simpul merah di petak pertama dilepas, atau petak kosong diberi simpul merah. Jawaban Kotak Pemenuh dibalik menjadi jawaban Kotak Penimbang."
+    },
+    {
+      "id": "uns-valid-unsat",
+      "kind": "Penjelasan",
+      "label": "Bukti Akibat: ψ Valid Tepat Bila ¬ψ Tak Terpenuhkan",
+      "formula": "\\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}",
+      "summary": "Karena $\\psi$ valid tepat bila $\\lnot \\psi$ tak terpenuhkan, mesin tadi mengeluarkan $1$ tepat bila $\\psi$ valid, dan $0$ bila tidak. Artinya ia akan memecahkan masalah keputusan, padahal teorema utama berkata itu mustahil. Jadi $S$ tidak ada.",
+      "connectionNote": "Kalimat yang benar di setiap struktur adalah kalimat yang negasinya tak benar di struktur mana pun. Dua kotak itu sebenarnya satu kotak yang dibalik."
+    },
+    {
+      "id": "uns-yes-only",
+      "kind": "Penjelasan",
+      "label": "Jawaban Ya yang Selalu Benar",
+      "summary": "Jadi tidak ada mesin Turing yang selalu memberi jawaban \"ya\" atau \"tidak\" yang benar untuk pertanyaan \"apakah $\\psi$ kalimat valid logika orde pertama?\". Tetapi ada mesin Turing yang selalu memberi jawaban \"ya\" yang benar, dan sekadar tidak berhenti bila jawabannya \"tidak\". Ini mengikuti dari teorema kesehatan dan kelengkapan logika orde pertama, serta fakta bahwa derivasi bisa dicacah secara efektif.",
+      "connectionNote": "Ibu Lusia punya mesin seperti itu: Pencari Bukti. Lampu menaranya menyala bila ia menemukan derivasi, dan bila belum, ia terus mencari."
+    },
+    {
+      "id": "uns-semi-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Validitas Semi-Terputuskan",
+      "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi, \\qquad E'(\\psi) \\text{ tak berhenti bila } \\nvDash \\psi",
+      "summary": "Validitas kalimat orde pertama semi-terputuskan: ada mesin Turing (naskah menamainya $E$ lagi; di topik ini kita tulis $E'$) yang, bila dijalankan pada pita berisi kalimat $\\psi$ logika orde pertama, akhirnya berhenti dan mengeluarkan $1$ tepat bila $\\psi$ valid, dan tidak berhenti bila tidak.",
+      "connectionNote": "Pencari Bukti tidak pernah salah ketika lampu menaranya menyala, dan tidak pernah menyalakan lampu lain untuk \"tidak\"."
+    },
+    {
+      "id": "uns-semi-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti: Mencacah Derivasi, Lalu Kesehatan dan Kelengkapan",
+      "formula": "E' \\text{ berhenti} \\overset{\\text{kesehatan}}{\\Longrightarrow} \\vDash \\psi, \\qquad \\vDash \\psi \\overset{\\text{kelengkapan}}{\\Longrightarrow} \\vdash \\psi \\Longrightarrow E' \\text{ berhenti}",
+      "summary": "Semua derivasi logika orde pertama bisa dibangkitkan satu demi satu oleh algoritme efektif. Mesin $E'$ melakukannya, dan bila menemukan derivasi yang menunjukkan $\\vdash \\psi$, ia berhenti dengan keluaran $1$. Menurut teorema kesehatan, bila $E'$ berhenti dengan keluaran $1$, itu karena $\\vDash \\psi$. Menurut teorema kelengkapan, bila $\\vDash \\psi$ ada derivasi yang menunjukkan $\\vdash \\psi$; karena $E'$ membangkitkan semua derivasi secara sistematis, ia akhirnya menemukannya dan berhenti dengan keluaran $1$.",
+      "connectionNote": "Pencari Bukti menenun semua rangkaian pola yang mungkin, dari yang terpendek, satu per satu. Kalau derivasinya ada, gilirannya pasti tiba."
+    },
+    {
+      "id": "uns-complement",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Yang Tidak Valid Tidak Semi-Terputuskan",
+      "formula": "\\{\\psi \\mid \\nvDash \\psi\\} \\text{ tidak semi-terputuskan}",
+      "summary": "Pengayaan, di luar naskah. Himpunan kalimat yang tidak valid tidak semi-terputuskan. Bila ada mesin yang berhenti tepat pada kalimat tak valid, jalankan mesin itu dan $E'$ berselang-seling, selangkah demi selangkah. Salah satunya pasti berhenti, dan yang berhenti memberi tahu jawabannya. Itu akan memutuskan validitas, bertentangan dengan teorema utama. Bandingkan dengan teorema komplemen di Bab 30.",
+      "connectionNote": "Kalau ada menara kedua yang menyala hanya untuk \"tidak valid\", dua menara itu bersama-sama akan menjadi Kotak Penimbang. Maka menara kedua itu mustahil."
+    },
+    {
+      "id": "uns-propositional",
+      "kind": "Contoh",
+      "label": "Pengayaan: Logika Proposisional Terputuskan",
+      "formula": "p_0 \\to (p_1 \\to p_0) \\quad \\text{diperiksa lewat } 2^2 = 4 \\text{ valuasi}",
+      "summary": "Pengayaan, di luar naskah. Teorema ini khas orde pertama. Validitas formula proposisional terputuskan: sebuah formula hanya memuat berhingga variabel proposisi, jadi cukup diperiksa semua valuasinya yang banyaknya berhingga. Kesulitan orde pertama datang dari struktur yang domainnya bisa tak berhingga, sehingga \"periksa semuanya\" tidak lagi selesai.",
+      "connectionNote": "Kain kecil dengan empat petak bisa diperiksa sampai habis sebelum senja. Pita yang tak berujung tidak."
+    },
+    {
+      "id": "uns-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Mana yang Mustahil?",
+      "summary": "Untuk setiap mesin, tentukan apakah ia bisa ada: (a) mesin yang menerima $e$ dan $w$ lalu menulis $\\tau(M_e, w) \\to \\alpha(M_e, w)$; (b) mesin yang selalu berhenti dan mengeluarkan $1$ tepat bila $\\lnot \\psi$ valid; (c) mesin yang berhenti dengan keluaran $1$ tepat bila $\\psi$ tak terpenuhkan, dan tidak berhenti bila tidak; (d) mesin yang selalu berhenti dan menjawab benar apakah $\\psi$ terpenuhkan.",
+      "connectionNote": "Kunci: (a) bisa, Juru Tulis; (b) mustahil, karena $\\lnot \\psi$ valid tepat bila $\\psi$ tak terpenuhkan; (c) bisa, jalankan $E'$ pada $\\lnot \\psi$; (d) mustahil, itulah akibat di naskah."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 08",
+    "headline": "Tak Ada Kotak Penimbang Kalimat",
+    "subheadline": "Di Tanjung Isuy, tepi Danau Jempang, koperasi penenun ulap doyo menjalankan mesin pita yang menyalakan lampu menara dermaga bila mesin berhenti. Seorang tamu dari Balikpapan menawarkan Kotak Penimbang yang katanya bisa memutuskan apakah kalimat orde pertama mana pun valid. Bagian ini membuktikan bahwa masalah keputusan tak terpecahkan: tak ada mesin Turing D yang selalu berhenti dengan keluaran 1 tepat bila kalimat ψ valid dan 0 bila tidak. Akibatnya keterpenuhan pun tak terputuskan, sedangkan validitas tetap semi-terputuskan. Sesudahnya kamu bisa menumbangkan setiap penguji validitas dengan menggandengnya pada penyusun kalimat τ(Mₑ, w) → α(Mₑ, w), menukar soal keterpenuhan dengan soal validitas lewat negasi, dan menjelaskan mengapa pencari derivasi hanya bisa berkata ya.",
+    "heroImage": "/images/masalah-keputusan-tak-terpecahkan/hero.webp",
+    "takeaways": [
+      {
+        "title": "Masalah keputusan",
+        "detail": "Logika orde pertama terputuskan bila ada metode efektif untuk menentukan apakah sebuah kalimat valid. Lewat tesis Church–Turing, pertanyaannya menjadi: adakah mesin Turing $D$ yang, untuk setiap kalimat $\\psi$, berhenti dengan keluaran $1$ bila $\\vDash \\psi$ dan $0$ bila tidak?"
+      },
+      {
+        "title": "Teorema utama",
+        "detail": "Masalah keputusan tak terpecahkan: mesin Turing $D$ seperti itu tidak ada. Hasil ini dikenal sebagai teorema Church–Turing tentang Entscheidungsproblem."
+      },
+      {
+        "title": "Reduksi dari masalah penghentian",
+        "detail": "Mesin $E$ menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$ dari $e$ dan $w$. Kalimat itu valid tepat bila $M_e$ berhenti pada $w$, jadi $E \\frown D$ akan menghitung fungsi berhenti $h(e, w)$, padahal $h$ tidak terhitung oleh mesin Turing."
+      },
+      {
+        "title": "Keterpenuhan pun tak terputuskan",
+        "detail": "$\\psi$ valid tepat bila $\\lnot \\psi$ tak terpenuhkan. Pemutus keterpenuhan $S$, dibungkus dengan tiga langkah kecil (tulis $\\lnot$ di depan, jalankan $S$, balik keluarannya), akan menjadi pemutus validitas. Maka $S$ pun tidak ada."
+      },
+      {
+        "title": "Validitas semi-terputuskan",
+        "detail": "Mesin $E'$ yang membangkitkan semua derivasi satu per satu berhenti dengan keluaran $1$ tepat bila $\\vDash \\psi$, berkat kesehatan (soundness) dan kelengkapan. Untuk kalimat yang tidak valid ia berjalan terus."
+      },
+      {
+        "title": "Hanya bisa berkata ya",
+        "detail": "Jawaban \"ya\" yang selalu benar ada; jawaban \"ya atau tidak\" yang selalu benar tidak ada. Celah di antara keduanya adalah inti bagian ini, dan inti Bab 32."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kain yang Tak Pernah Jadi",
+      "body": "Di Tanjung Isuy, di tepi Danau Jempang, para penenun Benuaq menenun ulap doyo dari serat daun doyo. Daunnya dikerok sampai tinggal serat, seratnya dijemur, dipilin menjadi benang, diwarnai dengan pewarna dari tumbuhan, lalu ditenun pelan-pelan di serambi lamin. Selembar kain bisa memakan waktu berminggu-minggu.\nPara penenun tua punya pengamatan sederhana. Kain yang sudah jadi bisa dibentangkan dan ditunjukkan kepada siapa saja. Tetapi tak ada yang bisa membentangkan bukti bahwa sebuah kain tak akan pernah jadi. Kain yang belum jadi hari ini mungkin jadi besok, atau lusa, atau tidak sama sekali.\nPada tahun 1928, David Hilbert dan Wilhelm Ackermann bertanya apakah ada prosedur yang, untuk setiap kalimat logika orde pertama, memutuskan apakah kalimat itu valid. Mereka menyebutnya Entscheidungsproblem, masalah keputusan. Pada tahun 1936, Alonzo Church dan Alan Turing secara terpisah menjawab: tidak ada. Bagian ini membuktikan jawaban itu dengan mesin pita, dan menunjukkan bahwa yang tersisa hanyalah mesin yang bisa berkata \"jadi\", tetapi tak pernah bisa berkata \"tak akan jadi\"."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: keluaran E ⌢ D bila Mₑ berhenti pada w ↔ bila Mₑ tak pernah berhenti pada w",
+      "initialTex": "M_e \\text{ berhenti pada } w \\implies \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\implies D \\text{ mengeluarkan } 1",
+      "swappedTex": "M_e \\text{ tak berhenti pada } w \\implies \\nvDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\implies D \\text{ mengeluarkan } 0"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tanjung Isuy, Danau Jempang",
+        "title": "Mesin Pita di Serambi Lamin",
+        "analogy": "Di serambi lamin adat Tanjung Isuy, Ibu Lusia menenun ulap doyo seperti ibunya dulu. Di ujung serambi yang lain, koperasi tenunnya menjalankan sesuatu yang belum pernah dimiliki kampung mana pun: mesin pita. Pitanya selembar tenunan doyo selebar telapak tangan, berpetak-petak, terbentang di atas rel rotan. Kepalanya teropong kayu ulin yang bergeser satu petak demi satu petak. Bila mesin berhenti, lampu di menara kayu di ujung dermaga menyala, dan orang di perahu ketinting di Danau Jempang tahu pekerjaannya selesai.",
+        "explanation": "Ini bagian kedelapan bab Ketakterputusan. Di bagian-bagian sebelumnya kita sudah mencacah mesin Turing, membuktikan bahwa masalah penghentian tak terpecahkan, menyusun kalimat $\\tau(M, w)$ dan $\\alpha(M, w)$, dan memverifikasi bahwa $\\tau(M, w) \\to \\alpha(M, w)$ valid tepat bila $M$ berhenti pada $w$.\nBagian ini memetik hasilnya: masalah keputusan tak terpecahkan. Sesudah membaca topik ini kamu bisa membuktikan bahwa tak ada mesin Turing yang memutuskan validitas kalimat orde pertama, menurunkan bahwa keterpenuhan pun tak terputuskan, dan menjelaskan mengapa validitas tetap semi-terputuskan.",
+        "formula": "\\text{tidak ada mesin Turing } D \\text{ yang memutuskan } \\vDash \\psi",
+        "formulaCaption": "Masalah keputusan dalam satu baris. Di akhir topik ini, setiap katanya akan terasa akrab.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/hero.webp",
+        "imageCaption": "Senja di Tanjung Isuy: serambi lamin dengan alat tenun doyo dan mesin pita di atas rel rotan, dermaga kayu yang menjorok ke Danau Jempang, dan menara lampu berhenti di ujungnya."
+      },
+      {
+        "id": "sec-recap-decision",
+        "badge": "Ingatan · Masalah Keputusan",
+        "title": "Pertanyaan Hilbert di Serambi Lamin",
+        "analogy": "Dua minggu lalu Yosi, keponakan Ibu Lusia yang baru pulang dari kuliah informatika di Samarinda, menulis satu pertanyaan di papan koperasi: \"Adakah cara pasti untuk menimbang setiap kalimat, apakah ia benar di setiap dunia?\" Para penenun mengira itu teka-teki. Yosi bilang itu pertanyaan tertua bab ini.",
+        "explanation": "Di bagian masalah keputusan, logika orde pertama disebut terputuskan bila ada metode efektif untuk menentukan, untuk setiap kalimat $\\psi$, apakah $\\psi$ valid, yaitu apakah $\\mathfrak{M} \\vDash \\psi$ untuk setiap struktur $\\mathfrak{M}$.\nNaskah berjanji membuktikan bahwa metode seperti itu tidak ada, dan menyempitkan janjinya: cukup ditunjukkan bahwa tak ada mesin Turing yang, bila dijalankan pada pita berisi sebuah kalimat orde pertama, akhirnya berhenti dan mengeluarkan $1$ atau $0$ sesuai apakah kalimat itu valid.",
+        "formula": "\\vDash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk setiap struktur } \\mathfrak{M}",
+        "formulaCaption": "Valid berarti benar di setiap struktur, termasuk yang tak berhingga."
+      },
+      {
+        "id": "sec-recap-halting",
+        "badge": "Ingatan · Masalah Penghentian",
+        "title": "Penilik Menara yang Mustahil",
+        "analogy": "Bulan lalu Yosi sudah membuktikan di papan yang sama bahwa tak ada Penilik Menara: mesin yang, diberi nomor lembar pola apa pun dan pita masukan apa pun, selalu bisa meramal apakah lampu menara kelak menyala. Bukti itu masih tergantung di dinding, kertasnya mulai menguning.",
+        "explanation": "Lembar-lembar pola koperasi adalah pencacahan mesin Turing $M_1, M_2, M_3, \\dots$ dari bagian sebelumnya. Fungsi berhenti $h(e, w)$ bernilai $1$ bila $M_e$ berhenti pada masukan $w$ dan $0$ bila tidak. Teorema ketakterpecahan masalah penghentian berkata: $h$ tidak terhitung oleh mesin Turing.\nKamu sudah bertemu versi fungsi rekursifnya di Bab 30. Yang baru di bab ini: semuanya dibangun dari mesin pita, sehingga hasil itu bisa digandeng langsung dengan mesin-mesin Turing lain.",
+        "formula": "h(e, w) = \\begin{cases} 1 & M_e \\text{ berhenti pada } w \\\\ 0 & \\text{bila tidak} \\end{cases} \\quad \\text{tidak terhitung oleh mesin Turing}",
+        "formulaCaption": "Senjata yang akan kita pakai: masalah penghentian tak terpecahkan."
+      },
+      {
+        "id": "sec-recap-sentences",
+        "badge": "Ingatan · Kalimat Babad",
+        "title": "Mesin yang Ditulis sebagai Kalimat",
+        "analogy": "Yosi juga sudah menulis \"kalimat babad\" untuk setiap lembar pola: aturan-aturan yang, dibaca bersama, menceritakan apa yang dilakukan mesin itu pada pita tertentu, langkah demi langkah. Di bawahnya ia menulis kalimat pendek yang berbunyi kira-kira \"suatu saat, lampu menara menyala\".",
+        "explanation": "Untuk mesin $M$ dan masukan $w$, kalimat $\\tau(M, w)$ adalah konjungsi aksioma tentang bilangan dan $<$, aksioma konfigurasi awal, dan satu kalimat untuk setiap instruksi $M$, dalam bahasa $\\mathcal{L}_M$ dengan predikat $Q_q(x, y)$ (\"setelah $y$ langkah, $M$ dalam keadaan $q$ memindai petak $x$\") dan $S_\\sigma(x, y)$ (\"setelah $y$ langkah, petak $x$ berisi $\\sigma$\").\nKalimat $\\alpha(M, w)$ berkata bahwa suatu saat mesin berada dalam konfigurasi berhenti: keadaan $q$ dan simbol $\\sigma$ yang fungsi transisinya $\\delta(q, \\sigma)$ tak terdefinisi.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} \\big(Q_q(x, y) \\land S_\\sigma(x, y)\\big)",
+        "formulaCaption": "X adalah himpunan pasangan ⟨q, σ⟩ dengan δ(q, σ) tak terdefinisi."
+      },
+      {
+        "id": "sec-recap-lemmas",
+        "badge": "Ingatan · Dua Lema Verifikasi",
+        "title": "Valid Tepat Bila Lampu Menyala",
+        "analogy": "Bagian tersulit pekerjaan Yosi adalah membuktikan bahwa kalimat babad tidak berbohong. Ia menghabiskan dua malam: satu malam untuk arah \"bila lampu menyala, kalimatnya valid\", satu malam lagi untuk arah sebaliknya.",
+        "explanation": "Bagian verifikasi membuktikan dua lema. Pertama: bila $M$ berhenti pada $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid. Buktinya induksi pada banyaknya langkah: $\\tau(M, w)$ mengakibatkan deskripsi konfigurasi $\\chi(M, w, n)$ untuk setiap langkah $n$, dan deskripsi konfigurasi berhenti mengakibatkan $\\alpha(M, w)$.\nKedua: bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $M$ berhenti pada $w$. Buktinya memakai struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$ yang menafsirkan $Q_q$ dan $S_\\sigma$ menurut jalannya $M$ yang sesungguhnya. Bersama-sama, kedua lema memberi kesetaraan di bawah ini.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada masukan } w",
+        "formulaCaption": "Jembatan antara mesin dan logika. Bagian ini tinggal menyeberanginya."
+      },
+      {
+        "id": "sec-offer",
+        "badge": "Kisah · Tamu dari Balikpapan",
+        "title": "Kotak Penimbang Pak Hendra",
+        "analogy": "Suatu siang sebuah perahu cepat merapat di dermaga. Pak Hendra, perwakilan perusahaan rintisan dari Balikpapan, membawa kotak hitam mengilap. \"Kotak Penimbang,\" katanya. \"Masukkan kalimat logika apa pun. Kotak ini pasti berhenti, lalu menjawab: satu kalau kalimatnya valid, nol kalau tidak.\" Ia mencobanya pada lima kalimat pendek, dan kelimanya benar. Para penenun bertepuk tangan. Yosi diam saja.",
+        "explanation": "Yang ditawarkan Pak Hendra adalah mesin $D$ dalam teorema bagian ini: mesin yang menerima kalimat orde pertama sembarang di pitanya, selalu berhenti, dan mengeluarkan $1$ (satu coretan di petak $1$) bila kalimat itu valid, $0$ (petak kosong) bila tidak.\nLima percobaan yang benar tidak membuktikan apa pun tentang semua kalimat. Pertanyaan yang sebenarnya: mungkinkah mesin seperti itu ada?",
+        "formula": "D(\\psi) = \\begin{cases} 1 & \\text{bila } \\vDash \\psi \\\\ 0 & \\text{bila } \\nvDash \\psi \\end{cases}, \\qquad D \\text{ selalu berhenti}",
+        "formulaCaption": "Janji Kotak Penimbang, ditulis sebagai fungsi."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Masalah Keputusan Tak Terpecahkan",
+        "analogy": "Malam itu Yosi menulis satu kalimat besar di papan koperasi, lalu menggarisbawahinya dua kali: \"Tak ada Kotak Penimbang.\" Di bawahnya ia menulis lebih kecil: \"Bukan karena kotak Pak Hendra buatan pabrik yang buruk, tetapi karena kotak seperti itu tak bisa dibuat siapa pun.\"",
+        "explanation": "Teorema. Masalah keputusan tak terpecahkan: tidak ada mesin Turing $D$ yang, bila dijalankan pada pita berisi sebuah kalimat $\\psi$ logika orde pertama sebagai masukan, akhirnya berhenti dan mengeluarkan $1$ jika dan hanya jika $\\psi$ valid, dan $0$ bila tidak.\nPerhatikan apa yang tidak dikatakan teorema ini. Ia tidak berkata bahwa validitas sebuah kalimat tertentu tak bisa diketahui. Ia berkata bahwa tak ada satu mesin yang menjawab dengan benar untuk semua kalimat sekaligus, dan selalu berhenti.",
+        "formula": "\\neg\\, \\exists D \\ \\forall \\psi \\ \\big( D(\\psi)\\downarrow \\ \\land\\ (D(\\psi) = 1 \\iff \\vDash \\psi) \\big)",
+        "formulaCaption": "Bacaan kasar teorema: tak ada D yang selalu berhenti dan selalu benar.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/section-penimbang.webp",
+        "imageCaption": "Kotak Penimbang di meja koperasi: kotak gelap mengilap dengan celah pita, di sebelahnya gulungan pita doyo berpetak dan dua cawan anyaman rotan yang sama-sama kosong."
+      },
+      {
+        "id": "sec-demands",
+        "badge": "Penjelasan · Tiga Tuntutan",
+        "title": "Semua Kalimat, Selalu Berhenti, Selalu Benar",
+        "analogy": "Ibu Lusia bertanya kepada Pak Hendra, \"Kotak Bapak bisa menimbang kalimat yang panjangnya seribu manik?\" \"Bisa.\" \"Dan selalu selesai?\" \"Selalu.\" \"Dan tak pernah keliru?\" \"Tak pernah.\" Ibu Lusia mengangguk pelan. \"Tiga janji. Biasanya satu saja sudah berat.\"",
+        "explanation": "Teorema meniadakan gabungan tiga tuntutan. Mesin yang hanya menangani sebagian kalimat, misalnya kalimat tanpa kuantor, bisa ada. Mesin yang selalu benar tetapi kadang tidak berhenti juga ada, seperti akan kita lihat di akhir bagian ini. Mesin yang selalu berhenti tetapi kadang keliru tentu saja mudah dibuat.\nYang mustahil adalah ketiganya sekaligus: untuk setiap kalimat orde pertama, berhenti, dan benar.",
+        "formula": "\\text{semua } \\psi \\ \\land \\ \\text{selalu berhenti} \\ \\land \\ \\text{selalu benar}",
+        "formulaCaption": "Lepaskan satu tuntutan saja, dan mesinnya bisa ada."
+      },
+      {
+        "id": "sec-proof-plan",
+        "badge": "Bukti · Rencana",
+        "title": "Bila Kotak Penimbang Ada, Penilik Menara pun Ada",
+        "analogy": "Yosi tidak mencoba membongkar kotak Pak Hendra. Ia membuka lagi bukti Penilik Menara di dinding. \"Kalau Kotak Penimbang bisa kupakai untuk merakit Penilik Menara,\" katanya kepada Dani, anak nelayan yang malam itu ikut menunggui bengkel, \"maka Kotak Penimbang pun mustahil.\"",
+        "explanation": "Bukti. Andaikan masalah keputusan bisa dipecahkan, yaitu andaikan mesin Turing $D$ ada. Kita akan menunjukkan bahwa dengan $D$ kita bisa memecahkan masalah penghentian. Karena masalah penghentian tak terpecahkan, andaian itu salah.\nInilah yang disebut mereduksi masalah penghentian ke masalah keputusan: pemecah masalah kedua akan memberi pemecah masalah pertama.",
+        "formula": "D \\text{ ada} \\implies h \\text{ terhitung oleh mesin Turing} \\quad (\\text{mustahil})",
+        "formulaCaption": "Strategi bukti: reduksi dari masalah penghentian."
+      },
+      {
+        "id": "sec-machine-e",
+        "badge": "Bukti · Mesin E",
+        "title": "Juru Tulis Kalimat Babad",
+        "analogy": "Mesin pertama yang Yosi rancang malam itu bisa benar-benar dirakit. Namanya Juru Tulis. Ia membaca nomor lembar pola dan pita masukan, lalu menenunkan kalimat babad yang bersesuaian, manik demi manik, ke pita doyo yang kosong. Setelah selesai, kepalanya kembali ke petak pertama, tepat sesudah simpul awal, dan berhenti di sana.",
+        "explanation": "Kita menyusun mesin Turing $E$ yang, diberi masukan nomor $e$ dari mesin $M_e$ dan masukan $w$, menghitung kalimat yang bersesuaian $\\tau(M_e, w) \\to \\alpha(M_e, w)$ lalu berhenti sambil memindai petak $1$, petak pertama keluarannya.\nMesin $E$ bisa dibuat karena kalimat itu disusun secara efektif: dari $e$ kita bisa membaca daftar instruksi $M_e$, dan setiap instruksi diterjemahkan menjadi satu kalimat menurut resep yang tetap.",
+        "formula": "E \\colon \\ (e, w) \\ \\longmapsto \\ \\tau(M_e, w) \\to \\alpha(M_e, w)",
+        "formulaCaption": "Huruf E di sini nama mesin; α(Mₑ, w), dengan argumen, adalah kalimat yang ditulisnya."
+      },
+      {
+        "id": "sec-why-e",
+        "badge": "Pengayaan · Mengapa E Bisa Dirakit",
+        "title": "Resep yang Tak Pernah Ragu",
+        "analogy": "Dani bertanya apakah Juru Tulis bisa macet seperti mesin lain. Yosi menggeleng. \"Juru Tulis tidak menjalankan lembar pola. Ia hanya membacanya, baris demi baris, lalu menenun kalimat menurut resep. Lembar polanya berhingga, pita masukannya berhingga. Pekerjaannya pasti selesai.\"",
+        "explanation": "Pengayaan, merinci satu kalimat naskah. Banyaknya instruksi $M_e$ berhingga, dan untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', d \\rangle$ ada satu kalimat dengan bentuk yang sudah ditentukan, menurut apakah $d$ ke kanan, ke kiri, atau diam. Aksioma bilangan dan $<$ selalu sama, aksioma konfigurasi awal dibaca dari $w$, dan himpunan $X$ pasangan tanpa instruksi juga berhingga.\nJadi menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$ adalah pekerjaan menyalin dan menyusun simbol yang selalu selesai. Inilah yang membuat $E$ bukan sumber kemustahilan.",
+        "formula": "\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle \\ \\leadsto \\ \\forall x\\, \\forall y\\, \\big((Q_{q_i}(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y))\\big)",
+        "formulaCaption": "Satu instruksi ke kanan, satu kalimat. Begitu seterusnya untuk setiap instruksi."
+      },
+      {
+        "id": "sec-concat",
+        "badge": "Bukti · Menggandeng Mesin",
+        "title": "Pita dari Juru Tulis ke Kotak Penimbang",
+        "analogy": "Yosi menggambar dua kotak berderet di papan. Pita keluar dari Juru Tulis dan langsung masuk ke Kotak Penimbang. \"Seperti benang yang selesai dipintal langsung diteruskan ke alat tenun,\" kata Ibu Lusia dari balik alat tenunnya. Yosi tersenyum. Itu memang gambarnya.",
+        "explanation": "Mesin gabungan $E \\frown D$, diberi masukan $e$ dan $w$, mula-mula menghitung $\\tau(M_e, w) \\to \\alpha(M_e, w)$, lalu menjalankan mesin masalah keputusan $D$ pada masukan itu.\nPenggandengan ini sah menurut bagian menggabungkan mesin Turing: keadaan berhenti $E$ disambungkan ke keadaan awal $D$. Itulah sebabnya $E$ diminta berhenti sambil memindai petak $1$, petak pertama keluarannya, supaya $D$ mulai dari posisi yang semestinya.",
+        "formula": "E \\frown D \\colon \\ (e, w) \\ \\overset{E}{\\longmapsto} \\ \\tau(M_e, w) \\to \\alpha(M_e, w) \\ \\overset{D}{\\longmapsto} \\ 1 \\text{ atau } 0",
+        "formulaCaption": "Dua mesin, satu pita, satu jawaban.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/section-gandeng.webp",
+        "imageCaption": "Rancangan rangkaian di papan koperasi: dua kotak kayu berderet di atas rel rotan, satu pita doyo berpetak mengalir dari kotak pertama ke kotak kedua, dan lampu menara kecil di ujung rel."
+      },
+      {
+        "id": "sec-case-halt",
+        "badge": "Bukti · Kasus Berhenti",
+        "title": "Bila Lampu Menara Kelak Menyala",
+        "analogy": "\"Andaikan lembar pola nomor e, dijalankan pada pita w, kelak menyalakan lampu menara,\" kata Yosi. \"Maka kalimat babadnya valid, karena dua malam itu. Maka Kotak Penimbang menjawab satu.\"",
+        "explanation": "Bila $M_e$ berhenti pada masukan $w$, maka menurut lema verifikasi pertama, $\\tau(M_e, w) \\to \\alpha(M_e, w)$ valid. Karena $D$ memecahkan masalah keputusan, $D$ yang dijalankan pada kalimat itu berhenti dengan keluaran $1$.\nJadi dalam kasus ini $E \\frown D$, diberi $e$ dan $w$, berhenti dengan keluaran $1$.",
+        "formula": "M_e \\text{ berhenti pada } w \\implies \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\implies (E \\frown D)(e, w) = 1",
+        "formulaCaption": "Kasus pertama memakai lema: bila berhenti, maka valid."
+      },
+      {
+        "id": "sec-case-loop",
+        "badge": "Bukti · Kasus Tak Berhenti",
+        "title": "Bila Lampu Menara Tak Pernah Menyala",
+        "analogy": "\"Sekarang sebaliknya,\" lanjut Yosi. \"Lembar pola nomor e tak pernah menyalakan lampu. Maka kalimat babadnya tidak valid, karena malam kedua. Kotak Penimbang, yang selalu berhenti, menjawab nol.\"",
+        "explanation": "Bila $M_e$ tidak berhenti pada $w$, maka $\\tau(M_e, w) \\to \\alpha(M_e, w)$ tidak valid: sebab bila valid, menurut lema verifikasi kedua $M_e$ berhenti pada $w$. Karena $D$ selalu berhenti dan benar, $D$ yang dijalankan pada kalimat itu berhenti dengan keluaran $0$.\nJadi dalam kasus ini $E \\frown D$, diberi $e$ dan $w$, berhenti dengan keluaran $0$.",
+        "formula": "M_e \\text{ tak berhenti pada } w \\implies \\nvDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\implies (E \\frown D)(e, w) = 0",
+        "formulaCaption": "Kasus kedua memakai lema yang lain, dalam bentuk kontraposisi."
+      },
+      {
+        "id": "sec-conclude",
+        "badge": "Bukti · Kesimpulan",
+        "title": "Penilik Menara yang Tersembunyi",
+        "analogy": "Yosi melingkari rangkaian dua kotak itu. \"Lihat. Juru Tulis ditambah Kotak Penimbang menjawab, untuk lembar pola apa pun dan pita apa pun, apakah lampu menara kelak menyala. Itu Penilik Menara. Dan Penilik Menara sudah kita buktikan mustahil.\" Dani menatap papan lama sekali. \"Jadi yang salah kotaknya Pak Hendra.\"",
+        "explanation": "Dengan kata lain, $E \\frown D$, diberi $e$ dan $w$, berhenti dengan keluaran $1$ bila $M_e$ berhenti pada $w$, dan berhenti dengan keluaran $0$ bila tidak. Mesin itu menghitung $h(e, w)$: ia memecahkan masalah penghentian.\nTetapi menurut teorema ketakterpecahan masalah penghentian, tak ada mesin Turing seperti itu. Karena $E$ jelas bisa dibuat, yang tidak ada pastilah $D$. Terbukti: masalah keputusan tak terpecahkan.",
+        "formula": "(E \\frown D)(e, w) = h(e, w) \\quad \\text{untuk setiap } e, w",
+        "formulaCaption": "Bila D ada, E ⌢ D menghitung fungsi berhenti. Mustahil."
+      },
+      {
+        "id": "sec-reduction",
+        "badge": "Tautan · Pola Reduksi",
+        "title": "Penerjemah Soal yang Selalu Selesai",
+        "analogy": "Dani bertanya, \"Kak, Juru Tulis itu sebenarnya apa?\" Yosi berpikir sebentar. \"Penerjemah soal. Ia mengubah soal tentang menara menjadi soal tentang kalimat, dan jawabannya tidak berubah. Kalau soal kedua bisa dijawab, soal pertama ikut terjawab.\"",
+        "explanation": "Dalam bahasa ketereduksian dari Bab 30, fungsi $(e, w) \\mapsto \\tau(M_e, w) \\to \\alpha(M_e, w)$ terhitung, dan pasangan $(e, w)$ berada di himpunan berhenti tepat bila kalimat hasilnya valid. Itu bentuk reduksi banyak-satu dari masalah penghentian ke himpunan kalimat valid.\nPola umumnya: bila himpunan $X$ tereduksi ke himpunan $Y$ dan $X$ tak terputuskan, maka $Y$ tak terputuskan. Teorema bagian ini adalah satu penerapan pola itu, dengan himpunan kalimat valid logika orde pertama sebagai $Y$.",
+        "formula": "M_e \\text{ berhenti pada } w \\iff \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w)",
+        "formulaCaption": "Reduksi masalah penghentian ke validitas kalimat orde pertama."
+      },
+      {
+        "id": "sec-ctt",
+        "badge": "Penjelasan · Tesis Church–Turing",
+        "title": "Bagaimana Kalau Kotaknya Bukan Mesin Pita?",
+        "analogy": "Pak Hendra belum menyerah. \"Kotak kami bukan mesin pita. Isinya cip, bukan rotan.\" Yosi menjawab pelan, \"Kalau kotak Bapak bekerja menurut aturan yang pasti, langkah demi langkah, mesin pita bisa menirunya. Itu tesis Church–Turing. Jadi kotak Bapak pun terkena.\"",
+        "explanation": "Teorema hanya berbicara tentang mesin Turing. Naskah, di bagian masalah keputusan, menjembatani ke metode efektif apa pun lewat tesis Church–Turing: setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing. Bila \"fungsi validitas\" terhitung secara efektif, ia terhitung oleh mesin Turing; karena tidak, ia tidak terhitung secara efektif.\nPerlu diingat: langkah terakhir ini bersandar pada tesis, yang diterima luas tetapi bukan teorema matematika. Pernyataan tentang mesin Turing sendiri adalah teorema penuh.",
+        "formula": "\\text{terhitung secara efektif} \\implies \\text{terhitung oleh mesin Turing}",
+        "formulaCaption": "Tesis Church–Turing, arah yang dipakai di sini."
+      },
+      {
+        "id": "sec-sat-corollary",
+        "badge": "Akibat · Keterpenuhan",
+        "title": "Kotak Pemenuh, Produk Kedua",
+        "analogy": "Pagi berikutnya Pak Hendra membuka katalognya ke halaman lain. \"Baiklah. Produk kedua kami: Kotak Pemenuh. Ia tidak menimbang apakah kalimat benar di semua dunia, hanya apakah kalimat bisa dibuat benar di satu dunia saja. Itu kan lebih ringan.\"",
+        "explanation": "Akibat. Tak terputuskan apakah sembarang kalimat logika orde pertama terpenuhkan.\nIngat: $\\psi$ terpenuhkan bila ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\psi$. Pertanyaan ini terdengar lebih ringan daripada validitas, karena cukup satu struktur. Tetapi akibat ini berkata bahwa ia sama mustahilnya untuk diputuskan.",
+        "formula": "\\psi \\text{ terpenuhkan} \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk suatu struktur } \\mathfrak{M}",
+        "formulaCaption": "Satu dunia saja sudah cukup, tetapi tetap tak bisa diputuskan."
+      },
+      {
+        "id": "sec-sat-shift",
+        "badge": "Bukti Akibat · Langkah Pertama",
+        "title": "Geser Satu Petak, Ikat Manik Tidak",
+        "analogy": "Yosi merancang mesin kecil yang ia sebut Pembalik. Langkah pertamanya: geser seluruh untaian manik kalimat satu petak ke kanan. Langkah kedua: kembali ke petak pertama, tepat di sebelah simpul awal, dan ikat satu manik hitam yang berarti \"tidak\". Kalimat ψ kini menjadi ¬ψ.",
+        "explanation": "Andaikan keterpenuhan bisa diputuskan oleh mesin Turing $S$. Maka kita bisa memecahkan masalah keputusan sebagai berikut. Diberi kalimat $\\psi$ sebagai masukan, geser $\\psi$ satu petak ke kanan. Kembali ke petak $1$ dan tulis simbol $\\lnot$.\nPetak $0$ tetap berisi simbol awal $\\triangleright$, dan pita kini memuat $\\lnot \\psi$ mulai dari petak $1$, siap menjadi masukan $S$.",
+        "formula": "\\triangleright\\; \\psi \\quad \\leadsto \\quad \\triangleright\\; \\lnot \\psi",
+        "formulaCaption": "Satu petak bergeser, satu simbol bertambah.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/section-pembalik.webp",
+        "imageCaption": "Tangan penenun menggeser untaian manik di pita doyo satu petak ke kanan; di petak pertama, sebutir manik hitam baru diikat di sebelah simpul awal."
+      },
+      {
+        "id": "sec-sat-flip",
+        "badge": "Bukti Akibat · Langkah Kedua",
+        "title": "Lepas Simpul Merah, atau Ikat Satu",
+        "analogy": "Lalu Pembalik menjalankan Kotak Pemenuh pada ¬ψ dan menunggu jawabannya. Setelah itu ia melihat petak pertama. Kalau ada simpul merah, simpul itu dilepas. Kalau petaknya polos, ia mengikat satu simpul merah. Lalu ia berhenti. \"Jawabannya dibalik,\" kata Yosi.",
+        "explanation": "Jalankan mesin $S$. Ia akhirnya berhenti dengan keluaran $1$ (bila $\\lnot \\psi$ terpenuhkan) atau $0$ (bila $\\lnot \\psi$ tak terpenuhkan) di pita. Bila ada $1$ di petak $1$, hapus; bila petak $1$ kosong, tulis $1$; lalu berhenti.\nMesin ini selalu berhenti, karena setiap langkahnya selesai dan $S$ selalu berhenti. Keluarannya $1$ tepat bila $\\lnot \\psi$ tak terpenuhkan, dan $0$ bila tidak.",
+        "formula": "\\text{keluaran} = 1 \\iff \\lnot \\psi \\text{ tak terpenuhkan}",
+        "formulaCaption": "Membalik jawaban adalah langkah yang selalu selesai."
+      },
+      {
+        "id": "sec-sat-why",
+        "badge": "Bukti Akibat · Kesimpulan",
+        "title": "Dua Kotak yang Sebenarnya Satu",
+        "analogy": "Pak Hendra mengernyit. \"Kenapa membalik jawaban Kotak Pemenuh memberi Kotak Penimbang?\" Yosi menulis: kalimat yang benar di setiap dunia adalah kalimat yang negasinya tak benar di dunia mana pun. \"Jadi kalau Kotak Pemenuh ada, Kotak Penimbang ada. Dan Kotak Penimbang tidak ada.\"",
+        "explanation": "Karena $\\psi$ valid tepat bila $\\lnot \\psi$ tak terpenuhkan, mesin tadi mengeluarkan $1$ tepat bila $\\psi$ valid, dan $0$ bila tidak. Artinya ia memecahkan masalah keputusan, yang menurut teorema utama mustahil. Jadi $S$ tidak ada: keterpenuhan tak terputuskan.\nKesetaraan itu sendiri dari bab semantik orde pertama: $\\vDash \\psi$ berarti $\\mathfrak{M} \\vDash \\psi$ untuk setiap $\\mathfrak{M}$, yaitu tak ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\lnot \\psi$.",
+        "formula": "\\vDash \\psi \\iff \\text{tak ada } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\lnot \\psi",
+        "formulaCaption": "Validitas dan keterpenuhan, dua sisi satu kain."
+      },
+      {
+        "id": "sec-yes-only",
+        "badge": "Penjelasan · Jawaban Ya",
+        "title": "Mesin yang Hanya Bisa Berkata Ya",
+        "analogy": "Pak Hendra menutup katalognya. \"Jadi tak ada yang bisa dijual.\" Ibu Lusia meletakkan teropong tenunnya. \"Ada,\" katanya. \"Kami punya mesin yang menyalakan lampu menara kalau kalimatnya valid. Hanya saja, kalau kalimatnya tidak valid, lampunya tak pernah menyala, dan mesinnya tak pernah selesai.\"",
+        "explanation": "Jadi tidak ada mesin Turing yang selalu memberi jawaban \"ya\" atau \"tidak\" yang benar untuk pertanyaan \"apakah $\\psi$ kalimat valid logika orde pertama?\". Tetapi ada mesin Turing yang selalu memberi jawaban \"ya\" yang benar, dan sekadar tidak berhenti bila jawabannya \"tidak\".\nNaskah menyebut dua bahan untuk mesin itu: teorema kesehatan dan kelengkapan logika orde pertama, dan fakta bahwa derivasi bisa dicacah secara efektif.",
+        "formula": "\\vDash \\psi \\implies \\text{ya, akhirnya}; \\qquad \\nvDash \\psi \\implies \\text{tak ada jawaban}",
+        "formulaCaption": "Jawaban ya yang selalu benar, tanpa jawaban tidak."
+      },
+      {
+        "id": "sec-semi-theorem",
+        "badge": "Teorema · Semi-Terputuskan",
+        "title": "Pencari Bukti Milik Koperasi",
+        "analogy": "Mesin yang dimaksud Ibu Lusia bernama Pencari Bukti. Yosi merakitnya tahun lalu dari mesin pita yang sama, dengan lembar pola yang panjang sekali. Setiap kali ia menemukan apa yang dicarinya, lampu menara dermaga menyala, dan para nelayan di danau tahu ada satu kalimat yang baru terbukti.",
+        "explanation": "Teorema. Validitas kalimat orde pertama semi-terputuskan: ada mesin Turing $E'$ yang, bila dijalankan pada pita berisi kalimat $\\psi$ logika orde pertama sebagai masukan, akhirnya berhenti dan mengeluarkan $1$ jika dan hanya jika $\\psi$ valid, dan tidak berhenti bila tidak.\nNaskah menamai mesin ini $E$, huruf yang sudah dipakai untuk penyusun kalimat. Di topik ini kita menulisnya $E'$ supaya tidak tertukar.",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi, \\qquad E'(\\psi)\\uparrow \\text{ bila } \\nvDash \\psi",
+        "formulaCaption": "Semi-terputuskan: berhenti tepat pada jawaban ya."
+      },
+      {
+        "id": "sec-enumerate",
+        "badge": "Bukti · Mencacah Derivasi",
+        "title": "Semua Rangkaian, dari yang Terpendek",
+        "analogy": "Pencari Bukti bekerja seperti penenun yang mencoba semua rangkaian pola yang mungkin: pertama semua rangkaian sepanjang satu, lalu sepanjang dua, lalu tiga, begitu seterusnya. Untuk setiap rangkaian ia bertanya: apakah ini derivasi yang benar, dan apakah baris terakhirnya kalimat ψ? Pertanyaan itu selalu bisa dijawab, karena rangkaiannya berhingga.",
+        "explanation": "Semua derivasi logika orde pertama bisa dibangkitkan, satu demi satu, oleh algoritme efektif. Derivasi adalah benda berhingga dari simbol-simbol berhingga, jadi derivasi bisa dicacah seperti mesin Turing dicacah, dan memeriksa apakah sebuah barisan memang derivasi yang sah adalah pekerjaan mekanis yang selalu selesai.\nMesin $E'$ melakukan ini, dan ketika ia menemukan derivasi yang menunjukkan $\\vdash \\psi$, ia berhenti dengan keluaran $1$.",
+        "formula": "\\pi_1, \\ \\pi_2, \\ \\pi_3, \\ \\dots \\quad \\text{(semua derivasi, dicacah)}",
+        "formulaCaption": "Daftar semua derivasi: setiap derivasi muncul di posisi berhingga."
+      },
+      {
+        "id": "sec-soundness",
+        "badge": "Bukti · Kesehatan",
+        "title": "Bila Lampu Menyala, Kalimatnya Valid",
+        "analogy": "\"Bagaimana kami tahu Pencari Bukti tidak berbohong?\" tanya Pak Hendra. Yosi menunjuk rak buku koperasi. \"Kalau ia menyalakan lampu, itu karena ia menemukan derivasi. Dan setiap kalimat yang punya derivasi valid. Itu kesehatan sistem bukti, sudah dibuktikan di bab logika orde pertama.\"",
+        "explanation": "Menurut teorema kesehatan (soundness), bila $\\vdash \\psi$ maka $\\vDash \\psi$. Mesin $E'$ hanya berhenti dengan keluaran $1$ setelah menemukan derivasi untuk $\\psi$, jadi bila $E'$ berhenti dengan keluaran $1$, itu karena $\\vDash \\psi$.\nArah ini menjamin bahwa jawaban \"ya\" dari $E'$ selalu benar.",
+        "formula": "E'(\\psi) = 1 \\implies \\vdash \\psi \\implies \\vDash \\psi",
+        "formulaCaption": "Kesehatan: yang terturunkan pasti valid."
+      },
+      {
+        "id": "sec-completeness",
+        "badge": "Bukti · Kelengkapan",
+        "title": "Bila Kalimatnya Valid, Lampu Pasti Menyala",
+        "analogy": "\"Dan kalau kalimatnya valid tapi Pencari Bukti tak pernah menemukannya?\" Yosi menggeleng. \"Tak mungkin. Setiap kalimat valid punya derivasi. Itu kelengkapan. Derivasinya ada di suatu tempat dalam daftar, di posisi yang berhingga. Pencari Bukti menyusuri daftar itu tanpa melompati satu pun. Gilirannya pasti tiba.\"",
+        "explanation": "Menurut teorema kelengkapan, bila $\\vDash \\psi$ maka ada derivasi yang menunjukkan $\\vdash \\psi$. Derivasi itu muncul di posisi berhingga dalam pencacahan. Karena $E'$ membangkitkan semua derivasi secara sistematis, ia akhirnya menemukan derivasi itu, dan akhirnya berhenti dengan keluaran $1$.\nArah ini menjamin bahwa setiap kalimat valid akhirnya mendapat jawaban \"ya\".",
+        "formula": "\\vDash \\psi \\implies \\vdash \\psi \\implies E'(\\psi) = 1 \\text{ setelah berhingga langkah}",
+        "formulaCaption": "Kelengkapan: yang valid pasti terturunkan."
+      },
+      {
+        "id": "sec-asymmetry",
+        "badge": "Penjelasan · Ketaksimetrisan",
+        "title": "Tak Pernah Bisa Berkata Tidak",
+        "analogy": "Dani bertanya, \"Kalau sudah ditunggu semalaman dan lampunya belum menyala, berarti kalimatnya tidak valid, kan?\" Ibu Lusia tertawa kecil. \"Kain yang belum jadi semalam belum tentu tak akan jadi, Nak. Mungkin besok pagi.\"",
+        "explanation": "Pada kalimat yang tidak valid, $E'$ menyusuri daftar derivasi selamanya dan tak pernah berhenti. Pada titik mana pun selama menunggu, kita tidak bisa membedakan \"belum ketemu\" dari \"tak akan ketemu\". Bila ada batas waktu yang menjamin setiap kalimat valid ditemukan sebelum batas itu, kita bisa memutuskan validitas dengan menunggu sampai batas tersebut, dan itu bertentangan dengan teorema utama.\nPengayaan, di luar naskah: karena itu tidak ada fungsi terhitung yang, dari $\\psi$ saja, memberi batas panjang derivasi terpendek untuk setiap kalimat valid $\\psi$.",
+        "formula": "\\text{belum berhenti} \\ \\not\\Longrightarrow \\ \\nvDash \\psi",
+        "formulaCaption": "Menunggu hanya bisa memastikan ya, tidak pernah tidak."
+      },
+      {
+        "id": "sec-complement",
+        "badge": "Pengayaan · Yang Tak Valid",
+        "title": "Menara Kedua yang Mustahil",
+        "analogy": "Pak Hendra punya gagasan terakhir. \"Bagaimana kalau dibangun menara kedua, yang menyala hanya untuk kalimat tidak valid?\" Yosi menggambar dua menara berdampingan. \"Kalau keduanya ada, kita tinggal menunggu menara mana yang menyala lebih dulu. Salah satunya pasti menyala. Itu Kotak Penimbang lagi.\"",
+        "explanation": "Pengayaan, di luar naskah. Himpunan kalimat yang tidak valid tidak semi-terputuskan. Sebab bila ada mesin $N$ yang berhenti tepat pada kalimat tak valid, jalankan $E'$ dan $N$ berselang-seling, satu langkah masing-masing. Untuk setiap $\\psi$, tepat satu dari keduanya akhirnya berhenti, dan mesin mana yang berhenti memberi tahu apakah $\\psi$ valid. Itu memutuskan validitas, bertentangan dengan teorema utama.\nIni versi kalimat dari teorema komplemen di Bab 30: himpunan yang dirinya dan komplemennya sama-sama semi-terputuskan adalah himpunan yang terputuskan.",
+        "formula": "\\{\\psi \\mid \\vDash \\psi\\} \\text{ semi-terputuskan}, \\qquad \\{\\psi \\mid \\nvDash \\psi\\} \\text{ tidak}",
+        "formulaCaption": "Hanya satu sisi yang bisa ditunggu."
+      },
+      {
+        "id": "sec-sat-ce",
+        "badge": "Pengayaan · Keterpenuhan Ditunggu",
+        "title": "Tak Terpenuhkan Bisa Ditunggu, Terpenuhkan Tidak",
+        "analogy": "\"Lalu Kotak Pemenuh kami?\" Yosi menjawab dengan dua kalimat. Kalimat yang tak bisa dibuat benar akan ketahuan, cukup jalankan Pencari Bukti pada negasinya. Kalimat yang bisa dibuat benar tidak ada penunggunya sama sekali.",
+        "explanation": "Pengayaan, di luar naskah. Karena $\\psi$ tak terpenuhkan tepat bila $\\vDash \\lnot \\psi$, menjalankan $E'$ pada $\\lnot \\psi$ memberi mesin yang berhenti tepat pada kalimat tak terpenuhkan. Jadi himpunan kalimat tak terpenuhkan semi-terputuskan.\nSebaliknya, himpunan kalimat terpenuhkan tidak semi-terputuskan: bila semi-terputuskan, bersama dengan himpunan tak terpenuhkan ia akan memberi pemutus keterpenuhan, dan akibat di naskah berkata itu mustahil.",
+        "formula": "\\psi \\text{ tak terpenuhkan} \\iff \\vDash \\lnot \\psi \\iff E'(\\lnot \\psi) = 1",
+        "formulaCaption": "Pencari Bukti, dibungkus dengan negasi, menunggu ketakterpenuhan."
+      },
+      {
+        "id": "sec-propositional",
+        "badge": "Tautan · Logika Proposisional",
+        "title": "Kain Kecil Bisa Diperiksa Sampai Habis",
+        "analogy": "Ibu Lusia ingat pelajaran Yosi tahun lalu tentang kalimat tanpa \"semua\" dan \"ada\". \"Waktu itu kau memeriksa semua kemungkinan benar-salah di satu tabel, dan selesai sebelum makan siang.\" \"Betul, Bu. Kain kecil bisa diperiksa sampai habis. Pita tak berujung tidak.\"",
+        "explanation": "Pengayaan. Teorema ini khas logika orde pertama. Di Bagian 2, validitas formula proposisional diperiksa dengan tabel kebenaran, dan pemeriksaan itu terputuskan: formula $\\varphi$ hanya memuat berhingga variabel proposisi $p_0, \\dots, p_{n-1}$, jadi cukup diperiksa $2^n$ valuasi, dan pemeriksaan itu selalu selesai.\nDi orde pertama, kalimat dinilai di struktur yang domainnya boleh tak berhingga, dan banyaknya struktur tak berhingga. \"Periksa semua struktur\" bukan lagi pekerjaan yang selesai, dan teorema bagian ini menunjukkan bahwa tak ada jalan pintas.",
+        "formula": "\\vDash \\varphi \\text{ (proposisional) terputuskan lewat } 2^n \\text{ valuasi}",
+        "formulaCaption": "Kontras dengan Bagian 2: tabel kebenaran selalu selesai."
+      },
+      {
+        "id": "sec-trap-specific",
+        "badge": "Jebakan · Bukan Semua Kalimat",
+        "title": "Lima Kalimat Pak Hendra Memang Benar",
+        "analogy": "Pak Hendra masih penasaran. \"Tapi lima jawaban kotak kami tadi benar semua.\" \"Pasti bisa benar,\" kata Yosi. \"Untuk kalimat-kalimat kecil, atau kalimat dari jenis tertentu, kotak Bapak bisa saja selalu benar. Yang mustahil hanya janji untuk semua kalimat.\"",
+        "explanation": "Jebakan yang lazim: mengira teorema ini berkata bahwa validitas tak pernah bisa diketahui. Untuk kalimat tertentu, kita sering bisa membuktikan validitasnya dengan derivasi, atau menunjukkan ketakvalidannya dengan struktur penyangkal. Untuk kelas kalimat tertentu bahkan ada prosedur yang selalu berhasil (pengayaan: misalnya kalimat yang hanya memuat predikat satu tempat tanpa simbol fungsi).\nTeorema berkata hanya satu hal: tak ada satu mesin yang menangani semua kalimat orde pertama, selalu berhenti, dan selalu benar.",
+        "formula": "\\text{untuk } \\psi \\text{ tertentu: bisa diketahui}; \\quad \\text{untuk semua } \\psi \\text{ sekaligus: tak ada mesin}",
+        "formulaCaption": "Ketakterputusan adalah pernyataan tentang prosedur, bukan tentang kalimat satu per satu."
+      },
+      {
+        "id": "sec-trap-shortcut",
+        "badge": "Jebakan · Jalan Pintas",
+        "title": "Jangan Menjalankan Mesinnya di Dalam Juru Tulis",
+        "analogy": "Dani punya usul. \"Kak, kenapa Juru Tulis tidak menjalankan saja lembar polanya dulu, lalu menulis kalimat yang sudah pasti benar?\" Yosi tersenyum. \"Karena kalau lembar polanya tak pernah berhenti, Juru Tulis ikut tak pernah selesai. Juru Tulis harus selalu selesai. Itulah sebabnya ia hanya membaca, tidak menjalankan.\"",
+        "explanation": "Agar reduksi sah, mesin $E$ harus selalu berhenti. Karena itu $E$ tidak boleh menjalankan $M_e$ pada $w$; ia hanya menyalin instruksi $M_e$ dan $w$ menjadi kalimat. Seluruh beban \"apakah $M_e$ berhenti\" dipindahkan ke pertanyaan \"apakah kalimat ini valid\", dan pemindahan itu sendiri tidak menyelesaikan apa pun.\nJebakan serupa: mengira bukti ini menunjukkan bahwa $\\tau(M_e, w) \\to \\alpha(M_e, w)$ tak pernah valid. Kalimat itu valid untuk banyak pasangan $(e, w)$, yaitu tepat untuk pasangan yang berhenti.",
+        "formula": "E \\text{ selalu berhenti}, \\qquad M_e \\text{ pada } w \\text{ boleh tak berhenti}",
+        "formulaCaption": "Penerjemah harus selalu selesai; yang diterjemahkan tidak."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Mana yang Mustahil",
+        "title": "Empat Mesin di Papan Koperasi",
+        "analogy": "Sebelum Pak Hendra pulang, Yosi menulis empat rancangan mesin di papan dan memintanya memilah: mana yang bisa dirakit, mana yang mustahil. Dani ikut menebak dari bangku belakang.",
+        "explanation": "Golongkan mesin berikut. (a) Menerima $e$ dan $w$, menulis $\\tau(M_e, w) \\to \\alpha(M_e, w)$, dan berhenti: bisa, itu $E$. (b) Selalu berhenti dan mengeluarkan $1$ tepat bila $\\lnot \\psi$ valid: mustahil, karena $\\lnot \\psi$ valid tepat bila $\\psi$ tak terpenuhkan, jadi mesin itu akan memutuskan keterpenuhan. (c) Berhenti dengan keluaran $1$ tepat bila $\\psi$ tak terpenuhkan, dan tidak berhenti bila tidak: bisa, jalankan $E'$ pada $\\lnot \\psi$. (d) Selalu berhenti dan menjawab benar apakah $\\psi$ terpenuhkan: mustahil, itulah akibat di naskah.",
+        "formula": "(a) \\text{ bisa}, \\quad (b) \\text{ mustahil}, \\quad (c) \\text{ bisa}, \\quad (d) \\text{ mustahil}",
+        "formulaCaption": "Dua bisa dirakit, dua tidak."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Lanjutan · Sejarah Singkat",
+        "title": "Hilbert, Church, dan Turing",
+        "analogy": "Dani bertanya siapa yang pertama kali menanyakan Kotak Penimbang. Yosi menceritakan seorang ahli matematika Jerman yang yakin setiap soal matematika pasti bisa dijawab, dan dua orang muda yang, di dua benua, menunjukkan bahwa untuk soal yang satu ini jawabannya tidak.",
+        "explanation": "Catatan sejarah, di luar naskah. Masalah keputusan dirumuskan oleh David Hilbert dan Wilhelm Ackermann dalam buku logika mereka tahun 1928, sebagai bagian dari harapan Hilbert bahwa matematika bisa dimekanisasi. Pada tahun 1936 Alonzo Church, dengan kalkulus lambda, dan Alan Turing, dengan mesin yang kini menyandang namanya, secara terpisah membuktikan bahwa masalah itu tak terpecahkan. Makalah Turing berjudul \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Karena itu hasilnya sering disebut teorema Church–Turing.\nBukti di naskah mengikuti gagasan Turing: menyandikan jalannya mesin dalam kalimat orde pertama.",
+        "formula": "\\text{Hilbert–Ackermann (1928)} \\ \\longrightarrow \\ \\text{Church, Turing (1936)}",
+        "formulaCaption": "Delapan tahun dari pertanyaan ke jawaban."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Teorema Trakhtenbrot",
+        "title": "Bagaimana dengan Dunia yang Kecil?",
+        "analogy": "Sebelum naik perahu cepatnya, Pak Hendra berbalik. \"Satu pertanyaan lagi. Kalau dunianya harus kecil, berhingga, apakah Kotak Pemenuh bisa dibuat?\" Yosi tertawa. \"Itu bagian berikutnya, Pak. Jawabannya juga mengejutkan.\"",
+        "explanation": "Bagian ini memakai struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$ yang tak berhingga. Bagian berikutnya, teorema Trakhtenbrot, bertanya tentang keterpenuhan dalam struktur berhingga: adakah mesin yang memutuskan apakah sebuah kalimat punya model berhingga? Jawabannya juga tidak, dan buktinya memodifikasi kalimat $\\tau(M, w)$ supaya mesin yang berhenti menghasilkan model berhingga.",
+        "formula": "\\text{keterpenuhan} \\ \\longrightarrow \\ \\text{keterpenuhan berhingga}",
+        "formulaCaption": "Dari semua struktur ke struktur berhingga saja."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kotak Penimbang di Dermaga Tanjung Isuy",
+    "subtitle": "Sebuah cerpen tentang penenun ulap doyo yang tahu bahwa kain yang belum jadi belum tentu tak akan jadi, keponakannya yang merakit mesin pita di serambi lamin, seorang tamu dari Balikpapan yang menjual kotak penimbang kalimat, dan seorang bocah ketinting yang bertanya kenapa menunggu tak pernah bisa berkata tidak, di tepi Danau Jempang, Kutai Barat",
+    "setting": "Tanjung Isuy di tepi Danau Jempang, Kutai Barat, Kalimantan Timur, pada musim air sedang: lamin adat Benuaq yang panjang dengan tiang-tiang ulin dan ukiran di dinding, serambi tempat para penenun duduk di depan alat tenun gedogan dengan benang doyo berwarna merah tanah, cokelat, dan hitam, ikatan serat doyo yang dijemur di para-para, dermaga kayu yang menjorok ke danau dengan perahu-perahu ketinting, dan di ujung serambi, Mesin Pita milik koperasi tenun: pita doyo berpetak yang terbentang di atas rel rotan, kepala baca-tulis berupa teropong kayu ulin dengan jarum kait kuningan, piringan keadaan berpasak, rak lembar pola bernomor, papan tulis koperasi, dan menara kayu di ujung dermaga yang lampunya menyala setiap kali mesin berhenti",
+    "backgroundImage": "/images/masalah-keputusan-tak-terpecahkan/cerpen-latar.webp",
+    "paragraphs": [
+      "Pagi di Tanjung Isuy selalu dimulai dengan bunyi teropong tenun. Di serambi lamin yang panjang, para penenun duduk berderet di depan alat tenun gedogan, punggung mereka menahan tali, tangan mereka menyelipkan benang doyo berwarna tanah dan arang. Ibu Lusia, ketua koperasi tenun, duduk paling ujung, dekat tangga yang turun ke dermaga. Tiga puluh tahun ia menenun ulap doyo. Ia tahu berapa minggu selembar kain biasanya selesai, tetapi ia juga tahu bahwa ada kain yang ditinggalkan di tengah jalan karena benangnya habis, penenunnya sakit, atau polanya ternyata tak mau menutup. \"Kain yang sudah jadi bisa ditunjukkan,\" katanya kepada siapa saja yang bertanya. \"Kain yang tak akan pernah jadi, siapa yang bisa menunjukkannya?\"",
+      "Di ujung serambi yang lain berdiri benda yang membuat Tanjung Isuy dikenal sampai Samarinda: Mesin Pita. Yosi, keponakan Ibu Lusia, merakitnya dua tahun lalu, sepulang kuliah informatika. Pitanya selembar tenunan doyo selebar telapak tangan, berpetak-petak, terbentang di atas rel rotan sepanjang serambi dan bisa disambung terus ke kanan. Simpul benang merah di sebuah petak berarti satu coretan; petak polos berarti kosong; di petak paling kiri ada simpul awal dari manik kuning. Kepalanya teropong kayu ulin yang meluncur di rel, dengan jarum kait kuningan untuk mengikat dan melepas simpul. Setiap lembar pola di rak koperasi, dengan nomornya sendiri, adalah satu mesin. Dan di ujung dermaga berdiri menara kayu kecil yang lampunya menyala setiap kali mesin berhenti, supaya orang di perahu tahu pekerjaannya selesai.",
+      "Mesin itu sudah punya riwayat. Bulan lalu Yosi membuktikan di papan koperasi bahwa tak ada Penilik Menara, mesin yang bisa meramal, untuk lembar pola mana pun dan pita mana pun, apakah lampu menara kelak menyala. Dua minggu kemudian ia menulis kalimat babad: untuk setiap lembar pola dan setiap pita masukan, satu kalimat panjang dalam bahasa logika yang menceritakan, aturan demi aturan, apa yang dilakukan mesin itu. Di bawahnya ia menulis kalimat pendek yang artinya kira-kira \"suatu saat, lampu menara menyala\". Dua malam ia habiskan untuk membuktikan bahwa kalimat babad yang disambung panah ke kalimat pendek itu valid, benar di setiap dunia yang bisa dibayangkan, tepat ketika lampu menara kelak menyala.",
+      "Suatu siang sebuah perahu cepat dari arah Muara Muntai merapat di dermaga. Penumpangnya seorang lelaki berkemeja rapi yang memperkenalkan diri sebagai Pak Hendra, perwakilan perusahaan rintisan dari Balikpapan. Ia meletakkan kotak hitam mengilap di meja koperasi. \"Kotak Penimbang,\" katanya bangga. \"Masukkan kalimat logika apa pun. Kotak ini pasti berhenti, lalu menjawab: satu kalau kalimatnya valid, nol kalau tidak. Koperasi bisa memakainya untuk memeriksa semua kalimat babad Mbak Yosi tanpa menunggu menara.\" Ia mencobanya pada lima kalimat pendek, dan kelima jawabannya benar. Para penenun bertepuk tangan.",
+      "Yosi tidak ikut bertepuk tangan. Malam itu ia duduk di depan papan dengan lampu minyak, dan Dani, anak nelayan berumur sepuluh tahun yang sering mengemudikan ketinting pamannya, menemaninya sambil mengunyah kerupuk ikan. \"Kakak tidak suka kotaknya?\" tanya Dani. \"Aku tidak percaya kotaknya,\" jawab Yosi. \"Lima kalimat benar tidak berarti semua kalimat benar. Dan kotak itu menjanjikan semua kalimat.\" Dari dalam lamin, Ibu Lusia berseru tanpa menoleh, \"Kain yang belum jadi semalam belum tentu tak akan jadi. Ingat itu.\"",
+      "Yosi tidak mencoba membongkar kotak Pak Hendra. Ia merancang mesin lain yang benar-benar bisa ia rakit, dan menamainya Juru Tulis. Juru Tulis membaca nomor sebuah lembar pola dan sebuah pita masukan, lalu menenunkan kalimat babad yang bersesuaian, disambung panah ke kalimat \"lampu menara kelak menyala\", manik demi manik ke pita doyo yang kosong. Setelah selesai, kepalanya kembali ke petak pertama, tepat sesudah simpul awal, dan berhenti di sana. \"Juru Tulis tidak menjalankan lembar polanya,\" kata Yosi kepada Dani. \"Ia hanya membacanya. Lembar polanya berhingga, pitanya berhingga, jadi pekerjaannya pasti selesai.\"",
+      "Lalu Yosi menggambar dua kotak berderet di papan: Juru Tulis di kiri, Kotak Penimbang di kanan, dan satu pita yang mengalir dari kotak pertama ke kotak kedua. Dani mengerutkan dahi. \"Kenapa Juru Tulis harus kembali ke petak pertama?\" \"Supaya Kotak Penimbang mulai dari tempat yang semestinya,\" jawab Yosi. \"Dua mesin bisa digandeng kalau mesin pertama berhenti di tempat mesin kedua biasa mulai.\" Ibu Lusia, yang keluar membawa dua gelas teh, melirik gambar itu. \"Seperti benang yang selesai dipintal langsung diteruskan ke alat tenun.\"",
+      "\"Sekarang kita main andai-andai,\" kata Yosi. \"Ambil lembar pola nomor berapa saja, dan pita apa saja. Andaikan lembar pola itu kelak menyalakan lampu menara. Maka kalimat babadnya valid, karena malam pertamaku. Juru Tulis menenunkan kalimat itu, Kotak Penimbang menimbangnya, dan karena kotak itu tak pernah keliru, ia menjawab satu.\" Dani mengangguk. \"Kalau lampunya tak pernah menyala?\" \"Maka kalimat babadnya tidak valid, karena malam keduaku. Kotak Penimbang, yang selalu berhenti, menjawab nol.\"",
+      "Dani menatap papan lama sekali. Lalu matanya membesar. \"Kak, jadi dua kotak itu bersama-sama bisa tahu, untuk lembar pola mana pun, lampunya bakal menyala atau tidak.\" \"Betul.\" \"Itu kan Penilik Menara.\" \"Betul.\" \"Tapi Penilik Menara tidak mungkin ada. Kakak sendiri yang membuktikannya bulan lalu.\" Yosi tersenyum dan menunjuk Juru Tulis. \"Yang ini pasti bisa dirakit. Jadi yang tidak mungkin ada pastilah yang satunya.\" Dani berbisik, seakan takut didengar orang di perahu cepat, \"Jadi kotak Pak Hendra itu bohong.\"",
+      "Pagi harinya Yosi menulis tiga langkah di papan untuk Pak Hendra: terima nomor lembar pola dan pita masukan; tenunkan kalimat babadnya dengan Juru Tulis; timbang dengan Kotak Penimbang. \"Kalau kotak Bapak sungguh bekerja seperti yang dijanjikan,\" kata Yosi, \"tiga langkah ini meramal menara untuk semua lembar pola. Dan itu mustahil.\" Pak Hendra diam cukup lama. \"Kotak kami bukan mesin pita,\" katanya akhirnya. \"Isinya cip.\" \"Selama kotak Bapak bekerja menurut aturan yang pasti,\" jawab Yosi, \"mesin pita bisa menirunya. Orang menyebutnya tesis Church–Turing.\"",
+      "Pak Hendra membuka katalognya ke halaman lain. \"Baiklah. Produk kedua: Kotak Pemenuh. Ia tidak menimbang apakah kalimat benar di semua dunia, hanya apakah kalimat bisa dibuat benar di satu dunia saja. Lebih ringan, bukan?\" Yosi mengambil kapur lagi. Ia merancang Pembalik: geser seluruh untaian manik satu petak ke kanan, kembali ke petak pertama dan ikat manik hitam yang berarti \"tidak\", jalankan Kotak Pemenuh, lalu lihat petak pertama. Ada simpul merah, lepaskan; petak polos, ikat satu simpul merah; berhenti. \"Kalimat yang benar di setiap dunia,\" kata Yosi, \"adalah kalimat yang negasinya tak benar di dunia mana pun. Pembalik mengubah Kotak Pemenuh menjadi Kotak Penimbang. Jadi Kotak Pemenuh juga tak mungkin ada.\"",
+      "Pak Hendra menutup katalognya pelan-pelan. \"Jadi tak ada yang bisa saya jual di sini.\" Ibu Lusia meletakkan teropong tenunnya dan berdiri. \"Ada,\" katanya. \"Kami punya mesin yang menyalakan lampu menara kalau kalimatnya valid. Namanya Pencari Bukti. Hanya saja, kalau kalimatnya tidak valid, lampunya tak pernah menyala, dan mesinnya tak pernah selesai.\" Ia menunjuk lembar pola yang paling tebal di rak. Pencari Bukti mencoba semua rangkaian langkah bukti yang mungkin, dari yang terpendek, satu demi satu, dan untuk setiap rangkaian ia bertanya: apakah ini derivasi yang sah, dan apakah baris terakhirnya kalimat yang ditanyakan?",
+      "\"Bagaimana Ibu tahu ia tak berbohong?\" tanya Pak Hendra. Yosi yang menjawab. \"Kalau lampu menyala, itu karena ia menemukan derivasi, dan setiap kalimat yang punya derivasi valid. Itu kesehatan sistem bukti. Kalau kalimatnya valid, derivasinya pasti ada, di suatu tempat dalam daftar, di posisi yang berhingga. Itu kelengkapan. Pencari Bukti tak pernah melompati satu rangkaian pun, jadi gilirannya pasti tiba.\" Dani mengangkat tangan. \"Kalau sudah ditunggu semalaman dan lampunya belum menyala, berarti tidak valid, kan?\" Ibu Lusia tertawa kecil. \"Kain yang belum jadi semalam, Nak.\"",
+      "Pak Hendra pulang sore itu tanpa menjual apa pun, tetapi dengan satu lembar pola Pencari Bukti yang dibelinya dari koperasi, dan sebuah judul baru untuk katalognya: \"Menyala bila ketemu. Bila belum, belum.\" Sebelum perahu cepatnya berangkat ia sempat bertanya, \"Kalau dunianya harus kecil, berhingga, apakah Kotak Pemenuh bisa dibuat?\" Yosi hanya tertawa. \"Itu pelajaran minggu depan, Pak.\" Perahu itu menghilang di alur menuju Muara Muntai, dan di kejauhan seekor pesut timbul sebentar, punggungnya kelabu kebiruan, lalu tenggelam lagi.",
+      "Malam itu Ibu Lusia menyelesaikan kain yang sudah ia tenun sejak bulan lalu. Ia membentangkannya di serambi di bawah lampu minyak, dan para penenun berkumpul melihat. Di ujung dermaga, lampu menara menyala: Pencari Bukti, yang sejak sore menimbang sebuah kalimat kiriman sekolah di Melak, baru saja menemukan derivasinya. Dani bersorak dari perahunya. Yosi duduk di tangga lamin, memandangi dua cahaya itu, kain yang jadi dan menara yang menyala. Keduanya bisa ditunjukkan. Yang tak bisa ditunjukkan siapa pun adalah kain yang tak akan pernah jadi, dan kalimat yang tak akan pernah terbukti, dan ia kini tahu bahwa tak ada kotak di dunia ini yang bisa menunjukkannya untuk mereka."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/masalah-keputusan-tak-terpecahkan/cerpen-intermezzo-1.webp",
+        "caption": "Malam di serambi lamin Tanjung Isuy: Yosi duduk di depan papan koperasi dengan lampu minyak, Dani mengunyah kerupuk ikan di sebelahnya, Kotak Penimbang yang gelap mengilap di meja, dan di balik dinding, bayangan Ibu Lusia di depan alat tenunnya.",
+        "quote": "Kain yang belum jadi semalam belum tentu tak akan jadi."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/masalah-keputusan-tak-terpecahkan/cerpen-intermezzo-2.webp",
+        "caption": "Pagi di serambi: Yosi menunjuk tiga langkah di papan, Pak Hendra berdiri dengan katalog terbuka dan dahi berkerut, dan di atas rel rotan, Juru Tulis dan Kotak Penimbang berderet dengan satu pita doyo di antara keduanya.",
+        "quote": "Kotak Penimbang, kalau ada, sudah berisi Penilik Menara."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mesin Pita di serambi lamin",
+        "texConcept": "Mesin Turing dengan pita, petak, dan kepala baca-tulis",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Pita doyo berpetak, teropong ulin yang bergeser satu petak, dan piringan keadaan adalah bagian-bagian mesin Turing."
+      },
+      {
+        "storyElement": "Simpul merah, petak polos, simpul awal manik kuning",
+        "texConcept": "Coretan $1$, simbol kosong $0$, dan simbol awal $\\triangleright$",
+        "formula": "1, \\quad 0, \\quad \\triangleright",
+        "explanation": "Keluaran $1$ adalah satu coretan di petak $1$; keluaran $0$ adalah petak $1$ yang kosong."
+      },
+      {
+        "storyElement": "Lembar pola bernomor di rak koperasi",
+        "texConcept": "Pencacahan mesin Turing $M_1, M_2, M_3, \\dots$",
+        "formula": "M_e",
+        "explanation": "Setiap mesin Turing punya nomor $e$ dalam pencacahan dari bagian sebelumnya."
+      },
+      {
+        "storyElement": "Lampu menara dermaga yang menyala saat mesin berhenti",
+        "texConcept": "$M_e$ berhenti pada masukan $w$",
+        "explanation": "Menara menyala tepat ketika mesin mencapai konfigurasi yang fungsi transisinya tak terdefinisi."
+      },
+      {
+        "storyElement": "Penilik Menara yang mustahil",
+        "texConcept": "Ketakterpecahan masalah penghentian",
+        "formula": "h(e, w) \\text{ tidak terhitung oleh mesin Turing}",
+        "explanation": "Tak ada mesin Turing yang selalu berhenti dan menghitung $h(e, w)$."
+      },
+      {
+        "storyElement": "Kalimat babad",
+        "texConcept": "Kalimat $\\tau(M, w)$",
+        "formula": "\\tau(M, w)",
+        "explanation": "Konjungsi aksioma bilangan dan $<$, konfigurasi awal, dan satu kalimat untuk setiap instruksi $M$."
+      },
+      {
+        "storyElement": "Kalimat pendek \"lampu menara kelak menyala\"",
+        "texConcept": "Kalimat $\\alpha(M, w)$",
+        "formula": "\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))",
+        "explanation": "Suatu saat mesin berada dalam keadaan $q$ memindai $\\sigma$ dengan $\\delta(q, \\sigma)$ tak terdefinisi."
+      },
+      {
+        "storyElement": "Dua malam pembuktian Yosi",
+        "texConcept": "Dua lema verifikasi",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "explanation": "Malam pertama: berhenti mengakibatkan valid. Malam kedua: valid mengakibatkan berhenti."
+      },
+      {
+        "storyElement": "Kotak Penimbang Pak Hendra",
+        "texConcept": "Mesin $D$ yang dianggap memecahkan masalah keputusan",
+        "formula": "D(\\psi) = 1 \\iff \\vDash \\psi",
+        "explanation": "Menerima kalimat apa pun, selalu berhenti, keluarannya $1$ bila valid dan $0$ bila tidak."
+      },
+      {
+        "storyElement": "Lima kalimat pendek yang dijawab benar",
+        "texConcept": "Benar untuk beberapa kalimat tidak sama dengan memutuskan",
+        "explanation": "Teorema hanya meniadakan mesin yang benar untuk semua kalimat dan selalu berhenti."
+      },
+      {
+        "storyElement": "Juru Tulis",
+        "texConcept": "Mesin $E$ penyusun kalimat",
+        "formula": "(e, w) \\mapsto \\tau(M_e, w) \\to \\alpha(M_e, w)",
+        "explanation": "Selalu berhenti, dan berhenti sambil memindai petak $1$, petak pertama keluarannya."
+      },
+      {
+        "storyElement": "Juru Tulis hanya membaca, tidak menjalankan",
+        "texConcept": "Kalimat disusun secara efektif dari instruksi",
+        "explanation": "Instruksi $M_e$ berhingga dan setiap instruksi diterjemahkan menurut resep tetap, jadi $E$ tak pernah macet."
+      },
+      {
+        "storyElement": "Pita yang mengalir dari Juru Tulis ke Kotak Penimbang",
+        "texConcept": "Mesin gabungan $E \\frown D$",
+        "formula": "E \\frown D",
+        "explanation": "Keadaan berhenti $E$ disambungkan ke keadaan awal $D$."
+      },
+      {
+        "storyElement": "Main andai-andai: lampu menyala atau tidak",
+        "texConcept": "Dua kasus dalam bukti",
+        "formula": "(E \\frown D)(e, w) = 1 \\iff M_e \\text{ berhenti pada } w",
+        "explanation": "Bila berhenti, kalimatnya valid dan keluarannya $1$; bila tidak, kalimatnya tidak valid dan keluarannya $0$."
+      },
+      {
+        "storyElement": "\"Itu kan Penilik Menara\"",
+        "texConcept": "$E \\frown D$ menghitung $h(e, w)$, kontradiksi",
+        "explanation": "Karena $E$ bisa dibuat, yang tidak ada pastilah $D$: masalah keputusan tak terpecahkan."
+      },
+      {
+        "storyElement": "\"Isinya cip, bukan mesin pita\"",
+        "texConcept": "Tesis Church–Turing",
+        "explanation": "Setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing, jadi kesimpulan meluas ke metode efektif apa pun."
+      },
+      {
+        "storyElement": "Kotak Pemenuh",
+        "texConcept": "Mesin $S$ yang dianggap memutuskan keterpenuhan",
+        "formula": "S(\\psi) = 1 \\iff \\psi \\text{ terpenuhkan}",
+        "explanation": "Akibat di naskah: mesin seperti itu juga tidak ada."
+      },
+      {
+        "storyElement": "Pembalik: geser, ikat manik \"tidak\", balik simpul merah",
+        "texConcept": "Bukti akibat: tulis $\\lnot$ di petak $1$, jalankan $S$, balik keluaran",
+        "formula": "\\triangleright\\, \\psi \\leadsto \\triangleright\\, \\lnot \\psi",
+        "explanation": "Keluaran akhirnya $1$ tepat bila $\\lnot \\psi$ tak terpenuhkan, yaitu tepat bila $\\psi$ valid."
+      },
+      {
+        "storyElement": "Benar di setiap dunia, negasinya tak benar di dunia mana pun",
+        "texConcept": "Kesetaraan validitas dan ketakterpenuhan negasi",
+        "formula": "\\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}",
+        "explanation": "Inilah yang membuat Pembalik mengubah $S$ menjadi $D$."
+      },
+      {
+        "storyElement": "Pencari Bukti milik koperasi",
+        "texConcept": "Mesin $E'$ (naskah: $E$) yang membuktikan validitas semi-terputuskan",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi",
+        "explanation": "Berhenti dengan $1$ tepat pada kalimat valid; tidak berhenti pada yang lain."
+      },
+      {
+        "storyElement": "Mencoba semua rangkaian langkah bukti, dari yang terpendek",
+        "texConcept": "Derivasi bisa dicacah secara efektif",
+        "explanation": "Setiap derivasi muncul di posisi berhingga, dan memeriksa sahnya sebuah derivasi selalu selesai."
+      },
+      {
+        "storyElement": "\"Kalau lampu menyala, itu karena ia menemukan derivasi\"",
+        "texConcept": "Teorema kesehatan",
+        "formula": "\\vdash \\psi \\implies \\vDash \\psi",
+        "explanation": "Jawaban ya dari $E'$ selalu benar."
+      },
+      {
+        "storyElement": "\"Gilirannya pasti tiba\"",
+        "texConcept": "Teorema kelengkapan",
+        "formula": "\\vDash \\psi \\implies \\vdash \\psi",
+        "explanation": "Setiap kalimat valid punya derivasi, jadi $E'$ akhirnya berhenti."
+      },
+      {
+        "storyElement": "\"Kain yang belum jadi semalam belum tentu tak akan jadi\"",
+        "texConcept": "Ketaksimetrisan semi-keterputusan",
+        "explanation": "Menunggu bisa memastikan valid, tetapi tak pernah bisa memastikan tidak valid."
+      },
+      {
+        "storyElement": "Pertanyaan Pak Hendra tentang dunia yang kecil",
+        "texConcept": "Teorema Trakhtenbrot di bagian berikutnya",
+        "explanation": "Keterpenuhan dalam struktur berhingga juga tak terputuskan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Puput Pesut dan Manik Merah Nenek",
+    "subtitle": "Dongeng ceria tentang pesut kecil di Danau Jempang yang kehilangan manik merah, seekor burung enggang yang mengaku selalu tahu jawaban, dan seekor raja udang yang mengajari cara mencari dengan jujur",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Manik Merah yang Hilang",
+        "text": "Di Danau Jempang yang luas tinggal Puput, pesut kecil berkulit kelabu kebiruan dengan senyum yang selalu lebar. Puput punya kalung manik dari Nenek Pesut. Manik yang paling ia sayangi berwarna merah, seperti benang tenun di kampung tepi danau. Suatu pagi, byur, Puput melompat terlalu tinggi. Ketika ia mendarat, manik merahnya sudah tidak ada! \"Di mana maniku?\" tangis Puput.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/fabel-1.webp",
+        "parentTip": "Ceritakan kepada anak bahwa pesut adalah lumba-lumba air tawar yang hidup di Sungai Mahakam dan danau-danau di sekitarnya, dan jumlahnya tinggal sedikit sehingga harus dijaga bersama."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bang Enggang Tahu Segalanya",
+        "text": "Dari dahan pohon di tepi danau, Bang Enggang mengepakkan sayapnya yang besar. Paruhnya kuning dan tanduknya melengkung. \"Tanya aku!\" katanya. \"Aku selalu tahu jawabannya. Ada atau tidak ada, aku jawab sekarang juga, dan aku tak pernah salah!\" Puput bertanya, \"Bang, apakah maniku ada di dekat dermaga?\" Bang Enggang menjawab cepat, \"Tidak ada!\"",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/fabel-2.webp",
+        "parentTip": "Tanyakan kepada anak: bisakah seseorang tahu sesuatu ada atau tidak tanpa mencarinya dulu? Biarkan anak menebak sebelum membalik halaman."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kiki Raja Udang Mencari Pelan-Pelan",
+        "text": "Kiki, raja udang kecil berbulu biru berkilau, hinggap di tiang dermaga. \"Bang Enggang belum mencari, kok sudah bilang tidak ada?\" tanya Kiki. \"Ayo, Puput, kita cari pelan-pelan. Satu tiang dermaga, lalu tiang berikutnya, lalu berikutnya lagi. Kalau maniknya ada di sini, kita pasti menemukannya.\" Mereka mencari dari tiang pertama. Plung, plung, plung.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/fabel-3.webp",
+        "parentTip": "Mainkan permainan mencari: sembunyikan satu kancing di salah satu dari beberapa cangkir terbalik, lalu ajak anak membuka cangkir satu per satu dari kiri ke kanan. Kalau kancingnya ada, ia pasti ketemu."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Ketemu atau Belum Ketemu",
+        "text": "Matahari makin tinggi. Manik belum ketemu. \"Tuh, kan, tidak ada,\" kata Bang Enggang. Kiki menggeleng. \"Belum ketemu itu bukan tidak ada, Bang. Kalau kita bilang tidak ada, kita bisa salah. Yang jujur cuma dua: ketemu, atau belum ketemu.\" Puput mengangguk. Ia lalu bertanya pada dirinya sendiri dengan cara lain, \"Apakah maniku hilang selamanya?\" Kiki tersenyum. \"Itu pertanyaan yang sama, dibalik. Kalau maniknya ketemu, jawabannya tidak!\"",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/fabel-4.webp",
+        "parentTip": "Ajarkan kalimat \"aku belum tahu\". Bedakan \"belum ketemu\" dengan \"tidak ada\". Tanyakan juga: kalau pertanyaannya dibalik, apakah jawabannya ikut terbalik?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Lampu di Ujung Dermaga",
+        "text": "Di tiang ketujuh belas, di antara akar eceng gondok, Puput melihat sesuatu yang merah berkilau. \"Ketemu!\" serunya. Pada saat yang sama, lampu di menara kayu di ujung dermaga menyala, karena para penenun di kampung baru saja menyelesaikan pekerjaan mesin mereka. Bang Enggang menunduk malu. \"Maaf, Puput. Lain kali aku akan bilang belum tahu.\" Puput memakai kalungnya lagi, lalu mereka bertiga berenang dan terbang bersama di bawah langit senja.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/fabel-5.webp",
+        "parentTip": "Puji anak setiap kali ia berkata \"aku belum tahu\" dengan jujur. Ajak ia mengingat satu hal yang lama dicari lalu akhirnya ketemu, dan rayakan bersama."
+      }
+    ],
+    "moral": "Kalau sesuatu ada, mencari dengan sabar dan teratur pasti menemukannya. Tetapi kalau belum ketemu, itu belum berarti tidak ada. Lebih baik berkata \"belum tahu\" dengan jujur daripada berkata \"tidak ada\" dengan terburu-buru."
+  },
+  "poem": {
+    "title": "Syair Pita Doyo di Danau Jempang",
+    "subtitle": "Sepuluh bait syair tentang serat doyo, lamin di tepi danau, kotak penimbang yang mustahil, pembalik yang menukar dua soal, dan menara yang hanya menyala untuk ya",
+    "image": "/images/masalah-keputusan-tak-terpecahkan/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Daun doyo dikerok pagi,",
+          "seratnya dijemur di para-para tinggi,",
+          "dipilin, dicelup, ditenun lagi,",
+          "kain yang jadi boleh dibentang di sini."
+        ]
+      },
+      {
+        "lines": [
+          "Di serambi lamin pita terbentang,",
+          "petak demi petak di rel rotan panjang,",
+          "teropong ulin bergeser pulang,",
+          "menara menyala bila mesin tenang."
+        ]
+      },
+      {
+        "lines": [
+          "Datang tamu membawa kotak,",
+          "katanya kalimat bisa ditimbang serentak,",
+          "valid dijawab satu tak beranjak,",
+          "nol untuk yang lain, tak pernah retak."
+        ]
+      },
+      {
+        "lines": [
+          "Kalimat babad ditulis berderet,",
+          "tiap instruksi satu aturan diikat,",
+          "panah ke kalimat menara yang ingat,",
+          "valid tepat bila lampu kelak menyala dekat."
+        ]
+      },
+      {
+        "lines": [
+          "Juru Tulis membaca tak menjalankan,",
+          "lembar pola disalin jadi kalimat pilihan,",
+          "kepala kembali ke ujung tujuan,",
+          "pita diteruskan ke kotak timbangan."
+        ]
+      },
+      {
+        "lines": [
+          "Bila dua kotak bergandeng tangan,",
+          "menara diramal tanpa penantian,",
+          "Penilik Menara pun jadi kenyataan,",
+          "padahal mustahilnya terbukti sebulan silam, kawan."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak kedua menimbang yang terpenuhkan,",
+          "geser satu petak, manik tidak dikaitkan,",
+          "jawaban dibalik, simpul dilepaskan,",
+          "kotak pertama kembali dilahirkan."
+        ]
+      },
+      {
+        "lines": [
+          "Pencari Bukti menyusuri semua jalan,",
+          "rangkaian terpendek didahulukan,",
+          "bila derivasi akhirnya ditemukan,",
+          "lampu menara pun dinyalakan."
+        ]
+      },
+      {
+        "lines": [
+          "Sehat dan lengkap menjadi jaminan,",
+          "ya yang terucap tak pernah sembarangan,",
+          "tetapi tidak tak pernah diucapkan,",
+          "malam berganti, ia terus berjalan."
+        ]
+      },
+      {
+        "lines": [
+          "Danau Jempang tenang di malam,",
+          "pesut timbul lalu menyelam,",
+          "kain yang jadi boleh digenggam,",
+          "yang tak akan jadi tetap terpendam."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk syair, bentuk puisi Melayu lama yang juga hidup di Kalimantan Timur sejak masa Kesultanan Kutai: empat baris sebait, semuanya isi, dengan rima akhir a-a-a-a yang dijaga longgar agar isi matematikanya tetap tepat. Citraannya diambil dari Tanjung Isuy: daun dan serat doyo, para-para jemuran, serambi lamin, rel rotan, menara di dermaga, dan Danau Jempang dengan pesutnya. Isinya mengikuti jalan pikiran bagian ini: mesin Turing dan berhentinya; janji mesin $D$ yang memutuskan validitas; kalimat $\\tau(M, w) \\to \\alpha(M, w)$ yang valid tepat bila $M$ berhenti pada $w$; mesin $E$ yang menyusun kalimat itu tanpa menjalankan $M$; gabungan $E \\frown D$ yang akan memecahkan masalah penghentian; akibat bahwa keterpenuhan tak terputuskan lewat negasi dan pembalikan keluaran; mesin $E'$ yang mencacah derivasi; kesehatan dan kelengkapan yang menjamin jawaban ya; dan penutup yang kembali ke pengamatan penenun: kain yang jadi bisa ditunjukkan, kain yang tak akan jadi tidak."
+  },
+  "verse": {
+    "surahTitle": "Menara yang Menyala untuk Ya",
+    "subtitle": "Sembilan ayat alegoris tentang janji penimbang yang terlalu besar, penerjemah soal yang jujur, dua kotak yang sebenarnya satu, dan kerendahan hati untuk berkata belum",
+    "invocation": "Dengan kesabaran penenun yang menunggu kainnya selesai tanpa berlagak tahu kapan, dan kejujuran akal yang berani berkata: penimbang ini tak boleh ada.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kain yang telah jadi dan kain yang tak akan pernah jadi. Yang pertama dapat dibentangkan di hadapan semua orang. Yang kedua tak dapat ditunjukkan oleh siapa pun.",
+        "gloss": "Berhentinya mesin bisa disaksikan; tak-berhentinya tidak pernah bisa disaksikan dengan menunggu."
+      },
+      {
+        "number": 2,
+        "text": "Telah datang kepadamu penimbang yang berjanji tiga perkara: menerima setiap kalimat, selalu selesai, dan tak pernah keliru. Ketahuilah, satu janji saja sudah berat dipikul.",
+        "gloss": "Mesin $D$ harus menangani setiap $\\psi$, selalu berhenti, dan mengeluarkan $1$ tepat bila $\\vDash \\psi$."
+      },
+      {
+        "number": 3,
+        "text": "Sesungguhnya setiap mesin dapat dituliskan menjadi kalimat, dan kalimat itu benar di setiap dunia tepat ketika mesinnya berhenti.",
+        "gloss": "$\\vDash \\tau(M, w) \\to \\alpha(M, w)$ jika dan hanya jika $M$ berhenti pada $w$."
+      },
+      {
+        "number": 4,
+        "text": "Penerjemah yang jujur tidak menjalankan apa yang diterjemahkannya. Ia hanya menyalin, dan karena itu ia selalu selesai.",
+        "gloss": "Mesin $E$ menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$ dari $e$ dan $w$ tanpa menjalankan $M_e$, lalu berhenti di petak $1$."
+      },
+      {
+        "number": 5,
+        "text": "Gandengkanlah penerjemah dengan penimbang, maka engkau akan memegang peramal segala penghentian. Padahal peramal itu telah ditiadakan sebelumnya. Maka penimbang itulah yang tiada.",
+        "gloss": "$E \\frown D$ akan menghitung $h(e, w)$; karena masalah penghentian tak terpecahkan, $D$ tidak ada."
+      },
+      {
+        "number": 6,
+        "text": "Yang benar di setiap dunia adalah yang ingkarnya tak benar di dunia mana pun. Maka penimbang kebenaran dan penimbang kemungkinan adalah satu penimbang yang dibalik.",
+        "gloss": "$\\vDash \\psi$ tepat bila $\\lnot \\psi$ tak terpenuhkan; maka keterpenuhan pun tak terputuskan."
+      },
+      {
+        "number": 7,
+        "text": "Namun jangan berputus asa. Ada pencari yang menyusuri setiap jalan, dari yang terpendek, tanpa melompati satu pun. Bila yang dicarinya ada, ia pasti tiba.",
+        "gloss": "Mesin $E'$ mencacah semua derivasi; bila $\\vDash \\psi$, kelengkapan menjamin ada derivasi, dan $E'$ menemukannya."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila ia berseru telah menemukan, seruannya benar, sebab ia hanya berseru atas apa yang sungguh ia pegang.",
+        "gloss": "Kesehatan: bila $E'$ berhenti dengan keluaran $1$, maka $\\vdash \\psi$ dan karena itu $\\vDash \\psi$."
+      },
+      {
+        "number": 9,
+        "text": "Berbahagialah yang berkata \"belum\" dan bukan \"tidak akan\". Ia tidak kalah oleh penantiannya; ia setia pada apa yang dapat diketahui.",
+        "gloss": "Validitas semi-terputuskan: jawaban ya selalu tiba untuk kalimat valid, tetapi tak ada jawaban tidak yang selalu tiba."
+      }
+    ],
+    "closingReflection": "Ada janji yang terdengar seperti kemajuan, padahal ia meminta sesuatu yang tak dapat diberikan siapa pun. Masalah keputusan mengajarkan bahwa tak ada prosedur yang menimbang setiap kalimat logika orde pertama dan selalu selesai dengan jawaban yang benar. Yang tersisa bukan kehampaan, melainkan pencarian yang jujur: menyusuri jalan satu per satu, bersorak ketika menemukan, dan berkata \"belum\" ketika memang belum. Di situlah batas akal yang mekanis, dan di situ pula martabatnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Setiap Kalimat Ditimbang?",
+    "setting": "Di tangga kayu lamin Tanjung Isuy pada sore hari, ketika para penenun mulai menggulung benang doyo dan Danau Jempang memantulkan cahaya keemasan. Di ujung dermaga, menara kayu masih gelap: Pencari Bukti sedang bekerja. Sokrates duduk di anak tangga paling bawah, dan seorang murid yang baru saja melihat Kotak Penimbang duduk di sebelahnya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau baru melihat kotak yang katanya menimbang setiap kalimat orde pertama. Apa persisnya yang dijanjikan kotak itu?",
+        "choices": [
+          {
+            "label": "Untuk setiap kalimat $\\psi$, ia berhenti, lalu mengeluarkan $1$ bila $\\vDash \\psi$ dan $0$ bila tidak.",
+            "nextId": "t2",
+            "insight": "Tepat. Tiga hal sekaligus: setiap kalimat, selalu berhenti, selalu benar. Mesin seperti itu, bila ada, kita sebut $D$, dan keberadaannya berarti masalah keputusan terpecahkan."
+          },
+          {
+            "label": "Ia menjawab benar untuk kalimat-kalimat yang pernah dicoba.",
+            "nextId": "t2",
+            "insight": "Itu yang terlihat, bukan yang dijanjikan. Janjinya mencakup semua kalimat, termasuk yang belum pernah dicoba siapa pun. Mesin yang hanya benar untuk sebagian kalimat bukan pemecah masalah keputusan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sebelum menilai kotak itu, mari mengingat satu mesin yang sudah kita ketahui mustahil. Mesin apa itu?",
+        "choices": [
+          {
+            "label": "Mesin yang, diberi $e$ dan $w$, selalu berhenti dan menjawab apakah $M_e$ berhenti pada $w$, yaitu yang menghitung $h(e, w)$.",
+            "nextId": "t3",
+            "insight": "Benar. Teorema ketakterpecahan masalah penghentian berkata $h$ tidak terhitung oleh mesin Turing. Itulah senjata kita."
+          },
+          {
+            "label": "Mesin yang menulis kalimat panjang dari daftar instruksi.",
+            "nextId": "t3",
+            "insight": "Bukan, mesin itu justru bisa dibuat, dan sebentar lagi kita akan memakainya. Yang mustahil adalah mesin yang selalu menjawab dengan benar apakah $M_e$ berhenti pada $w$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Engkau juga ingat kalimat $\\tau(M, w)$ dan $\\alpha(M, w)$. Kapan $\\tau(M, w) \\to \\alpha(M, w)$ valid?",
+        "choices": [
+          {
+            "label": "Tepat ketika $M$ berhenti pada masukan $w$. Itu isi dua lema verifikasi.",
+            "nextId": "t4",
+            "insight": "Tepat. Satu lema memberi arah \"berhenti, maka valid\" lewat induksi pada banyaknya langkah; lema lain memberi arah \"valid, maka berhenti\" lewat struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$."
+          },
+          {
+            "label": "Selalu, karena kalimat itu hanya menceritakan mesin.",
+            "nextId": "t4",
+            "insight": "Kalimat itu memang menceritakan mesin, tetapi validitasnya bergantung pada nasib mesin itu. Bila $M$ tak pernah berhenti, struktur $\\mathfrak{M}$ yang menggambarkan jalannya $M$ membuat $\\tau(M, w)$ benar dan $\\alpha(M, w)$ salah, jadi kalimat itu tidak valid."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang bayangkan mesin $E$ yang, diberi $e$ dan $w$, menulis $\\tau(M_e, w) \\to \\alpha(M_e, w)$ di pita lalu berhenti di petak $1$. Mungkinkah mesin itu dibuat?",
+        "choices": [
+          {
+            "label": "Mungkin. Instruksi $M_e$ berhingga, dan setiap instruksi diterjemahkan menjadi kalimat menurut resep yang tetap.",
+            "nextId": "t5",
+            "insight": "Benar. $E$ tidak menjalankan $M_e$; ia hanya menyalin. Pekerjaan menyalin yang berhingga selalu selesai."
+          },
+          {
+            "label": "Tidak, karena untuk menulis $\\alpha(M_e, w)$ kita harus tahu dulu apakah $M_e$ berhenti.",
+            "nextId": "t5",
+            "insight": "Tidak perlu. $\\alpha(M_e, w)$ hanya berkata \"suatu saat mesin berada dalam konfigurasi berhenti\", dan ia disusun dari himpunan pasangan $\\langle q, \\sigma \\rangle$ yang tak punya instruksi. Itu bisa dibaca langsung dari daftar instruksi, tanpa menjalankan apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita meminta $E$ berhenti sambil memindai petak $1$?",
+        "choices": [
+          {
+            "label": "Supaya $E$ bisa digandeng dengan $D$: $D$ mulai bekerja dari posisi yang semestinya.",
+            "nextId": "t6",
+            "insight": "Tepat. Penggabungan mesin menyambungkan keadaan berhenti mesin pertama ke keadaan awal mesin kedua; posisi kepala harus cocok agar mesin kedua bekerja seperti biasanya."
+          },
+          {
+            "label": "Supaya kalimatnya lebih mudah dibaca manusia.",
+            "nextId": "t6",
+            "insight": "Manusia tak perlu membacanya. Alasannya teknis: mesin $E \\frown D$ menjalankan $D$ tepat setelah $E$ berhenti, dan $D$ mengharapkan kepalanya di awal masukan."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Andaikan $M_e$ berhenti pada $w$. Apa yang dikeluarkan $E \\frown D$ pada masukan $e$ dan $w$?",
+        "choices": [
+          {
+            "label": "$1$. Kalimatnya valid menurut lema pertama, dan $D$ selalu benar.",
+            "nextId": "t7",
+            "insight": "Benar. $M_e$ berhenti pada $w$, maka $\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w)$, maka $D$ pada kalimat itu berhenti dengan keluaran $1$."
+          },
+          {
+            "label": "Tidak tentu, karena $D$ mungkin tidak berhenti.",
+            "nextId": "t7",
+            "insight": "Ingat janji $D$: selalu berhenti. Kita sedang mengandaikan janji itu ditepati, untuk melihat akibatnya. Dengan andaian itu, keluarannya $1$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dan bila $M_e$ tidak berhenti pada $w$?",
+        "choices": [
+          {
+            "label": "$0$. Bila kalimatnya valid, menurut lema kedua $M_e$ berhenti; jadi kalimatnya tidak valid, dan $D$ menjawab $0$.",
+            "nextId": "t8",
+            "insight": "Tepat. Lema kedua dipakai dalam bentuk kontraposisinya. Jadi $E \\frown D$ selalu berhenti, dengan $1$ bila $M_e$ berhenti pada $w$ dan $0$ bila tidak."
+          },
+          {
+            "label": "$E \\frown D$ juga tidak berhenti, karena $M_e$ tidak berhenti.",
+            "nextId": "t8",
+            "insight": "$E \\frown D$ tidak pernah menjalankan $M_e$. Ia hanya menulis kalimat lalu menimbangnya. Nasib $M_e$ hanya menentukan apakah kalimat itu valid, bukan apakah $E \\frown D$ berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lalu apa sebenarnya $E \\frown D$ itu?",
+        "choices": [
+          {
+            "label": "Mesin yang menghitung $h(e, w)$, pemecah masalah penghentian. Padahal mesin itu mustahil. Jadi $D$ tidak ada.",
+            "nextId": "t9",
+            "insight": "Itulah seluruh bukti teorema. Karena $E$ jelas bisa dibuat, kemustahilan $E \\frown D$ jatuh ke pundak $D$. Masalah keputusan tak terpecahkan."
+          },
+          {
+            "label": "Mesin yang memutuskan validitas dengan lebih cepat.",
+            "nextId": "t9",
+            "insight": "Coba lihat masukannya: $e$ dan $w$, bukan kalimat. Keluarannya: apakah $M_e$ berhenti pada $w$. Itu fungsi berhenti $h(e, w)$, yang tak bisa dihitung mesin Turing. Karena itu $D$ tak mungkin ada."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: \"Baiklah, validitas tak bisa diputuskan, tetapi keterpenuhan lebih ringan, cukup satu struktur.\" Bagaimana engkau menjawabnya?",
+        "choices": [
+          {
+            "label": "Pemutus keterpenuhan $S$ memberi pemutus validitas: tulis $\\lnot$ di depan $\\psi$, jalankan $S$, balik keluarannya. Karena $\\vDash \\psi$ tepat bila $\\lnot \\psi$ tak terpenuhkan, $S$ pun mustahil.",
+            "nextId": "t10",
+            "insight": "Benar, itulah akibat di naskah. Geser $\\psi$ satu petak, tulis $\\lnot$ di petak $1$, jalankan $S$; lalu hapus $1$ bila ada, atau tulis $1$ bila petak $1$ kosong."
+          },
+          {
+            "label": "Keterpenuhan memang terputuskan, karena kita cukup mencari satu struktur.",
+            "nextId": "t10",
+            "insight": "Mencari satu struktur bisa tak pernah selesai: strukturnya bisa tak berhingga, dan bila tak ada, pencarian tak pernah berakhir. Naskah membuktikan keterpenuhan tak terputuskan dengan membalik pemutusnya menjadi pemutus validitas."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Lalu mengapa naskah masih berkata ada mesin yang selalu memberi jawaban \"ya\" yang benar?",
+        "choices": [
+          {
+            "label": "Karena derivasi bisa dicacah. Mesin $E'$ memeriksanya satu per satu dan berhenti dengan $1$ bila menemukan derivasi $\\psi$.",
+            "nextId": "t11",
+            "insight": "Tepat. Ia tidak pernah menjawab \"tidak\"; pada kalimat yang tak valid, ia sekadar tak berhenti. Itulah semi-terputuskan."
+          },
+          {
+            "label": "Karena kotak yang dijual tadi ternyata benar untuk kalimat yang valid.",
+            "nextId": "t11",
+            "insight": "Bukan kotak itu. Mesin yang dimaksud naskah mencacah semua derivasi logika orde pertama dan berhenti ketika menemukan derivasi untuk $\\psi$. Ia tak menjanjikan apa pun untuk kalimat yang tidak valid."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita tahu jawaban \"ya\" dari $E'$ selalu benar, dan bahwa setiap kalimat valid akhirnya mendapatkannya?",
+        "choices": [
+          {
+            "label": "Kesehatan: $\\vdash \\psi$ mengakibatkan $\\vDash \\psi$. Kelengkapan: $\\vDash \\psi$ mengakibatkan $\\vdash \\psi$, jadi derivasinya ada di posisi berhingga dalam daftar.",
+            "nextId": "t12",
+            "insight": "Benar. Dua teorema besar dari bab logika orde pertama bekerja bersama di sini: yang satu menjaga kejujuran, yang lain menjamin kedatangan."
+          },
+          {
+            "label": "Karena $E'$ dijalankan cukup lama.",
+            "nextId": "t12",
+            "insight": "\"Cukup lama\" tidak bisa dihitung sebelumnya. Yang menjamin kedatangan adalah kelengkapan: derivasinya ada, di posisi berhingga. Yang menjamin kejujuran adalah kesehatan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Satu lagi. Bila $E'$ sudah berjalan sangat lama tanpa berhenti, bolehkah kita menyimpulkan $\\psi$ tidak valid?",
+        "choices": [
+          {
+            "label": "Tidak. Bila ada batas waktu yang selalu cukup, kita bisa memutuskan validitas dengan menunggu sampai batas itu, dan itu mustahil.",
+            "nextId": "t13",
+            "insight": "Tepat. Menunggu hanya bisa memastikan \"ya\". Kalimat yang tak valid dan kalimat valid yang derivasinya sangat panjang tampak sama selama kita menunggu."
+          },
+          {
+            "label": "Boleh, bila sudah ditunggu semalaman.",
+            "nextId": "t13",
+            "insight": "Semalaman bukan ukuran yang aman. Bila ada batas waktu terhitung yang selalu cukup, masalah keputusan terpecahkan; karena tidak, \"belum berhenti\" tak pernah sama dengan \"tidak valid\"."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang salah satu hasil terbesar logika abad kedua puluh. Tak ada mesin Turing yang memutuskan validitas kalimat orde pertama, karena mesin seperti itu, digandeng dengan penyusun kalimat $\\tau(M_e, w) \\to \\alpha(M_e, w)$, akan memecahkan masalah penghentian. Keterpenuhan pun tak terputuskan, karena $\\vDash \\psi$ tepat bila $\\lnot \\psi$ tak terpenuhkan. Tetapi validitas semi-terputuskan: pencari derivasi selalu tiba pada jawaban \"ya\" bila jawabannya memang ya. Bawalah pulang perbedaan antara \"belum\" dan \"tidak akan\". Di bagian berikutnya kita bertanya tentang dunia yang berhingga saja."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Yosi · Mesin Pita Tanjung Isuy",
+    "authorHandle": "@yosi_pitadoyo",
+    "authorBio": "Lulusan informatika dari Samarinda, pulang ke Tanjung Isuy. Keponakan penenun ulap doyo. Merakit mesin pita di serambi lamin dan menara lampu di dermaga Danau Jempang.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarin ada tamu dari Balikpapan nawarin \"Kotak Penimbang\" ke koperasi: masukin kalimat logika orde pertama apa pun, kotaknya PASTI berhenti dan jawab 1 kalau valid, 0 kalau nggak. Lima kalimat dicoba, benar semua. Aku buktiin semalam: kotak itu nggak mungkin ada. Utas di bawah.",
+        "likes": "2,4 rb",
+        "reposts": "688"
+      },
+      {
+        "index": 2,
+        "text": "1/ Bekal pertama: Penilik Menara mustahil. Nggak ada mesin Turing yang, dikasih nomor mesin e dan pita w, selalu berhenti dan jawab apakah Mₑ berhenti pada w. Itu masalah penghentian, udah dibuktiin bulan lalu.",
+        "formula": "h(e, w) \\text{ tidak terhitung oleh mesin Turing}",
+        "likes": "804",
+        "reposts": "162"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bekal kedua: kalimat babad. Untuk tiap mesin M dan pita w ada kalimat τ(M, w) yang nyeritain instruksinya, dan α(M, w) = \"suatu saat berhenti\". Dua lema: τ(M, w) → α(M, w) valid TEPAT kalau M berhenti pada w.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "likes": "712",
+        "reposts": "140",
+        "reply": {
+          "handle": "@dani_ketinting",
+          "displayName": "Dani",
+          "time": "5 jam lalu",
+          "text": "itu yg kakak kerjain dua malam sampai lupa makan kan"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Mesin E (Juru Tulis): dikasih e dan w, nulis kalimat τ(Mₑ, w) → α(Mₑ, w), terus balik ke petak 1, awal kalimatnya, dan berhenti. Ini BISA dirakit, karena dia cuma nyalin instruksi, nggak ngejalanin mesinnya.",
+        "formula": "E \\colon (e, w) \\mapsto \\tau(M_e, w) \\to \\alpha(M_e, w)",
+        "likes": "655",
+        "reposts": "121"
+      },
+      {
+        "index": 5,
+        "text": "4/ Gandeng: E ⌢ D. Kalau Mₑ berhenti pada w → kalimatnya valid → D jawab 1. Kalau nggak → kalimatnya nggak valid → D jawab 0. Jadi E ⌢ D = Penilik Menara. Yang mustahil. E jelas ada, jadi D yang nggak ada. Masalah keputusan TAK TERPECAHKAN.",
+        "formula": "(E \\frown D)(e, w) = h(e, w)",
+        "likes": "1,6 rb",
+        "reposts": "402",
+        "reply": {
+          "handle": "@hendra_kotakbpn",
+          "displayName": "Hendra · Kotak Penimbang",
+          "time": "5 jam lalu",
+          "text": "Kotak kami pakai cip, bukan pita rotan.",
+          "nestedReply": {
+            "handle": "@yosi_pitadoyo",
+            "displayName": "Yosi · Mesin Pita Tanjung Isuy",
+            "time": "5 jam lalu",
+            "text": "Selama kerjanya pakai aturan pasti, mesin pita bisa niru, Pak. Tesis Church–Turing. Cip atau rotan, nasibnya sama."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Produk kedua: \"Kotak Pemenuh\", katanya cuma ngecek apakah kalimat BISA dibuat benar. Sama aja. Geser kalimat satu petak, tulis ¬ di petak 1, jalanin Pemenuh, terus balik jawabannya. Karena ψ valid ⟺ ¬ψ nggak terpenuhkan, itu jadi Kotak Penimbang lagi.",
+        "formula": "\\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}",
+        "likes": "934",
+        "reposts": "210"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang ADA: Pencari Bukti punya koperasi. Dia nyoba semua derivasi satu-satu dari yang terpendek. Ketemu derivasi ψ → lampu menara nyala. Kesehatan bikin \"ya\"-nya jujur, kelengkapan bikin tiap kalimat valid pasti kebagian \"ya\". Validitas itu SEMI-terputuskan.",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi",
+        "likes": "1,2 rb",
+        "reposts": "287"
+      },
+      {
+        "index": 8,
+        "text": "7/ Tapi Pencari Bukti nggak pernah bisa bilang \"nggak valid\". Kalimat yang nggak valid bikin dia jalan selamanya, dan selama nunggu kita nggak bisa bedain \"belum ketemu\" sama \"nggak akan ketemu\". Kata tanteku: kain yang belum jadi semalam belum tentu nggak akan jadi.",
+        "formula": "\\text{belum berhenti} \\not\\Longrightarrow \\nvDash \\psi",
+        "likes": "1,9 rb",
+        "reposts": "455",
+        "reply": {
+          "handle": "@ibulusia_ulapdoyo",
+          "displayName": "Ibu Lusia (akun dibuatkan keponakan)",
+          "time": "3 jam lalu",
+          "text": "Tiga puluh tahun saya bilang begitu di serambi. Baru sekarang ada buktinya."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah serambi lamin di tepi Danau Jempang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kain yang jadi bisa dibentangkan; kain yang tak akan jadi tak bisa ditunjukkan.",
+        "resonance": "Berhentinya $M_e$ pada $w$ bisa disaksikan; tak-berhentinya tidak, dan karena itu $h(e, w)$ tidak terhitung."
+      },
+      {
+        "number": "02",
+        "text": "Penimbang yang menjanjikan semua kalimat menjanjikan terlalu banyak.",
+        "resonance": "Tidak ada mesin Turing $D$ yang untuk setiap $\\psi$ berhenti dengan $1$ bila $\\vDash \\psi$ dan $0$ bila tidak."
+      },
+      {
+        "number": "03",
+        "text": "Setiap mesin bisa ditulis menjadi kalimat, dan kalimat itu tahu nasib mesinnya.",
+        "resonance": "$\\vDash \\tau(M, w) \\to \\alpha(M, w)$ jika dan hanya jika $M$ berhenti pada $w$."
+      },
+      {
+        "number": "04",
+        "text": "Penerjemah yang baik tidak mengerjakan soal; ia hanya memindahkannya.",
+        "resonance": "Mesin $E$ menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$ tanpa menjalankan $M_e$, jadi selalu berhenti."
+      },
+      {
+        "number": "05",
+        "text": "Bila sebuah alat, digandeng dengan yang jujur, menjadi yang mustahil, maka alat itulah yang mustahil.",
+        "resonance": "$E \\frown D$ akan menghitung $h(e, w)$; karena $E$ ada, $D$ tidak ada."
+      },
+      {
+        "number": "06",
+        "text": "Benar di setiap dunia berarti ingkarnya tak hidup di dunia mana pun.",
+        "resonance": "$\\vDash \\psi \\iff \\lnot \\psi$ tak terpenuhkan, maka keterpenuhan pun tak terputuskan."
+      },
+      {
+        "number": "07",
+        "text": "Pencari yang tak melompati satu jalan pun pasti tiba, bila tujuannya ada.",
+        "resonance": "Mesin $E'$ mencacah semua derivasi; menurut kelengkapan, setiap $\\psi$ yang valid punya derivasi di posisi berhingga."
+      },
+      {
+        "number": "08",
+        "text": "\"Belum\" adalah jawaban yang jujur; \"tidak akan\" sering hanya ketidaksabaran.",
+        "resonance": "Validitas semi-terputuskan; himpunan kalimat yang tidak valid tidak semi-terputuskan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Menunggu Kain Jadi",
+    "subtitle": "Catatan batin seorang penenun ulap doyo tua pada malam ketika keponakannya membuktikan bahwa kotak penimbang kalimat tak bisa ada, di serambi lamin Tanjung Isuy",
+    "paragraphs": [
+      "Benang ini mesti ditarik pelan, kalau terlalu keras seratnya putus dan doyo yang putus tak bisa disambung rapi, Yosi masih di ujung serambi dengan papannya dan lampu minyak, si Dani ikut menemani sambil makan kerupuk, tamu dari Balikpapan itu tadi siang datang dengan kotak hitam, katanya bisa menimbang semua kalimat dan selalu selesai, saya tertawa dalam hati, tiga puluh tahun saya menenun dan tak sekali pun saya tahu pasti sebuah kain akan jadi sebelum ia jadi, saya bisa raba benangnya, saya bisa hitung sisa gulungannya, tapi jadi atau tidak, itu urusan hari-hari yang belum datang, dulu waktu muda saya pernah sombong, saya bilang kain si Marta pasti jadi sebelum panen, ternyata tidak jadi sampai sekarang, malu saya.",
+      "Lalu Yosi bilang ada mesin yang menulis mesin lain menjadi kalimat, dan saya pikir anak ini mau ke mana, dan dia gambar dua kotak berderet, satu menulis, satu menimbang, dan katanya kalau dua kotak itu ada maka kita bisa tahu menara akan menyala atau tidak tanpa menunggu, dan saya ingat bulan lalu dia sendiri yang membuktikan itu mustahil, jadi kotaknya tamu itu yang mustahil, aneh, cara dia membuktikan sesuatu tidak ada adalah dengan menunjukkan bahwa kalau ia ada, sesuatu yang lebih mustahil ikut ada, seperti kalau orang bilang benangnya cukup untuk kain sepanjang danau, saya tak perlu menenunnya, cukup saya tahu gulungannya cuma tiga.",
+      "Dani tadi tanya kalau ditunggu semalaman dan lampu belum menyala berarti tidak, anak itu pintar, nanti dia yang jaga menara kalau saya sudah tak kuat naik tangga, dan saya jawab kain yang belum jadi semalam, dan dia tertawa, padahal saya serius, Pencari Bukti itu seperti saya, dia bisa bilang jadi, tapi tak pernah bisa bilang tak akan jadi, dan sekarang ada rumusnya, ada nama-nama orang jauh yang membuktikannya sebelum ibu saya lahir, di luar danau tenang, ada pesut timbul sebentar di dekat dermaga, lampu menara masih gelap, mungkin nanti menyala, mungkin tidak, saya tarik benang ini pelan-pelan, besok pagi kainnya akan jadi, atau lusa, atau, ah, kita lihat saja."
+    ]
+  },
+  "song": {
+    "title": "Menara Menyala untuk Ya",
+    "artist": "Kelentangan Danau Jempang",
+    "album": "Almanak Ketakterputusan · Lagu Kedelapan",
+    "tempo": "84 BPM · Irama pop Dayak dengan kelentangan",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/masalah-keputusan-tak-terpecahkan/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di serambi lamin benang ditarik,",
+          "pita doyo terbentang rapi dan cantik,",
+          "teropong ulin bergeser pelan,",
+          "menara menyala bila mesin diam di tujuan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang tamu membawa kotak hitam,",
+          "katanya menimbang kalimat siang dan malam,",
+          "satu untuk valid, nol untuk yang lain,",
+          "selalu selesai, tak pernah bermain."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Menara menyala untuk ya,",
+          "tak ada lampu untuk tidak selamanya,",
+          "kain yang jadi boleh dibentang,",
+          "yang tak akan jadi tak bisa ditimbang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Juru Tulis menyalin tanpa menjalankan,",
+          "kalimat babad ke kotak diumpankan,",
+          "bila keduanya bergandeng tangan,",
+          "Penilik Menara pun jadi kenyataan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Geser satu petak, ikat manik tidak,", "balik jawabannya, kotak kedua pun retak."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pencari Bukti menyusuri malam,",
+          "derivasi dicari satu per satu diam-diam,",
+          "bila ketemu lampu dinyalakan,",
+          "bila belum, belum, ia terus berjalan."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama pop Dayak yang akrab di Kalimantan Timur: gitar akustik memetik akor yang hangat, bas melangkah pelan, dan kelentangan, deretan gong kecil yang dimainkan masyarakat Benuaq dan Tunjung, mengisi jeda di antara baris dengan pola berulang yang mengingatkan pada teropong tenun yang bolak-balik. Gendang menandai akhir setiap bait. Reff dinyanyikan bersama, dengan harmoni dua suara pada baris \"tak ada lampu untuk tidak selamanya\". Bait 3 memperlambat kelentangan pada kata \"bergandeng\", seakan dua mesin sedang disambungkan. Bridge hampir tanpa iringan, hanya satu gong kecil yang dipukul dua kali, satu untuk menggeser dan satu untuk membalik. Outro ditutup dengan pola kelentangan yang terus berulang makin pelan dan tidak pernah benar-benar diselesaikan, seperti Pencari Bukti yang masih berjalan ketika lagu berakhir."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Serambi Lamin, Pita Doyo, dan Menara di Dermaga",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari serambi lamin di Tanjung Isuy, menyusuri pita doyo di atas rel rotan, sampai ke menara kecil di ujung dermaga Danau Jempang, dan merasakan mengapa sebuah jawaban \"ya\" bisa ditunggu, tetapi jawaban \"tidak\" tak pernah tiba dengan menunggu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kain di Pangkuan Penenun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di serambi lamin yang panjang pada sore hari. Di sebelahmu seorang penenun tua menarik benang doyo pelan-pelan, punggungnya menahan tali alat tenun. Kain di pangkuannya baru setengah jadi. Kamu bertanya kapan kain itu selesai. Ia tersenyum dan berkata, \"Nanti kau lihat sendiri.\" Rasakan bahwa ada hal yang hanya bisa disaksikan ketika ia terjadi.",
+        "sensoryCue": "Dengar bunyi teropong tenun yang bolak-balik dan hirup bau serat doyo yang kering dan hangat.",
+        "image": "/images/masalah-keputusan-tak-terpecahkan/guided-1.webp",
+        "conceptAnchor": "Berhentinya mesin $M_e$ pada $w$ bisa disaksikan bila ia terjadi; menunggu tidak pernah bisa memastikan bahwa ia tak akan terjadi."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pita di Atas Rel Rotan",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke ujung serambi. Di atas rel rotan terbentang pita doyo berpetak-petak, sebagian bersimpul merah, sebagian polos. Di ujung kirinya ada simpul manik kuning. Sentuhlah petak-petak itu satu per satu. Teropong kayu ulin bergeser di atas rel, satu petak, lalu satu petak lagi. Bayangkan pita itu bisa disambung terus ke kanan, melewati tangga, melewati dermaga, sampai ke atas danau.",
+        "sensoryCue": "Rasakan simpul-simpul kecil yang menonjol di bawah jarimu dan dinginnya kayu ulin yang licin.",
+        "conceptAnchor": "Mesin Turing dengan pita berpetak, simbol $1$, simbol kosong $0$, dan simbol awal $\\triangleright$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kalimat yang Ditenun dari Mesin",
+        "durationSeconds": 45,
+        "prompt": "Kini bayangkan seorang juru tulis kayu yang membaca selembar pola, baris demi baris, lalu menenunkan sebuah kalimat panjang dengan manik-manik ke pita kosong. Ia tidak menjalankan pola itu. Ia hanya menyalin, dengan tenang dan pasti, dan ketika selesai ia kembali ke petak pertama, di samping simpul kuning, dan berhenti. Kalimat yang ditenunnya benar di setiap dunia tepat ketika pola itu kelak menyalakan lampu menara.",
+        "sensoryCue": "Rasakan napasmu yang teratur, seperti gerak juru tulis yang tak pernah tergesa dan tak pernah ragu.",
+        "conceptAnchor": "Mesin $E$ menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$, dan kalimat itu valid tepat bila $M_e$ berhenti pada $w$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kotak yang Tak Bisa Ada",
+        "durationSeconds": 50,
+        "prompt": "Bayangkan kotak hitam yang mengaku bisa menimbang setiap kalimat dan selalu menjawab. Bayangkan juru tulis tadi menyerahkan pitanya kepada kotak itu. Kalau kotak itu sungguh bekerja, kamu akan tahu nasib setiap pola tanpa pernah menunggu menara. Rasakan betapa janji itu terlalu besar. Biarkan kotak itu perlahan memudar, seperti kabut tipis di atas danau pada pagi hari, sampai yang tersisa hanya juru tulis dan pitanya.",
+        "sensoryCue": "Rasakan bahumu turun pelan ketika kotak itu memudar, seakan beban yang tak mungkin dipikul dilepaskan.",
+        "conceptAnchor": "Bila $D$ ada, $E \\frown D$ menghitung $h(e, w)$; karena itu mustahil, $D$ tidak ada."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Menara di Ujung Dermaga",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah ke dermaga. Malam sudah turun di atas Danau Jempang. Di ujung dermaga berdiri menara kayu kecil yang lampunya masih gelap. Di dalam lamin, sebuah mesin sedang mencoba semua rangkaian bukti, dari yang terpendek, satu demi satu. Kamu tidak tahu kapan lampu itu menyala, atau apakah ia akan menyala. Tetapi kamu tahu: bila ia menyala, itu benar. Duduklah di tepi dermaga, dan biarkan dirimu tenang bersama kata \"belum\".",
+        "sensoryCue": "Rasakan udara malam yang lembap di kulitmu, dengar air danau menepuk tiang dermaga, dan lihat lampu menara yang tiba-tiba menyala keemasan.",
+        "conceptAnchor": "Validitas semi-terputuskan: mesin $E'$ berhenti dengan $1$ tepat bila $\\vDash \\psi$, berkat kesehatan dan kelengkapan, dan tidak pernah menjawab \"tidak\"."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang ketakterpecahan masalah keputusan di bab Ketakterputusan: apa yang dikatakan teorema utama, apa peran mesin $E$ dan $D$, langkah demi langkah reduksi dari masalah penghentian, akibat tentang keterpenuhan, mengapa validitas tetap semi-terputuskan, jebakan-jebakan yang lazim, dan hubungannya dengan logika proposisional, tesis Church–Turing, serta bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema utama bagian ini?",
+        "answer": "Masalah keputusan tak terpecahkan: tidak ada mesin Turing $D$ yang, bila dijalankan pada pita berisi sebuah kalimat $\\psi$ logika orde pertama, akhirnya berhenti dan mengeluarkan $1$ bila $\\psi$ valid dan $0$ bila tidak. Dengan tesis Church–Turing, kesimpulannya meluas: tidak ada metode efektif apa pun yang memutuskan validitas kalimat orde pertama.",
+        "formula": "\\text{tidak ada mesin Turing } D \\text{ dengan } D(\\psi) = 1 \\iff \\vDash \\psi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu masalah keputusan (Entscheidungsproblem)?",
+        "answer": "Masalah menemukan metode efektif yang, untuk setiap kalimat logika orde pertama, menentukan apakah kalimat itu valid, yaitu benar di setiap struktur. Logika orde pertama disebut terputuskan bila metode seperti itu ada. Masalah ini dirumuskan oleh Hilbert dan Ackermann pada tahun 1928 (catatan sejarah, di luar naskah).",
+        "formula": "\\vDash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk setiap } \\mathfrak{M}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa strategi buktinya?",
+        "answer": "Mereduksi masalah penghentian ke masalah keputusan. Andaikan $D$ ada. Mesin $E$ menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$ dari $e$ dan $w$, lalu $D$ menimbangnya. Karena kalimat itu valid tepat bila $M_e$ berhenti pada $w$, mesin gabungan $E \\frown D$ akan memecahkan masalah penghentian, padahal itu mustahil. Jadi $D$ tidak ada.",
+        "formula": "(E \\frown D)(e, w) = h(e, w)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang dikatakan akibatnya tentang keterpenuhan?",
+        "answer": "Tak terputuskan apakah sembarang kalimat orde pertama terpenuhkan. Bila mesin $S$ memutuskan keterpenuhan, maka dengan menulis $\\lnot$ di depan $\\psi$, menjalankan $S$, lalu membalik keluarannya, kita memperoleh pemutus validitas, karena $\\vDash \\psi$ tepat bila $\\lnot \\psi$ tak terpenuhkan.",
+        "formula": "\\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa artinya validitas semi-terputuskan?",
+        "answer": "Ada mesin Turing $E'$ (naskah menamainya $E$) yang, pada masukan kalimat $\\psi$, berhenti dengan keluaran $1$ tepat bila $\\psi$ valid, dan tidak berhenti bila tidak. Mesin itu selalu memberi jawaban \"ya\" yang benar, tetapi tak pernah memberi jawaban \"tidak\".",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi, \\qquad E'(\\psi)\\uparrow \\text{ bila } \\nvDash \\psi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\tau(M_e, w) \\to \\alpha(M_e, w)$?",
+        "answer": "$\\tau(M_e, w)$ adalah konjungsi kalimat yang menggambarkan instruksi $M_e$ dan konfigurasi awal pada masukan $w$. $\\alpha(M_e, w)$ adalah kalimat \"suatu saat $M_e$ berada dalam konfigurasi berhenti\". Kalimat bersyaratnya dibaca: \"bila mesin bekerja seperti yang digambarkan, maka ia suatu saat berhenti\". Kalimat itu valid tepat bila $M_e$ memang berhenti pada $w$.",
+        "formula": "\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $E \\frown D$?",
+        "answer": "Mesin gabungan dari bagian menggabungkan mesin Turing: jalankan $E$, dan ketika $E$ berhenti, lanjutkan dengan $D$ pada isi pita yang ditinggalkan $E$. Agar $D$ bekerja semestinya, $E$ berhenti sambil memindai petak $1$, petak pertama keluarannya.",
+        "formula": "E \\frown D"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa ada mesin $E$ dan mesin $E'$?",
+        "answer": "Naskah memakai huruf $E$ untuk dua mesin: mesin penyusun kalimat dalam bukti teorema utama, dan mesin dalam teorema semi-keterputusan. Topik ini menulis mesin kedua sebagai $E'$ agar tidak tertukar. Kalimat \"suatu saat berhenti\" bukan mesin: ia ditulis dengan huruf Yunani $\\alpha(M, w)$ dan selalu tampil dengan argumen $(M, w)$.",
+        "formula": "E \\ (\\text{penyusun kalimat}), \\quad \\alpha(M, w) \\ (\\text{kalimat}), \\quad E' \\ (\\text{pencari derivasi})"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti keluaran $1$ dan $0$ di pita?",
+        "answer": "Mengikuti representasi unar di bab ini, keluaran $1$ berarti satu coretan $1$ di petak $1$, dan keluaran $0$ berarti petak $1$ kosong (berisi simbol kosong $0$). Itulah sebabnya bukti akibat cukup menghapus coretan di petak $1$ bila ada, atau menulis satu coretan bila petak $1$ kosong.",
+        "formula": "\\triangleright\\, 1 \\ (\\text{keluaran } 1), \\qquad \\triangleright\\, 0 \\ (\\text{keluaran } 0)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Dasar",
+        "question": "Mengapa mesin $E$ pasti bisa dibuat?",
+        "answer": "Karena $\\tau(M_e, w) \\to \\alpha(M_e, w)$ disusun secara efektif: daftar instruksi $M_e$ dibaca dari $e$, setiap instruksi diterjemahkan menjadi satu kalimat menurut resep tetap (ke kanan, ke kiri, atau diam), aksioma konfigurasi awal dibaca dari $w$, dan $\\alpha(M_e, w)$ disusun dari pasangan $\\langle q, \\sigma \\rangle$ tanpa instruksi. $E$ tidak menjalankan $M_e$, jadi selalu berhenti."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti validitas kalimat tertentu tak pernah bisa diketahui?",
+        "answer": "Tidak. Untuk banyak kalimat kita bisa membuktikan validitasnya dengan derivasi, atau ketakvalidannya dengan struktur penyangkal. Bahkan untuk kelas kalimat tertentu ada prosedur yang selalu berhasil (pengayaan: misalnya kalimat yang hanya memuat predikat satu tempat). Yang mustahil adalah satu mesin yang benar untuk semua kalimat dan selalu berhenti."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $E$ tidak menjalankan $M_e$ dulu, lalu menulis kalimat yang sudah pasti benar?",
+        "answer": "Karena bila $M_e$ tak berhenti pada $w$, $E$ pun tak pernah selesai, dan reduksinya gagal. Reduksi menuntut penerjemah yang selalu berhenti. Seluruh pertanyaan \"apakah $M_e$ berhenti?\" dipindahkan ke pertanyaan \"apakah kalimat ini valid?\", dan pemindahan itu sendiri tidak menyelesaikan apa pun."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila $E'$ sudah lama berjalan tanpa berhenti, bolehkah disimpulkan $\\psi$ tidak valid?",
+        "answer": "Tidak. Selama menunggu, kalimat tak valid dan kalimat valid yang derivasi terpendeknya sangat panjang tampak sama. Bila ada batas waktu terhitung yang selalu cukup, kita bisa memutuskan validitas dengan menunggu sampai batas itu, dan itu bertentangan dengan teorema utama."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bukankah keterpenuhan lebih mudah, karena cukup menemukan satu struktur?",
+        "answer": "Kedengarannya begitu, tetapi strukturnya bisa tak berhingga, dan bila tak ada struktur yang memenuhi, pencarian tak pernah berakhir. Akibat di naskah menunjukkan bahwa pemutus keterpenuhan akan memberi pemutus validitas lewat negasi, jadi keduanya sama mustahilnya. Pengayaan: yang semi-terputuskan justru ketakterpenuhan, lewat $E'$ pada $\\lnot \\psi$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Teorema apa saja yang dipakai dalam bukti semi-keterputusan?",
+        "answer": "Dua teorema dari bab logika orde pertama dan satu fakta tentang derivasi. Kesehatan (soundness): bila $\\vdash \\psi$ maka $\\vDash \\psi$, jadi jawaban ya dari $E'$ benar. Kelengkapan: bila $\\vDash \\psi$ maka $\\vdash \\psi$, jadi $E'$ akhirnya menemukan derivasi. Faktanya: semua derivasi bisa dibangkitkan satu demi satu oleh algoritme efektif.",
+        "formula": "\\vdash \\psi \\iff \\vDash \\psi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah himpunan kalimat yang tidak valid juga semi-terputuskan?",
+        "answer": "Tidak (pengayaan, di luar naskah). Bila ada mesin $N$ yang berhenti tepat pada kalimat tak valid, jalankan $E'$ dan $N$ berselang-seling; tepat satu akhirnya berhenti, dan itu memutuskan validitas. Ini versi kalimat dari teorema komplemen di Bab 30.",
+        "formula": "\\{\\psi \\mid \\nvDash \\psi\\} \\text{ tidak semi-terputuskan}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa logika proposisional terputuskan, sedangkan orde pertama tidak?",
+        "answer": "Formula proposisional hanya memuat berhingga variabel proposisi, jadi cukup diperiksa berhingga valuasi lewat tabel kebenaran. Kalimat orde pertama dinilai di struktur yang domainnya bisa tak berhingga, dan reduksi dari masalah penghentian menunjukkan bahwa tak ada jalan pintas yang selalu selesai.",
+        "formula": "2^n \\text{ valuasi untuk } n \\text{ variabel proposisi}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa peran tesis Church–Turing di sini?",
+        "answer": "Teorema itu sendiri hanya berbicara tentang mesin Turing. Untuk menyimpulkan bahwa tak ada metode efektif apa pun, dipakai tesis Church–Turing: setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing. Bagian ini teorema penuh; perluasannya ke \"metode efektif apa pun\" bersandar pada tesis."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa peran Juru Tulis, Kotak Penimbang, Pembalik, dan Pencari Bukti dalam cerita?",
+        "answer": "Juru Tulis adalah mesin $E$ yang menyusun $\\tau(M_e, w) \\to \\alpha(M_e, w)$. Kotak Penimbang adalah $D$ yang dianggap ada. Rangkaian keduanya adalah Penilik Menara, pemecah masalah penghentian yang mustahil. Kotak Pemenuh adalah $S$, dan Pembalik adalah pembungkusnya: geser, tulis $\\lnot$, jalankan $S$, balik keluaran. Pencari Bukti adalah $E'$ yang mencacah derivasi."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa ucapan Ibu Lusia, \"kain yang belum jadi semalam belum tentu tak akan jadi\", cocok dengan bagian ini?",
+        "answer": "Karena menunggu hanya bisa memastikan hal yang sudah terjadi. Mesin $E'$ yang berhenti memastikan $\\vDash \\psi$, seperti kain yang jadi bisa dibentangkan. Tetapi $E'$ yang belum berhenti tidak memastikan apa pun, seperti kain yang belum jadi. Tak ada mesin yang selalu bisa berkata \"tak akan jadi\", dan itulah ketakterputusan validitas."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ketakterpecahan masalah keputusan, bagian kedelapan bab Undecidability di Open Logic: teorema bahwa tak ada mesin Turing yang memutuskan validitas kalimat orde pertama beserta buktinya lewat mesin $E \\frown D$, akibat bahwa keterpenuhan tak terputuskan beserta buktinya, penjelasan tentang jawaban \"ya\" yang selalu benar, dan teorema bahwa validitas semi-terputuskan beserta buktinya. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, huruf $E$ untuk dua mesin, mengapa $E$ bisa dibuat, peran tesis Church–Turing, ketaksimetrisan menunggu, komplemen yang tak semi-terputuskan, kontras dengan logika proposisional, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "prop",
+        "title": "Teorema (Masalah Keputusan Tak Terpecahkan)",
+        "body": "Masalah keputusan tak terpecahkan: tidak ada mesin Turing $D$ yang, bila dijalankan pada pita berisi sebuah kalimat $\\psi$ logika orde pertama sebagai masukan, akhirnya berhenti dan mengeluarkan $1$ jika dan hanya jika $\\psi$ valid, dan $0$ bila tidak.",
+        "formula": "\\text{tidak ada } D \\text{ dengan } D(\\psi) = 1 \\iff \\vDash \\psi, \\ D(\\psi) = 0 \\text{ bila tidak}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema (terjemahan naskah)",
+        "body": "Andaikan masalah keputusan bisa dipecahkan, yaitu andaikan ada mesin Turing $D$. Maka kita bisa memecahkan masalah penghentian sebagai berikut. Kita menyusun mesin Turing $E$ yang, diberi masukan nomor $e$ dari mesin Turing $M_e$ dan masukan $w$, menghitung kalimat yang bersesuaian $\\tau(M_e, w) \\to \\alpha(M_e, w)$ lalu berhenti sambil memindai petak $1$, petak pertama keluarannya. Mesin $E \\frown D$, diberi masukan $e$ dan $w$, mula-mula akan menghitung $\\tau(M_e, w) \\to \\alpha(M_e, w)$, lalu menjalankan mesin masalah keputusan $D$ pada masukan itu. $D$ berhenti dengan keluaran $1$ bila $\\tau(M_e, w) \\to \\alpha(M_e, w)$ valid, dan mengeluarkan $0$ bila tidak.\nMenurut lema \"bila valid, maka berhenti\" dan lema \"bila berhenti, maka valid\" di bagian verifikasi, $\\tau(M_e, w) \\to \\alpha(M_e, w)$ valid jika dan hanya jika $M_e$ berhenti pada masukan $w$. Jadi $E \\frown D$, diberi masukan $e$ dan $w$, berhenti dengan keluaran $1$ bila $M_e$ berhenti pada masukan $w$, dan berhenti dengan keluaran $0$ bila tidak. Dengan kata lain, $E \\frown D$ akan memecahkan masalah penghentian. Tetapi kita tahu, menurut teorema ketakterpecahan masalah penghentian, bahwa mesin Turing seperti itu tak mungkin ada.",
+        "formula": "(E \\frown D)(e, w) = 1 \\iff \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat",
+        "body": "Tak terputuskan apakah sembarang kalimat logika orde pertama terpenuhkan.",
+        "formula": "\\{\\psi \\mid \\psi \\text{ terpenuhkan}\\} \\text{ tak terputuskan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Akibat (terjemahan naskah)",
+        "body": "Andaikan keterpenuhan bisa diputuskan oleh mesin Turing $S$. Maka kita bisa memecahkan masalah keputusan sebagai berikut. Diberi kalimat $\\psi$ sebagai masukan, geser $\\psi$ satu petak ke kanan. Kembali ke petak $1$ dan tulis simbol $\\lnot$.\nSekarang jalankan mesin Turing $S$. Ia akhirnya berhenti dengan keluaran $1$ (bila $\\lnot \\psi$ terpenuhkan) atau $0$ (bila $\\lnot \\psi$ tak terpenuhkan) di pita. Bila ada $1$ di petak $1$, hapus; bila petak $1$ kosong, tulis $1$; lalu berhenti.\nMesin Turing ini selalu berhenti, dan keluarannya $1$ jika dan hanya jika $\\lnot \\psi$ tak terpenuhkan, dan $0$ bila tidak. Karena $\\psi$ valid jika dan hanya jika $\\lnot \\psi$ tak terpenuhkan, mesin itu mengeluarkan $1$ jika dan hanya jika $\\psi$ valid, dan $0$ bila tidak; artinya, ia akan memecahkan masalah keputusan.",
+        "formula": "\\triangleright\\, \\psi \\leadsto \\triangleright\\, \\lnot \\psi, \\qquad \\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Jawaban Ya yang Selalu Benar",
+        "body": "Jadi tidak ada mesin Turing yang selalu memberi jawaban \"ya\" atau \"tidak\" yang benar untuk pertanyaan \"Apakah $\\psi$ kalimat valid logika orde pertama?\". Akan tetapi, ada mesin Turing yang selalu memberi jawaban \"ya\" yang benar, tetapi sekadar tidak berhenti bila jawabannya \"tidak\". Ini mengikuti dari teorema kesehatan dan kelengkapan logika orde pertama, dan fakta bahwa derivasi bisa dicacah secara efektif."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Validitas Semi-Terputuskan)",
+        "body": "Validitas kalimat orde pertama semi-terputuskan: ada mesin Turing $E$ (di topik ini ditulis $E'$) yang, bila dijalankan pada pita berisi sebuah kalimat $\\psi$ logika orde pertama sebagai masukan, akhirnya berhenti dan mengeluarkan $1$ jika dan hanya jika $\\psi$ valid, tetapi tidak berhenti bila tidak.",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi, \\qquad E'(\\psi)\\uparrow \\text{ bila } \\nvDash \\psi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema (terjemahan naskah)",
+        "body": "Semua derivasi logika orde pertama yang mungkin bisa dibangkitkan, satu demi satu, oleh algoritme efektif. Mesin $E'$ melakukan hal ini, dan ketika menemukan derivasi yang menunjukkan $\\vdash \\psi$, ia berhenti dengan keluaran $1$. Menurut teorema kesehatan, bila $E'$ berhenti dengan keluaran $1$, itu karena $\\vDash \\psi$. Menurut teorema kelengkapan, bila $\\vDash \\psi$ ada derivasi yang menunjukkan $\\vdash \\psi$. Karena $E'$ secara sistematis membangkitkan semua derivasi yang mungkin, ia akhirnya akan menemukan satu yang menunjukkan $\\vdash \\psi$, jadi akhirnya akan berhenti dengan keluaran $1$.",
+        "formula": "E'(\\psi) = 1 \\implies \\vdash \\psi \\implies \\vDash \\psi, \\qquad \\vDash \\psi \\implies \\vdash \\psi \\implies E'(\\psi) = 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\vDash \\psi$ dibaca \"$\\psi$ valid\": $\\psi$ benar di setiap struktur. $\\nvDash \\psi$ berarti tidak demikian. $\\vdash \\psi$ dibaca \"$\\psi$ terturunkan\": ada derivasi dengan kesimpulan $\\psi$ tanpa premis. $M_e$ adalah mesin Turing ke-$e$ dalam pencacahan, dan $h(e, w)$ fungsi berhenti. $E \\frown D$ adalah mesin gabungan: $E$ dulu, lalu $D$. $E'(\\psi)\\uparrow$ berarti $E'$ tidak berhenti pada masukan $\\psi$. Di pita, $\\triangleright$ adalah simbol awal di petak $0$, $1$ adalah coretan, dan $0$ adalah simbol kosong.",
+        "formula": "\\vDash \\psi, \\quad \\nvDash \\psi, \\quad \\vdash \\psi, \\quad E \\frown D, \\quad E'(\\psi)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Huruf E untuk Dua Mesin",
+        "body": "Naskah memakai huruf $E$ untuk dua mesin. Pertama, mesin penyusun kalimat dalam bukti teorema utama. Kedua, mesin dalam teorema semi-keterputusan, yang tidak ada hubungannya dengan mesin pertama. Agar tidak tertukar, topik ini menulis mesin kedua sebagai $E'$; di terjemahan naskah di atas, $E'$ menggantikan $E$ hanya di teorema terakhir dan buktinya. Kalimat $\\alpha(M, w)$, \"suatu saat $M$ berhenti\", memakai huruf Yunani dan selalu ditulis dengan argumen, jadi tidak tertukar dengan kedua mesin itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Mesin E Bisa Dibuat",
+        "body": "Naskah cukup berkata \"kita menyusun mesin Turing $E$\". Alasannya: banyaknya instruksi $M_e$ berhingga, dan setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', d \\rangle$ diterjemahkan menjadi satu kalimat menurut resep di bagian Representing Turing Machines, menurut apakah $d$ ke kanan, ke kiri, atau diam. Aksioma bilangan dan $<$ selalu sama, aksioma konfigurasi awal dibaca dari $w$, dan himpunan $X$ pasangan tanpa instruksi berhingga. Menyusun kalimat ini pekerjaan menyalin yang selalu selesai; $E$ tidak pernah menjalankan $M_e$.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} \\big(Q_q(x, y) \\land S_\\sigma(x, y)\\big)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa E Berhenti di Petak Paling Kiri",
+        "body": "Penggabungan mesin di bab sebelumnya menyambungkan keadaan berhenti mesin pertama ke keadaan awal mesin kedua. Mesin kedua, $D$, dirancang untuk mulai dengan masukan di pita dan kepala di petak $1$, petak pertama masukan. Karena itu $E$ diminta berhenti sambil memindai petak $1$, petak pertama keluarannya, supaya $D$ dalam $E \\frown D$ bekerja persis seperti $D$ sendiri."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Peran Tesis Church–Turing",
+        "body": "Bagian masalah keputusan menjelaskan mengapa cukup membuktikan teorema untuk mesin Turing: menurut tesis Church–Turing, setiap fungsi yang terhitung secara efektif terhitung oleh mesin Turing. Bila \"fungsi validitas\" terhitung secara efektif, ia terhitung oleh mesin Turing. Teorema menunjukkan tidak, jadi fungsi itu tidak terhitung secara efektif. Teoremanya sendiri adalah hasil matematika penuh; perluasan ke metode efektif apa pun bersandar pada tesis."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menunggu Hanya Bisa Berkata Ya",
+        "body": "Pengayaan. Pada kalimat yang tidak valid, $E'$ tak pernah berhenti, dan selama menunggu tak ada cara membedakan \"belum ketemu\" dari \"tak akan ketemu\". Akibatnya, tidak ada fungsi terhitung $f$ sehingga setiap kalimat valid $\\psi$ punya derivasi yang panjangnya paling banyak $f(\\psi)$: bila ada, kita cukup memeriksa semua derivasi sampai panjang $f(\\psi)$, dan itu akan memutuskan validitas.",
+        "formula": "\\text{tak ada } f \\text{ terhitung dengan } \\vDash \\psi \\implies \\text{ada derivasi } \\psi \\text{ sepanjang} \\le f(\\psi)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Yang Tak Valid dan Yang Terpenuhkan",
+        "body": "Pengayaan, di luar naskah. Himpunan kalimat yang tidak valid tidak semi-terputuskan: bila ada mesin $N$ yang berhenti tepat pada kalimat tak valid, menjalankan $E'$ dan $N$ berselang-seling memutuskan validitas. Dengan cara yang sama, himpunan kalimat tak terpenuhkan semi-terputuskan (jalankan $E'$ pada $\\lnot \\psi$), sedangkan himpunan kalimat terpenuhkan tidak semi-terputuskan. Ini versi kalimat dari teorema komplemen di Bab 30.",
+        "formula": "\\{\\psi \\mid \\vDash \\psi\\}, \\ \\{\\psi \\mid \\psi \\text{ tak terpenuhkan}\\} \\ \\text{semi-terputuskan}; \\quad \\{\\psi \\mid \\nvDash \\psi\\}, \\ \\{\\psi \\mid \\psi \\text{ terpenuhkan}\\} \\ \\text{tidak}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kontras dengan Logika Proposisional",
+        "body": "Pengayaan. Validitas formula proposisional terputuskan: formula $\\varphi$ hanya memuat berhingga variabel proposisi $p_0, \\dots, p_{n-1}$, jadi cukup diperiksa $2^n$ valuasi dengan tabel kebenaran. Teorema bagian ini khas orde pertama, tempat kalimat dinilai di struktur yang domainnya boleh tak berhingga. Pengayaan lain: beberapa fragmen orde pertama juga terputuskan, misalnya kalimat yang hanya memuat predikat satu tempat tanpa simbol fungsi.",
+        "formula": "\\vDash \\varphi \\ (\\text{proposisional}) \\text{ terputuskan}, \\qquad \\vDash \\psi \\ (\\text{orde pertama}) \\text{ tidak}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bentuk Reduksi",
+        "body": "Fungsi $(e, w) \\mapsto \\tau(M_e, w) \\to \\alpha(M_e, w)$ terhitung, dan $M_e$ berhenti pada $w$ tepat bila kalimat hasilnya valid. Dalam bahasa Bab 30, itu reduksi banyak-satu dari masalah penghentian ke himpunan kalimat valid. Pola umumnya: bila himpunan $X$ tereduksi ke himpunan $Y$ dan $X$ tak terputuskan, maka $Y$ tak terputuskan. Akibat tentang keterpenuhan memakai reduksi lain: $\\psi \\mapsto \\lnot \\psi$ mereduksi validitas ke ketakterpenuhan.",
+        "formula": "M_e \\text{ berhenti pada } w \\iff \\vDash \\tau(M_e, w) \\to \\alpha(M_e, w)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Di luar naskah. Masalah keputusan (Entscheidungsproblem) dirumuskan oleh David Hilbert dan Wilhelm Ackermann dalam buku mereka tahun 1928 tentang logika teoretis. Pada tahun 1936, Alonzo Church, dengan kalkulus lambda, dan Alan Turing, dengan mesin yang kini menyandang namanya, secara terpisah membuktikan bahwa masalah itu tak terpecahkan. Makalah Turing berjudul \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Bukti di naskah mengikuti gagasan Turing: menyandikan jalannya mesin ke dalam kalimat orde pertama. Teorema kelengkapan yang dipakai untuk semi-keterputusan dibuktikan Kurt Gödel pada tahun 1929."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mengikuti Satu Pasangan",
+        "body": "Misalkan $M_e$ adalah mesin yang, dalam keadaan awal $q_0$ dan membaca $0$ di petak $1$, langsung berhenti karena $\\delta(q_0, 0)$ tak terdefinisi. Untuk $w$ kosong, $M_e$ berhenti setelah $0$ langkah. Menurut lema verifikasi, $\\tau(M_e, w) \\to \\alpha(M_e, w)$ valid: $\\tau(M_e, w)$ memuat $Q_{q_0}(\\overline{1}, \\overline{0})$, dan dari aksioma $\\forall x\\,(x < x')$ serta $\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0}))$ diperoleh $S_0(\\overline{1}, \\overline{0})$. Karena $\\langle q_0, 0 \\rangle \\in X$, keduanya mengakibatkan $\\alpha(M_e, w)$. Bila $D$ ada, $E \\frown D$ pada $(e, w)$ mengeluarkan $1$. Bandingkan dengan mesin yang punya instruksi $\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle$, sehingga pada $w$ kosong ia bergerak ke kanan selamanya: kalimatnya tidak valid, dan $E \\frown D$ mengeluarkan $0$.",
+        "formula": "Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_0(\\overline{1}, \\overline{0}) \\vDash \\alpha(M_e, w)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Mana yang Mustahil",
+        "body": "Tentukan mesin mana yang bisa ada: (a) mesin yang menerima $e$ dan $w$ lalu menulis $\\tau(M_e, w) \\to \\alpha(M_e, w)$; (b) mesin yang selalu berhenti dan mengeluarkan $1$ tepat bila $\\lnot \\psi$ valid; (c) mesin yang berhenti dengan $1$ tepat bila $\\psi$ tak terpenuhkan dan tidak berhenti bila tidak; (d) mesin yang selalu berhenti dan menjawab benar apakah $\\psi$ terpenuhkan. Untuk yang mustahil, tunjukkan mesin mustahil mana yang akan diperoleh darinya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Konsekuensi dari Himpunan Berhingga",
+        "body": "Tunjukkan bahwa tak ada mesin Turing yang, diberi kalimat $\\varphi_1, \\dots, \\varphi_n$ dan $\\psi$, selalu berhenti dan mengeluarkan $1$ tepat bila $\\{A_1, \\dots, \\varphi_n\\} \\vDash \\psi$. Petunjuk: untuk $n = 0$, ini masalah keputusan; atau pakai $\\{A_1, \\dots, \\varphi_n\\} \\vDash \\psi \\iff \\vDash (\\varphi_1 \\land \\dots \\land \\varphi_n) \\to \\psi$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Tulis Ulang Pembalik",
+        "body": "Gambarkan dengan kata-kata (atau dengan diagram keadaan, mengikuti bagian menggabungkan mesin) mesin pembungkus dalam bukti akibat: penggeser satu petak, penulis $\\lnot$ di petak $1$, mesin $S$, dan pembalik keluaran di petak $1$. Mengapa mesin gabungan ini selalu berhenti bila $S$ selalu berhenti?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Mesin Pita di Tanjung Isuy",
+        "body": "Di cerita topik ini, Mesin Pita koperasi adalah mesin Turing, lembar pola bernomor adalah $M_e$, dan lampu menara yang menyala adalah berhentinya mesin. Kalimat babad adalah $\\tau(M_e, w)$, dan kalimat \"lampu menara kelak menyala\" adalah $\\alpha(M_e, w)$. Kotak Penimbang Pak Hendra adalah $D$, Juru Tulis adalah $E$, dan rangkaian keduanya adalah Penilik Menara, yaitu $E \\frown D$ yang akan menghitung $h(e, w)$. Kotak Pemenuh adalah $S$, Pembalik adalah pembungkus dalam bukti akibat, dan Pencari Bukti adalah $E'$ yang mencacah derivasi. Ucapan Ibu Lusia, \"kain yang belum jadi semalam belum tentu tak akan jadi\", adalah ketaksimetrisan semi-keterputusan.",
+        "formula": "(E \\frown D)(e, w) = h(e, w)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Decision Problem is Unsolvable}\n\n\\begin{thm}\n\\ollabel{thm:decision-prob}\nThe decision problem is unsolvable: There is no Turing machine~$D$,\nwhich when started on a tape that contains !!a{sentence}~$!B$ of\nfirst-order logic as input, eventually halts, and outputs~$1$ iff\n$!B$ is valid and $0$ otherwise.\n\\end{thm}\n\n\\begin{proof}\nSuppose the decision problem were solvable, i.e., suppose there were a\nTuring machine~$D$. Then we could solve the halting problem as\nfollows. We construct a Turing machine~$E$ that, given as input the\nnumber~$e$ of Turing machine~$M_e$ and input~$w$, computes the\ncorresponding !!{sentence}~$!T(M_e, w) \\lif !E(M_e, w)$ and halts,\nscanning square~$1$, the first square of its output.  The machine $E \\concat D$\nwould then, given input $e$ and $w$, first compute~$!T(M_e, w) \\lif\n!E(M_e, w)$ and then run the decision problem machine~$D$ on that\ninput.  $D$ halts with output~$1$ iff $!T(M_e, w) \\lif !E(M_e, w)$ is\nvalid and outputs~$0$ otherwise. By \\olref[ver]{lem:halt-if-valid} and\n\\olref[ver]{lem:valid-if-halt}, $!T(M_e, w) \\lif !E(M_e, w)$ is valid\niff $M_e$ halts on input~$w$. Thus, $E\\concat D$, given input $e$ and\n$w$ halts with output~$1$ iff $M_e$ halts on input~$w$ and halts with\noutput~$0$ otherwise. In other words, $E \\concat D$ would solve the\nhalting problem.  But we know, by \\olref[hal]{thm:halting-problem},\nthat no such Turing machine can exist.\n\\end{proof}\n\n\\begin{cor}\\ollabel{cor:undecidable-sat}%\nIt is undecidable if an arbitrary !!{sentence} of first-order logic is satisfiable.\n\\end{cor}\n\n\\begin{proof}\n  Suppose satisfiability were decidable by a Turing machine~$S$. Then\n  we could solve the decision problem as follows: Given\n  !!a{sentence}~$!B$ as input, move $!B$ to the right one square.\n  Return to square~$1$ and write the symbol~$\\lnot$.\n\n  Now run the Turing machine~$S$. It eventually halts with output\n  either $1$ (if $\\lnot !B$ is satisfiable) or~$0$ (if $\\lnot !B$ is\n  unsatisfiable) on the tape. If there is a~$\\TMstroke$ on square~$1$,\n  erase it; if square~$1$ is empty, write a~$\\TMstroke$, then halt.\n\n  This Turing machine always halts, and its output is~$1$ iff $\\lnot\n  !B$ is unsatisfiable and $0$~otherwise. Since $!B$ is valid iff\n  $\\lnot !B$~is unsatisfiable, the machine outputs~$1$ iff $!B$ is\n  valid, and $0$~otherwise, i.e., it would solve the decision problem.\n\\end{proof}\n\n\\begin{explain}\nSo there is no Turing machine which always gives a\ncorrect ``yes'' or ``no'' answer to the question ``Is $!B$ a valid\n!!{sentence} of first-order logic?'' However, there \\emph{is} a Turing\nmachine that always gives a correct ``yes'' answer---but simply does\nnot halt if the answer is ``no.'' This follows from the soundness and\ncompleteness theorem of first-order logic, and the fact that\n!!{derivation}s can be effectively enumerated.\n\\end{explain}\n\n\\begin{thm}\n  \\ollabel{thm:valid-ce}%\n  Validity of first-order !!{sentence}s is semi-decidable: There is a\n  Turing machine~$E$, which when started on a tape that contains\n  !!a{sentence}~$!B$ of first-order logic as input, eventually\n  halts and outputs~$1$ iff $!B$ is valid, but does not halt\n  otherwise.\n\\end{thm}\n\n\\begin{proof}\n  All possible !!{derivation}s of first-order logic can be generated,\n  one after another, by an effective algorithm.  The machine~$E$ does\n  this, and when it finds !!a{derivation} that shows that $\\Proves\n  !B$, it halts with output~$1$. By the soundness theorem, if $E$\n  halts with output~$1$, it's because~$\\Entails !B$. By the\n  completeness theorem, if $\\Entails !B$ there is !!a{derivation} that\n  shows that~$\\Proves !B$. Since $E$ systematically generates all\n  possible !!{derivation}s, it will eventually find one that\n  shows~$\\Proves !B$, so will eventually halt with output~$1$.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Decision Problem is Unsolvable",
+        "text": "There is no Turing machine that, given a first-order sentence on its tape, always halts with output 1 if the sentence is valid and 0 otherwise. Otherwise, chaining it after a machine that writes τ(M_e, w) → α(M_e, w) would solve the halting problem.",
+        "formula": "E \\frown D"
+      },
+      {
+        "heading": "The Corollary",
+        "text": "Satisfiability of first-order sentences is undecidable: a satisfiability decider, run on ¬ψ with its output flipped, would decide validity, since ψ is valid iff ¬ψ is unsatisfiable.",
+        "formula": "\\vDash \\psi \\iff \\lnot \\psi \\text{ tak terpenuhkan}"
+      },
+      {
+        "heading": "Yes Without No",
+        "text": "Some Turing machine always gives a correct yes answer about validity but simply fails to halt when the answer is no, by soundness, completeness, and the effective enumerability of derivations.",
+        "formula": "\\vdash \\psi \\iff \\vDash \\psi"
+      },
+      {
+        "heading": "Validity is Semi-Decidable",
+        "text": "A machine that systematically generates all derivations halts with output 1 exactly on valid sentences and runs forever on the others.",
+        "formula": "E'(\\psi) = 1 \\iff \\vDash \\psi"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1676 @@
+{
+  "sectionId": "tur-mac-dis",
+  "slug": "mesin-berdisiplin",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Selalu Pulang ke Papan Pertama",
+  "originalTitle": "Disciplined Machines",
+  "texPath": "content/turing-machines/machines-computations/disciplined-machines.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/disciplined-machines.tex",
+  "concepts": [
+    {
+      "id": "dis-recap-machine",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Mesin Turing dan Fungsi Transisinya",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+      "summary": "Mesin Turing $M$ terdiri atas himpunan berhingga keadaan $Q$, abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0$, dan fungsi transisi parsial $\\delta$. Instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ berbunyi: dalam keadaan $q$ sambil membaca $\\sigma$, tulis $\\sigma'$, geser kepala ke arah $D$, lalu masuk ke keadaan $q'$.",
+      "connectionNote": "Si Titi, robot penyulut pelita rakitan Selfina di Kampung Enggros, membaca satu pelita di petak tempat ia berdiri, menyalakan atau memadamkannya, bergeser satu petak di rel pagar titian, lalu memutar jarum keadaan di dadanya menurut papan instruksi dari pasak rotan."
+    },
+    {
+      "id": "dis-recap-halt",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Berhenti dan Keluaran",
+      "formula": "C = \\triangleright \\frown O \\frown 0^j",
+      "summary": "Mesin berhenti pada konfigurasi $\\langle C, m, q \\rangle$ bila $\\sigma$ adalah simbol di petak $m$ dan $\\delta(q, \\sigma)$ tak terdefinisi. Keluarannya adalah untai $O$ yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. Di mana kepala berada saat berhenti tidak memengaruhi keluaran.",
+      "connectionNote": "Di titian, keluaran adalah deretan pelita yang menyala dan padam mulai dari papan pertama sampai pelita menyala yang terakhir. Pelita padam di ujung kanan tidak dihitung."
+    },
+    {
+      "id": "dis-recap-h",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Keadaan Berhenti Tunggal",
+      "formula": "h \\in Q, \\quad \\delta(h, \\sigma) \\text{ tak terdefinisi untuk setiap } \\sigma",
+      "summary": "Di bagian Keadaan Berhenti kita bertemu mesin yang punya satu keadaan berhenti $h$ yang ditetapkan. Mesin seperti itu dijamin berhenti di keadaan $h$, bila ia berhenti sama sekali. Naskah menyebut mesin semacam ini lebih \"berdisiplin\" daripada mesin Turing pada umumnya.",
+      "connectionNote": "Dulu Si Titi bisa berhenti dalam keadaan apa saja, sehingga tak ada yang tahu apakah ia sudah selesai atau macet. Selfina lalu memasang satu tanda selesai: tifa di menara dermaga yang dipukul sekali, hanya oleh keadaan h."
+    },
+    {
+      "id": "dis-endmarker",
+      "kind": "Penjelasan",
+      "label": "Penanda Ujung Pita di Petak 0",
+      "formula": "\\text{petak } 0 \\text{ berisi } \\triangleright",
+      "summary": "Konfigurasi awal mesin untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$: petak $0$ berisi penanda ujung pita $\\triangleright$, kepala mulai di petak $1$, dan $0$ di ujung menjamin petak $1$ ada walaupun masukannya kosong. Definisi mesin Turing sejauh ini tidak melarang mesin menghapus $\\triangleright$ dengan menulis simbol lain di petak $0$.",
+      "connectionNote": "Petak 0 adalah dermaga dengan tiang pangkal berukir, papan segitiga yang menandai awal titian. Lengan Si Titi sebenarnya bisa mencabut papan itu dan menggantungkan pelita di sana, dan sekali Melki pernah membuatnya begitu."
+    },
+    {
+      "id": "dis-left-edge",
+      "kind": "Penjelasan",
+      "label": "Melangkah ke Kiri dari Petak 0",
+      "formula": "D = L,\\; m = 0 \\implies m' = 0",
+      "summary": "Naskah juga belum melarang mesin mencoba bergerak ke kiri dari petak $0$. Menurut definisi kita, kepala tetap berada di petak $0$ dalam kasus itu. Definisi lain dalam kepustakaan justru membuat mesin berhenti di sana. Mesin berdisiplin menghindari kasus ini sama sekali.",
+      "connectionNote": "Di kiri dermaga hanya ada air teluk. Bila papan instruksi menyuruh Si Titi melangkah ke kiri dari dermaga, ganjal besi di ujung rel menahannya di tempat. Bapa Tua Yakob tetap tak suka melihatnya: robot yang mencoba melangkah ke laut adalah robot yang tidak tahu diri."
+    },
+    {
+      "id": "dis-square-one",
+      "kind": "Penjelasan",
+      "label": "Berhenti di Petak 1",
+      "formula": "\\text{berhenti} \\implies m = 1",
+      "summary": "Kadang kita ingin bisa menganggap bahwa sebuah mesin Turing, bila berhenti, berhenti di petak $1$, tepat di tempat sebuah mesin baru akan memulai kerjanya. Dengan begitu, mesin berikutnya bisa langsung membaca keluaran dari awal.",
+      "connectionNote": "Si Kole, robot perahu milik Kaka Frans, selalu mulai membaca pelita dari papan pertama untuk menghitung berapa rumah yang menunggu perahu malam. Bila Si Titi berhenti di tengah titian, Si Kole membaca dari tempat yang salah."
+    },
+    {
+      "id": "dis-definition",
+      "kind": "Definisi",
+      "label": "Mesin Berdisiplin",
+      "formula": "M \\text{ berdisiplin} \\iff (1)\\,\\text{satu } h \\;\\land\\; (2)\\,\\text{berhenti di petak } 1 \\;\\land\\; (3)\\,\\triangleright \\text{ tak dihapus} \\;\\land\\; (4)\\,\\text{tak ke kiri dari petak } 0",
+      "summary": "Mesin Turing $M$ disebut berdisiplin jika dan hanya jika (1) ia punya satu keadaan berhenti $h$ yang ditetapkan, (2) bila berhenti, ia berhenti sambil membaca petak $1$, (3) ia tak pernah menghapus simbol $\\triangleright$ di petak $0$, dan (4) ia tak pernah mencoba bergerak ke kiri dari petak $0$.",
+      "connectionNote": "Empat aturan Bapa Tua Yakob untuk penyulut pelita: satu tanda selesai, pulang ke papan satu, jangan cabut papan pangkal, jangan langkahi dermaga ke laut."
+    },
+    {
+      "id": "dis-add-h",
+      "kind": "Penjelasan",
+      "label": "Menambahkan Keadaan Berhenti",
+      "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\;\\leadsto\\; \\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+      "summary": "Setiap mesin Turing bisa diubah menjadi mesin dengan perilaku yang sama tetapi punya keadaan berhenti yang ditetapkan. Caranya: tambahkan keadaan baru $h$, lalu tambahkan instruksi $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya semula tak terdefinisi. Instruksi itu tidak mengubah pita dan tidak menggeser kepala; ia hanya memindahkan mesin ke $h$.",
+      "connectionNote": "Selfina menambahkan satu pasak baru di papan instruksi untuk setiap lubang yang kosong: \"bila di sini kau bingung, jangan ubah apa-apa, putar jarum ke tifa\"."
+    },
+    {
+      "id": "dis-walk-home",
+      "kind": "Penjelasan",
+      "label": "Membawa Kepala Pulang ke Petak 1",
+      "formula": "\\text{ke kiri sampai } \\triangleright, \\text{ lalu satu petak ke kanan, lalu berhenti}",
+      "summary": "Benar, meskipun membosankan untuk dibuktikan, bahwa setiap mesin Turing $M$ bisa diubah menjadi mesin Turing berdisiplin $M'$ yang berhenti pada masukan yang sama dan menghasilkan keluaran yang sama. Misalnya, bila mesin berhenti tidak di petak $1$, kita bisa menambahkan instruksi agar kepala bergerak ke kiri sampai menemukan penanda ujung pita, lalu bergerak satu petak ke kanan, lalu berhenti.",
+      "connectionNote": "Kebiasaan Bapa Tua Yakob selama tiga puluh tahun: sesudah pelita terakhir menyala, ia berjalan mundur di titian sampai tangannya menyentuh tiang pangkal, lalu maju satu papan dan duduk di sana."
+    },
+    {
+      "id": "dis-rest",
+      "kind": "Penjelasan",
+      "label": "Syarat Lain Diserahkan kepada Pembaca",
+      "formula": "(3)\\ \\triangleright \\text{ tak dihapus}, \\quad (4)\\ \\text{tak ke kiri dari petak } 0",
+      "summary": "Naskah hanya menunjukkan cara memenuhi syarat (1) dan syarat (2). Untuk syarat (3) dan (4), naskah berkata: kami serahkan kepadamu untuk memikirkan bagaimana syarat-syarat lainnya bisa ditangani. Jadi proposisi tentang padanan berdisiplin dinyatakan tanpa bukti lengkap.",
+      "connectionNote": "Selfina menulis di buku catatannya: aturan satu dan dua sudah ada caranya; aturan tiga dan empat, pikirkan sendiri, kata naskah."
+    },
+    {
+      "id": "dis-adder-original",
+      "kind": "Contoh",
+      "label": "Ingatan: Mesin Penjumlah dari Bagian Bilangan Unar",
+      "formula": "\\delta(q_0, 1) = \\langle q_0, 1, R\\rangle,\\ \\delta(q_0, 0) = \\langle q_1, 1, N\\rangle,\\ \\delta(q_1, 1) = \\langle q_1, 1, R\\rangle,\\ \\delta(q_1, 0) = \\langle q_2, 0, L\\rangle,\\ \\delta(q_2, 1) = \\langle q_2, 0, N\\rangle",
+      "summary": "Mesin penjumlah menghitung $f(n, m) = n + m$. Ia mulai dengan dua blok $1^n$ dan $1^m$ yang dipisahkan satu $0$, menulis $1$ di petak pemisah, berjalan ke ujung kanan blok, lalu menghapus $1$ yang terakhir. Ia berhenti dalam keadaan $q_2$ sambil membaca $0$, di petak $n + m + 1$, jadi biasanya bukan di petak $1$.",
+      "connectionNote": "Program pertama Si Titi menyambung dua deret pelita, milik rumah Mama Ruth dan milik rumah tetangga, menjadi satu deret. Hasilnya benar, tetapi Si Titi berhenti jauh di tengah titian."
+    },
+    {
+      "id": "dis-adder-disc",
+      "kind": "Contoh",
+      "label": "Mesin Penjumlah Berdisiplin",
+      "formula": "\\delta(q_2, 1) = \\langle q_3, 0, L\\rangle,\\quad \\delta(q_3, 1) = \\langle q_3, 1, L\\rangle,\\quad \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R\\rangle",
+      "summary": "Naskah mengubah mesin penjumlah menjadi mesin berdisiplin dengan keadaan $q_0, q_1, q_2, q_3, h$. Tiga instruksi pertama tetap. Sesudah menghapus $1$ terakhir, mesin tidak lagi diam di $q_2$ tetapi bergeser ke kiri masuk $q_3$. Di $q_3$ ia terus ke kiri melewati semua $1$, dan ketika membaca $\\triangleright$ ia menulis kembali $\\triangleright$, bergeser ke kanan, dan masuk $h$.",
+      "connectionNote": "Program baru Si Titi: sesudah memadamkan pelita terakhir, berjalan mundur melewati semua pelita menyala sampai bertemu tiang pangkal, maju satu papan, lalu tifa dipukul sekali."
+    },
+    {
+      "id": "dis-trace",
+      "kind": "Contoh",
+      "label": "Jejak Konfigurasi untuk 2 + 1",
+      "formula": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to \\cdots \\to \\langle \\triangleright 11100, 1, h \\rangle",
+      "summary": "Pada masukan $1101$, yaitu $1^2 \\frown 0 \\frown 1^1$, mesin penjumlah berdisiplin melewati dua belas konfigurasi $C_0, \\dots, C_{11}$ dan berhenti sesudah $11$ langkah dalam konfigurasi $\\langle \\triangleright 11100, 1, h \\rangle$. Keluarannya $111 = 1^3$, dan kepala membaca petak $1$.",
+      "connectionNote": "Malam uji coba di titian: dua pelita Mama Ruth, satu papan gelap, satu pelita tetangga. Sebelas langkah kemudian tiga pelita menyala bersambung, Si Titi berdiri di papan satu, dan tifa berbunyi."
+    },
+    {
+      "id": "dis-check",
+      "kind": "Penjelasan",
+      "label": "Memeriksa Empat Syarat pada Penjumlah Berdisiplin",
+      "formula": "\\delta(h, \\sigma)\\uparrow,\\quad \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+      "summary": "Satu-satunya keadaan tanpa instruksi yang tercapai adalah $h$, jadi syarat (1) terpenuhi. Mesin hanya masuk $h$ lewat $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$, yaitu dari petak $0$ ke petak $1$, jadi syarat (2) terpenuhi. Satu-satunya instruksi yang membaca $\\triangleright$ menulis $\\triangleright$ lagi dan bergerak ke kanan, jadi syarat (3) dan (4) juga terpenuhi.",
+      "connectionNote": "Bapa Tua Yakob memeriksa papan instruksi pasak demi pasak dan mengangguk: tak ada pasak yang menyuruh mencabut papan pangkal, dan tak ada pasak yang menyuruh melangkah ke laut."
+    },
+    {
+      "id": "dis-zero",
+      "kind": "Contoh",
+      "label": "Kasus 0 + 0",
+      "formula": "\\langle \\triangleright 00, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 1, q_1 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 10, 1, q_2 \\rangle \\to \\langle \\triangleright 00, 0, q_3 \\rangle \\to \\langle \\triangleright 00, 1, h \\rangle",
+      "summary": "Untuk $n = m = 0$ masukannya hanya satu $0$, jadi konfigurasi awalnya $\\langle \\triangleright 00, 1, q_0 \\rangle$: $0$ pemisah disusul $0$ penutup. Mesin menulis $1$, berjalan ke kanan, kembali, menghapus $1$ itu sambil bergeser ke petak $0$, lalu membaca $\\triangleright$ dan pindah ke petak $1$ dalam keadaan $h$. Keluarannya untai kosong, yaitu $1^0$, sesudah $5$ langkah.",
+      "connectionNote": "Malam tanpa pelita sama sekali: Si Titi menyalakan satu pelita lalu memadamkannya lagi, pulang ke dermaga, maju satu papan, dan tifa tetap berbunyi."
+    },
+    {
+      "id": "dis-prop",
+      "kind": "Proposisi",
+      "label": "Setiap Mesin Punya Padanan Berdisiplin",
+      "formula": "\\forall M\\, \\exists M' \\text{ berdisiplin} \\; (M' \\text{ berhenti dengan keluaran } O \\iff M \\text{ berhenti dengan keluaran } O)",
+      "summary": "Untuk setiap mesin Turing $M$ ada mesin Turing berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti. Naskah hanya memberi gagasan buktinya, bukan bukti lengkap.",
+      "connectionNote": "Kaka Frans bertanya apakah setiap program lama Si Titi bisa didisiplinkan. Selfina menjawab ya, tanpa mengubah satu pun pelita yang dihasilkan program itu."
+    },
+    {
+      "id": "dis-corollary",
+      "kind": "Proposisi",
+      "label": "Khususnya: Fungsi Terhitung oleh Mesin Berdisiplin",
+      "formula": "f\\colon \\mathbb{N}^n \\to \\mathbb{N} \\text{ terhitung oleh mesin Turing} \\implies f \\text{ terhitung oleh mesin Turing berdisiplin}",
+      "summary": "Karena padanan berdisiplin berhenti pada masukan yang sama dengan keluaran yang sama, setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin Turing berdisiplin. Pembatasan menjadi berdisiplin tidak mengurangi apa yang bisa dihitung.",
+      "connectionNote": "Apa pun pola pelita yang bisa dibuat Si Titi yang lama, Si Titi yang berdisiplin juga bisa membuatnya, lalu pulang ke papan satu."
+    },
+    {
+      "id": "dis-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Disiplin Berguna",
+      "formula": "M \\text{ berhenti di } \\langle C, 1, h \\rangle \\;\\leadsto\\; M' \\text{ mulai di } \\langle C, 1, q'_0 \\rangle",
+      "summary": "Mesin berdisiplin berhenti dalam bentuk yang mirip konfigurasi awal: penanda ujung masih di petak $0$, kepala di petak $1$, dan hanya ada satu keadaan tempat ia berhenti. Ini memudahkan menyambung mesin lain sesudahnya. Bagian berikutnya, Menggabungkan Mesin Turing, memakai sifat ini.",
+      "connectionNote": "Begitu tifa berbunyi dan Si Titi berdiri di papan satu, Si Kole bisa langsung mulai membaca, seperti pelari estafet yang menerima tongkat di garis yang sama."
+    },
+    {
+      "id": "dis-prob-succ",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Mesin Berdisiplin untuk x + 1",
+      "formula": "f(x) = x + 1",
+      "summary": "Naskah meminta sebuah mesin berdisiplin yang menghitung $f(x) = x + 1$. Satu jawaban yang mungkin (pengayaan, bukan dari naskah): $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, \\triangleright, R \\rangle$.",
+      "connectionNote": "Melki meminta satu pelita tambahan untuk rumah tamu di ujung deret. Si Titi berjalan ke ujung, menyalakan satu pelita lagi, lalu pulang."
+    },
+    {
+      "id": "dis-prob-copier",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Penyalin",
+      "formula": "1^n \\;\\longmapsto\\; 1^n \\frown 0 \\frown 1^n",
+      "summary": "Naskah meminta mesin berdisiplin yang, bila dijalankan pada masukan $1^n$, menghasilkan keluaran $1^n \\frown 0 \\frown 1^n$. Gagasan satu jawaban (pengayaan): tandai satu $1$ dengan menggantinya menjadi $0$, berjalan ke kanan melewati pemisah, tambahkan satu $1$ di ujung salinan, kembali, pulihkan tanda, ulangi; bila tak ada $1$ lagi yang belum disalin, pulang ke petak $1$.",
+      "connectionNote": "Kampung seberang ingin deret pelita yang sama persis dengan deret Enggros, dipisah satu papan gelap. Si Titi memadamkan sementara satu pelita sebagai penanda supaya tidak lupa sampai di mana ia menyalin."
+    },
+    {
+      "id": "dis-enrich-left",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Syarat (4) bila Penanda Hanya di Petak 0",
+      "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, L \\rangle \\;\\leadsto\\; \\delta(q, \\triangleright) = \\langle q', \\triangleright, N \\rangle",
+      "summary": "Ini bukan dari naskah. Andaikan $\\triangleright$ hanya pernah muncul di petak $0$ dan tak pernah dihapus. Maka setiap instruksi yang membaca $\\triangleright$ dijalankan di petak $0$. Bila instruksi itu bergerak ke kiri, kepala toh tetap di petak $0$ menurut definisi kita, jadi mengganti $L$ dengan $N$ tidak mengubah perilaku mesin sama sekali, tetapi kini syarat (4) terpenuhi.",
+      "connectionNote": "Selfina mengganti pasak \"ke kiri\" di lubang tiang pangkal dengan pasak \"diam\": Si Titi berdiri di tempat yang sama, tetapi tak lagi terlihat seperti mau terjun ke laut."
+    },
+    {
+      "id": "dis-trap-h",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Satu Keadaan Berhenti Belum Berarti Berdisiplin",
+      "formula": "\\text{syarat } (1) \\not\\Rightarrow \\text{syarat } (2)",
+      "summary": "Mesin yang dibuat dengan menambahkan $h$ untuk setiap pasangan tak terdefinisi memenuhi syarat (1), tetapi ia berhenti di petak yang sama dengan mesin aslinya, yang bisa jauh dari petak $1$. Keempat syarat berdiri sendiri-sendiri dan harus diperiksa satu per satu.",
+      "connectionNote": "Tifa yang berbunyi belum berarti Si Titi sudah di papan satu. Kaka Frans pernah menunggu di dermaga, mendengar tifa, lalu mendapati Si Titi berdiri di depan rumah kesembilan."
+    },
+    {
+      "id": "dis-trap-power",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Berdisiplin Tidak Menambah Daya Hitung",
+      "formula": "\\{f \\mid f \\text{ terhitung oleh mesin berdisiplin}\\} = \\{f \\mid f \\text{ terhitung oleh mesin Turing}\\}",
+      "summary": "Setiap mesin berdisiplin adalah mesin Turing, dan menurut proposisi setiap fungsi terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin. Jadi kedua kelas fungsi itu sama. Disiplin adalah soal kerapian yang memudahkan kerja berikutnya, bukan soal kekuatan baru.",
+      "connectionNote": "Bapa Tua Yakob: pulang ke papan satu tidak membuatmu bisa menyalakan lebih banyak pelita. Ia membuat orang sesudahmu bisa langsung bekerja."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 07",
+    "headline": "Selesai, Lalu Pulang ke Papan Pertama",
+    "subheadline": "Di Kampung Enggros, rumah-rumah panggung di atas Teluk Youtefa disambung titian papan, dan setiap senja pelita dinyalakan petak demi petak. Bapa Tua Yakob, penyulut pelita tiga puluh tahun, punya empat aturan: satu tanda selesai, pulang ke papan satu, jangan cabut papan pangkal, jangan langkahi dermaga ke laut. Ternyata keempatnya adalah definisi mesin Turing berdisiplin: satu keadaan berhenti h, berhenti di petak 1, tak pernah menghapus ▷ di petak 0, dan tak pernah bergerak ke kiri dari petak 0. Sesudah topik ini kamu bisa memeriksa apakah sebuah mesin berdisiplin, mengubah mesin biasa menjadi mesin berdisiplin dengan keluaran yang sama, menelusuri mesin penjumlah berdisiplin langkah demi langkah, dan merancang mesin berdisiplin sendiri untuk x + 1 dan penyalin.",
+    "heroImage": "/images/mesin-berdisiplin/hero.webp",
+    "takeaways": [
+      {
+        "title": "Empat syarat disiplin",
+        "detail": "Mesin Turing $M$ berdisiplin jika dan hanya jika (1) punya satu keadaan berhenti $h$ yang ditetapkan, (2) bila berhenti, berhenti sambil membaca petak $1$, (3) tak pernah menghapus $\\triangleright$ di petak $0$, dan (4) tak pernah mencoba bergerak ke kiri dari petak $0$."
+      },
+      {
+        "title": "Menambahkan keadaan berhenti",
+        "detail": "Tambahkan keadaan baru $h$ dan instruksi $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya tak terdefinisi. Mesin baru berhenti tepat ketika mesin lama berhenti, dengan pita yang sama, tetapi selalu di $h$."
+      },
+      {
+        "title": "Pulang ke petak 1",
+        "detail": "Bila mesin berhenti bukan di petak $1$, tambahkan instruksi agar kepala bergerak ke kiri sampai menemukan $\\triangleright$, lalu satu petak ke kanan, lalu berhenti. Pita tidak berubah, jadi keluarannya tetap sama."
+      },
+      {
+        "title": "Penjumlah yang berdisiplin",
+        "detail": "Mesin penjumlah dari bagian Bilangan Unar berhenti di petak $n + m + 1$ dalam keadaan $q_2$. Versi berdisiplinnya menambah keadaan $q_3$ yang berjalan pulang dan berhenti di $\\langle C, 1, h \\rangle$. Pada masukan $1^2 0 1^1$ ia berhenti sesudah $11$ langkah dengan keluaran $1^3$."
+      },
+      {
+        "title": "Setiap mesin punya padanan berdisiplin",
+        "detail": "Untuk setiap mesin Turing $M$ ada mesin berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti. Jadi setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin."
+      },
+      {
+        "title": "Disiplin untuk kerja berikutnya",
+        "detail": "Disiplin tidak menambah daya hitung. Gunanya adalah kerapian: mesin berhenti dalam bentuk yang mirip konfigurasi awal, sehingga mesin lain bisa langsung menyambung. Itu yang dipakai di bagian berikutnya, Menggabungkan Mesin Turing."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Penyulut Pelita yang Selalu Pulang",
+      "body": "Di Teluk Youtefa, Jayapura, Kampung Enggros dan Kampung Tobati berdiri di atas air. Rumah-rumah panggungnya disambung titian papan yang panjang, dan perahu dayung ditambatkan di bawah lantai. Dulu, sebelum lampu listrik merata, setiap senja seorang penyulut pelita berjalan di titian dan menyalakan pelita satu per satu.\nBapa Tua Yakob melakukan pekerjaan itu tiga puluh tahun. Cucunya masih ingat kebiasaannya: sesudah pelita terakhir menyala, ia tidak duduk di tempat ia selesai. Ia berjalan mundur sampai tangannya menyentuh tiang pangkal berukir di dermaga, lalu maju satu papan dan duduk di sana. \"Supaya yang datang sesudah sa tahu di mana mulai,\" katanya.\nTopik ini membahas kebiasaan yang sama untuk mesin Turing. Mesin yang berdisiplin hanya berhenti di satu keadaan $h$, berhenti sambil membaca petak $1$, tak pernah menghapus penanda ujung $\\triangleright$, dan tak pernah mencoba melangkah ke kiri dari petak $0$. Kita akan melihat bahwa setiap mesin bisa dibuat berdisiplin tanpa mengubah keluarannya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: penjumlah lama yang berhenti di tengah titian ↔ penjumlah berdisiplin yang pulang ke papan satu",
+      "initialTex": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{7} \\langle \\triangleright 11100, 4, q_2 \\rangle \\qquad (\\text{berhenti di petak } 4)",
+      "swappedTex": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{11} \\langle \\triangleright 11100, 1, h \\rangle \\qquad (\\text{berhenti di petak } 1)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Teluk Youtefa, Jayapura",
+        "title": "Titian Berpelita di Atas Teluk",
+        "analogy": "Senja di Kampung Enggros. Air teluk berwarna tembaga, Jembatan Merah Youtefa melengkung di kaki langit, dan perahu-perahu dayung pulang dari bakau. Titian papan menghubungkan rumah demi rumah. Di sepanjang pagar titian, setiap petak punya satu kait pelita. Kini yang menyalakannya bukan lagi Bapa Tua Yakob, tetapi Si Titi, robot dari kayu besi, rotan, dan kuningan rakitan cucunya, Selfina. Si Titi berjalan di rel pagar titian, membaca satu pelita, menyalakan atau memadamkannya, lalu bergeser satu petak.",
+        "explanation": "Ini bagian ketujuh bab Komputasi Mesin Turing. Kita sudah tahu apa itu mesin Turing, konfigurasi dan komputasi, bilangan unar, dan keadaan berhenti.\nBagian ini menambahkan satu gagasan yang kecil tetapi sangat berguna: mesin yang berdisiplin. Mesin seperti itu berhenti dengan rapi, di tempat yang bisa ditebak, tanpa merusak penanda ujung pita. Sesudah topik ini kamu bisa memeriksa keempat syarat disiplin pada sebuah mesin, mengubah mesin biasa menjadi mesin berdisiplin, menelusuri penjumlah berdisiplin langkah demi langkah, dan merancang mesin berdisiplin sendiri.",
+        "formula": "M \\text{ berdisiplin} \\iff \\text{satu } h,\\ \\text{berhenti di petak } 1,\\ \\triangleright \\text{ utuh},\\ \\text{tak ke kiri dari petak } 0",
+        "formulaCaption": "Empat syarat dalam satu baris. Di akhir topik ini setiap syaratnya akan terasa seperti kebiasaan yang wajar.",
+        "image": "/images/mesin-berdisiplin/hero.webp",
+        "imageCaption": "Senja di Teluk Youtefa: titian papan Kampung Enggros dengan pelita-pelita yang menyala petak demi petak, Si Titi di rel pagar titian, tiang pangkal berukir di dermaga, dan Jembatan Merah di kejauhan."
+      },
+      {
+        "id": "sec-recap-machine",
+        "badge": "Ingatan · Mesin Turing",
+        "title": "Pita, Kepala, Keadaan, Instruksi",
+        "analogy": "Titian adalah pita. Setiap petak titian berisi satu simbol: pelita menyala berarti $1$, pelita padam berarti $0$, dan dermaga di ujung kiri berisi papan pangkal berukir, $\\triangleright$. Si Titi adalah kepala baca-tulis. Jarum kuningan di dadanya menunjuk keadaan, dan papan pasak rotan di punggungnya adalah daftar instruksi.",
+        "explanation": "Ingat definisinya. Mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ terdiri atas himpunan berhingga keadaan $Q$, abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0 \\in Q$, dan fungsi transisi parsial $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nInstruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ berarti: bila mesin dalam keadaan $q$ dan kepala membaca $\\sigma$, tulis $\\sigma'$ di petak itu, geser kepala ke kiri ($L$), ke kanan ($R$), atau diam ($N$), lalu masuk keadaan $q'$. Di diagram, panah dari $q$ ke $q'$ diberi label $\\sigma, \\sigma', D$.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\qquad D \\in \\{L, R, N\\}",
+        "formulaCaption": "Satu pasak di papan instruksi: dalam keadaan ini, membaca pelita ini, lakukan ini, lalu pindah ke keadaan itu."
+      },
+      {
+        "id": "sec-recap-config",
+        "badge": "Ingatan · Konfigurasi",
+        "title": "Satu Potret Titian",
+        "analogy": "Setiap saat, keadaan seluruh pekerjaan bisa dipotret dengan tiga hal: deretan pelita dari dermaga sampai petak terjauh yang pernah dikunjungi, nomor petak tempat Si Titi berdiri, dan posisi jarum di dadanya.",
+        "explanation": "Konfigurasi mesin adalah tripel $\\langle C, m, q \\rangle$: $C$ untai simbol di pita dari petak $0$ sampai petak tak kosong atau petak terjauh yang pernah dikunjungi, $m < \\mathrm{len}(C)$ nomor petak yang sedang dibaca kepala, dan $q$ keadaan mesin.\nKonfigurasi awal untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$. Jadi setiap komputasi mulai dengan $\\triangleright$ di petak $0$ dan kepala di petak $1$; simbol $0$ di ujung menjamin petak $1$ ada walaupun masukannya kosong. Bila kepala bergeser ke kanan melewati ujung $C$, pita diperpanjang satu petak berisi $0$.",
+        "formula": "\\text{konfigurasi awal} = \\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle",
+        "formulaCaption": "Setiap malam dimulai dengan cara yang sama: papan pangkal di dermaga, Si Titi di papan satu, jarum di keadaan awal."
+      },
+      {
+        "id": "sec-recap-halt",
+        "badge": "Ingatan · Berhenti dan Keluaran",
+        "title": "Kapan Pekerjaan Selesai",
+        "analogy": "Si Titi berhenti ketika papan instruksinya tidak punya pasak untuk keadaan dan pelita yang sedang ia hadapi. Yang dihitung sebagai hasil adalah deretan pelita mulai dari papan satu sampai pelita menyala terakhir; papan-papan gelap sesudahnya diabaikan.",
+        "explanation": "Mesin berhenti sesudah $k$ langkah bila $C_k = \\langle C, m, q \\rangle$, simbol di petak $m$ adalah $\\sigma$, dan $\\delta(q, \\sigma)$ tak terdefinisi. Keluarannya adalah untai $O$ yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$.\nPerhatikan dua hal. Pertama, mesin bisa berhenti dalam keadaan apa saja, asalkan tak ada instruksi untuk pasangan keadaan-simbol saat itu. Kedua, posisi kepala saat berhenti tidak ikut menentukan keluaran. Dua kelonggaran inilah yang akan diketatkan oleh disiplin.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "formulaCaption": "Keluaran dibaca dari pita saja. Di mana Si Titi berdiri saat berhenti tidak tercatat di sini."
+      },
+      {
+        "id": "sec-recap-h",
+        "badge": "Ingatan · Keadaan Berhenti",
+        "title": "Satu Tanda Selesai",
+        "analogy": "Di bagian sebelumnya, Selfina menyadari masalah kecil: bila Si Titi diam, orang di dermaga tidak tahu apakah ia sudah selesai atau sedang bingung. Ia memasang satu tifa di menara dermaga yang hanya dipukul oleh satu posisi jarum.",
+        "explanation": "Di bagian Keadaan Berhenti kita bertemu mesin yang punya satu keadaan berhenti $h \\in Q$ yang ditetapkan: mesin masuk $h$ ketika pekerjaannya selesai, dan $h$ tidak punya instruksi apa pun. Mesin seperti itu dijamin berhenti di keadaan $h$, bila ia berhenti sama sekali.\nNaskah menyebut mesin dengan satu keadaan berhenti lebih \"berdisiplin\" daripada mesin Turing pada umumnya. Bagian ini memperluas gagasan itu: ada batasan lain yang bisa kita kenakan pada perilaku mesin.",
+        "formula": "\\delta(h, \\sigma) \\text{ tak terdefinisi untuk setiap } \\sigma \\in \\Sigma",
+        "formulaCaption": "Jarum di posisi tifa: tak ada lagi yang harus dikerjakan."
+      },
+      {
+        "id": "sec-why-discipline",
+        "badge": "Gagasan · Lebih Berdisiplin",
+        "title": "Empat Aturan Penyulut Pelita",
+        "analogy": "Bapa Tua Yakob tak pernah membaca buku logika, tetapi ia punya empat aturan untuk penyulut pelita. Satu: hanya ada satu tanda bahwa kau selesai. Dua: sesudah selesai, berdirilah di papan satu. Tiga: jangan pernah cabut papan pangkal. Empat: jangan pernah melangkah melewati dermaga ke laut.",
+        "explanation": "Definisi mesin Turing kita sejauh ini cukup longgar. Mesin boleh berhenti dalam banyak keadaan. Ia boleh berhenti di petak mana saja. Ia tidak dilarang menghapus penanda ujung pita $\\triangleright$ di petak $0$. Ia juga tidak dilarang mencoba bergerak ke kiri dari petak $0$.\nNaskah memperkenalkan batasan-batasan tambahan yang membuat perilaku mesin lebih berdisiplin. Masing-masing batasan itu sederhana, dan gabungannya diberi nama: mesin berdisiplin.",
+        "formula": "\\text{longgar: } \\delta(q, \\sigma)\\uparrow \\text{ di banyak } q,\\ \\text{berhenti di petak mana saja}",
+        "formulaCaption": "Yang longgar akan diketatkan satu per satu."
+      },
+      {
+        "id": "sec-endmarker",
+        "badge": "Penjelasan · Penanda Ujung Pita",
+        "title": "Jangan Cabut Papan Pangkal",
+        "analogy": "Papan pangkal di dermaga adalah papan segitiga berukir yang menandai awal titian. Lengan Si Titi sebenarnya bisa mencabutnya, seperti mencabut pelita dari kait. Suatu sore Melki, sepupu kecil Selfina, menyusun program yang menggantungkan pelita di tempat papan pangkal. Malam itu tak ada robot yang bisa menemukan awal titian.",
+        "explanation": "Penanda ujung pita $\\triangleright$ ditulis di petak $0$ pada konfigurasi awal. Ia memberi tahu mesin di mana pita berawal. Tetapi $\\triangleright$ hanyalah simbol di abjad $\\Sigma$, dan definisi kita tidak melarang instruksi seperti $\\delta(q, \\triangleright) = \\langle q', 1, N \\rangle$ yang menimpanya.\nBila $\\triangleright$ terhapus, mesin tak lagi bisa mengenali ujung kiri pita hanya dengan membaca. Prosedur seperti \"ke kiri sampai bertemu $\\triangleright$\" tak lagi bisa diandalkan.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma', D \\rangle \\text{ dengan } \\sigma' \\neq \\triangleright \\quad (\\text{dilarang bagi mesin berdisiplin})",
+        "formulaCaption": "Instruksi yang mencabut papan pangkal. Mesin berdisiplin tidak pernah menjalankannya.",
+        "image": "/images/mesin-berdisiplin/section-pangkal.webp",
+        "imageCaption": "Tiang pangkal di dermaga Enggros: papan segitiga berukir dari kayu besi di ujung kiri titian, rel pagar yang berakhir dengan ganjal besi, dan air teluk di baliknya."
+      },
+      {
+        "id": "sec-left-edge",
+        "badge": "Penjelasan · Ke Kiri dari Petak 0",
+        "title": "Di Balik Dermaga Hanya Ada Laut",
+        "analogy": "Rel pagar titian berakhir di dermaga dengan ganjal besi. Bila papan instruksi menyuruh Si Titi melangkah ke kiri ketika ia sudah di dermaga, ganjal itu menahannya: ia tetap di dermaga. Robot lain di kampung seberang dibuat berbeda; begitu mencoba melangkah ke laut, mesinnya mati di tempat.",
+        "explanation": "Definisi langkah komputasi berkata: bila $D = L$, maka $m' = m - 1$ asalkan $m > 0$, dan $m' = 0$ bila $m = 0$. Jadi menurut definisi kita, kepala yang mencoba bergerak ke kiri dari petak $0$ tetap berada di petak $0$.\nNaskah mencatat bahwa definisi lain dalam kepustakaan memilih jalan berbeda: mesin berhenti bila mencoba bergerak ke kiri dari petak $0$. Supaya hasil kita tidak bergantung pada pilihan itu, mesin berdisiplin tidak pernah mencobanya sama sekali.",
+        "formula": "D = L:\\quad m' = \\begin{cases} m - 1 & m > 0 \\\\ 0 & m = 0 \\end{cases}",
+        "formulaCaption": "Ganjal besi di ujung rel. Mesin berdisiplin tak pernah menguji ganjal itu."
+      },
+      {
+        "id": "sec-square-one",
+        "badge": "Penjelasan · Berhenti di Petak 1",
+        "title": "Si Kole Selalu Mulai dari Papan Satu",
+        "analogy": "Kaka Frans mengantar orang ke Pasar Hamadi dengan perahu malam. Robot perahunya, Si Kole, menghitung berapa rumah yang menunggu dengan membaca pelita mulai dari papan satu. Masalahnya, Si Titi sering berhenti di tengah titian, dan Si Kole harus menebak di mana Si Titi tadi selesai.",
+        "explanation": "Naskah berkata: kadang kita ingin bisa menganggap bahwa sebuah mesin Turing, bila berhenti, berhenti di petak $1$. Di petak itulah sebuah komputasi baru dimulai.\nBila mesin berhenti di petak $1$ dengan penanda $\\triangleright$ masih di petak $0$, maka konfigurasi akhirnya $\\langle \\triangleright \\frown O \\frown 0^j, 1, h \\rangle$ hampir sama bentuknya dengan konfigurasi awal untuk masukan $O$. Mesin berikutnya bisa langsung membaca keluaran itu sebagai masukannya.",
+        "formula": "\\langle \\triangleright \\frown O \\frown 0^j, 1, h \\rangle \\approx \\langle \\triangleright \\frown O \\frown 0, 1, q'_0 \\rangle",
+        "formulaCaption": "Akhir yang rapi menyerupai awal yang baru."
+      },
+      {
+        "id": "sec-definition",
+        "badge": "Definisi · Mesin Berdisiplin",
+        "title": "Empat Syarat dalam Satu Definisi",
+        "analogy": "Selfina menulis keempat aturan Bapa Tua Yakob di papan tulis bengkelnya di kolong rumah, lalu di bawahnya menyalin definisi dari naskah Open Logic. Kalimatnya hampir sama, hanya lebih kering.",
+        "explanation": "Mesin Turing $M$ disebut berdisiplin jika dan hanya jika:\n(1) ia punya satu keadaan berhenti $h$ yang ditetapkan;\n(2) bila berhenti, ia berhenti sambil membaca petak $1$;\n(3) ia tak pernah menghapus simbol $\\triangleright$ di petak $0$; dan\n(4) ia tak pernah mencoba bergerak ke kiri dari petak $0$.\nSyarat (2), (3), dan (4) berbicara tentang perilaku mesin pada setiap komputasi, bukan hanya tentang bentuk daftar instruksinya. Untuk memeriksanya kita harus memikirkan konfigurasi apa saja yang bisa dicapai.",
+        "formula": "(1)\\ \\text{satu } h \\qquad (2)\\ \\text{berhenti di petak } 1 \\qquad (3)\\ \\triangleright \\text{ tak dihapus} \\qquad (4)\\ \\text{tak ke kiri dari petak } 0",
+        "formulaCaption": "Empat aturan penyulut pelita, dalam bahasa mesin Turing."
+      },
+      {
+        "id": "sec-cond-one",
+        "badge": "Syarat (1) · Satu Keadaan Berhenti",
+        "title": "Hanya Satu Pukulan Tifa",
+        "analogy": "Bila Si Titi bisa berhenti di tiga posisi jarum yang berbeda, orang di dermaga harus hafal ketiganya. Dengan satu tifa untuk satu posisi jarum, cukup satu bunyi.",
+        "explanation": "Syarat (1) berarti ada keadaan $h$ yang tidak punya instruksi apa pun, dan mesin hanya pernah berhenti di $h$. Untuk setiap keadaan lain $q$ yang bisa dicapai bersama simbol $\\sigma$ yang bisa dibacanya, $\\delta(q, \\sigma)$ harus terdefinisi.\nIni sama dengan mesin di bagian Keadaan Berhenti, dengan satu perbedaan: di sana kita juga bertemu mesin dengan dua keadaan berhenti, satu untuk menerima dan satu untuk menolak. Mesin berdisiplin hanya punya satu.",
+        "formula": "M \\text{ berhenti di } \\langle C, m, q \\rangle \\implies q = h",
+        "formulaCaption": "Bunyi tifa adalah satu-satunya tanda selesai."
+      },
+      {
+        "id": "sec-cond-two",
+        "badge": "Syarat (2) · Berhenti di Petak 1",
+        "title": "Berdiri di Papan Satu Saat Tifa Berbunyi",
+        "analogy": "Saat tifa berbunyi, Si Titi harus berdiri tepat di papan satu, papan pertama sesudah dermaga.",
+        "explanation": "Syarat (2) berarti: bila $M$ berhenti pada konfigurasi $\\langle C, m, q \\rangle$, maka $m = 1$. Digabung dengan syarat (1), setiap konfigurasi berhenti berbentuk $\\langle C, 1, h \\rangle$.\nPerhatikan bahwa syarat ini tidak mengubah keluaran. Keluaran ditentukan oleh $C$ saja. Syarat (2) hanya mengatur di mana kepala menunggu.",
+        "formula": "\\text{konfigurasi berhenti} = \\langle C, 1, h \\rangle",
+        "formulaCaption": "Satu posisi jarum, satu papan."
+      },
+      {
+        "id": "sec-cond-three-four",
+        "badge": "Syarat (3) dan (4) · Petak 0 Dijaga",
+        "title": "Papan Pangkal Utuh, Laut Tak Disentuh",
+        "analogy": "Dua aturan terakhir Bapa Tua Yakob menjaga dermaga: papan pangkal tetap di tempatnya, dan tak ada langkah ke laut.",
+        "explanation": "Syarat (3): setiap kali mesin membaca $\\triangleright$ di petak $0$, instruksi yang dijalankannya menulis $\\triangleright$ lagi. Syarat (4): setiap kali kepala berada di petak $0$, instruksi yang dijalankannya tidak bergerak ke kiri.\nDalam mesin berdisiplin, petak $0$ selalu berisi $\\triangleright$. Itulah yang membuat prosedur \"ke kiri sampai bertemu $\\triangleright$\" bisa diandalkan, asalkan mesin juga tidak menulis $\\triangleright$ di petak lain.",
+        "formula": "\\text{di petak } 0:\\quad \\delta(q, \\triangleright) = \\langle q', \\triangleright, D \\rangle,\\ D \\neq L",
+        "formulaCaption": "Bentuk instruksi yang boleh dijalankan di dermaga."
+      },
+      {
+        "id": "sec-add-h",
+        "badge": "Penjelasan · Menambahkan h",
+        "title": "Pasak untuk Setiap Lubang Kosong",
+        "analogy": "Papan instruksi Si Titi punya satu lubang untuk setiap pasangan posisi jarum dan keadaan pelita. Lubang yang kosong berarti Si Titi berhenti. Selfina mengisi setiap lubang kosong dengan pasak yang sama: jangan ubah pelita, jangan bergeser, putar jarum ke tifa.",
+        "explanation": "Naskah sudah membahas bahwa setiap mesin Turing bisa diubah menjadi mesin dengan perilaku yang sama tetapi punya keadaan berhenti yang ditetapkan. Caranya: tambahkan keadaan baru $h$, lalu tambahkan instruksi $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya semula tak terdefinisi.\nKarena $Q$ dan $\\Sigma$ berhingga, banyaknya instruksi yang ditambahkan juga berhingga. Instruksi baru menulis simbol yang sama dan tidak menggeser kepala, jadi pita dan posisi kepala tetap seperti saat mesin lama berhenti. Bedanya hanya satu langkah tambahan, dan mesin kini berhenti di $h$.",
+        "formula": "\\delta'(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & \\text{bila terdefinisi} \\\\ \\langle h, \\sigma, N \\rangle & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Setiap lubang kosong diisi pasak menuju tifa."
+      },
+      {
+        "id": "sec-walk-home",
+        "badge": "Penjelasan · Pulang ke Petak 1",
+        "title": "Mundur sampai Tiang Pangkal, Maju Satu Papan",
+        "analogy": "Selfina meniru kebiasaan kakeknya. Pasak menuju tifa ia ganti dengan pasak menuju keadaan \"pulang\". Dalam keadaan pulang, Si Titi melangkah ke kiri tanpa mengubah pelita apa pun, sampai ia membaca papan pangkal. Di sana ia melangkah satu petak ke kanan, dan baru sesudah itu jarum menunjuk tifa.",
+        "explanation": "Naskah berkata: benar, meskipun membosankan untuk dibuktikan, bahwa setiap mesin Turing $M$ bisa diubah menjadi mesin berdisiplin $M'$ yang berhenti pada masukan yang sama dan menghasilkan keluaran yang sama. Sebagai contoh, bila mesin berhenti tidak di petak $1$, kita bisa menambahkan instruksi agar kepala bergerak ke kiri sampai menemukan penanda ujung pita, lalu satu petak ke kanan, lalu berhenti.\nSecara rinci (rincian ini pengayaan): ganti setiap instruksi menuju $h$ dengan instruksi menuju keadaan baru $r$, lalu tambahkan $\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle$ untuk setiap $\\sigma \\neq \\triangleright$ dan $\\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Keadaan $r$ tidak mengubah isi pita, jadi keluarannya tetap.",
+        "formula": "\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle\\ (\\sigma \\neq \\triangleright), \\qquad \\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+        "formulaCaption": "Keadaan pulang: berjalan mundur tanpa menyentuh pelita, lalu maju satu papan.",
+        "image": "/images/mesin-berdisiplin/section-pulang.webp",
+        "imageCaption": "Si Titi berjalan mundur di rel pagar titian melewati deretan pelita yang menyala, menuju tiang pangkal di dermaga, sementara tifa di menara dermaga menunggu dipukul."
+      },
+      {
+        "id": "sec-rest",
+        "badge": "Penjelasan · Syarat yang Tersisa",
+        "title": "Dua Aturan Dibiarkan untuk Dipikirkan",
+        "analogy": "Di buku catatannya Selfina menulis: aturan satu dan dua sudah ada caranya. Untuk aturan tiga dan empat, naskah berkata, pikirkan sendiri.",
+        "explanation": "Naskah hanya menunjukkan cara memenuhi syarat (1) dan (2). Tentang syarat lainnya, naskah berkata: kami serahkan kepadamu untuk memikirkan bagaimana syarat-syarat lain bisa ditangani.\nPerhatikan bahwa cara pulang ke petak $1$ di atas diam-diam mengandalkan dua hal: $\\triangleright$ masih ada di petak $0$, dan $\\triangleright$ tidak muncul di petak lain. Bila mesin asli menghapus $\\triangleright$ atau menulisnya di tempat lain, keadaan $r$ bisa tersesat. Itulah sebabnya bukti lengkapnya membosankan: syarat-syarat itu harus ditangani bersama.",
+        "formula": "r \\text{ andal} \\iff \\triangleright \\text{ tepat di petak } 0",
+        "formulaCaption": "Jalan pulang hanya bisa dipercaya bila papan pangkal tetap satu-satunya."
+      },
+      {
+        "id": "sec-adder-original",
+        "badge": "Ingatan · Penjumlah dari Bilangan Unar",
+        "title": "Dua Deret Pelita Menjadi Satu",
+        "analogy": "Program pertama Si Titi: rumah Mama Ruth punya $n$ pelita menyala, rumah tetangga $m$ pelita, dan di antaranya ada satu papan gelap. Si Titi menyalakan papan gelap itu, berjalan ke ujung kanan, lalu memadamkan pelita terakhir. Hasilnya satu deret bersambung berisi $n + m$ pelita.",
+        "explanation": "Di bagian Bilangan Unar, mesin ini menghitung $f(n, m) = n + m$. Masukannya $1^n \\frown 0 \\frown 1^m$. Instruksinya: $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$, $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$.\nSesudah menghapus $1$ terakhir, mesin tetap di $q_2$ dan kini membaca $0$. Karena $\\delta(q_2, 0)$ tak terdefinisi, ia berhenti di petak $n + m + 1$. Untuk $2 + 1$, ia berhenti di petak $4$ sesudah $7$ langkah. Keluarannya benar, tetapi syarat (2) dilanggar, dan $q_2$ bukan keadaan berhenti tanpa instruksi.",
+        "formula": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{7} \\langle \\triangleright 11100, 4, q_2 \\rangle",
+        "formulaCaption": "Hasil yang benar, ditinggalkan di tengah titian."
+      },
+      {
+        "id": "sec-adder-disc",
+        "badge": "Contoh · Penjumlah Berdisiplin",
+        "title": "Tambah Satu Keadaan untuk Pulang",
+        "analogy": "Selfina mengubah satu pasak dan menambah dua pasak. Sesudah memadamkan pelita terakhir, Si Titi tidak lagi diam, melainkan melangkah ke kiri dan memutar jarum ke keadaan pulang. Dalam keadaan pulang, ia melewati semua pelita menyala sampai papan pangkal, lalu maju satu papan, dan tifa berbunyi.",
+        "explanation": "Naskah mengubah mesin penjumlah menjadi mesin berdisiplin dengan keadaan $q_0, q_1, q_2, q_3, h$. Instruksinya:\n$\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$,\n$\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$,\n$\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$,\n$\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$.\nHanya satu instruksi lama yang berubah: $q_2$ kini bergerak ke kiri dan masuk $q_3$. Keadaan $q_3$ adalah keadaan pulang, dan $h$ tidak punya instruksi.",
+        "formula": "\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle,\\quad \\delta(q_3, 1) = \\langle q_3, 1, L \\rangle,\\quad \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+        "formulaCaption": "Tiga pasak yang membuat Si Titi pulang.",
+        "image": "/images/mesin-berdisiplin/section-penambah.webp",
+        "imageCaption": "Dua deret pelita yang dipisah satu papan gelap, lalu bersambung menjadi satu deret, dengan Si Titi berdiri di papan satu di samping tiang pangkal."
+      },
+      {
+        "id": "sec-trace",
+        "badge": "Contoh · Jejak untuk 2 + 1",
+        "title": "Sebelas Langkah di Titian",
+        "analogy": "Mama Ruth berdiri di dermaga dan menghitung dengan jari setiap kali Si Titi melangkah. Dua pelita miliknya, satu papan gelap, satu pelita tetangga. Sebelas langkah kemudian tifa berbunyi.",
+        "explanation": "Masukannya $1101$. Jejak konfigurasinya:\n$C_0 = \\langle \\triangleright 11010, 1, q_0 \\rangle$, $C_1 = \\langle \\triangleright 11010, 2, q_0 \\rangle$, $C_2 = \\langle \\triangleright 11010, 3, q_0 \\rangle$,\n$C_3 = \\langle \\triangleright 11110, 3, q_1 \\rangle$, $C_4 = \\langle \\triangleright 11110, 4, q_1 \\rangle$, $C_5 = \\langle \\triangleright 11110, 5, q_1 \\rangle$,\n$C_6 = \\langle \\triangleright 11110, 4, q_2 \\rangle$, $C_7 = \\langle \\triangleright 11100, 3, q_3 \\rangle$, $C_8 = \\langle \\triangleright 11100, 2, q_3 \\rangle$,\n$C_9 = \\langle \\triangleright 11100, 1, q_3 \\rangle$, $C_{10} = \\langle \\triangleright 11100, 0, q_3 \\rangle$, $C_{11} = \\langle \\triangleright 11100, 1, h \\rangle$.\nPetak $5$ yang dibaca di $C_5$ sudah ada sejak $C_0$, berkat $0$ penutup pada konfigurasi awal, jadi pita tak perlu diperpanjang. Di $C_{11}$, $\\delta(h, 1)$ tak terdefinisi, jadi mesin berhenti sesudah $11$ langkah. Karena $C = \\triangleright \\frown 111 \\frown 0^2$, keluarannya $111$.",
+        "formula": "C_0 = \\langle \\triangleright 11010, 1, q_0 \\rangle \\;\\to\\; \\cdots \\;\\to\\; C_{11} = \\langle \\triangleright 11100, 1, h \\rangle",
+        "formulaCaption": "Dua tambah satu sama dengan tiga, dan Si Titi menunggu di papan satu."
+      },
+      {
+        "id": "sec-steps",
+        "badge": "Pengayaan · Menghitung Langkah",
+        "title": "Harga Pulang ke Dermaga",
+        "analogy": "Kaka Frans mengeluh: pulang ke dermaga memakan waktu. Selfina menghitung berapa langkah tambahan yang dibayar untuk disiplin.",
+        "explanation": "Ini bukan dari naskah, tetapi mudah diperiksa dari jejak. Pada masukan $1^n 0 1^m$, penjumlah berdisiplin melangkah $n$ kali ke kanan di $q_0$, satu langkah mengisi pemisah, $m + 1$ langkah ke kanan di $q_1$, satu langkah kembali ke $q_2$, satu langkah menghapus, $n + m$ langkah pulang di $q_3$, dan satu langkah terakhir ke petak $1$. Totalnya $2n + 2m + 5$ langkah. Penjumlah lama hanya perlu $n + m + 4$ langkah.\nUntuk $2 + 1$: $2 \\cdot 2 + 2 \\cdot 1 + 5 = 11$, cocok dengan jejak di atas. Disiplin ada harganya, tetapi harganya sebanding dengan panjang pita, bukan tak berhingga.",
+        "formula": "\\text{langkah}(n, m) = 2n + 2m + 5",
+        "formulaCaption": "Jalan pulang sepanjang deret pelita itu sendiri."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Contoh · Kasus 0 + 0",
+        "title": "Malam Tanpa Pelita",
+        "analogy": "Suatu malam kedua rumah sedang pergi ke pesta di kampung seberang, jadi tak ada pelita yang perlu dinyalakan. Melki ingin tahu apakah Si Titi tetap pulang dan tifa tetap berbunyi.",
+        "explanation": "Untuk $n = m = 0$ masukannya hanya $0$, jadi konfigurasi awalnya $\\langle \\triangleright 00, 1, q_0 \\rangle$: $0$ pemisah disusul $0$ penutup. Jejaknya:\n$\\langle \\triangleright 00, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 1, q_1 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 10, 1, q_2 \\rangle \\to \\langle \\triangleright 00, 0, q_3 \\rangle \\to \\langle \\triangleright 00, 1, h \\rangle$.\nDi langkah keempat, $q_2$ menghapus $1$ dan bergeser ke petak $0$, sehingga $q_3$ langsung membaca $\\triangleright$. Mesin berhenti sesudah $5 = 2 \\cdot 0 + 2 \\cdot 0 + 5$ langkah dengan keluaran untai kosong, yaitu $1^0$.",
+        "formula": "\\langle \\triangleright 00, 1, q_0 \\rangle \\to^{5} \\langle \\triangleright 00, 1, h \\rangle",
+        "formulaCaption": "Nol tambah nol: satu pelita dinyalakan, dipadamkan lagi, lalu pulang."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Contoh · Memeriksa Empat Syarat",
+        "title": "Bapa Tua Memeriksa Pasak demi Pasak",
+        "analogy": "Bapa Tua Yakob tidak percaya pada tifa saja. Ia memeriksa papan instruksi dengan jarinya: pasak mana yang menyentuh papan pangkal, pasak mana yang menyuruh ke kiri.",
+        "explanation": "Mari periksa penjumlah berdisiplin. Syarat (1): keadaan $q_0, q_1, q_2, q_3$ selalu menemukan instruksi untuk simbol yang benar-benar mereka baca (misalnya $q_2$ selalu membaca $1$ terakhir, dan $q_3$ hanya bertemu $1$ atau $\\triangleright$), jadi mesin hanya berhenti di $h$. Syarat (2): satu-satunya jalan ke $h$ adalah $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$, dan $\\triangleright$ hanya ada di petak $0$, jadi mesin berhenti di petak $1$.\nSyarat (3) dan (4): satu-satunya instruksi yang membaca $\\triangleright$ adalah instruksi itu juga, yang menulis $\\triangleright$ dan bergerak ke kanan. Kepala hanya mencapai petak $0$ dalam keadaan $q_3$, jadi tak pernah ada percobaan ke kiri dari petak $0$.",
+        "formula": "\\{\\langle q, \\sigma \\rangle \\mid \\delta(q, \\sigma) \\text{ dipakai dengan } \\sigma = \\triangleright\\} = \\{\\langle q_3, \\triangleright \\rangle\\}",
+        "formulaCaption": "Hanya satu pasak yang pernah menyentuh dermaga, dan pasak itu sopan."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Padanan Berdisiplin",
+        "title": "Setiap Program Bisa Didisiplinkan",
+        "analogy": "Kaka Frans bertanya: semua program lama Si Titi, yang dulu berhenti sembarangan, bisakah didisiplinkan tanpa mengubah pelita yang dihasilkannya? Selfina menjawab: bisa, untuk setiap program.",
+        "explanation": "Proposisi. Untuk setiap mesin Turing $M$, ada mesin Turing berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti.\nNaskah tidak memberi bukti lengkap. Ia memberi dua langkah, menambahkan $h$ dan pulang ke petak $1$, lalu menyerahkan syarat lain kepada pembaca. Yang penting dipahami adalah bentuk pernyataannya: $M'$ dan $M$ sepakat tentang berhenti atau tidak, dan tentang keluarannya bila berhenti.",
+        "formula": "M \\text{ berhenti dengan } O \\Rightarrow M' \\text{ berhenti dengan } O, \\qquad M \\text{ tak berhenti} \\Rightarrow M' \\text{ tak berhenti}",
+        "formulaCaption": "Disiplin menjaga hasil dan menjaga ketidakberhentian."
+      },
+      {
+        "id": "sec-corollary",
+        "badge": "Akibat · Fungsi Terhitung",
+        "title": "Tak Ada Pola Pelita yang Hilang",
+        "analogy": "Apa pun yang bisa dikerjakan Si Titi yang lama, Si Titi yang berdisiplin juga bisa mengerjakannya, lalu pulang ke papan satu.",
+        "explanation": "Naskah menambahkan: khususnya, setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin Turing berdisiplin.\nAlasannya langsung dari proposisi. Bila $M$ menghitung $f$, maka pada masukan $1^{k_1} 0 \\cdots 0 1^{k_n}$ mesin $M$ berhenti dengan keluaran $1^{f(k_1, \\dots, k_n)}$. Padanan berdisiplinnya $M'$ berhenti pada masukan yang sama dengan keluaran yang sama, jadi $M'$ juga menghitung $f$.",
+        "formula": "M \\text{ menghitung } f \\implies M' \\text{ menghitung } f",
+        "formulaCaption": "Pembatasan yang tidak mengurangi apa yang bisa dihitung."
+      },
+      {
+        "id": "sec-power",
+        "badge": "Jebakan · Daya Hitung",
+        "title": "Rapi Bukan Berarti Lebih Kuat",
+        "analogy": "Melki mengira Si Titi yang berdisiplin lebih pintar. Bapa Tua Yakob tertawa: pulang ke papan satu tidak membuatmu bisa menyalakan lebih banyak pelita.",
+        "explanation": "Setiap mesin berdisiplin adalah mesin Turing, jadi apa yang dihitung mesin berdisiplin pasti terhitung oleh mesin Turing. Sebaliknya, menurut akibat di atas, setiap fungsi yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin. Jadi kedua kelas fungsi itu persis sama.\nIni senada dengan catatan naskah di bagian Keadaan Berhenti: menambahkan keadaan berhenti khusus tidak menambah daya hitung. Disiplin adalah soal kerapian, bukan kekuatan.",
+        "formula": "\\{f \\mid f \\text{ terhitung oleh mesin berdisiplin}\\} = \\{f \\mid f \\text{ terhitung oleh mesin Turing}\\}",
+        "formulaCaption": "Dua kelas yang sama, dua cara berhenti yang berbeda."
+      },
+      {
+        "id": "sec-trap-h",
+        "badge": "Jebakan · Syarat Tak Saling Menjamin",
+        "title": "Tifa Berbunyi di Depan Rumah Kesembilan",
+        "analogy": "Minggu pertama, Selfina baru memasang pasak tifa tanpa keadaan pulang. Kaka Frans mendengar tifa dari dermaga, menyalakan Si Kole, lalu mendapati Si Titi masih berdiri di depan rumah kesembilan.",
+        "explanation": "Menambahkan $h$ untuk setiap pasangan tak terdefinisi memenuhi syarat (1), tetapi mesinnya berhenti di petak yang sama dengan mesin asli. Syarat (1) tidak menjamin syarat (2).\nSebaliknya, mesin bisa saja selalu berhenti di petak $1$ tetapi dalam dua keadaan berbeda, sehingga syarat (2) terpenuhi tanpa syarat (1). Mesin juga bisa memenuhi (1) dan (2) tetapi sempat menghapus $\\triangleright$ lalu menuliskannya kembali. Keempat syarat harus diperiksa satu per satu.",
+        "formula": "(1) \\not\\Rightarrow (2), \\qquad (2) \\not\\Rightarrow (1)",
+        "formulaCaption": "Satu aturan yang dipatuhi tidak membebaskan dari aturan lainnya."
+      },
+      {
+        "id": "sec-trap-defs",
+        "badge": "Jebakan · Definisi Lain",
+        "title": "Robot Kampung Seberang Mati di Dermaga",
+        "analogy": "Robot penyulut di kampung seberang dirakit dengan aturan lain: begitu ia mencoba melangkah ke laut, mesinnya mati. Program yang sama bisa berakhir berbeda di dua kampung.",
+        "explanation": "Naskah mencatat bahwa ada definisi mesin Turing yang membuat mesin berhenti bila mencoba bergerak ke kiri dari petak $0$, sedangkan definisi kita membuat kepala tetap di petak $0$ dan komputasi berlanjut. Sebuah mesin yang mencoba ke kiri dari petak $0$ bisa berperilaku berbeda di bawah dua definisi itu.\nMesin berdisiplin tak pernah mencobanya, jadi perilakunya sama di bawah kedua definisi. Inilah salah satu manfaat syarat (4): hasil kita tidak bergantung pada pilihan definisi yang sewenang-wenang.",
+        "formula": "\\text{syarat } (4) \\implies \\text{perilaku sama di bawah kedua definisi}",
+        "formulaCaption": "Bila tak pernah menguji ganjal, tak penting ganjalnya macam apa."
+      },
+      {
+        "id": "sec-prob-succ",
+        "badge": "Latihan · x + 1",
+        "title": "Satu Pelita untuk Rumah Tamu",
+        "analogy": "Ada tamu dari Hamadi yang menginap di ujung deret. Melki meminta Si Titi menambah satu pelita di ujung deret yang sudah menyala, lalu pulang.",
+        "explanation": "Naskah meminta: berikan mesin berdisiplin yang menghitung $f(x) = x + 1$. Satu jawaban (pengayaan, bukan dari naskah): keadaan $q_0, q_1, h$ dengan instruksi\n$\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, \\triangleright, R \\rangle$.\nMesin berjalan ke kanan melewati $1^x$, menulis $1$ di petak kosong pertama, lalu pulang. Pada masukan $11$: $\\langle \\triangleright 110, 1, q_0 \\rangle \\to \\langle \\triangleright 110, 2, q_0 \\rangle \\to \\langle \\triangleright 110, 3, q_0 \\rangle \\to \\langle \\triangleright 111, 2, q_1 \\rangle \\to \\langle \\triangleright 111, 1, q_1 \\rangle \\to \\langle \\triangleright 111, 0, q_1 \\rangle \\to \\langle \\triangleright 111, 1, h \\rangle$, enam langkah, keluaran $111$.",
+        "formula": "\\langle \\triangleright 1^x 0, 1, q_0 \\rangle \\to^{2x + 2} \\langle \\triangleright 1^{x+1}, 1, h \\rangle",
+        "formulaCaption": "Ke ujung, nyalakan satu, pulang."
+      },
+      {
+        "id": "sec-prob-copier",
+        "badge": "Latihan · Penyalin",
+        "title": "Deret Kembar untuk Kampung Seberang",
+        "analogy": "Kampung Tobati ingin deret pelita yang sama persis dengan deret Enggros, dipisah satu papan gelap. Si Titi harus menyalin tanpa lupa sampai di mana ia sudah menyalin. Selfina punya akal: padamkan sementara pelita yang sedang disalin sebagai penanda.",
+        "explanation": "Naskah meminta: temukan mesin berdisiplin yang, bila dijalankan pada masukan $1^n$, menghasilkan $1^n \\frown 0 \\frown 1^n$. Satu jawaban (pengayaan) memakai keadaan $q_0, \\dots, q_5, h$:\n$\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$ (tandai), $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$ (lewati pemisah), $\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, L \\rangle$ (tambah satu di salinan), $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, 0) = \\langle q_4, 0, L \\rangle$, $\\delta(q_4, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_0, 1, R \\rangle$ (pulihkan tanda), $\\delta(q_0, 0) = \\langle q_5, 0, L \\rangle$ (selesai menyalin), $\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, \\triangleright) = \\langle h, \\triangleright, R \\rangle$.\nPada masukan $11$ mesin berhenti di $\\langle \\triangleright 11011, 1, h \\rangle$.",
+        "formula": "\\langle \\triangleright 1^n 0, 1, q_0 \\rangle \\to \\cdots \\to \\langle \\triangleright 1^n 0 1^n, 1, h \\rangle",
+        "formulaCaption": "Padamkan, salin, nyalakan lagi, ulangi, lalu pulang."
+      },
+      {
+        "id": "sec-enrich-left",
+        "badge": "Pengayaan · Syarat (4)",
+        "title": "Mengganti Pasak Kiri dengan Pasak Diam",
+        "analogy": "Selfina melihat satu pasak lama di lubang papan pangkal yang menyuruh Si Titi ke kiri. Ganjal besi selalu menahannya, jadi pasak itu sebenarnya tak berguna. Ia menggantinya dengan pasak diam.",
+        "explanation": "Ini bukan dari naskah. Andaikan sebuah mesin tak pernah menghapus $\\triangleright$ dan tak pernah menulis $\\triangleright$ di petak lain. Maka setiap kali mesin membaca $\\triangleright$, kepalanya pasti di petak $0$. Ganti setiap instruksi $\\delta(q, \\triangleright) = \\langle q', \\triangleright, L \\rangle$ dengan $\\delta(q, \\triangleright) = \\langle q', \\triangleright, N \\rangle$.\nMenurut definisi kita, langkah ke kiri dari petak $0$ membuat kepala tetap di petak $0$, persis seperti $N$. Jadi konfigurasi demi konfigurasi tidak berubah sama sekali, dan sekarang syarat (4) terpenuhi.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, L \\rangle \\;\\leadsto\\; \\langle q', \\triangleright, N \\rangle",
+        "formulaCaption": "Langkah yang tak pernah terjadi diganti dengan diam yang memang terjadi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Menggabungkan Mesin",
+        "title": "Si Kole Menyambung Pekerjaan",
+        "analogy": "Malam itu, begitu tifa berbunyi dan Si Titi berdiri di papan satu, Si Kole langsung mulai membaca pelita dari papan yang sama. Dua robot bekerja berurutan tanpa saling menunggu dengan cemas.",
+        "explanation": "Mengapa disiplin dipelajari tersendiri? Karena mesin berdisiplin berhenti dalam bentuk $\\langle C, 1, h \\rangle$ dengan $\\triangleright$ masih di petak $0$, hampir sama dengan konfigurasi awal. Bila kita menyambungkan $h$ dengan keadaan awal mesin kedua, mesin kedua akan membaca keluaran mesin pertama tepat seperti membaca masukan.\nDi bagian berikutnya, Menggabungkan Mesin Turing, gagasan ini dipakai untuk merangkai mesin, misalnya penjumlah yang dilanjutkan dengan pengganda.",
+        "formula": "\\langle C, 1, h \\rangle \\;\\leadsto\\; \\langle C, 1, q'_0 \\rangle",
+        "formulaCaption": "Tongkat estafet diserahkan di papan satu."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pelita di Titian Enggros",
+    "subtitle": "Sebuah cerpen tentang penyulut pelita tua yang selalu pulang ke papan pertama, cucunya yang merakit robot penyulut dari kayu besi dan kuningan, pengemudi perahu malam yang menunggu di dermaga, dan seorang bocah yang mencabut papan pangkal, di Teluk Youtefa, Jayapura",
+    "setting": "Kampung Enggros di Teluk Youtefa, Kota Jayapura, Papua, pada musim angin tenang: rumah-rumah panggung kayu di atas air yang disambung titian papan panjang, perahu dayung yang ditambatkan di kolong rumah, hutan bakau di tepi teluk, Jembatan Merah Youtefa yang melengkung di kaki langit dan lampunya menyala setiap malam, Pasar Hamadi di seberang tempat Mama Ruth menjual ikan, dermaga kecil di ujung titian dengan tiang pangkal berukir dan menara jaga tempat tifa digantung, dan sebuah bengkel di kolong rumah tempat Selfina merakit Si Titi, robot penyulut pelita dari kayu besi, rotan, dan kuningan yang berjalan di rel pagar titian",
+    "backgroundImage": "/images/mesin-berdisiplin/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap senja, Teluk Youtefa berubah warna seperti tembaga yang baru diasah. Perahu-perahu dayung pulang dari bakau, anak-anak melompat dari titian ke air untuk terakhir kali sebelum dipanggil mandi, dan di kejauhan lampu-lampu Jembatan Merah mulai menyala satu per satu. Di Kampung Enggros, titian papan menyambung rumah demi rumah di atas air. Di sepanjang pagar titian, setiap petak punya satu kait pelita. Tiga puluh tahun lamanya Bapa Tua Yakob yang menyalakan pelita-pelita itu, sejak sebelum listrik merata sampai sesudahnya, karena orang Enggros tetap suka cahaya pelita di titian. Ia selalu berjalan dengan cara yang sama, dan selalu selesai dengan cara yang sama.",
+      "Cara selesainya itulah yang diingat cucunya, Selfina. Sesudah pelita terakhir menyala, Bapa Tua tidak duduk di tempat ia selesai. Ia berjalan mundur di titian, tangan kirinya menyusuri pagar, sampai jarinya menyentuh tiang pangkal di dermaga: papan segitiga dari kayu besi yang diukir kakek buyutnya, tanda bahwa titian berawal di situ. Lalu ia maju satu papan, duduk, dan mengunyah pinang. \"Supaya yang datang sesudah sa tahu di mana mulai,\" katanya kalau ditanya. Selfina kecil mengira itu cuma kebiasaan orang tua.",
+      "Sekarang Selfina sudah dua puluh enam tahun. Ia kuliah teknik mesin di Jayapura, bekerja dua tahun di bengkel kapal di Hamadi, lalu pulang dan membuka bengkel kecil di kolong rumah. Proyek pertamanya: robot penyulut pelita, karena lutut Bapa Tua tak lagi kuat berjalan di titian. Robot itu ia beri nama Si Titi. Badannya dari kayu besi sisa bongkaran rumah, sendinya rotan yang direndam, rodanya kuningan yang ia bubut sendiri. Si Titi berjalan di rel yang dipasang di pagar titian, satu petak sekali langkah. Lengannya bisa membaca apakah pelita di depannya menyala atau padam, lalu menyalakannya atau memadamkannya. Di dadanya ada jarum kuningan yang menunjuk satu dari beberapa keadaan, dan di punggungnya ada papan instruksi: deretan lubang dengan pasak rotan, satu lubang untuk setiap pasangan keadaan dan pelita. Pasak di lubang itu berkata apa yang harus ditulis, ke mana bergeser, dan ke keadaan mana jarum berputar.",
+      "Selfina membawa buku catatan kuliahnya yang sudah lecek: terjemahan naskah Open Logic tentang mesin Turing. Ia menjelaskan kepada Melki, sepupunya yang berumur sepuluh tahun, bahwa titian adalah pita, setiap petak berisi satu simbol, pelita menyala berarti satu, pelita padam berarti nol, dan dermaga di ujung kiri, petak nol, berisi tanda segitiga ▷, yaitu papan pangkal. Si Titi adalah kepala baca-tulis. Di kanan, titian bisa terus diperpanjang dengan papan baru sejauh perlu; Bapa Tua sendiri selalu bilang titian Enggros tidak pernah selesai dibangun. Setiap malam Si Titi mulai di papan satu, jarumnya di keadaan awal q₀.",
+      "Program pertama datang dari Mama Ruth, ibu Selfina. Rumahnya punya dua pelita di titian, rumah tetangganya satu, dan di antara keduanya ada satu papan yang pelitanya selalu padam karena kaitnya patah. \"Sa mau pelita kita bersambung,\" kata Mama Ruth, \"biar perahu malam lihat satu jalur terang.\" Selfina tersenyum; itu persis mesin penjumlah dari catatannya. Masukannya 1 1 0 1, dua pelita, satu gelap, satu pelita. Si Titi berjalan ke kanan melewati pelita menyala, menyalakan papan gelap, terus ke kanan sampai papan kosong di ujung, mundur satu, lalu memadamkan pelita terakhir. Hasilnya tiga pelita bersambung. Dua tambah satu sama dengan tiga, n + m pelita dari n dan m.",
+      "Hasilnya benar, tetapi Si Titi berhenti di papan keempat, di depan rumah tetangga, dengan jarum di keadaan q₂. Ia berhenti karena papan instruksinya tidak punya pasak untuk keadaan q₂ dan pelita padam. Dari dermaga, tak ada yang tahu apakah ia sudah selesai atau sedang macet. Kaka Frans, yang mengemudikan perahu malam ke Pasar Hamadi, mulai menggerutu. Ia juga merakit robot, Si Kole, yang duduk di haluan perahunya dan membaca pelita mulai dari papan satu untuk menghitung berapa rumah yang menunggu perahu. \"Ko pu robot berdiri di tengah jalan,\" kata Frans. \"Sa pu Si Kole mulai baca dari mana? Dan kapan?\"",
+      "Minggu itu ada dua kejadian lagi. Melki, yang diam-diam belajar menyusun pasak, membuat program yang menggantungkan pelita di dermaga. Si Titi mencabut papan pangkal berukir itu dan menggantinya dengan pelita, persis seperti perintah pasaknya. Malam itu program Selfina yang lain, yang mencari awal titian dengan berjalan ke kiri sampai bertemu papan pangkal, tidak pernah menemukannya. Dua hari kemudian, program Melki yang lain menyuruh Si Titi melangkah ke kiri ketika ia sudah di dermaga. Ganjal besi di ujung rel menahannya, jadi Si Titi tetap di dermaga, tetapi Bapa Tua Yakob yang menonton dari jendela berteriak seolah cucunya sendiri yang akan jatuh ke laut.",
+      "Malam itu Bapa Tua memanggil Selfina dan Melki ke beranda. Ia tidak marah. Ia menghitung dengan jarinya yang bengkok. \"Penyulut pelita punya empat aturan,\" katanya. \"Satu, hanya ada satu tanda bahwa ko selesai. Dua, sesudah selesai, berdiri di papan satu. Tiga, jangan pernah cabut papan pangkal. Empat, jangan pernah langkahi dermaga ke laut.\" Selfina membuka buku catatannya, membalik beberapa halaman, lalu tertawa pelan. Di sana tertulis definisi mesin berdisiplin: satu keadaan berhenti h yang ditetapkan, berhenti sambil membaca petak 1, tak pernah menghapus ▷ di petak 0, dan tak pernah mencoba bergerak ke kiri dari petak 0. Empat aturan yang sama, dalam bahasa yang lebih kering.",
+      "Besoknya Selfina memasang tifa kecil di menara jaga dermaga dan menyambungkannya dengan tali ke jarum Si Titi. Tifa itu hanya dipukul bila jarum menunjuk satu posisi: h, keadaan berhenti. Lalu ia membongkar program penjumlah. Ia hanya mengubah satu pasak dan menambah dua. Sesudah memadamkan pelita terakhir, Si Titi tidak lagi diam di q₂, melainkan melangkah ke kiri dan memutar jarum ke q₃, keadaan pulang. Dalam keadaan q₃, setiap kali membaca pelita menyala, ia membiarkannya dan melangkah ke kiri. Bila yang terbaca papan pangkal, ia membiarkannya juga, melangkah satu petak ke kanan, dan memutar jarum ke h. Persis kebiasaan Bapa Tua: mundur sampai tiang pangkal, maju satu papan.",
+      "Uji cobanya ditonton orang sekampung. Mama Ruth berdiri di dermaga menghitung langkah dengan jari, Melki duduk di pagar, dan Kaka Frans menunggu di perahunya dengan Si Kole di haluan. Si Titi melangkah ke kanan dua kali, menyalakan papan gelap, ke kanan dua kali lagi sampai papan kosong di ujung, mundur satu, memadamkan pelita terakhir sambil mundur, lalu berjalan pulang melewati tiga pelita menyala sampai ke dermaga. Satu langkah ke kanan. Jarum berputar ke h. Tifa berbunyi sekali, bulat dan rendah, memantul di air teluk. Mama Ruth mengangkat sebelas jarinya, yang satu dipinjam dari tangan Melki. Sebelas langkah, tiga pelita bersambung, Si Titi di papan satu.",
+      "Kaka Frans menyalakan Si Kole, yang langsung membaca pelita dari papan satu: menyala, menyala, menyala, padam. Tiga rumah. \"Nah, begini baru enak,\" kata Frans. Lalu ia bertanya hal yang lebih besar. Si Titi punya puluhan program lama, untuk pesta, untuk malam duka, untuk malam ada kapal besar masuk. Semuanya berhenti sembarangan. Bisakah semuanya didisiplinkan tanpa mengubah pola pelita yang dihasilkannya? Selfina membuka catatannya lagi. Ada proposisinya: untuk setiap mesin Turing M ada mesin berdisiplin M′ yang berhenti dengan keluaran O bila M berhenti dengan keluaran O, dan tidak berhenti bila M tidak berhenti. Caranya pun ada, setidaknya sebagian: isi setiap lubang kosong di papan instruksi dengan pasak menuju keadaan pulang, lalu biarkan keadaan pulang membawa Si Titi ke papan satu. Pelita tidak ada yang disentuh.",
+      "\"Kalau begitu Si Titi sekarang lebih pintar?\" tanya Melki. Bapa Tua Yakob yang menjawab, dari kursinya di beranda. \"Pulang ke papan satu tidak bikin ko bisa nyalakan lebih banyak pelita,\" katanya. \"Dia cuma bikin orang sesudah ko bisa langsung kerja.\" Selfina mengangguk dan menunjukkan kalimat di catatannya: setiap fungsi yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin. Apa pun yang bisa dikerjakan Si Titi yang lama, Si Titi yang baru juga bisa, tidak lebih dan tidak kurang. Yang berubah hanya caranya selesai.",
+      "Melki tidak puas sebelum mencoba sendiri. Ada tamu dari Hamadi yang menginap di rumah paling ujung, dan ia ingin satu pelita tambahan di ujung deret. Dengan bimbingan Selfina ia menyusun empat pasak saja: dalam keadaan q₀, lewati pelita menyala ke kanan; bertemu papan gelap, nyalakan lalu melangkah ke kiri ke keadaan q₁; dalam q₁, lewati pelita menyala ke kiri; bertemu papan pangkal, melangkah ke kanan ke h. Dua pelita menjadi tiga, enam langkah, tifa berbunyi. Melki melompat-lompat di titian sampai papannya berderak.",
+      "Tantangan berikutnya datang dari Kampung Tobati di seberang: mereka ingin deret pelita yang sama persis dengan deret Enggros, dipasang sesudah satu papan gelap, sebagai tanda persaudaraan untuk pesta. Si Titi harus menyalin, dan menyalin butuh ingatan. Selfina mengajari Melki satu akal: padamkan sementara pelita yang sedang disalin sebagai penanda, berjalan ke kanan melewati papan gelap pemisah, nyalakan satu pelita baru di ujung salinan, kembali ke kiri sampai menemukan penanda yang padam, nyalakan lagi, lalu pindah ke pelita berikutnya. Bila tak ada lagi pelita yang belum disalin, pulang ke papan satu. Malam pesta itu dua deret pelita kembar berkilau di atas air, dan tifa berbunyi sekali dari menara dermaga.",
+      "Larut malam, ketika perahu terakhir sudah berangkat ke Hamadi, Selfina duduk di papan satu, di tempat kakeknya dulu duduk. Si Titi diam di sampingnya, jarumnya di h. Di seberang teluk, lampu Jembatan Merah memantul panjang di air. Selfina membayangkan titian itu terus memanjang ke kanan, melewati bakau, melewati jembatan, melewati teluk, sampai papan-papannya menapak di laut bintang, dan di setiap petak ada pelita yang menunggu dinyalakan. Panjang titian tak terbatas, pekerjaan bisa sejauh apa pun. Tetapi di ujung kiri tetap ada satu tiang pangkal, dan setiap pekerjaan yang baik berakhir di papan yang sama: papan pertama, tempat pekerjaan berikutnya bisa dimulai."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 7,
+        "image": "/images/mesin-berdisiplin/cerpen-intermezzo-1.webp",
+        "caption": "Malam di beranda rumah panggung: Bapa Tua Yakob menghitung empat aturan dengan jarinya, Selfina membuka buku catatan yang lecek, Melki duduk memeluk lutut, dan Si Titi menunggu di rel pagar titian.",
+        "quote": "Satu tanda selesai, pulang ke papan satu, jangan cabut papan pangkal, jangan langkahi dermaga ke laut."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/mesin-berdisiplin/cerpen-intermezzo-2.webp",
+        "caption": "Si Titi berdiri di papan satu di samping tiang pangkal sementara tifa di menara dermaga baru saja dipukul, dan di bawah titian Kaka Frans menyalakan Si Kole di haluan perahunya.",
+        "quote": "Pulang ke papan satu tidak bikin ko bisa nyalakan lebih banyak pelita. Dia cuma bikin orang sesudah ko bisa langsung kerja."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Titian papan dengan satu kait pelita di setiap petak",
+        "texConcept": "Pita mesin Turing yang terbagi atas petak-petak",
+        "formula": "C \\in \\Sigma^*",
+        "explanation": "Setiap petak berisi tepat satu simbol, dan pita bisa diperpanjang ke kanan sejauh perlu, seperti titian Enggros yang tak pernah selesai dibangun."
+      },
+      {
+        "storyElement": "Pelita menyala dan pelita padam",
+        "texConcept": "Simbol $1$ dan simbol kosong $0$",
+        "formula": "\\Sigma \\supseteq \\{\\triangleright, 0, 1\\}",
+        "explanation": "Bilangan ditulis dalam bentuk unar: bilangan $n$ adalah $n$ pelita menyala berturut-turut."
+      },
+      {
+        "storyElement": "Tiang pangkal berukir di dermaga",
+        "texConcept": "Penanda ujung pita $\\triangleright$ di petak $0$",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle",
+        "explanation": "Konfigurasi awal menempatkan $\\triangleright$ di petak $0$ dan kepala di petak $1$."
+      },
+      {
+        "storyElement": "Si Titi di rel pagar titian",
+        "texConcept": "Kepala baca-tulis",
+        "formula": "\\langle C, m, q \\rangle",
+        "explanation": "Kepala membaca satu petak, menulis satu simbol, lalu bergeser ke kiri, ke kanan, atau diam."
+      },
+      {
+        "storyElement": "Jarum kuningan di dada Si Titi",
+        "texConcept": "Keadaan mesin",
+        "formula": "q \\in Q",
+        "explanation": "Banyaknya posisi jarum berhingga, seperti himpunan keadaan $Q$."
+      },
+      {
+        "storyElement": "Papan instruksi dari pasak rotan",
+        "texConcept": "Fungsi transisi parsial $\\delta$",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle",
+        "explanation": "Satu lubang untuk setiap pasangan keadaan dan simbol; lubang kosong berarti $\\delta$ tak terdefinisi di sana."
+      },
+      {
+        "storyElement": "Si Titi berhenti karena lubang yang dihadapinya kosong",
+        "texConcept": "Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi",
+        "formula": "\\delta(q, \\sigma)\\uparrow",
+        "explanation": "Sebelum didisiplinkan, Si Titi bisa berhenti dalam keadaan apa saja yang punya lubang kosong."
+      },
+      {
+        "storyElement": "Deret pelita dari papan satu sampai pelita menyala terakhir",
+        "texConcept": "Keluaran mesin",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "explanation": "Papan gelap di ujung kanan tidak dihitung, dan posisi Si Titi tidak ikut menentukan keluaran."
+      },
+      {
+        "storyElement": "Program pertama: menyambung pelita Mama Ruth dan tetangganya",
+        "texConcept": "Mesin penjumlah $f(n, m) = n + m$ dari bagian Bilangan Unar",
+        "formula": "1^n 0 1^m \\mapsto 1^{n+m}",
+        "explanation": "Isi pemisah, berjalan ke ujung, hapus $1$ terakhir."
+      },
+      {
+        "storyElement": "Si Titi berhenti di papan keempat dengan jarum di q₂",
+        "texConcept": "Penjumlah lama berhenti di petak $n + m + 1$ dalam keadaan $q_2$",
+        "formula": "\\langle \\triangleright 11100, 4, q_2 \\rangle",
+        "explanation": "Keluarannya benar, tetapi syarat berhenti di petak $1$ dilanggar."
+      },
+      {
+        "storyElement": "Si Kole yang selalu mulai membaca dari papan satu",
+        "texConcept": "Mesin berikutnya yang mulai di petak $1$",
+        "formula": "\\langle C, 1, q'_0 \\rangle",
+        "explanation": "Inilah alasan praktis syarat (2): mesin yang menyambung pekerjaan perlu tahu di mana memulai."
+      },
+      {
+        "storyElement": "Melki mencabut papan pangkal dan menggantinya dengan pelita",
+        "texConcept": "Menghapus $\\triangleright$ di petak $0$",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', 1, N \\rangle",
+        "explanation": "Definisi mesin Turing tidak melarangnya, tetapi sesudahnya prosedur \"ke kiri sampai $\\triangleright$\" gagal."
+      },
+      {
+        "storyElement": "Ganjal besi di ujung rel yang menahan Si Titi di dermaga",
+        "texConcept": "Kepala tetap di petak $0$ bila mencoba bergerak ke kiri dari petak $0$",
+        "formula": "D = L,\\ m = 0 \\implies m' = 0",
+        "explanation": "Itu menurut definisi kita; definisi lain membuat mesin berhenti di sana, seperti robot kampung seberang."
+      },
+      {
+        "storyElement": "Empat aturan Bapa Tua Yakob",
+        "texConcept": "Definisi mesin berdisiplin",
+        "formula": "(1)\\ h \\quad (2)\\ \\text{petak } 1 \\quad (3)\\ \\triangleright \\quad (4)\\ \\text{tak ke kiri dari } 0",
+        "explanation": "Satu keadaan berhenti, berhenti di petak $1$, tak menghapus $\\triangleright$, tak bergerak ke kiri dari petak $0$."
+      },
+      {
+        "storyElement": "Tifa di menara dermaga yang hanya dipukul oleh satu posisi jarum",
+        "texConcept": "Satu keadaan berhenti $h$ yang ditetapkan",
+        "formula": "\\delta(h, \\sigma)\\uparrow \\text{ untuk semua } \\sigma",
+        "explanation": "Satu bunyi berarti selesai, dan tak ada cara lain untuk selesai."
+      },
+      {
+        "storyElement": "Mengisi lubang kosong dengan pasak menuju tifa",
+        "texConcept": "Menambahkan $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk pasangan tak terdefinisi",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+        "explanation": "Pita dan kepala tak berubah; mesin hanya pindah ke $h$."
+      },
+      {
+        "storyElement": "Kebiasaan Bapa Tua: mundur sampai tiang pangkal, maju satu papan",
+        "texConcept": "Membawa kepala pulang ke petak $1$",
+        "formula": "\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle,\\ \\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+        "explanation": "Ke kiri sampai menemukan penanda ujung, lalu satu petak ke kanan, lalu berhenti, tanpa mengubah pita."
+      },
+      {
+        "storyElement": "Keadaan pulang q₃ di program penjumlah yang baru",
+        "texConcept": "Mesin penjumlah berdisiplin dari naskah",
+        "formula": "\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle,\\ \\delta(q_3, 1) = \\langle q_3, 1, L \\rangle,\\ \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+        "explanation": "Hanya satu instruksi lama yang diubah dan dua yang ditambahkan."
+      },
+      {
+        "storyElement": "Sebelas jari Mama Ruth",
+        "texConcept": "Jejak konfigurasi $C_0, \\dots, C_{11}$ untuk $2 + 1$",
+        "formula": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{11} \\langle \\triangleright 11100, 1, h \\rangle",
+        "explanation": "Sebelas langkah, keluaran $111$, kepala di petak $1$."
+      },
+      {
+        "storyElement": "Program lama yang semuanya bisa didisiplinkan",
+        "texConcept": "Proposisi padanan berdisiplin",
+        "formula": "\\forall M\\, \\exists M' \\text{ berdisiplin}",
+        "explanation": "$M'$ berhenti dengan keluaran yang sama bila $M$ berhenti, dan tidak berhenti bila $M$ tidak berhenti."
+      },
+      {
+        "storyElement": "Jawaban Bapa Tua: pulang tidak membuatmu menyalakan lebih banyak pelita",
+        "texConcept": "Disiplin tidak menambah daya hitung",
+        "formula": "f \\text{ terhitung} \\implies f \\text{ terhitung oleh mesin berdisiplin}",
+        "explanation": "Kelas fungsi yang terhitung oleh mesin berdisiplin sama dengan kelas fungsi yang terhitung oleh mesin Turing."
+      },
+      {
+        "storyElement": "Satu pelita tambahan untuk tamu dari Hamadi",
+        "texConcept": "Latihan naskah: mesin berdisiplin untuk $x + 1$",
+        "formula": "1^x \\mapsto 1^{x+1}",
+        "explanation": "Empat instruksi cukup: ke kanan, tulis satu, ke kiri, pulang."
+      },
+      {
+        "storyElement": "Deret pelita kembar untuk Kampung Tobati",
+        "texConcept": "Latihan naskah: penyalin $1^n \\mapsto 1^n 0 1^n$",
+        "formula": "1^n \\mapsto 1^n \\frown 0 \\frown 1^n",
+        "explanation": "Penanda sementara menggantikan ingatan; di akhir, mesin tetap pulang ke petak $1$."
+      },
+      {
+        "storyElement": "Titian yang memanjang sampai laut bintang, tetapi berawal di satu tiang pangkal",
+        "texConcept": "Pita tak berujung ke kanan, berujung di kiri",
+        "formula": "0, 1, 2, 3, \\dots",
+        "explanation": "Komputasi boleh memakai petak sebanyak apa pun, tetapi petak $0$ selalu ada dan, bagi mesin berdisiplin, selalu berisi $\\triangleright$."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kiki si Kepiting dan Batu Pangkal",
+    "subtitle": "Dongeng ceria tentang kepiting bakau kecil yang suka bermain kerang di batang bakau tumbang, seekor raja udang yang bijak, dan empat janji supaya teman-teman bisa bermain sesudahnya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Main Kerang di Batang Bakau",
+        "text": "Di tepi Teluk Youtefa ada sebatang pohon bakau yang tumbang. Batangnya panjang sekali, dan di atasnya ada lekuk-lekuk kecil berderet seperti mangkuk. Di ujung kiri batang ada sebongkah batu besar. Namanya Batu Pangkal. Kiki, kepiting bakau kecil bercapit merah, suka bermain di sana. Ia berjalan menyamping, kres, kres, kres, dari lekuk ke lekuk, menaruh kerang di satu lekuk dan mengambil kerang dari lekuk yang lain. \"Lihat, sa bikin barisan kerang!\" serunya.",
+        "image": "/images/mesin-berdisiplin/fabel-1.webp",
+        "parentTip": "Batang dengan lekuk berderet mirip pita mesin Turing yang terbagi atas petak. Ajak anak menderetkan gelas atau mangkuk, lalu bergantian menaruh dan mengambil satu benda kecil sambil bergeser satu tempat."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kapan Kiki Selesai?",
+        "text": "Kiki bermain lama sekali. Kadang ia diam, kadang ia bergerak lagi. Udin si Ikan Gelodok menunggu di bawah batang. \"Kiki, ko su selesai atau belum?\" tanyanya. Kiki bingung. Ia sendiri tidak tahu. Datanglah Om Raja Udang, burung biru yang bertengger di dahan bakau. \"Kiki, bikin satu tanda kalau ko selesai,\" katanya. \"Ketuk capitmu satu kali: tik! Hanya itu tandanya.\" Kiki mencoba. Tik! Sekarang Udin tahu.",
+        "image": "/images/mesin-berdisiplin/fabel-2.webp",
+        "parentTip": "Satu tanda selesai yang jelas, seperti tepuk tangan sekali, adalah aturan pertama mesin berdisiplin: satu keadaan berhenti. Sepakati dengan anak satu tanda khusus untuk \"aku sudah selesai\"."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pulang ke Lekuk Pertama",
+        "text": "Tetapi Kiki mengetuk capitnya di lekuk yang jauh di kanan. Udin ingin bermain giliran berikutnya, dan ia harus berenang ke sana kemari mencari Kiki. \"Kiki, sesudah tik, ko ada di mana?\" keluh Udin. Om Raja Udang tersenyum. \"Sebelum tik, jalanlah ke kiri sampai capitmu menyentuh Batu Pangkal. Lalu satu langkah ke kanan. Di lekuk pertama itu baru ko ketuk: tik!\" Kiki mencoba. Kres, kres, kres ke kiri, sentuh batu, satu langkah ke kanan, tik! Udin bisa langsung mulai bermain.",
+        "image": "/images/mesin-berdisiplin/fabel-3.webp",
+        "parentTip": "Selesai di tempat yang sama setiap kali memudahkan orang berikutnya. Saat membereskan mainan, ajak anak selalu meletakkan keranjang mainan di tempat yang sama supaya kakak atau adik bisa langsung menemukannya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Batu Pangkal Jangan Digeser",
+        "text": "Suatu sore Kiki ingin menaruh kerang di tempat Batu Pangkal. Ia mendorong batu itu ke air. Plung! Sesudah itu, setiap kali Kiki berjalan ke kiri, capitnya tidak menyentuh apa-apa. Ia tidak tahu di mana batang berawal, dan hampir tercebur. \"Batu Pangkal itu bukan tempat main,\" kata Om Raja Udang lembut. \"Dia penunjuk jalan pulang.\" Bersama Udin, Kiki mendorong batu itu kembali ke tempatnya. Dan di sebelah kiri Batu Pangkal? Hanya ada air dalam. \"Jangan pernah melangkah ke sana,\" kata Om Raja Udang. \"Kalau ko ada di batu itu dan ingin ke kiri, diam saja di tempat.\"",
+        "image": "/images/mesin-berdisiplin/fabel-4.webp",
+        "parentTip": "Penanda awal yang tak boleh dipindahkan dan batas yang tak boleh dilewati adalah aturan ketiga dan keempat. Tunjukkan kepada anak satu titik awal di rumah, misalnya keset pintu, yang selalu tetap di tempatnya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Empat Janji Kiki",
+        "text": "Sejak hari itu Kiki punya empat janji. Satu: hanya satu tanda selesai, tik! Dua: sesudah selesai, berdiri di lekuk pertama. Tiga: Batu Pangkal tidak boleh digeser. Empat: tidak melangkah ke kiri dari Batu Pangkal. Kiki tetap bisa membuat barisan kerang sepanjang apa pun, sama seperti dulu. Bedanya, sekarang Udin, Mama Kepiting, dan semua teman tahu kapan Kiki selesai dan di mana mereka bisa mulai. Matahari terbenam, Kiki mengetuk capitnya di lekuk pertama. Tik!",
+        "image": "/images/mesin-berdisiplin/fabel-5.webp",
+        "parentTip": "Janji-janji Kiki tidak membuatnya bisa membuat barisan yang lebih panjang; janji itu membuat teman-temannya bisa melanjutkan. Tanyakan kepada anak: kebiasaan apa yang membuat orang lain mudah bermain atau bekerja sesudah kita?"
+      }
+    ],
+    "moral": "Selesai dengan rapi bukan berarti bisa berbuat lebih banyak. Selesai dengan rapi berarti orang sesudah kita bisa langsung mulai. Beri satu tanda selesai, kembali ke tempat awal, jaga penanda jalan pulang, dan jangan melangkah melewati batas."
+  },
+  "poem": {
+    "title": "Pelita di Titian Youtefa",
+    "subtitle": "Sepuluh bait tentang titian berpelita, papan pangkal yang dijaga, satu tifa sebagai tanda selesai, dan jalan pulang ke papan pertama, dari Kampung Enggros di atas Teluk Youtefa",
+    "image": "/images/mesin-berdisiplin/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Titian papan di atas teluk,",
+          "satu kait satu pelita,",
+          "padam dan nyala berderet duduk,",
+          "pita panjang tanpa kata."
+        ]
+      },
+      {
+        "lines": [
+          "Di ujung kiri tiang pangkal,",
+          "kayu besi diukir moyang,",
+          "segitiga yang tak tanggal,",
+          "tempat semua jalan pulang."
+        ]
+      },
+      {
+        "lines": [
+          "Si Titi melangkah di rel pagar,",
+          "jarum kuningan di dadanya,",
+          "pasak rotan berbaris sabar,",
+          "berkata tulis, geser, dan ke mana."
+        ]
+      },
+      {
+        "lines": [
+          "Dulu ia berhenti sembarang,",
+          "di depan rumah entah keberapa,",
+          "pelita benar, hasil terang,",
+          "tetapi tak ada yang tahu kapan selesainya."
+        ]
+      },
+      {
+        "lines": [
+          "Kakek menghitung dengan jari,",
+          "empat aturan penyulut tua:",
+          "satu tanda, papan satu dicari,",
+          "pangkal dijaga, laut dibiarkan saja."
+        ]
+      },
+      {
+        "lines": [
+          "Satu tifa di menara dermaga,",
+          "dipukul hanya oleh satu keadaan,",
+          "lubang kosong diisi juga,",
+          "pasak menuju h, tanpa mengubah pelita di papan."
+        ]
+      },
+      {
+        "lines": [
+          "Sesudah pelita terakhir padam,",
+          "keadaan pulang mengambil kemudi,",
+          "ke kiri melewati nyala yang diam,",
+          "sampai papan pangkal disentuh lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Satu langkah ke kanan saja,",
+          "berdiri di papan yang pertama,",
+          "dua tambah satu jadi tiga,",
+          "sebelas langkah, tifa bergema."
+        ]
+      },
+      {
+        "lines": [
+          "Rapi tidak menambah daya,",
+          "pelita tak bertambah karena pulang,",
+          "tetapi yang datang sesudahnya",
+          "tahu di mana harus mulai menghitung."
+        ]
+      },
+      {
+        "lines": [
+          "Titian memanjang ke laut bintang,",
+          "papan baru tak pernah habis,",
+          "namun setiap kerja yang tenang",
+          "berakhir di papan satu, rapi dan manis."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bait empat baris dengan rima silang yang longgar, dibacakan pelan seperti orang bercerita di beranda rumah panggung ketika air teluk tenang. Rimanya sengaja tidak dipaksakan supaya isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: pita yang petaknya berisi $0$ atau $1$; penanda ujung $\\triangleright$ di petak $0$; kepala, keadaan, dan fungsi transisi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$; mesin penjumlah lama yang berhenti di petak $n + m + 1$ dalam keadaan $q_2$; keempat syarat mesin berdisiplin; menambahkan $h$ lewat $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$; keadaan pulang $q_3$ yang bergerak ke kiri sampai $\\triangleright$; konfigurasi akhir $\\langle \\triangleright 11100, 1, h \\rangle$ sesudah $11$ langkah; akibat bahwa disiplin tidak menambah daya hitung; dan pita yang tak berujung ke kanan tetapi berujung di petak $0$."
+  },
+  "verse": {
+    "surahTitle": "Papan Pertama",
+    "subtitle": "Sembilan ayat alegoris tentang pekerjaan yang selesai dengan satu tanda, penanda awal yang dijaga, batas yang tak dilangkahi, dan jalan pulang bagi yang datang sesudahnya",
+    "invocation": "Dengan kesabaran penyulut pelita yang berjalan mundur sampai menyentuh tiang pangkal, dan kerendahan hati orang yang menyiapkan tempat bagi pekerja sesudahnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah titian yang dibangun di atas air. Papannya berderet tanpa akhir ke arah matahari terbit, tetapi di arah matahari terbenam ia berawal pada satu tiang.",
+        "gloss": "Pita mesin Turing tak berujung ke kanan dan berujung di petak $0$, yang memuat $\\triangleright$."
+      },
+      {
+        "number": 2,
+        "text": "Di setiap papan ada satu pelita, menyala atau padam. Tak ada yang ketiga, kecuali di tiang pangkal, yang bukan pelita melainkan penunjuk jalan.",
+        "gloss": "Setiap petak berisi satu simbol: $1$, $0$, atau $\\triangleright$ di petak $0$."
+      },
+      {
+        "number": 3,
+        "text": "Penyulut berjalan menurut pasak yang tertancap. Bila tak ada pasak bagi keadaannya, ia diam. Tetapi diam di sembarang tempat membuat orang di dermaga menebak-nebak.",
+        "gloss": "Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi, dalam keadaan apa pun dan di petak mana pun."
+      },
+      {
+        "number": 4,
+        "text": "Maka tetapkanlah satu tanda selesai. Satu bunyi tifa, dan tidak ada yang lain.",
+        "gloss": "Syarat (1): satu keadaan berhenti $h$ yang ditetapkan."
+      },
+      {
+        "number": 5,
+        "text": "Jangan engkau cabut tiang pangkal, walaupun tanganmu sanggup mencabutnya. Ia ada bukan untukmu, melainkan untuk jalan pulang setiap orang.",
+        "gloss": "Syarat (3): tak pernah menghapus $\\triangleright$ di petak $0$."
+      },
+      {
+        "number": 6,
+        "text": "Dan jangan engkau langkahi dermaga ke arah laut. Walaupun ganjal menahanmu, langkah itu menunjukkan bahwa engkau lupa di mana engkau berdiri.",
+        "gloss": "Syarat (4): tak pernah mencoba bergerak ke kiri dari petak $0$, meskipun definisi kita menahan kepala di sana."
+      },
+      {
+        "number": 7,
+        "text": "Bila pekerjaanmu selesai, berjalanlah mundur sampai menyentuh tiang pangkal, lalu majulah satu papan. Di sanalah engkau menunggu.",
+        "gloss": "Syarat (2) dan cara memenuhinya: ke kiri sampai $\\triangleright$, satu petak ke kanan, lalu berhenti di petak $1$."
+      },
+      {
+        "number": 8,
+        "text": "Ketahuilah bahwa kerapian ini tidak menambah satu pelita pun pada pekerjaanmu. Yang bisa engkau nyalakan sebelumnya, itulah yang bisa engkau nyalakan sesudahnya.",
+        "gloss": "Setiap fungsi yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin; daya hitungnya sama."
+      },
+      {
+        "number": 9,
+        "text": "Tetapi yang datang sesudahmu akan mendapati papan pertama tidak kosong dari harapan. Ia tahu di mana memulai, dan pekerjaan berpindah tangan tanpa kehilangan.",
+        "gloss": "Mesin berdisiplin berhenti di $\\langle C, 1, h \\rangle$, sehingga mesin berikutnya bisa menyambung dari petak $1$."
+      }
+    ],
+    "closingReflection": "Kita sering mengukur pekerjaan dari apa yang dihasilkannya saja: berapa pelita yang menyala, berapa angka yang benar. Bagian ini mengajarkan ukuran yang lain. Dua mesin bisa menghasilkan keluaran yang persis sama, dan yang satu tetap lebih baik karena ia berhenti dengan satu tanda yang jelas, di tempat yang bisa ditebak, tanpa merusak penanda yang dipakai semua orang. Naskah membuktikan bahwa disiplin semacam ini selalu bisa dicapai tanpa kehilangan apa pun. Ia tidak menambah daya, tetapi ia membuat kerja bisa dirangkai, dan pekerjaan yang bisa dirangkai adalah pekerjaan yang bisa diteruskan oleh orang lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Gunanya Berhenti dengan Rapi?",
+    "setting": "Di beranda rumah panggung Kampung Enggros pada malam yang tenang, dengan titian berpelita di bawah, tiang pangkal berukir di dermaga, tifa kecil tergantung di menara jaga, dan lampu Jembatan Merah Youtefa memantul panjang di air teluk",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mesin penjumlah dari bagian Bilangan Unar menghitung $n + m$ dengan benar, lalu berhenti di petak $n + m + 1$ dalam keadaan $q_2$. Keluarannya benar. Lalu apa yang kurang?",
+        "choices": [
+          {
+            "label": "Tak ada yang kurang dari keluarannya, tetapi mesin lain yang ingin melanjutkan tidak tahu di mana kepala berada dan kapan mesin selesai.",
+            "nextId": "t2",
+            "insight": "Tepat. Keluaran ditentukan oleh pita saja. Yang longgar adalah cara mesin selesai: dalam keadaan apa dan di petak mana."
+          },
+          {
+            "label": "Keluarannya salah, karena kepala tidak di petak $1$.",
+            "nextId": "t2",
+            "insight": "Bukan begitu. Keluaran $O$ dibaca dari $C = \\triangleright \\frown O \\frown 0^j$, tanpa melihat posisi kepala. Keluarannya benar; yang menyulitkan adalah langkah sesudahnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa saja kelonggaran dalam definisi mesin Turing kita yang mungkin ingin kita ketatkan?",
+        "choices": [
+          {
+            "label": "Mesin boleh berhenti dalam banyak keadaan, boleh berhenti di petak mana saja, boleh menghapus $\\triangleright$, dan boleh mencoba bergerak ke kiri dari petak $0$.",
+            "nextId": "t3",
+            "insight": "Benar, keempatnya disebut naskah. Masing-masing tidak dilarang oleh definisi, dan masing-masing akan menjadi satu syarat disiplin."
+          },
+          {
+            "label": "Mesin boleh punya keadaan sebanyak tak berhingga.",
+            "nextId": "t3",
+            "insight": "Tidak; $Q$ selalu berhingga menurut definisi. Kelonggaran yang dimaksud naskah adalah tentang cara berhenti dan tentang petak $0$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Coba nyatakan definisi mesin berdisiplin.",
+        "choices": [
+          {
+            "label": "Mesin $M$ berdisiplin bila ia punya satu keadaan berhenti $h$, berhenti sambil membaca petak $1$, tak pernah menghapus $\\triangleright$ di petak $0$, dan tak pernah mencoba bergerak ke kiri dari petak $0$.",
+            "nextId": "t4",
+            "insight": "Itulah definisinya, kata demi kata. Ingat bahwa syarat (2) sampai (4) berbicara tentang perilaku pada setiap komputasi."
+          },
+          {
+            "label": "Mesin $M$ berdisiplin bila ia selalu berhenti.",
+            "nextId": "t4",
+            "insight": "Bukan. Mesin berdisiplin boleh tidak berhenti; syarat (2) berbunyi \"bila berhenti, berhenti di petak $1$\". Disiplin mengatur cara berhenti, bukan memaksa berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Menurut definisi kita, apa yang terjadi bila kepala di petak $0$ dan instruksinya berkata $L$?",
+        "choices": [
+          {
+            "label": "Kepala tetap di petak $0$, dan komputasi berlanjut.",
+            "nextId": "t5",
+            "insight": "Benar: $m' = m - 1$ bila $m > 0$, dan $m' = 0$ bila $m = 0$. Naskah menambahkan bahwa definisi lain membuat mesin berhenti di situ."
+          },
+          {
+            "label": "Mesin langsung berhenti.",
+            "nextId": "t5",
+            "insight": "Itu definisi lain dalam kepustakaan, bukan definisi kita. Di sini kepala tetap di petak $0$. Karena definisi berbeda-beda, mesin berdisiplin menghindari kasus ini sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita mengubah sembarang mesin menjadi mesin dengan satu keadaan berhenti, tanpa mengubah perilakunya?",
+        "choices": [
+          {
+            "label": "Tambahkan keadaan baru $h$ dan instruksi $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya tak terdefinisi.",
+            "nextId": "t6",
+            "insight": "Tepat. Instruksi itu menulis simbol yang sama dan tidak menggeser kepala, jadi pita dan posisi kepala tetap. Karena $Q$ dan $\\Sigma$ berhingga, instruksi yang ditambahkan berhingga banyaknya."
+          },
+          {
+            "label": "Hapus semua keadaan kecuali satu.",
+            "nextId": "t6",
+            "insight": "Itu akan merusak komputasinya. Kita justru menambah satu keadaan $h$ dan mengarahkan setiap tempat berhenti yang lama ke $h$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mesin yang baru itu berhenti di $h$. Apakah ia sudah berdisiplin?",
+        "choices": [
+          {
+            "label": "Belum tentu. Ia berhenti di petak yang sama dengan mesin lama, yang bisa jauh dari petak $1$.",
+            "nextId": "t7",
+            "insight": "Benar. Syarat (1) tidak menjamin syarat (2). Kita perlu langkah lain untuk membawa kepala pulang."
+          },
+          {
+            "label": "Sudah, karena ia punya satu keadaan berhenti.",
+            "nextId": "t7",
+            "insight": "Satu keadaan berhenti hanya syarat (1). Mesin itu masih bisa berhenti di petak mana saja, jadi syarat (2) belum tentu terpenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana membawa kepala ke petak $1$ tanpa mengubah keluaran?",
+        "choices": [
+          {
+            "label": "Sebelum berhenti, gerakkan kepala ke kiri tanpa menulis apa pun sampai membaca $\\triangleright$, lalu satu petak ke kanan, lalu masuk $h$.",
+            "nextId": "t8",
+            "insight": "Itulah saran naskah. Karena tak ada simbol yang diubah, $C$ tetap, jadi keluaran tetap."
+          },
+          {
+            "label": "Hapus seluruh pita lalu tulis keluarannya lagi mulai dari petak $1$.",
+            "nextId": "t8",
+            "insight": "Itu jauh lebih rumit, dan mesin tak tahu keluarannya tanpa membaca pita. Cara naskah lebih sederhana: berjalan saja ke kiri sampai $\\triangleright$, lalu satu petak ke kanan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Cara itu mengandalkan sesuatu. Apa yang terjadi bila mesin aslinya pernah menghapus $\\triangleright$, atau menulis $\\triangleright$ di petak lain?",
+        "choices": [
+          {
+            "label": "Berjalan ke kiri sampai $\\triangleright$ bisa gagal atau berhenti di petak yang salah. Karena itu syarat (3) dan (4) perlu ditangani juga, dan naskah menyebut buktinya membosankan.",
+            "nextId": "t9",
+            "insight": "Tepat. Syarat-syarat itu saling terkait. Naskah tidak menuntaskannya dan menyerahkan sisanya kepada pembaca."
+          },
+          {
+            "label": "Tak apa-apa, kepala tetap akan sampai ke petak $0$.",
+            "nextId": "t9",
+            "insight": "Kepala memang akan sampai ke petak $0$, tetapi ia hanya tahu sudah sampai bila membaca $\\triangleright$. Bila $\\triangleright$ ada di petak lain, ia berhenti terlalu cepat; bila $\\triangleright$ terhapus, ia tak pernah mengenali ujungnya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat penjumlah berdisiplin. Apa yang dilakukan $q_2$ dan $q_3$?",
+        "choices": [
+          {
+            "label": "$q_2$ menghapus $1$ terakhir dan bergerak ke kiri masuk $q_3$. $q_3$ bergerak ke kiri melewati semua $1$, dan ketika membaca $\\triangleright$ ia menulis $\\triangleright$, bergerak ke kanan, dan masuk $h$.",
+            "nextId": "t10",
+            "insight": "Benar: $\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$, $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Itulah keadaan pulang."
+          },
+          {
+            "label": "$q_3$ menghapus semua $1$ dalam perjalanan pulang.",
+            "nextId": "t10",
+            "insight": "Tidak; $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$ menulis $1$ lagi. Keadaan pulang tak menyentuh pita, kecuali menulis ulang simbol yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Pada masukan $1101$, di mana dan kapan penjumlah berdisiplin berhenti?",
+        "choices": [
+          {
+            "label": "Sesudah $11$ langkah, pada konfigurasi $\\langle \\triangleright 11100, 1, h \\rangle$, dengan keluaran $111$.",
+            "nextId": "t11",
+            "insight": "Tepat. Secara umum ia memerlukan $2n + 2m + 5$ langkah; untuk $n = 2$, $m = 1$ itu $11$."
+          },
+          {
+            "label": "Sesudah $7$ langkah di petak $4$.",
+            "nextId": "t11",
+            "insight": "Itu penjumlah lama, yang berhenti di $\\langle \\triangleright 11100, 4, q_2 \\rangle$. Penjumlah berdisiplin perlu empat langkah lagi untuk pulang ke petak $1$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah menyatakan bahwa setiap mesin $M$ punya padanan berdisiplin $M'$. Apa persisnya yang dijanjikan?",
+        "choices": [
+          {
+            "label": "$M'$ berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan $M'$ tidak berhenti bila $M$ tidak berhenti.",
+            "nextId": "t12",
+            "insight": "Benar. Akibatnya, setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin."
+          },
+          {
+            "label": "$M'$ selalu berhenti, walaupun $M$ tidak.",
+            "nextId": "t12",
+            "insight": "Tidak. Bila $M$ tidak berhenti, $M'$ juga tidak berhenti. Disiplin tak bisa menyelesaikan pekerjaan yang memang tak pernah selesai."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi apakah mesin berdisiplin lebih kuat daripada mesin Turing biasa?",
+        "choices": [
+          {
+            "label": "Tidak. Kelas fungsi yang dihitungnya sama persis. Gunanya kerapian: ia berhenti di $\\langle C, 1, h \\rangle$, sehingga mesin lain bisa langsung menyambung.",
+            "nextId": "t13",
+            "insight": "Tepat. Inilah yang dipakai di bagian berikutnya untuk menggabungkan mesin Turing."
+          },
+          {
+            "label": "Ya, karena ia bisa melakukan lebih banyak hal.",
+            "nextId": "t13",
+            "insight": "Setiap mesin berdisiplin adalah mesin Turing, jadi ia tak bisa menghitung lebih. Dan setiap fungsi terhitung punya mesin berdisiplin. Jadi dayanya sama."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang kebiasaan yang kecil tetapi berharga. Mesin berdisiplin punya satu keadaan berhenti $h$, berhenti di petak $1$, tak pernah menghapus $\\triangleright$, dan tak pernah mencoba ke kiri dari petak $0$. Setiap mesin bisa didisiplinkan tanpa mengubah keluarannya: tambahkan $h$ di setiap lubang kosong, dan bawa kepala pulang sebelum berhenti. Bawalah pulang satu pertanyaan untuk setiap mesin yang kau rancang: bila mesin ini selesai, apakah mesin berikutnya tahu di mana harus mulai? Di bagian berikutnya kita akan menyambung mesin-mesin seperti itu satu demi satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Selfina · Bengkel Kolong Enggros",
+    "authorHandle": "@selfina_titian",
+    "authorBio": "Lulusan teknik mesin, pernah di bengkel kapal Hamadi, kini merakit robot penyulut pelita dari kayu besi dan kuningan di kolong rumah panggung, Kampung Enggros, Teluk Youtefa. Cucu penyulut pelita.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robot penyulut pelita sa, Si Titi, bisa menyambung dua deret pelita jadi satu. Hasilnya BENAR. Tapi tiap malam ada yang marah. Ternyata masalahnya bukan hasilnya, tapi CARA dia selesai. Utas tentang MESIN TURING BERDISIPLIN:",
+        "likes": "1,3 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: mesin Turing berhenti kalau tak ada instruksi untuk keadaan dan simbol yang sedang dibaca. Keluarannya dibaca dari pita saja. Jadi mesin boleh berhenti dalam keadaan apa saja, di petak mana saja. Bebas. Terlalu bebas.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "likes": "512",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Penjumlah dari kuliah: 1^n 0 1^m jadi 1^(n+m). Untuk 2 + 1, berhenti sesudah 7 langkah di petak 4, keadaan q₂. Kaka Frans pu robot perahu baca pelita mulai dari papan SATU. Jadi dia tunggu di dermaga, bingung.",
+        "formula": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{7} \\langle \\triangleright 11100, 4, q_2 \\rangle",
+        "likes": "604",
+        "reposts": "118",
+        "reply": {
+          "handle": "@frans_perahumalam",
+          "displayName": "Kaka Frans · Perahu Malam Hamadi",
+          "time": "4 jam lalu",
+          "text": "Betul. Sa pu Si Kole sampai baca pelita orang punya rumah sembilan. Kacau."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Bapa Tua sa, penyulut pelita 30 tahun, punya 4 aturan. Ternyata itu DEFINISI MESIN BERDISIPLIN: (1) satu keadaan berhenti h, (2) berhenti di petak 1, (3) jangan hapus ▷ di petak 0, (4) jangan coba ke kiri dari petak 0.",
+        "formula": "(1)\\ h \\quad (2)\\ \\text{petak } 1 \\quad (3)\\ \\triangleright \\text{ utuh} \\quad (4)\\ \\text{tak ke kiri dari } 0",
+        "likes": "1,1 rb",
+        "reposts": "301",
+        "reply": {
+          "handle": "@mamaruth_hamadi",
+          "displayName": "Mama Ruth · Ikan Segar Hamadi",
+          "time": "4 jam lalu",
+          "text": "Itu Bapa pu aturan dari dulu. Baru sekarang kam anak sekolah bilang itu ilmu.",
+          "nestedReply": {
+            "handle": "@selfina_titian",
+            "displayName": "Selfina · Bengkel Kolong Enggros",
+            "time": "3 jam lalu",
+            "text": "Mama benar. Naskahnya cuma tulis ulang Bapa pu aturan dengan huruf Yunani."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Aturan (1) gampang: tambah keadaan baru h. Setiap lubang kosong di papan instruksi diisi pasak: tulis simbol yang sama, JANGAN bergeser, pindah ke h. Pita tidak berubah sama sekali.",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+        "likes": "433",
+        "reposts": "81"
+      },
+      {
+        "index": 6,
+        "text": "5/ Aturan (2): sebelum h, tambah keadaan PULANG. Ke kiri terus tanpa ubah apa-apa sampai ketemu ▷, lalu satu langkah ke kanan, lalu h. Persis kebiasaan Bapa Tua: mundur sampai tiang pangkal, maju satu papan.",
+        "formula": "\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle, \\quad \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle",
+        "likes": "689",
+        "reposts": "152"
+      },
+      {
+        "index": 7,
+        "text": "6/ Penjumlah berdisiplin: 2 + 1 sekarang 11 langkah, berhenti di petak 1, keadaan h, tifa berbunyi. Hitungannya 2n + 2m + 5 langkah. Lebih lama sedikit, tapi Si Kole langsung bisa kerja.",
+        "formula": "\\langle \\triangleright 11010, 1, q_0 \\rangle \\to^{11} \\langle \\triangleright 11100, 1, h \\rangle",
+        "likes": "541",
+        "reposts": "103",
+        "reply": {
+          "handle": "@melki_enggros",
+          "displayName": "Melki",
+          "time": "2 jam lalu",
+          "text": "sa yang hitung langkahnya!! Mama Ruth pinjam sa pu jari satu"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Naskah bilang: SETIAP mesin Turing bisa dibuat berdisiplin dengan keluaran sama, dan tetap tidak berhenti kalau aslinya tidak berhenti. Jadi disiplin TIDAK menambah daya hitung. Dia cuma bikin mesin bisa disambung. Bagian berikut: menggabungkan mesin. Selesai.",
+        "formula": "f \\text{ terhitung} \\implies f \\text{ terhitung oleh mesin berdisiplin}",
+        "likes": "827",
+        "reposts": "214"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari titian berpelita di Kampung Enggros.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Hasil yang benar belum tentu pekerjaan yang selesai dengan baik.",
+        "resonance": "Penjumlah lama dan penjumlah berdisiplin sama-sama menghasilkan $1^{n+m}$, tetapi hanya yang kedua berhenti di $\\langle C, 1, h \\rangle$."
+      },
+      {
+        "number": "02",
+        "text": "Satu tanda selesai lebih berharga daripada seribu diam yang harus ditebak.",
+        "resonance": "Syarat (1): mesin berdisiplin hanya berhenti di satu keadaan $h$."
+      },
+      {
+        "number": "03",
+        "text": "Berhentilah di tempat orang berikutnya akan memulai.",
+        "resonance": "Syarat (2): bila berhenti, berhenti sambil membaca petak $1$, tempat konfigurasi awal menaruh kepala."
+      },
+      {
+        "number": "04",
+        "text": "Jangan cabut penunjuk jalan pulang, walaupun tanganmu sanggup.",
+        "resonance": "Syarat (3): $\\triangleright$ di petak $0$ tak pernah dihapus, karena prosedur pulang mencarinya."
+      },
+      {
+        "number": "05",
+        "text": "Langkah ke laut yang tertahan tetaplah langkah yang lupa diri.",
+        "resonance": "Syarat (4): menurut definisi kita kepala tetap di petak $0$, tetapi mesin berdisiplin tak pernah mencobanya."
+      },
+      {
+        "number": "06",
+        "text": "Jalan pulang tidak mengubah apa yang sudah dikerjakan.",
+        "resonance": "Keadaan pulang $\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle$ menulis ulang simbol yang sama, jadi $C$ dan keluarannya tetap."
+      },
+      {
+        "number": "07",
+        "text": "Kerapian tidak menambah satu pelita pun.",
+        "resonance": "Setiap fungsi yang terhitung oleh mesin Turing terhitung juga oleh mesin berdisiplin, dan sebaliknya."
+      },
+      {
+        "number": "08",
+        "text": "Yang selesai dengan rapi bisa disambung; yang selesai sembarangan harus ditunggui.",
+        "resonance": "Mesin berdisiplin bisa langsung diteruskan oleh mesin lain dari petak $1$, seperti di bagian Menggabungkan Mesin Turing."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Pulang ke Papan Satu",
+    "subtitle": "Catatan batin seorang penyulut pelita tua pada malam ketika robot cucunya pertama kali berhenti dengan rapi, di beranda rumah panggung Kampung Enggros",
+    "paragraphs": [
+      "Lutut ini sudah tidak mau lagi diajak jalan di titian, dulu sa bisa jalan sampai rumah paling ujung dua kali sebelum matahari tenggelam di balik bukit, sekarang sa cuma bisa duduk lihat Selfina pu robot kayu berjalan di pagar, kayunya kayu besi bongkaran rumah Om Lukas, sa kenal serat kayunya, rodanya kuningan dia bubut sendiri di bengkel kapal, anak ini dari kecil suka bongkar barang, jam dinding mama dia bongkar waktu umur tujuh, dan sekarang robot itu jalan satu papan satu papan seperti sa dulu, nyalakan, padamkan, geser, tapi minggu lalu dia berhenti di depan rumah sembilan dan tidak ada yang tahu dia selesai atau rusak, Frans marah-marah di perahu, sa bilang dalam hati, itu karena dia belum tahu jalan pulang.",
+      "Lalu si Melki, anak itu, cabut papan pangkal, papan yang moyang ukir, sa lihat dari jendela dan jantung sa hampir lepas, bukan karena papan itu mahal, tapi karena tanpa papan itu tidak ada yang tahu titian mulai di mana, dulu waktu gelap dan hujan sa pulang hanya dengan tangan di pagar, jalan mundur sampai jari sentuh ukiran itu, baru sa tahu sa sudah di dermaga, lalu satu langkah maju dan duduk, supaya kalau Bapa Hendrik datang ganti sa, dia tahu sa di mana, dan dua hari kemudian robot itu coba melangkah ke laut, ganjal besi tahan dia, tapi tetap saja, orang yang coba melangkah ke laut itu orang yang lupa dia berdiri di mana, sa panggil dua anak itu, sa hitung dengan jari: satu tanda selesai, papan satu, jangan cabut pangkal, jangan langkahi dermaga.",
+      "Dan Selfina tertawa, bilang di buku sekolah dia ada tulisan yang sama, empat aturan, cuma pakai huruf-huruf aneh, sa tidak tahu harus bangga atau tersinggung, tiga puluh tahun sa kerja dan ternyata orang di negeri jauh sudah tulis itu di buku, tapi malam ini sa dengar tifa itu bunyi satu kali, bulat, rendah, dan sa lihat robot itu berdiri di papan satu, persis di tempat sa dulu duduk, dan Frans langsung jalan dengan perahunya, tidak tanya-tanya lagi, Melki tanya apakah robot itu sekarang lebih pintar, sa bilang tidak, dia tidak nyalakan lebih banyak pelita, dia cuma tahu cara selesai, dan itu yang paling susah diajarkan, ke anak, ke robot, ke siapa saja, cara selesai supaya orang lain bisa mulai."
+    ]
+  },
+  "song": {
+    "title": "Pulang ke Papan Satu",
+    "artist": "Grup Yospan Titian Enggros",
+    "album": "Almanak Mesin Turing · Lagu Ketujuh",
+    "tempo": "118 BPM · Irama yospan",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/mesin-berdisiplin/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Senja di Youtefa, air jadi tembaga,",
+          "pelita di titian menyala satu-satu juga,",
+          "Si Titi melangkah di rel pagar kayu,",
+          "baca, tulis, geser, jarum berputar selalu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua pelita Mama, satu pelita tetangga,",
+          "satu papan gelap di antara keduanya,",
+          "disambung jadi tiga, hasilnya sudah benar,",
+          "tapi Si Titi berhenti di tengah, Frans pun gusar."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pulang, pulang ke papan satu,",
+          "mundur sampai tiang pangkal, maju satu,",
+          "satu tifa satu tanda, jangan cabut pangkal,",
+          "jangan langkahi dermaga, laut tak terjangkau akal."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lubang kosong diisi pasak menuju h,",
+          "tak ubah pelita, tak geser selangkah,",
+          "lalu keadaan pulang ambil alih kemudi,",
+          "ke kiri lewati nyala, sampai pangkal disentuh lagi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Tak tambah satu pelita karena rapi,", "tapi yang datang sesudah bisa mulai di sini."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sebelas langkah, tiga pelita bersambung,",
+          "tifa berbunyi sekali, gema di teluk tergantung,",
+          "titian memanjang sampai laut bintang,",
+          "tapi kerja yang baik selalu pulang."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama yospan, tarian pergaulan yang hidup di seluruh tanah Papua: ukulele dan gitar memetik pola yang riang, bas betot menjaga langkah, dan tifa memberi hentakan pada setiap akhir baris. Bait 1 dan 2 dinyanyikan ringan seperti orang bercerita di titian. Reff naik setengah oktaf, dan pada kata \"pulang\" semua pemain berhenti sesaat lalu masuk bersama, seperti langkah Si Titi yang berbalik arah. Bait 3 memperlambat petikan ukulele pada baris \"tak ubah pelita\", supaya terasa bahwa pita tidak disentuh. Bridge hampir tanpa iringan, hanya suara dan bas betot. Outro ditutup dengan satu pukulan tifa yang bulat dan rendah, dibiarkan bergema, persis bunyi tanda selesai di menara dermaga."
+  },
+  "guidedImagery": {
+    "title": "Berjalan di Titian Berpelita dan Pulang ke Papan Pertama",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan di titian papan Kampung Enggros pada senja hari, menyalakan pelita bersama sebuah robot kayu, lalu belajar cara selesai yang rapi: satu tanda, papan pertama, penanda yang dijaga, dan batas yang tak dilangkahi.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Titian di Atas Teluk",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dermaga kecil di ujung titian. Di bawah kakimu air teluk berkilau tembaga. Di kirimu ada tiang pangkal dari kayu besi, papan segitiga berukir yang terasa halus dan dingin di telapak tangan. Di kananmu titian papan memanjang, melewati rumah-rumah panggung, dan di setiap petak tergantung satu pelita. Tariklah napas. Sadari bahwa titian ini berawal di sini, di tiang pangkal, dan bisa memanjang ke kanan sejauh apa pun.",
+        "sensoryCue": "Rasakan ukiran tiang pangkal di ujung jarimu dan dengar air menepuk tiang-tiang rumah.",
+        "image": "/images/mesin-berdisiplin/guided-1.webp",
+        "conceptAnchor": "Pita mesin Turing: petak $0$ berisi $\\triangleright$, petak-petak berikutnya berisi $0$ atau $1$, dan pita tak berujung ke kanan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Langkah demi Langkah",
+        "durationSeconds": 40,
+        "prompt": "Sebuah robot kayu dengan roda kuningan berdiri di papan pertama. Ikuti ia. Ia membaca pelita di depannya, menyalakannya, lalu bergeser satu petak ke kanan. Sekali lagi. Lalu lagi. Setiap langkahnya ditentukan oleh jarum di dadanya dan pelita yang ia lihat, tak lebih. Biarkan napasmu mengikuti iramanya: baca, tulis, geser.",
+        "sensoryCue": "Dengarkan derak lembut roda kuningan di rel dan desis sumbu pelita yang baru menyala.",
+        "conceptAnchor": "Satu langkah komputasi: $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ menentukan apa yang ditulis, ke mana kepala bergeser, dan keadaan berikutnya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Bunyi Tifa",
+        "durationSeconds": 35,
+        "prompt": "Pelita terakhir sudah dipadamkan. Robot itu tidak langsung diam. Ia berbalik dan berjalan ke kiri, melewati deretan pelita yang menyala tanpa menyentuhnya. Bayangkan kau berjalan di sampingnya, tangan menyusuri pagar, sampai jarimu menyentuh tiang pangkal lagi. Satu langkah ke kanan. Di papan pertama, sebuah tifa di menara dermaga dipukul sekali. Bunyinya bulat dan rendah, lalu hening.",
+        "sensoryCue": "Rasakan getar pukulan tifa merambat dari papan ke telapak kakimu.",
+        "conceptAnchor": "Keadaan pulang bergerak ke kiri sampai $\\triangleright$, satu petak ke kanan, lalu masuk $h$: berhenti di $\\langle C, 1, h \\rangle$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Papan Pangkal dan Air di Baliknya",
+        "durationSeconds": 35,
+        "prompt": "Tengoklah ke kiri tiang pangkal. Di sana hanya ada air yang dalam dan gelap. Kau tidak melangkah ke sana. Kau juga tidak mencabut tiang pangkal, walaupun tanganmu sanggup. Rasakan rasa aman karena tahu di mana awal itu berada, dan karena awal itu akan tetap di sana untuk siapa pun yang datang sesudahmu.",
+        "sensoryCue": "Hirup bau air asin dan kayu basah, dan rasakan kedua kakimu berdiri mantap di papan pertama.",
+        "conceptAnchor": "Mesin berdisiplin tak pernah menghapus $\\triangleright$ di petak $0$ dan tak pernah mencoba bergerak ke kiri dari petak $0$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Tempat untuk yang Datang Sesudahnya",
+        "durationSeconds": 40,
+        "prompt": "Sebuah perahu mendekat di bawah titian. Di haluannya ada robot kecil yang mulai membaca pelita dari papan pertama, tepat di tempat robot kayu tadi menunggu. Tak ada yang perlu ditebak. Bayangkan titian itu terus memanjang melintasi teluk, melewati jembatan merah, sampai ke laut bintang, dan setiap pekerjaan di atasnya selesai di papan yang sama. Tariklah napas panjang, lalu bukalah matamu perlahan.",
+        "sensoryCue": "Dengarkan dayung yang masuk ke air dan rasakan hangatnya cahaya pelita di wajahmu.",
+        "conceptAnchor": "Mesin berdisiplin berhenti dalam bentuk yang mirip konfigurasi awal, sehingga mesin lain bisa menyambung dari petak $1$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang mesin berdisiplin di bab Komputasi Mesin Turing: apa keempat syaratnya, mengapa masing-masing berguna, cara mengubah mesin biasa menjadi mesin berdisiplin, membaca mesin penjumlah berdisiplin dan jejaknya, jebakan-jebakan yang lazim, dan hubungannya dengan bagian Keadaan Berhenti dan Menggabungkan Mesin Turing.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu mesin Turing berdisiplin?",
+        "answer": "Mesin Turing $M$ disebut berdisiplin jika dan hanya jika (1) ia punya satu keadaan berhenti $h$ yang ditetapkan, (2) bila berhenti, ia berhenti sambil membaca petak $1$, (3) ia tak pernah menghapus simbol $\\triangleright$ di petak $0$, dan (4) ia tak pernah mencoba bergerak ke kiri dari petak $0$.",
+        "formula": "M \\text{ berdisiplin} \\iff (1) \\land (2) \\land (3) \\land (4)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan atau dinyatakan di bagian ini?",
+        "answer": "Bahwa untuk setiap mesin Turing $M$ ada mesin berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti. Khususnya, setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin. Naskah hanya memberi gagasan buktinya.",
+        "formula": "\\forall M\\, \\exists M' \\text{ berdisiplin dengan perilaku berhenti dan keluaran yang sama}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa mesin dengan satu keadaan berhenti disebut lebih berdisiplin?",
+        "answer": "Mesin Turing pada umumnya berhenti kapan pun $\\delta(q, \\sigma)$ tak terdefinisi, dalam keadaan apa saja. Mesin dengan satu keadaan berhenti $h$ dijamin berhenti di $h$ bila ia berhenti sama sekali, jadi selesainya bisa dikenali dari satu keadaan saja. Naskah menyebutnya lebih \"berdisiplin\" daripada yang kita izinkan bagi mesin Turing pada umumnya.",
+        "formula": "M \\text{ berhenti di } \\langle C, m, q \\rangle \\implies q = h"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa berhenti di petak 1 berguna?",
+        "answer": "Karena konfigurasi awal setiap komputasi menaruh kepala di petak $1$. Bila mesin berhenti di petak $1$ dengan $\\triangleright$ masih di petak $0$, konfigurasi akhirnya berbentuk hampir sama dengan konfigurasi awal untuk masukan yang sama dengan keluarannya. Mesin berikutnya bisa langsung mulai membaca dari sana.",
+        "formula": "\\langle \\triangleright \\frown O \\frown 0^j, 1, h \\rangle"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bagaimana mengubah mesin menjadi mesin dengan satu keadaan berhenti?",
+        "answer": "Tambahkan keadaan baru $h$, lalu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya tak terdefinisi tambahkan $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$. Instruksi baru tidak mengubah pita dan tidak menggeser kepala, jadi mesin baru berhenti tepat ketika mesin lama berhenti, dengan pita yang sama, satu langkah kemudian, dan selalu di $h$.",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Bagaimana membuat mesin berhenti di petak 1?",
+        "answer": "Naskah menyarankan: bila mesin berhenti tidak di petak $1$, tambahkan instruksi agar kepala bergerak ke kiri sampai menemukan penanda ujung pita $\\triangleright$, lalu bergerak satu petak ke kanan, lalu berhenti. Karena tak ada simbol yang diubah dalam perjalanan pulang, keluarannya tetap sama.",
+        "formula": "\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle\\ (\\sigma \\neq \\triangleright),\\quad \\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca label panah seperti \"1, 0, L\" di diagram?",
+        "answer": "Panah dari keadaan $q$ ke $q'$ berlabel $\\sigma, \\sigma', D$ berarti $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$: bila dalam keadaan $q$ kepala membaca $\\sigma$, tulis $\\sigma'$, geser ke arah $D$, dan masuk $q'$. Jadi panah $q_2 \\to q_3$ berlabel $1, 0, L$ berarti $\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$: hapus $1$ dan geser ke kiri.",
+        "formula": "\\sigma, \\sigma', D \\quad\\equiv\\quad \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\triangleright$, $0$, dan $1$ di bagian ini?",
+        "answer": "$\\triangleright$ adalah penanda ujung pita yang ditaruh di petak $0$ pada konfigurasi awal. $0$ adalah simbol kosong. $1$ adalah coretan yang dipakai untuk menulis bilangan dalam bentuk unar: bilangan $n$ ditulis $1^n$, yaitu $n$ coretan berturut-turut.",
+        "formula": "\\triangleright,\\quad 0,\\quad 1^n = \\underbrace{1 \\cdots 1}_{n}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\langle \\triangleright 11100, 1, h \\rangle$?",
+        "answer": "Ini konfigurasi $\\langle C, m, q \\rangle$ dengan $C = \\triangleright 11100$ (isi pita dari petak $0$ sampai petak terjauh yang pernah dikunjungi), $m = 1$ (kepala membaca petak $1$), dan $q = h$. Karena $C = \\triangleright \\frown 111 \\frown 0^2$, keluarannya $111$, yaitu bilangan $3$ dalam bentuk unar.",
+        "formula": "\\langle C, m, q \\rangle = \\langle \\triangleright 11100, 1, h \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda $\\frown$ dalam $1^n \\frown 0 \\frown 1^n$?",
+        "answer": "Tanda $\\frown$ adalah penyambungan untai. $1^n \\frown 0 \\frown 1^n$ adalah $n$ coretan, lalu satu simbol kosong, lalu $n$ coretan lagi. Misalnya untuk $n = 2$ untainya $11011$. Itulah keluaran yang diminta dari mesin penyalin di latihan kedua naskah.",
+        "formula": "1^2 \\frown 0 \\frown 1^2 = 11011"
+      },
+      {
+        "id": "faq-11",
+        "category": "Dasar",
+        "question": "Apa beda penjumlah berdisiplin dengan penjumlah dari bagian Bilangan Unar?",
+        "answer": "Penjumlah lama mengakhiri kerjanya dengan $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$ lalu berhenti di $q_2$ sambil membaca $0$, di petak $n + m + 1$. Penjumlah berdisiplin mengganti instruksi itu dengan $\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$ dan menambah keadaan pulang $q_3$: $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$ dan $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Ia berhenti di petak $1$ dalam keadaan $h$.",
+        "formula": "\\langle C, n + m + 1, q_2 \\rangle \\quad\\text{vs}\\quad \\langle C, 1, h \\rangle"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah mesin berdisiplin harus selalu berhenti?",
+        "answer": "Tidak. Syarat (2) berbunyi \"bila berhenti, ia berhenti sambil membaca petak $1$\". Mesin berdisiplin boleh berjalan selamanya. Proposisi naskah malah menegaskan bahwa padanan berdisiplin dari mesin yang tidak berhenti juga tidak berhenti.",
+        "formula": "M \\text{ tak berhenti} \\implies M' \\text{ tak berhenti}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Kalau sebuah mesin sudah punya satu keadaan berhenti, apakah ia otomatis berdisiplin?",
+        "answer": "Tidak. Syarat (1) tidak menjamin syarat lainnya. Mesin yang dibuat dengan menambahkan $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ berhenti di petak yang sama dengan mesin aslinya, yang bisa jauh dari petak $1$. Ia juga bisa saja menghapus $\\triangleright$ atau mencoba bergerak ke kiri dari petak $0$ di tengah jalan.",
+        "formula": "(1) \\not\\Rightarrow (2)"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Menurut definisi kita, bergerak ke kiri dari petak 0 tidak merusak apa-apa. Mengapa tetap dilarang?",
+        "answer": "Memang menurut definisi kita kepala tetap di petak $0$. Tetapi naskah mencatat bahwa definisi lain membuat mesin berhenti dalam kasus itu. Mesin yang tak pernah mencobanya berperilaku sama di bawah kedua definisi, jadi hasil tentang mesin berdisiplin tidak bergantung pada pilihan yang sewenang-wenang itu.",
+        "formula": "D = L,\\ m = 0 \\implies m' = 0 \\quad (\\text{definisi kita})"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Apakah mesin berdisiplin bisa menghitung lebih banyak fungsi?",
+        "answer": "Tidak, dan juga tidak lebih sedikit. Setiap mesin berdisiplin adalah mesin Turing, dan setiap fungsi yang terhitung oleh mesin Turing juga terhitung oleh mesin berdisiplin. Jadi kedua kelas fungsi itu sama. Disiplin adalah soal kerapian, senada dengan catatan naskah bahwa keadaan berhenti khusus tidak menambah daya hitung.",
+        "formula": "\\text{terhitung oleh mesin berdisiplin} \\iff \\text{terhitung oleh mesin Turing}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah menyebut buktinya membosankan dan tidak menuntaskannya?",
+        "answer": "Karena syarat-syaratnya saling terkait. Prosedur pulang ke petak $1$ mencari $\\triangleright$, jadi ia hanya andal bila $\\triangleright$ masih ada di petak $0$ dan tidak muncul di petak lain. Untuk mesin asli yang menghapus atau menulis $\\triangleright$ sembarangan, mesin baru harus meniru perilakunya tanpa benar-benar merusak penanda itu. Itu bisa dikerjakan, tetapi panjang dan berliku, jadi naskah menyerahkannya kepada pembaca.",
+        "formula": "\\text{pulang andal} \\iff \\triangleright \\text{ tepat di petak } 0"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Berapa langkah yang diperlukan penjumlah berdisiplin?",
+        "answer": "Pada masukan $1^n 0 1^m$ ia memerlukan $2n + 2m + 5$ langkah: $n$ langkah ke kanan, satu langkah mengisi pemisah, $m + 1$ langkah ke kanan, satu langkah kembali, satu langkah menghapus, $n + m$ langkah pulang, dan satu langkah ke petak $1$. Untuk $2 + 1$ hasilnya $11$, dan untuk $0 + 0$ hasilnya $5$. Perhitungan ini pengayaan, bukan dari naskah.",
+        "formula": "2n + 2m + 5"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Untuk apa mesin berdisiplin dipakai sesudah ini?",
+        "answer": "Di bagian berikutnya, Menggabungkan Mesin Turing, mesin-mesin dirangkai: keadaan berhenti mesin pertama disambungkan dengan keadaan awal mesin kedua. Karena mesin berdisiplin berhenti di petak $1$ dengan $\\triangleright$ utuh di petak $0$, mesin kedua membaca keluaran mesin pertama tepat seperti membaca masukan biasa.",
+        "formula": "\\langle C, 1, h \\rangle \\leadsto \\langle C, 1, q'_0 \\rangle"
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa peran Si Titi, tiang pangkal, tifa, dan Si Kole dalam cerita?",
+        "answer": "Titian berpelita adalah pita, pelita menyala dan padam adalah $1$ dan $0$, dan tiang pangkal di dermaga adalah $\\triangleright$ di petak $0$. Si Titi adalah kepala baca-tulis dengan jarum keadaan dan papan instruksi $\\delta$. Tifa yang hanya dipukul oleh satu posisi jarum adalah keadaan berhenti $h$. Si Kole, robot perahu yang membaca dari papan satu, adalah mesin berikutnya yang memerlukan syarat (2).",
+        "formula": "\\text{tifa} \\leftrightarrow h, \\quad \\text{tiang pangkal} \\leftrightarrow \\triangleright"
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa jawaban Bapa Tua Yakob, \"pulang ke papan satu tidak bikin ko bisa nyalakan lebih banyak pelita\", cocok dengan bagian ini?",
+        "answer": "Karena itulah isi akibat proposisi naskah: mesin berdisiplin menghitung fungsi yang sama dengan mesin Turing biasa, tidak lebih. Manfaat disiplin terletak pada pekerjaan sesudahnya, persis seperti lanjutan kalimat Bapa Tua: orang sesudahmu bisa langsung kerja.",
+        "formula": "\\text{daya hitung sama, cara berhenti berbeda}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang mesin berdisiplin, bagian dari bab Turing Machine Computations di Open Logic: penjelasan pembuka tentang keadaan berhenti tunggal dan batasan-batasan lain, definisi mesin berdisiplin, penjelasan tentang cara mengubah mesin menjadi berdisiplin, contoh mesin penjumlah berdisiplin, proposisi tentang padanan berdisiplin, dan dua latihan. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, jejak konfigurasi, memeriksa empat syarat, rincian keadaan pulang, pengayaan untuk syarat (4), jawaban latihan, tautan ke bagian sebelum dan sesudahnya, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Mesin Berdisiplin (terjemahan naskah)",
+        "body": "Di bagian Keadaan Berhenti, kita membahas mesin Turing yang punya satu keadaan berhenti $h$ yang ditetapkan. Mesin seperti itu dijamin berhenti, bila ia berhenti sama sekali, dalam keadaan $h$. Dengan begitu, mesin dengan satu keadaan berhenti lebih \"berdisiplin\" daripada yang kita izinkan bagi mesin Turing pada umumnya. Ada batasan lain yang bisa kita kenakan pada perilaku mesin Turing. Misalnya, kita juga belum melarang mesin Turing menghapus penanda ujung pita di petak $0$, atau mencoba bergerak ke kiri dari petak $0$. (Definisi kita menyatakan bahwa kepala tetap berada di petak $0$ dalam kasus itu; definisi lain membuat mesin berhenti.) Demikian pula, kadang diinginkan untuk bisa menganggap bahwa sebuah mesin Turing, bila berhenti, berhenti di petak $1$.",
+        "formula": "\\text{batasan: satu } h,\\ \\triangleright \\text{ utuh},\\ \\text{tak ke kiri dari } 0,\\ \\text{berhenti di petak } 1"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Mesin Berdisiplin",
+        "body": "Sebuah mesin Turing $M$ disebut berdisiplin jika dan hanya jika\n1. ia punya satu keadaan berhenti $h$ yang ditetapkan,\n2. ia berhenti, bila berhenti sama sekali, sambil membaca petak $1$,\n3. ia tak pernah menghapus simbol $\\triangleright$ di petak $0$, dan\n4. ia tak pernah mencoba bergerak ke kiri dari petak $0$.",
+        "formula": "M \\text{ berdisiplin} \\iff (1) \\land (2) \\land (3) \\land (4)"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengubah Mesin Menjadi Berdisiplin (terjemahan naskah)",
+        "body": "Kita sudah membahas bahwa setiap mesin Turing bisa diubah menjadi mesin dengan perilaku yang sama tetapi dengan satu keadaan berhenti yang ditetapkan. Ini dilakukan cukup dengan menambahkan keadaan baru $h$, dan menambahkan instruksi $\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle$ untuk setiap pasangan $\\langle q, \\sigma \\rangle$ yang $\\delta$-nya semula tak terdefinisi. Benar, meskipun membosankan untuk dibuktikan, bahwa setiap mesin Turing $M$ bisa diubah menjadi mesin Turing berdisiplin $M'$ yang berhenti pada masukan yang sama dan menghasilkan keluaran yang sama. Misalnya, bila mesin Turing berhenti dan tidak berada di petak $1$, kita bisa menambahkan beberapa instruksi agar kepala bergerak ke kiri sampai menemukan penanda ujung pita, lalu bergerak satu petak ke kanan, lalu berhenti. Kami serahkan kepadamu untuk memikirkan bagaimana syarat-syarat lainnya bisa ditangani.",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin Penjumlah Berdisiplin",
+        "body": "Pada gambar di naskah, kita mengubah mesin penjumlah dari bagian Bilangan Unar menjadi mesin berdisiplin. Diagramnya punya keadaan $q_0$ (keadaan awal), $q_1$, $q_2$, $q_3$, dan $h$, dengan panah:\n$q_0 \\to q_1$ berlabel $0, 1, N$; putaran di $q_0$ berlabel $1, 1, R$;\nputaran di $q_1$ berlabel $1, 1, R$; $q_1 \\to q_2$ berlabel $0, 0, L$;\n$q_2 \\to q_3$ berlabel $1, 0, L$;\nputaran di $q_3$ berlabel $1, 1, L$; $q_3 \\to h$ berlabel $\\triangleright, \\triangleright, R$.\nKeterangan gambar: Sebuah mesin penjumlah berdisiplin.",
+        "formula": "\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle,\\ \\delta(q_3, 1) = \\langle q_3, 1, L \\rangle,\\ \\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Padanan Berdisiplin",
+        "body": "Untuk setiap mesin Turing $M$, ada mesin Turing berdisiplin $M'$ yang berhenti dengan keluaran $O$ bila $M$ berhenti dengan keluaran $O$, dan tidak berhenti bila $M$ tidak berhenti. Khususnya, setiap fungsi $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang terhitung oleh mesin Turing juga terhitung oleh mesin Turing berdisiplin.",
+        "formula": "\\forall M\\, \\exists M' \\text{ berdisiplin}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 1",
+        "body": "Berikan sebuah mesin berdisiplin yang menghitung $f(x) = x + 1$.",
+        "formula": "f(x) = x + 1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 2",
+        "body": "Temukan sebuah mesin berdisiplin yang, bila dijalankan pada masukan $1^n$, menghasilkan keluaran $1^n \\frown 0 \\frown 1^n$.",
+        "formula": "1^n \\mapsto 1^n \\frown 0 \\frown 1^n"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\triangleright$ adalah penanda ujung pita di petak $0$; $0$ adalah simbol kosong; $1$ adalah coretan. $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ adalah instruksi: dalam keadaan $q$ membaca $\\sigma$, tulis $\\sigma'$, geser ke $D \\in \\{L, R, N\\}$ (kiri, kanan, diam), masuk $q'$. Di diagram, instruksi itu adalah panah dari $q$ ke $q'$ berlabel $\\sigma, \\sigma', D$. Konfigurasi $\\langle C, m, q \\rangle$ mencatat isi pita $C$, nomor petak $m$ yang dibaca kepala, dan keadaan $q$. Tanda $\\frown$ menyambung untai, dan $1^n$ adalah $n$ coretan berturut-turut.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\quad \\langle C, m, q \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penjumlah Lama dan Penjumlah Berdisiplin",
+        "body": "Penjumlah dari bagian Bilangan Unar punya instruksi $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$, $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$. Ia berhenti di $q_2$ sambil membaca $0$, di petak $n + m + 1$. Pada masukan $1101$ ia berhenti di $\\langle \\triangleright 11100, 4, q_2 \\rangle$ sesudah $7$ langkah. Versi berdisiplin mempertahankan empat instruksi pertama, mengganti yang kelima dengan $\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$, dan menambahkan $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$ serta $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$.",
+        "formula": "\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle \\;\\leadsto\\; \\delta(q_2, 1) = \\langle q_3, 0, L \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jejak Konfigurasi untuk 2 + 1",
+        "body": "Masukan $1101$. $C_0 = \\langle \\triangleright 11010, 1, q_0 \\rangle$, $C_1 = \\langle \\triangleright 11010, 2, q_0 \\rangle$, $C_2 = \\langle \\triangleright 11010, 3, q_0 \\rangle$, $C_3 = \\langle \\triangleright 11110, 3, q_1 \\rangle$, $C_4 = \\langle \\triangleright 11110, 4, q_1 \\rangle$, $C_5 = \\langle \\triangleright 11110, 5, q_1 \\rangle$, $C_6 = \\langle \\triangleright 11110, 4, q_2 \\rangle$, $C_7 = \\langle \\triangleright 11100, 3, q_3 \\rangle$, $C_8 = \\langle \\triangleright 11100, 2, q_3 \\rangle$, $C_9 = \\langle \\triangleright 11100, 1, q_3 \\rangle$, $C_{10} = \\langle \\triangleright 11100, 0, q_3 \\rangle$, $C_{11} = \\langle \\triangleright 11100, 1, h \\rangle$. Petak $5$ yang dibaca di $C_5$ sudah ada sejak $C_0$ berkat $0$ penutup pada konfigurasi awal, jadi pita tak perlu diperpanjang. Di $C_{11}$, $\\delta(h, 1)$ tak terdefinisi, jadi mesin berhenti sesudah $11$ langkah dengan keluaran $111$.",
+        "formula": "C_0 \\to C_1 \\to \\cdots \\to C_{11} = \\langle \\triangleright 11100, 1, h \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Empat Syarat pada Penjumlah Berdisiplin",
+        "body": "(1) Keadaan yang tercapai selain $h$ selalu menemukan instruksi: $q_0$ dan $q_1$ punya instruksi untuk $0$ dan $1$; $q_2$ selalu membaca $1$ terakhir dari blok yang setidaknya berisi satu coretan (pemisah yang sudah diisi); $q_3$ hanya bertemu $1$ atau $\\triangleright$. Jadi mesin hanya berhenti di $h$. (2) Satu-satunya jalan ke $h$ adalah $\\delta(q_3, \\triangleright) = \\langle h, \\triangleright, R \\rangle$, dari petak $0$ ke petak $1$. (3) dan (4) Satu-satunya instruksi yang dijalankan di petak $0$ adalah instruksi itu juga, yang menulis $\\triangleright$ dan bergerak ke kanan.",
+        "formula": "\\text{hanya } \\delta(q_3, \\triangleright) \\text{ yang menyentuh petak } 0"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Rincian Keadaan Pulang",
+        "body": "Gagasan naskah untuk syarat (2) bisa ditulis begini. Misalkan $M$ sudah punya satu keadaan berhenti $h$, tak pernah menghapus $\\triangleright$, dan tak pernah menulis $\\triangleright$ di petak lain. Ganti setiap instruksi yang menuju $h$ dengan instruksi yang sama tetapi menuju keadaan baru $r$. Tambahkan $\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle$ untuk setiap $\\sigma \\in \\Sigma$ dengan $\\sigma \\neq \\triangleright$, dan $\\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Keadaan $r$ menulis ulang simbol yang sama, jadi isi pita tidak berubah, dan ia berakhir di petak $1$ dalam keadaan $h$. Ini rincian kita, bukan dari naskah.",
+        "formula": "\\delta(r, \\sigma) = \\langle r, \\sigma, L \\rangle,\\ \\delta(r, \\triangleright) = \\langle h, \\triangleright, R \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Syarat (4) bila Penanda Hanya di Petak 0",
+        "body": "Bila sebuah mesin tak pernah menghapus $\\triangleright$ dan tak pernah menulisnya di petak lain, maka setiap kali ia membaca $\\triangleright$, kepalanya ada di petak $0$. Ganti setiap instruksi $\\delta(q, \\triangleright) = \\langle q', \\triangleright, L \\rangle$ dengan $\\delta(q, \\triangleright) = \\langle q', \\triangleright, N \\rangle$. Menurut definisi kita, langkah ke kiri dari petak $0$ membuat kepala tetap di petak $0$, sama seperti $N$, jadi barisan konfigurasinya tidak berubah, sedangkan syarat (4) kini terpenuhi. Syarat (3) memerlukan gagasan lain yang lebih panjang; naskah membiarkannya sebagai bahan pikiran.",
+        "formula": "\\langle q', \\triangleright, L \\rangle \\leadsto \\langle q', \\triangleright, N \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Proposisi Menjamin Akibatnya",
+        "body": "Bila $M$ menghitung $f\\colon \\mathbb{N}^n \\to \\mathbb{N}$, maka pada masukan $1^{k_1} 0 \\cdots 0 1^{k_n}$ mesin $M$ berhenti dengan keluaran $1^{f(k_1, \\dots, k_n)}$. Padanan berdisiplinnya $M'$ berhenti pada masukan yang sama dengan keluaran yang sama. Jadi $M'$ juga menghitung $f$. Karena setiap mesin berdisiplin adalah mesin Turing, kelas fungsi yang terhitung oleh mesin berdisiplin sama dengan kelas fungsi yang terhitung oleh mesin Turing.",
+        "formula": "M \\text{ menghitung } f \\implies M' \\text{ menghitung } f"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bagian Keadaan Berhenti",
+        "body": "Di bagian Keadaan Berhenti, naskah menambahkan keadaan berhenti $h$ pada mesin bilangan genap, dan bahkan keadaan tolak $r$ untuk masukan ganjil. Naskah juga menegaskan bahwa keadaan berhenti khusus tidak menambah daya hitung. Mesin berdisiplin membawa gagasan itu lebih jauh: bukan hanya satu keadaan berhenti, tetapi juga satu petak berhenti, dan petak $0$ yang dijaga. Perhatikan bahwa mesin berdisiplin hanya punya satu keadaan berhenti, jadi pola terima-tolak dengan dua keadaan berhenti tidak termasuk.",
+        "formula": "\\text{satu } h \\text{ (bukan } h \\text{ dan } r)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Menggabungkan Mesin Turing",
+        "body": "Bagian berikutnya merangkai mesin: bila $M$ dan $M'$ berdisiplin, keadaan berhenti $M$ disambungkan ke keadaan awal $M'$, sesudah keadaan-keadaan $M'$ dinamai ulang agar tidak bertabrakan dengan keadaan $M$. Sambungan itu bekerja karena $M$ berhenti di $\\langle C, 1, h \\rangle$ dengan $\\triangleright$ utuh, sehingga $M'$ mulai seolah-olah pada konfigurasi awalnya. Itulah alasan utama bagian ini ada.",
+        "formula": "\\langle C, 1, h \\rangle \\leadsto \\langle C, 1, q'_0 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Jawaban Latihan 1",
+        "body": "Ini salah satu jawaban, bukan dari naskah. Keadaan $q_0, q_1, h$ dengan instruksi $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Mesin melewati $1^x$ ke kanan, menulis $1$ di petak kosong pertama sambil bergerak ke kiri, lalu pulang. Ia memerlukan $2x + 2$ langkah. Pada masukan $11$ jejaknya $\\langle \\triangleright 110, 1, q_0 \\rangle$, $\\langle \\triangleright 110, 2, q_0 \\rangle$, $\\langle \\triangleright 110, 3, q_0 \\rangle$, $\\langle \\triangleright 111, 2, q_1 \\rangle$, $\\langle \\triangleright 111, 1, q_1 \\rangle$, $\\langle \\triangleright 111, 0, q_1 \\rangle$, $\\langle \\triangleright 111, 1, h \\rangle$. Keempat syarat terpenuhi: hanya $h$ yang tanpa instruksi, mesin masuk $h$ di petak $1$, dan satu-satunya instruksi yang membaca $\\triangleright$ menulis $\\triangleright$ lalu bergerak ke kanan.",
+        "formula": "\\langle \\triangleright 1^x 0, 1, q_0 \\rangle \\to^{2x+2} \\langle \\triangleright 1^{x+1}, 1, h \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Gagasan Jawaban Latihan 2",
+        "body": "Ini salah satu jawaban, bukan dari naskah. Keadaan $q_0, \\dots, q_5, h$. $q_0$ membaca coretan berikutnya yang belum disalin: $\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$ menandainya dengan $0$. $q_1$ berjalan ke kanan sampai pemisah: $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$. $q_2$ berjalan ke ujung salinan dan menambah satu coretan: $\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, L \\rangle$. $q_3$ kembali ke pemisah: $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, 0) = \\langle q_4, 0, L \\rangle$. $q_4$ kembali ke tanda dan memulihkannya: $\\delta(q_4, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_0, 1, R \\rangle$. Bila $q_0$ membaca $0$, semua sudah disalin: $\\delta(q_0, 0) = \\langle q_5, 0, L \\rangle$, lalu $\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Pada masukan $11$ mesin berhenti di $\\langle \\triangleright 11011, 1, h \\rangle$. Untuk $n = 0$ untai $1^0 \\frown 0 \\frown 1^0$ hanyalah $0$, dan karena keluaran tidak boleh berakhir dengan $0$, keluaran yang tercatat adalah untai kosong.",
+        "formula": "\\langle \\triangleright 110, 1, q_0 \\rangle \\to \\cdots \\to \\langle \\triangleright 11011, 1, h \\rangle"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Periksa Disiplin",
+        "body": "Tentukan apakah mesin berikut berdisiplin, dan sebutkan syarat mana yang dilanggar bila tidak: (a) penjumlah dari bagian Bilangan Unar; (b) mesin dengan satu instruksi $\\delta(q_0, 1) = \\langle q_0, 1, L \\rangle$; (c) mesin dengan instruksi $\\delta(q_0, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, 0, R \\rangle$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Disiplinkan Mesin Genap",
+        "body": "Mesin bilangan genap dari bagian Keadaan Berhenti berhenti di $h$ bila masukannya genap dan berjalan selamanya bila ganjil. Ubah mesin itu menjadi mesin berdisiplin dengan menambahkan keadaan pulang. Periksa bahwa ia masih tidak berhenti pada masukan ganjil."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Hitung Langkah",
+        "body": "Buktikan bahwa penjumlah berdisiplin pada masukan $1^n 0 1^m$ berhenti tepat sesudah $2n + 2m + 5$ langkah, dan bahwa penjumlah lama berhenti sesudah $n + m + 4$ langkah. Untuk $n = m = 0$, di petak mana penjumlah lama berhenti? Apakah kebetulan itu membuatnya berdisiplin?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Titian Enggros",
+        "body": "Di cerita topik ini, titian berpelita di Kampung Enggros adalah pita, pelita menyala adalah $1$, pelita padam adalah $0$, dan tiang pangkal di dermaga adalah $\\triangleright$ di petak $0$. Si Titi adalah kepala baca-tulis; jarum kuningannya menunjuk keadaan, dan papan pasaknya adalah $\\delta$. Tifa di menara dermaga adalah keadaan berhenti $h$. Empat aturan Bapa Tua Yakob adalah empat syarat mesin berdisiplin. Program penjumlah lama berhenti di papan keempat dalam keadaan $q_2$; program baru menambah keadaan pulang $q_3$ dan berhenti di $\\langle \\triangleright 11100, 1, h \\rangle$ sesudah sebelas langkah. Si Kole, yang selalu mulai membaca dari papan satu, adalah mesin berikutnya di bagian Menggabungkan Mesin Turing.",
+        "formula": "\\text{tiang pangkal} = \\triangleright,\\quad \\text{tifa} = h,\\quad \\text{papan satu} = \\text{petak } 1"
+      }
+    ],
+    "sourceExcerpts": [
+      {
+        "heading": "Disciplined Machines",
+        "text": "Machines with a single designated halting state are more disciplined than Turing machines in general. Further restrictions: never erase the end marker on square 0, never move left from square 0, and halt on square 1.",
+        "formula": "h,\\ \\triangleright,\\ \\text{square } 1"
+      },
+      {
+        "heading": "Definition",
+        "text": "A Turing machine is disciplined iff it has a single designated halting state, halts while scanning square 1, never erases the end marker, and never attempts to move left from square 0.",
+        "formula": "(1) \\land (2) \\land (3) \\land (4)"
+      },
+      {
+        "heading": "Making Machines Disciplined",
+        "text": "Add a halting state h with instructions to h for every undefined pair; to halt on square 1, move left to the end marker, then one square right. The other conditions are left to the reader.",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "heading": "Proposition",
+        "text": "Every Turing machine has a disciplined counterpart with the same halting behaviour and output; every Turing-computable function is computable by a disciplined machine.",
+        "formula": "\\forall M\\, \\exists M' \\text{ disciplined}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Disciplined Machines}\n\n\\begin{explain}\nIn section \\olref[hal]{sec}, we considered Turing machines that have a\nsingle, designated halting state~$h$---such machines are guaranteed to\nhalt, if they halt at all, in state~$h$.  In this way, machines with a\nsingle halting state are more ``disciplined'' than we allow Turing\nmachines in general to be.  There are other restrictions we might\nimpose on the behavior of Turing machines.  For instance, we also have\nnot prohibited Turing machines from ever erasing the tape-end marker\non square~$0$, or attempting to move left from square~$0$. (Our\ndefinition states that the head simply stays on square~$0$ in this\ncase; other definitions have the machine halt.) It is likewise\nsometimes desirable to be able to assume that a Turing machine, if\nit halts at all, halts on square~$1$.\n\\end{explain}\n\n\\begin{defn}\\ollabel{defn:disciplined}\nA Turing machine~$M$ is \\emph{disciplined} iff\n\\begin{enumerate}\n    \\item it has a designated single halting state~$h$,\n    \\item it halts, if it halts at all, while scanning square~$1$,\n    \\item it never erases the $\\TMendtape$ symbol on square~$0$, and\n    \\item it never attempts to move left from square~$0$.\n\\end{enumerate}\n\\end{defn}\n\n\\begin{explain}\nWe have already discussed that any Turing machine can be changed into\none with the same behavior but with a designated halting state. This is\ndone simply by adding a new state~$h$, and adding an instruction\n$\\delta(q, \\sigma) = \\tuple{h, \\sigma, N}$ for any pair\n$\\tuple{q,\\sigma}$ where the original $\\delta$~is undefined.  It is\ntrue, although tedious to prove, that any Turing machine~$M$ can be\nturned into a disciplined Turing machine~$M'$ which halts on the same\ninputs and produces the same output. For instance, if the Turing\nmachine halts and is not on square~$1$, we can add some instructions\nto make the head move left until it finds the tape-end marker, then\nmove one square to the right, then halt.  We'll leave you to think\nabout how the other conditions can be dealt with.\n\\end{explain}\n\n\\begin{ex}\n    In \\olref{fig:adder-disc}, we turn the addition machine\n    from \\olref[una]{ex:adder} into a disciplined machine.\n    \\begin{figure}\\[\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial,state]         (A)              {$q_0$};\n  \\node[state]         (B) [right of=A] {$q_1$};\n  \\node[state]         (C) [below right of=B] {$q_2$};\n  \\node[state]         (D) [below left of=C] {$q_3$};\n  \\node[state]         (H) [left of=D] {$h$};\n\n  \\path (A) edge node {\\TMtrans{\\TMblank}{\\TMstroke}{\\TMstay}} (B)\n           edge [loop below] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (B)\n        (B) edge [loop below] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (B)\n            edge node {\\TMtrans{\\TMblank}{\\TMblank}{\\TMleft}} (C)\n        (C) edge node {\\TMtrans{\\TMstroke}{\\TMblank}{\\TMleft}} (D)\n        (D) edge [loop above] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMleft}} (D)\n        edge node {\\TMtrans{\\TMendtape}{\\TMendtape}{\\TMright}} (H);\n\\end{tikzpicture}\n\\]\\caption{A disciplined addition machine}\n\\ollabel{fig:adder-disc}\n\\end{figure}\n\\end{ex}\n\n\\begin{prop}\\ollabel{prop:disciplined} For every Turing machine~$M$,\nthere is a disciplined Turing machine~$M'$ which halts with output~$O$\nif $M$~halts with output~$O$, and does not halt if $M$~does not halt.\nIn particular, any function $f\\colon\\Nat^n \\to \\Nat$ computable by a\nTuring machine is also computable by a disciplined Turing machine.\n\\end{prop}\n\n\\begin{prob}\\label{tur:mac:dis:prob:disc-succ}\nGive a disciplined machine that computes $f(x) = x+1$.\n\\end{prob}\n\n\n\\begin{prob}\\label{tur:mac:dis:prob:copier}\nFind a disciplined machine which, when started on input $\\TMstroke^n$\nproduces output $\\TMstroke^n \\concat \\TMblank \\concat \\TMstroke^n$.\n\\end{prob}"
+  }
+}

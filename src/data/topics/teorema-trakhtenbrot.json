@@ -1,0 +1,1631 @@
+{
+  "sectionId": "tur-und-tra",
+  "slug": "teorema-trakhtenbrot",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Kain Berhingga yang Tak Bisa Ditimbang",
+  "originalTitle": "Trakhtenbrot's Theorem",
+  "texPath": "content/turing-machines/undecidability/trakhtenbrot.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/trakhtenbrot.tex",
+  "concepts": [
+    {
+      "id": "tra-recap-valid",
+      "kind": "Penjelasan",
+      "label": "Bekal dari Bagian Sebelumnya",
+      "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ yang dijalankan pada } w \\text{ akhirnya berhenti}",
+      "summary": "Dua bagian sebelumnya menyusun kalimat $\\tau(M, w)$ yang menggambarkan kerja mesin Turing $M$ pada masukan $w$, dan kalimat $\\alpha(M, w)$ yang berkata mesin itu berhenti. Lalu terbukti bahwa $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$, yang dijalankan pada $w$, akhirnya berhenti. Karena masalah penghentian tak terputuskan, validitas dan keterpenuhan kalimat orde pertama juga tak terputuskan.",
+      "connectionNote": "Di sanggar Kamasan, $\\tau(M, w)$ adalah pakem lukisan: daftar syarat yang harus dipenuhi sebuah langse kisah mesin. $\\alpha(M, w)$ adalah syarat bahwa di suatu register, kulkul berbunyi."
+    },
+    {
+      "id": "tra-question",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan Baru: Bagaimana kalau Hanya Struktur Berhingga?",
+      "formula": "\\text{Apakah } \\theta \\text{ punya model berhingga? Dapatkah diputuskan?}",
+      "summary": "Validitas dan keterpenuhan didefinisikan untuk semua struktur, yang berhingga maupun yang tak hingga. Wajar menduga bahwa pertanyaannya lebih mudah bila kita hanya peduli pada struktur berhingga: apakah sebuah kalimat terpenuhi di suatu struktur berhingga, atau benar di semua struktur berhingga? Bagian ini menunjukkan bahwa dugaan itu keliru.",
+      "connectionNote": "Bu Laksmi, kurator dari Denpasar, berpikir begitu: kain yang tak berujung memang tak ada di dunia, jadi menimbang kain berhingga saja pasti lebih gampang."
+    },
+    {
+      "id": "tra-finite-sat",
+      "kind": "Definisi",
+      "label": "Punya Model Berhingga (Keterpenuhan Berhingga)",
+      "formula": "\\theta \\text{ terpenuhkan secara berhingga} \\iff \\text{ada struktur } \\mathfrak{M} \\text{ dengan } |\\mathfrak{M}| \\text{ berhingga dan } \\mathfrak{M} \\vDash \\theta",
+      "summary": "Sebuah kalimat orde pertama punya model berhingga bila ada struktur $\\mathfrak{M}$ yang domainnya $|\\mathfrak{M}|$ berhingga dan $\\mathfrak{M} \\vDash \\theta$. Naskah menyebutnya finitely satisfiable. Hati-hati: di Bab Kelengkapan (kekompakan), frasa \"terpenuhkan secara berhingga\" berarti hal lain, yaitu setiap himpunan bagian berhingga terpenuhkan. Di bagian ini kita memakai arti yang pertama: punya model berhingga.",
+      "connectionNote": "Kalimat punya model berhingga berarti pakemnya bisa dilukis pada selembar langse yang ukurannya berhingga."
+    },
+    {
+      "id": "tra-halt-finite",
+      "kind": "Penjelasan",
+      "label": "Mesin yang Berhenti Cukup Dilukis pada Kain Berhingga",
+      "formula": "|\\mathfrak{M}'| = \\{0, \\dots, n\\}, \\qquad \\prime^{\\mathfrak{M}'}(x) = \\begin{cases} x + 1 & x < n \\\\ n & \\text{selainnya} \\end{cases}",
+      "summary": "Di bagian Verifikasi, kita membangun model $\\mathfrak{M}$ bagi $\\tau(M, w)$ yang domainnya $\\mathbb{N}$ dan menggambarkan persis kerja $M$ pada $w$. Bila $M$ berhenti setelah $k$ langkah, model yang sama bisa dibuat berhingga: domainnya $\\{0, \\dots, n\\}$ dengan $n = \\max(k, |w|) + 1$, penerus $n$ adalah $n$ sendiri, dan $\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'}$ bila $x < y$ atau $x = y = n$. Selebihnya $\\mathfrak{M}'$ didefinisikan seperti $\\mathfrak{M}$.",
+      "connectionNote": "Register terakhir langse Sekar adalah register \"dan seterusnya\": penerusnya dirinya sendiri, dan di sana mesin sudah diam sambil kulkul berbunyi."
+    },
+    {
+      "id": "tra-and",
+      "kind": "Penjelasan",
+      "label": "Dari \"Maka\" ke \"Dan\"",
+      "formula": "\\mathfrak{M}' \\vDash \\tau(M, w) \\land \\alpha(M, w)",
+      "summary": "Karena $\\mathfrak{M}' \\vDash \\tau(M, w)$ dan, karena $M$ berhenti, $\\mathfrak{M}' \\vDash \\alpha(M, w)$, struktur berhingga $\\mathfrak{M}'$ adalah model dari $\\tau(M, w) \\land \\alpha(M, w)$. Perhatikan bahwa $\\to$ diganti $\\land$: untuk validitas kita bertanya apakah setiap model $\\tau$ memenuhi $\\alpha$; untuk keterpenuhan kita bertanya apakah ada satu model yang memenuhi keduanya sekaligus.",
+      "connectionNote": "Pakem lama berbunyi \"kalau kisahnya seperti ini, maka kulkul berbunyi\". Pakem baru berbunyi \"kisahnya seperti ini, dan kulkul berbunyi\"."
+    },
+    {
+      "id": "tra-idle",
+      "kind": "Contoh",
+      "label": "Mesin Diam: Kebalikannya Gagal",
+      "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle",
+      "summary": "Kebalikannya tidak berlaku: ada mesin yang tak berhenti, tetapi $\\tau(M, w) \\land \\alpha(M, w)$ tetap punya model berhingga. Contohnya mesin dengan satu keadaan $q_0$ dan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$ (di sini $0$ adalah simbol kosong). Dijalankan pada masukan kosong $\\Lambda$, mesin ini berputar selamanya tanpa mengubah pita atau menggeser kepala. Semua konfigurasinya sama, sehingga struktur berhingga $\\mathfrak{M}''$ bisa memenuhi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$.",
+      "connectionNote": "Si Diam buatan Putu Arya tak pernah berhenti, tetapi kisahnya bisa \"dilukis\" pada tiga panel: dua yang dijahit melingkar dan satu panel nyasar tempat kulkul berbunyi."
+    },
+    {
+      "id": "tra-mpp",
+      "kind": "Latihan",
+      "label": "Struktur Tiga Unsur untuk Mesin Diam",
+      "formula": "|\\mathfrak{M}''| = \\{0, 1, 2\\}, \\quad {<}^{\\mathfrak{M}''} = \\{\\langle 0, 1 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 2 \\rangle\\}",
+      "summary": "Latihan naskah: ambil $|\\mathfrak{M}''| = \\{0, 1, 2\\}$, penerus $0 \\mapsto 1$, $1 \\mapsto 1$, $2 \\mapsto 2$, dan ${<}^{\\mathfrak{M}''} = \\{\\langle 0, 1 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 2 \\rangle\\}$. Definisikan tafsiran $Q_{q_0}$, $S_0$, dan $S_{\\triangleright}$ sehingga $\\tau(M, \\Lambda)$ dan $\\alpha(M, \\Lambda)$ benar. Petunjuknya: $\\delta(q_0, \\triangleright)$ tak terdefinisi, jadi cukup ada satu \"saat\" ketika mesin berada di petak $0$ dalam keadaan $q_0$ sambil membaca $\\triangleright$.",
+      "connectionNote": "Unsur $2$ adalah panel nyasar yang digantung sendiri oleh Putu: tak tersambung ke kisah mana pun, tetapi di situ kulkul berbunyi."
+    },
+    {
+      "id": "tra-b",
+      "kind": "Definisi",
+      "label": "Formula ψ(y): Saat Baru yang Belum Pernah Ada",
+      "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)",
+      "summary": "Untuk menyingkirkan struktur seperti $\\mathfrak{M}''$, naskah memperkenalkan $\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$: tak ada yang mendahului $y$ yang sama dengan $y$. Kalimat ini ditambahkan di ujung setiap kalimat transisi, dalam bentuk $\\psi(y')$. Ia memastikan bahwa nomor $y'$ untuk konfigurasi \"berikutnya\" berbeda dari semua nomor sebelumnya, $\\overline{0}$, $\\overline{0}'$, dan seterusnya.",
+      "connectionNote": "Aturan Pekak Wija: di tika, hari boleh kembali; di langse kisah, setiap register baru harus register yang belum pernah dilukis."
+    },
+    {
+      "id": "tra-tprime",
+      "kind": "Definisi",
+      "label": "Kalimat τ′(M, w)",
+      "formula": "\\forall x\\,\\forall y\\,((Q_{q_i}(x, y) \\land S_{\\sigma}(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')))",
+      "summary": "$\\tau'(M, w)$ adalah konjungsi dari aksioma bilangan dan $<$, aksioma konfigurasi awal (keduanya persis seperti pada $\\tau(M, w)$), dan kalimat-kalimat transisi yang sama dengan milik $\\tau(M, w)$ kecuali ditambah $\\psi(y')$ di ujungnya. Rumus di atas adalah kalimat untuk instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$; untuk $L$ dan $N$ polanya serupa.",
+      "connectionNote": "Pakem baru Sekar: setiap baris tentang \"register berikutnya\" sekarang diakhiri catatan kecil \"dan register itu belum pernah ada\"."
+    },
+    {
+      "id": "tra-b-irreflexive",
+      "kind": "Penjelasan",
+      "label": "ψ(y) Sama dengan \"y Tidak Mendahului Dirinya\"",
+      "formula": "\\psi(y) \\leftrightarrow \\lnot (y < y)",
+      "summary": "Catatan pengayaan: $\\forall x\\,(x < y \\to x \\neq y)$ setara dengan $\\lnot(y < y)$. Bila $y < y$, ambil $x = y$ dan implikasinya gagal. Bila $y \\not< y$, setiap $x$ dengan $x < y$ pasti berbeda dari $y$. Di struktur bilangan asli $\\psi$ selalu benar; ia hanya menolak struktur yang memuat \"saat\" yang mendahului dirinya sendiri, misalnya putaran.",
+      "connectionNote": "Panel yang dijahit melingkar mendahului dirinya sendiri. Itulah yang ditolak aturan Pekak."
+    },
+    {
+      "id": "tra-lemma-halts",
+      "kind": "Proposisi",
+      "label": "Lema: Mesin Berhenti, Ada Model Berhingga",
+      "formula": "M \\text{ berhenti pada } w \\implies \\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}",
+      "summary": "Bila $M$ yang dijalankan pada $w$ berhenti, $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga. Buktinya memakai struktur $\\mathfrak{M}'$ seperti di atas, dengan $n = \\max(k, |w|) + 1$ dan $k$ bilangan terkecil sehingga $M$ sudah berhenti setelah $k$ langkah. Verifikasinya dijadikan latihan oleh naskah.",
+      "connectionNote": "Mesin yang berhenti selalu muat di selembar langse berhingga."
+    },
+    {
+      "id": "tra-margin",
+      "kind": "Penjelasan",
+      "label": "Penjelasan Cermat: Sisakan Tepi pada Kain",
+      "formula": "n = \\max(k, |w|) + 1 \\implies k < n \\text{ dan } |w| < n",
+      "summary": "Unsur puncak $n$ memenuhi $n < n$, sehingga $\\psi(n)$ salah, dan bagi formula tetap $\\varphi$ petak puncak dianggap \"petak lain\" dari dirinya sendiri. Karena itu $n$ diambil satu lebih besar dari $k$ dan dari panjang $w$. Langkah terakhir mesin, dari saat $k - 1$ ke saat $k$, menuntut $\\psi(\\overline{k})$, dan $k < n$ menjamin tuntutan itu benar. Semua petak masukan juga di bawah puncak, jadi petak puncak kosong di saat $0$. Kepala paling jauh mencapai petak $k + 1 \\leq n$, dan itu hanya terjadi tepat ketika mesin berhenti, saat tak ada lagi kalimat transisi yang terpicu.",
+      "connectionNote": "Pekak Wija: sangging yang baik selalu menyisakan tepi kain. Satu register tepi sudah cukup."
+    },
+    {
+      "id": "tra-lemma-sat",
+      "kind": "Proposisi",
+      "label": "Lema: Ada Model Berhingga, Mesin Berhenti",
+      "formula": "\\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga} \\implies M \\text{ berhenti pada } w",
+      "summary": "Bila $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga, maka $M$ yang dijalankan pada $w$ berhenti. Naskah membuktikan kontraposisinya: bila $M$ tak berhenti, setiap model kalimat itu pasti tak hingga.",
+      "connectionNote": "Kalau kisah Si Diam harus dilukis dengan aturan Pekak, tak ada kain berhingga yang cukup."
+    },
+    {
+      "id": "tra-distinct",
+      "kind": "Penjelasan",
+      "label": "Semua Numeral Harus Berbeda",
+      "formula": "\\tau'(M, w) \\vDash \\overline{k} < \\overline{n} \\text{ dan } \\psi(\\overline{n}) \\vDash \\overline{k} < \\overline{n} \\to \\overline{k} \\neq \\overline{n}",
+      "summary": "Seperti di bagian Verifikasi, bila $M$ belum berhenti setelah $n$ langkah, $\\tau'(M, w) \\vDash \\chi(M, w, n)$, dan juga $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ bila $n > 0$. Bila $M$ tak pernah berhenti, ini berlaku untuk setiap $n > 0$. Selain itu $\\tau'(M, w) \\vDash \\overline{k} < \\overline{n}$ untuk semua $k < n$. Jadi di setiap model $\\mathfrak{M}$, $\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n}$ untuk semua $k < n$: tak hingga banyak term $\\overline{k}$ bernilai berbeda-beda, sehingga domainnya tak hingga.",
+      "connectionNote": "Register $0, 1, 2, \\dots$ semuanya wajib berbeda. Tak ada kain berhingga yang memuat semuanya."
+    },
+    {
+      "id": "tra-thm",
+      "kind": "Proposisi",
+      "label": "Teorema Trakhtenbrot",
+      "formula": "\\{\\theta : \\theta \\text{ punya model berhingga}\\} \\text{ tak terputuskan}",
+      "summary": "Tak terputuskan apakah sebuah kalimat orde pertama sembarang punya model berhingga (yaitu terpenuhkan secara berhingga dalam arti naskah). Andaikan ada mesin Turing $F$ yang memutuskannya. Untuk mesin $M$ dan masukan $w$ apa pun, kita bisa menghitung kalimat $\\tau'(M, w) \\land \\alpha(M, w)$ lalu bertanya kepada $F$. Menurut kedua lema, kalimat itu punya model berhingga tepat bila $M$ berhenti pada $w$. Jadi $F$ memecahkan masalah penghentian, padahal itu mustahil.",
+      "connectionNote": "Juru Timbang yang dipesan Bu Laksmi, alat yang menimbang pakem apa pun apakah muat di suatu kain berhingga, tidak bisa ada."
+    },
+    {
+      "id": "tra-reduction",
+      "kind": "Penjelasan",
+      "label": "Pola Reduksi: Pinjam Ketakterputusan Masalah Penghentian",
+      "formula": "\\langle M, w \\rangle \\mapsto \\tau'(M, w) \\land \\alpha(M, w)",
+      "summary": "Buktinya mengikuti pola yang sama dengan ketakterputusan masalah keputusan: ubah setiap pasangan $\\langle M, w \\rangle$ secara terhitung menjadi sebuah kalimat, sedemikian rupa sehingga jawaban pertanyaan tentang kalimat itu sama dengan jawaban \"apakah $M$ berhenti pada $w$?\". Bedanya, sekarang pertanyaannya \"punya model berhingga?\" dan kalimatnya memakai $\\tau'$, bukan $\\tau$.",
+      "connectionNote": "Pakem dibuat dari mesin dan masukannya oleh juru tulis yang tekun; menimbang pakem itu sama sulitnya dengan menebak apakah mesinnya berhenti."
+    },
+    {
+      "id": "tra-cor",
+      "kind": "Proposisi",
+      "label": "Akibat: Tak Ada Sistem Derivasi untuk Validitas Berhingga",
+      "formula": "\\text{tak ada sistem dengan } \\vdash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk setiap } \\mathfrak{M} \\text{ berhingga}",
+      "summary": "Tak ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga, yaitu sistem derivasi dengan $\\vdash \\psi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi$ untuk setiap struktur berhingga $\\mathfrak{M}$. Naskah menjadikan buktinya latihan.",
+      "connectionNote": "Kitab pakem yang memuat persis semua hal yang benar di setiap kain berhingga tidak bisa ditulis."
+    },
+    {
+      "id": "tra-semi",
+      "kind": "Penjelasan",
+      "label": "Keterpenuhan Berhingga Itu Semi-Terputuskan",
+      "formula": "\\psi \\text{ benar di setiap struktur berhingga} \\iff \\lnot\\psi \\text{ tidak punya model berhingga}",
+      "summary": "Petunjuk naskah untuk akibat itu: $\\psi$ benar di setiap struktur berhingga tepat bila $\\lnot\\psi$ tidak punya model berhingga. Keterpenuhan berhingga semi-terputuskan: coba struktur berukuran $1, 2, 3, \\dots$ satu per satu (untuk satu ukuran hanya ada berhingga banyak tafsiran bagi lambang-lambang di kalimat itu) dan periksa masing-masing; berhenti bila ketemu. Bila ada sistem derivasi untuk validitas berhingga, mencari derivasi $\\lnot\\theta$ juga akan berhenti tepat bila $\\theta$ tak punya model berhingga. Jalankan keduanya berselang-seling, dan keterpenuhan berhingga jadi terputuskan. Mustahil.",
+      "connectionNote": "Mencoba kain berukuran satu, dua, tiga register, dan seterusnya, pasti menemukan kain yang cukup bila memang ada."
+    },
+    {
+      "id": "tra-contrast",
+      "kind": "Penjelasan",
+      "label": "Berhingga Justru Lebih Licin",
+      "formula": "\\vDash \\psi \\text{ semi-terputuskan}, \\quad \\text{validitas berhingga tidak}",
+      "summary": "Untuk semua struktur, validitas semi-terputuskan karena teorema kesehatan dan kelengkapan: ada mesin yang menyebut ya untuk setiap kalimat valid. Untuk struktur berhingga, akibat teorema Trakhtenbrot menunjukkan tak ada sistem derivasi seperti itu. Pengayaan: argumen yang sama menunjukkan validitas berhingga tidak semi-terputuskan; yang semi-terputuskan justru komplemennya.",
+      "connectionNote": "Kitab untuk semua kain, termasuk kain langit yang tak berujung, bisa ditulis. Kitab untuk kain berhingga saja tidak bisa."
+    },
+    {
+      "id": "tra-left-note",
+      "kind": "Penjelasan",
+      "label": "Catatan: ψ(y′) pada Kedua Konjungsi Gerak Kiri",
+      "formula": "(Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y'))",
+      "summary": "Kalimat untuk instruksi gerak kiri punya dua konjungsi, satu untuk kepala di petak $x'$ dan satu untuk kepala di petak $\\overline{0}$. Keduanya diberi $\\psi(y')$ di ujungnya, seperti semua kalimat transisi $\\tau'(M, w)$: ke mana pun kepala bergerak, saat berikutnya harus saat baru. Bukti lema kedua membutuhkan $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ untuk setiap $n > 0$.",
+      "connectionNote": "Setiap baris pakem tentang register berikutnya, ke kiri, ke kanan, atau diam, diberi catatan yang sama."
+    },
+    {
+      "id": "tra-history",
+      "kind": "Penjelasan",
+      "label": "Boris Trakhtenbrot",
+      "summary": "Teorema ini dibuktikan oleh Boris Avraamovich Trakhtenbrot pada 1950, tak lama setelah Church dan Turing membuktikan bahwa masalah keputusan (Entscheidungsproblem) tak terpecahkan. Teorema ini menjadi salah satu batu pertama teori model berhingga, bidang yang kelak penting bagi teori basis data dan kompleksitas komputasi.",
+      "connectionNote": "Pekak Wija tak kenal nama Trakhtenbrot, tetapi ia sudah lama tahu bahwa kain berhingga punya aturannya sendiri."
+    },
+    {
+      "id": "tra-scope",
+      "kind": "Penjelasan",
+      "label": "Yang Tidak Dikatakan Teorema Ini",
+      "summary": "Teorema Trakhtenbrot tidak berkata bahwa kita tak pernah bisa tahu apakah sebuah kalimat tertentu punya model berhingga. Untuk banyak kalimat kita bisa menunjukkan modelnya atau membuktikan bahwa modelnya pasti tak hingga. Yang mustahil adalah satu prosedur terhitung yang benar untuk semua kalimat sekaligus.",
+      "connectionNote": "Sekar bisa menimbang pakem Si Diam. Yang tak bisa adalah satu Juru Timbang untuk semua pakem."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 09",
+    "headline": "Tak Ada Juru Timbang untuk Kain Berhingga",
+    "subheadline": "Di Desa Kamasan, Klungkung, para sangging melukis kisah wayang pada kain dalam register-register bertingkat, dan ider-ider panjang digantung melingkari bale. Seorang kurator memesan Juru Timbang: alat yang, diberi pakem tertulis apa pun, menimbang apakah pakem itu bisa dilukis pada selembar kain berhingga. Bagian ini membuktikan bahwa alat itu mustahil: tak terputuskan apakah sebuah kalimat orde pertama punya model berhingga. Sesudahnya kamu bisa membangun model berhingga dari mesin yang berhenti, memaksa setiap saat baru berbeda dari semua saat sebelumnya dengan formula ψ(y), membuktikan teorema Trakhtenbrot lewat masalah penghentian, dan menjelaskan mengapa tak ada sistem bukti yang sehat dan lengkap untuk kebenaran di semua struktur berhingga.",
+    "heroImage": "/images/teorema-trakhtenbrot/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pertanyaannya: model berhingga",
+        "detail": "Sebuah kalimat punya model berhingga bila ada struktur $\\mathfrak{M}$ dengan domain berhingga dan $\\mathfrak{M} \\vDash \\theta$. Validitas dan keterpenuhan biasa sudah tak terputuskan. Apakah pertanyaannya jadi mudah bila kita hanya peduli pada struktur berhingga? Tidak."
+      },
+      {
+        "title": "Mesin berhenti, kain cukup",
+        "detail": "Bila $M$ berhenti setelah $k$ langkah pada $w$, model $\\mathfrak{M}$ dari bagian Verifikasi bisa dipangkas menjadi berhingga: domain $\\{0, \\dots, n\\}$, penerus $n$ adalah $n$ sendiri. Struktur itu memenuhi $\\tau(M, w) \\land \\alpha(M, w)$; perhatikan $\\land$, bukan $\\to$."
+      },
+      {
+        "title": "Kebalikannya gagal untuk τ",
+        "detail": "Mesin dengan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$ diam selamanya pada masukan kosong, tetapi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ punya model tiga unsur: saat yang berputar ke dirinya sendiri dan satu saat nyasar tempat mesin seolah berhenti."
+      },
+      {
+        "title": "ψ(y): saat baru selalu baru",
+        "detail": "$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$ ditambahkan di ujung setiap kalimat transisi, menjadi $\\tau'(M, w)$. Akibatnya, bila $M$ tak berhenti, semua numeral $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ bernilai berbeda, dan setiap model pasti tak hingga."
+      },
+      {
+        "title": "Teorema Trakhtenbrot",
+        "detail": "$\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga tepat bila $M$ berhenti pada $w$. Mesin yang memutuskan keterpenuhan berhingga akan memecahkan masalah penghentian. Jadi keterpenuhan berhingga tak terputuskan."
+      },
+      {
+        "title": "Tak ada kitab untuk yang berhingga",
+        "detail": "Keterpenuhan berhingga semi-terputuskan: coba struktur berhingga satu per satu. Bila ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga, komplemennya juga semi-terputuskan, dan keterpenuhan berhingga jadi terputuskan. Mustahil."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kain yang Selalu Cukup?",
+      "body": "Di Desa Kamasan, beberapa kilometer dari pusat kota Semarapura, keluarga-keluarga sangging masih melukis wayang pada kain dengan cara lama. Kain diolesi bubur tepung beras, dijemur, lalu digosok dengan cangkang kerang sampai licin. Garis ditarik dengan tinta jelaga, lalu warna-warna tanah dan batu diisikan satu per satu. Kisah-kisahnya disusun dalam register, lajur-lajur mendatar yang bertingkat dari atas ke bawah, seperti di langit-langit Kertha Gosa yang terkenal itu.\nSetiap kisah yang pernah dilukis di Kamasan muat di selembar kain. Wajar kalau kita menduga: kain berhingga itu sederhana, jadi pertanyaan tentang kain berhingga juga sederhana. Siapa pun cukup mencoba kain sedikit demi sedikit.\nBagian ini membuktikan bahwa dugaan itu keliru, dan bukan dalam soal lukisan, melainkan dalam soal logika. Tak ada prosedur terhitung yang, diberi kalimat orde pertama apa pun, memutuskan apakah kalimat itu punya model berhingga. Inilah teorema Trakhtenbrot, dan buktinya meminjam mesin Turing yang tak pernah berhenti."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pakem lama yang tertipu kain melingkar ↔ pakem baru dengan aturan saat baru",
+      "initialTex": "\\text{mesin diam: } \\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda) \\text{ punya model } \\{0, 1, 2\\} \\quad (1 < 1)",
+      "swappedTex": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y) \\implies \\overline{0}, \\overline{1}, \\overline{2}, \\dots \\text{ semua berbeda} \\implies \\text{tak ada model berhingga}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Desa Kamasan",
+        "title": "Sanggar di Banjar Sangging",
+        "analogy": "Di Banjar Sangging, Desa Kamasan, rumah-rumah pelukis berdempetan di balik tembok bata merah. Di bale salah satu rumah, Pekak Wija, sangging tua yang sudah lebih dari lima puluh tahun menarik garis wayang, duduk bersila di depan kain yang licin oleh bubur beras dan gosokan kerang. Cucunya, Ni Wayan Sekar, pulang dari kuliah ilmu komputer di Denpasar dan memasang sesuatu yang aneh di lisplang bale: rel kayu berukir yang mengelilingi bale, tempat sebuah ider-ider panjang bergeser petak demi petak. Kepala kayu berkuas dan bercangkang kerang membaca dan melukis tiap petak. Di bale kulkul di ujung gang, kentongan kayu besar dipasang agar berbunyi sendiri ketika mesin di rel itu berhenti.",
+        "explanation": "Bagian ini adalah bagian terakhir Bab Ketakterputusan. Dua bagian sebelumnya menerjemahkan mesin Turing $M$ dan masukan $w$ menjadi kalimat orde pertama $\\tau(M, w)$, lalu membuktikan bahwa $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$ berhenti pada $w$. Dari situ, masalah keputusan terbukti tak terpecahkan.\nSekarang kita bertanya tentang struktur berhingga saja. Jawabannya, teorema Trakhtenbrot, berkata bahwa membatasi diri pada yang berhingga tidak membuat pertanyaannya terputuskan.",
+        "formula": "\\text{Apakah } \\theta \\text{ punya model berhingga?}",
+        "formulaCaption": "Pertanyaan bagian ini: bisakah pakem dilukis pada kain berhingga?",
+        "image": "/images/teorema-trakhtenbrot/hero.webp",
+        "imageCaption": "Bale di Banjar Sangging, Kamasan, pada pagi hari: Pekak Wija menarik garis di atas kain licin, ider-ider bergeser di rel kayu berukir yang melingkari lisplang, dan bale kulkul berdiri di ujung gang."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Pakem τ dan α",
+        "title": "Kalimat yang Menggambarkan Kerja Mesin",
+        "analogy": "Sekar menyebut kalimat $\\tau(M, w)$ sebagai pakem: daftar syarat yang harus dipenuhi sebuah langse kisah mesin. Langse itu kain lebar bertingkat. Setiap register, lajur mendatar, adalah satu saat: register $0$ sebelum mesin mulai, register $1$ sesudah satu langkah, dan seterusnya. Setiap petak dalam register adalah satu petak pita. Di setiap petak, sangging melukis simbol pita, dan bila kepala sedang di sana, sosok wayang yang menandai keadaan mesin.",
+        "explanation": "Bahasanya $\\mathcal{L}_M$ memuat predikat dua tempat $Q_q(x, y)$ untuk tiap keadaan $q$ (\"setelah $y$ langkah, $M$ dalam keadaan $q$ membaca petak $x$\"), predikat dua tempat $S_\\sigma(x, y)$ untuk tiap simbol $\\sigma$ (\"setelah $y$ langkah, petak $x$ berisi $\\sigma$\"), konstanta $\\overline{0}$, fungsi penerus $'$, dan predikat $<$. Numeral $\\overline{n}$ adalah $\\overline{0}$ yang diberi $n$ tanda aksen.\n$\\tau(M, w)$ memuat aksioma tentang $<$, aksioma konfigurasi awal, dan satu kalimat transisi untuk setiap instruksi. $\\alpha(M, w)$ berkata: ada $x$ dan $y$ sehingga mesin, pada saat $y$ di petak $x$, berada dalam pasangan keadaan-simbol yang instruksinya tak terdefinisi.",
+        "formula": "\\alpha(M, w) \\equiv \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))",
+        "formulaCaption": "X: semua pasangan ⟨q, σ⟩ dengan δ(q, σ) tak terdefinisi. Di register itu kulkul berbunyi."
+      },
+      {
+        "id": "sec-undecidable",
+        "badge": "Ingatan · Masalah Keputusan",
+        "title": "Validitas dan Keterpenuhan Sudah Tak Terputuskan",
+        "analogy": "Tahun lalu, Sekar sudah menunjukkan kepada Pekak Wija sesuatu yang membuatnya lama terdiam: tak ada juru periksa yang bisa memutuskan, untuk setiap pakem, apakah pakem itu dipenuhi oleh setiap langse yang mungkin, termasuk langse langit yang registernya tak pernah habis. Juru periksa seperti itu akan sekaligus menebak apakah setiap mesin berhenti.",
+        "explanation": "Di bagian sebelumnya: andaikan ada mesin $D$ yang memutuskan validitas. Untuk $M$ dan $w$ apa pun, hitung $\\tau(M, w) \\to \\alpha(M, w)$ dan jalankan $D$. Kalimat itu valid tepat bila $M$ berhenti pada $w$, jadi $D$ memecahkan masalah penghentian. Mustahil. Akibatnya, keterpenuhan juga tak terputuskan, karena $\\theta$ valid tepat bila $\\lnot\\theta$ tak terpenuhkan.\nTetapi teorema-teorema itu berbicara tentang semua struktur. Model yang dipakai dalam buktinya punya domain $\\mathbb{N}$, tak hingga.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "formulaCaption": "Hasil bagian Verifikasi, yang menumbangkan masalah keputusan."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Gagasan · Bagaimana kalau Berhingga?",
+        "title": "Pesanan Bu Laksmi",
+        "analogy": "Bu Laksmi, kurator dari sebuah museum di Denpasar, datang ke sanggar membawa map dan rencana pameran \"Kisah Mesin\". Ia mendengarkan cerita Sekar tentang langse langit yang tak berujung, lalu tertawa. \"Kain tak berujung itu kan cuma di kepala, Gek. Di dunia, kain selalu berhingga. Saya cuma butuh Juru Timbang: masukkan pakem apa saja, ia menjawab apakah pakem itu bisa dilukis di selembar kain berhingga. Pasti lebih gampang, kan?\"",
+        "explanation": "Pertanyaan Bu Laksmi masuk akal. Validitas dan keterpenuhan didefinisikan untuk struktur apa pun, berhingga atau tak hingga. Mungkin lebih mudah memutuskan apakah sebuah kalimat terpenuhi di suatu struktur berhingga, atau valid di semua struktur berhingga.\nNaskah menjawab dengan tegas: tidak. Bukti ketakterpecahan masalah keputusan bisa diadaptasi untuk menunjukkan bahwa keterpenuhan di struktur berhingga juga tak terputuskan.",
+        "formula": "\\theta \\mapsto \\text{ya, bila } \\theta \\text{ punya model berhingga; tidak, bila tidak}",
+        "formulaCaption": "Yang dipesan: satu jawaban benar untuk setiap kalimat."
+      },
+      {
+        "id": "sec-finite-sat",
+        "badge": "Definisi · Punya Model Berhingga",
+        "title": "Kalimat yang Muat di Kain Berhingga",
+        "analogy": "Bagi Sekar, sebuah pakem \"muat di kain berhingga\" bila ada selembar langse dengan berhingga banyak register dan petak yang memenuhi setiap syarat di pakem itu. Bentuk langse itu bebas: register boleh dijahit melingkar, boleh ada panel yang digantung sendiri, asal setiap kalimat pakem benar di sana.",
+        "explanation": "Sebuah kalimat $\\theta$ punya model berhingga, atau terpenuhkan secara berhingga dalam istilah naskah (finitely satisfiable), bila ada struktur $\\mathfrak{M}$ dengan domain $|\\mathfrak{M}|$ berhingga dan $\\mathfrak{M} \\vDash \\theta$. Sebaliknya, $\\theta$ benar di semua struktur berhingga bila $\\mathfrak{M} \\vDash \\theta$ untuk setiap $\\mathfrak{M}$ yang domainnya berhingga.\nAwas istilah: di Bab Kelengkapan, \"terpenuhkan secara berhingga\" dipakai untuk himpunan kalimat yang setiap himpunan bagian berhingganya terpenuhkan. Itu konsep lain sama sekali. Supaya tak tertukar, di bagian ini kita lebih sering berkata \"punya model berhingga\".",
+        "formula": "\\exists \\mathfrak{M}\\,(|\\mathfrak{M}| \\text{ berhingga} \\land \\mathfrak{M} \\vDash \\theta)",
+        "formulaCaption": "Punya model berhingga: ada kain berhingga yang memenuhi pakem."
+      },
+      {
+        "id": "sec-model-n",
+        "badge": "Ingatan · Model Berdomain ℕ",
+        "title": "Langse Langit dari Bagian Verifikasi",
+        "analogy": "Pekak Wija menyebut model dari bagian Verifikasi sebagai langse langit: register $0, 1, 2, \\dots$ terus ke bawah tanpa ujung, dan petak $0, 1, 2, \\dots$ terus ke kanan tanpa ujung. Di register ke-$n$, sangging melukis persis konfigurasi mesin setelah $n$ langkah.",
+        "explanation": "Dalam bukti lema \"valid maka berhenti\", kita membangun struktur $\\mathfrak{M}$ dengan domain $\\mathbb{N}$: $\\overline{0}$ ditafsirkan sebagai $0$, penerus sebagai $x + 1$, $<$ sebagai urutan biasa, dan $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n})$ tepat bila $M$, setelah $n$ langkah pada masukan $w$, berada dalam keadaan $q$ membaca petak $m$. Begitu pula $S_\\sigma$. Struktur itu memenuhi $\\tau(M, w)$ karena ia menggambarkan persis kerja $M$.\nSatu unsur domain dipakai untuk dua peran: sebagai nomor petak dan sebagai nomor saat. Domain yang sama, $\\mathbb{N}$, melayani keduanya.",
+        "formula": "\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\iff \\text{setelah } n \\text{ langkah, } M \\text{ dalam keadaan } q \\text{ di petak } m",
+        "formulaCaption": "Register ke-n melukis konfigurasi setelah n langkah."
+      },
+      {
+        "id": "sec-finite-model",
+        "badge": "Konstruksi · Kain Berhingga",
+        "title": "Memangkas Langse Langit",
+        "analogy": "Untuk mesin yang berhenti, Sekar tak butuh langse langit. Ia melukis register $0$ sampai $n$, dan register terakhir diberi makna khusus: \"dan seterusnya\". Mesin sudah diam di sana, kulkul berbunyi, dan register sesudahnya adalah register itu juga. Kolom petaknya pun dipangkas: petak $n$ mewakili semua petak sejauh itu dan lebih jauh lagi, yang semuanya kosong.",
+        "explanation": "Andaikan $M$ yang dijalankan pada $w$ berhenti setelah $k$ langkah. Ambil domain $|\\mathfrak{M}'| = \\{0, \\dots, n\\}$ dengan $n$ yang terbesar di antara $k$ dan panjang $w$, ditambah $1$. Penerus ditafsirkan sebagai $x + 1$ bila $x < n$, dan $n$ bila tidak. Lalu $\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'}$ bila $x < y$, atau $x = y = n$. Selebihnya $\\mathfrak{M}'$ didefinisikan seperti $\\mathfrak{M}$.\nPasangan $\\langle n, n \\rangle$ di dalam ${<}^{\\mathfrak{M}'}$ diperlukan agar aksioma $\\forall x\\,(x < x')$ tetap benar: penerus $n$ adalah $n$, jadi kita butuh $n < n$.",
+        "formula": "\\prime^{\\mathfrak{M}'}(x) = \\begin{cases} x + 1 & \\text{bila } x < n \\\\ n & \\text{selainnya} \\end{cases} \\qquad \\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'} \\iff x < y \\lor x = y = n",
+        "formulaCaption": "Register terakhir adalah penerus dirinya sendiri.",
+        "image": "/images/teorema-trakhtenbrot/section-langse.webp",
+        "imageCaption": "Langse kisah mesin yang berhenti: register-register bertingkat berisi petak-petak pita, register terakhir yang diulang dengan tenang, dan kentongan kulkul kecil yang dilukis di sudutnya."
+      },
+      {
+        "id": "sec-top-element",
+        "badge": "Penjelasan · Unsur Puncak",
+        "title": "Satu Unsur untuk Semua yang Sesudahnya",
+        "analogy": "\"Kenapa register terakhir boleh mendahului dirinya sendiri?\" tanya Pekak. Sekar menjawab, \"Karena ia mewakili semua saat sesudah mesin diam, Kak. Saat-saat itu sama semua, jadi cukup satu register. Kalau aturan pakem berkata setiap saat ada saat sesudahnya, register ini menunjuk dirinya sendiri.\"",
+        "explanation": "Dalam $\\mathfrak{M}'$, unsur $n$ memadatkan semua bilangan $\\geq n$ menjadi satu. Karena mesin sudah berhenti sebelum saat $n$ (atau tepat di saat itu), konfigurasi di semua saat sesudahnya sama, jadi memadatkannya tidak merusak gambaran. Petak-petak $\\geq n$ juga dipadatkan; mereka semua kosong selama kepala tak pernah mencapainya.\nPerhatikan apa yang terjadi pada numeral: $\\overline{0}, \\overline{1}, \\dots, \\overline{n}$ bernilai $0, 1, \\dots, n$, tetapi $\\overline{n+1}, \\overline{n+2}, \\dots$ semuanya bernilai $n$. Di model berhingga, tak hingga banyak numeral pasti bertumpuk. Pengamatan kecil ini akan menjadi kunci di lema kedua.",
+        "formula": "\\overline{n}^{\\mathfrak{M}'} = \\overline{n+1}^{\\mathfrak{M}'} = \\overline{n+2}^{\\mathfrak{M}'} = \\dots = n",
+        "formulaCaption": "Di kain berhingga, numeral-numeral besar bertumpuk di register terakhir."
+      },
+      {
+        "id": "sec-and",
+        "badge": "Penjelasan · Dari Maka ke Dan",
+        "title": "Pakem Baru: Kisahnya Begini, dan Kulkul Berbunyi",
+        "analogy": "Pakem lama Sekar berbunyi \"bila kisahnya seperti ini, maka kulkul berbunyi\". Itu pakem untuk juru periksa validitas: setiap langse yang memenuhi kisahnya harus juga membunyikan kulkul. Untuk Bu Laksmi, Sekar menulis pakem baru: \"kisahnya seperti ini, dan kulkul berbunyi\". Pertanyaannya sekarang: adakah satu kain berhingga yang memenuhi keduanya?",
+        "explanation": "Dengan cara yang sama seperti bukti lema \"valid maka berhenti\", $\\mathfrak{M}' \\vDash \\tau(M, w)$. Dan karena $M$ berhenti pada $w$, ada saat ketika mesin berada dalam pasangan keadaan-simbol tanpa instruksi, sehingga $\\mathfrak{M}' \\vDash \\alpha(M, w)$. Jadi $\\mathfrak{M}'$ adalah model berhingga dari $\\tau(M, w) \\land \\alpha(M, w)$.\nPenggantian $\\to$ dengan $\\land$ itu penting. Validitas bertanya tentang semua model; keterpenuhan bertanya tentang adanya satu model. Kalimat $\\tau \\to \\alpha$ dipenuhi oleh struktur apa pun yang tidak memenuhi $\\tau$, jadi untuk keterpenuhan kita butuh $\\tau \\land \\alpha$.",
+        "formula": "\\mathfrak{M}' \\vDash \\tau(M, w) \\land \\alpha(M, w)",
+        "formulaCaption": "Satu kain berhingga yang memenuhi kisah dan bunyi kulkul sekaligus."
+      },
+      {
+        "id": "sec-halfway",
+        "badge": "Strategi · Setengah Jalan",
+        "title": "Satu Arah Sudah, Arah Lain Belum",
+        "analogy": "Sekar menulis di papan tulis kecil sanggar: \"Mesin berhenti, maka kain berhingga ada.\" Di bawahnya ia menulis arah sebaliknya dengan tanda tanya. Untuk Juru Timbang yang mustahil, ia butuh kedua arah: kain berhingga ada tepat ketika mesin berhenti.",
+        "explanation": "Rencana buktinya: cari kalimat $\\theta_{M, w}$, yang bisa dihitung dari $M$ dan $w$, sehingga $\\theta_{M, w}$ punya model berhingga jika dan hanya jika $M$ berhenti pada $w$. Lalu pemutus keterpenuhan berhingga akan menjadi pemutus masalah penghentian.\nKandidat pertama, $\\tau(M, w) \\land \\alpha(M, w)$, sudah memenuhi satu arah: bila $M$ berhenti, ia punya model berhingga. Sayangnya kebalikannya tidak berlaku. Ada mesin yang tak berhenti pada suatu masukan, tetapi $\\tau(M, w) \\land \\alpha(M, w)$ tetap punya model berhingga. Kalimatnya perlu diubah.",
+        "formula": "M \\text{ berhenti pada } w \\implies \\tau(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}",
+        "formulaCaption": "Arah ini aman. Arah sebaliknya belum."
+      },
+      {
+        "id": "sec-idle",
+        "badge": "Contoh · Mesin Diam",
+        "title": "Si Diam dan Kain Melingkar",
+        "analogy": "Putu Arya, keponakan Sekar yang berumur sepuluh tahun, membawa mesin buatannya ke sanggar: Si Diam, kereta kayu kecil di rel yang hanya punya satu aturan. Bila ia membaca petak kosong, ia menulis kosong lagi, tidak bergeser, dan tetap dalam keadaan yang sama. Pada pita kosong, Si Diam tak pernah berhenti. Tetapi Putu sudah melukis kisahnya di tiga panel: dua panel dijahit menjadi gelang yang berputar, dan satu panel nyasar digantung sendiri, tempat kulkul dilukis sedang berbunyi.",
+        "explanation": "Naskah memberi contoh: mesin $M$ dengan satu keadaan $q_0$ dan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$, dengan $0$ simbol kosong dan $N$ berarti tidak bergeser. Dijalankan pada masukan kosong $w = \\Lambda$, mesin ini masuk ke perulangan tanpa akhir, tetapi tidak mengubah pita dan tidak menggeser kepala. Semua konfigurasinya sama: keadaan sama, posisi kepala sama, isi pita sama.\nKarena semua konfigurasi sama, kita bisa mendefinisikan struktur berhingga $\\mathfrak{M}''$ yang memenuhi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$. Naskah menjadikannya latihan; penyelesaiannya ada di bagian berikut.",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle \\qquad (\\text{masukan } \\Lambda)",
+        "formulaCaption": "Satu instruksi, satu keadaan, berputar selamanya tanpa mengubah apa pun.",
+        "image": "/images/teorema-trakhtenbrot/section-gelang.webp",
+        "imageCaption": "Kain Putu: dua panel yang dijahit menjadi gelang dan berputar di rel, satu panel nyasar tergantung sendiri dengan kulkul yang dilukis berbunyi, dan kereta kayu kecil Si Diam yang tak pernah beranjak."
+      },
+      {
+        "id": "sec-mpp",
+        "badge": "Latihan · Tiga Unsur",
+        "title": "Menyusun Model Tiga Unsur",
+        "analogy": "Putu menjelaskan kainnya. \"Panel nol itu awal. Panel satu itu sesudahnya, dan sesudah panel satu ya panel satu lagi, karena dijahit. Panel dua itu panel kulkul. Di sana Si Diam ada di petak paling kiri, di tanda awal, dan tak punya aturan untuk tanda awal. Jadi ia berhenti di situ!\" Sekar memeriksa setiap kalimat pakem lama satu per satu. Semuanya benar.",
+        "explanation": "Naskah menetapkan $|\\mathfrak{M}''| = \\{0, 1, 2\\}$, penerus $0 \\mapsto 1$, $1 \\mapsto 1$, $2 \\mapsto 2$, dan ${<}^{\\mathfrak{M}''} = \\{\\langle 0, 1 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 2 \\rangle\\}$. Satu penyelesaian (dengan andaian abjadnya hanya $\\triangleright$ dan $0$): $Q_{q_0}^{\\mathfrak{M}''} = \\{\\langle 1, 0 \\rangle, \\langle 1, 1 \\rangle, \\langle 0, 2 \\rangle\\}$, $S_0^{\\mathfrak{M}''} = \\{\\langle 1, 0 \\rangle, \\langle 1, 1 \\rangle\\}$, $S_{\\triangleright}^{\\mathfrak{M}''} = \\{\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle\\}$.\nAksioma $<$ benar ($0 < 1$, $1 < 1$, $2 < 2$, dan transitivitas mudah dicek). Konfigurasi awal benar: $Q_{q_0}(\\overline{1}, \\overline{0})$, $S_{\\triangleright}(\\overline{0}, \\overline{0})$, dan satu-satunya $x$ dengan $0 < x$ adalah $1$, dengan $S_0(1, 0)$. Kalimat transisi hanya terpicu di $\\langle 1, 0 \\rangle$ dan $\\langle 1, 1 \\rangle$, dan konsekuennya benar. $\\alpha(M, \\Lambda)$ benar karena $Q_{q_0}(0, 2) \\land S_{\\triangleright}(0, 2)$, sedangkan $\\delta(q_0, \\triangleright)$ tak terdefinisi.",
+        "formula": "\\mathfrak{M}'' \\vDash \\exists y\\,(Q_{q_0}(\\overline{0}, y) \\land S_{\\triangleright}(\\overline{0}, y))",
+        "formulaCaption": "Unsur 2 adalah panel nyasar: di sanalah mesin seolah berhenti."
+      },
+      {
+        "id": "sec-why-fooled",
+        "badge": "Penjelasan · Mengapa τ Tertipu",
+        "title": "Saat yang Berputar dan Saat yang Nyasar",
+        "analogy": "Pekak Wija mengamati gelang Putu lama-lama. \"Panel satu ini mendahului dirinya sendiri,\" katanya. \"Kisahnya berjalan, lalu kembali ke tempat yang sama, seperti hari di tika. Dan panel kulkul itu tak pernah dicapai oleh kisahnya. Ia hanya ada di kain.\"",
+        "explanation": "Ada dua kecurangan dalam $\\mathfrak{M}''$. Pertama, saat $1$ adalah penerus dirinya sendiri dan $1 < 1$: urutan waktunya berputar. Akibatnya numeral $\\overline{1}, \\overline{2}, \\overline{3}, \\dots$ semuanya bernilai $1$, dan tak hingga banyak langkah mesin dipadatkan ke satu unsur tanpa ada kalimat yang protes. Kedua, unsur $2$ tidak bisa dicapai dari $\\overline{0}$ dengan penerus; ia saat \"nyasar\" yang bukan nilai numeral mana pun. $\\alpha(M, \\Lambda)$ hanya meminta ada suatu $x$ dan $y$, tanpa meminta $y$ adalah saat yang sungguh dicapai mesin.\n$\\tau(M, w)$ hanya memaksa hal-hal tentang saat yang bisa dicapai dan tentang apa yang terjadi sesudahnya. Ia tidak melarang saat-saat itu bertumpuk.",
+        "formula": "\\overline{1}^{\\mathfrak{M}''} = \\overline{2}^{\\mathfrak{M}''} = \\overline{3}^{\\mathfrak{M}''} = \\dots = 1",
+        "formulaCaption": "Tak hingga banyak langkah dijahit menjadi satu panel."
+      },
+      {
+        "id": "sec-b",
+        "badge": "Definisi · Formula ψ(y)",
+        "title": "Aturan Pekak: Register Baru Harus Baru",
+        "analogy": "Pekak Wija mengambil tika dari peti, papan kalender wuku dengan tanda-tanda yang hanya bisa dibaca orang yang paham. \"Di tika, hari kembali. Otonan datang lagi setiap dua ratus sepuluh hari. Itu benar untuk kalender. Tapi di langse kisah, saat yang sudah lewat tak boleh kembali. Setiap register baru harus register yang belum pernah dilukis.\"",
+        "explanation": "Naskah menuliskan aturan itu sebagai kalimat orde pertama:\n$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$.\nArtinya: tak ada yang mendahului $y$ yang sama dengan $y$. Formula $\\psi(y')$, dengan $y'$ nomor konfigurasi berikutnya, memastikan bahwa nomor itu berbeda dari semua nomor sebelumnya, $\\overline{0}$, $\\overline{0}'$, dan seterusnya.\nCatatan pengayaan: $\\psi(y)$ setara dengan $\\lnot(y < y)$. Bila $y < y$, pilih $x = y$, dan $x < y \\to x \\neq y$ gagal. Bila $y \\not< y$, setiap $x$ yang mendahului $y$ pasti bukan $y$.",
+        "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)",
+        "formulaCaption": "Tak ada saat sebelumnya yang sama dengan saat ini."
+      },
+      {
+        "id": "sec-tprime",
+        "badge": "Definisi · τ′(M, w)",
+        "title": "Pakem Baru, Baris demi Baris",
+        "analogy": "Sekar menyalin ulang pakem lama. Aksioma tentang urutan register dan aksioma tentang register awal tetap sama persis. Hanya baris-baris tentang \"register berikutnya\", satu baris untuk setiap aturan mesin, yang diberi catatan kecil di ujungnya: \"dan register itu belum pernah ada.\"",
+        "explanation": "$\\tau'(M, w)$ adalah konjungsi dari: (1) aksioma bilangan dan $<$, seperti di $\\tau(M, w)$; (2) aksioma konfigurasi awal, seperti di $\\tau(M, w)$; (3) kalimat transisi yang sama dengan milik $\\tau(M, w)$, tetapi diberi $\\psi(y')$ di ujungnya. Untuk instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$:\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')))$.\nUntuk $N$, konsekuennya $Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')$. Untuk $L$ ada dua konjungsi, satu untuk petak $x'$ dan satu untuk petak $\\overline{0}$, seperti di $\\tau(M, w)$. Di sini $\\varphi(x, y)$ tetap berarti \"selain di petak $x$, pita setelah $y + 1$ langkah sama dengan setelah $y$ langkah\".",
+        "formula": "\\forall x\\, \\forall y\\, ((Q_{q_i}(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')))",
+        "formulaCaption": "Kalimat untuk instruksi tak bergeser (N), kini dengan ψ(y′)."
+      },
+      {
+        "id": "sec-b-kills",
+        "badge": "Penjelasan · Gelang Ditolak",
+        "title": "Kain Melingkar Tidak Lolos Lagi",
+        "analogy": "Putu memeriksa gelangnya dengan pakem baru. Di register nol, Si Diam membaca kosong, jadi baris transisi terpicu: register berikutnya, yaitu register satu, harus register yang belum pernah ada. Tetapi register satu mendahului dirinya sendiri. Catatan kecil itu gagal. Putu cemberut, lalu tertawa. \"Ya sudah, kainnya harus panjang terus.\"",
+        "explanation": "Di $\\mathfrak{M}''$, kalimat transisi untuk $\\delta(q_0, 0)$ terpicu di $x = 1$, $y = 0$, sehingga $\\tau'$ menuntut $\\psi(0') = \\psi(1)$. Tetapi $1 < 1$ di $\\mathfrak{M}''$, dan dengan $x = 1$ kita mendapat $1 < 1$ tetapi bukan $1 \\neq 1$. Jadi $\\mathfrak{M}'' \\not\\vDash \\tau'(M, \\Lambda)$.\nYang lebih penting: ini bukan kebetulan $\\mathfrak{M}''$. Untuk mesin yang tak pernah berhenti, $\\tau'$ memaksa semua saat yang dicapai berbeda satu sama lain, dan kita akan melihat bahwa itu membuat setiap modelnya tak hingga.",
+        "formula": "\\mathfrak{M}'' \\vDash 1 < 1 \\quad\\Longrightarrow\\quad \\mathfrak{M}'' \\not\\vDash \\psi(\\overline{1})",
+        "formulaCaption": "Saat yang mendahului dirinya sendiri ditolak."
+      },
+      {
+        "id": "sec-lemma1",
+        "badge": "Lema 1 · Berhenti, maka Ada Model Berhingga",
+        "title": "Untuk Mesin yang Berhenti, ψ Tidak Mengganggu",
+        "analogy": "Sekar melukis ulang langse mesin-mesin yang berhenti dengan pakem baru. Selama mesin masih bekerja, setiap register memang register baru: nomornya naik satu demi satu. Baru setelah mesin diam, register terakhir boleh menunjuk dirinya sendiri, dan di sana tak ada baris transisi yang terpicu.",
+        "explanation": "Lema naskah: bila $M$ yang dijalankan pada $w$ berhenti, maka $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga.\nBukti naskah: ambil $\\mathfrak{M}'$ seperti dalam bukti lema \"valid maka berhenti\", kecuali domainnya $\\{0, \\dots, n\\}$, penerus memadat di $n$, dan $\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'}$ bila $x < y$ atau $x = y = n$, dengan $n = \\max(k, |w|) + 1$ dan $k$ bilangan terkecil sehingga $M$ sudah berhenti setelah $k$ langkah. Verifikasi bahwa $\\mathfrak{M}' \\vDash \\tau'(M, w) \\land \\alpha(M, w)$ ditinggalkan sebagai latihan.\nGagasannya: kalimat transisi hanya terpicu pada saat-saat ketika mesin belum berhenti, yaitu saat $0, \\dots, k - 1$, dan konsekuennya meminta $\\psi$ pada saat $1, \\dots, k$. Karena $k < n$, saat-saat itu semuanya di bawah unsur puncak, jadi bukan saat melingkar (lihat penjelasan berikut).",
+        "formula": "M \\text{ berhenti pada } w \\implies \\exists \\mathfrak{M}'\\,(|\\mathfrak{M}'| \\text{ berhingga} \\land \\mathfrak{M}' \\vDash \\tau'(M, w) \\land \\alpha(M, w))",
+        "formulaCaption": "Lema pertama: arah yang sudah aman."
+      },
+      {
+        "id": "sec-margin",
+        "badge": "Penjelasan Cermat · Tepi Kain",
+        "title": "Mengapa Ditambah Satu",
+        "analogy": "Ketika memeriksa langse untuk mesin yang berhenti setelah satu langkah, Sekar bertanya mengapa Pekak Wija selalu menyuruhnya melukis satu register lebih banyak daripada langkah terakhir dan panjang pita. Ia mencoba tanpa register itu. Register terakhir, yang mendahului dirinya sendiri, ternyata juga register tempat langkah terakhir mendarat, dan catatan \"register baru\" gagal di sana. Pekak Wija tersenyum. \"Sangging yang baik selalu menyisakan tepi kain, Gek.\" Satu register tepi sudah cukup, dan semuanya beres.",
+        "explanation": "Di $\\mathfrak{M}'$ berlaku $n < n$, jadi $\\psi(n)$ salah. Langkah terakhir mesin, dari saat $k - 1$ ke saat $k$, memicu kalimat transisi yang menuntut $\\psi(\\overline{k})$. Seandainya $n$ diambil sama dengan $\\max(k, |w|)$, tuntutan itu gagal setiap kali $k \\geq |w|$. Contoh: mesin dengan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 1, N \\rangle$ pada masukan kosong berhenti setelah $k = 1$ langkah; tanpa tambahan satu, domainnya $\\{0, 1\\}$, dan $\\psi(1)$ salah karena $1 < 1$.\nDengan $n = \\max(k, |w|) + 1$, kita punya $k < n$ dan $|w| < n$. Semua saat yang dicapai sebuah langkah berada di bawah puncak, dan petak puncak kosong di saat $0$. Kepala paling jauh mencapai petak $k + 1 \\leq n$, dan itu hanya mungkin tepat ketika mesin berhenti, saat tak ada lagi kalimat transisi yang terpicu. Jadi formula tetap $\\varphi$ tak pernah dituntut di petak puncak, dan verifikasi dalam latihan naskah berjalan lancar.",
+        "formula": "n = \\max(k, |w|) + 1 \\implies k < n \\text{ dan } |w| < n",
+        "formulaCaption": "Langkah terakhir dan petak masukan selalu di bawah register puncak."
+      },
+      {
+        "id": "sec-lemma2",
+        "badge": "Lema 2 · Kontraposisi",
+        "title": "Kalau Mesin Tak Berhenti, Kain Tak Pernah Cukup",
+        "analogy": "\"Sekarang arah sebaliknya,\" kata Sekar. \"Aku tak akan membuktikan bahwa kain berhingga memaksa mesin berhenti. Aku akan membuktikan bahwa mesin yang tak berhenti memaksa kainnya tak berujung.\"",
+        "explanation": "Lema naskah: bila $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga, maka $M$ yang dijalankan pada $w$ berhenti.\nBukti dengan kontraposisi. Andaikan $M$ yang dijalankan pada $w$ tidak berhenti. Bila $\\tau'(M, w) \\land \\alpha(M, w)$ tidak punya model sama sekali, selesai. Jadi andaikan $\\mathfrak{M}$ adalah model kalimat itu. Kita harus menunjukkan bahwa $\\mathfrak{M}$ tak mungkin berhingga.\nPerhatikan bahwa $\\alpha(M, w)$ tidak berperan dalam argumen ini. Yang bekerja hanyalah $\\tau'(M, w)$: bila mesin tak berhenti, $\\tau'(M, w)$ sendiri sudah tidak punya model berhingga.",
+        "formula": "M \\text{ tak berhenti pada } w \\implies \\text{setiap model } \\tau'(M, w) \\land \\alpha(M, w) \\text{ tak hingga}",
+        "formulaCaption": "Kontraposisi lema kedua."
+      },
+      {
+        "id": "sec-distinct",
+        "badge": "Lema 2 · Semua Numeral Berbeda",
+        "title": "Tak Hingga Banyak Register yang Wajib Berbeda",
+        "analogy": "Sekar menghitung di papan tulis: register nol berbeda dari register satu, register nol dan satu berbeda dari register dua, dan seterusnya. Setiap register baru harus berbeda dari semua yang sebelumnya. Kalau mesin tak pernah berhenti, register baru tak pernah habis, dan semuanya berbeda. \"Tak ada kain di Kamasan, atau di mana pun, yang punya tempat untuk semuanya.\"",
+        "explanation": "Seperti lema konfigurasi di bagian Verifikasi, dapat dibuktikan bahwa bila $M$ belum berhenti setelah $n$ langkah, maka $\\tau'(M, w) \\vDash \\chi(M, w, n)$, dan juga $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ bila $n > 0$. Karena $M$ tak pernah berhenti, $\\tau'(M, w) \\vDash \\chi(M, w, n) \\land \\psi(\\overline{n})$ untuk semua $n > 0$. Menurut proposisi di bagian Representasi, $\\tau'(M, w) \\vDash \\overline{k} < \\overline{n}$ untuk semua $k < n$. Juga $\\psi(\\overline{n}) \\vDash \\overline{k} < \\overline{n} \\to \\overline{k} \\neq \\overline{n}$.\nJadi $\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n}$ untuk semua $k < n$: tak hingga banyak term $\\overline{k}$ harus punya nilai yang berbeda-beda di $\\mathfrak{M}$. Itu menuntut $|\\mathfrak{M}|$ tak hingga. Jadi $\\mathfrak{M}$ bukan model berhingga.",
+        "formula": "\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n} \\text{ untuk semua } k < n \\implies |\\mathfrak{M}| \\text{ tak hingga}",
+        "formulaCaption": "Numeral-numeral tak boleh lagi bertumpuk."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Trakhtenbrot",
+        "title": "Juru Timbang Tidak Bisa Ada",
+        "analogy": "Sekar menunjukkan kepada Bu Laksmi dua lema di papan tulis, lalu menggambar sebuah kotak kayu kecil berlabel Juru Timbang. \"Andaikan kotak ini ada, Bu. Bawa mesin apa saja dan pitanya. Saya tuliskan pakem barunya, kisahnya dan bunyi kulkulnya. Masukkan ke kotak. Kalau kotak bilang muat di kain berhingga, mesinnya pasti berhenti. Kalau tidak muat, mesinnya pasti tak berhenti. Kotak ini jadi peramal berhenti untuk semua mesin. Padahal peramal seperti itu mustahil.\"",
+        "explanation": "Teorema Trakhtenbrot: tak terputuskan apakah sebuah kalimat orde pertama sembarang punya model berhingga (yaitu terpenuhkan secara berhingga).\nIni penguatan dari ketakterputusan keterpenuhan yang sudah kita kenal. Bahkan bila kita hanya peduli pada struktur berhingga, tak ada mesin Turing yang menjawab dengan benar untuk setiap kalimat.",
+        "formula": "\\text{tak ada mesin Turing } F: \\ F(\\theta) = 1 \\iff \\theta \\text{ punya model berhingga}",
+        "formulaCaption": "Keterpenuhan berhingga tak terputuskan.",
+        "image": "/images/teorema-trakhtenbrot/section-timbang.webp",
+        "imageCaption": "Kotak Juru Timbang yang hanya ada di papan tulis: timbangan kayu berukir dengan dua piring, segulung kain di satu piring dan selembar pakem di piring lain, jarumnya gemetar di tengah dan tak pernah memilih."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Reduksi",
+        "title": "Dari Penimbang ke Peramal Berhenti",
+        "analogy": "Bu Laksmi bertanya apakah pakem baru itu sulit dibuat. \"Tidak, Bu. Pakem itu disalin dari aturan mesin dan isi pitanya oleh juru tulis yang tekun, tanpa perlu menjalankan mesinnya. Bagian sulitnya hanya satu: menimbangnya.\"",
+        "explanation": "Bukti naskah: andaikan ada mesin Turing $F$ yang memutuskan masalah keterpenuhan berhingga. Diberi mesin Turing $M$ dan masukan $w$ apa pun, kita bisa menghitung kalimat $\\tau'(M, w) \\land \\alpha(M, w)$, lalu memakai $F$ untuk memutuskan apakah kalimat itu punya model berhingga. Menurut dua lema, kalimat itu punya model berhingga jika dan hanya jika $M$ yang dijalankan pada $w$ berhenti. Jadi kita bisa memakai $F$ untuk memecahkan masalah penghentian, yang kita tahu tak terpecahkan.\nPolanya sama dengan bukti ketakterpecahan masalah keputusan. Yang berubah hanya dua hal: pertanyaannya \"punya model berhingga?\", dan kalimatnya memakai $\\tau'$ dan $\\land$.",
+        "formula": "M \\text{ berhenti pada } w \\iff \\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}",
+        "formulaCaption": "Kedua lema digabung menjadi satu kesetaraan."
+      },
+      {
+        "id": "sec-cor",
+        "badge": "Akibat · Tak Ada Kitab",
+        "title": "Kitab untuk Kebenaran di Kain Berhingga",
+        "analogy": "Bu Laksmi tak mudah menyerah. \"Kalau begitu, tuliskan saja kitab aturan. Dari kitab itu, saya bisa menurunkan semua hal yang benar di setiap kain berhingga, dan hanya hal-hal itu.\" Sekar menggeleng pelan. \"Kitab seperti itu juga tidak bisa ditulis, Bu.\"",
+        "explanation": "Akibat naskah: tidak ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga, yaitu sistem derivasi dengan $\\vdash \\psi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi$ untuk setiap struktur berhingga $\\mathfrak{M}$.\nSehat (soundness) di sini berarti setiap yang terturunkan benar di semua struktur berhingga; lengkap berarti setiap yang benar di semua struktur berhingga terturunkan. Naskah menjadikan buktinya latihan, dengan petunjuk: $\\psi$ benar di setiap struktur berhingga jika dan hanya jika $\\lnot\\psi$ tidak punya model berhingga.",
+        "formula": "\\vdash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk setiap } \\mathfrak{M} \\text{ berhingga} \\quad (\\text{mustahil})",
+        "formulaCaption": "Kitab yang sehat dan lengkap untuk kebenaran berhingga tidak ada."
+      },
+      {
+        "id": "sec-semi",
+        "badge": "Akibat · Mencoba Kain Satu per Satu",
+        "title": "Dua Pencarian yang Berselang-seling",
+        "analogy": "Sekar menjelaskan dengan dua tumpukan pekerjaan. Tumpukan pertama: mencoba kain berukuran satu register, dua register, tiga register, dan seterusnya, memeriksa setiap kemungkinan isi kain itu. Kalau pakemnya muat di kain berhingga, pencarian ini pasti selesai. Tumpukan kedua: membaca kitab dan menurunkan segala hal, mencari turunan bahwa pakem itu gagal di semua kain berhingga. Kalau kitab itu ada, pencarian kedua pasti selesai bila pakemnya tak muat. Kerjakan bergantian, dan salah satu pasti selesai.",
+        "explanation": "Penyelesaian latihan (mengikuti petunjuk naskah): keterpenuhan berhingga semi-terputuskan dalam arti teorema validitas di bagian sebelumnya. Mesinnya mencoba semua struktur dengan domain $\\{0\\}$, $\\{0, 1\\}$, $\\{0, 1, 2\\}$, dan seterusnya. Untuk satu ukuran, hanya ada berhingga banyak cara menafsirkan berhingga banyak lambang di $\\theta$, dan kebenaran $\\theta$ di struktur berhingga bisa diperiksa secara mekanis. Mesin berhenti dengan keluaran $1$ bila menemukan model.\nAndaikan ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga. Derivasi bisa dicacah, jadi ada mesin yang berhenti tepat bila $\\vdash \\lnot\\theta$, yaitu tepat bila $\\theta$ tak punya model berhingga. Jalankan kedua mesin berselang-seling: tepat satu berhenti, dan itu memutuskan apakah $\\theta$ punya model berhingga. Ini bertentangan dengan teorema Trakhtenbrot.",
+        "formula": "\\theta \\text{ punya model berhingga} \\quad\\text{atau}\\quad \\vdash \\lnot\\theta \\qquad (\\text{tepat satu})",
+        "formulaCaption": "Dua pencarian yang saling melengkapi akan menjadi pemutus."
+      },
+      {
+        "id": "sec-contrast",
+        "badge": "Perbandingan · Semua Struktur dan Struktur Berhingga",
+        "title": "Yang Berhingga Justru Lebih Licin",
+        "analogy": "Pekak Wija merenungkan hasil itu sambil menggosok kain dengan cangkang kerang. \"Jadi untuk langse langit yang tak berujung, kitabnya bisa ditulis. Untuk kain yang bisa kupegang, tidak bisa. Aneh. Kukira yang kecil itu yang gampang.\"",
+        "explanation": "Untuk semua struktur, teorema kesehatan dan kelengkapan memberi sistem derivasi dengan $\\vdash \\psi$ tepat bila $\\vDash \\psi$. Karena itu validitas semi-terputuskan: ada mesin yang berhenti dengan jawaban ya tepat untuk kalimat-kalimat valid, meski validitas tidak terputuskan.\nUntuk struktur berhingga, situasinya terbalik. Yang semi-terputuskan adalah keterpenuhan berhingga, dan akibat teorema Trakhtenbrot menunjukkan bahwa validitas berhingga tidak punya sistem derivasi yang sehat dan lengkap. Pengayaan: dari argumen yang sama, validitas berhingga bahkan tidak semi-terputuskan. Teorema kelengkapan, salah satu permata logika orde pertama, gagal bila kita membatasi diri pada struktur berhingga.",
+        "formula": "\\{\\psi : \\vDash \\psi\\} \\text{ semi-terputuskan}; \\quad \\{\\psi : \\psi \\text{ benar di semua struktur berhingga}\\} \\text{ tidak}",
+        "formulaCaption": "Membatasi diri pada yang berhingga merusak kelengkapan."
+      },
+      {
+        "id": "sec-trap-term",
+        "badge": "Jebakan · Dua Arti Satu Frasa",
+        "title": "\"Terpenuhkan secara Berhingga\" yang Lain",
+        "analogy": "Sekar pernah membaca dua buku yang memakai frasa yang sama untuk dua hal berbeda. Pekak Wija tertawa: di Bali, satu kata pun bisa berarti lain di desa sebelah.",
+        "explanation": "Di bagian ini, \"terpenuhkan secara berhingga\" (finitely satisfiable) berarti punya model berhingga: ada satu struktur berhingga yang memenuhi kalimat itu. Di teorema kekompakan, frasa yang sama dipakai untuk himpunan kalimat $\\Gamma$ yang setiap himpunan bagian berhingganya terpenuhkan, oleh struktur yang boleh tak hingga.\nKeduanya berbeda jauh. Contohnya, kalimat yang berkata \"$x < x'$ untuk semua $x$, $<$ transitif, dan tak ada $x$ dengan $x < x$\" terpenuhkan, tetapi tidak punya model berhingga. Dalam arti kekompakan, himpunan $\\{$kalimat itu$\\}$ terpenuhkan secara berhingga, karena satu-satunya himpunan bagian berhingganya terpenuhkan. Dalam arti Trakhtenbrot, kalimat itu tidak.",
+        "formula": "\\forall x\\,(x < x') \\land \\forall x \\forall y \\forall z\\,((x < y \\land y < z) \\to x < z) \\land \\forall x\\, \\lnot(x < x)",
+        "formulaCaption": "Terpenuhkan, tetapi setiap modelnya tak hingga."
+      },
+      {
+        "id": "sec-trap-each",
+        "badge": "Jebakan · Untuk Semua Sekaligus",
+        "title": "Banyak Pakem Tetap Bisa Ditimbang",
+        "analogy": "Bu Laksmi sempat kecewa. \"Jadi saya tak bisa menimbang pakem apa pun?\" Sekar menggeleng. \"Bisa, Bu, banyak sekali. Pakem Si Diam yang lama bisa ditimbang: muat. Pakem Si Diam yang baru juga: tak muat. Yang tak bisa adalah satu kotak yang benar untuk semua pakem.\"",
+        "explanation": "Teorema Trakhtenbrot menolak keseragaman, bukan setiap pengetahuan. Untuk kalimat tertentu kita sering bisa menunjukkan model berhingganya, seperti $\\mathfrak{M}''$, atau membuktikan bahwa modelnya pasti tak hingga, seperti untuk $\\tau'(M, \\Lambda)$ dengan mesin diam. Banyak kelas kalimat yang dibatasi bentuknya bahkan punya pemutus.\nYang mustahil adalah satu prosedur terhitung yang memberi jawaban benar untuk setiap kalimat orde pertama.",
+        "formula": "\\text{tak ada satu } F \\text{ untuk semua } \\theta \\quad \\neq \\quad \\text{tak ada jawaban untuk } \\theta \\text{ tertentu}",
+        "formulaCaption": "Mustahil untuk semua sekaligus, bukan untuk masing-masing."
+      },
+      {
+        "id": "sec-left",
+        "badge": "Penjelasan · Gerak ke Kiri",
+        "title": "Catatan Kecil di Semua Baris",
+        "analogy": "Saat menyalin pakem baru, Sekar memperhatikan bahwa catatan \"register baru\" tertulis di kedua baris aturan geser kiri: baris untuk kepala yang mundur dari petak sesudahnya, dan baris untuk kepala yang tertahan di petak nol. Aturannya memang untuk semua register berikutnya, ke mana pun kepala bergerak.",
+        "explanation": "Kalimat $\\tau'$ untuk instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', L \\rangle$ punya dua konjungsi, dan keduanya diberi $\\psi(y')$: konjungsi pertama untuk kepala di petak $x'$ yang bergeser ke $x$, konjungsi kedua untuk kepala di petak $\\overline{0}$ yang tertahan di tempat. Ini sejalan dengan kalimat naskah bahwa kalimat-kalimat transisi $\\tau'$ sama dengan milik $\\tau$ \"kecuali ditambah $\\psi(y')$ di ujungnya\", dan bukti lema kedua membutuhkan $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ untuk setiap $n > 0$ yang dicapai. Konjungsi pertama berbunyi:\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y')))$.",
+        "formula": "\\ldots \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y'))",
+        "formulaCaption": "ψ(y′) dipasang di setiap kalimat transisi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Akhir Bab Ketakterputusan",
+        "title": "Dari Pita ke Kain, dari Kain ke Batas",
+        "analogy": "Malam itu kulkul di ujung gang berbunyi memanggil warga ke rapat banjar. Putu bertanya apakah mesin di rel baru saja berhenti. Pekak Wija tertawa. \"Bukan, Tu. Itu kita yang dipanggil. Tapi kalau suatu hari mesinmu berhenti, kainnya pasti cukup.\"",
+        "explanation": "Dengan bagian ini Bab Ketakterputusan selesai, dan begitu pula Tahap Mesin Turing. Kita mulai dengan mesin pita, menomori semuanya, membangun mesin universal, membuktikan masalah penghentian tak terputuskan, lalu menerjemahkan mesin menjadi kalimat orde pertama sehingga masalah keputusan tumbang. Teorema Trakhtenbrot menunjukkan bahwa batas itu tidak hilang ketika kita hanya melihat struktur berhingga.\nPelajaran besarnya: terjemahan yang setia antara komputasi dan logika membawa ketakterputusan dari satu dunia ke dunia lain, dan sedikit perubahan pada terjemahan, seperti satu formula $\\psi(y)$, bisa mengubah pertanyaan apa yang ikut tumbang.",
+        "formula": "\\text{masalah penghentian} \\leadsto \\text{validitas} \\leadsto \\text{keterpenuhan} \\leadsto \\text{keterpenuhan berhingga}",
+        "formulaCaption": "Satu ketakterputusan, empat wajah."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Juru Timbang untuk Pameran Kisah Mesin",
+    "subtitle": "Sebuah cerpen tentang sangging tua yang menyimpan tika, cucunya yang memasang ider-ider bergerak di lisplang bale, seorang kurator yang memesan alat penimbang kain, dan seorang bocah yang menjahit kain menjadi gelang, di Desa Kamasan, Klungkung",
+    "setting": "Desa Kamasan, Klungkung, Bali, pada musim kemarau menjelang sebuah pameran di Denpasar: Banjar Sangging dengan rumah-rumah pelukis di balik tembok bata merah, bale tempat kain diolesi bubur tepung beras lalu digosok cangkang kerang, batu gerus warna dan mangkuk-mangkuk tanah, langse dan ider-ider yang dijemur, bale kulkul di ujung gang dengan kentongan kayu besar, sawah dan jalan ke Semarapura dengan Kertha Gosa yang langit-langitnya bertingkat kisah, dan sebuah rel kayu berukir yang melingkari lisplang bale tempat ider-ider mekanik buatan Sekar bergeser petak demi petak, dibaca dan dilukis oleh kepala kayu berkuas, sementara kulkul dipasang agar berbunyi sendiri ketika mesin di rel itu berhenti",
+    "backgroundImage": "/images/teorema-trakhtenbrot/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Banjar Sangging, pagi selalu dimulai dengan bunyi gosokan. Ibu Sekar duduk di lantai bale, menggosok kain yang sudah diolesi bubur tepung beras dan dijemur kemarin, dengan cangkang kerang yang licin karena dipakai bertahun-tahun. Kain itu harus licin seperti kulit telur sebelum garis pertama boleh menyentuhnya. Di sebelahnya, Pekak Wija menarik garis wayang dengan tinta jelaga, tangannya tak gemetar meski umurnya sudah lewat tujuh puluh. Lebih dari lima puluh tahun ia menjadi sangging. Ia pernah ikut memperbaiki panel-panel di langit-langit Kertha Gosa, dan ia hafal urutan register setiap kisah: atas ke bawah, kiri ke kanan, satu saat di setiap lajur.",
+      "Ni Wayan Sekar pulang dari Denpasar dua tahun lalu, sesudah kuliah ilmu komputer dan bekerja sebentar di kantor yang dingin. Di rumah, ia memasang rel kayu berukir yang melingkari lisplang bale. Di rel itu berjalan sebuah ider-ider, kain panjang berpetak seperti yang digantung di pura saat upacara, tetapi yang ini bergeser. Sebuah kepala kayu berkuas dan bercangkang kerang membaca petak di bawahnya, menghapus dan melukis ulang, lalu menggeser kain ke kiri atau ke kanan menurut aturan yang ditatah di sebilah papan. Itulah mesin Turing versi Kamasan. Dan di bale kulkul ujung gang, Sekar memasang tuas bambu: bila mesin di rel berhenti, kulkul berbunyi sendiri. Pekak Wija menyebutnya \"rel kisah\".",
+      "Untuk setiap mesin dan setiap isi pita, Sekar dan Pekak Wija melukis langse kisah mesin: kain lebar dengan register bertingkat. Register teratas adalah saat nol, sebelum mesin mulai. Register di bawahnya saat satu, sesudah satu langkah, dan seterusnya. Di setiap register ada deretan petak, satu untuk setiap petak pita. Di petak tempat kepala berada, Pekak Wija melukis sosok wayang kecil yang menandai keadaan mesin. \"Kalau mesinnya berhenti, kainnya cukup,\" kata Pekak suatu sore. \"Kalau tidak, kita butuh langse langit.\" Sekar tertawa. Langse langit, kain yang registernya tak pernah habis ke bawah, sudah ia pakai di kepala untuk membuktikan bahwa tak ada juru periksa untuk semua pakem.",
+      "Pada suatu Selasa, Bu Laksmi datang dari sebuah museum di Denpasar dengan map tebal dan rencana pameran berjudul Kisah Mesin. Ia sudah melihat langse-langse Sekar di media sosial. Ia ingin memamerkan sepuluh langse, rel kisah, dan satu alat lagi. \"Saya dengar soal langse langit itu, Gek,\" katanya sambil mengipas. \"Tapi kain tak berujung kan cuma ada di kepala. Di dunia, kain selalu berhingga. Saya mau Juru Timbang: kita masukkan pakem apa saja, alat itu menjawab apakah pakemnya bisa dilukis di selembar kain berhingga. Karena cuma kain berhingga, pasti lebih gampang, kan?\"",
+      "Sekar tidak langsung menjawab. Ia ingat apa yang sudah ia buktikan tahun lalu. Pakem kisah mesin, yang ia tulis sebagai τ(M, w), ditambah pakem bunyi kulkul, α(M, w), membentuk kalimat τ(M, w) → α(M, w), dan kalimat itu benar di setiap langse yang mungkin tepat ketika mesinnya berhenti. Karena tak ada yang bisa meramal semua mesin, tak ada juru periksa untuk semua pakem. Tetapi semua itu tentang semua langse, termasuk langse langit. Mungkin Bu Laksmi benar. Mungkin kain berhingga lebih jinak. Malam itu Sekar menyalakan lampu di bale dan mulai mencoba.",
+      "Separuh pertama ternyata mudah. Untuk mesin yang berhenti setelah k langkah, Sekar tak perlu langse langit. Ia cukup melukis register nol sampai n, dan register terakhir diberi makna khusus: dan seterusnya. Di register itu mesin sudah diam, kulkul berbunyi, dan register sesudahnya adalah register itu juga. Petak-petak sejauh n dan lebih jauh juga dipadatkan menjadi satu petak kosong. Langse seperti itu memenuhi pakem kisah, dan memenuhi pakem kulkul. \"Dan,\" tulis Sekar di papan tulis kecil, \"bukan maka.\" Pekak Wija mengangkat alis. \"Juru periksa yang dulu bertanya: setiap kain yang memenuhi kisahnya, apakah kulkulnya berbunyi? Juru Timbang bertanya: adakah satu kain yang memenuhi kisahnya dan kulkulnya berbunyi?\"",
+      "Esok sorenya, Putu Arya, keponakan Sekar yang berumur sepuluh tahun, datang membawa kereta kayu kecil yang ia ukir sendiri. Namanya Si Diam. Si Diam hanya punya satu aturan: bila membaca petak kosong, tulis kosong lagi, jangan bergeser, tetap dalam keadaan yang sama. Putu menaruhnya di rel kisah pada pita kosong. Si Diam tidak ke mana-mana, dan kulkul tidak berbunyi. \"Dia tak akan pernah berhenti, Bi,\" kata Putu bangga. \"Tapi lihat.\" Dari tasnya ia mengeluarkan tiga panel kain kecil. Dua panel dijahit menjadi gelang, sehingga sesudah panel kedua datang panel kedua lagi. Panel ketiga digantung sendiri dengan seutas benang, dan di sana Putu melukis Si Diam berdiri di petak paling kiri, di tanda awal, dengan kulkul yang berbunyi.",
+      "Sekar mengambil pakem kisah Si Diam dan memeriksa gelang itu baris demi baris. Register nol: Si Diam di petak satu, keadaan awal, tanda awal di petak nol, semua petak lain kosong. Benar. Register berikutnya sama dengan register sebelumnya, karena Si Diam tak mengubah apa pun. Benar, sampai ke panel yang dijahit kembali ke dirinya. Pakem kulkul: adakah register di mana mesin berada pada pasangan keadaan dan simbol yang tak punya aturan? Ada, panel nyasar itu, tempat Si Diam membaca tanda awal. Semua baris benar. Kainnya berhingga, kulkulnya berbunyi, padahal Si Diam tak pernah berhenti. Bu Laksmi, yang datang menengok, mengernyit. Sekar malah tertawa keras.",
+      "Pekak Wija mengamati gelang Putu lama sekali, lalu bangkit dan mengambil tika dari peti kayu: papan kalender wuku yang tanda-tandanya hanya ia sendiri yang bisa membaca dengan lancar. \"Di tika, hari kembali,\" katanya. \"Otonan datang lagi setiap dua ratus sepuluh hari. Itu benar untuk kalender. Gelang Putu itu tika, bukan kisah. Di langse kisah, saat yang sudah lewat tak boleh kembali. Setiap register baru harus register yang belum pernah dilukis.\" Sekar menulis aturan itu di papan: ψ(y) berarti tak ada yang mendahului y yang sama dengan y. Lalu ia menyalin ulang pakem kisah, dan di ujung setiap baris tentang register berikutnya ia menambahkan: dan ψ dari register itu.",
+      "Dengan pakem baru, gelang Putu langsung gugur. Di register nol, aturan Si Diam terpicu, jadi register berikutnya harus register baru. Tetapi register itu mendahului dirinya sendiri. Lebih dari itu, Sekar melihat bahwa ini bukan soal gelang Putu saja. Kalau mesin tak pernah berhenti, setiap langkah memicu satu baris pakem, dan setiap baris menuntut register yang berbeda dari semua register sebelumnya. Register nol, satu, dua, tiga, dan seterusnya, semuanya wajib berbeda. Tak ada kain berhingga yang muat. \"Kain Si Diam harus panjang terus,\" kata Putu, setengah kecewa, setengah kagum.",
+      "Sekar memeriksa ulang langse untuk mesin-mesin yang berhenti, dan bertanya mengapa Pekak Wija selalu menyuruhnya melukis satu register lebih banyak daripada langkah terakhir dan panjang pita. Ia mencoba tanpa register itu untuk mesin yang berhenti setelah satu langkah: langkah terakhir mendarat tepat di register puncak, register dan seterusnya, yang mendahului dirinya sendiri, dan catatan register baru gagal di sana. Pekak Wija tersenyum. \"Sangging yang baik selalu menyisakan tepi kain, Gek.\" Satu register tepi itulah gunanya: langkah terakhir dan petak masukan jatuh di bawah puncak. Sekarang kedua arah lengkap: langse berhingga untuk pakem baru ada tepat ketika mesinnya berhenti.",
+      "Kamis pagi, Sekar memanggil Bu Laksmi ke bale. Di papan tulis ia menggambar kotak kayu kecil berlabel Juru Timbang. \"Andaikan kotak ini ada, Bu. Bawa mesin apa saja dan pitanya. Saya salin pakem barunya, kisah dengan aturan register baru dan bunyi kulkul. Penyalinan itu pekerjaan juru tulis, tak perlu menjalankan mesinnya. Masukkan ke kotak. Kalau kotak bilang muat di kain berhingga, mesinnya pasti berhenti. Kalau tidak, mesinnya pasti tak berhenti. Kotak ini jadi peramal berhenti untuk semua mesin. Padahal kita sudah tahu peramal seperti itu mustahil.\" Bu Laksmi menatap papan lama sekali, lalu menutup mapnya pelan-pelan.",
+      "\"Kalau begitu,\" kata Bu Laksmi akhirnya, \"tuliskan saja kitab aturan. Dari kitab itu kita turunkan semua yang benar di setiap kain berhingga.\" Sekar menggeleng. \"Kitab itu juga mustahil, Bu. Kalau pakem muat di suatu kain berhingga, kita bisa menemukannya dengan mencoba kain satu register, dua register, tiga register, dan seterusnya, memeriksa setiap kemungkinan isinya. Kalau kitab itu ada, kita juga bisa menemukan bukti bahwa pakem tak muat, dengan menurunkan segala hal dari kitab. Kerjakan berselang-seling, salah satu pasti selesai, dan Juru Timbang jadi ada. Padahal tidak bisa.\"",
+      "Pekak Wija menggosok kain dengan cangkang kerang sambil mendengarkan. \"Jadi untuk langse langit, kitabnya bisa ditulis,\" gumamnya, \"tapi untuk kain yang bisa kupegang, tidak bisa.\" Sekar mengangguk. Untuk semua struktur, teorema kelengkapan menjamin kitab yang sehat dan lengkap. Untuk struktur berhingga saja, tidak ada. Bu Laksmi pulang sore itu dengan rencana pameran yang berubah. Judulnya kini Kain yang Cukup dan Kain yang Tak Pernah Cukup. Di tengah ruang pamer akan digantung gelang Putu, lengkap dengan panel nyasarnya, dan di sebelahnya langse kosong yang registernya dilukis makin kecil sampai hilang di tepi kain.",
+      "Malam itu kulkul di ujung gang berbunyi, pukulannya teratur, memanggil warga ke rapat banjar. Putu berlari keluar. \"Bi, mesinnya berhenti?\" Sekar menggeleng sambil tersenyum. Pekak Wija menyimpan tika kembali ke dalam peti. \"Bukan, Tu. Itu kita yang dipanggil.\" Ia menepuk kepala cucunya. \"Tapi ingat: kalau suatu hari mesinmu berhenti, kainnya pasti cukup. Kalau tidak, jangan dijahit melingkar. Kisah itu bukan kalender.\" Di rel kisah, Si Diam masih berdiri di petak yang sama, dan kepala kayu di atasnya masih menulis kosong di atas kosong."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/teorema-trakhtenbrot/cerpen-intermezzo-1.webp",
+        "caption": "Malam di bale Banjar Sangging: Sekar berdiri di depan papan tulis kecil di bawah rel kisah, Pekak Wija duduk bersila menggosok kain dengan cangkang kerang, dan sebuah langse yang registernya berakhir pada register \"dan seterusnya\" terbentang di lantai.",
+        "quote": "Dan, bukan maka."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/teorema-trakhtenbrot/cerpen-intermezzo-2.webp",
+        "caption": "Pekak Wija mengangkat tika dari peti kayu di samping gelang kain Putu yang berputar di rel, sementara Putu memegang panel nyasar dan Bu Laksmi berhenti mengipas di ambang bale.",
+        "quote": "Di tika, hari kembali. Di langse kisah, saat yang lewat tak boleh kembali."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rel kisah: ider-ider yang bergeser, kepala kayu berkuas, aturan yang ditatah di papan",
+        "texConcept": "Mesin Turing $M$ dengan pita, kepala baca-tulis, dan fungsi transisi $\\delta$",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Mesin Sekar bekerja persis seperti mesin Turing: membaca petak, menulis, bergeser, dan berganti keadaan menurut tabel aturan."
+      },
+      {
+        "storyElement": "Kulkul yang berbunyi sendiri saat mesin berhenti",
+        "texConcept": "Berhenti: pasangan keadaan-simbol tanpa instruksi",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Mesin berhenti ketika tak ada instruksi untuk keadaan dan simbol yang sedang dibacanya."
+      },
+      {
+        "storyElement": "Langse kisah mesin: register bertingkat, petak dalam register",
+        "texConcept": "Struktur bagi bahasa $\\mathcal{L}_M$: unsur domain sebagai nomor saat dan nomor petak",
+        "formula": "Q_q(\\overline{m}, \\overline{n}), \\ S_\\sigma(\\overline{m}, \\overline{n})",
+        "explanation": "Register ke-$n$ menggambarkan konfigurasi setelah $n$ langkah; satu unsur domain bisa menjadi nomor register maupun nomor petak."
+      },
+      {
+        "storyElement": "Pakem kisah mesin",
+        "texConcept": "Kalimat $\\tau(M, w)$",
+        "formula": "\\tau(M, w)",
+        "explanation": "Konjungsi aksioma urutan, aksioma konfigurasi awal, dan satu kalimat transisi untuk setiap instruksi."
+      },
+      {
+        "storyElement": "Pakem bunyi kulkul",
+        "texConcept": "Kalimat $\\alpha(M, w)$",
+        "formula": "\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X}(Q_q(x, y) \\land S_\\sigma(x, y))",
+        "explanation": "Ada saat dan petak tempat mesin berada pada pasangan tanpa instruksi."
+      },
+      {
+        "storyElement": "Langse langit yang registernya tak pernah habis",
+        "texConcept": "Model $\\mathfrak{M}$ berdomain $\\mathbb{N}$ dari bagian Verifikasi",
+        "formula": "|\\mathfrak{M}| = \\mathbb{N}",
+        "explanation": "Model yang menggambarkan persis kerja mesin, untuk semua saat, sehingga domainnya tak hingga."
+      },
+      {
+        "storyElement": "Juru periksa yang dulu terbukti mustahil",
+        "texConcept": "Ketakterpecahan masalah keputusan",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "explanation": "Pemutus validitas akan menjadi pemutus masalah penghentian."
+      },
+      {
+        "storyElement": "Juru Timbang pesanan Bu Laksmi",
+        "texConcept": "Pemutus keterpenuhan berhingga",
+        "formula": "F(\\theta) = 1 \\iff \\theta \\text{ punya model berhingga}",
+        "explanation": "Mesin hipotetis yang, untuk setiap kalimat, menjawab apakah kalimat itu punya model berhingga."
+      },
+      {
+        "storyElement": "Register \"dan seterusnya\" yang menjadi penerus dirinya sendiri",
+        "texConcept": "Unsur puncak $n$ di $\\mathfrak{M}'$",
+        "formula": "\\prime^{\\mathfrak{M}'}(n) = n, \\quad \\langle n, n \\rangle \\in {<}^{\\mathfrak{M}'}",
+        "explanation": "Semua saat dan petak sejauh $n$ atau lebih dipadatkan menjadi satu unsur."
+      },
+      {
+        "storyElement": "\"Dan, bukan maka\"",
+        "texConcept": "$\\tau \\land \\alpha$ untuk keterpenuhan, $\\tau \\to \\alpha$ untuk validitas",
+        "formula": "\\mathfrak{M}' \\vDash \\tau(M, w) \\land \\alpha(M, w)",
+        "explanation": "Keterpenuhan menanyakan adanya satu model untuk keduanya sekaligus."
+      },
+      {
+        "storyElement": "Si Diam, kereta kayu Putu",
+        "texConcept": "Mesin dengan satu instruksi yang tak pernah berhenti",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle",
+        "explanation": "Pada masukan kosong, semua konfigurasinya sama dan mesin berputar selamanya."
+      },
+      {
+        "storyElement": "Gelang dua panel yang dijahit melingkar",
+        "texConcept": "Saat yang menjadi penerus dirinya sendiri, $1' = 1$ dan $1 < 1$",
+        "formula": "\\prime^{\\mathfrak{M}''}(1) = 1",
+        "explanation": "Tak hingga banyak langkah dipadatkan ke satu unsur tanpa melanggar $\\tau(M, w)$."
+      },
+      {
+        "storyElement": "Panel nyasar tempat kulkul berbunyi",
+        "texConcept": "Unsur $2$ di $\\mathfrak{M}''$, bukan nilai numeral mana pun",
+        "formula": "\\mathfrak{M}'' \\vDash Q_{q_0}(\\overline{0}, y) \\land S_{\\triangleright}(\\overline{0}, y) \\text{ untuk } y = 2",
+        "explanation": "$\\alpha(M, w)$ hanya meminta ada saat semacam itu, tidak meminta saat itu dicapai oleh mesin."
+      },
+      {
+        "storyElement": "Tika dan otonan yang kembali setiap 210 hari",
+        "texConcept": "Struktur yang urutan saatnya berputar",
+        "formula": "y < y",
+        "explanation": "Kalender boleh berputar; gambaran sebuah komputasi tidak boleh."
+      },
+      {
+        "storyElement": "Aturan Pekak: register baru harus register yang belum pernah dilukis",
+        "texConcept": "Formula $\\psi(y)$",
+        "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)",
+        "explanation": "Ditambahkan sebagai $\\psi(y')$ di ujung setiap kalimat transisi."
+      },
+      {
+        "storyElement": "Pakem baru yang disalin ulang dengan catatan di setiap baris",
+        "texConcept": "Kalimat $\\tau'(M, w)$",
+        "formula": "\\tau'(M, w)",
+        "explanation": "Sama dengan $\\tau(M, w)$, kecuali setiap kalimat transisi diberi $\\psi(y')$."
+      },
+      {
+        "storyElement": "Satu register tambahan sebagai tepi kain",
+        "texConcept": "Pilihan $n = \\max(k, |w|) + 1$ untuk model berhingga",
+        "formula": "n = \\max(k, |w|) + 1",
+        "explanation": "Agar langkah terakhir dan petak masukan tidak jatuh di unsur puncak yang memenuhi $n < n$."
+      },
+      {
+        "storyElement": "\"Kain Si Diam harus panjang terus\"",
+        "texConcept": "Lema kedua: mesin tak berhenti, setiap model tak hingga",
+        "formula": "\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n} \\text{ untuk semua } k < n",
+        "explanation": "Semua numeral wajib bernilai berbeda, jadi domainnya tak hingga."
+      },
+      {
+        "storyElement": "Kotak Juru Timbang di papan tulis",
+        "texConcept": "Teorema Trakhtenbrot",
+        "formula": "M \\text{ berhenti pada } w \\iff \\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}",
+        "explanation": "Pemutus keterpenuhan berhingga akan memecahkan masalah penghentian."
+      },
+      {
+        "storyElement": "Kitab aturan untuk semua kain berhingga",
+        "texConcept": "Sistem derivasi yang sehat dan lengkap untuk validitas berhingga",
+        "formula": "\\vdash \\psi \\iff \\psi \\text{ benar di setiap struktur berhingga}",
+        "explanation": "Akibat teorema: sistem seperti itu tidak ada."
+      },
+      {
+        "storyElement": "Mencoba kain satu register, dua register, tiga register",
+        "texConcept": "Keterpenuhan berhingga semi-terputuskan",
+        "formula": "\\theta \\text{ punya model berhingga} \\Rightarrow \\text{pencarian berhenti}",
+        "explanation": "Struktur berhingga bisa dicacah dan diperiksa satu per satu."
+      },
+      {
+        "storyElement": "\"Untuk langse langit kitabnya bisa ditulis, untuk kain yang bisa kupegang tidak\"",
+        "texConcept": "Kelengkapan berlaku untuk semua struktur, gagal untuk struktur berhingga",
+        "formula": "\\vDash \\psi \\iff \\vdash \\psi",
+        "explanation": "Teorema kelengkapan tidak punya padanan bila kita membatasi diri pada struktur berhingga."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cik si Cecak dan Kain Cerita",
+    "subtitle": "Dongeng ceria tentang cecak kecil yang melukis cerita teman-temannya pada kain panjang, bebek yang berputar tanpa henti, monyet usil yang menjahit kain menjadi gelang, dan kura-kura tua yang tahu bedanya kalender dan cerita",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pelukis Kecil di Lisplang",
+        "text": "Di lisplang sebuah bale di desa para pelukis, tinggal Cik, cecak kecil berekor lincah. Cik suka melukis. Setiap kali teman-temannya bermain, Cik melukis ceritanya di kain panjang: satu kotak untuk setiap saat. Kotak pertama, sebelum permainan dimulai. Kotak kedua, sesudah satu gerakan. Kotak ketiga, sesudah dua gerakan. \"Kalau permainannya selesai, aku lukis kentongan berbunyi di kotak terakhir,\" kata Cik. Tok, tok, tok!",
+        "image": "/images/teorema-trakhtenbrot/fabel-1.webp",
+        "parentTip": "Cerita bisa dipecah menjadi saat-saat yang berurutan, seperti komik. Ajak anak menggambar tiga kotak: sebelum, sedang, dan sesudah ia makan pisang."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Katak yang Melompat Tiga Kali",
+        "text": "Katak Hijau melompat dari daun talas. Hop! Hop! Hop! Lalu ia duduk dan berhenti. Cik melukis cepat-cepat: kotak sebelum melompat, tiga kotak lompatan, dan kotak terakhir dengan kentongan berbunyi. Kainnya cukup! Katak Hijau senang sekali melihat ceritanya dari awal sampai akhir. \"Cerita yang selesai selalu muat di kain,\" kata Cik.",
+        "image": "/images/teorema-trakhtenbrot/fabel-2.webp",
+        "parentTip": "Permainan yang berhenti hanya butuh kotak sebanyak gerakannya ditambah satu. Hitung bersama anak: kalau katak melompat tiga kali, berapa kotak yang perlu dilukis?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Bebek yang Berputar Terus",
+        "text": "Lalu datang Bebek Putih. Ia berputar di genangan air sawah. Putar, putar, putar, dan tak pernah berhenti! Cik melukis kotak demi kotak. Kainnya habis, Bebek Putih masih berputar. Cik menyambung kain, habis lagi. Bebek Putih masih berputar. \"Aduh, ceritamu tak pernah selesai, Bebek!\" keluh Cik. \"Kainku tak akan pernah cukup.\"",
+        "image": "/images/teorema-trakhtenbrot/fabel-3.webp",
+        "parentTip": "Ada permainan yang tak pernah selesai, dan ceritanya pun tak pernah selesai dilukis. Tanyakan pada anak: kalau bebeknya berputar selamanya, kapan kita melukis kentongan?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Akal-akalan Monyet Usil",
+        "text": "Monyet Usil tertawa dari dahan. \"Gampang, Cik! Lukis dua kotak saja, lalu jahit ujungnya jadi gelang. Bebek berputar, gelang berputar. Terus tempel satu kotak lagi di pinggir, lukis kentongan berbunyi. Selesai!\" Cik menjahit dan menempel. Wah, kainnya kecil, dan ada kentongannya. Tapi Bebek Putih masih berputar di genangan. Cik menggaruk kepalanya. \"Kok rasanya ada yang salah, ya?\"",
+        "image": "/images/teorema-trakhtenbrot/fabel-4.webp",
+        "parentTip": "Gelang kain bisa berputar selamanya, jadi tampak cukup untuk cerita yang tak selesai. Kotak kentongan yang ditempel di pinggir tidak pernah benar-benar dicapai oleh bebek. Tanyakan pada anak: apakah bebeknya sungguh berhenti?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalender dan Cerita",
+        "text": "Nenek Kura-kura merangkak pelan mendekat. Ia membawa kalender kayu yang sudah tua. \"Di kalender, hari boleh kembali, Cik. Hari pasar datang lagi dan lagi. Tapi di kain cerita, setiap kotak baru harus kotak yang belum pernah ada.\" Cik membuka jahitan gelangnya. Sekarang ia tahu: cerita Katak muat di kain, cerita Bebek tidak pernah muat. Bebek Putih berhenti sebentar, lalu tertawa. \"Lukis aku sambil berputar saja, Cik. Tak usah sampai habis!\"",
+        "image": "/images/teorema-trakhtenbrot/fabel-5.webp",
+        "parentTip": "Kalender boleh berulang, tetapi cerita bergerak maju. Ajak anak membandingkan: hari Minggu datang lagi minggu depan, tetapi ulang tahunnya yang kelima tak akan datang lagi."
+      }
+    ],
+    "moral": "Cerita yang selesai selalu muat di kain, tetapi cerita yang tak pernah selesai tak bisa dibuat muat dengan menjahitnya melingkar. Setiap saat baru adalah saat yang baru. Dan tak ada yang bisa menebak dengan pasti, untuk setiap cerita, apakah kainnya akan cukup."
+  },
+  "poem": {
+    "title": "Geguritan Kain yang Cukup",
+    "subtitle": "Sepuluh bait tentang kain yang diolesi bubur beras, register yang bertingkat, kain yang dijahit melingkar, aturan saat baru, dan juru timbang yang tak bisa ada, dari Banjar Sangging, Kamasan",
+    "image": "/images/teorema-trakhtenbrot/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kain diolesi bubur beras,",
+          "digosok kerang sampai licin,",
+          "garis jelaga ditarik tegas,",
+          "register bertingkat turun bak titian."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap register satu saat,",
+          "setiap petak satu petak pita,",
+          "di mana kepala singgah sesaat,",
+          "wayang kecil menandai keadaannya."
+        ]
+      },
+      {
+        "lines": [
+          "Dulu kita bertanya pada semua kain,",
+          "juga langse langit yang tak berujung:",
+          "tak ada juru periksa yang adil dan jernih,",
+          "sebab tak ada peramal yang tak terbendung."
+        ]
+      },
+      {
+        "lines": [
+          "Datang kurator dari kota,",
+          "\"kain sejati selalu berhingga,",
+          "timbang saja yang muat di mata,",
+          "pasti mudah, pasti terjaga.\""
+        ]
+      },
+      {
+        "lines": [
+          "Mesin yang diam setelah k langkah",
+          "cukup dilukis sampai register n,",
+          "register akhir menunjuk dirinya, tak berubah,",
+          "kisah dan kulkul: dan, bukan maka, berdampingan."
+        ]
+      },
+      {
+        "lines": [
+          "Bocah datang membawa Si Diam,",
+          "tak pernah berhenti, tak pernah bergeser,",
+          "dua panel dijahit menjadi gelang malam,",
+          "satu panel nyasar, kulkul berdebar."
+        ]
+      },
+      {
+        "lines": [
+          "Sang kakek membuka tika dari peti,",
+          "\"di kalender, hari boleh kembali,",
+          "di langse kisah, yang lewat tak kembali,",
+          "register baru harus baru sekali.\""
+        ]
+      },
+      {
+        "lines": [
+          "ψ dari y: tak ada yang lebih dulu",
+          "yang sama dengan saat yang sekarang;",
+          "dipasang di ujung setiap baris baru,",
+          "gelang pun gugur, tak lagi menang."
+        ]
+      },
+      {
+        "lines": [
+          "Mesin tak berhenti menuntut register",
+          "nol, satu, dua, berbeda semua,",
+          "tak ada kain, tak ada lembar,",
+          "yang cukup lebar untuk semuanya."
+        ]
+      },
+      {
+        "lines": [
+          "Maka juru timbang tak bisa dirakit,",
+          "dan kitab berhingga tak bisa ditulis;",
+          "yang kecil di tangan justru paling sulit,",
+          "kulkul memanggil, malam pun manis."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam semangat geguritan, puisi naratif Bali yang biasanya ditembangkan dengan aturan pupuh. Di sini aturan suku kata dan bunyi akhir pupuh tidak diikuti secara ketat; yang dipinjam adalah cara bercerita bait demi bait dan rasa tembang yang tenang. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: kain Kamasan dan register sebagai struktur yang menggambarkan komputasi; ketakterpecahan masalah keputusan untuk semua struktur; pesanan untuk menimbang struktur berhingga saja; model berhingga $\\mathfrak{M}'$ bagi mesin yang berhenti, dengan $\\tau(M, w) \\land \\alpha(M, w)$ menggantikan $\\tau(M, w) \\to \\alpha(M, w)$; mesin diam $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$ dan model tiga unsur $\\mathfrak{M}''$; tika sebagai urutan yang berputar; formula $\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$ yang membentuk $\\tau'(M, w)$; lema bahwa semua numeral harus berbeda bila mesin tak berhenti; dan akhirnya teorema Trakhtenbrot beserta akibatnya bahwa tak ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga."
+  },
+  "verse": {
+    "surahTitle": "Kain yang Cukup",
+    "subtitle": "Sembilan ayat alegoris tentang kisah yang selesai, kain yang dijahit melingkar, saat yang tak boleh kembali, dan penimbang yang tak pernah bisa dibuat",
+    "invocation": "Dengan kesabaran sangging yang menggosok kain sampai licin sebelum garis pertama, dan kejujuran akal yang berani berkata: yang kecil pun punya rahasia yang tak tertimbang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kisah yang berjalan saat demi saat. Bila ia sampai pada diamnya, selembar kain cukup untuk memuat seluruhnya.",
+        "gloss": "Bila $M$ berhenti pada $w$, $\\tau(M, w) \\land \\alpha(M, w)$ punya model berhingga."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi janganlah menyangka bahwa setiap kain kecil yang memuat sebuah kisah menandakan bahwa kisah itu selesai.",
+        "gloss": "Kebalikannya gagal: mesin diam pun punya model berhingga bagi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$."
+      },
+      {
+        "number": 3,
+        "text": "Ada kain yang dijahit melingkar, sehingga hari esok sama dengan hari ini. Ada panel yang digantung sendiri, sehingga akhir yang tak pernah dicapai tampak telah dicapai.",
+        "gloss": "Di $\\mathfrak{M}''$, $1' = 1$ dan $1 < 1$; unsur $2$ adalah saat nyasar tempat $\\alpha$ dipenuhi."
+      },
+      {
+        "number": 4,
+        "text": "Kalender boleh kembali kepada awalnya, sebab itulah sifatnya. Tetapi kisah sebuah perbuatan tidak kembali, dan setiap saatnya yang baru adalah baru.",
+        "gloss": "$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$, setara dengan $\\lnot(y < y)$."
+      },
+      {
+        "number": 5,
+        "text": "Tuliskanlah syarat itu di ujung setiap baris tentang langkah berikutnya, maka kain yang melingkar pun tersingkap.",
+        "gloss": "$\\tau'(M, w)$: setiap kalimat transisi diberi $\\psi(y')$."
+      },
+      {
+        "number": 6,
+        "text": "Bila sebuah perbuatan tak pernah selesai, ia menuntut saat-saat yang tak pernah sama, dan tak ada kain di tangan manusia yang cukup lebar untuknya.",
+        "gloss": "Bila $M$ tak berhenti, $\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n}$ untuk semua $k < n$, jadi setiap model tak hingga."
+      },
+      {
+        "number": 7,
+        "text": "Maka siapa yang mengaku dapat menimbang setiap syarat, apakah ia muat di kain berhingga, sesungguhnya mengaku dapat meramal akhir setiap perbuatan.",
+        "gloss": "Pemutus keterpenuhan berhingga akan memecahkan masalah penghentian: teorema Trakhtenbrot."
+      },
+      {
+        "number": 8,
+        "text": "Yang muat dapat ditemukan oleh orang yang sabar mencoba kain demi kain. Tetapi tak ada kitab yang menurunkan dengan lengkap segala yang benar pada setiap kain kecil.",
+        "gloss": "Keterpenuhan berhingga semi-terputuskan; tak ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga."
+      },
+      {
+        "number": 9,
+        "text": "Renungkanlah: langit yang tak berujung punya kitabnya, sedangkan kain yang dapat kau genggam tidak. Yang kecil tidak selalu yang mudah.",
+        "gloss": "Kelengkapan berlaku untuk semua struktur, tetapi gagal bila dibatasi pada struktur berhingga."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati yang lahir dari teorema ini. Kita biasa mengira bahwa membatasi diri pada yang berhingga, yang bisa dipegang dan dihitung, membuat segala pertanyaan menjadi jinak. Teorema Trakhtenbrot berkata lain: kalimat-kalimat yang hanya bertanya tentang kain berhingga sudah cukup kaya untuk menyimpan pertanyaan tentang mesin yang mungkin tak pernah berhenti. Dan kuncinya adalah sebuah kejujuran tentang waktu: kisah sebuah perbuatan tidak boleh dijahit melingkar seperti kalender. Begitu syarat itu ditulis, kain berhingga menjadi saksi yang setia: ia ada tepat ketika perbuatan itu selesai. Karena tak ada yang bisa meramal akhir setiap perbuatan, tak ada pula yang bisa menimbang setiap syarat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apakah yang Berhingga Lebih Mudah Ditimbang?",
+    "setting": "Di bale sebuah rumah sangging di Banjar Sangging, Kamasan, pada sore yang panas, di antara kain-kain yang sedang dijemur, mangkuk-mangkuk warna tanah, dan sebuah ider-ider yang bergeser pelan di rel kayu berukir yang melingkari lisplang",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita sudah tahu bahwa tak ada mesin yang memutuskan apakah setiap kalimat orde pertama valid, atau terpenuhkan. Model yang dipakai dalam buktinya berdomain $\\mathbb{N}$. Menurutmu, bila kita hanya bertanya tentang struktur berhingga, apakah pertanyaannya menjadi terputuskan?",
+        "choices": [
+          {
+            "label": "Mungkin saja. Struktur berhingga bisa dicoba satu per satu.",
+            "nextId": "t2",
+            "insight": "Dugaan yang wajar, dan separuhnya benar: struktur berhingga memang bisa dicacah dan dicoba. Tetapi mencoba hanya bisa menjawab \"ya, ada model berhingga\". Bila tak ada, pencariannya tak pernah selesai."
+          },
+          {
+            "label": "Tidak, karena kalimat yang sama tetap bisa menyandikan mesin.",
+            "nextId": "t2",
+            "insight": "Itulah intinya, tetapi perlu dibuktikan. Kalimat $\\tau(M, w)$ menyandikan mesin, tetapi model berhingga bisa \"curang\". Kita perlu memperbaiki kalimatnya lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mari mulai dari mesin yang berhenti. Andaikan $M$ berhenti pada $w$ setelah $k$ langkah. Model $\\mathfrak{M}$ dari bagian Verifikasi punya domain $\\mathbb{N}$. Bagaimana kita bisa mendapat model berhingga?",
+        "choices": [
+          {
+            "label": "Potong domainnya menjadi $\\{0, \\dots, n\\}$ dan buat penerus $n$ adalah $n$ sendiri.",
+            "nextId": "t3",
+            "insight": "Tepat. Saat-saat sesudah mesin berhenti semuanya sama, jadi cukup diwakili satu unsur puncak. Penerusnya dirinya sendiri, dan supaya $\\forall x\\,(x < x')$ tetap benar, kita perlu $n < n$."
+          },
+          {
+            "label": "Tidak bisa; model $\\tau(M, w)$ selalu tak hingga.",
+            "nextId": "t3",
+            "insight": "Untuk mesin yang berhenti, tidak. Saat-saat sesudah berhenti identik, jadi kita bisa memadatkan semuanya menjadi satu unsur puncak $n$ dengan $n' = n$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Model berhingga $\\mathfrak{M}'$ itu memenuhi $\\tau(M, w)$ dan juga $\\alpha(M, w)$. Mengapa sekarang kita menulis $\\tau(M, w) \\land \\alpha(M, w)$, bukan $\\tau(M, w) \\to \\alpha(M, w)$ seperti dulu?",
+        "choices": [
+          {
+            "label": "Karena kita menanyakan keterpenuhan: adakah satu model untuk keduanya. $\\tau \\to \\alpha$ dipenuhi oleh struktur apa pun yang tak memenuhi $\\tau$.",
+            "nextId": "t4",
+            "insight": "Benar. Untuk validitas, $\\tau \\to \\alpha$ tepat; untuk keterpenuhan, $\\tau \\to \\alpha$ terlalu murah, sebab struktur sembarang yang tak memenuhi $\\tau$ sudah memenuhinya."
+          },
+          {
+            "label": "Keduanya sama saja.",
+            "nextId": "t4",
+            "insight": "Tidak. $\\tau \\to \\alpha$ benar di struktur yang tak memenuhi $\\tau$; struktur satu unsur sembarang sering sudah cukup. Untuk keterpenuhan kita butuh $\\tau \\land \\alpha$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Jadi bila $M$ berhenti, $\\tau(M, w) \\land \\alpha(M, w)$ punya model berhingga. Sekarang lihat mesin dengan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$ pada masukan kosong. Apakah ia berhenti?",
+        "choices": [
+          {
+            "label": "Tidak. Ia membaca kosong, menulis kosong, tidak bergeser, dan tetap di $q_0$, selamanya.",
+            "nextId": "t5",
+            "insight": "Tepat. Semua konfigurasinya sama, dan mesin berputar di tempat tanpa akhir."
+          },
+          {
+            "label": "Ya, karena ia tidak melakukan apa pun.",
+            "nextId": "t5",
+            "insight": "Tidak melakukan perubahan bukan berarti berhenti. Mesin berhenti hanya bila tak ada instruksi untuk pasangan keadaan-simbolnya; di sini $\\delta(q_0, 0)$ selalu ada."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Namun naskah berkata $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ punya model berhingga, misalnya domain $\\{0, 1, 2\\}$ dengan penerus $0 \\mapsto 1$, $1 \\mapsto 1$, $2 \\mapsto 2$. Di mana letak kecurangannya?",
+        "choices": [
+          {
+            "label": "Saat $1$ menjadi penerus dirinya sendiri, jadi langkah-langkah tak hingga dipadatkan ke satu unsur; dan unsur $2$ adalah saat nyasar tempat $\\alpha$ dipenuhi.",
+            "nextId": "t6",
+            "insight": "Tepat sekali. Urutan waktunya berputar ($1 < 1$), dan $\\alpha$ hanya meminta ada suatu saat dengan pasangan tanpa instruksi, tanpa meminta saat itu dicapai mesin."
+          },
+          {
+            "label": "Tidak ada kecurangan; mungkin mesinnya sebenarnya berhenti.",
+            "nextId": "t6",
+            "insight": "Mesinnya jelas tak berhenti. Yang terjadi: struktur berhingga memadatkan saat-saat ke satu unsur yang berputar, dan menambah satu saat nyasar di mana $\\alpha$ benar."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita melarang saat yang berputar? Naskah memperkenalkan $\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$. Apa arti kalimat ini?",
+        "choices": [
+          {
+            "label": "Tak ada yang mendahului $y$ yang sama dengan $y$; dengan kata lain, $y$ tidak mendahului dirinya sendiri.",
+            "nextId": "t7",
+            "insight": "Benar. Memang $\\psi(y)$ setara dengan $\\lnot(y < y)$. Di $\\mathfrak{M}''$, $1 < 1$, jadi $\\psi(1)$ salah."
+          },
+          {
+            "label": "Semua yang sebelum $y$ lebih kecil daripada $y$.",
+            "nextId": "t7",
+            "insight": "Itu hanya mengulang $x < y$. Isi $\\psi(y)$ adalah bahwa setiap $x$ yang mendahului $y$ berbeda dari $y$, sehingga $y$ tak mungkin mendahului dirinya sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kalimat $\\tau'(M, w)$ sama dengan $\\tau(M, w)$, kecuali setiap kalimat transisi diberi $\\psi(y')$ di ujungnya. Mengapa ditaruh pada $y'$, saat berikutnya?",
+        "choices": [
+          {
+            "label": "Karena setiap kali mesin melangkah, saat yang baru dicapai harus berbeda dari semua saat sebelumnya.",
+            "nextId": "t8",
+            "insight": "Tepat. Kalimat transisi hanya terpicu bila mesin memang melangkah, jadi $\\psi$ hanya dituntut di saat-saat yang sungguh dicapai sesudah sebuah langkah."
+          },
+          {
+            "label": "Supaya semua unsur domain tidak mendahului dirinya sendiri.",
+            "nextId": "t8",
+            "insight": "Tidak semua unsur. Unsur puncak model berhingga untuk mesin yang berhenti tetap boleh $n < n$, karena tak ada langkah yang menuntut $\\psi(n)$ di sana: langkah terakhir mendarat di saat $k < n$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan $M$ tak pernah berhenti pada $w$, dan $\\mathfrak{M}$ adalah model $\\tau'(M, w) \\land \\alpha(M, w)$. Apa yang bisa kita katakan tentang numeral $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ di $\\mathfrak{M}$?",
+        "choices": [
+          {
+            "label": "Untuk $k < n$, $\\tau'$ menurunkan $\\overline{k} < \\overline{n}$ dan $\\psi(\\overline{n})$, jadi $\\overline{k} \\neq \\overline{n}$. Semua numeral bernilai berbeda.",
+            "nextId": "t9",
+            "insight": "Tepat. Karena mesin tak berhenti, setiap langkah menuntut $\\psi$ di saat berikutnya. Tak hingga banyak term bernilai berbeda memaksa domain tak hingga."
+          },
+          {
+            "label": "Beberapa numeral boleh sama, asal $\\alpha$ benar.",
+            "nextId": "t9",
+            "insight": "Tidak lagi. Dengan $\\psi(\\overline{n})$ dan $\\overline{k} < \\overline{n}$ untuk $k < n$, kita mendapat $\\overline{k} \\neq \\overline{n}$. Inilah yang ditambahkan $\\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Jadi $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga jika dan hanya jika $M$ berhenti pada $w$. Andaikan ada mesin $F$ yang memutuskan apakah setiap kalimat punya model berhingga. Apa yang bisa kita lakukan dengannya?",
+        "choices": [
+          {
+            "label": "Untuk sembarang $M$ dan $w$, hitung $\\tau'(M, w) \\land \\alpha(M, w)$ lalu tanyakan kepada $F$. Itu memecahkan masalah penghentian, jadi $F$ tak mungkin ada.",
+            "nextId": "t10",
+            "insight": "Benar. Itulah teorema Trakhtenbrot. Kuncinya: kalimat itu bisa dihitung dari $M$ dan $w$ tanpa menjalankan $M$."
+          },
+          {
+            "label": "Kita bisa memutuskan validitas biasa.",
+            "nextId": "t10",
+            "insight": "Validitas biasa menyangkut semua struktur, sedangkan $F$ hanya bicara tentang struktur berhingga. Yang langsung kita dapat adalah pemutus masalah penghentian, dan itulah kontradiksinya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Untuk semua struktur, teorema kelengkapan memberi sistem derivasi yang sehat dan lengkap. Menurutmu, adakah sistem derivasi dengan $\\vdash \\psi$ tepat bila $\\psi$ benar di setiap struktur berhingga?",
+        "choices": [
+          {
+            "label": "Tidak. Keterpenuhan berhingga bisa dicari dengan mencoba struktur satu per satu; bila sistem itu ada, ketiadaan model berhingga juga bisa dicari. Dua pencarian berselang-seling akan memutuskan keterpenuhan berhingga.",
+            "nextId": "t11",
+            "insight": "Tepat. $\\psi$ benar di setiap struktur berhingga tepat bila $\\lnot\\psi$ tak punya model berhingga. Sistem seperti itu akan bertentangan dengan teorema Trakhtenbrot."
+          },
+          {
+            "label": "Ya, karena struktur berhingga lebih sederhana daripada semua struktur.",
+            "nextId": "t11",
+            "insight": "Kesederhanaan tiap struktur tidak membantu. Bila sistem itu ada, keterpenuhan berhingga menjadi terputuskan lewat dua pencarian berselang-seling, padahal itu mustahil."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: \"Kalau begitu, kita tak pernah bisa tahu apakah sebuah kalimat punya model berhingga.\" Setujukah engkau?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk banyak kalimat tertentu kita bisa tahu. Yang mustahil adalah satu prosedur terhitung yang benar untuk semua kalimat.",
+            "nextId": "t12",
+            "insight": "Tepat. $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ untuk mesin diam jelas punya model berhingga; $\\tau'(M, \\Lambda)$ untuk mesin yang sama jelas tidak. Teorema ini menolak keseragaman, bukan setiap pengetahuan."
+          },
+          {
+            "label": "Setuju, teorema ini berkata semua pertanyaan semacam itu tak terjawab.",
+            "nextId": "t12",
+            "insight": "Itu membaca teorema terlalu jauh. Ia hanya berkata tak ada satu mesin yang benar untuk semua kalimat. Untuk kalimat tertentu, jawabannya sering bisa dibuktikan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang seluruh jalan pikiran teorema Trakhtenbrot. Bila $M$ berhenti, kain berhingga cukup: $\\mathfrak{M}'$ dengan unsur puncak yang menunjuk dirinya sendiri, asal kainnya diberi tepi satu register. Bila $M$ tak berhenti, formula $\\psi(y)$ melarang saat yang berputar, sehingga semua numeral harus berbeda dan setiap model tak hingga. Karena itu, menimbang keterpenuhan berhingga sama sulitnya dengan meramal penghentian, dan tak ada kitab yang sehat dan lengkap untuk kebenaran di semua struktur berhingga. Yang kecil, ternyata, tidak selalu yang mudah."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sekar · Sanggar Rel Kisah Kamasan",
+    "authorHandle": "@sekar_iderider",
+    "authorBio": "Sangging muda di Banjar Sangging, Kamasan. Pernah kuliah ilmu komputer, kini melukis langse kisah mesin dan merawat ider-ider yang bisa bergeser. Cucu sangging.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kurator pameran pesan alat ke sanggarku: masukkan pakem (kalimat) apa saja, alat itu bilang apakah pakemnya bisa dilukis di kain BERHINGGA. Katanya pasti lebih gampang daripada semua kain. Aku coba seminggu. Lalu aku buktikan alat itu MUSTAHIL. Utas tentang TEOREMA TRAKHTENBROT:",
+        "likes": "1,4 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 2,
+        "text": "1/ Bekal dari bab ini: tiap mesin M dan pita w punya pakem τ(M, w) yang menggambarkan kerjanya, dan α(M, w) yang bilang \"mesinnya berhenti\". τ → α valid tepat kalau M berhenti. Makanya validitas orde pertama tak terputuskan.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "likes": "512",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Tapi model di bukti itu domainnya ℕ, tak hingga. Kalau M berhenti setelah k langkah, aku bisa lukis kain berhingga: register 0 sampai n, dan register terakhir = \"dan seterusnya\", penerusnya dirinya sendiri. Kain ini memenuhi τ DAN α. Perhatikan: DAN, bukan MAKA.",
+        "formula": "\\mathfrak{M}' \\vDash \\tau(M, w) \\land \\alpha(M, w), \\quad |\\mathfrak{M}'| = \\{0, \\dots, n\\}",
+        "likes": "644",
+        "reposts": "131",
+        "reply": {
+          "handle": "@pekakwija_sangging",
+          "displayName": "Pekak Wija (akun dibuatkan cucu)",
+          "time": "4 jam lalu",
+          "text": "Register terakhir itu seperti wayang yang sudah duduk. Dilukis sekali, cukup."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Masalahnya: kebalikannya GAGAL. Keponakanku bikin Si Diam: satu aturan, baca kosong, tulis kosong, jangan geser. Tak pernah berhenti. Tapi dia lukis kisahnya di 3 panel: 2 dijahit jadi GELANG, 1 panel nyasar tempat kulkul bunyi. Semua baris τ dan α benar. Kain berhingga, mesin tak berhenti.",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle, \\quad |\\mathfrak{M}''| = \\{0, 1, 2\\}",
+        "likes": "903",
+        "reposts": "210",
+        "reply": {
+          "handle": "@putu_sidiam",
+          "displayName": "Putu Arya",
+          "time": "4 jam lalu",
+          "text": "Si Diam juara diam se-Kamasan.",
+          "nestedReply": {
+            "handle": "@sekar_iderider",
+            "displayName": "Sekar · Sanggar Rel Kisah Kamasan",
+            "time": "3 jam lalu",
+            "text": "Juara bikin bibimu begadang juga, Tu."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Kakekku buka tika, kalender wuku. \"Di kalender hari boleh kembali. Di kisah, register baru harus BARU.\" Itu jadi formula ψ(y): tak ada yang mendahului y yang sama dengan y. Ditempel di ujung SETIAP kalimat transisi sebagai ψ(y′). Pakem barunya kusebut τ′.",
+        "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)",
+        "likes": "778",
+        "reposts": "164"
+      },
+      {
+        "index": 6,
+        "text": "5/ Sekarang: kalau mesin TAK berhenti, tiap langkah menuntut register yang beda dari semua sebelumnya. Numeral 0̄, 1̄, 2̄, … wajib beda semua → domain tak hingga → tak ada kain berhingga. Kalau mesin berhenti, kain berhingga tetap ada (kasih tepi 1 register biar langkah terakhir tak jatuh di register puncak).",
+        "formula": "\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n} \\text{ untuk semua } k < n",
+        "likes": "689",
+        "reposts": "142"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jadi τ′ ∧ α punya model berhingga TEPAT kalau M berhenti. Kalau alat penimbang ada, tinggal salin pakem τ′ ∧ α dari mesin mana pun, tanya alatnya → peramal berhenti universal. MUSTAHIL. Itu teorema Trakhtenbrot (1950): keterpenuhan berhingga tak terputuskan.",
+        "formula": "M \\text{ berhenti pada } w \\iff \\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}",
+        "likes": "1,1 rb",
+        "reposts": "301",
+        "reply": {
+          "handle": "@laksmi_kurator",
+          "displayName": "Bu Laksmi",
+          "time": "2 jam lalu",
+          "text": "Saya ganti judul pamerannya. Gelang Putu jadi karya utama."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: tak ada KITAB (sistem derivasi) yang sehat & lengkap untuk \"benar di semua kain berhingga\". Model berhingga bisa dicari dengan coba kain 1, 2, 3, … Kalau kitab itu ada, ketiadaannya juga bisa dicari. Jalankan berselang-seling → penimbang ada. Kontradiksi. Untuk kain langit (semua struktur) kitabnya ada; untuk kain di tangan, tidak. Yang kecil tak selalu gampang. Utas selesai.",
+        "formula": "\\psi \\text{ benar di semua struktur berhingga} \\iff \\lnot\\psi \\text{ tak punya model berhingga}",
+        "likes": "956",
+        "reposts": "247"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bale sangging di Kamasan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kisah yang selesai selalu muat di selembar kain.",
+        "resonance": "Bila $M$ berhenti pada $w$, $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga."
+      },
+      {
+        "number": "02",
+        "text": "Kain yang kecil belum tentu kisah yang selesai.",
+        "resonance": "Mesin diam tak berhenti, tetapi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ punya model tiga unsur."
+      },
+      {
+        "number": "03",
+        "text": "Kalender boleh kembali; kisah tidak.",
+        "resonance": "$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$ melarang saat yang mendahului dirinya sendiri."
+      },
+      {
+        "number": "04",
+        "text": "Untuk menimbang validitas, tanyakan \"maka\"; untuk menimbang keterpenuhan, tanyakan \"dan\".",
+        "resonance": "Validitas memakai $\\tau \\to \\alpha$; keterpenuhan memakai $\\tau \\land \\alpha$."
+      },
+      {
+        "number": "05",
+        "text": "Yang tak pernah selesai menuntut saat-saat yang tak pernah sama.",
+        "resonance": "Bila $M$ tak berhenti, $\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n}$ untuk semua $k < n$, jadi setiap model tak hingga."
+      },
+      {
+        "number": "06",
+        "text": "Siapa bisa menimbang setiap kain, bisa meramal setiap akhir.",
+        "resonance": "Pemutus keterpenuhan berhingga akan memecahkan masalah penghentian."
+      },
+      {
+        "number": "07",
+        "text": "Langit yang tak berujung punya kitab; kain di tangan tidak.",
+        "resonance": "Kelengkapan berlaku untuk semua struktur, tetapi tak ada sistem derivasi sehat dan lengkap untuk validitas berhingga."
+      },
+      {
+        "number": "08",
+        "text": "Sisakan tepi pada kain, juga pada bukti.",
+        "resonance": "Unsur puncak memenuhi $n < n$; karena itu $n$ diambil satu lebih besar dari langkah terakhir dan panjang masukan, agar langkah terakhir tak jatuh di sana."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lima Puluh Tahun Menarik Garis",
+    "subtitle": "Catatan batin seorang sangging tua pada malam ketika cucunya membuktikan bahwa kain berhingga pun tak bisa ditimbang, di bale Banjar Sangging, Kamasan",
+    "paragraphs": [
+      "Kain ini sudah licin betul, kerangnya sudah tipis di ujung, sudah berapa kain ia gosok, entah, dulu ayahku menggosok dengan kerang yang sama, garis pertama harus jadi dalam satu tarikan, kalau ragu tinta merembes, dan di sana Sekar masih di depan papan tulisnya, sudah malam ketiga, mau membuat kotak penimbang untuk ibu dari Denpasar itu, kotak yang tahu pakem mana muat di kain berhingga, aku bilang padanya, Gek, lima puluh tahun aku menarik garis dan setiap kisah memang muat di kain, kain Kertha Gosa pun selesai juga akhirnya, tapi aku tak pernah bisa bilang sebelum melukis apakah kainnya cukup, aku cuma tahu sesudah selesai, waktu muda aku pernah salah ukur, kainnya habis di tengah kisah Bima, malu aku, sejak itu aku selalu menyisakan tepi.",
+      "Lalu Putu datang dengan gelangnya, anak itu, dua kotak dijahit melingkar dan satu kotak digantung dengan benang, kulkulnya dilukis berbunyi padahal kereta kayunya diam saja di rel, dan semua baris pakem Sekar benar di kain kecil itu, aku tertawa dalam hati, itu tika, bukan kisah, di tika hari kembali, Kliwon datang lagi, otonan datang lagi setiap dua ratus sepuluh hari, kalender memang harus berputar supaya kita ingat upacara, tapi kisah Bima tidak berputar, Bima tidak masuk neraka lalu keluar lalu masuk lagi di panel yang sama, kisah itu turun ke bawah, register demi register, dan register yang sudah lewat tak boleh muncul lagi, aku bilang begitu pada Sekar dan ia menulis huruf ψ besar di papannya, entah apa artinya di bukunya, tapi ia mengangguk seperti orang yang baru menemukan kerang yang hilang.",
+      "Sekarang ia bilang kotak itu tak bisa ada, kalau ada, kotak itu bisa meramal mesin mana yang akan berhenti dan mana yang tidak, dan itu sudah ia buktikan mustahil tahun lalu, dan kitab aturan untuk semua kain berhingga pun tak bisa ditulis, untuk langit bisa, untuk kain di tanganku tidak, aneh, kukira yang kecil itu yang gampang, ternyata kain yang bisa kupegang lebih licin daripada langit, mungkin karena itulah ayahku selalu bilang jangan sombong pada kain, kain tahu lebih banyak daripada tangan, kulkul berbunyi, rapat banjar, Putu bertanya apakah mesinnya berhenti, bukan, Tu, itu kita yang dipanggil, besok kain ini kugosok sekali lagi, lalu garis pertama, satu tarikan, tanpa ragu."
+    ]
+  },
+  "song": {
+    "title": "Kain yang Cukup",
+    "artist": "Sekaa Rindik Banjar Sangging",
+    "album": "Almanak Mesin Turing · Lagu Kesembilan Ketakterputusan",
+    "tempo": "104 BPM · Irama joged bumbung",
+    "keySignature": "G Minor",
+    "coverImage": "/images/teorema-trakhtenbrot/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kain digosok kerang sampai licin,",
+          "register turun, saat demi saat bergulir,",
+          "mesin yang berhenti, kulkul berbunyi,",
+          "selembar kain cukup untuk semua ini."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang kurator membawa pesanan,",
+          "timbang kain berhingga, katanya gampang,",
+          "masukkan pakem, jawab ya atau tidak,",
+          "muatkah di kain, cukupkah, layak?"
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kain yang cukup, kain yang cukup,",
+          "ada tepat saat mesin berhenti,",
+          "jangan dijahit melingkar redup,",
+          "register baru harus baru lagi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Diam diam, tak pernah selesai,",
+          "dua panel dijahit, satu panel nyasar,",
+          "kakek membuka tika dari peti,",
+          "kalender kembali, kisah tidak kembali."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Kalau ada penimbang untuk semua kain,", "ia jadi peramal untuk semua mesin."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tak ada penimbang, tak ada kitab,",
+          "untuk kain kecil yang kita dekap,",
+          "langit punya aturan, kain tidak,",
+          "kulkul memanggil, kita pun beranjak."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama joged bumbung, tari pergaulan Bali yang diiringi gamelan bambu: rindik dan grantang memainkan pola berulang yang riang, kendang kecil menjaga langkah, dan suling bambu menyanyikan melodi di atasnya. Bait 1 dan 2 dinyanyikan ringan seperti orang bercerita di bale. Reff naik ke nada yang lebih tinggi, dan pada kata \"melingkar\" pola rindik berputar dua kali lalu sengaja berhenti, seperti gelang yang dibuka jahitannya. Bait 3 memperlambat kendang. Bridge hampir tanpa iringan, hanya suara dan satu tiupan suling panjang. Outro dibuka dengan pukulan kentongan kayu yang teratur seperti kulkul memanggil rapat banjar, lalu rindik memainkan satu frasa terakhir yang dibiarkan menggantung."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Bale Sangging, Kain Melingkar, dan Kotak Penimbang",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari gang Banjar Sangging di Kamasan ke bale tempat kisah mesin dilukis pada kain, lalu merasakan mengapa tak ada satu alat pun yang bisa menimbang setiap pakem pada kain berhingga.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kain yang Licin",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk bersila di lantai bale pada pagi hari. Di depanmu terbentang kain yang sudah diolesi bubur beras dan dijemur. Ambil cangkang kerang, dan gosoklah kain itu pelan-pelan, maju mundur, sampai permukaannya licin seperti kulit telur. Tariklah napas. Sadari bahwa kain ini berhingga: kau bisa melihat keempat tepinya.",
+        "sensoryCue": "Dengarkan desis halus kerang di atas kain dan rasakan dinginnya lantai bale.",
+        "image": "/images/teorema-trakhtenbrot/guided-1.webp",
+        "conceptAnchor": "Struktur berhingga: domain $|\\mathfrak{M}|$ dengan berhingga banyak unsur."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Register demi Register",
+        "durationSeconds": 40,
+        "prompt": "Lihatlah langse yang sudah selesai digantung di dinding. Kisahnya turun dari atas ke bawah, lajur demi lajur. Di lajur paling atas, kepala mesin berdiri di petak pertama. Di lajur berikutnya, ia sudah bergeser satu petak. Turunkan matamu pelan-pelan sampai lajur terakhir, tempat kentongan kecil dilukis berbunyi. Kisahnya selesai, dan kainnya cukup.",
+        "sensoryCue": "Rasakan matamu bergerak turun, lajur demi lajur, lalu berhenti dengan tenang.",
+        "conceptAnchor": "Bila $M$ berhenti pada $w$, ada model berhingga $\\mathfrak{M}'$ dari $\\tau(M, w) \\land \\alpha(M, w)$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Gelang yang Berputar",
+        "durationSeconds": 45,
+        "prompt": "Sekarang pegang gelang kain kecil buatan seorang bocah: dua panel yang dijahit melingkar. Putar gelang itu di jarimu. Sesudah panel kedua, datang panel kedua lagi, dan lagi, dan lagi. Di sampingnya tergantung satu panel lain pada seutas benang, dan di sana kentongan dilukis berbunyi. Rasakan sesuatu yang janggal: kisahnya tak pernah selesai, tetapi kainnya kecil, dan kentongannya ada.",
+        "sensoryCue": "Rasakan kasarnya jahitan di bawah ibu jarimu setiap kali gelang menyelesaikan satu putaran.",
+        "conceptAnchor": "Mesin diam tak berhenti, tetapi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ punya model berhingga $\\mathfrak{M}''$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Membuka Jahitan",
+        "durationSeconds": 45,
+        "prompt": "Bayangkan seorang kakek membuka peti dan mengeluarkan papan kalender kayu. Dengarkan suaranya: di kalender hari boleh kembali, di kisah tidak. Ambil gunting kecil, dan bukalah jahitan gelang itu. Kain itu kembali menjadi pita lurus. Sekarang setiap panel baru harus panel yang belum pernah ada. Bila kisahnya tak pernah selesai, kau akan terus menyambung kain, dan tak pernah sampai ke ujung.",
+        "sensoryCue": "Dengarkan bunyi kecil benang yang terputus, lalu rasakan kain yang kini menjulur lurus dari tanganmu.",
+        "conceptAnchor": "$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$ membentuk $\\tau'(M, w)$, dan bila $M$ tak berhenti setiap model $\\tau'(M, w)$ tak hingga."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kotak yang Tak Bisa Ada",
+        "durationSeconds": 50,
+        "prompt": "Terakhir, bayangkan sebuah kotak kayu berukir di atas meja, dengan timbangan kecil di dalamnya. Orang berkata kotak itu bisa menimbang setiap pakem: muat di kain berhingga atau tidak. Taruh pakem sebuah mesin di piringnya. Bila kotak berkata muat, mesinnya berhenti; bila tidak, mesinnya tak berhenti. Kotak itu akan meramal semua mesin. Perlahan, kotak itu memudar dari meja, karena ia tak pernah bisa ada. Yang tertinggal hanyalah kain di tanganmu, dan bunyi kulkul dari kejauhan. Tariklah napas panjang, dan bukalah matamu.",
+        "sensoryCue": "Dengarkan pukulan kulkul yang teratur dari ujung gang, makin lama makin pelan.",
+        "conceptAnchor": "Teorema Trakhtenbrot: keterpenuhan berhingga tak terputuskan, karena pemutusnya akan memecahkan masalah penghentian."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang teorema Trakhtenbrot di Bab Ketakterputusan: apa yang sebenarnya ditanyakan, bagaimana model berhingga dibangun dari mesin yang berhenti, mengapa $\\tau(M, w)$ perlu diganti $\\tau'(M, w)$, arti formula $\\psi(y)$, kedua lema dan teoremanya, akibatnya bagi sistem derivasi, jebakan-jebakan yang lazim, dan dua penjelasan cermat tentang pilihan $n$ dan $\\psi(y')$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dinyatakan teorema Trakhtenbrot?",
+        "answer": "Tak terputuskan apakah sebuah kalimat orde pertama sembarang punya model berhingga. Tidak ada mesin Turing yang, diberi kalimat apa pun, selalu berhenti dan menjawab dengan benar apakah ada struktur berhingga yang memenuhi kalimat itu.",
+        "formula": "\\{\\theta : \\theta \\text{ punya model berhingga}\\} \\text{ tak terputuskan}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan ketakterpecahan masalah keputusan di bagian sebelumnya?",
+        "answer": "Bagian sebelumnya membuktikan bahwa validitas dan keterpenuhan tak terputuskan, dengan validitas dan keterpenuhan dalam arti biasa: di semua struktur, berhingga maupun tak hingga. Teorema Trakhtenbrot membatasi diri pada struktur berhingga dan menunjukkan bahwa pertanyaannya tetap tak terputuskan.",
+        "formula": "\\text{semua struktur} \\quad\\text{vs}\\quad \\text{struktur berhingga saja}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa orang menduga versi berhingga lebih mudah?",
+        "answer": "Karena struktur berhingga tampak lebih jinak: bisa dicacah, dan kebenaran kalimat di satu struktur berhingga bisa diperiksa secara mekanis. Memang benar, mencoba struktur satu per satu akan menemukan model berhingga bila ada. Tetapi bila tak ada, pencarian itu tak pernah selesai, dan teorema ini menunjukkan tak ada cara lain yang selalu berhasil."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Siapa Trakhtenbrot?",
+        "answer": "Boris Avraamovich Trakhtenbrot (1921–2016), matematikawan dan ilmuwan komputer Soviet yang kemudian pindah ke Israel. Ia membuktikan teorema ini pada 1950. Hasilnya menjadi salah satu batu pertama teori model berhingga, bidang yang kelak penting bagi teori basis data dan kompleksitas komputasi."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca definisi model berhingga $\\mathfrak{M}'$?",
+        "answer": "Domainnya $\\{0, \\dots, n\\}$. Fungsi penerus $'$ ditafsirkan sebagai $x + 1$ bila $x < n$, dan $n$ bila $x = n$. Relasi $<$ ditafsirkan sebagai urutan biasa, ditambah pasangan $\\langle n, n \\rangle$. Konstanta $\\overline{0}$ bernilai $0$, dan $Q_q$, $S_\\sigma$ ditafsirkan menurut konfigurasi mesin seperti di model $\\mathfrak{M}$ dari bagian Verifikasi. Unsur $n$ mewakili semua saat dan petak sejauh $n$ atau lebih.",
+        "formula": "\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'} \\iff x < y \\lor x = y = n"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\langle n, n \\rangle$ harus masuk ke tafsiran $<$?",
+        "answer": "Karena $\\tau(M, w)$ memuat aksioma $\\forall x\\,(x < x')$. Di $\\mathfrak{M}'$, penerus $n$ adalah $n$, jadi aksioma itu menuntut $n < n$. Tanpa pasangan itu, $\\mathfrak{M}'$ bahkan tidak memenuhi aksioma bilangan.",
+        "formula": "\\forall x\\,(x < x') \\text{ dengan } x = n: \\ n < n"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$?",
+        "answer": "Setiap $x$ yang mendahului $y$ berbeda dari $y$. Kalimat ini setara dengan $\\lnot(y < y)$: $y$ tidak mendahului dirinya sendiri. Di struktur bilangan asli selalu benar; ia hanya menolak struktur yang urutan saatnya berputar, seperti $\\mathfrak{M}''$ dengan $1 < 1$.",
+        "formula": "\\psi(y) \\leftrightarrow \\lnot(y < y)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\tau(M, w)$ dan $\\tau'(M, w)$?",
+        "answer": "Aksioma bilangan dan $<$ serta aksioma konfigurasi awal sama persis. Bedanya hanya pada kalimat transisi: di $\\tau'(M, w)$, setiap kalimat transisi diberi $\\psi(y')$ di ujung konsekuennya. Artinya, setiap kali mesin melangkah, nomor saat berikutnya harus berbeda dari semua nomor sebelumnya.",
+        "formula": "\\ldots \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y'))"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa yang dipakai $\\tau'(M, w) \\land \\alpha(M, w)$, bukan $\\tau'(M, w) \\to \\alpha(M, w)$?",
+        "answer": "Kita menanyakan keterpenuhan: adakah satu struktur berhingga yang memenuhi kalimat itu. Kalimat bentuk $\\tau \\to \\alpha$ dipenuhi oleh setiap struktur yang tidak memenuhi $\\tau$, jadi hampir selalu punya model berhingga dan tidak memberi informasi. Dengan $\\tau \\land \\alpha$, model harus menggambarkan kerja mesin dan sekaligus memuat saat berhenti.",
+        "formula": "\\tau \\to \\alpha \\ \\text{(validitas)}, \\qquad \\tau \\land \\alpha \\ \\text{(keterpenuhan)}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah bila $\\tau(M, w) \\land \\alpha(M, w)$ punya model berhingga, mesinnya pasti berhenti?",
+        "answer": "Tidak. Itulah alasan $\\tau'$ diperlukan. Mesin dengan $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$ tak pernah berhenti pada masukan kosong, tetapi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ punya model tiga unsur $\\mathfrak{M}''$: saat $1$ menjadi penerus dirinya sendiri, dan unsur $2$ adalah saat nyasar tempat mesin seolah berada pada pasangan tanpa instruksi.",
+        "formula": "|\\mathfrak{M}''| = \\{0, 1, 2\\}, \\quad \\prime^{\\mathfrak{M}''}(1) = 1"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "\"Terpenuhkan secara berhingga\" di sini sama dengan di teorema kekompakan?",
+        "answer": "Tidak. Di teorema kekompakan, himpunan $\\Gamma$ disebut terpenuhkan secara berhingga bila setiap himpunan bagian berhingganya terpenuhkan, oleh struktur yang boleh tak hingga. Di teorema Trakhtenbrot, sebuah kalimat disebut terpenuhkan secara berhingga bila ia punya model berhingga. Kalimat yang berkata $x < x'$ untuk semua $x$, $<$ transitif, dan tak ada $x$ dengan $x < x$, terpenuhkan tetapi tak punya model berhingga. Supaya tak tertukar, sebut saja \"punya model berhingga\"."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti kita tak pernah bisa tahu apakah sebuah kalimat punya model berhingga?",
+        "answer": "Tidak. Untuk banyak kalimat tertentu kita bisa tahu, dengan menunjukkan modelnya atau membuktikan bahwa modelnya pasti tak hingga. Yang mustahil adalah satu prosedur terhitung yang benar untuk semua kalimat sekaligus."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\alpha(M, w)$ berperan dalam bukti lema kedua?",
+        "answer": "Tidak secara langsung. Bila $M$ tak berhenti, $\\tau'(M, w)$ saja sudah memaksa semua numeral bernilai berbeda, jadi $\\tau'(M, w)$ sendiri tidak punya model berhingga. $\\alpha(M, w)$ diperlukan untuk arah lain dan untuk membuat kesetaraannya tepat: bila $M$ berhenti, model berhingga $\\mathfrak{M}'$ memenuhi $\\alpha$ juga.",
+        "formula": "M \\text{ tak berhenti} \\implies \\tau'(M, w) \\text{ tak punya model berhingga}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Dalam cerita Kamasan, apa yang mewakili model berhingga?",
+        "answer": "Langse kisah mesin: kain lebar dengan register bertingkat, satu register untuk setiap saat dan satu petak untuk setiap petak pita. Register terakhir, \"dan seterusnya\", adalah unsur puncak $n$ yang menjadi penerus dirinya sendiri. Gelang Putu adalah model berhingga yang curang, $\\mathfrak{M}''$, dan aturan Pekak Wija adalah formula $\\psi(y)$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa tika, kalender wuku, cocok sebagai lawan dari $\\psi(y)$?",
+        "answer": "Kalender Bali berputar: otonan seseorang datang lagi setiap 210 hari, dan hari-hari pasaran berulang. Struktur waktu yang berputar persis seperti $\\mathfrak{M}''$, tempat saat $1$ menjadi penerus dirinya sendiri. Formula $\\psi(y)$ melarang putaran semacam itu dalam gambaran sebuah komputasi: saat yang sudah lewat tak boleh kembali."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa keterpenuhan berhingga semi-terputuskan?",
+        "answer": "Sebuah mesin bisa mencoba struktur berdomain $\\{0\\}$, $\\{0, 1\\}$, $\\{0, 1, 2\\}$, dan seterusnya. Untuk satu ukuran, hanya ada berhingga banyak cara menafsirkan berhingga banyak lambang di kalimat itu, dan kebenaran kalimat di struktur berhingga bisa diperiksa secara mekanis, karena kuantor cukup diperiksa satu per satu pada berhingga banyak unsur. Mesin berhenti dengan jawaban ya bila menemukan model. Bila tak ada model berhingga, ia tak pernah berhenti."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa tak ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga?",
+        "answer": "Andaikan ada. Karena derivasi bisa dicacah, ada mesin yang berhenti tepat bila $\\vdash \\lnot\\theta$, yaitu tepat bila $\\lnot\\theta$ benar di semua struktur berhingga, yaitu tepat bila $\\theta$ tak punya model berhingga. Jalankan mesin itu berselang-seling dengan pencari model berhingga untuk $\\theta$. Tepat satu berhenti, dan itu memutuskan keterpenuhan berhingga. Ini bertentangan dengan teorema Trakhtenbrot.",
+        "formula": "\\lnot\\theta \\text{ benar di semua struktur berhingga} \\iff \\theta \\text{ tak punya model berhingga}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa teorema kelengkapan tidak menolong untuk struktur berhingga?",
+        "answer": "Teorema kelengkapan berbicara tentang konsekuensi semantik di semua struktur. Sebuah kalimat bisa benar di semua struktur berhingga tetapi salah di suatu struktur tak hingga, misalnya negasi kalimat yang hanya punya model tak hingga. Sistem derivasi yang sehat terhadap semua struktur tak bisa menurunkan kalimat seperti itu, jadi ia tidak lengkap untuk validitas berhingga, dan akibat teorema Trakhtenbrot menunjukkan bahwa tak ada sistem lain yang bisa."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa $n$ diambil $\\max(k, |w|) + 1$, bukan $\\max(k, |w|)$ saja?",
+        "answer": "Karena unsur puncak memenuhi $n < n$, sehingga $\\psi(n)$ salah. Langkah terakhir mesin mendarat di saat $k$ dan menuntut $\\psi(\\overline{k})$; tambahan satu menjamin $k < n$. Contohnya mesin $\\delta(q_0, 0) = \\langle q_0, 1, N \\rangle$ pada masukan kosong: $k = 1$, dan tanpa tambahan satu domainnya $\\{0, 1\\}$, padahal $\\psi(1)$ salah di sana. Dengan $n = 2$ semuanya beres. Tambahan itu juga menjamin $|w| < n$, jadi petak puncak kosong di saat $0$, dan kepala baru bisa mencapai petak puncak tepat ketika mesin berhenti.",
+        "formula": "n = \\max(k, |w|) + 1"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\psi(y')$ dipasang pada kedua konjungsi kalimat gerak kiri?",
+        "answer": "Karena setiap langkah mesin harus mendarat di saat yang baru, ke mana pun kepalanya bergerak. Naskah memasang $\\psi(y')$ di ujung setiap kalimat transisi, termasuk kedua konjungsi kalimat gerak kiri: konjungsi pertama untuk kepala di petak $x'$, konjungsi kedua untuk kepala di petak $\\overline{0}$. Bukti lema kedua membutuhkan $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ untuk setiap $n > 0$; seandainya salah satu konjungsi tak memuat $\\psi(y')$, langkah ke kiri dari petak itu tak akan menuntut saat baru."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang teorema Trakhtenbrot, bagian terakhir bab Undecidability di Open Logic: penjelasan pembuka tentang validitas dan keterpenuhan di struktur berhingga, model berhingga $\\mathfrak{M}'$ untuk mesin yang berhenti, contoh mesin diam yang menggagalkan arah sebaliknya, formula $\\psi(y)$ dan $\\tau'(M, w)$, dua lema, teorema Trakhtenbrot, akibatnya untuk sistem derivasi, dan semua latihan naskah. Sesudahnya ada catatan tambahan yang ditandai: penyelesaian latihan model tiga unsur, penjelasan cermat mengapa $n$ ditambah satu, catatan tentang $\\psi(y')$ pada kedua konjungsi kalimat gerak kiri, $\\psi(y)$ sebagai larangan saat berputar, dua arti \"terpenuhkan secara berhingga\", penyelesaian akibat, perbandingan dengan teorema kelengkapan, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Dari Semua Struktur ke Struktur Berhingga",
+        "body": "Di bagian Representasi kita mendefinisikan kalimat $\\tau(M, w)$ dan $\\alpha(M, w)$ untuk mesin Turing $M$ dan string masukan $w$. Lalu di bagian Verifikasi kita menunjukkan bahwa $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$, yang dijalankan pada masukan $w$, akhirnya berhenti. Karena masalah penghentian tak terputuskan, ini berakibat bahwa validitas dan keterpenuhan kalimat-kalimat logika orde pertama tak terputuskan.\nTetapi validitas dan keterpenuhan kalimat didefinisikan untuk struktur sembarang, berhingga atau tak hingga. Kamu mungkin menduga bahwa lebih mudah memutuskan apakah sebuah kalimat terpenuhkan di sebuah struktur berhingga (atau valid di semua struktur berhingga). Kita dapat mengadaptasi bukti ketakterpecahan masalah keputusan sehingga ia menunjukkan bahwa ternyata tidak demikian.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Model Berhingga untuk Mesin yang Berhenti",
+        "body": "Pertama, bila kamu kembali ke bukti lema \"valid maka berhenti\" di bagian Verifikasi, kamu akan melihat bahwa yang kita lakukan di sana adalah membuat model $\\mathfrak{M}$ dari $\\tau(M, w)$ yang menggambarkan persis apa yang dikerjakan mesin $M$ ketika dijalankan pada masukan $w$. Domain model itu $\\mathbb{N}$, jadi tak hingga. Tetapi bila $M$ memang berhenti pada masukan $w$, kita dapat membangun model berhingga $\\mathfrak{M}'$ dengan cara yang sama. Andaikan $M$ yang dijalankan pada masukan $w$ berhenti setelah $k$ langkah. Ambil sebagai domain $|\\mathfrak{M}'|$ himpunan $\\{0, \\dots, n\\}$, dengan $n$ yang terbesar di antara $k$ dan panjang $w$, ditambah $1$, dan misalkan\n$\\prime^{\\mathfrak{M}'}(x) = x + 1$ bila $x < n$, dan $\\prime^{\\mathfrak{M}'}(x) = n$ selainnya,\nserta $\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'}$ bila $x < y$ atau $x = y = n$. Selebihnya $\\mathfrak{M}'$ didefinisikan persis seperti $\\mathfrak{M}$. Menurut definisi $\\mathfrak{M}'$, sama seperti dalam bukti lema itu, $\\mathfrak{M}' \\vDash \\tau(M, w)$. Dan karena kita mengandaikan $M$ berhenti pada masukan $w$, $\\mathfrak{M}' \\vDash \\alpha(M, w)$. Jadi $\\mathfrak{M}'$ adalah model berhingga dari $\\tau(M, w) \\land \\alpha(M, w)$ (perhatikan bahwa kita mengganti $\\to$ dengan $\\land$).",
+        "formula": "\\prime^{\\mathfrak{M}'}(x) = \\begin{cases} x + 1 & \\text{bila } x < n \\\\ n & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Setengah Jalan, dan Mesin yang Diam",
+        "body": "Kita sudah setengah jalan menuju bukti: kita sudah menunjukkan bahwa bila $M$ berhenti pada masukan $w$, maka $\\tau(M, w) \\land \\alpha(M, w)$ punya model berhingga. Sayangnya, kebalikannya tidak berlaku: ada mesin Turing yang tidak berhenti pada suatu masukan $w$, tetapi $\\tau(M, w) \\land \\alpha(M, w)$ tetap punya model berhingga. Misalnya, perhatikan mesin $M$ dengan satu keadaan $q_0$ dan instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$. Dijalankan pada masukan kosong $w = \\Lambda$, mesin ini tak pernah berhenti: ia berada dalam perulangan tanpa akhir, tetapi tidak mengubah pita dan tidak menggeser kepala. Semua konfigurasinya sama (keadaan sama, posisi kepala sama, isi pita sama). Kita dapat mendefinisikan struktur berhingga $\\mathfrak{M}''$ yang memenuhi $\\tau(M, \\Lambda) \\land \\alpha(M, \\Lambda)$ (latihan). Namun kita dapat mengubah $\\tau(M, w)$ dengan cara yang tepat sehingga struktur-struktur seperti itu tersingkir.",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 1: Model Tiga Unsur",
+        "body": "Misalkan $M$ mesin Turing dengan satu keadaan $q_0$ dan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$. Misalkan $|\\mathfrak{M}''| = \\{0, 1, 2\\}$, $\\prime^{\\mathfrak{M}''}(0) = \\prime^{\\mathfrak{M}''}(1) = 1$ dan $\\prime^{\\mathfrak{M}''}(2) = 2$, serta ${<}^{\\mathfrak{M}''} = \\{\\langle 0, 1 \\rangle, \\langle 1, 1 \\rangle, \\langle 2, 2 \\rangle\\}$. Definisikan $Q_{q_0}^{\\mathfrak{M}''}$, $S_0^{\\mathfrak{M}''}$, dan $S_{\\triangleright}^{\\mathfrak{M}''}$ sehingga $\\tau(M, \\Lambda)$ dan $\\alpha(M, \\Lambda)$ menjadi benar, dan jelaskan mengapa keduanya benar. Petunjuk: perhatikan bahwa $\\delta(q_0, \\triangleright)$ tak terdefinisi. Pastikan bahwa\n$Q_{q_0}(\\overline{1}, \\overline{n}) \\land S_{\\triangleright}(\\overline{0}, \\overline{n}) \\land \\forall x\\,(\\overline{0} < x \\to S_0(x, \\overline{n}))$ untuk semua $n \\in \\mathbb{N}$, dan\n$\\exists y\\,(Q_{q_0}(\\overline{0}, y) \\land S_{\\triangleright}(\\overline{0}, y))$\nkeduanya benar di $\\mathfrak{M}''$.",
+        "formula": "\\exists y\\,(Q_{q_0}(\\overline{0}, y) \\land S_{\\triangleright}(\\overline{0}, y))"
+      },
+      {
+        "kind": "defn",
+        "title": "Kalimat-Kalimat τ′(M, w)",
+        "body": "Perhatikan kalimat-kalimat yang menggambarkan kerja mesin Turing $M$ pada masukan $w = \\sigma_{i_1} \\dots \\sigma_{i_k}$:\n1. Aksioma yang menggambarkan bilangan dan $<$ (persis seperti dalam definisi $\\tau(M, w)$ di bagian Representasi).\n2. Aksioma yang menggambarkan konfigurasi masukan: persis seperti dalam definisi $\\tau(M, w)$.\n3. Aksioma yang menggambarkan transisi dari satu konfigurasi ke konfigurasi berikutnya. Untuk yang berikut, misalkan $\\varphi(x, y)$ seperti sebelumnya, dan misalkan\n$\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$.\n(a) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', R \\rangle$, kalimat\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q_j}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')))$.\n(b) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', L \\rangle$, kalimat\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y'))) \\land$\n$\\forall y\\, ((Q_{q_i}(\\overline{0}, y) \\land S_\\sigma(\\overline{0}, y)) \\to (Q_{q_j}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y) \\land \\psi(y')))$.\n(c) Untuk setiap instruksi $\\delta(q_i, \\sigma) = \\langle q_j, \\sigma', N \\rangle$, kalimat\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y) \\land \\psi(y')))$.\nSeperti terlihat, kalimat-kalimat yang menggambarkan transisi $M$ sama dengan kalimat yang bersesuaian di $\\tau(M, w)$, kecuali kita menambahkan $\\psi(y')$ di ujungnya. $\\psi(y')$ memastikan bahwa nomor $y'$ untuk konfigurasi \"berikutnya\" berbeda dari semua nomor sebelumnya, $\\overline{0}$, $\\overline{0}'$, dan seterusnya.\nMisalkan $\\tau'(M, w)$ adalah konjungsi semua kalimat di atas untuk mesin Turing $M$ dan masukan $w$.",
+        "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Bila M Berhenti, Ada Model Berhingga",
+        "body": "Bila $M$ yang dijalankan pada masukan $w$ berhenti, maka $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga.\nBukti. Misalkan $\\mathfrak{M}'$ seperti dalam bukti lema \"valid maka berhenti\" di bagian Verifikasi, kecuali\n$|\\mathfrak{M}'| = \\{0, \\dots, n\\}$,\n$\\prime^{\\mathfrak{M}'}(x) = x + 1$ bila $x < n$, dan $n$ selainnya,\n$\\langle x, y \\rangle \\in {<}^{\\mathfrak{M}'}$ bila $x < y$ atau $x = y = n$,\ndengan $n = \\max(k, |w|) + 1$ dan $k$ bilangan terkecil sehingga $M$ yang dijalankan pada $w$ sudah berhenti setelah $k$ langkah. Verifikasi bahwa $\\mathfrak{M}' \\vDash \\tau'(M, w) \\land \\alpha(M, w)$ kita tinggalkan sebagai latihan.",
+        "formula": "n = \\max(k, |w|) + 1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 2",
+        "body": "Lengkapi bukti lema di atas dengan membuktikan bahwa $\\mathfrak{M}' \\vDash \\tau'(M, w) \\land \\alpha(M, w)$. (Lihat penjelasan cermat tentang pilihan $n$ di bawah sebelum mengerjakannya.)",
+        "formula": "\\mathfrak{M}' \\vDash \\tau'(M, w) \\land \\alpha(M, w)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Bila Ada Model Berhingga, M Berhenti",
+        "body": "Bila $\\tau'(M, w) \\land \\alpha(M, w)$ punya model berhingga, maka $M$ yang dijalankan pada masukan $w$ berhenti.\nBukti. Kita tunjukkan kontraposisinya. Andaikan $M$ yang dijalankan pada $w$ tidak berhenti. Bila $\\tau'(M, w) \\land \\alpha(M, w)$ tidak punya model sama sekali, selesai. Jadi andaikan $\\mathfrak{M}$ model dari $\\tau'(M, w) \\land \\alpha(M, w)$. Kita harus menunjukkan bahwa model itu tak mungkin berhingga.\nKita dapat membuktikan, persis seperti lema konfigurasi di bagian Verifikasi, bahwa bila $M$ yang dijalankan pada masukan $w$ belum berhenti setelah $n$ langkah, maka $\\tau'(M, w) \\vDash \\chi(M, w, n)$, dan juga $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ bila $n > 0$. Karena $M$ yang dijalankan pada masukan $w$ tidak berhenti, $\\tau'(M, w) \\vDash \\chi(M, w, n) \\land \\psi(\\overline{n})$ untuk semua $n > 0$. Perhatikan bahwa menurut proposisi di bagian Representasi, $\\tau'(M, w) \\vDash \\overline{k} < \\overline{n}$ untuk semua $k < n$. Juga $\\psi(\\overline{n}) \\vDash \\overline{k} < \\overline{n} \\to \\overline{k} \\neq \\overline{n}$. Jadi $\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n}$ untuk semua $k < n$, yaitu tak hingga banyak term $\\overline{k}$ harus semuanya punya nilai yang berbeda di $\\mathfrak{M}$. Tetapi ini menuntut $|\\mathfrak{M}|$ tak hingga, jadi $\\mathfrak{M}$ tak mungkin model berhingga dari $\\tau'(M, w) \\land \\alpha(M, w)$.",
+        "formula": "\\mathfrak{M} \\vDash \\overline{k} \\neq \\overline{n} \\text{ untuk semua } k < n"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 3",
+        "body": "Lengkapi bukti lema di atas dengan membuktikan bahwa bila $M$ yang dijalankan pada masukan $w$ belum berhenti setelah $n$ langkah dan $n > 0$, maka $\\tau'(M, w) \\vDash \\psi(\\overline{n})$.",
+        "formula": "\\tau'(M, w) \\vDash \\psi(\\overline{n})"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Trakhtenbrot",
+        "body": "Tak terputuskan apakah sebuah kalimat logika orde pertama sembarang punya model berhingga (yaitu terpenuhkan secara berhingga).\nBukti. Andaikan ada mesin Turing $F$ yang memutuskan masalah keterpenuhan berhingga. Maka, diberi mesin Turing $M$ dan masukan $w$ apa pun, kita dapat menghitung kalimat $\\tau'(M, w) \\land \\alpha(M, w)$, lalu memakai $F$ untuk memutuskan apakah kalimat itu punya model berhingga. Menurut dua lema di atas, kalimat itu punya model berhingga jika dan hanya jika $M$ yang dijalankan pada masukan $w$ berhenti. Jadi kita dapat memakai $F$ untuk memecahkan masalah penghentian, yang kita tahu tak terpecahkan.",
+        "formula": "M \\text{ berhenti pada } w \\iff \\tau'(M, w) \\land \\alpha(M, w) \\text{ punya model berhingga}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat: Tak Ada Sistem Derivasi untuk Validitas Berhingga",
+        "body": "Tidak mungkin ada sistem derivasi yang sehat dan lengkap untuk validitas berhingga, yaitu sistem derivasi yang memiliki $\\vdash \\psi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi$ untuk setiap struktur berhingga $\\mathfrak{M}$.\nBukti. Latihan.",
+        "formula": "\\vdash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ untuk setiap } \\mathfrak{M} \\text{ berhingga}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 4",
+        "body": "Buktikan akibat di atas. Perhatikan bahwa $\\psi$ terpenuhi di setiap struktur berhingga jika dan hanya jika $\\lnot\\psi$ tidak terpenuhkan secara berhingga. Jelaskan mengapa keterpenuhan berhingga semi-terputuskan dalam arti teorema validitas di bagian Ketakterpecahan Masalah Keputusan. Pakai ini untuk berargumen bahwa bila ada sistem derivasi untuk validitas berhingga, maka keterpenuhan berhingga akan terputuskan.",
+        "formula": "\\psi \\text{ benar di setiap struktur berhingga} \\iff \\lnot\\psi \\text{ tak punya model berhingga}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penyelesaian Latihan Model Tiga Unsur",
+        "body": "Andaikan abjad $M$ hanya $\\{\\triangleright, 0\\}$. Ambil $Q_{q_0}^{\\mathfrak{M}''} = \\{\\langle 1, 0 \\rangle, \\langle 1, 1 \\rangle, \\langle 0, 2 \\rangle\\}$, $S_0^{\\mathfrak{M}''} = \\{\\langle 1, 0 \\rangle, \\langle 1, 1 \\rangle\\}$, $S_{\\triangleright}^{\\mathfrak{M}''} = \\{\\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, \\langle 0, 2 \\rangle\\}$. Numeral bernilai $\\overline{0} = 0$ dan $\\overline{n} = 1$ untuk $n \\geq 1$.\nAksioma $<$: $0 < 1$, $1 < 1$, $2 < 2$ memberi $\\forall x\\,(x < x')$; transitivitas berlaku karena satu-satunya rantai adalah $0 < 1 < 1$ dan pasangan refleksif. Konfigurasi awal: $Q_{q_0}(1, 0)$, $S_{\\triangleright}(0, 0)$, dan satu-satunya $x$ dengan $0 < x$ adalah $1$, dengan $S_0(1, 0)$. Kalimat transisi untuk $\\delta(q_0, 0)$ hanya terpicu di $\\langle x, y \\rangle = \\langle 1, 0 \\rangle$ dan $\\langle 1, 1 \\rangle$: konsekuennya meminta $Q_{q_0}(1, 1)$, $S_0(1, 1)$, dan $\\varphi(1, y)$. Untuk $\\varphi(1, 0)$, unsur $z$ dengan $z < 1$ atau $1 < z$ adalah $0$ dan $1$ (karena $1 < 1$), dan simbol mereka di saat $0$ terbawa ke saat $1$. $\\varphi(1, 1)$ benar dengan sendirinya karena $1' = 1$. Petunjuk naskah terpenuhi untuk $n = 0$ dan $n \\geq 1$. Terakhir, $\\alpha(M, \\Lambda) \\equiv \\exists x\\, \\exists y\\,(Q_{q_0}(x, y) \\land S_{\\triangleright}(x, y))$ benar dengan $x = 0$, $y = 2$.\nUnsur $2$ adalah saat \"nyasar\": ia bukan nilai numeral mana pun, dan tak pernah dicapai dari $\\overline{0}$ lewat penerus.",
+        "formula": "Q_{q_0}^{\\mathfrak{M}''} = \\{\\langle 1, 0 \\rangle, \\langle 1, 1 \\rangle, \\langle 0, 2 \\rangle\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Cermat: Mengapa n Ditambah Satu",
+        "body": "Di $\\mathfrak{M}'$ berlaku $n < n$, jadi $\\psi(n)$ salah. Langkah terakhir mesin, dari saat $k - 1$ ke saat $k$, memicu sebuah kalimat transisi yang konsekuennya memuat $\\psi(\\overline{k})$. Karena itu $k$ harus berada di bawah puncak. Seandainya $n = \\max(k, |w|)$ tanpa tambahan satu, tuntutan itu gagal setiap kali $k \\geq |w|$. Contoh: mesin dengan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 1, N \\rangle$ pada masukan kosong berhenti setelah $k = 1$ langkah (di saat $1$ ia membaca $1$, dan $\\delta(q_0, 1)$ tak terdefinisi). Tanpa tambahan satu, domainnya $\\{0, 1\\}$, dan karena $1 < 1$, formula $\\psi(1)$ salah.\nDengan $n = \\max(k, |w|) + 1$, kita punya $k < n$ dan $|w| < n$. Semua saat yang dicapai sebuah langkah berada di bawah puncak, dan semua petak masukan juga, sehingga petak puncak kosong di saat $0$. Kepala yang mulai di petak $1$ paling jauh mencapai petak $k + 1 \\leq n$, dan itu hanya mungkin tepat pada saat $k$, ketika mesin sudah berhenti dan tak ada lagi kalimat transisi yang terpicu. Jadi formula tetap $\\varphi$ tak pernah dituntut di petak puncak, tempat $n < n$ membuat petak itu dianggap \"petak lain\" dari dirinya sendiri. Verifikasi dalam latihan naskah lalu berjalan lancar.",
+        "formula": "n = \\max(k, |w|) + 1"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Model Berhingga yang Lengkap",
+        "body": "Mesin $M$ dengan abjad $\\{\\triangleright, 0, 1\\}$ dan satu instruksi $\\delta(q_0, 0) = \\langle q_0, 1, N \\rangle$, dijalankan pada masukan kosong. Saat $0$: keadaan $q_0$ di petak $1$, pita $\\triangleright 0 0 \\dots$. Saat $1$: keadaan $q_0$ di petak $1$, pita $\\triangleright 1 0 \\dots$, dan mesin berhenti karena $\\delta(q_0, 1)$ tak terdefinisi. Jadi $k = 1$.\nAmbil $n = \\max(1, 0) + 1 = 2$, domain $\\{0, 1, 2\\}$, penerus $x + 1$ untuk $x < 2$ dan $2' = 2$, serta $<$ biasa ditambah $\\langle 2, 2 \\rangle$. Tafsirkan $Q_{q_0} = \\{\\langle 1, t \\rangle : t \\leq 2\\}$, $S_{\\triangleright} = \\{\\langle 0, t \\rangle : t \\leq 2\\}$, $S_1 = \\{\\langle 1, t \\rangle : 1 \\leq t \\leq 2\\}$, dan $S_0 = \\{\\langle 1, 0 \\rangle, \\langle 2, 0 \\rangle, \\langle 2, 1 \\rangle, \\langle 2, 2 \\rangle\\}$.\nKalimat transisi hanya terpicu di $\\langle 1, 0 \\rangle$ dan menuntut $Q_{q_0}(1, 1)$, $S_1(1, 1)$, $\\varphi(1, 0)$, dan $\\psi(1)$; semuanya benar, karena unsur $z$ dengan $z < 1$ atau $1 < z$ hanyalah $0$ dan $2$, yang isinya tak berubah, dan satu-satunya $x < 1$ adalah $0$. Di saat $1$ dan $2$, petak $1$ berisi $1$, jadi kalimat transisi tak terpicu lagi, termasuk di unsur puncak. $\\alpha(M, \\Lambda)$ benar karena $Q_{q_0}(1, 1) \\land S_1(1, 1)$ dan $\\langle q_0, 1 \\rangle$ tak punya instruksi. Bandingkan dengan domain $\\{0, 1\\}$ tanpa tambahan satu: di sana $1 < 1$ dan $\\psi(1)$ gagal.",
+        "formula": "|\\mathfrak{M}'| = \\{0, 1, 2\\}, \\quad 2' = 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: ψ(y′) pada Kedua Konjungsi Gerak Kiri",
+        "body": "Pada butir (b) kalimat $\\tau'(M, w)$, kedua konjungsi diberi $\\psi(y')$: konjungsi pertama untuk kepala di petak $x'$ yang bergeser ke $x$, dan konjungsi kedua untuk kepala di petak $\\overline{0}$ yang tertahan di tempat. Kalimat-kalimat transisi $\\tau'$ sama dengan milik $\\tau$ kecuali ditambah $\\psi(y')$ di ujungnya, dan bukti lema kedua memakai $\\tau'(M, w) \\vDash \\psi(\\overline{n})$ untuk setiap $n > 0$. Seandainya konjungsi pertama tak memuat $\\psi(y')$, langkah ke kiri dari petak positif tak akan menuntut saat baru. Konjungsi pertama berbunyi\n$\\forall x\\, \\forall y\\, ((Q_{q_i}(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y')))$.\nDengan bentuk ini, lema pertama tetap benar, karena di $\\mathfrak{M}'$ kalimat transisi hanya terpicu sebelum mesin berhenti, ketika $\\psi$ di saat berikutnya benar.",
+        "formula": "\\ldots \\to (Q_{q_j}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y) \\land \\psi(y'))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: ψ(y) Melarang Saat yang Berputar",
+        "body": "Formula $\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)$ setara dengan $\\lnot(y < y)$. Bila $y < y$, ambil $x = y$: $x < y$ benar tetapi $x \\neq y$ salah. Bila $y \\not< y$, setiap $x$ dengan $x < y$ tak mungkin sama dengan $y$.\nDi model berhingga mana pun bagi $\\tau(M, w)$, barisan nilai $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ pasti mengulang suatu nilai, karena domainnya berhingga. Bersama aksioma $\\forall x\\,(x < x')$ dan transitivitas, pengulangan itu memaksa suatu nilai $a$ dengan $a < a$. Di struktur bilangan asli hal itu tak pernah terjadi. $\\psi$ dipasang tepat untuk menolak pengulangan seperti itu di saat-saat yang dicapai sebuah langkah mesin.",
+        "formula": "\\psi(y) \\leftrightarrow \\lnot(y < y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Arti \"Terpenuhkan secara Berhingga\"",
+        "body": "Dalam teorema Trakhtenbrot, \"terpenuhkan secara berhingga\" berarti punya model berhingga. Dalam teorema kekompakan (Bab Kelengkapan), frasa yang sama berarti setiap himpunan bagian berhingga dari $\\Gamma$ terpenuhkan, oleh struktur yang boleh tak hingga. Teorema kekompakan berkata himpunan seperti itu terpenuhkan, tetapi tak berkata modelnya berhingga.\nContoh pembeda: kalimat $\\forall x\\,(x < x') \\land \\forall x \\forall y \\forall z\\,((x < y \\land y < z) \\to x < z) \\land \\forall x\\, \\lnot(x < x)$ terpenuhkan (oleh $\\mathbb{N}$), jadi dalam arti kekompakan himpunan beranggota kalimat itu terpenuhkan secara berhingga. Tetapi kalimat itu tak punya model berhingga, karena unsur-unsur $a, a', a'', \\dots$ harus semuanya berbeda.",
+        "formula": "\\forall x\\,(x < x') \\land \\forall x \\forall y \\forall z\\,((x < y \\land y < z) \\to x < z) \\land \\forall x\\, \\lnot(x < x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penyelesaian Latihan Akibat",
+        "body": "Keterpenuhan berhingga semi-terputuskan: ada mesin yang, diberi $\\theta$, mencoba berturut-turut semua struktur dengan domain $\\{0\\}$, $\\{0, 1\\}$, $\\{0, 1, 2\\}$, dan seterusnya. Untuk setiap ukuran hanya ada berhingga banyak tafsiran bagi berhingga banyak lambang tak logis di $\\theta$, dan $\\mathfrak{M} \\vDash \\theta$ untuk $\\mathfrak{M}$ berhingga dapat diperiksa secara mekanis, karena setiap kuantor cukup diperiksa pada berhingga banyak unsur. Mesin berhenti dengan keluaran $1$ bila menemukan model, dan tak pernah berhenti bila tak ada.\nAndaikan ada sistem derivasi dengan $\\vdash \\psi$ tepat bila $\\psi$ benar di semua struktur berhingga. Derivasinya bisa dibangkitkan satu per satu, jadi ada mesin yang berhenti tepat bila $\\vdash \\lnot\\theta$, yaitu tepat bila $\\theta$ tak punya model berhingga. Jalankan kedua mesin berselang-seling, satu langkah masing-masing. Tepat satu akan berhenti, dan dari mesin mana yang berhenti kita tahu apakah $\\theta$ punya model berhingga. Itu pemutus keterpenuhan berhingga, yang mustahil menurut teorema Trakhtenbrot.",
+        "formula": "\\theta \\text{ punya model berhingga} \\quad\\text{atau}\\quad \\vdash \\lnot\\theta"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Perbandingan dengan Teorema Kelengkapan",
+        "body": "Untuk semua struktur, teorema kesehatan dan kelengkapan memberi $\\vdash \\psi$ tepat bila $\\vDash \\psi$, sehingga validitas semi-terputuskan, meski tak terputuskan. Untuk struktur berhingga, yang semi-terputuskan justru keterpenuhan, dan akibat teorema Trakhtenbrot menunjukkan bahwa validitas berhingga tidak punya sistem derivasi yang sehat dan lengkap. Pengayaan: argumen yang sama menunjukkan bahwa validitas berhingga bahkan tidak semi-terputuskan, karena bila ia semi-terputuskan, keterpenuhan berhingga juga akan terputuskan.\nPelajarannya: membatasi diri pada struktur berhingga tidak membuat logika orde pertama lebih jinak. Ia malah kehilangan salah satu sifat terbaiknya, teorema kelengkapan.",
+        "formula": "\\vDash \\psi \\iff \\vdash \\psi \\quad (\\text{semua struktur saja})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Boris Avraamovich Trakhtenbrot (1921–2016) membuktikan teorema ini pada 1950, empat belas tahun setelah Church dan Turing membuktikan bahwa masalah keputusan (Entscheidungsproblem) tak terpecahkan. Ia bekerja di Uni Soviet, terutama di Novosibirsk, dan kemudian pindah ke Israel, mengajar di Universitas Tel Aviv. Teoremanya sering dianggap salah satu hasil pertama teori model berhingga, bidang yang mempelajari logika di struktur berhingga dan kelak berhubungan erat dengan teori basis data (sebuah basis data adalah struktur berhingga) dan kompleksitas komputasi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Memeriksa Model yang Lengkap",
+        "body": "Untuk contoh tambahan di atas (mesin $\\delta(q_0, 0) = \\langle q_0, 1, N \\rangle$ pada masukan kosong, domain $\\{0, 1, 2\\}$), periksa satu per satu bahwa setiap konjungsi $\\tau'(M, \\Lambda)$ dan juga $\\alpha(M, \\Lambda)$ benar. Lalu tunjukkan bahwa tidak ada model dengan domain $\\{0, 1\\}$, penerus $0 \\mapsto 1$, $1 \\mapsto 1$, dan $<$ berisi $\\langle 0, 1 \\rangle$ dan $\\langle 1, 1 \\rangle$ yang memenuhi $\\tau'(M, \\Lambda)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: ψ dan Refleksivitas",
+        "body": "Buktikan bahwa $\\vDash \\psi(y) \\leftrightarrow \\lnot(y < y)$. Lalu buktikan bahwa di setiap model berhingga dari dua aksioma bilangan $\\forall x\\,(x < x')$ dan transitivitas $<$, ada unsur $a$ dengan $a < a$. (Petunjuk: barisan $\\overline{0}, \\overline{1}, \\overline{2}, \\dots$ pasti mengulang nilai.)",
+        "formula": "\\vDash \\psi(y) \\leftrightarrow \\lnot(y < y)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Mesin Diam dan τ′",
+        "body": "Untuk mesin diam $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$, tunjukkan langsung, tanpa memakai lema kedua, bahwa $\\tau'(M, \\Lambda)$ tidak punya model berhingga. Lalu jelaskan dengan kata-katamu sendiri mengapa model tiga unsur $\\mathfrak{M}''$ gagal tepat pada kalimat transisi di $\\langle x, y \\rangle = \\langle 1, 0 \\rangle$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Sanggar Rel Kisah di Kamasan",
+        "body": "Di Banjar Sangging, Desa Kamasan, Sekar melukis langse kisah mesin: setiap register satu saat, setiap petak satu petak pita. Untuk mesin yang berhenti, langse berhingga dengan register terakhir \"dan seterusnya\" sudah cukup, asal diberi tepi satu register ($\\mathfrak{M}'$ dengan $n = \\max(k, |w|) + 1$). Putu Arya membawa Si Diam, $\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle$, dan gelang tiga panel yang memenuhi semua baris pakem lama ($\\mathfrak{M}''$). Pekak Wija, dengan tika di tangan, menetapkan aturan bahwa register baru harus baru ($\\psi(y)$), dan pakem baru ($\\tau'(M, w)$) membuat kisah Si Diam tak muat di kain berhingga mana pun. Akhirnya Juru Timbang pesanan Bu Laksmi terbukti mustahil (teorema Trakhtenbrot), begitu pula kitab aturan untuk semua kain berhingga (akibatnya)."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Trakhtenbrot's Theorem}\n\n\\begin{explain}\n  In \\olref[rep]{sec} we defined !!{sentence}s $!T(M,w)$ and~$!E(M,w)$\n  for a Turing machine~$M$ and input string~$w$. Then we showed in\n  \\olref[ver]{lem:valid-if-halt} and \\olref[ver]{lem:halt-if-valid}\n  that $!T(M,w) \\lif !E(M,w)$ is valid iff $M$, started on input~$w$,\n  eventually halts. Since the Halting Problem is undecidable, this\n  implies that validity and satisfiability of !!{sentence}s of\n  first-order logic are undecidable\n  (\\zcref{tur:und:uns:thm:decision-prob,tur:und:uns:cor:undecidable-sat}).\n\n  But validity and satisfiability of sentences are defined for\n  arbitrary !!{structure}s, finite or infinite. You might suspect that\n  it is easier to decide if !!a{sentence} is satisfiable in a finite\n  !!{structure} (or valid in all finite !!{structure}s). We can adapt\n  the proof of the unsolvability of the decision problem so that it\n  shows this is not the case.\n  ...\n\\end{explain}\n\nFor the following, let $!A(x, y)$ be as before, and let\n\\[\n  !B(y) \\ident \\lforall[x][(x < y \\lif \\eq/[x][y])].\n\\]\n...\nLet $!T'(M, w)$ be the conjunction of all the above !!{sentence}s for Turing\nmachine~$M$ and input~$w$.\n\n\\begin{lem}\\ollabel{lem:halts-sat}\n  If $M$ started on input~$w$ halts, then $!T'(M,w) \\land !E(M,w)$ has\n  a finite model.\n\\end{lem}\n\n\\begin{lem}\\ollabel{lem:sat-halts}\n  If $!T'(M,w) \\land !E(M,w)$ has a finite model, then $M$ started on\n  input~$w$ halts.\n\\end{lem}\n\n\\begin{thm}[Trakhtenbrot's Theorem]\n  \\ollabel{thm:trakhtenbrodt}\n  It is undecidable if an arbitrary !!{sentence} of first-order logic has\n  a finite model (i.e., is finitely satisfiable).\n\\end{thm}\n\n\\begin{proof}\n  Suppose there were a Turing machine~$F$ that decides the finite\n  satisfiability problem. Then given any Turing machine~$M$ and\n  input~$w$, we could compute the sentence~$!T'(M,w) \\land !E(M,w)$,\n  and use~$F$ to decide if it has a finite model. By\n  \\zcref{tur:und:tra:lem:halts-sat,tur:und:tra:lem:sat-halts}, it does iff $M$\n  started on input~$w$ halts. So we could use $F$ to solve the halting\n  problem, which we know is unsolvable.\n\\end{proof}\n\n\\begin{cor}\\ollabel{cor:fproof-incomp}%\n  There can be no !!{derivation} system that is sound and complete for\n  \\emph{finite} validity, i.e., !!a{derivation} system which has $\\Proves !B$\n  iff $\\Sat{M}{!B}$ for every finite !!{structure}~$\\Struct{M}$.\n\\end{cor}",
+    "sourceExcerpts": [
+      {
+        "heading": "Finite Structures",
+        "text": "Validity and satisfiability are defined for arbitrary structures, finite or infinite. One might suspect it is easier to decide whether a sentence is satisfiable in a finite structure; adapting the proof of the unsolvability of the decision problem shows it is not.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ halts on } w"
+      },
+      {
+        "heading": "A Finite Model for a Halting Machine",
+        "text": "If M halts on w after k steps, take the domain {0, …, n}, let the successor of n be n, and add ⟨n, n⟩ to <. This finite structure satisfies τ(M, w) ∧ α(M, w). But the converse fails: a machine that loops without changing anything has a finite model of τ(M, Λ) ∧ α(M, Λ).",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, N \\rangle"
+      },
+      {
+        "heading": "The Sentence ψ(y)",
+        "text": "τ′(M, w) is τ(M, w) with ψ(y′) added to every transition sentence, where ψ(y) says no earlier number equals y. If M does not halt, τ′(M, w) forces all numerals to have different values, so every model is infinite.",
+        "formula": "\\psi(y) \\equiv \\forall x\\,(x < y \\to x \\neq y)"
+      },
+      {
+        "heading": "Trakhtenbrot's Theorem",
+        "text": "τ′(M, w) ∧ α(M, w) has a finite model iff M halts on w. A machine deciding finite satisfiability would therefore solve the halting problem, so finite satisfiability is undecidable.",
+        "formula": "M \\text{ halts on } w \\iff \\tau'(M, w) \\land \\alpha(M, w) \\text{ has a finite model}"
+      },
+      {
+        "heading": "No Proof System for Finite Validity",
+        "text": "There is no derivation system that is sound and complete for finite validity: finite satisfiability is semi-decidable, so such a system would make it decidable.",
+        "formula": "\\vdash \\psi \\iff \\mathfrak{M} \\vDash \\psi \\text{ for every finite } \\mathfrak{M}"
+      }
+    ]
+  }
+}

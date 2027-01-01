@@ -1,0 +1,1639 @@
+{
+  "sectionId": "tur-und-enu",
+  "slug": "mencacah-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Buku Daftar di Pagar Bata",
+  "originalTitle": "Enumerating Turing Machines",
+  "texPath": "content/turing-machines/undecidability/enumerating-tms.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/enumerating-tms.tex",
+  "concepts": [
+    {
+      "id": "mmt-finite",
+      "kind": "Penjelasan",
+      "label": "Mesin Turing Bisa Ditulis Habis",
+      "formula": "\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+      "summary": "Setiap mesin Turing bisa dideskripsikan secara berhingga. Himpunan keadaan $Q$ dan abjad pita $\\Sigma$ berhingga. Fungsi transisi $\\delta$ adalah fungsi parsial dari $Q \\times \\Sigma$ ke $Q \\times \\Sigma \\times \\{L, R, N\\}$, jadi ia pun bisa ditulis habis dengan mendaftar nilainya pada pasangan-pasangan yang berhingga banyaknya tempat ia terdefinisi.",
+      "connectionNote": "Di Muaro Jambi, Bu Nur bisa menulis seluruh mesin Ayu di satu halaman buku: dua keadaan, tiga simbol, tiga baris perintah. Tak ada bagian mesin yang perlu ditulis tanpa akhir."
+    },
+    {
+      "id": "mmt-tm",
+      "kind": "Definisi",
+      "label": "Mesin Turing (Ingatan)",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+      "summary": "Dari Bab 31: mesin Turing adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dengan $Q$ himpunan keadaan yang berhingga, $\\Sigma$ abjad berhingga yang memuat simbol awal $\\triangleright$ dan simbol kosong $0$, $q_0 \\in Q$ keadaan awal, dan $\\delta$ fungsi transisi parsial.",
+      "connectionNote": "Di atas pagar keliling Candi Kedaton, pitanya adalah deretan bata, kepalanya adalah kereta kecil berangka ulin di atas rel, dan perintahnya tertulis di papan kayu yang dibawa kereta itu."
+    },
+    {
+      "id": "mmt-subtle",
+      "kind": "Penjelasan",
+      "label": "Kehalusan: Unsurnya Boleh Apa Saja",
+      "summary": "Definisi mesin Turing tidak membatasi benda apa yang boleh menjadi keadaan atau simbol. Secara harfiah, untuk setiap bilangan real ada mesin Turing yang memakai bilangan itu sebagai keadaan. Jadi klaim \"himpunan semua mesin Turing terbilang\" baru benar bila mesin yang hanya berbeda nama kita anggap sama.",
+      "connectionNote": "Wak Dolah memberi nama keadaan mesinnya Duku dan Durian. Orang lain boleh menamainya dengan nama bintang atau nama sungai. Kalau setiap nama dihitung sebagai mesin baru, daftar Bu Nur tak akan pernah cukup."
+    },
+    {
+      "id": "mmt-behaviour",
+      "kind": "Penjelasan",
+      "label": "Perilaku Tak Bergantung Nama",
+      "summary": "Yang dikerjakan sebuah mesin Turing tidak bergantung pada benda mana yang dipakai sebagai keadaan dan simbol. Mengganti nama keadaan dan simbol secara konsisten menghasilkan mesin yang bekerja persis sama, langkah demi langkah.",
+      "connectionNote": "Mesin Ayu dan mesin murid-murid Wak Dolah berhenti pada masukan yang sama dan meninggalkan pagar dalam keadaan yang sama. Yang berbeda hanya tulisan di papan perintahnya."
+    },
+    {
+      "id": "mmt-even",
+      "kind": "Contoh",
+      "label": "Mesin Genap M",
+      "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\; \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle,\\; \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle",
+      "summary": "Mesin $M$ berabjad $\\Sigma = \\{\\triangleright, 0, 1\\}$ dan berkeadaan $\\{q_0, q_1\\}$. Pada masukan berupa $n$ buah $1$, $M$ berhenti jika dan hanya jika $n$ genap. Bila $n$ ganjil, $M$ terjebak di $q_1$ dan terus bergeser ke kanan di atas petak kosong.",
+      "connectionNote": "Ayu menamai mesin ini Mesin Genap: letakkan sederet keping di atas bata, dan lampu Menara Berhenti menyala hanya bila banyaknya keping genap."
+    },
+    {
+      "id": "mmt-even-prime",
+      "kind": "Contoh",
+      "label": "Mesin M′ Hasil Ganti Nama",
+      "formula": "\\delta'(s, A) = \\langle h, A, R \\rangle,\\; \\delta'(h, 0) = \\langle h, 0, R \\rangle,\\; \\delta'(h, A) = \\langle s, A, R \\rangle",
+      "summary": "Mesin $M'$ berabjad $\\Sigma' = \\{\\triangleright, 0, A\\}$ dan berkeadaan $\\{s, h\\}$. Instruksinya sama dengan $M$; hanya $1$ diganti $A$, $q_0$ diganti $s$, dan $q_1$ diganti $h$. $M'$ berhenti pada $n$ buah $A$ jika dan hanya jika $n$ genap.",
+      "connectionNote": "Murid-murid Wak Dolah menyebut kepingnya \"bata kecil\" dan keadaannya Duku dan Durian. Mesin mereka adalah $M'$ versi Muaro Jambi."
+    },
+    {
+      "id": "mmt-renaming",
+      "kind": "Definisi",
+      "label": "Penggantian Nama (Pengayaan)",
+      "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\iff \\delta'(\\pi(q), \\rho(\\sigma)) = \\langle \\pi(q'), \\rho(\\sigma'), D \\rangle",
+      "summary": "Naskah berbicara tentang penggantian nama secara informal. Agar rapi: penggantian nama adalah sepasang bijeksi $\\pi \\colon Q \\to Q'$ dan $\\rho \\colon \\Sigma \\to \\Sigma'$ yang membawa keadaan awal ke keadaan awal dan simbol khusus ke simbol khusus padanannya, sedemikian sehingga instruksi $M$ dan $M'$ saling bersesuaian seperti rumus di atas. Rumusan ini adalah pengayaan, bukan kalimat naskah.",
+      "connectionNote": "Bu Nur menulis dua kolom di kertas: \"nama Ayu\" dan \"nama Wak Dolah\". Selama setiap baris perintah tetap cocok setelah diterjemahkan, kedua mesin itu sama."
+    },
+    {
+      "id": "mmt-standard",
+      "kind": "Definisi",
+      "label": "Mesin Baku",
+      "summary": "Mesin Turing yang keadaan dan simbolnya semuanya bilangan bulat positif disebut mesin baku (standard machine). Naskah mencatat bahwa istilah ini bukan istilah baku di literatur. Sejak titik ini kita cukup memikirkan mesin baku saja.",
+      "connectionNote": "Seperti bata candi yang dinomori sebelum dibongkar, setiap keadaan dan simbol mesin diberi nomor. Nama Duku, Durian, $q_0$, dan $q_1$ disimpan di catatan pinggir; yang masuk Buku Daftar hanya nomornya."
+    },
+    {
+      "id": "mmt-standard-even",
+      "kind": "Contoh",
+      "label": "Mesin Genap Baku",
+      "formula": "\\delta(1, 3) = \\langle 2, 3, R \\rangle,\\; \\delta(2, 2) = \\langle 2, 2, R \\rangle,\\; \\delta(2, 3) = \\langle 1, 3, R \\rangle",
+      "summary": "Dengan $\\triangleright \\mapsto 1$, $0 \\mapsto 2$, $1 \\mapsto 3$, $q_0 \\mapsto 1$, dan $q_1 \\mapsto 2$, Mesin Genap menjadi mesin baku berkeadaan $\\{1, 2\\}$, berabjad $\\{1, 2, 3\\}$, dan berkeadaan awal $1$.",
+      "connectionNote": "Di Buku Daftar, Mesin Genap tak lagi bernama apa-apa. Ia hanya punya dua keadaan bernomor dan tiga simbol bernomor."
+    },
+    {
+      "id": "mmt-direction",
+      "kind": "Definisi",
+      "label": "Sandi Arah",
+      "formula": "L \\mapsto 1, \\quad R \\mapsto 2, \\quad N \\mapsto 3",
+      "summary": "Arah gerak kepala juga dijadikan bilangan: misalnya $1$ untuk $L$ (kiri), $2$ untuk $R$ (kanan), dan $3$ untuk $N$ (diam). Naskah memilih sandi ini sebagai contoh; pilihan lain juga boleh asal tetap.",
+      "connectionNote": "Di papan perintah kereta kepala, panah kiri, panah kanan, dan titik diam diganti tiga takik di pinggir papan."
+    },
+    {
+      "id": "mmt-quintuple",
+      "kind": "Definisi",
+      "label": "Instruksi sebagai Lima Bilangan",
+      "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\;\\leadsto\\; \\langle q, \\sigma, q', \\sigma', d \\rangle",
+      "summary": "Isi $\\delta$ cukup ditulis sebagai daftar berhingga lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$, satu untuk setiap pasangan $\\langle q, \\sigma \\rangle$ tempat $\\delta$ terdefinisi, dengan $d$ bilangan sandi arah $D$. Pasangan yang mungkin hanya berhingga banyaknya karena $Q$ dan $\\Sigma$ berhingga.",
+      "connectionNote": "Setiap baris papan perintah Ayu berbunyi \"di keadaan ini, membaca ini, pindah ke sana, tulis itu, geser ke sini\". Di Buku Daftar, satu baris menjadi lima nomor."
+    },
+    {
+      "id": "mmt-description",
+      "kind": "Definisi",
+      "label": "Deskripsi Mesin",
+      "formula": "s_M \\in (\\mathbb{Z}^+)^*",
+      "summary": "Deskripsi mesin baku $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah deret berhingga bilangan bulat positif: banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbol-simbolnya, keadaan awal, lalu semua lima-tupel instruksi. Deret itu disebut $s_M$, anggota $(\\mathbb{Z}^+)^*$, himpunan semua deret berhingga bilangan bulat positif.",
+      "connectionNote": "Satu halaman Buku Daftar Mesin berisi satu deret nomor seperti ini, ditulis Bu Nur dengan tinta, tanpa satu kata pun."
+    },
+    {
+      "id": "mmt-even-code",
+      "kind": "Contoh",
+      "label": "Deret Mesin Genap",
+      "formula": "2,\\, 1, 2,\\, 3,\\, 1, 2, 3,\\, 1,\\, 1, 3, 2, 3, 2,\\, 2, 2, 2, 2, 2,\\, 2, 3, 1, 3, 2",
+      "summary": "Mesin Genap baku disandikan oleh deret di atas: $2$ keadaan, yaitu $1, 2$; $3$ simbol, yaitu $1, 2, 3$; keadaan awal $1$; lalu tiga lima-tupel untuk $\\delta(1, 3) = \\langle 2, 3, R \\rangle$, $\\delta(2, 2) = \\langle 2, 2, R \\rangle$, dan $\\delta(2, 3) = \\langle 1, 3, R \\rangle$.",
+      "connectionNote": "Dua puluh tiga nomor. Itulah seluruh Mesin Genap di halaman Buku Daftar."
+    },
+    {
+      "id": "mmt-decode",
+      "kind": "Penjelasan",
+      "label": "Membaca Balik Deskripsi",
+      "summary": "Karena banyaknya keadaan dan banyaknya simbol ditulis lebih dulu, deret deskripsi bisa dibaca balik tanpa keraguan: kita tahu di mana daftar keadaan berakhir, di mana daftar simbol berakhir, mana keadaan awal, dan sisanya dipotong per lima. Ini pengayaan yang menjelaskan mengapa susunan naskah masuk akal.",
+      "connectionNote": "Ayu menguji Bu Nur: ia membaca deret di halaman 7 dan merakit ulang mesinnya di atas pagar. Mesin itu bekerja seperti aslinya."
+    },
+    {
+      "id": "mmt-posint-star",
+      "kind": "Proposisi",
+      "label": "Deret Berhingga Bilangan Bulat Positif Terbilang",
+      "formula": "(\\mathbb{Z}^+)^* \\text{ terbilang}",
+      "summary": "Himpunan $(\\mathbb{Z}^+)^*$ semua deret berhingga bilangan bulat positif terbilang. Naskah merujuk ke soal di bab Ukuran Himpunan (metode zig-zag Cantor). Satu cara membayangkannya: urutkan deret menurut panjang ditambah jumlah suku-sukunya; untuk setiap nilai, hanya ada berhingga banyak deret.",
+      "connectionNote": "Bu Nur bisa menyusun Buku Daftar Deret: deret yang \"ringan\" lebih dulu, yang \"berat\" belakangan. Setiap deret berhingga kebagian halaman pada suatu saat."
+    },
+    {
+      "id": "mmt-descriptions-enum",
+      "kind": "Penjelasan",
+      "label": "Deskripsi Mesin Baku Terbilang",
+      "summary": "Himpunan semua deskripsi mesin baku adalah himpunan bagian dari $(\\mathbb{Z}^+)^*$, jadi ia sendiri terbilang. Tidak setiap deret adalah deskripsi mesin, tetapi itu tak masalah: cukup lewati halaman yang bukan deskripsi.",
+      "connectionNote": "Banyak halaman di Buku Daftar Deret berisi deret yang tak bisa dirakit menjadi mesin. Bu Nur memberi tanda silang di halaman itu dan melanjutkan."
+    },
+    {
+      "id": "mmt-computable-enum",
+      "kind": "Proposisi",
+      "label": "Fungsi Terhitung-Turing Terbilang",
+      "summary": "Setiap fungsi $\\mathbb{N} \\to \\mathbb{N}$ yang terhitung-Turing dihitung oleh suatu mesin Turing, bahkan oleh banyak mesin. Dengan mengganti nama keadaan dan simbol menjadi bilangan bulat positif, khususnya $\\triangleright$ menjadi $1$, $0$ menjadi $2$, dan $1$ menjadi $3$, setiap fungsi terhitung-Turing dihitung oleh mesin baku. Jadi himpunan semua fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ juga terbilang.",
+      "connectionNote": "Setiap pola yang bisa dikerjakan suatu mesin di atas pagar tercantum di suatu halaman Buku Daftar, lewat mesin yang mengerjakannya."
+    },
+    {
+      "id": "mmt-nat-nat",
+      "kind": "Proposisi",
+      "label": "Fungsi dari N ke N Tak Terbilang",
+      "formula": "\\{\\, f \\mid f \\colon \\mathbb{N} \\to \\mathbb{N} \\,\\} \\text{ tak terbilang}",
+      "summary": "Himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang. Naskah merujuk ke soal di bab Ukuran Himpunan yang membuktikannya dengan reduksi: ada fungsi surjektif dari himpunan itu ke $\\mathbb{B}^\\omega$, himpunan barisan biner tak hingga yang sudah terbukti tak terbilang.",
+      "connectionNote": "Keinginan Dila tentang pola keping di pagar, satu angka untuk setiap masukan, sampai tak terhingga, lebih banyak daripada halaman buku mana pun."
+    },
+    {
+      "id": "mmt-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Ada Fungsi yang Tak Terhitung-Turing",
+      "formula": "\\exists f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ yang tidak terhitung-Turing}",
+      "summary": "Ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing. Bukti: fungsi terhitung-Turing terbilang, sedangkan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tak terbilang. Bila setiap fungsi dihitung suatu mesin, kita bisa mencacah semua fungsi dengan mendaftar deskripsi mesin yang menghitungnya, dan itu mustahil.",
+      "connectionNote": "Di ujung pagar yang tak berujung, ada menapo yang tak pernah masuk Buku Daftar: pola keping yang tak dikerjakan mesin mana pun."
+    },
+    {
+      "id": "mmt-diagonal",
+      "kind": "Penjelasan",
+      "label": "Fungsi yang Lolos dari Daftar (Pengayaan)",
+      "formula": "d(0) = 0, \\qquad d(n) = f_n(n) + 1 \\text{ untuk } n \\geq 1",
+      "summary": "Pengayaan yang membuat bukti terasa nyata: bila $f_1, f_2, f_3, \\dots$ adalah pencacahan semua fungsi terhitung-Turing, fungsi $d$ di atas berbeda dari setiap $f_n$ tepat di masukan $n$. Jadi $d$ tidak ada di daftar dan tidak terhitung-Turing. Ini argumen diagonal yang sama dengan yang membuktikan bahwa barisan biner tak hingga tak terbilang.",
+      "connectionNote": "Dila menulis keinginannya baris demi baris: \"untuk masukan $n$, satu keping lebih banyak daripada mesin di halaman $n$\". Mesin di halaman mana pun meleset di halamannya sendiri."
+    },
+    {
+      "id": "mmt-nonconstructive",
+      "kind": "Penjelasan",
+      "label": "Bukti Hitungan, Bukan Penunjukan",
+      "summary": "Bukti naskah adalah argumen kardinalitas: ia menunjukkan bahwa fungsi yang tak terhitung-Turing pasti ada, tanpa menyebut fungsi tertentu yang mudah dirumuskan. Bagian-bagian berikutnya bab ini memberi contoh khusus, misalnya masalah penghentian.",
+      "connectionNote": "Bu Nur tahu ada menapo yang tak terdaftar, tetapi dari hitungan saja ia belum bisa menunjuk satu menapo yang punya nama. Itu pekerjaan hari-hari berikutnya."
+    },
+    {
+      "id": "mmt-many-machines",
+      "kind": "Penjelasan",
+      "label": "Satu Fungsi, Banyak Mesin",
+      "summary": "Setiap fungsi terhitung-Turing dihitung oleh banyak mesin: mesin yang sama dengan nama lain, mesin dengan instruksi yang diurutkan lain, atau mesin dengan keadaan tambahan yang tak pernah dipakai. Pencacahan fungsi lewat deskripsi mesin karena itu boleh berulang. Pencacahan yang berulang tetap pencacahan.",
+      "connectionNote": "Mesin Genap Ayu dan mesin Duku-Durian muncul di dua halaman berbeda Buku Daftar, tetapi pola yang mereka kerjakan sama."
+    },
+    {
+      "id": "mmt-problem",
+      "kind": "Penjelasan",
+      "label": "Soal Naskah: Tanpa Mendaftar Keadaan",
+      "summary": "Naskah menutup dengan soal: bisakah kita mendeskripsikan mesin Turing tanpa mendaftar keadaan dan simbolnya satu per satu? Kita boleh membuat pengertian \"baku\" sendiri, asal bisa dijelaskan mengapa setiap mesin Turing bisa disimulasikan oleh mesin baku dalam arti baru itu.",
+      "connectionNote": "Ayu mengusulkan aturan rapat: keadaan selalu $1$ sampai $k$, simbol selalu $1$ sampai $m$. Cukup tulis $k$ dan $m$, tak perlu daftar panjang."
+    },
+    {
+      "id": "mmt-bridge",
+      "kind": "Penjelasan",
+      "label": "Jembatan ke Mesin Universal",
+      "summary": "Kunci semua hasil negatif di bab ini adalah bahwa mesin Turing bisa diberi nomor. Deskripsi mesin bisa menjadi masukan bagi mesin lain. Bagian berikutnya memakai hal ini untuk membangun mesin Turing universal, dan sesudahnya untuk membuktikan bahwa masalah penghentian tak terputuskan.",
+      "connectionNote": "Setelah setiap mesin punya halaman, Ayu mulai bermimpi tentang satu kereta kepala yang bisa membaca halaman mana pun lalu bekerja seperti mesin di halaman itu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 02",
+    "headline": "Setiap Mesin Punya Halaman, Tak Setiap Pola Punya Mesin",
+    "subheadline": "Di Muaro Jambi, juru pemugar menomori setiap bata candi sebelum membongkarnya, supaya dindingnya bisa ditulis sebagai daftar nomor dan dipasang kembali. Bagian ini melakukan hal yang sama pada mesin Turing. Setelah mengganti nama keadaan dan simbol dengan bilangan bulat positif, setiap mesin menjadi satu deret berhingga, misalnya 2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, … untuk Mesin Genap. Deret seperti itu bisa didaftar satu per satu, sedangkan fungsi dari ℕ ke ℕ tidak. Sesudahnya kamu bisa menyeragamkan nama sebuah mesin tanpa mengubah perilakunya, menyandikan mesin sebagai deret bilangan, dan menjelaskan mengapa pasti ada fungsi yang tak dihitung mesin Turing mana pun.",
+    "heroImage": "/images/mencacah-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Mesin bisa ditulis habis",
+        "detail": "$Q$ dan $\\Sigma$ berhingga, dan $\\delta$ cukup didaftar pada pasangan $\\langle q, \\sigma \\rangle$ yang berhingga banyaknya. Sekarang kamu bisa menjelaskan mengapa setiap mesin Turing punya deskripsi berhingga."
+      },
+      {
+        "title": "Nama tidak mengubah kerja",
+        "detail": "Mengganti $1$ dengan $A$, $q_0$ dengan $s$, dan $q_1$ dengan $h$ menghasilkan mesin yang bekerja persis sama. Sekarang kamu bisa memeriksa apakah dua mesin hanya berbeda nama."
+      },
+      {
+        "title": "Mesin baku",
+        "detail": "Keadaan dan simbol diganti bilangan bulat positif: $\\triangleright = 1$, $0 = 2$, $1 = 3$. Cukup memikirkan mesin baku, karena setiap mesin bisa diganti nama menjadi mesin baku."
+      },
+      {
+        "title": "Mesin sebagai deret bilangan",
+        "detail": "Banyaknya keadaan, keadaan, banyaknya simbol, simbol, keadaan awal, lalu lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $L = 1$, $R = 2$, $N = 3$. Sekarang kamu bisa menulis $s_M \\in (\\mathbb{Z}^+)^*$ untuk mesin kecil."
+      },
+      {
+        "title": "Mesin terbilang, fungsi tidak",
+        "detail": "Deskripsi mesin baku adalah himpunan bagian dari $(\\mathbb{Z}^+)^*$, jadi terbilang; begitu pula fungsi terhitung-Turing. Semua fungsi $\\mathbb{N} \\to \\mathbb{N}$ tak terbilang."
+      },
+      {
+        "title": "Pasti ada fungsi tanpa mesin",
+        "detail": "Teorema: ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing. Sekarang kamu bisa menjelaskan buktinya dengan perbandingan ukuran, lalu menunjukkan fungsi diagonal yang lolos dari daftar."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Bata yang Dinomori Sebelum Dibongkar",
+      "body": "Di Kawasan Cagar Budaya Muaro Jambi, candi-candi bata berdiri di antara kebun duku dan durian di tepi Batanghari. Ketika sebuah dinding candi miring dan harus dipugar, para pemugar tidak langsung membongkarnya. Mereka lebih dulu memberi nomor pada setiap bata, mencatat letaknya, lalu baru membongkar. Dinding itu, untuk sementara, hidup sebagai sebuah daftar: deret nomor di buku catatan. Dari daftar itu, dinding yang sama bisa berdiri lagi.\nTopik ini melakukan hal serupa pada mesin Turing. Setiap mesin, betapa pun rumitnya, bisa ditulis sebagai deret berhingga bilangan bulat positif. Deret-deret itu bisa didaftar satu per satu, seperti halaman-halaman buku. Dari sana kita sampai pada kesimpulan yang mengejutkan: ada fungsi dari bilangan ke bilangan yang tidak dihitung oleh mesin Turing mana pun, sebab fungsi jauh lebih banyak daripada halaman yang tersedia."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: Mesin Genap bernama ↔ Mesin Genap baku di Buku Daftar",
+      "initialTex": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle",
+      "swappedTex": "2,\\, 1, 2,\\, 3,\\, 1, 2, 3,\\, 1,\\, 1, 3, 2, 3, 2,\\, 2, 2, 2, 2, 2,\\, 2, 3, 1, 3, 2"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Muaro Jambi",
+        "title": "Pagar Bata yang Menjadi Pita",
+        "analogy": "Di Muaro Jambi, sungai Batanghari melebar dan berkelok pelan. Di antara kebun duku dan durian warga, candi-candi bata merah berdiri dalam halaman-halaman berpagar: Gumpung, Tinggi, Kembar Batu, Kedaton. Bu Nur sudah dua puluh tahun menjadi juru catat pemugaran. Pekerjaannya menomori bata. Di atas pagar keliling Candi Kedaton yang sudah selesai dipugar, para pemuda desa dan Ayu, lulusan SMK mekatronika, memasang rel kecil dari ulin. Di atas rel itu berjalan kereta kepala berangka kuningan yang membaca dan menaruh keping tanah liat di atas bata, petak demi petak. Di sudut pagar berdiri Menara Berhenti, menara bambu yang lampunya menyala ketika mesin di atas pagar berhenti.",
+        "explanation": "Bab 31 membangun mesin Turing: pita berpetak, kepala baca-tulis, keadaan, dan fungsi transisi. Bab ini, Ketakterputusan, mulai bertanya tentang batasnya. Bagian pembuka bab sudah menyebut kuncinya: mesin Turing bisa diberi nomor.\nBagian ini mengerjakan penomoran itu dengan cermat. Pertama, kita lihat mengapa nama keadaan dan simbol tidak penting. Kedua, kita tulis setiap mesin sebagai deret berhingga bilangan bulat positif. Ketiga, dari situ kita buktikan teorema pertama bab ini: ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing.",
+        "formula": "M \\;\\longmapsto\\; s_M \\in (\\mathbb{Z}^+)^*",
+        "formulaCaption": "Setiap mesin menjadi satu deret nomor di satu halaman.",
+        "image": "/images/mencacah-mesin-turing/hero.webp",
+        "imageCaption": "Pagi berkabut di Muaro Jambi: pagar keliling bata Candi Kedaton dengan rel ulin di puncaknya, kereta kepala berangka kuningan yang berhenti di atas satu bata, Menara Berhenti di sudut pagar, dan pohon-pohon durian di balik candi."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Mesin Turing",
+        "title": "Empat Bagian Sebuah Mesin",
+        "analogy": "Setiap mesin di atas pagar terdiri dari empat hal. Ada kotak keadaan, roda kayu bertakik di dalam kereta kepala yang menunjukkan \"sedang di keadaan mana\". Ada himpunan benda yang boleh ada di atas bata: batu sudut berukir di petak paling kiri, petak kosong, dan keping tanah liat. Ada keadaan awal tempat roda diputar sebelum mesin dijalankan. Dan ada papan perintah: tabel yang berkata apa yang dilakukan bila mesin di keadaan tertentu membaca benda tertentu.",
+        "explanation": "Ingat definisi dari Bab 31. Mesin Turing $M$ adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang terdiri dari:\n1. himpunan keadaan $Q$ yang berhingga,\n2. abjad $\\Sigma$ yang berhingga dan memuat simbol awal $\\triangleright$ serta simbol kosong $0$,\n3. keadaan awal $q_0 \\in Q$,\n4. himpunan instruksi berhingga $\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nFungsi parsial $\\delta$ disebut fungsi transisi. Mesin berhenti bila ia berada di keadaan $q$, membaca simbol $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "formulaCaption": "Roda keadaan, benda di atas bata, posisi awal roda, papan perintah."
+      },
+      {
+        "id": "sec-claim",
+        "badge": "Gagasan · Klaim Pembuka",
+        "title": "Semua Mesin Bisa Didaftar?",
+        "analogy": "Suatu sore, Ayu bertanya kepada Bu Nur. \"Ibu menomori semua bata di Kedaton. Bisakah kita menomori semua mesin yang pernah dan akan dirakit di atas pagar ini?\" Bu Nur berpikir tentang bukunya. \"Kalau setiap mesin bisa ditulis habis di satu halaman, mungkin bisa.\"",
+        "explanation": "Naskah membuka dengan klaim: himpunan semua mesin Turing terbilang. Alasannya, setiap mesin Turing bisa dideskripsikan secara berhingga.\nIngat dari bab Ukuran Himpunan: himpunan $A$ terbilang bila ada pencacahan untuknya, yaitu cara mendaftar anggota-anggotanya sebagai anggota pertama, kedua, ketiga, dan seterusnya, sehingga setiap anggota muncul pada suatu tempat berhingga di daftar. Kita akan lihat bahwa klaim ini benar, tetapi dengan satu kehalusan yang perlu dibereskan lebih dulu.",
+        "formula": "\\{\\, M \\mid M \\text{ mesin Turing} \\,\\} \\text{ terbilang}\\;?",
+        "formulaCaption": "Klaim yang benar, asal mesin yang hanya berbeda nama dianggap sama."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Penjelasan · Tiga Bagian Berhingga",
+        "title": "Tak Ada Bagian yang Tanpa Akhir",
+        "analogy": "Bu Nur memeriksa mesin Ayu satu per satu. Roda keadaannya hanya punya dua takik. Benda di atas bata hanya tiga macam. Papan perintahnya hanya tiga baris. \"Tak ada yang tanpa akhir di sini,\" katanya. \"Pitanya memang panjang, tetapi pita bukan bagian dari mesin. Pita adalah tempat mesin bekerja.\"",
+        "explanation": "Mengapa mesin Turing bisa dideskripsikan secara berhingga? Himpunan keadaan $Q$ dan abjad pita $\\Sigma$ adalah himpunan berhingga. Fungsi transisi $\\delta$ adalah fungsi parsial dari $Q \\times \\Sigma$ ke $Q \\times \\Sigma \\times \\{L, R, N\\}$. Karena $Q \\times \\Sigma$ berhingga, $\\delta$ terdefinisi paling banyak di berhingga pasangan, dan ia bisa ditulis habis dengan mendaftar nilainya pada pasangan-pasangan itu.\nPerhatikan bahwa pita, yang memang tak berujung ke kanan, bukan bagian dari mesin. Isi pita adalah masukan dan tempat kerja; ia tidak ikut dideskripsikan.",
+        "formula": "|Q \\times \\Sigma| = |Q| \\cdot |\\Sigma| < \\infty",
+        "formulaCaption": "Pasangan (keadaan, simbol) hanya berhingga, jadi papan perintah juga berhingga."
+      },
+      {
+        "id": "sec-subtle",
+        "badge": "Kehalusan · Unsurnya Boleh Apa Saja",
+        "title": "Keadaan Bernama Bilangan Real",
+        "analogy": "Wak Dolah, tukang bata tua yang sejak muda mencetak bata dari tanah liat tepi sungai, tertawa mendengar rencana itu. \"Daftar semua mesin? Muridku menamai keadaan mesinnya Duku dan Durian. Besok mereka bisa menamainya Duku Kumpeh, Duku Kumpeh Ilir, Duku Kumpeh Ilir Sekali. Setiap nama, mesin baru. Bukumu tak akan pernah cukup.\"",
+        "explanation": "Klaim tadi benar sejauh ini, tetapi ada perbedaan halus. Definisi mesin Turing tidak membatasi unsur apa yang boleh menjadi anggota himpunan keadaan dan abjad pita. Jadi, misalnya, untuk setiap bilangan real ada secara teknis sebuah mesin Turing yang memakai bilangan itu sebagai keadaan.\nBilangan real tak terbilang, jadi bila mesin-mesin itu semuanya dihitung berbeda, kumpulan semua mesin Turing \"apa adanya\" tidak terbilang. Jalan keluarnya: perilaku mesin Turing tidak bergantung pada benda mana yang dipakai sebagai keadaan dan simbol.",
+        "formula": "Q = \\{\\pi, \\sqrt{2}\\} \\quad\\text{atau}\\quad Q = \\{q_0, q_1\\}\\;?",
+        "formulaCaption": "Bendanya boleh apa saja; yang menentukan kerja mesin hanyalah pola perintahnya."
+      },
+      {
+        "id": "sec-even",
+        "badge": "Contoh · Mesin Genap",
+        "title": "Lampu yang Menyala untuk Bilangan Genap",
+        "analogy": "Mesin pertama Ayu di atas pagar bernama Mesin Genap. Letakkan sederet keping di atas bata, mulai dari petak sesudah batu sudut, lalu jalankan. Kereta kepala melaju ke kanan sambil bergantian memutar rodanya: takik pertama, takik kedua, takik pertama, takik kedua. Bila keping habis tepat ketika roda di takik pertama, kereta berhenti dan lampu Menara Berhenti menyala. Bila keping habis ketika roda di takik kedua, kereta terus melaju di atas bata kosong, menjauh tanpa akhir.",
+        "explanation": "Ini mesin $M$ dari naskah, dengan abjad $\\Sigma = \\{\\triangleright, 0, 1\\}$ dan himpunan keadaan $\\{q_0, q_1\\}$. Instruksinya tiga:\n$\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$: di $q_0$ membaca $1$, pindah ke $q_1$, biarkan $1$, geser kanan.\n$\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$: di $q_1$ membaca $0$, tetap di $q_1$, geser kanan.\n$\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$: di $q_1$ membaca $1$, kembali ke $q_0$, geser kanan.\nTidak ada instruksi untuk $\\langle q_0, 0 \\rangle$, jadi mesin berhenti bila di $q_0$ ia membaca petak kosong. $M$ berhenti pada masukan $n$ buah $1$ jika dan hanya jika $n$ genap.",
+        "formula": "M \\text{ berhenti pada } 1^n \\iff n \\text{ genap}",
+        "formulaCaption": "Mesin Genap: lampu menyala hanya untuk deretan keping yang genap."
+      },
+      {
+        "id": "sec-even-run",
+        "badge": "Contoh · Menjalankan Mesin Genap",
+        "title": "Dua Keping, Lalu Satu Keping",
+        "analogy": "Dila, cucu Bu Nur yang berumur sembilan tahun, menaruh dua keping di atas bata. Kereta kepala membaca keping pertama, berputar ke takik kedua, membaca keping kedua, kembali ke takik pertama, lalu sampai di bata kosong. Klik. Lampu menyala. Dila mengambil satu keping. Kereta membaca satu-satunya keping, berputar ke takik kedua, lalu melaju di atas bata kosong. Dila menunggu sampai kereta sudah jauh di ujung pagar. Lampu tak pernah menyala.",
+        "explanation": "Jalankan $M$ dengan konfigurasi dari Bab 31. Masukan $11$ memberi konfigurasi awal $\\langle \\triangleright 11, 1, q_0 \\rangle$:\n$\\langle \\triangleright 11, 1, q_0 \\rangle \\to \\langle \\triangleright 11, 2, q_1 \\rangle \\to \\langle \\triangleright 110, 3, q_0 \\rangle$.\nDi konfigurasi terakhir $M$ membaca $0$ dalam keadaan $q_0$, dan $\\delta(q_0, 0)$ tak terdefinisi, jadi $M$ berhenti dengan keluaran $11$.\nMasukan $1$ memberi $\\langle \\triangleright 1, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 100, 3, q_1 \\rangle \\to \\cdots$. Mesin terus membaca $0$ di keadaan $q_1$ dan terus bergeser ke kanan tanpa pernah berhenti.",
+        "formula": "\\langle \\triangleright 11, 1, q_0 \\rangle \\to \\langle \\triangleright 11, 2, q_1 \\rangle \\to \\langle \\triangleright 110, 3, q_0 \\rangle",
+        "formulaCaption": "Dua keping: tiga konfigurasi, lalu berhenti."
+      },
+      {
+        "id": "sec-rename",
+        "badge": "Contoh · Mesin M′",
+        "title": "Duku dan Durian",
+        "analogy": "Murid-murid Wak Dolah merakit mesin mereka sendiri di sisi pagar yang lain. Mereka menyebut takik pertama roda \"Duku\" dan takik kedua \"Durian\", dan keping tanah liat mereka sebut \"bata kecil\". Papan perintah mereka berbunyi: di Duku membaca bata kecil, pindah ke Durian dan geser kanan; di Durian membaca kosong, tetap Durian dan geser kanan; di Durian membaca bata kecil, kembali ke Duku dan geser kanan. Mereka yakin mesin mereka lain sama sekali.",
+        "explanation": "Naskah memberi mesin kedua, $M'$, dengan abjad $\\Sigma' = \\{\\triangleright, 0, A\\}$ dan himpunan keadaan $\\{s, h\\}$:\n$\\delta'(s, A) = \\langle h, A, R \\rangle$, $\\delta'(h, 0) = \\langle h, 0, R \\rangle$, $\\delta'(h, A) = \\langle s, A, R \\rangle$.\nInstruksinya sama dengan $M$. Satu-satunya perbedaan: $1$ diganti $A$, $q_0$ diganti $s$, dan $q_1$ diganti $h$. $M'$ berhenti pada sederet $n$ buah $A$ jika dan hanya jika $n$ genap.\nHati-hati: di sini $h$ hanyalah nama keadaan. Ia bukan keadaan berhenti; mesin $M'$ justru berhenti di $s$.",
+        "formula": "1 \\mapsto A, \\quad q_0 \\mapsto s, \\quad q_1 \\mapsto h",
+        "formulaCaption": "Tiga penggantian nama, tak satu pun perubahan kerja."
+      },
+      {
+        "id": "sec-same",
+        "badge": "Gagasan · Sama Asal Hanya Ganti Nama",
+        "title": "Dua Papan, Satu Mesin",
+        "analogy": "Bu Nur meminta kedua kelompok menjalankan mesin mereka pada masukan yang sama, sepuluh kali berturut-turut, dengan banyak keping yang berbeda-beda. Setiap kali, kedua lampu menyala bersamaan atau tidak menyala sama sekali. Setiap kali, kedua kereta berhenti di bata yang sama. \"Kalian merakit mesin yang sama,\" katanya. \"Kalian hanya menulis papan perintahnya dalam bahasa yang berbeda.\"",
+        "explanation": "Contoh ini berlaku umum. Kita boleh menganggap dua mesin Turing sama selama yang satu diperoleh dari yang lain dengan penggantian nama simbol dan keadaan seperti tadi. Mesin hasil ganti nama melewati konfigurasi yang bersesuaian langkah demi langkah, berhenti pada masukan yang bersesuaian, dan memberi keluaran yang bersesuaian.\nInilah yang membereskan kehalusan tadi. Mesin yang memakai bilangan real sebagai keadaan tetap bekerja persis seperti mesin yang keadaannya diberi nama lain. Yang ingin kita cacah adalah perilaku, bukan nama.",
+        "formula": "M \\text{ dan } M' \\text{ berhenti pada masukan yang bersesuaian, dengan keluaran yang bersesuaian}",
+        "formulaCaption": "Mesin dianggap sama bila yang satu hanyalah ganti nama dari yang lain."
+      },
+      {
+        "id": "sec-renaming-formal",
+        "badge": "Pengayaan · Ganti Nama yang Rapi",
+        "title": "Kamus Dua Kolom",
+        "analogy": "Bu Nur menulis kamus dua kolom di kertas: di kiri nama Ayu, di kanan nama murid Wak Dolah. $q_0$ dengan Duku, $q_1$ dengan Durian, keping dengan bata kecil, kosong dengan kosong, batu sudut dengan batu sudut. Lalu ia menerjemahkan papan Ayu baris demi baris memakai kamus itu. Hasilnya persis papan murid Wak Dolah.",
+        "explanation": "Naskah membiarkan \"penggantian nama\" sebagai gagasan intuitif. Bila ingin rapi, kita bisa merumuskannya begini (ini pengayaan): penggantian nama dari $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ ke $M' = \\langle Q', \\Sigma', q'_0, \\delta' \\rangle$ adalah sepasang bijeksi $\\pi \\colon Q \\to Q'$ dan $\\rho \\colon \\Sigma \\to \\Sigma'$ dengan $\\pi(q_0) = q'_0$, yang membawa $\\triangleright$ dan $0$ ke simbol awal dan simbol kosong padanannya, sedemikian sehingga untuk semua $q$, $\\sigma$:\n$\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ jika dan hanya jika $\\delta'(\\pi(q), \\rho(\\sigma)) = \\langle \\pi(q'), \\rho(\\sigma'), D \\rangle$.\nArah $D$ tidak diganti. Dengan induksi pada banyaknya langkah, mudah dilihat bahwa kedua mesin melewati konfigurasi yang bersesuaian.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\iff \\delta'(\\pi(q), \\rho(\\sigma)) = \\langle \\pi(q'), \\rho(\\sigma'), D \\rangle",
+        "formulaCaption": "Kamus nama yang menerjemahkan setiap baris papan perintah dengan setia."
+      },
+      {
+        "id": "sec-standard",
+        "badge": "Definisi · Mesin Baku",
+        "title": "Nomor Menggantikan Nama",
+        "analogy": "\"Kalau begitu,\" kata Bu Nur, \"kita lakukan seperti pada bata.\" Pada setiap bata yang akan dibongkar, ia menulis nomor dengan cat putih. Bata tidak lagi disebut \"bata pojok yang retak\" atau \"bata bergambar kecil\"; ia disebut nomornya. Untuk mesin, Bu Nur menetapkan: batu sudut adalah 1, petak kosong adalah 2, keping adalah 3. Takik roda keadaan pun dinomori 1, 2, 3, dan seterusnya.",
+        "explanation": "Kita bahkan boleh menganggap simbol dan keadaan mesin Turing sebagai bilangan bulat positif. Alih-alih $\\sigma_0$, pikirkan $1$; alih-alih $\\sigma_1$, pikirkan $2$; dan seterusnya. Simbol awal $\\triangleright$ menjadi $1$, simbol kosong $0$ menjadi $2$, dan seterusnya.\nMesin Turing yang keadaan dan simbolnya bilangan bulat positif boleh kita sebut mesin baku (standard machine). Naskah sendiri memberi catatan bahwa istilah \"mesin baku\" bukan istilah baku. Mulai sekarang kita hanya memikirkan mesin baku.",
+        "formula": "\\triangleright \\mapsto 1, \\quad 0 \\mapsto 2, \\quad 1 \\mapsto 3",
+        "formulaCaption": "Batu sudut, petak kosong, dan keping, kini hanya nomor.",
+        "image": "/images/mencacah-mesin-turing/section-nomor.webp",
+        "imageCaption": "Bata-bata candi yang baru dibongkar, berjajar di atas papan, masing-masing ditandai bulatan cat putih; di sebelahnya kereta kepala kuningan dengan roda keadaan bertakik dan tiga keping tanah liat."
+      },
+      {
+        "id": "sec-standard-even",
+        "badge": "Contoh · Mesin Genap Baku",
+        "title": "Mesin Genap di Buku Daftar",
+        "analogy": "Ayu menyalin papan perintah Mesin Genap ke kertas memakai nomor Bu Nur. \"Di takik 1 membaca 3, pindah ke takik 2, tulis 3, geser kanan.\" Murid Wak Dolah menyalin papan mereka dengan nomor yang sama. Kedua salinan itu ternyata huruf demi huruf identik. Wak Dolah menggaruk kepala. \"Jadi selama ini kita bertengkar soal nama buah.\"",
+        "explanation": "Dengan cara ini Mesin Genap menjadi mesin baku. Keadaannya $\\{1, 2\\}$ dengan keadaan awal $1$ (dari $q_0$), dan $2$ berasal dari $q_1$. Abjadnya $\\{1, 2, 3\\}$: $1$ untuk $\\triangleright$, $2$ untuk $0$, $3$ untuk $1$. Instruksinya:\n$\\delta(1, 3) = \\langle 2, 3, R \\rangle$, $\\delta(2, 2) = \\langle 2, 2, R \\rangle$, $\\delta(2, 3) = \\langle 1, 3, R \\rangle$.\nMesin $M$ dan $M'$ sama-sama menjadi mesin baku ini. Itulah gunanya: dua mesin yang hanya berbeda nama menjadi satu.",
+        "formula": "\\delta(1, 3) = \\langle 2, 3, R \\rangle,\\; \\delta(2, 2) = \\langle 2, 2, R \\rangle,\\; \\delta(2, 3) = \\langle 1, 3, R \\rangle",
+        "formulaCaption": "Mesin Genap baku: keadaan dan simbol hanya nomor."
+      },
+      {
+        "id": "sec-why-standard",
+        "badge": "Penjelasan · Cukup Mesin Baku",
+        "title": "Mengapa Mesin Baku Saja Cukup",
+        "analogy": "\"Tapi mesin dengan keadaan bernama bilangan real itu tadi?\" tanya Ayu. Bu Nur menjawab, \"Mesin itu juga hanya punya berhingga keadaan, betapa pun aneh namanya. Hitung keadaannya, beri nomor satu sampai sekian. Kerjanya tidak berubah.\" Ayu mengangguk pelan. Kumpulan nama memang tak terbatas, tetapi setiap mesin hanya memakai berhingga nama.",
+        "explanation": "Kita ingin menunjukkan bahwa himpunan mesin Turing terbilang. Dengan pertimbangan tadi, cukup menunjukkan bahwa himpunan mesin Turing baku terbilang.\nAlasannya: setiap mesin Turing, dengan keadaan dan simbol apa pun, hanya punya berhingga keadaan dan berhingga simbol. Beri nomor bilangan bulat positif pada keadaan-keadaannya dan pada simbol-simbolnya, dengan $\\triangleright$ menjadi $1$ dan $0$ menjadi $2$. Hasilnya adalah mesin baku yang hanya berbeda nama dari mesin semula, jadi berperilaku persis sama.",
+        "formula": "\\text{setiap } M \\;\\leadsto\\; \\text{mesin baku } M^{\\mathrm{b}} \\text{ yang berperilaku sama}",
+        "formulaCaption": "Berhingga nama, berhingga nomor: setiap mesin punya kembaran baku."
+      },
+      {
+        "id": "sec-description-plan",
+        "badge": "Penyandian · Urutan Daftar",
+        "title": "Satu Halaman untuk Satu Mesin",
+        "analogy": "Bu Nur menetapkan aturan menulis halaman Buku Daftar Mesin. Pertama banyaknya takik roda, lalu nomor takik-takiknya. Lalu banyaknya macam benda di atas bata, lalu nomor benda-bendanya. Lalu takik tempat roda diputar sebelum mesin dijalankan. Sesudah itu, baris-baris papan perintah. \"Tak boleh ada kata. Hanya nomor, dipisah koma.\"",
+        "explanation": "Misalkan diberi mesin baku $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$. Bagaimana mendeskripsikannya dengan deret berhingga bilangan bulat positif? Naskah menyusunnya begini. Pertama tulis banyaknya keadaan, lalu keadaan-keadaan itu sendiri. Lalu banyaknya simbol, lalu simbol-simbol itu sendiri. Lalu keadaan awal.\nIngat, semua ini bilangan bulat positif karena $M$ mesin baku. Yang tersisa adalah $\\delta$.",
+        "formula": "|Q|,\\; Q,\\; |\\Sigma|,\\; \\Sigma,\\; q_0,\\; \\text{lalu instruksi } \\delta",
+        "formulaCaption": "Urutan menulis halaman Buku Daftar Mesin."
+      },
+      {
+        "id": "sec-delta",
+        "badge": "Penyandian · δ sebagai Lima-Tupel",
+        "title": "Setiap Baris Perintah Menjadi Lima Nomor",
+        "analogy": "Setiap baris papan perintah berbunyi seperti kalimat lengkap: \"di takik ini, membaca ini, pindah ke takik itu, tulis itu, geser ke sana\". Lima bagian, lima nomor. Papan Mesin Genap punya tiga baris, jadi bagian perintahnya terdiri atas tiga kelompok lima nomor.",
+        "explanation": "Bagaimana dengan $\\delta$? Himpunan argumen yang mungkin, yaitu pasangan $\\langle q, \\sigma \\rangle$, berhingga karena $Q$ dan $\\Sigma$ berhingga. Jadi informasi dalam $\\delta$ hanyalah daftar berhingga semua lima-tupel\n$\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$,\ndan $d$ adalah bilangan yang menyandikan arah $D$. Satu lima-tupel untuk setiap pasangan tempat $\\delta$ terdefinisi; pasangan tempat $\\delta$ tak terdefinisi tidak ditulis.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\;\\leadsto\\; \\langle q, \\sigma, q', \\sigma', d \\rangle",
+        "formulaCaption": "Satu instruksi, lima bilangan bulat positif."
+      },
+      {
+        "id": "sec-direction",
+        "badge": "Penyandian · Arah sebagai Bilangan",
+        "title": "Tiga Takik di Pinggir Papan",
+        "analogy": "Arah gerak kereta kepala tadinya digambar sebagai panah di papan. Bu Nur menggantinya dengan takik: satu takik untuk kiri, dua takik untuk kanan, tiga takik untuk diam di tempat. Panah tak bisa ditulis di Buku Daftar; takik bisa dihitung.",
+        "explanation": "Arah $D$ adalah salah satu dari $L$ (kiri), $R$ (kanan), atau $N$ (diam), dan ketiganya bukan bilangan. Naskah menyandikannya, misalnya $1$ untuk $L$, $2$ untuk $R$, dan $3$ untuk $N$.\nPilihan sandi ini tidak istimewa. Yang penting hanyalah bahwa sandinya tetap dan berbeda untuk tiap arah, supaya deskripsi bisa dibaca balik.",
+        "formula": "d = \\begin{cases} 1 & D = L \\\\ 2 & D = R \\\\ 3 & D = N \\end{cases}",
+        "formulaCaption": "Kiri satu takik, kanan dua takik, diam tiga takik."
+      },
+      {
+        "id": "sec-even-code",
+        "badge": "Contoh · Deret Mesin Genap",
+        "title": "Dua Puluh Tiga Nomor",
+        "analogy": "Malam itu Bu Nur menulis halaman pertama Buku Daftar Mesin dengan tinta. Dua puluh tiga nomor dipisah koma. Di bawahnya, dengan pensil, ia menandai kelompok-kelompoknya: keadaan, simbol, keadaan awal, tiga baris perintah. Ayu memotretnya dan mengirimkannya kepada murid-murid Wak Dolah dengan pesan: \"Ini mesin kalian juga.\"",
+        "explanation": "Dengan cara ini setiap mesin Turing baku dideskripsikan oleh daftar berhingga bilangan bulat positif, yaitu sebagai deret $s_M \\in (\\mathbb{Z}^+)^*$. Misalnya, Mesin Genap baku disandikan oleh deret\n$2,\\; 1, 2,\\; 3,\\; 1, 2, 3,\\; 1,\\; 1, 3, 2, 3, 2,\\; 2, 2, 2, 2, 2,\\; 2, 3, 1, 3, 2$.\nBacaannya: $2$ keadaan, yaitu $1, 2$; $3$ simbol, yaitu $1, 2, 3$; keadaan awal $1$; lalu $\\langle 1, 3, 2, 3, 2 \\rangle$ untuk $\\delta(1, 3) = \\langle 2, 3, R \\rangle$, $\\langle 2, 2, 2, 2, 2 \\rangle$ untuk $\\delta(2, 2) = \\langle 2, 2, R \\rangle$, dan $\\langle 2, 3, 1, 3, 2 \\rangle$ untuk $\\delta(2, 3) = \\langle 1, 3, R \\rangle$.",
+        "formula": "2, \\underbrace{1, 2}_{Q}, 3, \\overbrace{1, 2, 3}^{\\Sigma}, 1, \\underbrace{1, 3, 2, 3, 2}_{\\delta(1,3) = \\langle 2,3,R \\rangle}, \\overbrace{2, 2, 2, 2, 2}^{\\delta(2,2) = \\langle 2,2,R \\rangle}, \\underbrace{2, 3, 1, 3, 2}_{\\delta(2,3) = \\langle 1,3,R \\rangle}",
+        "formulaCaption": "Halaman Mesin Genap di Buku Daftar, lengkap dengan tanda pensilnya."
+      },
+      {
+        "id": "sec-decode",
+        "badge": "Penjelasan · Membaca Balik",
+        "title": "Dari Halaman Kembali ke Pagar",
+        "analogy": "Ayu ingin menguji buku itu. Ia membuka halaman yang ditulis Bu Nur untuk mesin lain, mesin yang belum pernah ia lihat. Nomor pertama memberi tahu berapa takik roda, jadi ia tahu di mana daftar takik berakhir. Nomor sesudahnya memberi tahu berapa macam benda. Lalu satu nomor keadaan awal, dan sisanya ia potong per lima. Satu jam kemudian, mesin itu berjalan di atas pagar.",
+        "explanation": "Mengapa banyaknya keadaan dan simbol ditulis lebih dulu? Supaya deret bisa dibaca balik tanpa keraguan (penjelasan ini pengayaan). Dari suku pertama $k$ kita tahu bahwa $k$ suku berikutnya adalah keadaan. Suku sesudahnya, $m$, memberi tahu bahwa $m$ suku berikutnya adalah simbol. Satu suku lagi adalah keadaan awal. Sisanya, yang panjangnya harus kelipatan lima, dipotong menjadi lima-tupel instruksi.\nAkibatnya mesin bisa dipulihkan dari deskripsinya. Satu mesin bisa punya beberapa deskripsi, misalnya bila lima-tupelnya ditulis dalam urutan lain, tetapi setiap deskripsi menentukan tepat satu mesin.",
+        "formula": "s_M \\;\\longmapsto\\; M",
+        "formulaCaption": "Deskripsi bisa dirakit ulang menjadi mesinnya."
+      },
+      {
+        "id": "sec-posint-star",
+        "badge": "Ingatan · (ℤ⁺)* Terbilang",
+        "title": "Semua Deret Berhingga Bisa Didaftar",
+        "analogy": "Bu Nur membuka buku kedua yang lebih tebal: Buku Daftar Deret. Di sana ia berniat menulis semua deret nomor yang mungkin, bukan hanya yang berupa mesin. Aturannya: jumlahkan panjang deret dengan semua nomornya, sebut itu bobot. Deret berbobot kecil ditulis lebih dulu. Untuk setiap bobot hanya ada berhingga deret, jadi setiap deret kebagian halaman pada suatu saat.",
+        "explanation": "Kita tahu bahwa himpunan $(\\mathbb{Z}^+)^*$ semua deret berhingga bilangan bulat positif terbilang. Naskah merujuk ke soal di bab Ukuran Himpunan, bagian metode zig-zag Cantor.\nSatu cara melihatnya (pengayaan): untuk deret $\\langle a_1, \\dots, a_k \\rangle$, definisikan bobotnya $k + a_1 + \\dots + a_k$. Karena setiap $a_i \\geq 1$, deret berbobot $w$ punya panjang dan suku-suku yang tak lebih dari $w$, jadi hanya berhingga banyak. Daftar semua deret berbobot $2$, lalu berbobot $3$, lalu $4$, dan seterusnya. Setiap deret berhingga muncul di suatu tempat.",
+        "formula": "(\\mathbb{Z}^+)^* = \\bigcup_{k \\geq 0} (\\mathbb{Z}^+)^k \\text{ terbilang}",
+        "formulaCaption": "Deret ringan dulu, deret berat belakangan, tak ada yang terlewat.",
+        "image": "/images/mencacah-mesin-turing/section-daftar.webp",
+        "imageCaption": "Sebuah buku daftar bersampul kayu dan kuningan terbuka di atas meja kerja di bawah pohon duku, halamannya penuh deretan manik tanah liat yang dirangkai pada benang, bukan tulisan, dan halaman-halamannya bersambung menjadi pita yang menjulur ke pagar bata."
+      },
+      {
+        "id": "sec-proof-step1",
+        "badge": "Bukti · Langkah 1",
+        "title": "Halaman Mesin di Antara Halaman Deret",
+        "analogy": "Di Buku Daftar Deret, sebagian besar halaman berisi deret yang tak bisa dirakit menjadi mesin: panjangnya salah, atau nomornya menunjuk keadaan yang tak ada. Bu Nur memberi tanda bintang emas pada halaman yang benar-benar mesin. Halaman-halaman berbintang itu, dibaca berurutan, adalah daftar semua mesin baku.",
+        "explanation": "Teorema bagian ini akan dibuktikan dalam tiga langkah. Langkah pertama: himpunan deskripsi mesin Turing baku terbilang.\nHimpunan deskripsi itu adalah himpunan bagian dari $(\\mathbb{Z}^+)^*$, dan $(\\mathbb{Z}^+)^*$ terbilang. Himpunan bagian dari himpunan terbilang juga terbilang: lewati saja anggota daftar yang bukan deskripsi. Jadi himpunan deskripsi mesin baku terbilang.",
+        "formula": "\\{\\, s_M \\mid M \\text{ mesin baku} \\,\\} \\subseteq (\\mathbb{Z}^+)^*",
+        "formulaCaption": "Bintang emas di Buku Daftar Deret: halaman-halaman yang berupa mesin."
+      },
+      {
+        "id": "sec-proof-step2",
+        "badge": "Bukti · Langkah 2",
+        "title": "Setiap Pola yang Bisa Dikerjakan Punya Halaman",
+        "analogy": "Ayu menambahkan satu hal. \"Mesin Genap tidak menghitung fungsi apa pun yang total, karena ia tak berhenti pada masukan ganjil. Tapi mesin lain, misalnya yang menambah satu keping, berhenti untuk setiap masukan.\" Bu Nur menulis di samping halaman mesin seperti itu: pola apa yang ia kerjakan. Setiap pola yang bisa dikerjakan suatu mesin akhirnya tercatat di samping suatu halaman.",
+        "explanation": "Langkah kedua: himpunan fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ terbilang.\nSetiap fungsi terhitung-Turing dihitung oleh suatu mesin Turing, bahkan oleh banyak mesin. Dengan mengganti nama keadaan dan simbolnya menjadi bilangan bulat positif, khususnya $\\triangleright$ menjadi $1$, $0$ menjadi $2$, dan $1$ menjadi $3$, kita lihat bahwa setiap fungsi terhitung-Turing dihitung oleh mesin baku (masukan $1^n$ menjadi deret $n$ buah simbol $3$). Jadi dengan menyusuri daftar deskripsi mesin baku dan mencatat fungsi yang dihitung tiap mesin, kita mencacah semua fungsi terhitung-Turing, mungkin dengan pengulangan.",
+        "formula": "\\{\\, f \\colon \\mathbb{N} \\to \\mathbb{N} \\mid f \\text{ terhitung-Turing} \\,\\} \\text{ terbilang}",
+        "formulaCaption": "Pola yang bisa dikerjakan mesin sama banyaknya, paling banyak, dengan halaman."
+      },
+      {
+        "id": "sec-proof-step3",
+        "badge": "Bukti · Langkah 3",
+        "title": "Keinginan Lebih Banyak daripada Halaman",
+        "analogy": "Dila menulis keinginannya di buku tulis bergaris: \"Kalau ada nol keping, aku ingin satu keping. Kalau ada satu keping, aku ingin empat keping. Kalau dua, aku ingin nol.\" Ia terus menulis sampai ibunya memanggil makan. \"Keinginanku tak pernah habis,\" katanya. Bu Nur tersenyum. Satu keinginan Dila, yang menyebut jawaban untuk setiap banyak keping, adalah satu fungsi dari bilangan ke bilangan.",
+        "explanation": "Langkah ketiga: himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang. Naskah merujuk ke soal di bab Ukuran Himpunan, bagian reduksi: tunjukkan bahwa himpunan $X$ semua fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N}$ tak terbilang dengan memberi fungsi surjektif dari $X$ ke $\\mathbb{B}^\\omega$.\nSalah satu fungsi seperti itu (pengayaan): kirim $f$ ke barisan biner yang suku ke-$n$-nya $0$ bila $f(n) = 0$ dan $1$ bila $f(n) \\geq 1$. Setiap barisan biner adalah juga fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang dikirim ke dirinya sendiri, jadi fungsi ini surjektif. Bila $X$ terbilang, $\\mathbb{B}^\\omega$ pun terbilang, padahal $\\mathbb{B}^\\omega$ terbukti tak terbilang dengan argumen diagonal Cantor.",
+        "formula": "X = \\{\\, f \\mid f \\colon \\mathbb{N} \\to \\mathbb{N} \\,\\} \\twoheadrightarrow \\mathbb{B}^\\omega \\text{ tak terbilang}",
+        "formulaCaption": "Keinginan-keinginan Dila tak muat di buku mana pun."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Ada Fungsi yang Tak Dikerjakan Mesin Mana Pun",
+        "analogy": "Di ujung timur kawasan, di antara kebun durian, masih banyak gundukan tanah yang oleh warga disebut menapo: sisa bangunan bata yang belum digali. Bu Nur suka berkata bahwa daftarnya tak akan pernah memuat semua menapo. Malam itu, di bawah lampu Menara Berhenti, ia mengatakan hal yang sama tentang keinginan Dila. Ada pola keping yang tak dikerjakan mesin mana pun di Buku Daftar, dan bukan karena belum ada yang sempat merakitnya.",
+        "explanation": "Teorema. Ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing.\nBukti. Himpunan $(\\mathbb{Z}^+)^*$ terbilang, jadi himpunan deskripsi mesin Turing baku, sebagai himpunan bagiannya, juga terbilang. Setiap fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ dihitung oleh suatu mesin Turing, dan dengan mengganti nama keadaan dan simbolnya menjadi bilangan bulat positif, oleh suatu mesin baku. Jadi himpunan semua fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ juga terbilang.\nDi pihak lain, himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang. Bila semua fungsi terhitung oleh suatu mesin Turing, kita bisa mencacah himpunan semua fungsi dengan mendaftar semua deskripsi mesin Turing yang menghitungnya. Jadi ada fungsi yang tidak terhitung-Turing.",
+        "formula": "\\text{terhitung-Turing terbilang} \\;\\wedge\\; \\mathbb{N}^{\\mathbb{N}} \\text{ tak terbilang} \\implies \\exists f \\text{ tak terhitung-Turing}",
+        "formulaCaption": "Halaman terbilang, keinginan tak terbilang: pasti ada keinginan tanpa halaman.",
+        "image": "/images/mencacah-mesin-turing/section-menapo.webp",
+        "imageCaption": "Senja di Muaro Jambi: gundukan menapo berselimut rumput di antara pohon durian, pagar bata berel yang memanjang menjauh dan memudar menjadi siluet tinta, dan lampu emas Menara Berhenti yang menerangi satu gundukan yang tak bertanda."
+      },
+      {
+        "id": "sec-diagonal",
+        "badge": "Pengayaan · Fungsi yang Lolos",
+        "title": "Satu Keping Lebih di Halamannya Sendiri",
+        "analogy": "Dila ingin melihat menapo itu dengan matanya sendiri. Bu Nur menyusun daftar pola yang dikerjakan mesin-mesin di Buku Daftar: pola pertama, pola kedua, pola ketiga. Dila lalu menulis keinginan baru. Untuk masukan nol keping, ia ingin nol. Untuk masukan $n$ keping, dengan $n$ paling sedikit satu, ia ingin satu keping lebih banyak daripada yang dikerjakan pola ke-$n$ untuk $n$ keping. \"Pola pertama meleset di satu keping, pola kedua meleset di dua keping,\" katanya. \"Semua meleset di tempatnya sendiri.\"",
+        "explanation": "Bukti naskah cukup dengan perbandingan ukuran. Bila ingin melihat satu fungsi yang lolos (pengayaan), pakai diagonal. Fungsi terhitung-Turing terbilang, jadi ada pencacahan $f_1, f_2, f_3, \\dots$ untuk mereka. Definisikan\n$d(0) = 0$, dan $d(n) = f_n(n) + 1$ untuk $n \\geq 1$.\nMaka $d$ adalah fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$, dan untuk setiap $n \\geq 1$, $d(n) \\neq f_n(n)$, jadi $d \\neq f_n$. Fungsi $d$ tidak ada di daftar, sehingga tidak terhitung-Turing. Ini argumen yang sama dengan bukti bahwa barisan biner tak hingga tak terbilang.",
+        "formula": "d(n) = f_n(n) + 1 \\neq f_n(n) \\quad (n \\geq 1)",
+        "formulaCaption": "Keinginan diagonal Dila: berbeda dari setiap pola tepat di nomornya sendiri."
+      },
+      {
+        "id": "sec-trap-literal",
+        "badge": "Jebakan · Semua Mesin Secara Harfiah",
+        "title": "Yang Terbilang Adalah Mesin Baku",
+        "analogy": "Seorang mahasiswa yang berkunjung membaca catatan Ayu dan protes: \"Bukankah tadi dikatakan ada mesin untuk setiap bilangan real? Itu tak terbilang!\" Ayu menunjuk kamus dua kolom Bu Nur. \"Benar, kalau nama dihitung. Yang kami daftar bukan nama, melainkan mesin baku. Setiap mesin bernama aneh punya kembaran baku di buku ini.\"",
+        "explanation": "Kalimat \"himpunan semua mesin Turing terbilang\" harus dibaca dengan hati-hati. Secara harfiah, karena unsur keadaan boleh apa saja, kumpulan semua mesin Turing tidak terbilang. Yang terbilang adalah himpunan mesin baku, atau dengan kata lain mesin Turing bila mesin yang hanya berbeda nama dianggap sama.\nUntuk teorema bagian ini, versi baku sudah cukup. Teorema berbicara tentang fungsi yang dihitung, dan fungsi yang dihitung tidak berubah oleh penggantian nama.",
+        "formula": "\\text{mesin baku terbilang} \\quad\\text{vs.}\\quad \\text{mesin apa adanya: tidak}",
+        "formulaCaption": "Pisahkan pencacahan perilaku dari pencacahan nama."
+      },
+      {
+        "id": "sec-trap-nonconstructive",
+        "badge": "Jebakan · Tidak Menunjuk Satu Fungsi",
+        "title": "Tahu Ada, Belum Tahu yang Mana",
+        "analogy": "Wak Dolah bertanya, \"Jadi, keinginan mana yang tak bisa dikerjakan mesin? Sebutkan satu!\" Bu Nur tertawa. \"Hitungan saya hanya membuktikan bahwa keinginan seperti itu ada. Keinginan diagonal Dila memang lolos, tetapi untuk menuliskannya kita perlu daftar pola yang lengkap dulu. Pertanyaan yang lebih tajam, tentang satu soal yang jelas dan bernama, menunggu di bagian berikutnya.\"",
+        "explanation": "Bukti naskah adalah argumen kardinalitas. Ia menunjukkan bahwa fungsi yang tak terhitung-Turing pasti ada, tetapi tidak memberi satu fungsi tertentu yang rumusnya sederhana. Fungsi diagonal $d$ pada pengayaan tadi pun bergantung pada pencacahan $f_1, f_2, \\dots$ yang tidak kita tulis dengan jelas.\nBagian pengantar bab ini sudah memberi tahu kelanjutannya: kita juga bisa mendefinisikan fungsi dan masalah khusus yang bisa dibuktikan tak terhitung atau tak terputuskan. Contoh terkenalnya adalah masalah penghentian.",
+        "formula": "\\exists f \\text{ tak terhitung-Turing} \\quad\\text{(tanpa menunjuk } f \\text{ tertentu)}",
+        "formulaCaption": "Bukti hitungan menjamin keberadaan, bukan memberi nama."
+      },
+      {
+        "id": "sec-trap-codes",
+        "badge": "Jebakan · Bukan Setiap Deret Adalah Mesin",
+        "title": "Halaman Bersilang di Buku Daftar Deret",
+        "analogy": "Dila membuka Buku Daftar Deret secara acak dan menemukan halaman \"5, 1\". Ia mencoba membacanya sebagai mesin: lima keadaan, lalu... hanya ada satu nomor lagi. \"Ini rusak,\" katanya. Bu Nur memberinya tanda silang. \"Tidak apa-apa. Daftar deret boleh memuat sampah. Yang penting setiap mesin ada di sana.\"",
+        "explanation": "Tidak setiap anggota $(\\mathbb{Z}^+)^*$ adalah deskripsi mesin. Deret $5, 1$ terlalu pendek. Deret yang menyebut keadaan awal yang tak ada di daftar keadaan, atau yang lima-tupelnya memakai simbol yang tak ada di abjad, juga bukan deskripsi. Begitu pula deret yang punya dua lima-tupel untuk pasangan $\\langle q, \\sigma \\rangle$ yang sama, karena $\\delta$ harus fungsi.\nIni tidak mengganggu bukti. Kita hanya butuh bahwa deskripsi membentuk himpunan bagian dari $(\\mathbb{Z}^+)^*$, dan himpunan bagian dari himpunan terbilang tetap terbilang.",
+        "formula": "5, 1 \\in (\\mathbb{Z}^+)^* \\quad\\text{tetapi bukan deskripsi mesin}",
+        "formulaCaption": "Daftar deret boleh memuat halaman yang bukan mesin."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Penjelasan · Satu Fungsi, Banyak Mesin",
+        "title": "Pola yang Sama di Banyak Halaman",
+        "analogy": "Ayu menunjukkan bahwa Mesin Genap muncul di Buku Daftar lebih dari sekali: sekali dengan baris perintah urutan biasa, sekali lagi bila urutan barisnya ditukar, dan sekali lagi bila ditambah takik roda ketiga yang tak pernah dipakai. \"Satu pola, banyak halaman,\" katanya. Bu Nur tidak keberatan. Daftar yang berulang tetap daftar.",
+        "explanation": "Naskah mencatat bahwa setiap fungsi terhitung-Turing dihitung oleh banyak mesin. Akibatnya, menyusuri daftar deskripsi mesin dan mencatat fungsi yang dihitungnya menghasilkan pencacahan fungsi terhitung-Turing yang berulang.\nPencacahan yang berulang tetap pencacahan. Dalam bahasa bab Ukuran Himpunan: himpunan $A$ terbilang bila ada fungsi surjektif dari $\\mathbb{Z}^+$ ke $A$ (atau $A$ kosong); fungsi itu tidak harus injektif.",
+        "formula": "\\mathbb{Z}^+ \\twoheadrightarrow \\{\\, f \\mid f \\text{ terhitung-Turing} \\,\\}",
+        "formulaCaption": "Surjektif cukup; tak perlu satu halaman satu fungsi."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Latihan · Tanpa Mendaftar Keadaan",
+        "title": "Aturan Rapat Usulan Ayu",
+        "analogy": "Ayu bosan menulis daftar keadaan yang selalu \"1, 2, 3, ...\". \"Kenapa tidak kita sepakati saja: keadaan selalu dinomori dari 1 sampai sekian, berurutan, dan simbol juga dari 1 sampai sekian. Cukup tulis berapa banyaknya.\" Bu Nur bertanya balik, \"Bisakah setiap mesin dinomori dengan aturan rapat itu?\" Ayu berpikir, lalu mengangguk.",
+        "explanation": "Naskah menutup dengan soal: bisakah kamu memikirkan cara mendeskripsikan mesin Turing yang tidak menuntut keadaan dan simbol abjad didaftar secara eksplisit? Kamu boleh mendefinisikan pengertian mesin \"baku\" sendiri, tetapi jelaskan mengapa setiap mesin Turing bisa disimulasikan oleh mesin \"baku\" dalam arti barumu.\nPetunjuk: sebut mesin \"baku rapat\" bila keadaannya tepat $\\{1, \\dots, k\\}$ dengan keadaan awal $1$, dan simbolnya tepat $\\{1, \\dots, m\\}$ dengan $\\triangleright = 1$ dan $0 = 2$. Mesin seperti itu cukup dideskripsikan oleh $k$, $m$, lalu lima-tupelnya. Mengapa setiap mesin bisa diganti nama menjadi mesin baku rapat?",
+        "formula": "k,\\; m,\\; \\langle q, \\sigma, q', \\sigma', d \\rangle, \\dots",
+        "formulaCaption": "Usulan Ayu: hanya banyaknya, tanpa daftar."
+      },
+      {
+        "id": "sec-link",
+        "badge": "Tautan · Bab 30 dan Bab Ukuran Himpunan",
+        "title": "Tiga Bab Bertemu di Satu Halaman",
+        "analogy": "Ayu menempelkan tiga kertas di dinding gudang alat: satu dari pelajaran ukuran himpunan, satu dari pelajaran fungsi terhitung di bab sebelumnya, dan satu halaman Buku Daftar. \"Yang ini mengajari kita mendaftar, yang ini mengajari kita memberi nomor pada program, dan yang ini memberi nomor pada mesin,\" katanya. Ketiganya ternyata satu cerita.",
+        "explanation": "Bagian ini memakai dua hasil dari bab Ukuran Himpunan: $(\\mathbb{Z}^+)^*$ terbilang (metode zig-zag) dan himpunan fungsi $\\mathbb{N} \\to \\mathbb{N}$ tak terbilang (reduksi ke $\\mathbb{B}^\\omega$, yang tak terbilang lewat diagonal).\nKamu juga sudah bertemu gagasan memberi nomor pada program di Bab 30, Teori Komputabilitas: di sana setiap fungsi terhitung parsial punya indeks $e$ dan ditulis $\\varphi_e$. Yang baru di sini adalah bahwa penomoran itu dibangun langsung dari mesin pita: keadaan, simbol, dan instruksi ditulis sebagai bilangan, tanpa perlu fungsi rekursif.",
+        "formula": "\\text{bab Ukuran Himpunan} + \\text{deskripsi mesin} \\implies \\text{fungsi tak terhitung-Turing}",
+        "formulaCaption": "Bahan lama, bangunan baru."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Mesin Universal",
+        "title": "Satu Kereta untuk Semua Halaman",
+        "analogy": "Malam itu Ayu tak bisa tidur. Setiap mesin kini punya halaman, dan halaman hanyalah deret nomor. Deret nomor bisa diletakkan di atas bata sebagai keping. Bagaimana kalau ada satu kereta kepala yang membaca halaman mana pun dari pagar, lalu bekerja persis seperti mesin di halaman itu? Ia menggambar kereta itu di buku tulisnya sampai subuh.",
+        "explanation": "Kunci semua hasil negatif di bab ini, seperti kata pengantar bab, adalah bahwa kita bisa memberi nomor pada mesin Turing. Deskripsi sebuah mesin bisa menjadi masukan bagi mesin lain.\nBagian berikutnya membangun mesin Turing universal: satu mesin yang, diberi deskripsi mesin $M$ dan masukan $n$, bekerja seperti $M$ pada $n$. Sesudah itu datang masalah penghentian: tak ada mesin yang selalu bisa memutuskan apakah mesin bernomor tertentu berhenti pada masukan tertentu.",
+        "formula": "U(s_M, n) \\text{ bekerja seperti } M(n)",
+        "formulaCaption": "Halaman menjadi masukan: pintu ke mesin universal."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Buku Daftar Bu Nur",
+    "subtitle": "Sebuah cerpen tentang juru catat pemugaran yang menomori bata candi, perakit muda yang memasang rel di atas pagar bata, tukang bata tua yang menamai keadaan mesin dengan nama buah, dan seorang anak yang keinginannya tak muat di buku mana pun.",
+    "setting": "Kawasan Cagar Budaya Muaro Jambi, Kecamatan Maro Sebo, Kabupaten Muaro Jambi, pada musim duku: candi-candi bata merah di antara kebun duku dan durian warga, pagar keliling Candi Kedaton yang baru selesai dipugar, perahu ketek yang menyeberangi Batanghari, dan gundukan menapo yang belum digali di sela pepohonan. Di atas pagar keliling itu terpasang rel ulin dengan kereta kepala berangka kuningan, dan di sudutnya berdiri Menara Berhenti, menara bambu berlampu yang menyala ketika mesin di atas pagar berhenti. Di ujung pagar, kabut sungai membuat bata-bata seakan bersambung tanpa akhir.",
+    "backgroundImage": "/images/mencacah-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Musim duku sudah datang di Muaro Jambi. Pagi-pagi, perahu ketek menyeberangi Batanghari membawa keranjang-keranjang duku dari kebun ke tepi jalan. Di antara pohon-pohon itu berdiri candi-candi bata merah yang umurnya lebih dari seribu tahun. Bu Nurhayati sudah dua puluh tahun bekerja di sini sebagai juru catat pemugaran. Orang desa memanggilnya Bu Nur. Pekerjaannya sederhana dan teliti: sebelum sebuah dinding candi dibongkar untuk diperbaiki, ia menomori setiap batanya dengan cat putih, mencatat letaknya di buku, dan memastikan tak ada satu bata pun yang tertukar ketika dinding itu dipasang kembali.",
+      "Tahun ini pagar keliling Candi Kedaton selesai dipugar. Ayu, keponakan Bu Nur yang baru lulus SMK jurusan mekatronika, punya usul aneh. Ia ingin memasang rel kecil dari kayu ulin di sepanjang puncak pagar itu, lalu menjalankan kereta kepala di atasnya. Kereta itu berangka kuningan, dengan roda keadaan bertakik di dalamnya dan sebuah lengan kecil untuk mengambil atau menaruh keping tanah liat di atas bata. Setiap bata di puncak pagar adalah satu petak. Bata paling kiri, di sudut, diganti batu berukir sebagai tanda awal. Di sudut itu juga Ayu dan pemuda desa mendirikan Menara Berhenti, menara bambu dengan satu lampu yang menyala ketika kereta berhenti.",
+      "Mesin pertama Ayu ia sebut Mesin Genap. Papan perintahnya hanya tiga baris. Letakkan sederet keping di atas bata, jalankan kereta, dan lampu menara menyala hanya bila banyaknya keping genap. Bila ganjil, kereta melaju terus di atas bata-bata kosong, menjauh sampai hilang di kabut sungai, dan lampu tak pernah menyala. Anak-anak desa senang sekali. Setiap sore mereka datang membawa keping, menebak genap atau ganjil, lalu menunggu lampu. Dila, cucu Bu Nur yang berumur sembilan tahun, paling rajin. Ia mencatat setiap percobaan di buku tulis bergaris.",
+      "Di sisi pagar yang lain, murid-murid Wak Dolah merakit mesin mereka sendiri. Wak Dolah sudah tua. Sejak muda ia mencetak bata dari tanah liat tepi sungai, dan bata buatannya dipakai untuk menambal dinding-dinding candi yang hilang. Murid-muridnya tidak mau kalah dari Ayu. Mereka menamai takik roda keadaan mereka Duku dan Durian, dan keping tanah liat mereka sebut bata kecil. Mereka yakin mesin mereka lebih hebat. Ayu yakin mesinnya yang asli. Selama seminggu, kedua kelompok berdebat di warung kopi di depan gerbang kawasan, sampai kopi mereka dingin.",
+      "Bu Nur akhirnya turun tangan. Ia meminta kedua kelompok menjalankan mesin mereka berdampingan, dengan banyak keping yang sama, sepuluh kali berturut-turut. Dua keping, kedua lampu menyala. Tiga keping, kedua kereta melaju ke kabut. Enam keping, menyala. Satu keping, melaju. Setiap kali, kedua kereta berhenti di bata yang sama atau sama-sama tidak berhenti. Lalu Bu Nur menulis dua kolom di kertas. Di kiri nama-nama Ayu, di kanan nama-nama murid Wak Dolah. Takik pertama dengan Duku. Takik kedua dengan Durian. Keping dengan bata kecil. Ia menerjemahkan papan Ayu baris demi baris, dan hasilnya persis papan mereka.",
+      "\"Kalian merakit mesin yang sama,\" kata Bu Nur. \"Kalian hanya menulis papannya dalam bahasa yang berbeda.\" Wak Dolah tertawa sampai terbatuk. \"Jadi seminggu kita bertengkar soal nama buah.\" Tetapi ia lalu bertanya hal yang lebih sulit. Kalau nama tidak penting, orang boleh menamai keadaan dengan apa saja. Duku, Duku Kumpeh, Duku Kumpeh Ilir, nama bintang, nama sungai, bahkan bilangan-bilangan yang tak bisa ditulis habis. \"Kalau setiap nama dihitung mesin baru, bukumu tak akan pernah cukup, Nur.\" Bu Nur diam lama. Ia teringat bata-bata candi yang tak pernah ia sebut dengan nama, hanya dengan nomor.",
+      "Keesokan paginya, Bu Nur membawa buku baru bersampul kayu dan bersudut kuningan. Di halaman depan ia menulis: Buku Daftar Mesin. Aturannya ia tempel di dinding gudang alat. Batu sudut adalah 1, bata kosong adalah 2, keping adalah 3. Takik roda dinomori 1, 2, 3, dan seterusnya. Arah kiri satu takik, kanan dua takik, diam tiga takik. Setiap mesin ditulis di satu halaman sebagai deret nomor: banyaknya takik, nomor-nomor takiknya, banyaknya macam benda, nomor-nomor bendanya, takik awal, lalu setiap baris perintah sebagai lima nomor. Tak boleh ada kata.",
+      "Halaman pertama adalah Mesin Genap. Dua, satu, dua, tiga, satu, dua, tiga, satu, lalu tiga kelompok lima nomor. Dua puluh tiga nomor semuanya. Ayu memotret halaman itu dan mengirimkannya kepada murid-murid Wak Dolah dengan pesan singkat: ini mesin kalian juga. Malamnya, salah satu murid membalas dengan halaman mesin mereka yang sudah diterjemahkan ke nomor. Dua halaman itu sama, nomor demi nomor. Ayu lalu menguji buku itu dari arah sebaliknya. Ia membuka halaman mesin yang belum pernah ia lihat, membaca nomor-nomornya, merakit papan perintahnya, dan menjalankannya di atas pagar. Mesin itu bekerja.",
+      "Suatu sore, seorang mahasiswa dari kota Jambi yang sedang meneliti bata-bata bergambar di candi bertanya kepada Bu Nur. \"Ibu bilang buku ini bisa memuat semua mesin. Bagaimana Ibu tahu tak ada yang terlewat?\" Bu Nur membuka buku kedua yang lebih tebal, Buku Daftar Deret. Di sana ia berniat menulis semua deret nomor yang mungkin, ringan lebih dulu, berat belakangan. Bobot sebuah deret adalah panjangnya ditambah semua nomornya. Untuk setiap bobot hanya ada berhingga deret. Jadi setiap deret, sepanjang apa pun, kebagian halaman pada suatu saat. Halaman yang benar-benar mesin ia beri bintang emas. Yang bukan mesin ia beri tanda silang.",
+      "Mahasiswa itu belum puas. \"Tetapi buku itu hanya daftar mesin. Saya ingin tahu pola apa yang bisa dikerjakan mesin.\" Ayu yang menjawab. Pola yang dimaksud adalah aturan: untuk setiap banyak keping yang diletakkan di awal, berapa keping yang tersisa di pagar ketika lampu menyala. Mesin yang menambah satu keping, misalnya, mengerjakan pola \"n menjadi n tambah satu\" untuk setiap n. Mesin Genap tidak mengerjakan pola yang lengkap, karena untuk masukan ganjil ia tak pernah berhenti. Setiap pola yang dikerjakan sebuah mesin bisa dicatat di samping halaman mesin itu. Maka setiap pola yang bisa dikerjakan muncul di suatu halaman, mungkin di banyak halaman sekaligus.",
+      "Dila, yang sejak tadi duduk di tangga gudang, mendengarkan semuanya. Malam itu ia menulis keinginannya di buku tulis bergaris. Kalau ada nol keping, aku ingin satu keping. Kalau satu keping, aku ingin empat. Kalau dua, aku ingin nol. Kalau tiga, aku ingin sembilan. Ia terus menulis sampai ibunya memanggil makan, dan sesudah makan ia menulis lagi. \"Keinginanku tak pernah habis,\" katanya kepada Bu Nur. \"Apakah ada mesin yang bisa mengerjakannya?\" Bu Nur menjawab jujur bahwa ia tak tahu, untuk keinginan yang itu. Tetapi ia tahu satu hal yang lebih besar: keinginan seperti itu jauh lebih banyak daripada halaman.",
+      "Bu Nur menjelaskannya dengan cara yang pernah ia pelajari dari buku tentang ukuran himpunan. Bayangkan semua pola yang dikerjakan mesin sudah tersusun dalam daftar: pola pertama, pola kedua, pola ketiga, dan seterusnya. Sekarang tulis keinginan baru. Untuk nol keping, minta nol. Untuk satu keping, minta satu lebih banyak daripada yang dikerjakan pola pertama untuk satu keping. Untuk dua keping, minta satu lebih banyak daripada pola kedua untuk dua keping. Begitu seterusnya. Keinginan itu meleset dari pola pertama di satu keping, dari pola kedua di dua keping, dari setiap pola di nomornya sendiri. Keinginan itu tak ada di daftar. Tak ada mesin yang mengerjakannya.",
+      "Dila menatap pagar yang memanjang ke kabut. \"Jadi seperti menapo,\" katanya. Di sela kebun durian di ujung timur kawasan masih banyak gundukan tanah yang oleh warga disebut menapo, sisa bangunan bata yang belum pernah digali. Bu Nur sering berkata bahwa daftarnya tak akan pernah memuat semua menapo. Tetapi kali ini ia menggeleng pelan. \"Menapo belum didaftar karena kita belum sempat menggali. Keinginanmu tadi tak akan pernah masuk daftar, berapa pun lama kita bekerja. Bukan karena kurang rajin. Halaman memang terbilang, keinginan tidak.\"",
+      "Wak Dolah ikut mendengarkan dari bangku di bawah pohon duku. \"Jadi buku kalian itu kalah,\" katanya. Ayu menggeleng. Buku itu tidak kalah, katanya. Buku itu justru yang membuat kekalahan bisa dibuktikan. Tanpa nomor, tak ada yang bisa menghitung mesin. Dengan nomor, mereka tahu persis seberapa jauh mesin bisa pergi, dan bahwa ada yang lebih jauh lagi. Lalu Ayu menambahkan sesuatu yang membuat semua orang diam. Kalau setiap mesin hanyalah deret nomor, deret itu bisa diletakkan di atas bata sebagai keping. Dan kalau begitu, mungkin satu kereta bisa membaca halaman mana pun, lalu bekerja seperti mesin di halaman itu.",
+      "Malam itu, lampu Menara Berhenti menyala dan padam berganti-ganti ketika anak-anak terakhir menguji Mesin Genap sebelum pulang. Bu Nur menutup Buku Daftar Mesin dan menaruhnya di samping Buku Daftar Deret. Di halaman paling belakang buku tulisnya, Dila menulis satu baris dengan huruf besar: keinginan yang tidak ada di buku mana pun. Lalu ia menggambar sebuah menapo kecil di bawahnya. Di luar, perahu ketek terakhir menyeberangi Batanghari, dan bata-bata di puncak pagar berderet ke dalam kabut, satu petak, satu petak, satu petak lagi, seperti halaman-halaman yang tak pernah habis dihitung."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/mencacah-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Di warung kopi depan gerbang kawasan, Bu Nur menulis kamus dua kolom di atas kertas sementara Ayu dan murid-murid Wak Dolah membandingkan dua papan perintah kayu, dan Wak Dolah tertawa sambil memegang cangkir kopinya.",
+        "quote": "Kalian merakit mesin yang sama. Kalian hanya menulis papannya dalam bahasa yang berbeda."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/mencacah-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Dila duduk di tangga gudang alat dengan buku tulis bergarisnya, menunjuk ke arah pagar bata yang memanjang ke kabut, sementara Bu Nur memegang Buku Daftar Mesin yang terbuka di pangkuannya.",
+        "quote": "Keinginanku tak pernah habis. Apakah ada mesin yang bisa mengerjakannya?"
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bata-bata candi yang dinomori sebelum dibongkar",
+        "texConcept": "Deskripsi berhingga sebuah objek dengan bilangan",
+        "explanation": "Dinding yang dinomori bisa disimpan sebagai daftar dan dipasang kembali; mesin yang dideskripsikan bisa disimpan sebagai deret dan dirakit kembali."
+      },
+      {
+        "storyElement": "Puncak pagar keliling yang dibagi per bata, batu sudut di ujung kiri",
+        "texConcept": "Pita berpetak dengan simbol awal",
+        "formula": "\\triangleright\\, \\sigma_1 \\sigma_2 \\sigma_3 \\cdots",
+        "explanation": "Setiap bata adalah satu petak; batu sudut berukir memainkan peran simbol awal."
+      },
+      {
+        "storyElement": "Kereta kepala berangka kuningan di atas rel ulin",
+        "texConcept": "Kepala baca-tulis",
+        "explanation": "Kereta membaca satu petak, menaruh atau mengambil keping, lalu bergeser kiri, kanan, atau diam."
+      },
+      {
+        "storyElement": "Roda keadaan bertakik dan papan perintah",
+        "texConcept": "Himpunan keadaan dan fungsi transisi",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Roda menunjukkan keadaan; papan perintah adalah fungsi transisi parsial."
+      },
+      {
+        "storyElement": "Lampu Menara Berhenti",
+        "texConcept": "Mesin berhenti karena tak ada instruksi",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Lampu menyala ketika papan perintah tak punya baris untuk takik dan benda yang sedang dibaca."
+      },
+      {
+        "storyElement": "Mesin Genap Ayu",
+        "texConcept": "Mesin $M$ dari naskah",
+        "formula": "M \\text{ berhenti pada } 1^n \\iff n \\text{ genap}",
+        "explanation": "Tiga instruksi; mesin berhenti di keadaan awal tepat ketika banyaknya $1$ genap."
+      },
+      {
+        "storyElement": "Mesin Duku-Durian murid Wak Dolah",
+        "texConcept": "Mesin $M'$ hasil ganti nama",
+        "formula": "1 \\mapsto A,\\; q_0 \\mapsto s,\\; q_1 \\mapsto h",
+        "explanation": "Instruksinya sama dengan $M$; hanya nama simbol dan keadaannya diganti."
+      },
+      {
+        "storyElement": "Sepuluh percobaan berdampingan yang selalu sama hasilnya",
+        "texConcept": "Perilaku tak bergantung nama",
+        "explanation": "Mesin hasil ganti nama melewati konfigurasi yang bersesuaian dan berhenti pada masukan yang bersesuaian."
+      },
+      {
+        "storyElement": "Kamus dua kolom Bu Nur",
+        "texConcept": "Penggantian nama sebagai pasangan bijeksi (pengayaan)",
+        "formula": "\\pi \\colon Q \\to Q', \\quad \\rho \\colon \\Sigma \\to \\Sigma'",
+        "explanation": "Setiap baris papan diterjemahkan dengan kamus yang sama; rumusan bijeksi ini adalah pengayaan."
+      },
+      {
+        "storyElement": "\"Duku Kumpeh Ilir Sekali\" dan bilangan yang tak bisa ditulis habis",
+        "texConcept": "Unsur keadaan boleh apa saja",
+        "explanation": "Secara harfiah ada mesin untuk setiap bilangan real; kumpulan mesin apa adanya tidak terbilang."
+      },
+      {
+        "storyElement": "Aturan di dinding gudang: batu sudut 1, kosong 2, keping 3",
+        "texConcept": "Mesin baku",
+        "formula": "\\triangleright \\mapsto 1,\\; 0 \\mapsto 2,\\; 1 \\mapsto 3",
+        "explanation": "Keadaan dan simbol diganti bilangan bulat positif; cukup memikirkan mesin baku."
+      },
+      {
+        "storyElement": "Satu takik kiri, dua takik kanan, tiga takik diam",
+        "texConcept": "Sandi arah",
+        "formula": "L = 1,\\; R = 2,\\; N = 3",
+        "explanation": "Arah gerak dijadikan bilangan supaya seluruh deskripsi berupa deret bilangan."
+      },
+      {
+        "storyElement": "Setiap baris papan menjadi lima nomor",
+        "texConcept": "Instruksi sebagai lima-tupel",
+        "formula": "\\langle q, \\sigma, q', \\sigma', d \\rangle",
+        "explanation": "Satu lima-tupel untuk setiap pasangan tempat $\\delta$ terdefinisi."
+      },
+      {
+        "storyElement": "Halaman pertama: dua puluh tiga nomor",
+        "texConcept": "Deskripsi Mesin Genap baku",
+        "formula": "2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2",
+        "explanation": "Deret $s_M \\in (\\mathbb{Z}^+)^*$ yang naskah berikan untuk Mesin Genap baku."
+      },
+      {
+        "storyElement": "Ayu merakit mesin dari halaman yang belum pernah ia lihat",
+        "texConcept": "Deskripsi bisa dibaca balik",
+        "explanation": "Pengayaan: karena banyaknya keadaan dan simbol ditulis lebih dulu, deret menentukan tepat satu mesin."
+      },
+      {
+        "storyElement": "Buku Daftar Deret, ringan lebih dulu",
+        "texConcept": "$(\\mathbb{Z}^+)^*$ terbilang",
+        "formula": "(\\mathbb{Z}^+)^* \\text{ terbilang}",
+        "explanation": "Urutan menurut bobot (panjang ditambah jumlah suku) adalah salah satu pencacahan; naskah merujuk ke metode zig-zag."
+      },
+      {
+        "storyElement": "Bintang emas dan tanda silang di Buku Daftar Deret",
+        "texConcept": "Himpunan bagian dari himpunan terbilang terbilang",
+        "explanation": "Deskripsi mesin baku adalah himpunan bagian dari $(\\mathbb{Z}^+)^*$; deret yang bukan mesin dilewati."
+      },
+      {
+        "storyElement": "Pola yang dicatat di samping halaman mesin",
+        "texConcept": "Fungsi terhitung-Turing terbilang",
+        "formula": "\\{ f \\mid f \\text{ terhitung-Turing} \\} \\text{ terbilang}",
+        "explanation": "Setiap fungsi terhitung-Turing dihitung oleh suatu mesin baku, jadi muncul di samping suatu halaman."
+      },
+      {
+        "storyElement": "Keinginan Dila yang tak pernah habis",
+        "texConcept": "Fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$, yang tak terbilang banyaknya",
+        "formula": "\\mathbb{N}^{\\mathbb{N}} \\text{ tak terbilang}",
+        "explanation": "Satu keinginan adalah satu fungsi; himpunan semua fungsi seperti itu tidak terbilang."
+      },
+      {
+        "storyElement": "Keinginan diagonal: satu keping lebih di nomornya sendiri",
+        "texConcept": "Fungsi diagonal (pengayaan)",
+        "formula": "d(n) = f_n(n) + 1",
+        "explanation": "Berbeda dari setiap fungsi terhitung-Turing di masukan bernomor sama, jadi tak terhitung-Turing."
+      },
+      {
+        "storyElement": "\"Halaman memang terbilang, keinginan tidak\"",
+        "texConcept": "Teorema: ada fungsi yang tak terhitung-Turing",
+        "formula": "\\exists f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ tak terhitung-Turing}",
+        "explanation": "Inti bagian ini, dibuktikan dengan membandingkan ukuran dua himpunan."
+      },
+      {
+        "storyElement": "Menapo yang belum digali vs. keinginan yang tak pernah masuk daftar",
+        "texConcept": "Belum ditemukan vs. mustahil didaftar",
+        "explanation": "Fungsi tak terhitung-Turing tidak lolos karena kurang usaha, melainkan karena ukuran."
+      },
+      {
+        "storyElement": "Satu kereta yang membaca halaman mana pun",
+        "texConcept": "Gagasan mesin Turing universal",
+        "explanation": "Deskripsi mesin bisa menjadi masukan mesin lain; ini dibangun di bagian berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Tupai Pencatat dan Tarian Para Kunang",
+    "subtitle": "Dongeng ceria tentang seekor tupai yang menomori setiap daun tarian di halaman candi, dua burung yang bertengkar soal nama langkah, dan kunang-kunang kecil yang meminta tarian yang tak ada di daun mana pun",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Daun-Daun Tarian",
+        "text": "Di halaman candi bata yang hangat, di bawah pohon durian, para hewan suka menari. Setiap tarian ditulis di sehelai daun: lompat, putar, diam, lompat lagi. Tupai Tasi tugasnya menjaga daun-daun itu. Setiap daun ia beri nomor dengan getah. Daun satu, daun dua, daun tiga. \"Kalau daun-daunnya bernomor,\" kata Tupai Tasi, \"tak ada tarian yang hilang. Siapa pun bisa menari lagi dari daunnya.\"",
+        "image": "/images/mencacah-mesin-turing/fabel-1.webp",
+        "parentTip": "Memberi nomor membantu kita mengingat dan menemukan kembali. Ajak anak menomori mainannya satu per satu, lalu minta ia mencari mainan nomor tiga."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lompat atau Loncat?",
+        "text": "Burung Murai dan Burung Kacer bertengkar. \"Tarianku lompat, putar, lompat!\" kata Murai. \"Tarianku loncat, pusing, loncat, dan jauh lebih bagus!\" kata Kacer. Tupai Tasi meminta mereka menari bersama. Lompat dan loncat, sama tingginya. Putar dan pusing, sama arahnya. \"Kalian menari tarian yang sama,\" kata Tupai Tasi. \"Hanya namanya yang berbeda.\" Murai dan Kacer saling pandang, lalu tertawa.",
+        "image": "/images/mencacah-mesin-turing/fabel-2.webp",
+        "parentTip": "Benda yang sama bisa punya nama berbeda di tempat berbeda. Tanyakan kepada anak: apa nama lain untuk ibu, kakek, atau air di bahasa yang ia kenal?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Semua Daun Kebagian Nomor",
+        "text": "Kura-Kura Tua bertanya, \"Tasi, apakah semua tarian di dunia bisa kau beri nomor?\" Tupai Tasi berpikir. Setiap tarian ditulis di sehelai daun, dan setiap daun berisi langkah yang ada habisnya. \"Bisa,\" katanya. \"Tarian pendek dulu, tarian panjang belakangan. Setiap tarian di daun pasti kebagian nomor, cepat atau lambat.\" Kura-Kura Tua mengangguk pelan-pelan.",
+        "image": "/images/mencacah-mesin-turing/fabel-3.webp",
+        "parentTip": "Ajak anak menyusun benda dari yang terkecil ke yang terbesar. Daftar yang rapi memastikan tak ada yang terlewat."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Permintaan Kunang Kecil",
+        "text": "Malam tiba, dan Kunang Kecil terbang mendekat. \"Aku mau tarian istimewa,\" katanya. \"Di malam pertama, lain dari tarian daun satu. Di malam kedua, lain dari tarian daun dua. Di malam ketiga, lain dari tarian daun tiga. Begitu terus, setiap malam!\" Tupai Tasi mencari di antara semua daun. Daun satu salah di malam pertama. Daun dua salah di malam kedua. Setiap daun salah di malamnya sendiri.",
+        "image": "/images/mencacah-mesin-turing/fabel-4.webp",
+        "parentTip": "Kunang Kecil selalu meminta yang berbeda dari daun bernomor sama dengan malamnya. Mainkan bersama: kamu sebut warna, anak sengaja memilih warna lain. Bisakah daftar warnamu menebak semua pilihannya?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tarian di Langit Malam",
+        "text": "\"Tarianmu tidak ada di daun mana pun,\" kata Tupai Tasi. Kunang Kecil tidak sedih. Ia terbang ke langit dan menari sendiri, berkelip di sini, berkelip di sana. Semua hewan menonton. \"Daun-daun kita banyak sekali,\" kata Kura-Kura Tua, \"tetapi keinginan selalu lebih banyak lagi.\" Malam itu semua menari, ada yang dari daun, ada yang dari hati.",
+        "image": "/images/mencacah-mesin-turing/fabel-5.webp",
+        "parentTip": "Tidak semua hal bisa ditulis dalam daftar, dan itu tidak apa-apa. Ajak anak membayangkan satu hal yang ia inginkan dan belum pernah ada di buku cerita mana pun."
+      }
+    ],
+    "moral": "Nama yang berbeda tidak membuat tarian berbeda. Semua tarian yang ditulis di daun bisa diberi nomor, tetapi keinginan selalu lebih banyak daripada daun: ada tarian yang tak tercatat di daun mana pun."
+  },
+  "poem": {
+    "title": "Syair Bata Bernomor",
+    "subtitle": "Sepuluh bait syair Melayu tentang bata yang dinomori sebelum dibongkar, mesin yang hanya berbeda nama, halaman-halaman Buku Daftar, dan keinginan yang tak muat di buku mana pun",
+    "image": "/images/mencacah-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Muaro Jambi candi berdiri,",
+          "bata merah seribu tahun lebih lagi,",
+          "sebelum dibongkar dinomori dahulu,",
+          "supaya berdiri seperti yang lalu."
+        ]
+      },
+      {
+        "lines": [
+          "Di atas pagar rel ulin dipasang,",
+          "kereta kuningan berjalan pelan,",
+          "membaca keping di bata seorang,",
+          "geser ke kanan, petak demi petak jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Mesin Genap tiga perintahnya,",
+          "keping genap lampu menyala,",
+          "keping ganjil terus berkelana,",
+          "ke dalam kabut tiada habisnya."
+        ]
+      },
+      {
+        "lines": [
+          "Duku dan Durian nama roda,",
+          "bata kecil nama kepingnya,",
+          "dijalankan sama, berhenti sama,",
+          "hanya papannya lain bahasa."
+        ]
+      },
+      {
+        "lines": [
+          "Nama boleh bintang, boleh sungai,",
+          "boleh bilangan yang tak bertepi,",
+          "kerja mesin tetaplah sama,",
+          "nama ditanggalkan, nomor diberi."
+        ]
+      },
+      {
+        "lines": [
+          "Batu sudut satu, kosong dua,",
+          "keping tiga, takik pun bernomor,",
+          "kiri satu, kanan dua,",
+          "diam tiga, lengkaplah jalur."
+        ]
+      },
+      {
+        "lines": [
+          "Dua puluh tiga nomor sebaris,",
+          "satu halaman satu mesin,",
+          "dari halaman dibaca habis,",
+          "dirakit ulang serupa yakin."
+        ]
+      },
+      {
+        "lines": [
+          "Deret ringan ditulis dahulu,",
+          "deret berat menyusul kemudian,",
+          "setiap deret kebagian waktu,",
+          "halaman pun terbilang berurutan."
+        ]
+      },
+      {
+        "lines": [
+          "Keinginan anak tiada habis,",
+          "untuk tiap keping satu jawaban,",
+          "lebih banyak dari halaman ditulis,",
+          "tak terbilang segala keinginan."
+        ]
+      },
+      {
+        "lines": [
+          "Satu keping lebih di nomor sendiri,",
+          "pola ke berapa pun meleset jua,",
+          "ada menapo tak tercatat lagi,",
+          "fungsi tanpa mesin pasti ada."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk syair Melayu, bait empat baris yang berima sama dan biasa dibacakan berirama dalam tradisi Melayu, termasuk di Jambi. Syair cocok untuk penalaran yang berjalan selangkah demi selangkah: setiap bait membawa satu gagasan, dan rima yang sama menjaga pendengar tetap di jalur. Bait pertama sampai ketiga memperkenalkan pita, kepala, dan Mesin Genap. Bait keempat dan kelima membahas penggantian nama dan kehalusan bahwa nama boleh apa saja. Bait keenam dan ketujuh menyusun mesin baku dan deskripsinya. Bait kedelapan sampai kesepuluh menempuh bukti: deret terbilang, fungsi tak terbilang, dan menapo yang tak pernah masuk daftar."
+  },
+  "verse": {
+    "surahTitle": "Bata yang Bernomor",
+    "subtitle": "Sembilan ayat alegoris tentang mesin yang ditulis habis, nama yang ditanggalkan, halaman yang terbilang, dan keinginan yang lebih luas daripada buku",
+    "invocation": "Dengan ketelitian juru catat yang menomori bata sebelum membongkar dinding, dan kerendahan hati yang mengakui bahwa daftar mana pun ada batasnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin di atas pagar. Rodanya bertakik sedikit, bendanya sedikit, perintahnya sedikit. Yang panjang hanyalah jalannya, dan jalan bukan bagian dari mesin.",
+        "gloss": "$Q$ dan $\\Sigma$ berhingga, dan $\\delta$ terdefinisi pada berhingga pasangan; pita bukan bagian dari deskripsi mesin."
+      },
+      {
+        "number": 2,
+        "text": "Dua kelompok memberi nama yang berlainan kepada takik dan keping, lalu bertengkar. Tetapi keduanya berhenti di bata yang sama dan berjalan ke kabut yang sama.",
+        "gloss": "$M$ dan $M'$ hanya berbeda nama: $1 \\mapsto A$, $q_0 \\mapsto s$, $q_1 \\mapsto h$; perilakunya sama."
+      },
+      {
+        "number": 3,
+        "text": "Ketahuilah, nama boleh dipungut dari mana saja, dari bintang, dari sungai, dari bilangan yang tak habis ditulis. Bila setiap nama dihitung, tak ada buku yang cukup.",
+        "gloss": "Secara harfiah ada mesin Turing untuk setiap bilangan real; kumpulan mesin apa adanya tidak terbilang."
+      },
+      {
+        "number": 4,
+        "text": "Maka tanggalkanlah nama dan berilah nomor, sebagaimana bata dinomori sebelum dinding dibongkar. Batu sudut satu, kosong dua, keping tiga.",
+        "gloss": "Mesin baku: keadaan dan simbol bilangan bulat positif, dengan $\\triangleright = 1$, $0 = 2$, $1 = 3$."
+      },
+      {
+        "number": 5,
+        "text": "Tulislah setiap perintah sebagai lima nomor: dari mana, membaca apa, ke mana, menulis apa, ke arah mana. Dan tulislah seluruh mesin di satu halaman.",
+        "gloss": "Lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$; deskripsi $s_M \\in (\\mathbb{Z}^+)^*$."
+      },
+      {
+        "number": 6,
+        "text": "Halaman-halaman itu dapat disusun, yang ringan lebih dulu, yang berat kemudian, dan tak satu pun tertinggal di luar urutan.",
+        "gloss": "$(\\mathbb{Z}^+)^*$ terbilang, jadi himpunan deskripsi mesin baku, sebagai himpunan bagiannya, juga terbilang."
+      },
+      {
+        "number": 7,
+        "text": "Setiap pola yang dapat dikerjakan mesin tercatat di samping suatu halaman, kadang di banyak halaman. Maka pola-pola yang dapat dikerjakan pun dapat disusun berurutan.",
+        "gloss": "Setiap fungsi terhitung-Turing dihitung oleh mesin baku; himpunan fungsi terhitung-Turing terbilang."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi keinginan, satu jawaban bagi setiap bilangan sampai tak berujung, lebih banyak daripada halaman mana pun. Tak ada urutan yang memuat semuanya.",
+        "gloss": "Himpunan semua fungsi $\\mathbb{N} \\to \\mathbb{N}$ tidak terbilang."
+      },
+      {
+        "number": 9,
+        "text": "Maka pastilah ada keinginan yang tak dikerjakan mesin mana pun. Bukan karena pembuat mesin malas, melainkan karena halaman terbilang dan keinginan tidak.",
+        "gloss": "Teorema: ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing."
+      }
+    ],
+    "closingReflection": "Ada ketenangan dalam sebuah daftar. Bu Nur tahu bahwa setiap bata Candi Kedaton punya nomor, dan bahwa dinding itu bisa berdiri lagi dari bukunya. Bagian ini memberi ketenangan yang sama untuk mesin Turing: setiap mesin, betapa pun aneh namanya, punya halaman. Tetapi justru karena daftarnya rapi, kita bisa melihat dengan jelas apa yang tak pernah masuk ke dalamnya. Keinginan, satu jawaban untuk setiap bilangan, terlalu banyak untuk halaman mana pun. Itu bukan kegagalan para perakit. Itu ukuran dunia. Dan sesudah tahu ukurannya, kita bisa mulai bertanya tentang menapo-menapo tertentu: soal yang jelas, bernama, dan tetap tak terjangkau."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apakah Setiap Pola Punya Mesin?",
+    "setting": "Di bangku kayu di bawah pohon duku, di halaman Candi Kedaton, Muaro Jambi, pada sore musim duku. Kereta kepala berangka kuningan berhenti di atas pagar bata, lampu Menara Berhenti baru saja menyala, dan Buku Daftar Mesin terbuka di pangkuan sang murid.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah mesin di atas pagar itu. Pitanya bata yang memanjang sampai ke kabut. Menurutmu, untuk menuliskan mesin itu selengkapnya, perlukah kita menulis tanpa akhir?",
+        "choices": [
+          {
+            "label": "Tidak. Pita memang panjang, tetapi mesinnya sendiri hanya punya berhingga keadaan, berhingga simbol, dan berhingga instruksi.",
+            "nextId": "t2",
+            "insight": "Tepat. $Q$ dan $\\Sigma$ berhingga, dan $\\delta$ hanya terdefinisi pada berhingga pasangan $\\langle q, \\sigma \\rangle$. Pita adalah tempat kerja, bukan bagian dari mesin."
+          },
+          {
+            "label": "Ya, karena pitanya tak berujung.",
+            "nextId": "t2",
+            "insight": "Pita memang tak berujung ke kanan, tetapi isi pita adalah masukan, bukan mesin. Yang mendeskripsikan mesin hanyalah $\\langle Q, \\Sigma, q_0, \\delta \\rangle$, dan semuanya berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila setiap mesin bisa ditulis habis, bolehkah kita langsung berkata bahwa himpunan semua mesin Turing terbilang?",
+        "choices": [
+          {
+            "label": "Belum tentu. Definisi mesin tidak membatasi benda apa yang boleh menjadi keadaan. Ada mesin untuk setiap bilangan real.",
+            "nextId": "t3",
+            "insight": "Bagus sekali. Inilah kehalusan yang ditunjuk naskah. Secara harfiah, kumpulan semua mesin apa adanya tidak terbilang, karena keadaannya boleh bilangan real mana saja."
+          },
+          {
+            "label": "Boleh, karena setiap mesin berhingga.",
+            "nextId": "t3",
+            "insight": "Hampir. Berhingga saja belum cukup: himpunan semua himpunan satu anggota $\\{x\\}$ dengan $x$ bilangan real pun berisi benda-benda berhingga, tetapi tak terbilang. Kita perlu mengatasi soal nama."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Ayu punya mesin dengan keadaan $q_0, q_1$ dan simbol $1$. Murid Wak Dolah punya mesin yang sama persis, tetapi keadaannya $s, h$ dan simbolnya $A$. Apakah mereka dua mesin yang berbeda?",
+        "choices": [
+          {
+            "label": "Sebagai tupel, ya berbeda. Tetapi kerjanya sama: yang satu hanyalah ganti nama dari yang lain.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah berkata kita boleh menganggap mesin-mesin itu sama, selama yang satu diperoleh dari yang lain dengan penggantian nama simbol dan keadaan."
+          },
+          {
+            "label": "Berbeda, karena di mesin kedua ada keadaan bernama $h$, dan $h$ berarti berhenti.",
+            "nextId": "t4",
+            "insight": "Hati-hati: di sini $h$ hanyalah nama. Mesin $M'$ justru berhenti di keadaan $s$, sama seperti $M$ berhenti di $q_0$. Nama tidak memberi arti apa-apa pada mesin."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kalau nama tidak penting, nama apa yang paling praktis untuk keadaan dan simbol?",
+        "choices": [
+          {
+            "label": "Bilangan bulat positif. $\\triangleright$ menjadi $1$, $0$ menjadi $2$, $1$ menjadi $3$, dan keadaan dinomori $1, 2, \\dots$",
+            "nextId": "t5",
+            "insight": "Benar. Naskah menyebut mesin seperti itu mesin baku, dan sejak itu hanya memikirkan mesin baku."
+          },
+          {
+            "label": "Huruf Latin, karena lebih mudah dibaca.",
+            "nextId": "t5",
+            "insight": "Mudah dibaca manusia, tetapi kita ingin menulis seluruh mesin sebagai deret bilangan. Bilangan bulat positif membuat seluruh deskripsi menjadi anggota $(\\mathbb{Z}^+)^*$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apakah setiap mesin Turing, dengan nama-nama seaneh apa pun, bisa diganti nama menjadi mesin baku?",
+        "choices": [
+          {
+            "label": "Bisa. Setiap mesin hanya memakai berhingga keadaan dan simbol, jadi semuanya bisa dinomori.",
+            "nextId": "t6",
+            "insight": "Tepat. Himpunan nama yang mungkin memang tak terbatas, tetapi setiap mesin hanya memakai berhingga di antaranya. Maka cukup membuktikan bahwa himpunan mesin baku terbilang."
+          },
+          {
+            "label": "Tidak, karena mesin dengan keadaan bilangan real tak bisa dinomori.",
+            "nextId": "t6",
+            "insight": "Mesin itu punya berhingga keadaan, misalnya dua bilangan real. Beri nomor $1$ dan $2$ pada keduanya. Yang tak bisa dinomori adalah himpunan semua bilangan real, bukan himpunan keadaan satu mesin."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang tulislah mesin baku sebagai deret. Apa saja yang perlu ditulis, dan dalam urutan apa?",
+        "choices": [
+          {
+            "label": "Banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbol-simbolnya, keadaan awal, lalu setiap instruksi sebagai lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$.",
+            "nextId": "t7",
+            "insight": "Persis susunan naskah. Arah $D$ disandikan sebagai bilangan $d$, misalnya $1$ untuk $L$, $2$ untuk $R$, $3$ untuk $N$."
+          },
+          {
+            "label": "Cukup instruksinya saja.",
+            "nextId": "t7",
+            "insight": "Instruksi memang inti mesin, tetapi kita juga perlu tahu keadaan awalnya, dan naskah juga mendaftar keadaan dan simbol. Soal di akhir naskah justru mengajak mencari cara yang lebih hemat."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mesin Genap baku punya $\\delta(1, 3) = \\langle 2, 3, R \\rangle$, $\\delta(2, 2) = \\langle 2, 2, R \\rangle$, dan $\\delta(2, 3) = \\langle 1, 3, R \\rangle$. Apa deretnya?",
+        "choices": [
+          {
+            "label": "$2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2$",
+            "nextId": "t8",
+            "insight": "Benar: dua keadaan $1, 2$; tiga simbol $1, 2, 3$; keadaan awal $1$; lalu tiga lima-tupel dengan $R = 2$."
+          },
+          {
+            "label": "$1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2$",
+            "nextId": "t8",
+            "insight": "Itu hanya bagian instruksinya. Di depannya masih ada $2, 1, 2, 3, 1, 2, 3, 1$: banyaknya keadaan, keadaan, banyaknya simbol, simbol, dan keadaan awal."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Semua deret seperti itu adalah anggota $(\\mathbb{Z}^+)^*$. Apa yang kita ketahui tentang ukuran $(\\mathbb{Z}^+)^*$, dan apa akibatnya bagi deskripsi mesin?",
+        "choices": [
+          {
+            "label": "$(\\mathbb{Z}^+)^*$ terbilang, jadi himpunan deskripsi mesin baku, sebagai himpunan bagiannya, juga terbilang.",
+            "nextId": "t9",
+            "insight": "Tepat. Tidak setiap deret adalah deskripsi, tetapi himpunan bagian dari himpunan terbilang tetap terbilang."
+          },
+          {
+            "label": "$(\\mathbb{Z}^+)^*$ tak terbilang, karena panjang deretnya tak dibatasi.",
+            "nextId": "t9",
+            "insight": "Panjangnya memang tak dibatasi, tetapi setiap deret berhingga. Urutkan menurut panjang ditambah jumlah suku: setiap bobot hanya punya berhingga deret. Jadi $(\\mathbb{Z}^+)^*$ terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana dengan fungsi-fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang terhitung-Turing?",
+        "choices": [
+          {
+            "label": "Setiap fungsi seperti itu dihitung oleh suatu mesin baku, jadi himpunannya juga terbilang, mungkin dengan pengulangan.",
+            "nextId": "t10",
+            "insight": "Benar. Satu fungsi bisa dihitung banyak mesin, tetapi pencacahan yang berulang tetap pencacahan."
+          },
+          {
+            "label": "Tidak terbilang, karena satu fungsi dihitung oleh banyak sekali mesin.",
+            "nextId": "t10",
+            "insight": "Banyaknya mesin untuk satu fungsi justru tidak menambah banyaknya fungsi. Fungsi terhitung-Turing paling banyak sebanyak deskripsi mesin, jadi terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$, yang terhitung maupun tidak?",
+        "choices": [
+          {
+            "label": "Tak terbilang. Bab Ukuran Himpunan menunjukkannya dengan reduksi ke barisan biner tak hingga.",
+            "nextId": "t11",
+            "insight": "Tepat. Ada fungsi surjektif dari himpunan itu ke $\\mathbb{B}^\\omega$, dan $\\mathbb{B}^\\omega$ tak terbilang menurut argumen diagonal Cantor."
+          },
+          {
+            "label": "Terbilang juga, karena $\\mathbb{N}$ terbilang.",
+            "nextId": "t11",
+            "insight": "Domain dan kodomainnya memang terbilang, tetapi himpunan fungsinya tidak. Bahkan fungsi dari $\\mathbb{N}$ ke $\\{0, 1\\}$ saja sudah tak terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satukan semuanya. Apa yang bisa kita simpulkan?",
+        "choices": [
+          {
+            "label": "Ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing. Kalau semua fungsi terhitung-Turing, kita bisa mencacah semua fungsi lewat deskripsi mesin yang menghitungnya.",
+            "nextId": "t12",
+            "insight": "Itulah teorema bagian ini, dan itulah buktinya. Satu himpunan terbilang tak bisa menutupi himpunan yang tak terbilang."
+          },
+          {
+            "label": "Ada mesin Turing yang tidak menghitung fungsi apa pun.",
+            "nextId": "t12",
+            "insight": "Itu benar (Mesin Genap, misalnya, tak berhenti pada masukan ganjil), tetapi bukan teoremanya. Teorema berbicara dari sisi fungsi: ada fungsi yang tak dihitung mesin mana pun."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang seluruh jalan bagian ini. Nama keadaan dan simbol tidak mengubah kerja mesin, jadi cukup memikirkan mesin baku. Setiap mesin baku adalah satu deret $s_M \\in (\\mathbb{Z}^+)^*$, dan deret-deret itu terbilang. Maka fungsi terhitung-Turing terbilang, sedangkan fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak. Pasti ada fungsi yang tak terhitung-Turing. Bila engkau ingin melihat satu, tulislah $d(n) = f_n(n) + 1$ di sepanjang diagonal daftar. Dan ingatlah: begitu mesin menjadi deret, deret itu bisa diletakkan di pita mesin lain. Di situlah mesin universal menunggu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ayu · Rel Pagar Kedaton",
+    "authorHandle": "@ayu_kerkepala",
+    "authorBio": "Lulusan SMK mekatronika. Merakit kereta kepala di atas pagar bata Candi Kedaton, Muaro Jambi. Keponakan juru catat pemugaran. Suka duku, tidak suka debat soal nama.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu aku dan murid-murid Wak Dolah debat soal mesin siapa yang asli. Ternyata mesinnya SAMA, cuma namanya beda. Dari situ Bu Nur bikin Buku Daftar Mesin, dan dari buku itu kami sampai ke teorema: ada fungsi yang tidak dihitung mesin Turing mana pun. Utas 🧵",
+        "likes": "1,4 rb",
+        "reposts": "398"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mesin Genap-ku: keadaan $q_0, q_1$, simbol $\\triangleright, 0, 1$. Mesin mereka: keadaan Duku, Durian, simbol \"bata kecil\". Di naskah Open Logic, versinya $M$ dan $M'$ dengan $1 \\mapsto A$, $q_0 \\mapsto s$, $q_1 \\mapsto h$. Kami jalankan berdampingan 10 kali, hasilnya selalu sama.",
+        "formula": "1 \\mapsto A,\\; q_0 \\mapsto s,\\; q_1 \\mapsto h",
+        "likes": "512",
+        "reposts": "88",
+        "reply": {
+          "handle": "@murid_wakdolah",
+          "displayName": "Murid Wak Dolah",
+          "time": "4 jam",
+          "text": "Oke oke, mesin kami sama. Tapi nama Durian tetap lebih keren dari q₁ 😤",
+          "nestedReply": {
+            "handle": "@ayu_kerkepala",
+            "displayName": "Ayu",
+            "time": "4 jam",
+            "text": "Setuju. Untungnya kerja mesin tidak peduli nama 😄"
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya kata Wak Dolah: nama boleh APA SAJA. Secara harfiah ada mesin untuk setiap bilangan real (pakai bilangan itu sebagai keadaan). Jadi \"himpunan semua mesin\" apa adanya malah tak terbilang. Solusinya: anggap sama mesin yang cuma beda nama.",
+        "likes": "430",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Aturan Bu Nur: semua jadi bilangan bulat positif. Batu sudut $\\triangleright = 1$, kosong $0 = 2$, keping $1 = 3$, keadaan $1, 2, \\dots$ Itu \"mesin baku\". Arah: kiri $1$, kanan $2$, diam $3$.",
+        "formula": "\\triangleright \\mapsto 1,\\; 0 \\mapsto 2,\\; 1 \\mapsto 3",
+        "likes": "389",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ Satu mesin = satu deret. Urutannya: banyaknya keadaan, keadaan, banyaknya simbol, simbol, keadaan awal, lalu tiap instruksi sebagai 5 angka $\\langle q, \\sigma, q', \\sigma', d \\rangle$. Mesin Genap jadi 23 angka:",
+        "formula": "2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2",
+        "likes": "655",
+        "reposts": "142"
+      },
+      {
+        "index": 6,
+        "text": "5/ Semua deret berhingga bilangan bulat positif, $(\\mathbb{Z}^+)^*$, bisa didaftar (urutkan menurut panjang + jumlah angkanya). Deskripsi mesin cuma sebagian dari daftar itu → terbilang. Fungsi yang dihitung mesin → terbilang juga.",
+        "formula": "\\{ s_M \\} \\subseteq (\\mathbb{Z}^+)^* \\text{ terbilang}",
+        "likes": "402",
+        "reposts": "77"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tapi SEMUA fungsi $\\mathbb{N} \\to \\mathbb{N}$ tak terbilang. Ponakanku Dila bikin contohnya sendiri: untuk masukan $n \\geq 1$, minta satu keping lebih dari pola ke-$n$ di daftar. Setiap pola meleset di nomornya sendiri. Tidak ada mesin untuk keinginan itu.",
+        "formula": "d(n) = f_n(n) + 1",
+        "likes": "873",
+        "reposts": "201",
+        "reply": {
+          "handle": "@mhs_arkeologi_jbi",
+          "displayName": "Mahasiswa Arkeologi",
+          "time": "3 jam",
+          "text": "Jadi buktinya cuma membandingkan ukuran ya? Tidak menunjuk satu fungsi yang jelas?",
+          "nestedReply": {
+            "handle": "@ayu_kerkepala",
+            "displayName": "Ayu",
+            "time": "3 jam",
+            "text": "Betul, buktinya hitungan. Soal tertentu yang jelas dan bernama (masalah penghentian) datang di bagian berikutnya."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: setiap mesin punya halaman, tapi tak setiap pola punya mesin. Dan karena mesin = deret angka, deret itu bisa jadi MASUKAN mesin lain. Aku lagi menggambar satu kereta yang bisa membaca halaman mana pun. Doakan 🙏 /selesai",
+        "likes": "1,1 rb",
+        "reposts": "263"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pagar bata Candi Kedaton di Muaro Jambi.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Jalan mesin boleh tak berujung; mesinnya sendiri selalu bisa ditulis habis.",
+        "resonance": "$Q$, $\\Sigma$, dan isi $\\delta$ berhingga; hanya pita yang tak berujung."
+      },
+      {
+        "number": "02",
+        "text": "Dua papan perintah dalam dua bahasa bisa jadi satu mesin.",
+        "resonance": "$M$ dan $M'$ hanya berbeda nama: $1 \\mapsto A$, $q_0 \\mapsto s$, $q_1 \\mapsto h$."
+      },
+      {
+        "number": "03",
+        "text": "Kalau setiap nama dihitung, tak ada buku yang cukup; kalau nama ditanggalkan, satu buku cukup.",
+        "resonance": "Mesin apa adanya tak terbilang; mesin baku terbilang."
+      },
+      {
+        "number": "04",
+        "text": "Bata yang dinomori bisa berdiri lagi; mesin yang dinomori bisa dirakit lagi.",
+        "resonance": "Deskripsi $s_M \\in (\\mathbb{Z}^+)^*$ menentukan mesinnya."
+      },
+      {
+        "number": "05",
+        "text": "Setiap perintah adalah lima nomor: dari mana, membaca apa, ke mana, menulis apa, ke arah mana.",
+        "resonance": "$\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $L = 1$, $R = 2$, $N = 3$."
+      },
+      {
+        "number": "06",
+        "text": "Daftar boleh memuat sampah dan pengulangan, asal tak ada yang terlewat.",
+        "resonance": "Himpunan bagian dari himpunan terbilang terbilang; pencacahan tak harus injektif."
+      },
+      {
+        "number": "07",
+        "text": "Halaman terbilang, keinginan tidak.",
+        "resonance": "Fungsi terhitung-Turing terbilang; $\\mathbb{N}^{\\mathbb{N}}$ tak terbilang."
+      },
+      {
+        "number": "08",
+        "text": "Keinginan yang meleset dari setiap pola tepat di nomornya sendiri tak punya mesin.",
+        "resonance": "$d(n) = f_n(n) + 1$ berbeda dari setiap $f_n$, jadi tak terhitung-Turing."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Nama-Nama yang Kuberikan pada Bata",
+    "subtitle": "Catatan batin seorang tukang bata tua pada malam ketika mesin muridnya ternyata sama dengan mesin Ayu, di bawah pohon duku di halaman Candi Kedaton, Muaro Jambi",
+    "paragraphs": [
+      "Tanah liat dari tepi sungai itu harus diinjak lama sampai licin, dicetak, dijemur, dibakar, dan setiap bata yang keluar dari tungku dulu kuberi nama sendiri dalam hati, si retak, si gosong, si cantik, si miring, dan Nur malah menulis nomor di punggungnya dengan cat putih seperti nomor kamar, dan aku marah waktu itu, bata bukan kamar, bata punya rupa, tetapi dinding yang dibongkar Nur berdiri lagi persis seperti dulu dan dinding yang kubangun dengan nama-nama di kepalaku kadang tertukar, dan murid-muridku sekarang menamai roda mesin mereka Duku dan Durian, itu ajaranku juga, memberi nama pada apa saja.",
+      "Seminggu mereka bertengkar dengan Ayu di warung, kopi dingin, suara keras, dan Nur hanya menulis dua kolom di kertas dan sepuluh kali menjalankan dua mesin berdampingan, menyala sama, melaju sama, dan aku tertawa sampai batuk karena memang sama, Duku itu q nol, Durian itu q satu, bata kecil itu satu, semua pertengkaran itu soal nama buah, dan lalu aku bertanya yang membuat Nur diam, nama boleh apa saja, boleh bilangan yang tak habis ditulis, jadi bukunya tak akan pernah cukup, dan dia diam lama, lalu besoknya datang dengan buku bersudut kuningan dan berkata tanggalkan namanya, beri nomor, seperti bata.",
+      "Dua puluh tiga nomor untuk satu mesin, aku tak percaya sampai Ayu merakit mesin dari halaman yang belum pernah ia lihat dan mesin itu berjalan di atas pagar seperti bata yang berdiri lagi dari buku, lalu cucu Nur yang kecil itu menulis keinginan yang tak habis-habis, satu jawaban untuk setiap banyak keping, dan Nur bilang keinginan seperti itu lebih banyak dari halaman mana pun, ada yang tak akan pernah punya mesin, bukan karena kami malas, dan aku memandang menapo-menapo di ujung kebun yang belum digali, yang itu suatu hari akan punya nomor, tetapi keinginan anak itu tidak, dan anehnya aku tidak sedih, aku malah ingin mencetak bata lagi besok pagi, dan memberinya nama, dan membiarkan Nur memberinya nomor."
+    ]
+  },
+  "song": {
+    "title": "Halaman di Buku Daftar",
+    "artist": "Kelompok Gambus Tepian Batanghari",
+    "album": "Almanak Mesin Turing · Lagu Kedua Bab Ketakterputusan",
+    "tempo": "96 BPM · Irama Melayu berayun",
+    "keySignature": "A Minor",
+    "coverImage": "/images/mencacah-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di tepi Batanghari candi berdiri,",
+          "bata bernomor satu per satu,",
+          "dibongkar, dicatat, dipasang lagi,",
+          "dinding pun utuh seperti dahulu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kereta kuningan di atas pagar,",
+          "membaca keping petak demi petak,",
+          "Duku dan Durian, q nol, q satu,",
+          "nama berbeda, kerjanya serentak."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Tanggalkan nama, berilah nomor,",
+          "satu mesin satu halaman,",
+          "setiap halaman terbilang teratur,",
+          "tapi keinginan tak berkesudahan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Batu sudut satu, kosong dua, keping tiga,",
+          "dua puluh tiga angka Mesin Genap,",
+          "deret ringan ditulis lebih dulu,",
+          "tak satu halaman pun tak lengkap."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Satu keping lebih di nomornya sendiri,", "setiap pola meleset di halaman pribadi."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lampu menara menyala sekali,",
+          "menapo diam di balik kabut,",
+          "ada keinginan tanpa mesin lagi,",
+          "halaman habis, ingin tak surut."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama Melayu yang berayun pelan, dengan gambus memimpin melodi, biola mengisi sela, dan rebana menjaga ketukan, seperti musik Melayu yang hidup di tepian sungai-sungai Sumatra. Bait-bait bercerita tentang bata yang dinomori dan dua mesin yang hanya berbeda nama. Reff mengulang inti bagian ini: nama ditanggalkan, setiap mesin satu halaman, halaman terbilang, keinginan tidak. Bridge yang pendek menyimpan argumen diagonal dalam dua baris. Outro melambat, membiarkan lampu Menara Berhenti dan menapo di kabut menutup lagu."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Pagar Bata, Buku Daftar, dan Menapo di Kabut",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari tepi Batanghari ke halaman Candi Kedaton di Muaro Jambi, menyusuri pagar bata tempat kereta kepala bekerja, membuka buku yang menomori setiap mesin, lalu berdiri di depan gundukan yang tak pernah masuk daftar. Tarik napas pelan, dan biarkan setiap langkah menempel pada satu gagasan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Bata di Puncak Pagar",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di halaman candi pada pagi berkabut. Di depanmu pagar bata merah memanjang. Di puncaknya, setiap bata adalah satu petak, dan di atasnya berjalan rel ulin dengan kereta kuningan kecil. Sentuh satu bata dengan ujung jarimu. Rasakan permukaannya yang kasar dan sedikit lembap. Ikuti deretan bata dengan matamu sampai ia hilang ke kabut. Tarik napas: pitanya panjang, tetapi kereta di atasnya kecil.",
+        "sensoryCue": "Rasakan dinginnya bata yang lembap embun dan bau tanah liat basah.",
+        "image": "/images/mencacah-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Pita tak berujung bukan bagian dari mesin; mesin $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ berhingga."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Papan, Satu Gerak",
+        "durationSeconds": 40,
+        "prompt": "Lihat dua kereta berjalan berdampingan di dua sisi pagar. Papan perintah yang satu bertulis nama-nama Ayu, yang lain bertulis Duku dan Durian. Perhatikan keduanya bergerak bersama: berhenti bersama, melaju bersama. Hembuskan napas pelan. Biarkan nama-nama itu terlepas seperti daun kering, dan yang tersisa hanyalah gerak yang sama.",
+        "sensoryCue": "Dengarkan dua bunyi klik yang jatuh tepat bersamaan.",
+        "conceptAnchor": "Penggantian nama $1 \\mapsto A$, $q_0 \\mapsto s$, $q_1 \\mapsto h$ tidak mengubah perilaku mesin."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Nomor di Punggung Bata",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan bata-bata yang baru dibongkar, berjajar di atas papan, masing-masing dengan nomor putih. Lalu bayangkan nama-nama di papan perintah berubah menjadi nomor yang sama sederhananya: satu, dua, tiga. Tarik napas dan hitung pelan, satu, dua, tiga, sambil membayangkan batu sudut, petak kosong, dan keping.",
+        "sensoryCue": "Cium bau cat putih yang masih segar di punggung bata.",
+        "conceptAnchor": "Mesin baku: $\\triangleright = 1$, $0 = 2$, $1 = 3$, keadaan $1, 2, \\dots$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Membuka Buku Daftar",
+        "durationSeconds": 45,
+        "prompt": "Di bawah pohon duku, sebuah buku bersampul kayu terbuka. Setiap halaman berisi satu deret nomor, satu mesin. Balik halamannya satu per satu, pelan. Halaman ringan lebih dulu, halaman berat kemudian. Rasakan kepastian bahwa setiap mesin menunggu di suatu halaman, tak ada yang tertinggal di luar buku.",
+        "sensoryCue": "Dengarkan desir kertas yang dibalik dan dengung lebah di bunga duku.",
+        "conceptAnchor": "Deskripsi mesin baku $s_M \\in (\\mathbb{Z}^+)^*$ terbilang."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Menapo di Ujung Kabut",
+        "durationSeconds": 50,
+        "prompt": "Berjalanlah ke ujung timur kebun. Di antara pohon durian ada gundukan berselimut rumput, menapo yang tak bernomor. Bayangkan sebuah keinginan yang berbeda dari mesin halaman satu di satu keping, dari mesin halaman dua di dua keping, dari setiap mesin di nomornya sendiri. Keinginan itu berdiri di sini, di luar buku. Tarik napas panjang. Rasakan bahwa daftar yang rapi justru membuatmu bisa melihat apa yang tak pernah masuk ke dalamnya. Lalu, perlahan, kembalilah ke ruanganmu.",
+        "sensoryCue": "Rasakan kabut sungai yang dingin di pipimu dan cahaya emas lampu menara di kejauhan.",
+        "conceptAnchor": "Ada fungsi $\\mathbb{N} \\to \\mathbb{N}$ yang tidak terhitung-Turing, misalnya $d(n) = f_n(n) + 1$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang pencacahan mesin Turing: mengapa mesin bisa ditulis habis, apa yang dimaksud mesin baku, bagaimana membaca deret $s_M$, mengapa himpunan fungsi terhitung-Turing terbilang, dan bagaimana semua itu membuktikan bahwa ada fungsi yang tak terhitung-Turing.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Bahwa ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing, yaitu tidak dihitung oleh mesin Turing mana pun. Jalannya: setiap mesin Turing (sampai penggantian nama) bisa dideskripsikan sebagai deret berhingga bilangan bulat positif, jadi fungsi terhitung-Turing terbilang, sedangkan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tak terbilang.",
+        "formula": "\\exists f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ tak terhitung-Turing}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti mencacah mesin Turing?",
+        "answer": "Mencacah berarti mendaftar semua mesin sebagai yang pertama, kedua, ketiga, dan seterusnya, sehingga setiap mesin muncul di suatu tempat berhingga. Himpunan yang bisa dicacah disebut terbilang. Di sini yang dicacah adalah mesin baku, lewat deskripsinya."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa setiap mesin Turing bisa dideskripsikan secara berhingga?",
+        "answer": "Karena himpunan keadaan $Q$ dan abjad $\\Sigma$ berhingga, dan fungsi transisi $\\delta$ adalah fungsi parsial pada $Q \\times \\Sigma$ yang berhingga. Jadi $\\delta$ bisa ditulis habis dengan mendaftar nilainya pada pasangan-pasangan tempat ia terdefinisi. Pita tidak ikut dideskripsikan karena pita bukan bagian dari mesin.",
+        "formula": "|Q \\times \\Sigma| < \\infty"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu mesin baku?",
+        "answer": "Mesin Turing yang keadaan dan simbolnya semuanya bilangan bulat positif. Naskah sendiri mencatat bahwa istilah ini bukan istilah baku di literatur; ia hanya dipakai untuk keperluan bagian ini. Simbol awal $\\triangleright$ menjadi $1$ dan simbol kosong $0$ menjadi $2$.",
+        "formula": "\\triangleright \\mapsto 1,\\; 0 \\mapsto 2,\\; 1 \\mapsto 3"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana urutan menulis deskripsi $s_M$?",
+        "answer": "Banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbol-simbolnya, keadaan awal, lalu semua lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dan $d$ sandi arah $D$.",
+        "formula": "|Q|,\\; Q,\\; |\\Sigma|,\\; \\Sigma,\\; q_0,\\; \\langle q, \\sigma, q', \\sigma', d \\rangle, \\dots"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $(\\mathbb{Z}^+)^*$?",
+        "answer": "Himpunan semua deret berhingga yang suku-sukunya bilangan bulat positif, termasuk deret kosong. Tanda bintang di atas dipakai seperti pada $\\Sigma^*$ di Bab 31: semua untaian berhingga dari anggota himpunan di bawahnya.",
+        "formula": "(\\mathbb{Z}^+)^* = \\{\\, \\langle a_1, \\dots, a_k \\rangle \\mid k \\in \\mathbb{N},\\ a_i \\in \\mathbb{Z}^+ \\,\\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa arah ditulis $d$ kecil, padahal di $\\delta$ ditulis $D$ besar?",
+        "answer": "$D$ adalah arahnya sendiri, salah satu dari $L$, $R$, $N$. $d$ adalah bilangan yang menyandikan arah itu, misalnya $1$ untuk $L$, $2$ untuk $R$, dan $3$ untuk $N$. Lima-tupel deskripsi harus berisi bilangan, jadi yang ditulis adalah $d$.",
+        "formula": "L = 1,\\; R = 2,\\; N = 3"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca deret Mesin Genap?",
+        "answer": "$2$ keadaan: $1, 2$. $3$ simbol: $1, 2, 3$. Keadaan awal $1$. Lalu tiga lima-tupel: $1, 3, 2, 3, 2$ untuk $\\delta(1, 3) = \\langle 2, 3, R \\rangle$; $2, 2, 2, 2, 2$ untuk $\\delta(2, 2) = \\langle 2, 2, R \\rangle$; dan $2, 3, 1, 3, 2$ untuk $\\delta(2, 3) = \\langle 1, 3, R \\rangle$.",
+        "formula": "2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda terhitung-Turing dan terbilang?",
+        "answer": "Terhitung-Turing adalah sifat fungsi: ada mesin Turing yang menghitungnya. Terbilang adalah sifat himpunan: anggota-anggotanya bisa didaftar. Bagian ini memakai keduanya: himpunan fungsi yang terhitung-Turing itu terbilang, sedangkan himpunan semua fungsi tidak terbilang."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah ada mesin Turing untuk setiap bilangan real? Bagaimana mungkin mesin terbilang?",
+        "answer": "Benar, secara harfiah ada mesin yang memakai bilangan real mana pun sebagai keadaan, jadi kumpulan mesin apa adanya tidak terbilang. Yang terbilang adalah himpunan mesin baku. Setiap mesin bisa diganti nama menjadi mesin baku yang berperilaku sama, dan itu cukup untuk teorema tentang fungsi yang dihitung."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah keadaan bernama $h$ di mesin $M'$ adalah keadaan berhenti?",
+        "answer": "Tidak. Di contoh ini $h$ hanyalah nama baru untuk $q_1$. Mesin $M'$ berhenti di keadaan $s$ ketika membaca $0$, sama seperti $M$ berhenti di $q_0$. Nama tidak memberi makna pada keadaan; yang menentukan adalah instruksinya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap deret di $(\\mathbb{Z}^+)^*$ adalah deskripsi mesin?",
+        "answer": "Tidak. Misalnya $5, 1$ terlalu pendek, dan deret yang menyebut keadaan atau simbol yang tak ada di daftarnya juga bukan deskripsi. Tidak apa-apa: himpunan deskripsi adalah himpunan bagian dari $(\\mathbb{Z}^+)^*$, dan himpunan bagian dari himpunan terbilang tetap terbilang."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti ini menunjuk satu fungsi tertentu yang tak terhitung-Turing?",
+        "answer": "Tidak. Bukti naskah adalah argumen kardinalitas: ia menjamin keberadaan tanpa memberi fungsi yang rumusnya sederhana. Fungsi diagonal $d(n) = f_n(n) + 1$ pun bergantung pada pencacahan $f_1, f_2, \\dots$ yang tak ditulis jelas. Soal tertentu yang jelas, seperti masalah penghentian, dibahas di bagian-bagian berikutnya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungannya dengan bata candi yang dinomori?",
+        "answer": "Juru pemugar menomori setiap bata sebelum dinding dibongkar, sehingga dinding hidup sebagai daftar nomor yang bisa dirakit kembali. Deskripsi $s_M$ melakukan hal yang sama untuk mesin: mesin menjadi deret nomor, dan dari deret itu mesinnya bisa dirakit ulang."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa keinginan Dila menjadi contoh fungsi?",
+        "answer": "Keinginan Dila menyebut satu jawaban untuk setiap banyak keping: nol keping menjadi satu, satu keping menjadi empat, dan seterusnya tanpa akhir. Itu persis fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$. Keinginan-keinginan seperti itu tak terbilang, sedangkan halaman Buku Daftar terbilang."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa $(\\mathbb{Z}^+)^*$ terbilang?",
+        "answer": "Naskah merujuk ke soal di bab Ukuran Himpunan (metode zig-zag). Satu cara: beri setiap deret $\\langle a_1, \\dots, a_k \\rangle$ bobot $k + a_1 + \\dots + a_k$. Untuk setiap bobot hanya ada berhingga deret, jadi daftar semua deret berbobot $2$, lalu $3$, lalu $4$, dan seterusnya. Setiap deret berhingga muncul di suatu tempat.",
+        "formula": "\\text{bobot}(\\langle a_1, \\dots, a_k \\rangle) = k + a_1 + \\dots + a_k"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tak terbilang?",
+        "answer": "Naskah merujuk ke soal reduksi di bab Ukuran Himpunan: berikan fungsi surjektif dari himpunan itu ke $\\mathbb{B}^\\omega$. Misalnya kirim $f$ ke barisan yang suku ke-$n$-nya $0$ bila $f(n) = 0$ dan $1$ bila tidak. Karena $\\mathbb{B}^\\omega$ tak terbilang (diagonal Cantor), himpunan fungsi itu juga tak terbilang.",
+        "formula": "f \\mapsto \\langle \\min(f(n), 1) \\rangle_{n \\in \\mathbb{N}}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Satu fungsi dihitung banyak mesin. Apakah itu merusak pencacahan?",
+        "answer": "Tidak. Pencacahan boleh berulang: terbilang berarti ada fungsi surjektif dari $\\mathbb{Z}^+$, tidak harus injektif. Menyusuri daftar deskripsi dan mencatat fungsi yang dihitung tiap mesin memberi pencacahan berulang dari fungsi terhitung-Turing, dan itu cukup."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bisakah mesin dideskripsikan tanpa mendaftar keadaan dan simbolnya?",
+        "answer": "Ini soal latihan di akhir naskah. Salah satu jawaban: sebut mesin \"baku rapat\" bila keadaannya tepat $\\{1, \\dots, k\\}$ dengan keadaan awal $1$ dan simbolnya tepat $\\{1, \\dots, m\\}$ dengan $\\triangleright = 1$, $0 = 2$. Cukup tulis $k$, $m$, lalu lima-tupelnya. Setiap mesin bisa diganti nama menjadi mesin seperti itu dengan menomori keadaannya mulai dari keadaan awal.",
+        "formula": "k,\\; m,\\; \\langle q, \\sigma, q', \\sigma', d \\rangle, \\dots"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan Bab 30 dan bagian berikutnya?",
+        "answer": "Di Bab 30 kamu sudah bertemu indeks $e$ untuk fungsi terhitung parsial, $\\varphi_e$. Bagian ini membangun penomoran yang serupa langsung dari mesin pita. Bagian berikutnya memakai penomoran ini untuk membangun mesin Turing universal, lalu membuktikan bahwa masalah penghentian tak terputuskan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang pencacahan mesin Turing, bagian dari bab Undecidability di Open Logic: penjelasan mengapa setiap mesin Turing bisa dideskripsikan secara berhingga, kehalusan bahwa keadaan dan simbol boleh benda apa saja, dua varian Mesin Genap, mesin baku, penyandian mesin sebagai deret $s_M \\in (\\mathbb{Z}^+)^*$, teorema bahwa ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing beserta buktinya, dan soal di akhir naskah. Sesudah terjemahan, ada catatan untuk pemula, contoh tambahan, dan latihan tambahan yang ditandai sebagai pengayaan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Mencacah Mesin Turing",
+        "body": "Kita dapat menunjukkan bahwa himpunan semua mesin Turing terbilang. Ini mengikuti dari kenyataan bahwa setiap mesin Turing dapat dideskripsikan secara berhingga. Himpunan keadaan dan kosakata pita adalah himpunan berhingga. Fungsi transisi adalah fungsi parsial dari $Q \\times \\Sigma$ ke $Q \\times \\Sigma \\times \\{L, R, N\\}$, sehingga ia pun dapat ditentukan dengan mendaftar nilai-nilainya pada pasangan argumen, yang berhingga banyaknya, tempat ia terdefinisi.",
+        "formula": "\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Kehalusan: Keadaan dan Simbol Boleh Apa Saja (terjemahan naskah)",
+        "body": "Hal ini benar sejauh itu, tetapi ada perbedaan yang halus. Definisi mesin Turing tidak membatasi anggota apa yang boleh dimiliki himpunan keadaan dan abjad pita. Jadi, misalnya, untuk setiap bilangan real, secara teknis ada mesin Turing yang memakai bilangan itu sebagai keadaan. Namun, perilaku mesin Turing tidak bergantung pada objek mana yang berperan sebagai keadaan dan kosakata."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Dua Varian Mesin Genap (terjemahan naskah)",
+        "body": "Perhatikan dua mesin Turing pada gambar naskah, \"Varian mesin Genap\". Kedua diagram itu bersesuaian dengan dua mesin: $M$ dengan abjad pita $\\Sigma = \\{\\triangleright, 0, 1\\}$ dan himpunan keadaan $\\{q_0, q_1\\}$, serta $M'$ dengan abjad $\\Sigma' = \\{\\triangleright, 0, A\\}$ dan keadaan $\\{s, h\\}$. Tetapi selebihnya instruksi mereka sama: $M$ akan berhenti pada deret $n$ buah $1$ jika dan hanya jika $n$ genap, dan $M'$ akan berhenti pada deret $n$ buah $A$ jika dan hanya jika $n$ genap. Yang kita lakukan hanyalah mengganti nama $1$ menjadi $A$, $q_0$ menjadi $s$, dan $q_1$ menjadi $h$.\nDiagram $M$: dari $q_0$ ke $q_1$ dengan label $1, 1, R$; putaran di $q_1$ dengan label $0, 0, R$; dari $q_1$ kembali ke $q_0$ dengan label $1, 1, R$. Diagram $M'$ sama, dengan $s$, $h$, dan $A$.",
+        "formula": "M:\\ \\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Mesin Baku (terjemahan naskah)",
+        "body": "Contoh ini berlaku umum: kita dapat menganggap mesin-mesin Turing sama selama yang satu diperoleh dari yang lain dengan penggantian nama simbol dan keadaan seperti itu. Bahkan, kita dapat begitu saja menganggap simbol dan keadaan mesin Turing sebagai bilangan bulat positif: alih-alih $\\sigma_0$, pikirkan $1$; alih-alih $\\sigma_1$, pikirkan $2$; dan seterusnya; $\\triangleright$ adalah $1$, $0$ adalah $2$, dan seterusnya. Dengan cara ini, mesin Genap menjadi mesin pada gambar naskah \"Mesin Genap baku\": dari $1$ ke $2$ dengan label $3, 3, R$; putaran di $2$ dengan label $2, 2, R$; dari $2$ kembali ke $1$ dengan label $3, 3, R$.\nKita boleh menyebut mesin Turing yang keadaan dan simbolnya bilangan bulat positif sebagai mesin baku, dan sejak sekarang hanya memperhatikan mesin baku. (Catatan kaki naskah: istilah \"mesin baku\" bukan istilah baku.)",
+        "formula": "\\triangleright \\mapsto 1,\\quad 0 \\mapsto 2,\\quad 1 \\mapsto 3,\\quad q_0 \\mapsto 1,\\quad q_1 \\mapsto 2"
+      },
+      {
+        "kind": "explain",
+        "title": "Mendeskripsikan Mesin Baku (terjemahan naskah)",
+        "body": "Kita ingin menunjukkan bahwa himpunan mesin Turing terbilang, dan dengan pertimbangan di atas, cukup menunjukkan bahwa himpunan mesin Turing baku terbilang. Misalkan kita diberi mesin Turing baku $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$. Bagaimana kita dapat mendeskripsikannya dengan untaian berhingga bilangan bulat positif? Pertama kita daftar banyaknya keadaan, keadaan-keadaan itu sendiri, banyaknya simbol, simbol-simbol itu sendiri, dan keadaan awal. (Ingat, semuanya bilangan bulat positif, karena $M$ mesin baku.) Bagaimana dengan $\\delta$? Himpunan argumen yang mungkin, yaitu pasangan $\\langle q, \\sigma \\rangle$, berhingga, karena $Q$ dan $\\Sigma$ berhingga. Jadi informasi dalam $\\delta$ hanyalah daftar berhingga semua lima-tupel $\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$, dan $d$ adalah bilangan yang menyandikan arah $D$ (misalnya $1$ untuk $L$, $2$ untuk $R$, dan $3$ untuk $N$).\nDengan cara ini, setiap mesin Turing baku dapat dideskripsikan oleh daftar berhingga bilangan bulat positif, yaitu sebagai deret $s_M \\in (\\mathbb{Z}^+)^*$.",
+        "formula": "s_M \\in (\\mathbb{Z}^+)^*"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Deret Mesin Genap Baku (terjemahan naskah)",
+        "body": "Misalnya, mesin Genap baku disandikan oleh deret\n$2,\\ 1, 2,\\ 3,\\ 1, 2, 3,\\ 1,\\ 1, 3, 2, 3, 2,\\ 2, 2, 2, 2, 2,\\ 2, 3, 1, 3, 2$.\nDi sini $1, 2$ adalah $Q$; $1, 2, 3$ adalah $\\Sigma$; lalu $1, 3, 2, 3, 2$ menyandikan $\\delta(1, 3) = \\langle 2, 3, R \\rangle$, $2, 2, 2, 2, 2$ menyandikan $\\delta(2, 2) = \\langle 2, 2, R \\rangle$, dan $2, 3, 1, 3, 2$ menyandikan $\\delta(2, 3) = \\langle 1, 3, R \\rangle$.",
+        "formula": "2, \\underbrace{1, 2}_{Q}, 3, \\overbrace{1, 2, 3}^{\\Sigma}, 1, \\underbrace{1, 3, 2, 3, 2}_{\\delta(1,3) = \\langle 2,3,R \\rangle}, \\overbrace{2, 2, 2, 2, 2}^{\\delta(2,2) = \\langle 2,2,R \\rangle}, \\underbrace{2, 3, 1, 3, 2}_{\\delta(2,3) = \\langle 1,3,R \\rangle}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Ada fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ yang tidak terhitung-Turing.",
+        "formula": "\\exists f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ yang tidak terhitung-Turing}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Kita tahu bahwa himpunan deret berhingga bilangan bulat positif $(\\mathbb{Z}^+)^*$ terbilang (soal di bab Ukuran Himpunan, bagian metode zig-zag). Ini memberi kita bahwa himpunan deskripsi mesin Turing baku, sebagai himpunan bagian dari $(\\mathbb{Z}^+)^*$, sendiri terbilang. Setiap fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ dihitung oleh suatu mesin Turing (bahkan oleh banyak mesin). Dengan mengganti nama keadaan dan simbolnya menjadi bilangan bulat positif (khususnya $\\triangleright$ menjadi $1$, $0$ menjadi $2$, dan $1$ menjadi $3$), kita lihat bahwa setiap fungsi terhitung-Turing dihitung oleh mesin Turing baku. Ini berarti himpunan semua fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$ juga terbilang.\nDi pihak lain, himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ tidak terbilang (soal di bab Ukuran Himpunan, bagian reduksi). Bila semua fungsi dapat dihitung oleh suatu mesin Turing, kita dapat mencacah himpunan semua fungsi dengan mendaftar semua deskripsi mesin Turing yang menghitungnya. Jadi ada fungsi-fungsi yang tidak terhitung-Turing.",
+        "formula": "|\\{ f \\text{ terhitung-Turing} \\}| \\leq |(\\mathbb{Z}^+)^*| = |\\mathbb{N}| < |\\mathbb{N}^{\\mathbb{N}}|"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah",
+        "body": "Dapatkah kamu memikirkan cara mendeskripsikan mesin Turing yang tidak menuntut keadaan dan simbol abjadnya didaftar secara eksplisit? Kamu boleh mendefinisikan pengertian mesin \"baku\" milikmu sendiri, tetapi katakan sesuatu tentang mengapa setiap mesin Turing dapat disimulasikan oleh mesin \"baku\" dalam arti barumu."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Lambang",
+        "tag": "novice",
+        "body": "$\\rightharpoonup$ menandai fungsi parsial: $\\delta$ boleh tak terdefinisi pada sebagian pasangan, dan di situlah mesin berhenti. $\\langle q, \\sigma, q', \\sigma', d \\rangle$ adalah lima-tupel, daftar terurut lima bilangan. $(\\mathbb{Z}^+)^*$ adalah himpunan semua deret berhingga bilangan bulat positif. $\\mathbb{N}^{\\mathbb{N}}$ adalah himpunan semua fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$. $\\mathbb{B}^\\omega$ adalah himpunan semua barisan biner tak hingga. \"Terhitung-Turing\" adalah sifat fungsi (ada mesin yang menghitungnya); \"terbilang\" adalah sifat himpunan (anggotanya bisa didaftar).",
+        "formula": "\\mathbb{N}^{\\mathbb{N}} = \\{\\, f \\mid f \\colon \\mathbb{N} \\to \\mathbb{N} \\,\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menjalankan Mesin Genap",
+        "tag": "novice",
+        "body": "Konfigurasi awal untuk masukan $I$ adalah $\\langle \\triangleright I, 1, q_0 \\rangle$. Untuk $I = 11$:\n$\\langle \\triangleright 11, 1, q_0 \\rangle \\to \\langle \\triangleright 11, 2, q_1 \\rangle \\to \\langle \\triangleright 110, 3, q_0 \\rangle$, dan mesin berhenti karena $\\delta(q_0, 0)$ tak terdefinisi. Keluarannya $11$.\nUntuk $I = 1$: $\\langle \\triangleright 1, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 100, 3, q_1 \\rangle \\to \\cdots$, mesin terus membaca $0$ di $q_1$ dan tak pernah berhenti. Mesin hasil ganti nama $M'$ melewati konfigurasi yang sama persis, dengan $A$, $s$, dan $h$ di tempat $1$, $q_0$, dan $q_1$.",
+        "formula": "\\langle \\triangleright 11, 1, q_0 \\rangle \\to \\langle \\triangleright 11, 2, q_1 \\rangle \\to \\langle \\triangleright 110, 3, q_0 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Penggantian Nama yang Rapi",
+        "tag": "novice",
+        "body": "Naskah membiarkan \"penggantian nama\" sebagai gagasan intuitif. Rumusan berikut adalah pengayaan. Penggantian nama dari $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ ke $M' = \\langle Q', \\Sigma', q'_0, \\delta' \\rangle$ adalah sepasang bijeksi $\\pi \\colon Q \\to Q'$ dan $\\rho \\colon \\Sigma \\to \\Sigma'$ dengan $\\pi(q_0) = q'_0$, yang membawa simbol awal dan simbol kosong ke simbol awal dan simbol kosong padanannya, sehingga $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ tepat ketika $\\delta'(\\pi(q), \\rho(\\sigma)) = \\langle \\pi(q'), \\rho(\\sigma'), D \\rangle$. Dengan induksi pada banyaknya langkah, konfigurasi ke-$k$ mesin $M'$ adalah terjemahan konfigurasi ke-$k$ mesin $M$, jadi keduanya berhenti pada masukan yang bersesuaian dengan keluaran yang bersesuaian.",
+        "formula": "\\delta'(\\pi(q), \\rho(\\sigma)) = \\langle \\pi(q'), \\rho(\\sigma'), D \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Deskripsi Bisa Dibaca Balik",
+        "tag": "novice",
+        "body": "Pengayaan. Diberi deret $a_1, a_2, \\dots, a_\\ell$, ambil $k = a_1$; suku $a_2, \\dots, a_{k+1}$ adalah keadaan. Suku berikutnya $m = a_{k+2}$; $m$ suku sesudahnya adalah simbol. Satu suku lagi adalah keadaan awal. Sisanya harus berjumlah kelipatan lima dan dipotong menjadi lima-tupel. Karena itu setiap deskripsi menentukan tepat satu mesin. Sebaliknya, satu mesin bisa punya beberapa deskripsi, misalnya bila lima-tupelnya ditulis dalam urutan berbeda. Untuk pencacahan, itu tidak masalah.",
+        "formula": "a_1 = |Q|,\\quad a_{|Q|+2} = |\\Sigma|"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa (ℤ⁺)* Terbilang",
+        "tag": "novice",
+        "body": "Naskah merujuk ke soal di bab Ukuran Himpunan. Satu bukti singkat (pengayaan): beri deret $\\langle a_1, \\dots, a_k \\rangle$ bobot $k + a_1 + \\dots + a_k$. Karena setiap $a_i \\geq 1$, deret berbobot $w$ punya $k \\leq w$ suku, masing-masing $\\leq w$, jadi hanya berhingga banyak deret yang berbobot $w$. Daftar deret kosong (bobot $0$), lalu semua deret berbobot $2$, lalu $3$, dan seterusnya, masing-masing dalam urutan apa saja. Setiap deret berhingga muncul di daftar ini. Cara lain di bab Ukuran Himpunan memakai zig-zag pada $(\\mathbb{Z}^+)^k$ lalu menggabungkan untuk semua $k$.",
+        "formula": "(\\mathbb{Z}^+)^* = \\bigcup_{w \\in \\mathbb{N}} \\{\\, s \\mid \\text{bobot}(s) = w \\,\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Fungsi dari ℕ ke ℕ Tak Terbilang",
+        "tag": "novice",
+        "body": "Naskah merujuk ke soal reduksi di bab Ukuran Himpunan: tunjukkan bahwa himpunan $X$ semua fungsi $f \\colon \\mathbb{N} \\to \\mathbb{N}$ tak terbilang dengan memberi fungsi surjektif dari $X$ ke $\\mathbb{B}^\\omega$. Satu pilihan (pengayaan): $g(f) = \\langle \\min(f(0), 1), \\min(f(1), 1), \\dots \\rangle$. Setiap barisan biner $b$ adalah juga fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$ dengan $g(b) = b$, jadi $g$ surjektif. Bila $X$ terbilang, misalnya lewat surjeksi $e \\colon \\mathbb{Z}^+ \\to X$, maka $g \\circ e$ adalah surjeksi ke $\\mathbb{B}^\\omega$, padahal $\\mathbb{B}^\\omega$ tak terbilang.",
+        "formula": "g \\circ e \\colon \\mathbb{Z}^+ \\twoheadrightarrow \\mathbb{B}^\\omega \\quad (\\text{mustahil})"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Fungsi Diagonal yang Lolos",
+        "tag": "novice",
+        "body": "Bukti naskah hanya membandingkan ukuran. Agar terasa nyata (pengayaan), ambil pencacahan $f_1, f_2, f_3, \\dots$ semua fungsi terhitung-Turing dari $\\mathbb{N}$ ke $\\mathbb{N}$, dan definisikan $d(0) = 0$ serta $d(n) = f_n(n) + 1$ untuk $n \\geq 1$. Untuk setiap $n \\geq 1$, $d(n) \\neq f_n(n)$, jadi $d \\neq f_n$. Fungsi $d$ tidak ada di daftar, sehingga tidak terhitung-Turing. Perhatikan bahwa $d$ bergantung pada pencacahan yang dipilih; bukti ini tidak memberi fungsi yang rumusnya sederhana.",
+        "formula": "d(n) = f_n(n) + 1 \\neq f_n(n)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mesin Apa Adanya dan Mesin Baku",
+        "tag": "novice",
+        "body": "Kalimat pembuka naskah, \"himpunan semua mesin Turing terbilang\", benar bila mesin yang hanya berbeda nama dianggap sama. Secara harfiah, karena untuk setiap bilangan real ada mesin yang memakainya sebagai keadaan, kumpulan mesin apa adanya tidak terbilang. Untuk teorema tentang fungsi, perbedaan ini tidak berbahaya: penggantian nama tidak mengubah fungsi yang dihitung, kecuali penerjemahan masukan dan keluaran ($1^n$ menjadi deret $n$ buah $3$)."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tautan ke Bab 30",
+        "tag": "novice",
+        "body": "Di Bab 30, Teori Komputabilitas, kamu sudah bertemu indeks: setiap fungsi terhitung parsial punya nomor $e$ dan ditulis $\\varphi_e$, berkat teorema bentuk normal. Di sana nomor diperoleh lewat fungsi rekursif. Bagian ini membangun penomoran langsung dari mesin pita: keadaan, simbol, dan instruksi ditulis sebagai bilangan. Kedua cara mengarah ke hal yang sama: program bisa menjadi data, dan karena itu ada mesin universal dan ada soal yang tak terputuskan.",
+        "formula": "M \\mapsto s_M \\quad\\text{vs.}\\quad e \\mapsto \\varphi_e"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sejarah",
+        "tag": "novice",
+        "body": "Dalam makalahnya tahun 1936, \"On Computable Numbers, with an Application to the Entscheidungsproblem\", Alan Turing sudah memberi setiap mesinnya sebuah \"deskripsi baku\" (standard description) berupa untaian huruf, lalu mengganti huruf-huruf itu dengan angka sehingga setiap mesin punya \"bilangan deskripsi\" (description number). Dari situ ia menyimpulkan bahwa barisan yang terhitung hanya terbilang banyaknya. Gagasan memberi nomor pada mesin inilah yang dipakai di bagian ini, dengan cara penulisan yang sedikit berbeda."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Tambah Satu",
+        "body": "Pengayaan. Mesin dengan keadaan $\\{q_0, q_1\\}$ dan abjad $\\{\\triangleright, 0, 1\\}$, berinstruksi $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$ dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, menyusuri blok $1$ ke kanan, menulis satu $1$ di petak kosong pertama, lalu berhenti di $q_1$. Ia menghitung fungsi $n \\mapsto n + 1$. Versi bakunya ($q_0 \\mapsto 1$, $q_1 \\mapsto 2$, $\\triangleright \\mapsto 1$, $0 \\mapsto 2$, $1 \\mapsto 3$) berinstruksi $\\delta(1, 3) = \\langle 1, 3, R \\rangle$ dan $\\delta(1, 2) = \\langle 2, 3, N \\rangle$, sehingga deskripsinya\n$2,\\ 1, 2,\\ 3,\\ 1, 2, 3,\\ 1,\\ 1, 3, 1, 3, 2,\\ 1, 2, 2, 3, 3$.",
+        "formula": "2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 1, 3, 2, 1, 2, 2, 3, 3"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Mesin Tanpa Instruksi",
+        "body": "Tulis deskripsi mesin baku yang hanya punya satu keadaan, abjad $\\{1, 2\\}$ (yaitu $\\triangleright$ dan $0$), dan tidak punya instruksi sama sekali. Apa yang dilakukan mesin itu, pada masukan apa pun? Petunjuk: deretnya hanya enam suku."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Membaca Sebuah Halaman",
+        "body": "Deret $1, 1, 3, 1, 2, 3, 1, 1, 3, 1, 2, 2$ adalah deskripsi sebuah mesin baku. Pulihkan $Q$, $\\Sigma$, keadaan awal, dan $\\delta$. Jalankan mesin itu pada masukan $333$ (yaitu $111$ sebelum dibakukan). Fungsi apa yang dihitungnya?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Himpunan yang Tak Terputuskan",
+        "body": "Sebuah himpunan $A \\subseteq \\mathbb{N}$ disebut terputuskan oleh mesin Turing bila fungsi cirinya, yang bernilai $1$ di anggota $A$ dan $0$ di luar $A$, terhitung-Turing. Pakai argumen bagian ini untuk menunjukkan bahwa ada himpunan bilangan asli yang tidak terputuskan. Petunjuk: himpunan semua himpunan bagian $\\mathbb{N}$ tak terbilang."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Buku Daftar di Muaro Jambi",
+        "tag": "novice",
+        "body": "Di halaman Candi Kedaton, pagar bata adalah pita, kereta kepala kuningan adalah kepala baca-tulis, roda bertakik adalah keadaan, dan papan perintah adalah fungsi transisi. Mesin Genap Ayu dan mesin Duku-Durian murid Wak Dolah adalah $M$ dan $M'$: satu mesin dalam dua bahasa. Bu Nur menanggalkan nama dan memberi nomor seperti pada bata yang akan dibongkar, menulis setiap mesin sebagai satu deret di Buku Daftar Mesin, dan menunjukkan dengan Buku Daftar Deret bahwa semua deret bisa didaftar. Keinginan Dila, satu jawaban untuk setiap banyak keping, adalah fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$; keinginan seperti itu tak terbilang, jadi ada yang tak punya mesin, seperti menapo yang tak pernah masuk daftar."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Enumerating Turing Machines}\n\n\\begin{explain}\nWe can show that the set of all Turing machines is !!{enumerable}.\nThis follows from the fact that each Turing machine can be finitely\ndescribed.  The set of states and the tape vocabulary are finite sets.\nThe transition function is a partial function from $Q \\times \\Sigma$\nto $Q \\times \\Sigma \\times \\{\\TMleft, \\TMright, \\TMstay\\}$, and so\nlikewise can be specified by listing its values for the finitely many\nargument pairs for which it is defined.\n\nThis is true as far as it goes, but there is a subtle difference. The\ndefinition of Turing machines made no restriction on what !!{element}s\nthe set of states and tape alphabet can have. So, e.g., for every real\nnumber, there technically is a Turing machine that uses that number as\na state. However, the \\emph{behavior} of the Turing machine is\nindependent of which objects serve as states and vocabulary. Consider\nthe two Turing machines in \\olref{fig:variants}.\n\\begin{figure}\n\\begin{center}\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial,state]         (A)              {$q_0$};\n  \\node[state]         (B) [right of=A] {$q_1$};\n\n  \\path (A) edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (B)\n        (B) edge [loop above] node {\\TMtrans{\\TMblank}{\\TMblank}{\\TMright}} (B)\n            edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (A);\n\\end{tikzpicture}\\\\\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n  semithick]\n\\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n\\node[initial,state]         (A)              {$s$};\n\\node[state]         (B) [right of=A] {$h$};\n\n\\path (A) edge [bend left] node {\\TMtrans{A}{A}{\\TMright}} (B)\n(B) edge [loop above] node {\\TMtrans{\\TMblank}{\\TMblank}{\\TMright}} (B)\nedge [bend left] node {\\TMtrans{A}{A}{\\TMright}} (A);\n\\end{tikzpicture}\n\\end{center}\n\\caption{Variants of the \\emph{Even} machine}\n\\ollabel{fig:variants}\n\\end{figure}\nThese two diagrams correspond to two machines, $M$ with the tape\nalphabet $\\Sigma = \\{\\TMendtape,\\TMblank,\\TMstroke\\}$ and set of\nstates $\\{q_0,q_1\\}$, and $M'$ with alphabet $\\Sigma' =\n\\{\\TMendtape,\\TMblank,A\\}$ and states $\\{s,h\\}$. But their\ninstructions are otherwise the same: $M$ will halt on a sequence of\n$n$ $\\TMstroke$'s iff $n$ is even, and $M'$ will halt on a sequence of\n$n$ $A$'s iff $n$ is even. All we've done is rename $\\TMstroke$\nto~$A$, $q_0$ to~$s$, and $q_1$ to~$h$. This example generalizes: we\ncan think of Turing machines as the same as long as one results from\nthe other by such a renaming of symbols and states.  In fact, we can\nsimply think of the symbols and states of a Turing machine as positive\nintegers: instead of $\\sigma_0$ think~$1$, instead of $\\sigma_1$\nthink~$2$, etc.; $\\TMendtape$ is~$1$, $\\TMblank$ is~$2$, etc. In this\nway, the \\emph{Even} machine becomes the machine depicted in\n\\olref{fig:standard-even}.\n\\begin{figure}\n\\[\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n  semithick]\n\\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n\\node[initial,state]         (A)              {$1$};\n\\node[state]         (B) [right of=A] {$2$};\n\n\\path (A) edge [bend left] node {\\TMtrans{3}{3}{\\TMright}} (B)\n(B) edge [loop above] node {\\TMtrans{2}{2}{\\TMright}} (B)\nedge [bend left] node {\\TMtrans{3}{3}{\\TMright}} (A);\n\\end{tikzpicture}\n\\]\n\\caption{A standard \\emph{Even} machine}\n\\ollabel{fig:standard-even}\n\\end{figure}\nWe might call a Turing machine with states and symbols that are\npositive integers a \\emph{standard} machine, and only consider\nstandard machines from now on.\\footnote{The terminology ``standard\nmachine'' is not standard.}\n\nWe wanted to show that the set of Turing machines is !!{enumerable},\nand with the above considerations in mind, it is enough to show that\nthe set of standard Turing machines is !!{enumerable}. Suppose we are\ngiven a standard Turing machine $M = \\tuple{Q, \\Sigma, q_0, \\delta}$.\nHow could we describe it using a finite string of positive integers?\nWe'll first list the number of states, the states themselves, the\nnumber of symbols, the symbols themselves, and the starting state.\n(Remember, all of these are positive integers, since $M$ is a standard\nmachine.)  What about~$\\delta$? The set of possible arguments, i.e.,\npairs $\\tuple{q,\\sigma}$, is finite, since $Q$ and~$\\Sigma$ are\nfinite. So the information in~$\\delta$ is simply the finite list of\nall $5$-tuples $\\tuple{q, \\sigma, q', \\sigma', d}$ where\n$\\delta(q,\\sigma) = \\tuple{q', \\sigma', D}$, and $d$ is a number that\ncodes the direction~$D$ (say, $1$ for~$\\TMleft$, $2$ for~$\\TMright$,\nand $3$ for~$\\TMstay$).\n\nIn this way, every standard Turing machine can be described by a\nfinite list of positive integers, i.e., as a sequence $s_M \\in\n(\\PosInt)^*$. For instance, the standard \\emph{Even} machine is coded\nby the sequence\n\\[\n2, \\underbrace{1, 2}_Q, 3, \\overbrace{1, 2, 3}^\\Sigma, 1, \\underbrace{1, 3, 2, 3, 2}_{\\delta(1,3) = \\tuple{2,3,R}}, \n\\overbrace{2, 2, 2, 2, 2}^{\\delta(2,2) = \\tuple{2,2,R}},\n\\underbrace{2, 3, 1, 3, 2}_{\\delta(2,3) = \\tuple{1,3,R}}.\n\\]\n\\end{explain}\n\n\\begin{thm}\nThere are functions from $\\Nat$ to~$\\Nat$ which are not Turing\ncomputable.\n\\end{thm}\n\n\\begin{proof}\nWe know that the set of finite sequences of positive\nintegers~$(\\PosInt)^*$ is !!{enumerable}\n(\\zcref{sfr:siz:zigzag:prob:posint-star}). This gives us that the set\nof descriptions of standard Turing machines, as a subset\nof~$(\\PosInt)^*$, is itself enumerable.  Every Turing computable\nfunction from $\\Nat$ to~$\\Nat$ is computed by some (in fact, many) Turing\nmachines. By renaming its states and symbols to positive integers (in\nparticular, $\\TMendtape$ as~$1$, $\\TMblank$ as~$2$, and $\\TMstroke$\nas~$3$) we can see that every Turing computable function is computed\nby a standard Turing machine. This means that the set of all Turing\ncomputable functions from $\\Nat$ to~$\\Nat$ is also enumerable.\n\nOn the other hand, the set of all functions from $\\Nat$ to~$\\Nat$ is\nnot !!{enumerable} (\\zcref{sfr:siz:red:prob:nat-nat}). If all functions\nwere computable by some Turing machine, we could enumerate the set of\nall functions by listing all the descriptions of Turing machines that\ncompute them. So there are some functions that are not Turing\ncomputable. \n\\end{proof}\n\n\\begin{prob}\n  Can you think of a way to describe Turing machines that does not\n  require that the states and alphabet symbols are explicitly listed?\n  You may define your own notion of ``standard'' machine, but say\n  something about why every Turing machine can be simulated by a\n  ``standard'' machine in your new sense.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Enumerating Turing Machines",
+        "text": "Each Turing machine has a finite description: finitely many states, a finite tape vocabulary, and a transition function defined on finitely many argument pairs. Since states and symbols may be any objects, machines are identified up to renaming of states and symbols.",
+        "formula": "\\delta \\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "heading": "Standard Machines",
+        "text": "Machines whose states and symbols are positive integers are called standard machines (the term is not standard). The Even machine, with the start symbol as 1, the blank as 2, and the stroke as 3, becomes a standard machine.",
+        "formula": "\\triangleright \\mapsto 1,\\; 0 \\mapsto 2,\\; 1 \\mapsto 3"
+      },
+      {
+        "heading": "Coding a Machine",
+        "text": "A standard machine is described by the number of states, the states, the number of symbols, the symbols, the start state, and a 5-tuple for each defined value of the transition function, with directions coded as numbers. This gives a sequence in the set of finite sequences of positive integers.",
+        "formula": "s_M \\in (\\mathbb{Z}^+)^*"
+      },
+      {
+        "heading": "Theorem",
+        "text": "There are functions from the natural numbers to the natural numbers which are not Turing computable: the Turing computable functions form an enumerable set, while the set of all such functions is not enumerable.",
+        "formula": "\\exists f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ not Turing computable}"
+      }
+    ]
+  }
+}

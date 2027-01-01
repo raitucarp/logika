@@ -1,0 +1,1614 @@
+{
+  "sectionId": "tur-und-ver",
+  "slug": "verifikasi-representasi",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Kipas Terakhir Sudah Tersirat di Kitabnya",
+  "originalTitle": "Verifying the Representation",
+  "texPath": "content/turing-machines/undecidability/verification.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/verification.tex",
+  "concepts": [
+    {
+      "id": "ver-goal",
+      "kind": "Penjelasan",
+      "label": "Dua Hal yang Harus Dibuktikan",
+      "formula": "M \\text{ berhenti pada } w \\iff \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+      "summary": "Bagian sebelumnya menyusun kalimat $\\tau(M, w)$ yang menggambarkan mesin $M$ berjalan pada masukan $w$, dan kalimat $\\alpha(M, w)$ yang berkata \"suatu saat mesin berhenti\". Kini kita memeriksa bahwa penggambaran itu setia. Ada dua hal yang harus dibuktikan: bila $M$ berhenti pada $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid; dan sebaliknya, bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, maka $M$ memang berhenti pada $w$.",
+      "connectionNote": "Di sanggar dekat Balla Lompoa, Daeng Sila menantang Ilham: kitab aturan Mesin Kipas hanyalah tulisan di kertas. Apakah kalimat \"gandrang suatu saat berhenti\" benar-benar sejalan dengan gandrang di menara?"
+    },
+    {
+      "id": "ver-strategy-forward",
+      "kind": "Penjelasan",
+      "label": "Arah Pertama: Induksi pada Banyak Langkah",
+      "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\text{ untuk setiap } n",
+      "summary": "Untuk arah pertama, kita harus menunjukkan bahwa sebuah kalimat orde pertama valid, dan cara termudah adalah memberi derivasinya. Tetapi buktinya harus berlaku untuk semua $M$ dan $w$, jadi yang harus diturunkan bukan satu kalimat, melainkan tak hingga banyaknya. Maka naskah membuktikan dengan induksi pada banyak langkah: untuk setiap langkah $n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$, dengan $\\chi(M, w, n)$ gambaran tepat konfigurasi mesin setelah $n$ langkah.",
+      "connectionNote": "Ilham tidak menurunkan satu kalimat raksasa. Ia menunjukkan bahwa dari kitab aturan dan potret ketukan ke-$n$, potret ketukan ke-$(n+1)$ ikut tersirat, seperti gema yang selalu menyusul tabuhan."
+    },
+    {
+      "id": "ver-strategy-back",
+      "kind": "Penjelasan",
+      "label": "Arah Kedua: Satu Struktur yang Meniru Mesin",
+      "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\alpha(M, w)",
+      "summary": "Arah sebaliknya memakai strategi yang sangat berbeda. Dari hipotesis $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ kita dapat $\\tau(M, w) \\vDash \\alpha(M, w)$: $\\alpha(M, w)$ benar di setiap struktur tempat $\\tau(M, w)$ benar. Maka cukup dibangun satu struktur $\\mathfrak{M}$ yang membuat $\\tau(M, w)$ benar karena ia mencatat apa yang sungguh dilakukan mesin. $\\alpha(M, w)$ pun benar di $\\mathfrak{M}$, dan itu berarti mesin sungguh berhenti.",
+      "connectionNote": "Nurul tidak menulis derivasi apa pun. Ia menggelar Lembar Jejak: kain berpetak yang mencatat, baris demi baris, kipas mana yang terbuka dan di mana kepala berada pada setiap ketukan."
+    },
+    {
+      "id": "ver-defn-c",
+      "kind": "Definisi",
+      "label": "Gambaran Konfigurasi χ(M, w, n)",
+      "formula": "\\chi(M, w, n) = Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))",
+      "summary": "$\\chi(M, w, n)$ adalah kalimat di atas, dengan $q$ keadaan $M$ pada saat $n$, $m$ petak yang dibaca $M$ pada saat $n$, dan $\\sigma_i$ simbol di petak $i$ pada saat $n$ untuk $0 \\le i \\le k$. Bilangan $k$ adalah yang lebih besar di antara panjang seluruh kata masukan $w$ dan petak paling kanan yang pernah dikunjungi kepala sampai saat $n$ (termasuk posisi awalnya, petak $1$). Ingat: simbol kosong di naskah adalah $0$, jadi $S_0$ berarti \"berisi simbol kosong\".",
+      "connectionNote": "Satu baris Lembar Jejak adalah satu potret: pita warna di kepala menunjukkan keadaan, manik di setiap petak sampai petak $k$ menunjukkan kipasnya, dan sisa rel ke kanan dicatat dengan satu kalimat: \"semua tertutup\"."
+    },
+    {
+      "id": "ver-k",
+      "kind": "Penjelasan",
+      "label": "Batas k: Cukup Catat Sampai Petak Terjauh",
+      "formula": "k = \\max(\\text{panjang } w,\\ \\text{petak terkanan yang dikunjungi sampai saat } n)",
+      "summary": "Pita tak berujung, tetapi kalimat harus berhingga. Karena itu $\\chi(M, w, n)$ mencatat petak satu per satu hanya sampai $k$, lalu merangkum semua petak di kanan $k$ dengan satu kuantor universal: semuanya kosong. Ini benar karena petak di kanan masukan yang belum pernah dikunjungi kepala tak mungkin sudah ditulisi. Bila kepala melangkah ke kanan melewati $k$, batasnya ikut bergeser satu petak.",
+      "connectionNote": "Nurul hanya memasang manik sampai kipas terjauh yang pernah disentuh mesin. Di kanannya ia menyulam satu garis nila panjang: semua kipas di sana masih tertutup."
+    },
+    {
+      "id": "ver-lem-halt",
+      "kind": "Proposisi",
+      "label": "Lema: Potret Berhenti Mengakibatkan α(M, w)",
+      "formula": "M \\text{ berhenti setelah } n \\text{ langkah} \\implies \\chi(M, w, n) \\vDash \\alpha(M, w)",
+      "summary": "Bila $M$ yang dijalankan pada $w$ berada dalam konfigurasi berhenti setelah $n$ langkah, ada keadaan $q$, petak $m$, dan simbol $\\sigma$ sehingga mesin di keadaan $q$ membaca $\\sigma$ di petak $m$, dan $\\delta(q, \\sigma)$ tak terdefinisi. $\\chi(M, w, n)$ memuat konjung $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$. Karena $\\langle q, \\sigma \\rangle \\in X$, keduanya mengakibatkan disjungsi besar di dalam $\\alpha(M, w)$ untuk $x = \\overline{m}$ dan $y = \\overline{n}$, sehingga mengakibatkan $\\alpha(M, w)$.",
+      "connectionNote": "Daeng Sila memotret baris terakhir Lembar Jejak: kepala berpita emas berdiri di atas kipas terbuka, dan di kitab tak ada aturan untuk pasangan itu. Potret itu sendiri sudah cukup untuk berkata \"gandrang berhenti\"."
+    },
+    {
+      "id": "ver-lem-config",
+      "kind": "Proposisi",
+      "label": "Lema: τ(M, w) Mengakibatkan Setiap Potret",
+      "formula": "M \\text{ belum berhenti sebelum langkah ke-}n \\implies \\tau(M, w) \\vDash \\chi(M, w, n)",
+      "summary": "Untuk setiap $n$, bila $M$ belum berhenti sebelum langkah ke-$n$, maka $\\tau(M, w) \\vDash \\chi(M, w, n)$. Buktinya induksi pada $n$. Basisnya langkah $0$, yang praktis sudah tertulis di aksioma masukan. Langkah induksinya memeriksa instruksi yang dijalankan pada langkah ke-$(n+1)$, yang pasti berbentuk geser kanan, geser kiri, atau diam.",
+      "connectionNote": "Daeng Te'ne berkata kepada murid-muridnya: dalam Pakarena tak ada gerak yang ditebak. Gerak berikut selalu tersirat dari gerak sekarang dan aturan tarinya."
+    },
+    {
+      "id": "ver-basis",
+      "kind": "Penjelasan",
+      "label": "Basis Induksi: Ketukan Nol",
+      "formula": "\\tau(M, w) \\vDash \\chi(M, w, 0)",
+      "summary": "Bila $n = 0$ dan $w$ tidak kosong, konjung-konjung $\\chi(M, w, 0)$ juga konjung $\\tau(M, w)$, jadi diakibatkan olehnya. Bila $w$ kosong, $\\chi(M, w, 0)$ memuat $S_0(\\overline{1}, \\overline{0})$ dan $\\forall x\\, (\\overline{1} < x \\to S_0(x, \\overline{0}))$, sedangkan $\\tau(M, w)$ memuat $\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0}))$. Yang terakhir mengakibatkan dua yang pertama, karena aksioma untuk $<$ memberi $\\overline{0} < \\overline{1}$, dan $\\overline{0} < x$ setiap kali $\\overline{1} < x$.",
+      "connectionNote": "Baris nol Lembar Jejak disalin Nurul langsung dari halaman pertama kitab Ilham: tiang ukir di petak $0$, kipas-kipas masukan, kepala berpita putih di petak $1$."
+    },
+    {
+      "id": "ver-three",
+      "kind": "Penjelasan",
+      "label": "Tiga Bentuk Instruksi",
+      "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', R \\rangle,\\quad \\langle q', \\sigma', L \\rangle,\\quad \\langle q', \\sigma', N \\rangle",
+      "summary": "Misalkan setelah $n$ langkah $M$ berada di keadaan $q$ membaca petak $m$ yang berisi $\\sigma$. Karena $M$ tidak berhenti setelah $n$ langkah, program $M$ pasti memuat instruksi $\\delta(q, \\sigma)$ dengan salah satu dari tiga bentuk: geser kanan ($R$), geser kiri ($L$), atau diam ($N$). Naskah memeriksa ketiga kasus satu per satu; kasus diam ditinggalkan sebagai latihan.",
+      "connectionNote": "Di kitab Ilham, setiap aturan Mesin Kipas berakhir dengan salah satu dari tiga tanda: langkah ke kanan, langkah ke kiri, atau tetap di tempat."
+    },
+    {
+      "id": "ver-right-mp",
+      "kind": "Penjelasan",
+      "label": "Kasus Kanan: Instansiasi lalu Modus Ponens",
+      "formula": "(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))",
+      "summary": "Untuk instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', R \\rangle$, $\\tau(M, w)$ memuat $\\forall x\\, \\forall y\\, ((Q_q(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q'}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)))$. Dengan instansiasi universal, $\\overline{m}$ untuk $x$ dan $\\overline{n}$ untuk $y$, kita mendapat kalimat di atas. Hipotesis induksi memberi $\\chi(M, w, n)$, yang memuat $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$. Dengan modus ponens, kita mendapat konsekuennya.",
+      "connectionNote": "Ilham menyalin aturan umum \"kalau kepala berpita putih di atas kipas terbuka, maka ...\" lalu mengisinya dengan nomor petak dan nomor ketukan yang sedang terjadi. Gema itu menyusul tabuhannya."
+    },
+    {
+      "id": "ver-frame",
+      "kind": "Penjelasan",
+      "label": "Kasus Kanan: Kipas yang Tak Disentuh",
+      "formula": "\\varphi(\\overline{m}, \\overline{n}) \\land S_{\\sigma_i}(\\overline{i}, \\overline{n}) \\vDash S_{\\sigma_i}(\\overline{i}, \\overline{n}') \\quad (i \\neq m)",
+      "summary": "Setiap konjung di baris tengah $\\chi(M, w, n+1)$, kecuali yang untuk petak $m$, diturunkan dari konjung yang bersesuaian di $\\chi(M, w, n)$ bersama $\\varphi(\\overline{m}, \\overline{n})$. $\\varphi(\\overline{m}, \\overline{n})$ berkata: selain di petak $m$, isi pita setelah $n+1$ langkah sama dengan setelah $n$ langkah. Untuk memakainya, kita perlu $\\overline{i} < \\overline{m}$ atau $\\overline{m} < \\overline{i}$, dan itu diberikan proposisi bagian sebelumnya: bila $i < m$, maka $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$.",
+      "connectionNote": "Kipas yang tak disentuh kepala tetap seperti semula. Nurul cukup menyalin manik dari baris di atasnya, kecuali satu petak yang baru saja dibuka atau ditutup."
+    },
+    {
+      "id": "ver-tail",
+      "kind": "Penjelasan",
+      "label": "Kasus Kanan: Ekor Kosong dan Batas yang Bergeser",
+      "formula": "\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n})) \\;\\leadsto\\; \\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))",
+      "summary": "Bila $m < k$, $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$, dan dengan transitivitas $<$ kita punya $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$; bila $m = k$, hal itu berlaku oleh logika saja. Bersama $\\varphi(\\overline{m}, \\overline{n})$, konjung terakhir $\\chi(M, w, n)$ memberi $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$. Bila $m < k$, selesai. Bila $m = k$, kepala kini mengunjungi petak $k+1$, jadi $\\chi(M, w, n+1)$ punya konjung baru $S_0(\\overline{k}', \\overline{n}')$ dan konjung terakhir $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$. Yang pertama datang dari aksioma $\\forall x\\,(x < x')$ dan modus ponens; yang kedua dari transitivitas $<$ (latihan).",
+      "connectionNote": "Ketika kepala Mesin Kipas melangkah ke petak yang belum pernah disentuh, Nurul menggeser ujung garis nila satu petak ke kanan dan memasang satu manik nila baru di sana."
+    },
+    {
+      "id": "ver-left",
+      "kind": "Penjelasan",
+      "label": "Kasus Kiri: Menulis di x′, Pindah ke x",
+      "formula": "(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))",
+      "summary": "Untuk $\\delta(q, \\sigma) = \\langle q', \\sigma', L \\rangle$, aksiomanya berbunyi \"bila membaca petak $x + 1$ ...\", karena bahasa $\\mathcal{L}_M$ tidak punya pengurangan atau fungsi pendahulu. Bila $m > 0$, ambil $l = m - 1$ dan instansiasikan konjung pertama dengan $\\overline{l}$ dan $\\overline{n}$. Karena $\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}$ (term yang sama persis), anteseden kalimat ini tersedia dari $\\chi(M, w, n)$, dan konsekuennya memberi $\\chi(M, w, n+1)$ seperti pada kasus kanan.",
+      "connectionNote": "Daeng Te'ne menjelaskan dengan gerak kaki: penari yang mundur selangkah sudah berpijak di tempat baru, tetapi kipas yang baru saja ia buka tertinggal di tempat lama."
+    },
+    {
+      "id": "ver-left-zero",
+      "kind": "Penjelasan",
+      "label": "Kasus Kiri di Petak 0",
+      "formula": "(Q_q(\\overline{0}, \\overline{n}) \\land S_\\sigma(\\overline{0}, \\overline{n})) \\to (Q_{q'}(\\overline{0}, \\overline{n}') \\land S_{\\sigma'}(\\overline{0}, \\overline{n}') \\land \\varphi(\\overline{0}, \\overline{n}))",
+      "summary": "Bila $m = 0$, mesin yang diperintah ke kiri hanya diam di tempat. Ambil $l = m = 0$ dan pakai konjung kedua aksioma geser kiri, diinstansiasi dengan $\\overline{n}$ untuk $y$. Kalimat mana pun yang dipakai, hasilnya sama: $Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}')$ bersama konjung-konjung petak lain dan ekor kosong, dan itulah $\\chi(M, w, n+1)$.",
+      "connectionNote": "Di petak nol berdiri tiang ukir. Kepala yang disuruh mundur dari sana hanya menempel pada tiang itu dan tak bisa pergi lebih jauh."
+    },
+    {
+      "id": "ver-stay",
+      "kind": "Latihan",
+      "label": "Latihan: Kasus Diam",
+      "formula": "\\forall x\\, \\forall y\\, ((Q_q(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q'}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)))",
+      "summary": "Kasus $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$ ditinggalkan naskah sebagai latihan. Aksiomanya di $\\tau(M, w)$ adalah kalimat di atas. Petunjuk: instansiasikan dengan $\\overline{m}$ dan $\\overline{n}$, pakai modus ponens, lalu salin konjung petak lain dengan $\\varphi(\\overline{m}, \\overline{n})$ seperti kasus kanan. Kepala tidak bergerak, jadi batas $k$ tidak berubah.",
+      "connectionNote": "Aturan \"tetap di tempat\" adalah gerak Pakarena yang paling sulit: kipas berubah, kaki tidak berpindah."
+    },
+    {
+      "id": "ver-lem-valid",
+      "kind": "Proposisi",
+      "label": "Lema: Bila M Berhenti, τ(M, w) → α(M, w) Valid",
+      "formula": "M \\text{ berhenti pada } w \\implies \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+      "summary": "Menurut lema potret, $\\tau(M, w) \\vDash \\chi(M, w, n)$ untuk setiap saat $n$ yang dicapai mesin. Misalkan $M$ berhenti setelah $k$ langkah, sambil membaca petak $m$. Maka $\\chi(M, w, k)$ menggambarkan konfigurasi berhenti: ia memuat $Q_q(\\overline{m}, \\overline{k})$ dan $S_\\sigma(\\overline{m}, \\overline{k})$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Lema potret berhenti memberi $\\chi(M, w, k) \\vDash \\alpha(M, w)$. Jadi $\\tau(M, w) \\vDash \\alpha(M, w)$, dan karena itu $\\tau(M, w) \\to \\alpha(M, w)$ valid. (Huruf $k$ di sini banyaknya langkah, bukan batas petak di definisi $\\chi$.)",
+      "connectionNote": "Rantai Ilham utuh: kitab mengakibatkan potret ketukan pertama, kedua, ketiga, dan potret ketukan terakhir mengakibatkan kalimat \"gandrang berhenti\"."
+    },
+    {
+      "id": "ver-structure",
+      "kind": "Definisi",
+      "label": "Struktur 𝔐 yang Meniru Jalannya Mesin",
+      "formula": "Q_q^{\\mathfrak{M}} = \\{\\langle m, n \\rangle : \\text{setelah } n \\text{ langkah, } M \\text{ di keadaan } q \\text{ membaca petak } m\\}",
+      "summary": "$\\mathfrak{M}$ adalah struktur $\\mathcal{L}_M$ berdomain $\\mathbb{N}$ yang menafsirkan $0$ sebagai nol, $\\prime$ sebagai fungsi penerus, dan $<$ sebagai relasi kurang dari. $Q_q^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga $M$, dimulai pada $w$, setelah $n$ langkah berada di keadaan $q$ membaca petak $m$; $S_\\sigma^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga setelah $n$ langkah petak $m$ berisi $\\sigma$. Dengan kata lain, $\\mathfrak{M}$ menggambarkan apa yang sungguh dilakukan $M$, langkah demi langkah.",
+      "connectionNote": "Lembar Jejak Nurul adalah $\\mathfrak{M}$: kolom-kolomnya petak $0, 1, 2, \\dots$, baris-barisnya ketukan $0, 1, 2, \\dots$, dan setiap manik dipasang menurut apa yang sungguh terjadi di rel."
+    },
+    {
+      "id": "ver-lem-halt-if-valid",
+      "kind": "Proposisi",
+      "label": "Lema: Bila τ(M, w) → α(M, w) Valid, M Berhenti",
+      "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\implies M \\text{ berhenti pada } w",
+      "summary": "Jelas $\\mathfrak{M} \\vDash \\tau(M, w)$. Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka juga $\\mathfrak{M} \\vDash \\alpha(M, w)$. Karena domainnya $\\mathbb{N}$, ada $m, n \\in \\mathbb{N}$ dengan $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$ untuk suatu $q$ dan $\\sigma$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Menurut definisi $\\mathfrak{M}$, ini berarti $M$ yang dimulai pada $w$, setelah $n$ langkah, berada di keadaan $q$ membaca $\\sigma$, dan fungsi transisinya tak terdefinisi: $M$ sudah berhenti.",
+      "connectionNote": "Daeng Sila akhirnya mengangguk: kalau kalimat itu benar di semua dunia, ia benar juga di Lembar Jejak, dan di Lembar Jejak hanya ada yang sungguh terjadi."
+    },
+    {
+      "id": "ver-why-true",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa 𝔐 Membuat τ(M, w) Benar",
+      "formula": "\\mathfrak{M} \\vDash \\tau(M, w)",
+      "summary": "Naskah hanya berkata \"jelas\". Rinciannya: aksioma $\\forall x\\,(x < x')$ dan transitivitas $<$ benar di $\\mathbb{N}$; aksioma masukan menggambarkan pita dan kepala pada saat $0$, yang memang begitu adanya; dan setiap aksioma instruksi berkata \"bila pada saat $y$ mesin di keadaan $q$ membaca $\\sigma$ di petak $x$, maka pada saat $y+1$ ...\", yang memang dilakukan mesin menurut fungsi transisinya, termasuk bahwa petak-petak lain tak berubah. Setelah mesin berhenti, tak ada instruksi yang anteseden aksiomanya terpenuhi, jadi aksioma-aksioma itu tetap benar.",
+      "connectionNote": "Daeng Sila memeriksa sendiri: setiap aturan di kitab cocok dengan setiap pasangan baris di Lembar Jejak, karena lembar itu disusun dari mesin, bukan dari kitab."
+    },
+    {
+      "id": "ver-nonhalt",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mesin yang Tak Berhenti Memberi Dunia Pembantah",
+      "formula": "M \\text{ tak berhenti} \\implies \\mathfrak{M} \\vDash \\tau(M, w),\\ \\mathfrak{M} \\nvDash \\alpha(M, w)",
+      "summary": "Kontraposisi lema kedua memberi gambaran yang berguna. Bila $M$ tak pernah berhenti pada $w$, struktur $\\mathfrak{M}$ tetap memenuhi $\\tau(M, w)$, tetapi di setiap saat pasangan keadaan dan simbol yang dibaca punya instruksi, jadi tak ada pasangan dari $X$ yang muncul dan $\\alpha(M, w)$ salah di $\\mathfrak{M}$. Maka $\\mathfrak{M}$ adalah dunia pembantah, dan $\\tau(M, w) \\to \\alpha(M, w)$ tidak valid.",
+      "connectionNote": "Bila Mesin Kipas berjalan selamanya, Lembar Jejak terus memanjang ke bawah tanpa satu pun baris berpita emas. Lembar itu sendiri adalah bantahan."
+    },
+    {
+      "id": "ver-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Mesin Penambah Satu Kipas",
+      "formula": "\\chi(M, 11, 3) = Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_\\triangleright(\\overline{0}, \\overline{3}) \\land S_1(\\overline{1}, \\overline{3}) \\land S_1(\\overline{2}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3}) \\land \\forall x\\, (\\overline{3} < x \\to S_0(x, \\overline{3}))",
+      "summary": "Contoh tambahan di luar naskah. Mesin $M$ punya dua instruksi: $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$ dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$. Pada masukan $w = 11$, kepala berjalan melewati dua petak berisi $1$, menulis $1$ di petak kosong pertama, lalu berhenti pada langkah ke-$3$ di keadaan $q_1$ membaca $1$. Potret-potretnya $\\chi(M, w, 0)$ sampai $\\chi(M, w, 3)$ bisa ditulis lengkap, dan $\\langle q_1, 1 \\rangle \\in X$.",
+      "connectionNote": "Inilah program yang dipentaskan Mesin Kipas pada malam festival: lewati kipas terbuka, buka kipas tertutup pertama, lalu diam. Gandrang berhenti pada ketukan ketiga."
+    },
+    {
+      "id": "ver-derivation",
+      "kind": "Penjelasan",
+      "label": "Derivasi atau Konsekuensi Semantik",
+      "formula": "\\Gamma \\vdash \\psi \\iff \\Gamma \\vDash \\psi",
+      "summary": "Naskah menyebut bahwa cara termudah menunjukkan validitas adalah memberi derivasi, lalu menulis buktinya dengan konsekuensi semantik $\\vDash$. Keduanya sejalan: teorema kesehatan (soundness) dan kelengkapan logika orde pertama menjamin $\\Gamma \\vdash \\psi$ tepat bila $\\Gamma \\vDash \\psi$. Langkah-langkah bukti (instansiasi universal, modus ponens, transitivitas) bisa dibaca sebagai langkah derivasi, dan dua soal naskah memang meminta derivasi.",
+      "connectionNote": "Bu Halimah, dosen Ilham, menulis lewat pesan singkat: \"Boleh pakai derivasi, boleh pakai konsekuensi. Teorema kelengkapan sudah menjembatani keduanya.\""
+    },
+    {
+      "id": "ver-probs",
+      "kind": "Latihan",
+      "label": "Latihan: Dua Turunan Pendukung",
+      "formula": "\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}')),\\ \\forall x\\,(x < x'),\\ \\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z) \\vdash \\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))",
+      "summary": "Selain kasus diam, naskah memberi dua latihan. Pertama, turunkan $S_{\\sigma_i}(\\overline{i}, \\overline{n}')$ dari $S_{\\sigma_i}(\\overline{i}, \\overline{n})$ dan $\\varphi(\\overline{m}, \\overline{n})$, bersama aksioma untuk $<$ di $\\tau(M, w)$, dengan anggapan $i \\neq m$. Kedua, turunkan $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$ dari $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$, $\\forall x\\,(x < x')$, dan $\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)$.",
+      "connectionNote": "Dua latihan ini adalah dua jahitan kecil yang dilewati Ilham dengan cepat pada malam pertama, lalu ditulis rapi pada malam kedua."
+    },
+    {
+      "id": "ver-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Masalah Keputusan Tak Terpecahkan",
+      "formula": "\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w",
+      "summary": "Kedua lema bersama-sama memberi kesetaraan di atas. Bagian berikutnya memakainya: bila ada mesin Turing $D$ yang memutuskan validitas kalimat orde pertama, menggandeng penyusun kalimat $\\tau(M_e, w) \\to \\alpha(M_e, w)$ dengan $D$ akan memecahkan masalah penghentian. Karena masalah penghentian tak terputuskan, $D$ tak mungkin ada.",
+      "connectionNote": "Di akhir cerita, Ilham menulis di papan sanggar: kalau ada alat yang bisa memeriksa kebenaran semua kalimat, alat itu juga bisa meramal setiap gandrang. Daeng Sila tertawa: \"Berarti alat itu tak ada.\""
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 07",
+    "headline": "Kalimat yang Setia pada Mesinnya",
+    "subheadline": "Di sanggar tari Pakarena dekat Museum Balla Lompoa, Sungguminasa, Ilham merakit Mesin Kipas: deret kipas di atas rel berpetak yang dibuka dan ditutup oleh kepala baca-tulis, dengan gandrang di menara yang berhenti berbunyi saat mesin berhenti. Ia sudah menulis kitab τ(M, w) dan kalimat α(M, w). Kini Daeng Sila menantangnya: apakah kalimat itu sungguh setia pada mesin? Bagian ini membuktikan dua arah. Bila M berhenti pada w, maka τ(M, w) → α(M, w) valid, lewat induksi pada banyak langkah. Bila kalimat itu valid, maka M berhenti, lewat satu struktur berdomain ℕ yang mencatat apa yang sungguh dilakukan mesin. Sesudahnya kamu bisa menjejaki setiap langkah mesin sebagai akibat logis kalimatnya, menarik kalimat berhenti dari potret terakhir, dan membangun dunia bilangan yang meniru jalannya mesin.",
+    "heroImage": "/images/verifikasi-representasi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua arah yang harus dibuktikan",
+        "detail": "Penggambaran $\\tau(M, w)$ dan $\\alpha(M, w)$ setia bila $M$ berhenti pada $w$ tepat ketika $\\vDash \\tau(M, w) \\to \\alpha(M, w)$. Kedua arah ini dibuktikan dengan strategi yang sangat berbeda: arah pertama dengan induksi pada banyak langkah, arah kedua dengan membangun satu struktur."
+      },
+      {
+        "title": "Potret satu saat: χ(M, w, n)",
+        "detail": "$\\chi(M, w, n)$ mencatat keadaan dan posisi kepala lewat $Q_q(\\overline{m}, \\overline{n})$, isi petak $0$ sampai $k$ lewat $S_{\\sigma_i}(\\overline{i}, \\overline{n})$, dan sisa pita lewat $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$, dengan $k$ yang terbesar di antara panjang $w$ dan petak terjauh yang dikunjungi."
+      },
+      {
+        "title": "Gema langkah: induksi pada n",
+        "detail": "Bila $M$ belum berhenti sebelum langkah ke-$n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$. Basisnya hampir tertulis di aksioma masukan. Langkah induksinya memakai instansiasi universal, modus ponens, $\\varphi(\\overline{m}, \\overline{n})$ untuk petak yang tak disentuh, dan transitivitas $<$ untuk ekor pita."
+      },
+      {
+        "title": "Potret terakhir mengakibatkan α",
+        "detail": "Bila mesin berhenti setelah $n$ langkah, $\\chi(M, w, n)$ memuat $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$ dengan $\\langle q, \\sigma \\rangle \\in X$, sehingga $\\chi(M, w, n) \\vDash \\alpha(M, w)$. Bersama gema langkah: $\\tau(M, w) \\vDash \\alpha(M, w)$."
+      },
+      {
+        "title": "Satu dunia yang meniru mesin",
+        "detail": "Struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$ menafsirkan $Q_q$ dan $S_\\sigma$ menurut apa yang sungguh dilakukan $M$. Maka $\\mathfrak{M} \\vDash \\tau(M, w)$. Bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, $\\mathfrak{M} \\vDash \\alpha(M, w)$, dan itu berarti $M$ sungguh berhenti."
+      },
+      {
+        "title": "Jembatan ke masalah keputusan",
+        "detail": "Kesetaraan $\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M$ berhenti pada $w$ adalah inti reduksi di bagian berikutnya: mesin pemutus validitas akan menjadi mesin pemutus masalah penghentian, padahal yang kedua mustahil."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Penari yang Tak Pernah Tergesa",
+      "body": "Di Sungguminasa, ibu kota Kabupaten Gowa, Tari Pakarena masih diajarkan di sanggar-sanggar. Penarinya bergerak sangat pelan: kaki tak diangkat tinggi, pandangan merunduk, kipas dibuka dan ditutup seperti napas. Di belakang mereka, penabuh gandrang memukul gendangnya dengan riuh dan cepat. Yang lambat dan yang riuh berjalan bersama tanpa saling menyusul.\nPelatih tari di sanggar itu, Daeng Te'ne, suka berkata bahwa penari Pakarena tak pernah menebak. Gerak berikutnya sudah tersirat dari gerak sekarang dan dari aturan tarinya.\nTopik ini membuktikan hal serupa tentang mesin Turing. Dari kalimat yang menuliskan aturan mesin dan masukannya, setiap potret langkah mesin ikut tersirat, termasuk potret terakhir saat mesin berhenti. Dan sebaliknya, satu catatan jujur tentang jalannya mesin cukup untuk menjamin bahwa kalimat yang valid itu berkata benar tentang mesin."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: gema langkah dari kitab ↔ Lembar Jejak yang mencatat mesin",
+      "initialTex": "\\tau(M, w) \\vDash \\chi(M, w, 0),\\; \\chi(M, w, 1),\\; \\dots,\\; \\chi(M, w, k) \\vDash \\alpha(M, w)",
+      "swappedTex": "\\mathfrak{M} \\vDash \\tau(M, w) \\;\\text{dan}\\; \\vDash \\tau(M, w) \\to \\alpha(M, w) \\implies \\mathfrak{M} \\vDash \\alpha(M, w)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sungguminasa, Gowa",
+        "title": "Mesin Kipas di Halaman Sanggar",
+        "analogy": "Di halaman sebuah sanggar tari tak jauh dari Museum Balla Lompoa, rumah panggung kayu yang dulu menjadi istana Kerajaan Gowa, terbentang rel kayu panjang berpetak. Di setiap petak terpasang satu kipas kayu berengsel kuningan, terbuka atau tertutup. Di petak paling kiri berdiri tiang ukir. Sebuah kereta kecil, kepala baca-tulis, meluncur di atas rel: jari-jari kuningannya membaca kipas di bawahnya, membuka atau menutupnya, lalu bergeser satu petak. Di ujung halaman berdiri Menara Gandrang dari bambu; setiap kali kepala bergerak, sebuah lengan kayu memukul gandrang satu kali. Ilham, mahasiswa teknik informatika, merakit semua itu bersama adiknya, Nurul, penari Pakarena termuda di sanggar.",
+        "explanation": "Bab ini, Ketakterputusan, sedang menuju satu hasil besar: masalah keputusan untuk logika orde pertama tak terpecahkan. Strateginya adalah mereduksi masalah penghentian ke masalah keputusan. Untuk itu, bagian sebelumnya menyusun, untuk setiap mesin Turing $M$ dan masukan $w$, kalimat $\\tau(M, w)$ yang menggambarkan instruksi $M$ dan masukan $w$, serta kalimat $\\alpha(M, w)$ yang menyatakan \"$M$ suatu saat berhenti\".\nBagian ini memverifikasi bahwa penggambaran itu bekerja: $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$ berhenti pada masukan $w$.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "formulaCaption": "Yang akan diverifikasi di bagian ini.",
+        "image": "/images/verifikasi-representasi/hero.webp",
+        "imageCaption": "Senja di halaman sanggar dekat Balla Lompoa: rel kayu berpetak dengan deret kipas terbuka dan tertutup, kereta kepala baca-tulis berjari kuningan, Menara Gandrang bambu dengan pelita yang belum menyala, dan penari Pakarena yang berlatih di pendapa."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Kitab untuk Mesin",
+        "title": "Bahasa yang Sudah Disusun",
+        "analogy": "Ilham sudah menulis kitab aturan Mesin Kipas di buku tulis tebal. Setiap aturan berbentuk \"kalau kepala berpita sekian berada di atas kipas sekian pada ketukan sekian, maka pada ketukan berikutnya ...\". Halaman pertamanya menggambarkan keadaan rel sebelum gandrang pertama dipukul. Halaman terakhir hanya berisi satu kalimat: \"pada suatu ketukan, kepala berada di atas kipas yang tak punya aturan\".",
+        "explanation": "Ingat bahasa $\\mathcal{L}_M$ dari bagian sebelumnya. Untuk setiap keadaan $q$ ada predikat dua tempat $Q_q(x, y)$: \"setelah $y$ langkah, $M$ di keadaan $q$ membaca petak ke-$x$\". Untuk setiap simbol $\\sigma$ ada predikat $S_\\sigma(x, y)$: \"setelah $y$ langkah, petak ke-$x$ berisi $\\sigma$\". Ada konstanta $0$, fungsi penerus $\\prime$ yang ditulis di belakang argumennya, dan predikat $<$. Numeral $\\overline{n}$ adalah $0$ yang diberi tanda penerus $n$ kali: $\\overline{0} = 0$ dan $\\overline{n+1} = \\overline{n}'$.\n$\\tau(M, w)$ adalah konjungsi aksioma untuk $<$, aksioma masukan, dan aksioma untuk setiap instruksi. $\\varphi(x, y)$ adalah konjungsi formula $\\forall z\\, (((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y'))$ untuk setiap simbol $\\sigma$: selain di petak $x$, pita tak berubah. Bila $X$ himpunan pasangan $\\langle q, \\sigma \\rangle$ dengan $\\delta(q, \\sigma)$ tak terdefinisi, $\\alpha(M, w)$ adalah $\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))",
+        "formulaCaption": "Halaman terakhir kitab: ada saat ketika keadaan dan simbol tak punya instruksi."
+      },
+      {
+        "id": "sec-goal",
+        "badge": "Gagasan · Dua Hal yang Dibuktikan",
+        "title": "Tantangan Daeng Sila",
+        "analogy": "Daeng Sila, penabuh gandrang paling senior di sanggar, membolak-balik kitab Ilham sambil mengerutkan dahi. \"Ini kertas, Ndi'. Gandrang di menara itu kayu dan kulit kambing. Kalau kertasmu berkata 'gandrang suatu saat berhenti', dari mana kita tahu itu benar? Dan kalau gandrang betul berhenti, apakah kertasmu pasti berkata begitu?\" Ilham mencatat dua pertanyaan itu di papan sanggar, satu di kiri dan satu di kanan.",
+        "explanation": "Untuk memverifikasi penggambaran, naskah membuktikan dua hal. Pertama: bila $M$ berhenti pada masukan $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid. Kedua, kebalikannya: bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, maka $M$ memang suatu saat berhenti ketika dijalankan pada $w$.\nIngat arti valid untuk kalimat orde pertama: benar di setiap struktur. Dan $\\vDash \\psi \\to \\theta$ sama dengan $\\psi \\vDash \\theta$: setiap struktur yang membuat $\\psi$ benar juga membuat $\\theta$ benar.",
+        "formula": "M \\text{ berhenti} \\implies \\vDash \\tau(M, w) \\to \\alpha(M, w) \\qquad \\vDash \\tau(M, w) \\to \\alpha(M, w) \\implies M \\text{ berhenti}",
+        "formulaCaption": "Dua pertanyaan Daeng Sila, dua lema naskah."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Strategi · Dua Jalan",
+        "title": "Gema dari Kitab, Jejak dari Rel",
+        "analogy": "Daeng Te'ne, yang sejak tadi mendengarkan sambil melipat kipasnya, berkata pelan: \"Dua pertanyaan itu tak dijawab dengan cara yang sama. Yang satu kau jawab dengan mengikuti aturan, gerak demi gerak, seperti murid menghafal tarian. Yang satu kau jawab dengan menonton tarian yang sungguh terjadi dan mencatatnya.\" Malam itu juga Ilham mengambil arah pertama, dan Nurul mengambil arah kedua.",
+        "explanation": "Strategi kedua arah sangat berbeda. Untuk arah pertama, kita harus menunjukkan bahwa sebuah kalimat valid, dan cara termudah adalah memberi derivasinya. Tetapi bukti kita harus bekerja untuk semua $M$ dan $w$; tak ada satu kalimat tertentu yang harus diturunkan, melainkan tak hingga banyaknya. Jadi yang bisa kita lakukan adalah membuktikan dengan induksi bahwa, bagaimanapun rupa $M$ dan $w$, dan berapa pun banyak langkah yang ditempuh $M$ sebelum berhenti, derivasi itu ada.\nUntuk arah kedua, kita mengandaikan $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ dan harus membuktikan bahwa $M$ berhenti. Hipotesis itu berkata bahwa $\\alpha(M, w)$ benar di setiap struktur tempat $\\tau(M, w)$ benar. Maka kita cukup memilih satu struktur yang tepat.",
+        "formula": "\\text{arah 1: induksi pada langkah} \\qquad \\text{arah 2: satu struktur } \\mathfrak{M}",
+        "formulaCaption": "Mengikuti aturan, atau mencatat yang terjadi."
+      },
+      {
+        "id": "sec-defn-c",
+        "badge": "Definisi · Potret Satu Ketukan",
+        "title": "Satu Baris, Satu Saat",
+        "analogy": "Nurul menggelar kain putih panjang di lantai pendapa dan menggaris kotak-kotak dengan benang. Setiap baris adalah satu ketukan gandrang; setiap kolom adalah satu petak rel. Manik nila berarti kipas tertutup, manik soga berarti kipas terbuka, pasak kayu kecil berarti tiang ukir di petak nol. Satu manik bulat berpita warna menandai tempat kepala berdiri dan keadaannya. Di kanan petak terjauh yang pernah disentuh, ia tidak memasang manik satu per satu; ia cukup menyulam satu garis nila: semua kipas di sana tertutup.",
+        "explanation": "Inti arah pertama adalah kalimat yang memotret konfigurasi mesin pada satu saat. Naskah mendefinisikan $\\chi(M, w, n)$ sebagai\n$Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$,\ndengan $q$ keadaan $M$ pada saat $n$, $m$ petak yang dibaca $M$ pada saat $n$, dan $\\sigma_i$ simbol di petak $i$ pada saat $n$ untuk $0 \\le i \\le k$. Bilangan $k$ adalah yang lebih besar di antara panjang seluruh kata masukan $w$ dan petak paling kanan yang dikunjungi kepala sampai saat $n$, termasuk posisi awalnya, petak $1$.\nPerhatikan dua hal kecil. Simbol kosong di naskah adalah $0$, jadi $S_0$ berarti \"berisi simbol kosong\"; jangan tertukar dengan konstanta $0$. Dan karena $m \\le k$, petak yang sedang dibaca selalu tercatat di baris tengah.",
+        "formula": "\\chi(M, w, n) = Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))",
+        "formulaCaption": "Potret konfigurasi setelah n langkah.",
+        "image": "/images/verifikasi-representasi/section-potret.webp",
+        "imageCaption": "Lembar Jejak di lantai pendapa: kain putih berpetak benang, deretan manik nila dan soga, satu manik bulat berpita yang menandai kepala, dan garis sulam nila panjang di kanan setiap baris."
+      },
+      {
+        "id": "sec-k",
+        "badge": "Penjelasan · Batas k",
+        "title": "Mengapa Cukup Sampai Petak k",
+        "analogy": "Daeng Sila bertanya mengapa Nurul tidak memasang manik untuk seluruh rel. \"Relnya panjang tak berujung, Daeng,\" jawab Nurul. \"Manikku terbatas. Tapi aku tahu kipas di kanan sana belum pernah disentuh, dan sejak awal semuanya tertutup. Satu garis nila sudah cukup untuk semuanya.\"",
+        "explanation": "Kalimat orde pertama harus berhingga, padahal pita tak berujung. $\\chi(M, w, n)$ mengatasinya dengan dua cara mencatat. Petak $0$ sampai $k$ dicatat satu per satu. Semua petak di kanan $k$ dirangkum dengan satu kalimat berkuantor: $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$.\nRangkuman itu benar karena pilihan $k$. Di kanan kata masukan, pita mula-mula kosong; dan kepala hanya bisa menulis di petak yang dikunjunginya. Jadi petak yang melampaui masukan dan belum pernah dikunjungi pasti masih kosong. Karena kepala bergerak paling jauh satu petak per langkah, batas $k$ bertambah paling banyak satu setiap langkah.",
+        "formula": "k = \\max(\\text{panjang } w,\\ \\text{petak terkanan yang dikunjungi sampai saat } n)",
+        "formulaCaption": "Batas yang hanya bisa bergeser ke kanan, satu petak sekali."
+      },
+      {
+        "id": "sec-halt-lemma",
+        "badge": "Lema · Potret Saat Akhir",
+        "title": "Baris Terakhir Sudah Berkata Berhenti",
+        "analogy": "Daeng Sila suka memotret dengan ponselnya. Ia memotret baris terakhir Lembar Jejak contoh yang dibuat Nurul. Di sana manik bulat berpita emas berdiri di atas manik soga. Ilham membuka kitab: tak ada satu pun aturan untuk kepala berpita emas di atas kipas terbuka. \"Jadi potret ini sendiri sudah berkata: ada saat ketika tak ada aturan yang bisa dijalankan,\" kata Daeng Sila. \"Itulah halaman terakhir kitabmu.\"",
+        "explanation": "Lema pertama naskah: bila $M$ yang dijalankan pada $w$ berada dalam konfigurasi berhenti setelah $n$ langkah, maka $\\chi(M, w, n) \\vDash \\alpha(M, w)$.\nBuktinya. Andaikan $M$ berhenti pada $w$ setelah $n$ langkah. Ada keadaan $q$, petak $m$, dan simbol $\\sigma$ sehingga setelah $n$ langkah $M$ berada di keadaan $q$ membaca petak $m$ yang berisi $\\sigma$, dan $\\delta(q, \\sigma)$ tak terdefinisi. $\\chi(M, w, n)$ adalah gambaran konfigurasi ini dan memuat konjung $Q_q(\\overline{m}, \\overline{n})$ serta $S_\\sigma(\\overline{m}, \\overline{n})$. Kedua konjung itu bersama-sama mengakibatkan $\\alpha(M, w)$, karena $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n}) \\vDash \\bigvee_{\\langle q', \\sigma' \\rangle \\in X} (Q_{q'}(\\overline{m}, \\overline{n}) \\land S_{\\sigma'}(\\overline{m}, \\overline{n}))$, sebab $\\langle q, \\sigma \\rangle \\in X$. Lalu dua kuantor eksistensial di depan dipenuhi oleh $\\overline{m}$ dan $\\overline{n}$.",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n}) \\vDash \\alpha(M, w) \\quad \\text{bila } \\langle q, \\sigma \\rangle \\in X",
+        "formulaCaption": "Satu disjung dari X sudah cukup."
+      },
+      {
+        "id": "sec-config-lemma",
+        "badge": "Lema · Gema Langkah",
+        "title": "Setiap Ketukan Tersirat di Kitab",
+        "analogy": "Malam itu, sementara gandrang latihan masih terdengar dari pendapa, Ilham menulis di papan: \"Kitab mengakibatkan potret ketukan nol. Kitab dan potret ketukan nol mengakibatkan potret ketukan satu. Begitu seterusnya.\" Daeng Te'ne membaca dari belakangnya dan tersenyum. \"Itu cara kami mengajar Pakarena. Murid tak perlu melihat seluruh tarian sekaligus. Cukup tahu gerak pertama, dan tahu bagaimana gerak berikut lahir dari gerak sekarang.\"",
+        "explanation": "Lema kedua naskah adalah inti arah pertama: untuk setiap $n$, bila $M$ belum berhenti sebelum langkah ke-$n$, maka $\\tau(M, w) \\vDash \\chi(M, w, n)$.\nBuktinya induksi pada $n$. Hipotesis induksinya: bila $M$ belum berhenti sebelum langkah ke-$n$, maka $\\tau(M, w) \\vDash \\chi(M, w, n)$. Yang harus ditunjukkan: kecuali bila $\\chi(M, w, n)$ menggambarkan konfigurasi berhenti, $\\tau(M, w) \\vDash \\chi(M, w, n+1)$.\nPerhatikan bahwa induksi ini dikerjakan di luar logika, pada bilangan $n$ di tingkat meta. $\\tau(M, w)$ sendiri tidak memuat aksioma induksi apa pun; yang kita tunjukkan adalah bahwa untuk setiap $n$ ada akibat logis yang sesuai.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\;\\Rightarrow\\; \\tau(M, w) \\vDash \\chi(M, w, n+1)",
+        "formulaCaption": "Langkah induksi: dari satu potret ke potret berikutnya."
+      },
+      {
+        "id": "sec-basis",
+        "badge": "Bukti · Basis Induksi",
+        "title": "Ketukan Nol Disalin dari Halaman Pertama",
+        "analogy": "Baris nol Lembar Jejak disalin Nurul langsung dari halaman pertama kitab: pasak di petak nol, manik soga di petak satu dan dua untuk dua kipas masukan, manik bulat berpita putih di petak satu, dan garis nila mulai dari petak tiga. \"Ini bukan hasil hitungan,\" kata Nurul. \"Ini memang yang ditulis Kak Ilham.\"",
+        "explanation": "Basis induksi. Bila $n = 0$ dan $w$ tidak kosong, konjung-konjung $\\chi(M, w, 0)$ juga konjung $\\tau(M, w)$, jadi diakibatkan olehnya. Aksioma masukan memang berbunyi $Q_{q_0}(\\overline{1}, \\overline{0})$, lalu $S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_{\\sigma_{i_1}}(\\overline{1}, \\overline{0}) \\land \\dots \\land S_{\\sigma_{i_k}}(\\overline{k}, \\overline{0})$, lalu $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$, dengan $k$ panjang $w$.\nBila $w$ kosong, ada sedikit pekerjaan. Karena kepala mulai di petak $1$, batas $k$ untuk $\\chi(M, w, 0)$ adalah $1$, jadi $\\chi(M, w, 0)$ memuat $S_0(\\overline{1}, \\overline{0})$ dan $\\forall x\\, (\\overline{1} < x \\to S_0(x, \\overline{0}))$. Sementara itu $\\tau(M, w)$ memuat $\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0}))$. Yang terakhir mengakibatkan dua yang pertama, karena aksioma untuk $<$ memberi $\\overline{0} < \\overline{1}$, dan $\\overline{0} < x$ setiap kali $\\overline{1} < x$.",
+        "formula": "\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0})),\\ \\overline{0} < \\overline{1} \\vDash S_0(\\overline{1}, \\overline{0})",
+        "formulaCaption": "Masukan kosong: satu langkah kecil dengan aksioma untuk <."
+      },
+      {
+        "id": "sec-cases",
+        "badge": "Bukti · Tiga Kemungkinan",
+        "title": "Kanan, Kiri, atau Diam",
+        "analogy": "Di kitab Ilham, setiap aturan berakhir dengan salah satu dari tiga tanda yang dipahat di kartu kayu: anak panah ke kanan, anak panah ke kiri, atau titik untuk tetap di tempat. \"Kalau gandrang belum berhenti,\" kata Ilham, \"pasti ada satu kartu yang cocok dengan pita warna kepala dan kipas di bawahnya. Kartu itu hanya punya tiga kemungkinan tanda.\"",
+        "explanation": "Misalkan setelah $n$ langkah, $M$ yang dimulai pada $w$ berada di keadaan $q$ membaca petak $m$, yang berisi $\\sigma$. Karena $M$ tidak berhenti setelah $n$ langkah, program $M$ pasti memuat instruksi dengan salah satu dari tiga bentuk:\n1. $\\delta(q, \\sigma) = \\langle q', \\sigma', R \\rangle$ (tulis $\\sigma'$, geser kanan);\n2. $\\delta(q, \\sigma) = \\langle q', \\sigma', L \\rangle$ (tulis $\\sigma'$, geser kiri);\n3. $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$ (tulis $\\sigma'$, diam).\nNaskah memeriksa ketiga kasus satu per satu. Kasus kanan dikerjakan paling rinci, kasus kiri mengikutinya, dan kasus diam ditinggalkan sebagai latihan.",
+        "formula": "\\delta(q, \\sigma) \\in \\{\\langle q', \\sigma', R \\rangle,\\ \\langle q', \\sigma', L \\rangle,\\ \\langle q', \\sigma', N \\rangle\\}",
+        "formulaCaption": "Tiga tanda di ujung setiap kartu aturan."
+      },
+      {
+        "id": "sec-right-mp",
+        "badge": "Kasus Kanan · Instansiasi dan Modus Ponens",
+        "title": "Aturan Umum Diisi Nomor Ketukan",
+        "analogy": "Ilham mengambil aturan umum dari kitab, \"untuk petak mana pun dan ketukan mana pun, kalau kepala berpita putih berdiri di atas kipas terbuka, maka pada ketukan berikutnya ia berdiri di petak sebelah kanan, kipas tadi tetap terbuka, dan kipas lain tak berubah\". Lalu ia mengganti \"petak mana pun\" dengan nomor petak yang sedang terjadi dan \"ketukan mana pun\" dengan nomor ketukan saat itu. Potret ketukan itu sudah memberi bagian \"kalau\"-nya. Bagian \"maka\"-nya tinggal dipetik.",
+        "explanation": "Kasus 1: ada instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', R \\rangle$. Menurut definisi $\\tau(M, w)$, konjungnya memuat\n$\\forall x\\, \\forall y\\, ((Q_q(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q'}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)))$.\nKalimat ini mengakibatkan kalimat berikut (instansiasi universal, $\\overline{m}$ untuk $x$ dan $\\overline{n}$ untuk $y$):\n$(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))$.\nMenurut hipotesis induksi, $\\tau(M, w) \\vDash \\chi(M, w, n)$. Karena setelah $n$ langkah petak $m$ berisi $\\sigma$, konjung yang bersesuaian di $\\chi(M, w, n)$ adalah $S_\\sigma(\\overline{m}, \\overline{n})$, jadi $\\chi(M, w, n)$ mengakibatkan $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$. Dengan modus ponens kita mendapat $Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n})$.",
+        "formula": "(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))",
+        "formulaCaption": "Aturan umum, diinstansiasi pada petak m dan saat n.",
+        "image": "/images/verifikasi-representasi/section-gema.webp",
+        "imageCaption": "Kereta kepala baca-tulis berjari kuningan di atas rel kayu: satu jari baru saja menegakkan kipas, roda kecilnya mulai bergulir ke petak kanan, dan di belakangnya lengan kayu Menara Gandrang terangkat untuk satu pukulan."
+      },
+      {
+        "id": "sec-right-frame",
+        "badge": "Kasus Kanan · Kipas yang Tak Disentuh",
+        "title": "Baris Tengah Disalin dari Baris Atas",
+        "analogy": "Untuk baris ketukan berikutnya, Nurul tidak menghitung ulang semua manik. Ia menyalin manik dari baris di atasnya, petak demi petak, kecuali satu petak yang baru saja disentuh kepala. \"Kipas yang tak disentuh tetap seperti semula,\" katanya. \"Itu yang dijanjikan kalimat φ di kitab Kak Ilham.\" Tetapi Ilham mengingatkan satu hal: untuk memakai janji itu, kita harus tahu bahwa petak yang disalin memang di kiri atau di kanan petak kepala.",
+        "explanation": "Kita ingin mendapatkan\n$Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}') \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}') \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$.\nBaris pertamanya langsung dari konsekuen di atas, dengan modus ponens. Setiap konjung di baris tengah, yang tidak memuat $S_{\\sigma_m}(\\overline{m}, \\overline{n}')$, diperoleh dari konjung yang bersesuaian di $\\chi(M, w, n)$ bersama $\\varphi(\\overline{m}, \\overline{n})$.\nRinciannya: untuk $i \\neq m$, instansiasikan $\\varphi(\\overline{m}, \\overline{n})$ dengan $\\overline{i}$ untuk $z$, sehingga $((\\overline{i} < \\overline{m} \\lor \\overline{m} < \\overline{i}) \\land S_{\\sigma_i}(\\overline{i}, \\overline{n})) \\to S_{\\sigma_i}(\\overline{i}, \\overline{n}')$. Bagian $\\overline{i} < \\overline{m}$ atau $\\overline{m} < \\overline{i}$ diberikan proposisi di bagian sebelumnya: bila $i < m$, maka $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$. Menuliskan derivasinya adalah salah satu latihan naskah.",
+        "formula": "((\\overline{i} < \\overline{m} \\lor \\overline{m} < \\overline{i}) \\land S_{\\sigma_i}(\\overline{i}, \\overline{n})) \\to S_{\\sigma_i}(\\overline{i}, \\overline{n}')",
+        "formulaCaption": "φ(m, n) diinstansiasi pada petak i ≠ m."
+      },
+      {
+        "id": "sec-right-tail",
+        "badge": "Kasus Kanan · Ekor Pita",
+        "title": "Garis Nila yang Ikut Turun",
+        "analogy": "Garis nila di kanan setiap baris juga harus turun ke baris berikutnya. Nurul memeriksa: semua petak di kanan batas $k$ masih tertutup pada ketukan ini; semuanya juga di kanan petak kepala; jadi janji φ berlaku untuk semuanya. \"Garis nila disalin utuh,\" katanya, \"asal kepala tidak sedang berdiri di ujung garis.\"",
+        "explanation": "Bila $m < k$, maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$ (proposisi bagian sebelumnya), dan dengan transitivitas $<$ kita punya $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$. Bila $m = k$, maka $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$ berlaku oleh logika saja, karena $\\overline{m}$ dan $\\overline{k}$ adalah term yang sama.\nBaris terakhir lalu diperoleh dari konjung yang bersesuaian di $\\chi(M, w, n)$, yaitu $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$, bersama $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$ dan $\\varphi(\\overline{m}, \\overline{n})$: untuk $x$ dengan $\\overline{k} < x$, kita punya $S_0(x, \\overline{n})$ dan $\\overline{m} < x$, jadi $\\varphi(\\overline{m}, \\overline{n})$ memberi $S_0(x, \\overline{n}')$.\nBila $m < k$, apa yang kita peroleh sudah tepat $\\chi(M, w, n+1)$: kepala pindah ke petak $m+1 \\le k$, jadi batasnya tetap.",
+        "formula": "\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x),\\ \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n})),\\ \\varphi(\\overline{m}, \\overline{n}) \\vDash \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))",
+        "formulaCaption": "Ekor kosong ikut turun ke saat berikutnya."
+      },
+      {
+        "id": "sec-right-frontier",
+        "badge": "Kasus Kanan · Batas Bergeser",
+        "title": "Kepala Melangkah ke Petak Baru",
+        "analogy": "Pada ketukan kedua Mesin Kipas contoh, kepala berdiri tepat di ujung garis nila, lalu melangkah ke kanan, ke petak yang belum pernah disentuh. Nurul mengangkat ujung garis nila satu petak ke kanan dan memasang satu manik nila baru di petak yang kini diinjak kepala. \"Satu manik baru, satu garis yang lebih pendek,\" katanya. \"Kipas di petak baru itu masih tertutup, karena ia bagian dari garis nila sebelumnya.\"",
+        "explanation": "Sekarang andaikan $m = k$. Dalam hal ini, setelah $n+1$ langkah kepala juga sudah mengunjungi petak $k+1$, yang kini menjadi petak terkanan yang dikunjungi. Jadi $\\chi(M, w, n+1)$ punya konjung baru, $S_0(\\overline{k}', \\overline{n}')$, dan konjung terakhirnya menjadi $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$. Kita harus memeriksa bahwa kedua kalimat ini juga diakibatkan.\nKita sudah punya $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$. Khususnya, $\\overline{k} < \\overline{k}' \\to S_0(\\overline{k}', \\overline{n}')$. Dari aksioma $\\forall x\\,(x < x')$ kita mendapat $\\overline{k} < \\overline{k}'$. Dengan modus ponens, $S_0(\\overline{k}', \\overline{n}')$.\nKarena $\\tau(M, w) \\vdash \\overline{k} < \\overline{k}'$, aksioma transitivitas $<$ memberi $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$: bila $\\overline{k}' < x$, maka $\\overline{k} < x$, jadi $S_0(x, \\overline{n}')$. Naskah meninggalkan verifikasi rinci ini sebagai latihan.",
+        "formula": "\\overline{k} < \\overline{k}',\\ \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}')),\\ {<} \\text{ transitif} \\vDash S_0(\\overline{k}', \\overline{n}') \\land \\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))",
+        "formulaCaption": "Batas k bergeser menjadi k + 1."
+      },
+      {
+        "id": "sec-left",
+        "badge": "Kasus Kiri · Menulis di Belakang",
+        "title": "Langkah Mundur, Kipas Tertinggal",
+        "analogy": "Daeng Te'ne memeragakan dengan tubuhnya. Ia membuka kipas di depan dada, lalu mundur satu langkah. \"Lihat. Kakiku sudah di tempat baru, tapi kipas yang baru kubuka tadi tertinggal di tempat lama, di depanku.\" Ilham segera paham mengapa aturan geser kiri di kitabnya ditulis terbalik: bukan \"kalau kepala di petak x\", melainkan \"kalau kepala di petak sesudah x\". Kitab itu tak punya kata untuk \"petak sebelum\".",
+        "explanation": "Kasus 2: ada instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', L \\rangle$. Menurut definisi $\\tau(M, w)$, konjungnya memuat\n$\\forall x\\, \\forall y\\, ((Q_q(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q'}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y)))$\nbersama satu kalimat untuk petak $0$ (lihat kartu berikutnya). Aksioma ini dimulai dengan \"bila membaca petak $x + 1$\" karena $\\mathcal{L}_M$ tidak punya pengurangan atau fungsi pendahulu. Perhatikan bahwa petak yang ditulisi adalah $x'$, jadi kalimat \"pita tak berubah\" adalah $\\varphi(x', y)$.\nBila $m > 0$, ambil $l = m - 1$, jadi $m = l + 1$. Konjung pertama mengakibatkan\n$(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))$.\nKarena $\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}$, yakni term yang persis sama, anteseden kalimat ini tak lain adalah $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$, yang tersedia dari $\\chi(M, w, n)$.",
+        "formula": "(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))",
+        "formulaCaption": "Bila m > 0, dengan l = m − 1."
+      },
+      {
+        "id": "sec-left-zero",
+        "badge": "Kasus Kiri · Petak Nol",
+        "title": "Kepala yang Menempel pada Tiang Ukir",
+        "analogy": "Ada satu kartu aturan geser kiri yang dijalankan ketika kepala berdiri di petak nol, tepat di samping tiang ukir. Kereta kecil itu mencoba mundur, menabrak tiang, lalu diam di tempat. Kipas di bawahnya tetap diubah sesuai kartu, dan pita warnanya tetap diganti. Di kitab, kejadian ini punya kalimatnya sendiri.",
+        "explanation": "Bila $m = 0$, ambil $l = m = 0$ dan pakai kalimat yang diakibatkan konjung kedua aksioma geser kiri, diinstansiasi dengan $\\overline{n}$ untuk $y$:\n$(Q_q(\\overline{0}, \\overline{n}) \\land S_\\sigma(\\overline{0}, \\overline{n})) \\to (Q_{q'}(\\overline{0}, \\overline{n}') \\land S_{\\sigma'}(\\overline{0}, \\overline{n}') \\land \\varphi(\\overline{0}, \\overline{n}))$.\nKalimat mana pun yang dipakai, hasilnya sama seperti pada kasus kanan:\n$Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}') \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}') \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$,\ndengan konjung untuk petak $m$ di baris tengah dikecualikan. Pada kasus pertama $\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}$, pada kasus kedua $\\overline{l} \\equiv \\overline{0}$. Kepala bergerak ke kiri atau diam, jadi petak terkanan yang dikunjungi tak berubah dan $k$ tetap. Kalimat itu tak lain adalah $\\chi(M, w, n+1)$.",
+        "formula": "(Q_q(\\overline{0}, \\overline{n}) \\land S_\\sigma(\\overline{0}, \\overline{n})) \\to (Q_{q'}(\\overline{0}, \\overline{n}') \\land S_{\\sigma'}(\\overline{0}, \\overline{n}') \\land \\varphi(\\overline{0}, \\overline{n}))",
+        "formulaCaption": "Di petak nol, geser kiri berarti tetap di tempat."
+      },
+      {
+        "id": "sec-stay",
+        "badge": "Kasus Diam · Latihan",
+        "title": "Kipas Berubah, Kaki Tak Berpindah",
+        "analogy": "\"Gerak yang paling sulit dalam Pakarena,\" kata Daeng Te'ne, \"adalah yang kakinya tak berpindah sama sekali. Hanya kipas yang berubah.\" Ilham sengaja tidak menulis kasus ini di papan. Ia menyerahkan kapur kepada Nurul.",
+        "explanation": "Kasus 3, $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$, ditinggalkan naskah sebagai latihan. Aksiomanya di $\\tau(M, w)$ adalah\n$\\forall x\\, \\forall y\\, ((Q_q(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q'}(x, y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)))$.\nPetunjuk: instansiasikan dengan $\\overline{m}$ untuk $x$ dan $\\overline{n}$ untuk $y$; pakai hipotesis induksi dan modus ponens untuk mendapat $Q_{q'}(\\overline{m}, \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n})$; salin konjung petak lain dan ekor kosong dengan $\\varphi(\\overline{m}, \\overline{n})$ persis seperti kasus kanan. Kepala tak bergerak, jadi $k$ tak berubah.\nDengan tiga kasus selesai, naskah menutup: untuk setiap $n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\implies \\tau(M, w) \\vDash \\chi(M, w, n+1) \\quad (\\text{kasus } N)",
+        "formulaCaption": "Latihan naskah: lengkapi kasus diam."
+      },
+      {
+        "id": "sec-valid",
+        "badge": "Lema · Berhenti Berarti Valid",
+        "title": "Rantai yang Utuh",
+        "analogy": "Ilham menyambungkan semua yang ia tulis menjadi satu rantai di papan: kitab, potret ketukan nol, potret ketukan satu, potret ketukan dua, sampai potret ketukan ketika gandrang berhenti, lalu halaman terakhir kitab. Daeng Sila menghitung mata rantainya dengan jari. \"Kalau mesin berhenti pada ketukan ketiga, rantaimu punya empat potret. Kalau berhenti pada ketukan keseribu?\" \"Seribu satu potret, Daeng. Rantainya tetap utuh.\"",
+        "explanation": "Lema ketiga: bila $M$ berhenti pada masukan $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid.\nBuktinya. Menurut lema gema langkah, untuk setiap saat $n$ yang dicapai mesin, gambaran $\\chi(M, w, n)$ tentang konfigurasi $M$ pada saat $n$ diakibatkan oleh $\\tau(M, w)$. Andaikan $M$ berhenti setelah $k$ langkah; huruf $k$ di sini banyaknya langkah, bukan batas petak di definisi $\\chi$. Pada saat itu kepala membaca petak $m$, untuk suatu $m \\in \\mathbb{N}$. Maka $\\chi(M, w, k)$ menggambarkan konfigurasi berhenti $M$: ia memuat konjung $Q_q(\\overline{m}, \\overline{k})$ dan $S_\\sigma(\\overline{m}, \\overline{k})$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Menurut lema potret berhenti, $\\chi(M, w, k) \\vDash \\alpha(M, w)$. Karena $\\tau(M, w) \\vDash \\chi(M, w, k)$, kita punya $\\tau(M, w) \\vDash \\alpha(M, w)$, dan karena itu $\\tau(M, w) \\to \\alpha(M, w)$ valid.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, k) \\vDash \\alpha(M, w) \\implies \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+        "formulaCaption": "Gema langkah ditambah potret saat akhir."
+      },
+      {
+        "id": "sec-back-idea",
+        "badge": "Arah Kedua · Gagasan",
+        "title": "Menonton, Bukan Menurunkan",
+        "analogy": "Daeng Sila belum puas. \"Itu kalau gandrang memang berhenti. Sekarang balik. Andaikan dosenmu yang pintar itu membuktikan kalimatmu valid, tanpa pernah melihat mesinnya. Apakah gandrang betul berhenti? Jangan-jangan kalimatmu hanya benar di dunia kertas.\" Nurul mengangkat Lembar Jejak contohnya. \"Kalau kalimat itu benar di semua dunia, Daeng, ia juga benar di dunia ini. Dan dunia ini kubuat dari mesin, bukan dari kertas.\"",
+        "explanation": "Untuk arah sebaliknya, kita mengandaikan $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ dan harus membuktikan bahwa $M$ berhenti pada masukan $w$. Dari hipotesis kita mendapat $\\tau(M, w) \\vDash \\alpha(M, w)$: $\\alpha(M, w)$ benar di setiap struktur tempat $\\tau(M, w)$ benar.\nMaka kita gambarkan satu struktur $\\mathfrak{M}$ tempat $\\tau(M, w)$ benar. Domainnya $\\mathbb{N}$, dan tafsiran semua $Q_q$ dan $S_\\sigma$ diberikan oleh konfigurasi $M$ selama dijalankan pada $w$. Misalnya, $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n})$ jika dan hanya jika $M$, dijalankan pada $w$ selama $n$ langkah, berada di keadaan $q$ membaca petak $m$. Karena $\\tau(M, w) \\vDash \\alpha(M, w)$ menurut hipotesis, dan $\\mathfrak{M} \\vDash \\tau(M, w)$ menurut konstruksinya, maka $\\mathfrak{M} \\vDash \\alpha(M, w)$. Dan $\\mathfrak{M} \\vDash \\alpha(M, w)$ jika dan hanya jika ada $n \\in |\\mathfrak{M}| = \\mathbb{N}$ sehingga $M$ berada dalam konfigurasi berhenti setelah $n$ langkah.",
+        "formula": "\\tau(M, w) \\vDash \\alpha(M, w),\\ \\mathfrak{M} \\vDash \\tau(M, w) \\implies \\mathfrak{M} \\vDash \\alpha(M, w)",
+        "formulaCaption": "Cukup satu struktur yang jujur."
+      },
+      {
+        "id": "sec-structure",
+        "badge": "Definisi · Lembar Jejak",
+        "title": "Dunia Bilangan yang Meniru Mesin",
+        "analogy": "Lembar Jejak Nurul punya kolom untuk petak nol, satu, dua, dan seterusnya, dan baris untuk ketukan nol, satu, dua, dan seterusnya. Ia menyebut baris nol \"yang pertama\", dan setiap baris punya tepat satu baris sesudahnya. \"Kurang dari\" berarti \"di kiri\" untuk kolom dan \"di atas\" untuk baris. Lalu setiap manik ia pasang dengan menonton rel, bukan dengan membaca kitab: manik bulat berpita putih di petak dua baris satu, karena kepala memang berdiri di sana pada ketukan pertama.",
+        "explanation": "Naskah membangun struktur $\\mathcal{L}_M$ bernama $\\mathfrak{M}$ dengan domain $\\mathbb{N}$, yang menafsirkan $0$ sebagai bilangan nol, $\\prime$ sebagai fungsi penerus, dan $<$ sebagai relasi kurang dari, lalu menafsirkan predikat $Q_q$ dan $S_\\sigma$ sebagai berikut:\n$Q_q^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga, dimulai pada $w$, setelah $n$ langkah $M$ berada di keadaan $q$ membaca petak $m$;\n$S_\\sigma^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga, dimulai pada $w$, setelah $n$ langkah petak $m$ berisi simbol $\\sigma$.\nDengan kata lain, struktur $\\mathfrak{M}$ dibangun sehingga ia menggambarkan apa yang sungguh dilakukan $M$ yang dimulai pada $w$, langkah demi langkah. Karena numeral $\\overline{m}$ menamai bilangan $m$ di struktur ini, $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n})$ tepat ketika $\\langle m, n \\rangle \\in Q_q^{\\mathfrak{M}}$.",
+        "formula": "S_\\sigma^{\\mathfrak{M}} = \\{\\langle m, n \\rangle : \\text{setelah } n \\text{ langkah, petak } m \\text{ berisi } \\sigma\\}",
+        "formulaCaption": "Domain ℕ, tafsiran dari jalannya mesin.",
+        "image": "/images/verifikasi-representasi/section-lembar.webp",
+        "imageCaption": "Nurul berlutut di samping Lembar Jejak yang terbentang panjang ke bawah: baris-baris manik yang bergeser sedikit demi sedikit, satu manik berpita emas di baris terakhir, dan Daeng Sila yang memotretnya dari atas tangga pendapa."
+      },
+      {
+        "id": "sec-true",
+        "badge": "Penjelasan · Mengapa τ Benar di Lembar",
+        "title": "Setiap Aturan Cocok dengan Setiap Pasangan Baris",
+        "analogy": "Daeng Sila memeriksa sendiri, dengan kitab di tangan kiri dan Lembar Jejak di bawah kakinya. Aturan pertama cocok dengan baris nol ke baris satu. Aturan yang sama cocok lagi dengan baris satu ke baris dua. Aturan kedua cocok dengan baris dua ke baris tiga. Di baris tiga ia berhenti mencari: tak ada aturan untuk pita emas di atas kipas terbuka, dan memang tak ada baris empat. \"Tentu saja cocok,\" gumamnya. \"Lembar ini disalin dari mesin, dan mesin itu menjalankan kitab ini.\"",
+        "explanation": "Naskah cukup berkata: jelas $\\mathfrak{M} \\vDash \\tau(M, w)$. Rinciannya, sebagai catatan tambahan, mengikuti bagian-bagian $\\tau(M, w)$.\nAksioma bilangan: $\\forall x\\,(x < x')$ dan transitivitas $<$ benar di $\\mathbb{N}$.\nAksioma masukan: pada saat $0$, $M$ memang di keadaan $q_0$ membaca petak $1$, petak $0$ berisi $\\triangleright$, petak $1$ sampai $k$ berisi kata masukan, dan sisanya kosong.\nAksioma instruksi: setiap aksioma berkata \"bila pada saat $y$ mesin di keadaan $q$ membaca $\\sigma$ di petak tertentu, maka pada saat $y+1$ keadaan, posisi, dan isi petak itu begini, dan petak lain tak berubah\". Itu tepat yang dilakukan $M$ menurut $\\delta$.\nSatu hal yang tak dirinci naskah: setelah mesin berhenti, tak ada lagi \"setelah $n$ langkah\". Bila kita sepakat bahwa sesudah itu tak ada pasangan yang masuk ke $Q_q^{\\mathfrak{M}}$, tak ada anteseden aksioma instruksi yang terpenuhi, jadi semuanya tetap benar.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\,(x < x') \\quad \\mathfrak{M} \\vDash Q_{q_0}(\\overline{1}, \\overline{0}) \\quad \\dots",
+        "formulaCaption": "Aksioma demi aksioma, semuanya benar di 𝔐."
+      },
+      {
+        "id": "sec-back-proof",
+        "badge": "Lema · Valid Berarti Berhenti",
+        "title": "Pita Emas di Satu Baris",
+        "analogy": "\"Jadi,\" kata Nurul, \"kalau kalimat Kak Ilham valid, kalimat 'ada saat ketika kepala berdiri di atas kipas tanpa aturan' benar di Lembar Jejakku. Artinya ada satu baris dan satu kolom tempat manik berpita berdiri di atas kipas yang tak punya kartu. Dan karena lembarku hanya mencatat yang sungguh terjadi, baris itu adalah ketukan ketika gandrang sungguh berhenti.\" Daeng Sila meletakkan ponselnya. \"Valid di semua dunia, berarti benar di dunia jujur. Baiklah.\"",
+        "explanation": "Lema keempat: bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $M$ berhenti pada masukan $w$.\nBuktinya. Ambil struktur $\\mathfrak{M}$ di atas. Jelas $\\mathfrak{M} \\vDash \\tau(M, w)$. Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka juga $\\mathfrak{M} \\vDash \\alpha(M, w)$, yaitu\n$\\mathfrak{M} \\vDash \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$.\nKarena $|\\mathfrak{M}| = \\mathbb{N}$, pasti ada $m, n \\in \\mathbb{N}$ sehingga $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$ untuk suatu $q$ dan $\\sigma$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Menurut definisi $\\mathfrak{M}$, ini berarti $M$ yang dimulai pada $w$, setelah $n$ langkah, berada di keadaan $q$ dan membaca simbol $\\sigma$, dan fungsi transisinya tak terdefinisi; dengan kata lain, $M$ sudah berhenti.",
+        "formula": "\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n}),\\ \\langle q, \\sigma \\rangle \\in X \\implies M \\text{ berhenti setelah } n \\text{ langkah}",
+        "formulaCaption": "Saksi di domain ℕ adalah saat berhenti yang sungguh terjadi."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Mesin Penambah Satu Kipas",
+        "title": "Empat Potret untuk Tiga Ketukan",
+        "analogy": "Program yang dipentaskan Mesin Kipas pada malam festival sangat sederhana. Kartu pertama: kepala berpita putih di atas kipas terbuka, biarkan terbuka, melangkah ke kanan. Kartu kedua: kepala berpita putih di atas kipas tertutup, buka kipasnya, ganti pita menjadi emas, tetap di tempat. Masukannya dua kipas terbuka. Gandrang berbunyi tiga kali, lalu diam, dan pelita di puncak menara menyala.",
+        "explanation": "Contoh tambahan di luar naskah. Ambil $M$ dengan dua instruksi, $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$ dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, dan masukan $w = 11$. Maka $X$ memuat $\\langle q_0, \\triangleright \\rangle$, $\\langle q_1, \\triangleright \\rangle$, $\\langle q_1, 0 \\rangle$, dan $\\langle q_1, 1 \\rangle$.\n$\\chi(M, w, 0) = Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0}) \\land \\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))$.\n$\\chi(M, w, 1)$ sama, kecuali $Q_{q_0}(\\overline{2}, \\overline{1})$ dan saat $\\overline{1}$ di semua konjung; kasus kanan dengan $m = 1 < k = 2$.\n$\\chi(M, w, 2) = Q_{q_0}(\\overline{3}, \\overline{2}) \\land S_\\triangleright(\\overline{0}, \\overline{2}) \\land S_1(\\overline{1}, \\overline{2}) \\land S_1(\\overline{2}, \\overline{2}) \\land S_0(\\overline{3}, \\overline{2}) \\land \\forall x\\, (\\overline{3} < x \\to S_0(x, \\overline{2}))$; kasus kanan dengan $m = k = 2$, jadi batas bergeser.\n$\\chi(M, w, 3) = Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_\\triangleright(\\overline{0}, \\overline{3}) \\land S_1(\\overline{1}, \\overline{3}) \\land S_1(\\overline{2}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3}) \\land \\forall x\\, (\\overline{3} < x \\to S_0(x, \\overline{3}))$; kasus diam.\nKarena $\\langle q_1, 1 \\rangle \\in X$, potret terakhir memuat $Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3})$ dan mengakibatkan $\\alpha(M, w)$.",
+        "formula": "Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3}) \\vDash \\alpha(M, w)",
+        "formulaCaption": "Potret ketukan ketiga sudah berkata berhenti."
+      },
+      {
+        "id": "sec-nonhalt",
+        "badge": "Pengayaan · Mesin yang Tak Berhenti",
+        "title": "Lembar yang Memanjang Tanpa Pita Emas",
+        "analogy": "Iseng, Ilham menukar kartu kedua: kepala di atas kipas tertutup kini membuka kipas dan tetap melangkah ke kanan. Gandrang berbunyi terus. Nurul tertawa dan menggulung kembali Lembar Jejaknya. \"Kalau begitu lembarku tak akan pernah selesai, dan tak satu baris pun berpita emas.\" Daeng Sila menimpali: \"Dan lembar yang tak selesai itulah bukti bahwa kalimatmu tak valid.\"",
+        "explanation": "Catatan tambahan: kontraposisi lema keempat memberi gambaran yang berguna. Bila $M$ tak pernah berhenti pada $w$, struktur $\\mathfrak{M}$ tetap dibangun dengan cara yang sama dan tetap membuat $\\tau(M, w)$ benar. Tetapi pada setiap saat $n$, pasangan keadaan dan simbol yang dibaca punya instruksi; tak ada pasangan dari $X$ yang muncul di petak kepala. Jadi $\\alpha(M, w)$ salah di $\\mathfrak{M}$.\nMaka $\\mathfrak{M}$ adalah struktur yang membuat $\\tau(M, w)$ benar dan $\\alpha(M, w)$ salah, dan $\\tau(M, w) \\to \\alpha(M, w)$ tidak valid. Inilah cara lain membaca arah kedua: mesin yang tak berhenti selalu menyediakan dunia pembantahnya sendiri.",
+        "formula": "M \\text{ tak berhenti pada } w \\implies \\mathfrak{M} \\vDash \\tau(M, w) \\land \\lnot \\alpha(M, w)",
+        "formulaCaption": "Jalan mesin itu sendiri adalah dunia pembantah."
+      },
+      {
+        "id": "sec-derivation",
+        "badge": "Tautan · Derivasi dan Kelengkapan",
+        "title": "Turunan atau Akibat, Sama Saja",
+        "analogy": "Bu Halimah, dosen logika Ilham, membaca foto papan sanggar yang dikirim Ilham, lalu membalas: \"Kau menulis 'diakibatkan', padahal di awal kau berjanji memberi derivasi. Tak apa. Teorema kelengkapan sudah membayar utangmu.\"",
+        "explanation": "Naskah membuka bagian ini dengan berkata bahwa cara termudah menunjukkan validitas adalah memberi derivasi, lalu menuliskan buktinya dengan konsekuensi semantik $\\vDash$. Ini tidak bertentangan. Teorema kesehatan (soundness) dan kelengkapan logika orde pertama, yang sudah dibuktikan di Tahap Logika Orde Pertama, menjamin $\\Gamma \\vdash \\psi$ tepat bila $\\Gamma \\vDash \\psi$.\nLangkah-langkah di bukti lema gema langkah, yaitu instansiasi universal, modus ponens, generalisasi eksistensial, dan pemakaian aksioma transitivitas, masing-masing bisa dibaca sebagai langkah derivasi. Karena itu dua latihan naskah memang meminta derivasi. Arah kedua, sebaliknya, sama sekali tidak memakai derivasi: ia memakai arti valid, yaitu benar di setiap struktur.",
+        "formula": "\\Gamma \\vdash \\psi \\iff \\Gamma \\vDash \\psi",
+        "formulaCaption": "Kesehatan dan kelengkapan menjembatani dua cara membaca bukti."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Mengapa Arah Pertama Butuh Semua Dunia",
+        "title": "Lembar Jejak Saja Tidak Cukup",
+        "analogy": "Nurul sempat bertanya: \"Kenapa Kak Ilham repot dengan rantai potret? Bukankah cukup tunjukkan Lembar Jejakku punya baris berpita emas?\" Ilham menggeleng. \"Lembarmu hanya satu dunia. Valid berarti benar di semua dunia, termasuk dunia aneh yang memenuhi kitabku dengan cara yang tak kita bayangkan. Rantai potretku bekerja di semua dunia sekaligus.\"",
+        "explanation": "Jebakan yang lazim: mengira bahwa untuk arah pertama cukup memeriksa $\\mathfrak{M}$. Bila $M$ berhenti, memang $\\mathfrak{M} \\vDash \\alpha(M, w)$. Tetapi itu baru satu struktur. Validitas $\\tau(M, w) \\to \\alpha(M, w)$ menuntut $\\alpha(M, w)$ benar di setiap struktur yang membuat $\\tau(M, w)$ benar, termasuk struktur yang domainnya bukan $\\mathbb{N}$, yang punya unsur-unsur tambahan, atau yang menafsirkan $Q_q$ dan $S_\\sigma$ secara aneh di luar numeral.\nItulah sebabnya arah pertama memakai akibat logis: $\\tau(M, w) \\vDash \\chi(M, w, n)$ berlaku di semua struktur sekaligus. Asimetrinya jelas: untuk menunjukkan kalimat valid, kita harus berbicara tentang semua struktur; untuk memetik akibat dari kalimat yang valid, satu struktur sudah cukup.",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w) \\;\\not\\Rightarrow\\; \\tau(M, w) \\vDash \\alpha(M, w)",
+        "formulaCaption": "Benar di satu dunia belum berarti valid."
+      },
+      {
+        "id": "sec-link",
+        "badge": "Tautan · Bab-Bab Sebelumnya",
+        "title": "Yang Baru dari Sudut Mesin Pita",
+        "analogy": "Ilham membuka catatan kuliahnya tentang fungsi rekursif. Di sana masalah penghentian dibuktikan dengan fungsi dan indeks, tanpa pita dan tanpa kipas. \"Di sini yang baru adalah jembatannya,\" katanya kepada Nurul. \"Mesin pita diterjemahkan menjadi kalimat logika, dan kita baru saja memastikan terjemahan itu tak berbohong.\"",
+        "explanation": "Kamu sudah bertemu masalah penghentian versi fungsi rekursif di Tahap Komputabilitas, dan versi mesin Turing-nya di bagian sebelumnya bab ini. Yang baru di sini adalah jembatan antara mesin dan logika orde pertama. Mesin pita, dengan petak, keadaan, dan fungsi transisinya, diterjemahkan menjadi kalimat dalam bahasa $\\mathcal{L}_M$, dan dua lema di bagian ini menjamin bahwa terjemahan itu setia.\nBagian ini juga memakai hampir semua alat dari Tahap Logika Orde Pertama: instansiasi universal, modus ponens, struktur dan tafsiran, numeral, konsekuensi semantik, validitas, dan, secara tersirat, teorema kelengkapan.",
+        "formula": "\\text{mesin pita} \\;\\leadsto\\; \\tau(M, w),\\ \\alpha(M, w) \\;\\leadsto\\; \\text{validitas}",
+        "formulaCaption": "Dari rel dan kipas ke kalimat dan struktur."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Masalah Keputusan",
+        "title": "Kalau Ada Pemeriksa Semua Kalimat",
+        "analogy": "Menjelang tengah malam, Ilham menulis satu kalimat terakhir di papan: \"Kalau ada alat yang bisa memeriksa kebenaran semua kalimat, alat itu juga bisa meramal setiap gandrang.\" Daeng Sila membaca, lalu tertawa keras sampai pemain pui-pui di pendapa menoleh. \"Kau sudah tahu dari bab sebelumnya bahwa tak ada peramal semua gandrang. Berarti alat pemeriksa itu tak ada.\"",
+        "explanation": "Dua lema arah pertama dan arah kedua bersama-sama memberi: $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ jika dan hanya jika $M$ berhenti pada $w$. Bagian berikutnya memakai kesetaraan ini untuk membuktikan bahwa masalah keputusan tak terpecahkan.\nGagasannya: andaikan ada mesin Turing $D$ yang memutuskan validitas kalimat orde pertama. Rakit mesin penyusun kalimat yang, diberi nomor $e$ mesin $M_e$ dan masukan $w$, menuliskan kalimat $\\tau(M_e, w) \\to \\alpha(M_e, w)$. Mesin gabungan, penyusun kalimat lalu $D$, akan menjawab $1$ tepat ketika $M_e$ berhenti pada $w$, dan $0$ bila tidak. Itu memecahkan masalah penghentian, padahal masalah penghentian tak terputuskan. Jadi $D$ tak ada.",
+        "formula": "\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w",
+        "formulaCaption": "Kesetaraan yang akan dipakai untuk reduksi."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Gandrang yang Berhenti pada Ketukan Ketiga",
+    "subtitle": "Sebuah cerpen tentang mahasiswa yang merakit mesin kipas berpita, adiknya yang menari Pakarena dan mencatat setiap ketukan dengan manik, penabuh gandrang yang tak percaya pada kertas, dan pelatih tari yang tahu bahwa setiap gerak sudah tersirat dalam aturannya, di Sungguminasa, Gowa",
+    "setting": "Sungguminasa, ibu kota Kabupaten Gowa, Sulawesi Selatan, pada pekan-pekan menjelang festival budaya di halaman Museum Balla Lompoa: sebuah sanggar tari Pakarena dengan pendapa kayu tempat para penari berkipas berlatih gerak yang sangat pelan, gandrang yang ditabuh riuh dan pui-pui yang melengking, rel kayu panjang berpetak di halaman sanggar dengan deret kipas berengsel kuningan, kereta kepala baca-tulis berjari kuningan, Menara Gandrang dari bambu dengan pelita di puncaknya, kain putih berpetak benang yang menjadi Lembar Jejak, papan tulis sanggar penuh coretan kapur, Sungai Jeneberang yang mengalir di tepi kota dari Bendungan Bili-Bili, dan warung pisang epe di jalan menuju museum",
+    "backgroundImage": "/images/verifikasi-representasi/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap sore, pendapa sanggar di dekat Museum Balla Lompoa berbunyi riuh. Dua gandrang ditabuh cepat dan keras, pui-pui melengking di atasnya, dan di tengah keriuhan itu enam penari Pakarena bergerak sangat pelan. Kaki mereka tak diangkat tinggi, pandangan mereka merunduk, kipas di tangan mereka dibuka dan ditutup seperti orang bernapas. Nurul, tujuh belas tahun, adalah penari termuda. Pelatihnya, Daeng Te'ne, sudah mengajar Pakarena lebih dari empat puluh tahun dan jarang meninggikan suara. \"Penari Pakarena tak pernah menebak,\" katanya setiap kali seorang murid terburu-buru. \"Gerak berikutmu sudah tersirat dari gerakmu sekarang dan dari aturan tarinya. Kau hanya perlu setia.\"",
+      "Kakak Nurul, Ilham, kuliah teknik informatika di Makassar dan pulang ke Sungguminasa setiap akhir pekan. Untuk festival budaya di halaman Balla Lompoa bulan depan, panitia membuka kelas baru, seni dan teknologi, dan Ilham merakit Mesin Kipas di halaman sanggar. Mesin itu berupa rel kayu panjang berpetak. Di setiap petak terpasang satu kipas kayu berengsel kuningan, terbuka atau tertutup. Di petak paling kiri berdiri tiang ukir. Di atas rel meluncur sebuah kereta kecil, kepala baca-tulis, dengan jari-jari kuningan yang bisa membaca kipas di bawahnya, membukanya, atau menutupnya, dan sebuah roda kecil yang memasang pita warna untuk menandai keadaannya. Di ujung halaman berdiri Menara Gandrang dari bambu: setiap kali kepala bergerak, lengan kayu memukul gandrang kecil satu kali. Bila tak ada aturan yang cocok, lengan itu berhenti, dan sebuah pelita di puncak menara menyala.",
+      "Mesin Kipas bukan sekadar tontonan. Ilham sedang menulis skripsi tentang ketakterputusan, dan dosen pembimbingnya, Bu Halimah, memintanya menerjemahkan mesin itu ke dalam logika. Maka Ilham menulis kitab: sebuah buku tulis tebal berisi kalimat-kalimat. Halaman pertama menggambarkan rel sebelum gandrang pertama dipukul: tiang ukir di petak nol, dua kipas terbuka di petak satu dan dua, sisanya tertutup, kepala berpita putih di petak satu. Halaman-halaman berikutnya berisi aturan, masing-masing berbentuk \"untuk petak mana pun dan ketukan mana pun, kalau kepala berpita sekian di atas kipas sekian, maka pada ketukan berikutnya ...\". Halaman terakhir berisi satu kalimat saja: ada suatu ketukan dan suatu petak tempat kepala berdiri di atas kipas yang tak punya aturan. Bu Halimah menyebut seluruh kitab itu τ(M, w) dan kalimat terakhir itu α(M, w). Tugas berikutnya, tulis Bu Halimah, adalah membuktikan bahwa τ(M, w) → α(M, w) valid tepat ketika mesinnya berhenti.",
+      "Daeng Sila, penabuh gandrang paling senior di sanggar, membolak-balik kitab itu pada suatu sore sambil mengerutkan dahi. \"Ini kertas, Ndi',\" katanya. \"Gandrang di menara itu kayu dan kulit kambing. Kalau kertasmu bilang gandrang suatu saat berhenti, dari mana kita tahu itu benar? Dan kalau gandrang betul berhenti, apa kertasmu pasti bilang begitu?\" Ilham tidak tersinggung. Ia menulis dua pertanyaan itu di papan sanggar. Di kiri: kalau mesin berhenti, apakah kalimatnya pasti valid? Di kanan: kalau kalimatnya valid, apakah mesinnya pasti berhenti?",
+      "Daeng Te'ne, yang sejak tadi melipat kipasnya di sudut pendapa, berkata pelan. \"Dua pertanyaan itu tak dijawab dengan cara yang sama. Yang kiri kau jawab dengan mengikuti aturan, gerak demi gerak, seperti murid menghafal tarian. Yang kanan kau jawab dengan menonton tarian yang sungguh terjadi, lalu mencatatnya dengan jujur.\" Malam itu juga mereka membagi pekerjaan. Ilham mengambil papan kiri. Nurul mengambil papan kanan, dan sebuah kain putih panjang dari lemari kostum.",
+      "Ilham mulai dengan potret. Ia tak sanggup menurunkan satu kalimat raksasa untuk semua mesin dan semua masukan sekaligus, jadi ia memotret satu saat saja: pada ketukan ke-n, kepala berpita sekian berdiri di petak sekian, petak nol sampai petak k berisi kipas-kipas ini, dan semua petak di kanan k tertutup. Nurul yang memberinya gagasan batas k itu. \"Relnya tak berujung, Kak, tapi kipas di kanan sana belum pernah disentuh dan dari awal memang tertutup. Satu kalimat sudah cukup untuk semuanya.\" Potret ketukan nol ternyata mudah: hampir seluruhnya sudah tertulis di halaman pertama kitab. Rencana Ilham sederhana: tunjukkan bahwa kitab dan potret ketukan ke-n bersama-sama mengakibatkan potret ketukan ke-(n + 1). Daeng Te'ne membacanya dari belakang dan tersenyum. \"Itu cara kami mengajar. Tahu gerak pertama, dan tahu bagaimana gerak berikut lahir dari gerak sekarang.\"",
+      "Kasus pertama yang ia kerjakan adalah langkah ke kanan. Ia mengambil aturan umum dari kitab, lalu mengganti \"petak mana pun\" dengan nomor petak yang sedang terjadi dan \"ketukan mana pun\" dengan nomor ketukan saat itu. Potret ketukan ke-n sudah memuat bagian \"kalau\"-nya: kepala berpita putih di petak itu, kipas terbuka di petak itu. Maka bagian \"maka\"-nya bisa dipetik: kepala pindah ke petak sebelah kanan, kipas di petak lama menjadi seperti yang ditulis kartu, dan kipas-kipas lain tak berubah. Bagian terakhir itulah yang paling licin. Janji \"kipas lain tak berubah\" di kitab berbunyi \"untuk setiap petak yang di kiri atau di kanan petak kepala\". Ilham harus menunjukkan bahwa petak dua memang di kiri petak tiga, bahwa petak lima memang di kanan petak tiga, dan seterusnya, dari aturan dasar \"setiap petak di kiri petak sesudahnya\" dan \"kiri dari kiri adalah kiri\". Ia ingat sudah membuktikan hal itu pekan lalu.",
+      "Lalu ia sampai pada ekor pita. Garis kalimat \"semua petak di kanan k tertutup\" juga harus turun ke ketukan berikutnya. Itu mudah selama kepala tidak berdiri di ujung garis. Tetapi pada ketukan kedua mesin contohnya, kepala justru berdiri di petak k dan melangkah ke kanan, ke petak yang belum pernah disentuh. Ilham berpikir lama, lalu tertawa. Petak baru itu bagian dari garis lama, jadi kipasnya pasti tertutup. Dan semua petak di kanan petak baru juga di kanan petak k, jadi masih tertutup. Batasnya hanya bergeser satu petak. Di Lembar Jejak, Nurul melakukan hal yang sama dengan tangannya: mengangkat ujung garis nila satu petak dan memasang satu manik nila baru.",
+      "Langkah ke kiri lebih aneh. Di kitab, aturan geser kiri ditulis terbalik: bukan \"kalau kepala di petak x\", melainkan \"kalau kepala di petak sesudah x, maka pada ketukan berikutnya kepala di petak x, dan kipas di petak sesudah x berubah\". Ilham sempat bingung mengapa ia menulisnya begitu, sampai Daeng Te'ne berdiri dan memeragakannya. Ia membuka kipas di depan dada, lalu mundur satu langkah. \"Kakiku sudah di tempat baru, tapi kipas yang baru kubuka tertinggal di tempat lama.\" Kitab itu tak punya kata untuk \"petak sebelum\", hanya kata untuk \"petak sesudah\". Maka untuk kepala di petak m, Ilham memakai petak sebelumnya, m − 1, dan petak sesudah m − 1 adalah m itu sendiri, kalimat yang persis sama. Untuk kepala di petak nol, kitab punya aturan khusus: kepala menempel pada tiang ukir dan tak bisa mundur. Kasus terakhir, ketika kepala tetap di tempat, sengaja tidak ia tulis. Ia menyerahkan kapur kepada Nurul, dan pagi berikutnya papan itu sudah terisi tulisan adiknya.",
+      "Sekarang rantainya utuh. Kitab mengakibatkan potret ketukan nol, potret ketukan nol bersama kitab mengakibatkan potret ketukan satu, dan seterusnya. Daeng Sila menghitung mata rantai di papan dengan jarinya. \"Kalau mesin berhenti pada ketukan ketiga, rantaimu punya empat potret. Kalau berhenti pada ketukan keseribu?\" \"Seribu satu potret, Daeng. Rantainya tetap utuh.\" Lalu Daeng Sila memotret baris terakhir Lembar Jejak contoh dengan ponselnya. Di sana manik bulat berpita emas berdiri di atas manik soga, dan di kitab tak ada satu kartu pun untuk pita emas di atas kipas terbuka. \"Jadi potret terakhir ini sendiri sudah berkata: ada saat ketika tak ada aturan yang bisa dijalankan,\" kata Daeng Sila. \"Itu halaman terakhir kitabmu.\" Papan kiri selesai: kalau mesin berhenti, kitab mengakibatkan halaman terakhirnya.",
+      "Tetapi Daeng Sila belum puas. Ia menunjuk papan kanan. \"Sekarang balik. Andaikan dosenmu yang pintar itu membuktikan kalimatmu valid, tanpa pernah datang ke Gowa, tanpa pernah melihat kipas. Apa gandrang di menara betul berhenti? Jangan-jangan kalimatmu cuma benar di dunia kertas.\" Ilham membuka mulut, tetapi Nurul lebih dulu berdiri. Ia menggelar kain putih panjang di lantai pendapa.",
+      "Kain itu sudah ia garis dengan benang menjadi kotak-kotak. Setiap kolom adalah satu petak rel: nol, satu, dua, dan seterusnya. Setiap baris adalah satu ketukan gandrang: nol, satu, dua, dan seterusnya. Manik nila berarti kipas tertutup, manik soga berarti kipas terbuka, pasak kayu kecil berarti tiang ukir, dan manik bulat berpita menandai tempat kepala dan keadaannya. \"Ini dunia, Daeng,\" kata Nurul. \"Isinya bilangan: nomor petak dan nomor ketukan. Yang pertama adalah nol, setiap nomor punya tepat satu nomor sesudahnya, dan kurang dari artinya di kiri atau di atas. Tapi setiap manik kupasang dengan menonton rel, bukan dengan membaca kitab.\" Daeng Sila berlutut dengan kitab di tangan dan memeriksa sendiri. Halaman pertama cocok dengan baris nol. Aturan pertama cocok dengan baris nol ke baris satu, dan lagi dengan baris satu ke baris dua. Aturan kedua cocok dengan baris dua ke baris tiga. \"Tentu saja cocok,\" gumamnya. \"Lembar ini disalin dari mesin, dan mesin itu menjalankan kitab ini.\"",
+      "\"Jadi,\" lanjut Nurul, \"kalau kalimat Kak Ilham valid, ia benar di semua dunia, termasuk duniaku. Halaman terakhir kitab pun benar di sini: ada satu baris dan satu kolom tempat manik berpita berdiri di atas kipas yang tak punya kartu. Lembarku hanya mencatat yang sungguh terjadi. Maka baris itu adalah ketukan ketika gandrang sungguh berhenti.\" Ilham, iseng, lalu menukar kartu kedua Mesin Kipas: kepala di atas kipas tertutup kini membuka kipasnya dan tetap melangkah ke kanan. Gandrang berbunyi terus, tak mau diam. Nurul tertawa. \"Kalau begitu lembarku tak akan pernah selesai, dan tak satu baris pun berpita emas.\" Daeng Sila menimpali: \"Dan lembar yang tak pernah selesai itulah bukti bahwa kalimatmu yang ini tak valid.\" Ilham mengembalikan kartu itu ke tempatnya.",
+      "Sebelum tidur, Nurul bertanya sesuatu yang mengganggunya. \"Kak, kenapa Kakak repot dengan rantai potret? Untuk papan kiri, bukankah cukup tunjukkan lembarku punya baris berpita emas?\" Ilham menggeleng. \"Lembarmu hanya satu dunia, Dik. Valid berarti benar di semua dunia, termasuk dunia aneh yang memenuhi kitabku dengan cara yang tak pernah kita bayangkan, dunia dengan bilangan tambahan yang tak punya nama. Rantai potretku bekerja di semua dunia sekaligus. Lembarmu hanya perlu bekerja di satu dunia, karena di papan kanan kita tidak membuktikan valid. Kita memetik akibat dari kalimat yang sudah valid.\"",
+      "Pada malam festival, halaman Balla Lompoa penuh. Mesin Kipas dipentaskan dengan dua kipas terbuka sebagai masukan. Gandrang di menara berbunyi sekali, kepala bergeser; dua kali, kepala tiba di petak baru; tiga kali, kipas tertutup di petak tiga terbuka dan pita di kepala berganti emas. Lalu sunyi. Pelita di puncak Menara Gandrang menyala, dan di pendapa, Daeng Te'ne menutup kipasnya dalam pose akhir Pakarena, tepat pada saat itu. Bu Halimah, yang menonton siaran langsungnya dari Makassar, mengirim pesan: \"Valid tepat ketika berhenti. Sekarang kau siap untuk bab berikutnya.\" Di papan sanggar, Ilham menulis satu kalimat terakhir: kalau ada alat yang bisa memeriksa kebenaran semua kalimat, alat itu juga bisa meramal setiap gandrang. Daeng Sila tertawa keras sampai pemain pui-pui menoleh. \"Kau sudah tahu tak ada peramal semua gandrang. Berarti alat itu tak ada.\" Malam itu, dalam perjalanan pulang menyusuri Jeneberang, Nurul membayangkan deret kipas yang hanyut di sungai, terbuka dan tertutup, memanjang tanpa ujung sampai ke laut bintang, dan untuk pertama kalinya ia tak merasa harus menghitung semuanya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/verifikasi-representasi/cerpen-intermezzo-1.webp",
+        "caption": "Malam pertama di pendapa sanggar: Daeng Te'ne duduk melipat kipas di depan papan tulis yang terbagi dua, sementara Ilham memegang kapur dan Nurul memeluk gulungan kain putih dari lemari kostum.",
+        "quote": "Yang kiri kau jawab dengan mengikuti aturan. Yang kanan kau jawab dengan menonton."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/verifikasi-representasi/cerpen-intermezzo-2.webp",
+        "caption": "Nurul menggelar Lembar Jejak di lantai pendapa, Daeng Sila berlutut memegang kitab tebal, dan di halaman di belakang mereka rel kayu berkipas berkilau di bawah lampu.",
+        "quote": "Jangan-jangan kalimatmu cuma benar di dunia kertas."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rel kayu berpetak dengan deret kipas terbuka dan tertutup",
+        "texConcept": "Pita mesin Turing dengan simbol $1$ dan simbol kosong $0$",
+        "formula": "\\triangleright\\; 1\\; 1\\; 0\\; 0\\; \\dots",
+        "explanation": "Setiap petak rel adalah petak pita; tiang ukir di petak nol adalah simbol awal $\\triangleright$."
+      },
+      {
+        "storyElement": "Kereta kepala baca-tulis dengan pita warna",
+        "texConcept": "Kepala baca-tulis dan keadaan $q$",
+        "formula": "Q_q(\\overline{m}, \\overline{n})",
+        "explanation": "Pita putih dan pita emas adalah keadaan $q_0$ dan $q_1$; tempat kereta adalah petak yang dibaca."
+      },
+      {
+        "storyElement": "Satu pukulan gandrang di menara",
+        "texConcept": "Satu langkah komputasi",
+        "formula": "n \\mapsto n + 1",
+        "explanation": "Nomor ketukan adalah saat $n$, yang dinamai numeral $\\overline{n}$ di dalam bahasa $\\mathcal{L}_M$."
+      },
+      {
+        "storyElement": "Kitab aturan Ilham",
+        "texConcept": "Kalimat $\\tau(M, w)$",
+        "formula": "\\tau(M, w)",
+        "explanation": "Konjungsi aksioma untuk $<$, aksioma masukan, dan aksioma setiap instruksi."
+      },
+      {
+        "storyElement": "Halaman terakhir kitab: ada ketukan ketika kepala berdiri di atas kipas tanpa aturan",
+        "texConcept": "Kalimat berhenti $\\alpha(M, w)$",
+        "formula": "\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))",
+        "explanation": "$X$ adalah himpunan pasangan keadaan dan simbol yang tak punya instruksi."
+      },
+      {
+        "storyElement": "Dua pertanyaan Daeng Sila di papan kiri dan kanan",
+        "texConcept": "Dua lema yang memverifikasi representasi",
+        "formula": "M \\text{ berhenti} \\iff \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+        "explanation": "Arah kiri: berhenti mengakibatkan valid. Arah kanan: valid mengakibatkan berhenti."
+      },
+      {
+        "storyElement": "Satu baris Lembar Jejak, satu potret ketukan",
+        "texConcept": "Gambaran konfigurasi $\\chi(M, w, n)$",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))",
+        "explanation": "Keadaan dan posisi kepala, isi petak $0$ sampai $k$, dan ekor pita yang kosong."
+      },
+      {
+        "storyElement": "Garis sulam nila di kanan setiap baris",
+        "texConcept": "Ekor kosong dan batas $k$",
+        "formula": "\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))",
+        "explanation": "Petak di kanan masukan yang belum pernah dikunjungi pasti kosong; satu kuantor merangkum semuanya."
+      },
+      {
+        "storyElement": "Potret ketukan nol disalin dari halaman pertama",
+        "texConcept": "Basis induksi",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, 0)",
+        "explanation": "Konjung $\\chi(M, w, 0)$ adalah aksioma masukan, dengan satu langkah kecil bila $w$ kosong."
+      },
+      {
+        "storyElement": "Gerak berikut lahir dari gerak sekarang dan aturannya",
+        "texConcept": "Lema: $\\tau(M, w) \\vDash \\chi(M, w, n)$, dengan induksi pada $n$",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\Rightarrow \\tau(M, w) \\vDash \\chi(M, w, n+1)",
+        "explanation": "Langkah induksi diperiksa untuk instruksi geser kanan, geser kiri, dan diam."
+      },
+      {
+        "storyElement": "Aturan umum diisi nomor petak dan nomor ketukan",
+        "texConcept": "Instansiasi universal lalu modus ponens",
+        "formula": "(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))",
+        "explanation": "Kalimat umum $\\forall x\\, \\forall y$ diturunkan ke kasus $x = \\overline{m}$, $y = \\overline{n}$, lalu potret memberi antesedennya."
+      },
+      {
+        "storyElement": "Janji kitab: kipas yang tak disentuh tetap seperti semula",
+        "texConcept": "Formula $\\varphi(\\overline{m}, \\overline{n})$",
+        "formula": "\\forall z\\, (((z < \\overline{m} \\lor \\overline{m} < z) \\land S_\\sigma(z, \\overline{n})) \\to S_\\sigma(z, \\overline{n}'))",
+        "explanation": "Selain di petak $m$, isi pita setelah $n+1$ langkah sama dengan setelah $n$ langkah."
+      },
+      {
+        "storyElement": "Membuktikan bahwa petak dua di kiri petak tiga dari dua aturan dasar",
+        "texConcept": "Proposisi: bila $m < k$ maka $\\tau(M, w) \\vDash \\overline{m} < \\overline{k}$",
+        "formula": "\\forall x\\,(x < x'), \\quad \\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)",
+        "explanation": "Proposisi bagian sebelumnya dibutuhkan agar $\\varphi(\\overline{m}, \\overline{n})$ bisa dipakai untuk petak lain."
+      },
+      {
+        "storyElement": "Ujung garis nila digeser satu petak, satu manik nila baru dipasang",
+        "texConcept": "Kasus $m = k$: batas bergeser menjadi $k + 1$",
+        "formula": "S_0(\\overline{k}', \\overline{n}') \\land \\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))",
+        "explanation": "Petak baru diambil dari ekor lama dengan $\\overline{k} < \\overline{k}'$; ekor baru dengan transitivitas."
+      },
+      {
+        "storyElement": "Daeng Te'ne mundur selangkah, kipasnya tertinggal di tempat lama",
+        "texConcept": "Aksioma geser kiri ditulis dengan $x'$",
+        "formula": "(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))",
+        "explanation": "Bahasa $\\mathcal{L}_M$ tak punya fungsi pendahulu, jadi $m$ ditulis sebagai $\\overline{l}' \\equiv \\overline{m}$ dengan $l = m - 1$."
+      },
+      {
+        "storyElement": "Kepala yang menempel pada tiang ukir",
+        "texConcept": "Geser kiri di petak $0$",
+        "formula": "Q_{q'}(\\overline{0}, \\overline{n}')",
+        "explanation": "Konjung kedua aksioma geser kiri menangani mesin yang tak bisa mundur dari petak $0$."
+      },
+      {
+        "storyElement": "Kapur yang diserahkan kepada Nurul",
+        "texConcept": "Latihan: kasus diam $N$",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle",
+        "explanation": "Naskah meninggalkan kasus ini sebagai latihan; caranya mengikuti kasus kanan."
+      },
+      {
+        "storyElement": "Potret baris terakhir dengan manik berpita emas di atas manik soga",
+        "texConcept": "Lema: potret berhenti mengakibatkan $\\alpha(M, w)$",
+        "formula": "\\chi(M, w, n) \\vDash \\alpha(M, w)",
+        "explanation": "$Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$ dengan $\\langle q, \\sigma \\rangle \\in X$ memenuhi satu disjung $\\alpha(M, w)$."
+      },
+      {
+        "storyElement": "Rantai potret yang utuh, empat potret atau seribu satu",
+        "texConcept": "Lema: bila $M$ berhenti, $\\tau(M, w) \\to \\alpha(M, w)$ valid",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, k) \\vDash \\alpha(M, w)",
+        "explanation": "Gema langkah sampai saat berhenti, lalu potret saat akhir."
+      },
+      {
+        "storyElement": "Lembar Jejak berkolom petak dan berbaris ketukan",
+        "texConcept": "Struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$",
+        "formula": "Q_q^{\\mathfrak{M}} = \\{\\langle m, n \\rangle : \\text{setelah } n \\text{ langkah, } M \\text{ di } q \\text{ membaca } m\\}",
+        "explanation": "$0$ ditafsirkan sebagai nol, $\\prime$ sebagai penerus, $<$ sebagai kurang dari; predikat menurut jalannya mesin."
+      },
+      {
+        "storyElement": "Daeng Sila mencocokkan kitab dengan lembar",
+        "texConcept": "$\\mathfrak{M} \\vDash \\tau(M, w)$",
+        "formula": "\\mathfrak{M} \\vDash \\tau(M, w)",
+        "explanation": "Naskah menyebutnya jelas: struktur yang mencatat mesin memenuhi aturan mesin itu."
+      },
+      {
+        "storyElement": "Valid di semua dunia, berarti benar di dunia jujur",
+        "texConcept": "Lema: bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $M$ berhenti",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w)",
+        "explanation": "Saksi $m, n \\in \\mathbb{N}$ untuk $\\alpha(M, w)$ di $\\mathfrak{M}$ adalah petak dan saat berhenti yang sungguh terjadi."
+      },
+      {
+        "storyElement": "Lembar yang tak pernah selesai ketika kartu kedua ditukar",
+        "texConcept": "Mesin yang tak berhenti memberi dunia pembantah",
+        "formula": "\\mathfrak{M} \\vDash \\tau(M, w) \\land \\lnot \\alpha(M, w)",
+        "explanation": "Pengayaan: kontraposisi arah kedua."
+      },
+      {
+        "storyElement": "\"Lembarmu hanya satu dunia\"",
+        "texConcept": "Valid menuntut semua struktur",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w) \\not\\Rightarrow\\ \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+        "explanation": "Itulah sebabnya arah pertama memakai akibat logis, bukan pemeriksaan satu struktur."
+      },
+      {
+        "storyElement": "Alat pemeriksa semua kalimat yang mustahil",
+        "texConcept": "Masalah keputusan tak terpecahkan (bagian berikutnya)",
+        "formula": "\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w",
+        "explanation": "Pemutus validitas akan menjadi pemutus masalah penghentian."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lambo si Kuskus dan Tarian Daun",
+    "subtitle": "Dongeng ceria tentang kuskus beruang kecil yang menari pelan di sepanjang dahan, burung julang yang menuliskan aturan tarinya, dan anak anoa yang mencatat setiap langkah dengan kerikil",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dahan Berdaun Panjang",
+        "text": "Di hutan sejuk di lereng gunung, tinggallah Lambo, kuskus beruang kecil yang berbulu tebal dan bergerak sangat pelan. Lambo suka menari di atas sebatang dahan panjang. Di sepanjang dahan itu berjajar daun-daun: ada yang terbuka lebar, ada yang tergulung. Kak Julang, burung julang berparuh besar, membuatkan Lambo aturan tari. \"Kalau daun di bawah kakimu terbuka, melangkahlah ke kanan. Kalau daunnya tergulung, bukalah daun itu, lalu diamlah.\"",
+        "image": "/images/verifikasi-representasi/fabel-1.webp",
+        "parentTip": "Aturan tari Lambo mirip resep: kalau begini, lakukan itu. Ajak anak membuat aturan gerak sederhana, misalnya \"kalau ada bantal, lompati\", lalu jalankan bersama."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ano Bertanya",
+        "text": "Ano, anak anoa yang tanduknya baru tumbuh, menengadah dari bawah pohon. \"Apakah tarian Lambo nanti selesai?\" Kak Julang mengangguk-angguk. \"Mari kita tebak dengan aturannya saja, langkah demi langkah. Daun pertama terbuka, jadi Lambo melangkah ke kanan. Daun kedua terbuka, jadi melangkah lagi. Daun ketiga tergulung, jadi Lambo membukanya dan diam.\" Ano melongo. \"Kakak tahu semua langkahnya, padahal Lambo belum menari!\"",
+        "image": "/images/verifikasi-representasi/fabel-2.webp",
+        "parentTip": "Kalau kita tahu aturan dan tahu awalnya, kita bisa tahu setiap langkah sesudahnya tanpa menebak. Coba ajak anak meramal langkah ketiga dari aturan yang ia buat sendiri."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kerikil Catatan",
+        "text": "Lalu Lambo benar-benar menari, pelan sekali, seperti daun yang jatuh. Ano ingin mencatatnya. Setiap kali Lambo melangkah, Ano menyusun satu baris kerikil di tanah: kerikil hijau untuk daun terbuka, kerikil cokelat untuk daun tergulung, dan satu kerikil merah di tempat Lambo berdiri. Baris pertama, baris kedua, baris ketiga. Ano menyusunnya dengan hati-hati, persis seperti yang ia lihat.",
+        "image": "/images/verifikasi-representasi/fabel-3.webp",
+        "parentTip": "Catatan yang jujur hanya menulis apa yang benar-benar terjadi. Ajak anak mencatat gerakan temannya dengan kerikil atau kancing, satu baris untuk setiap gerakan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tok! Lambo Diam",
+        "text": "Di daun ketiga, Lambo membuka daun yang tergulung, lalu diam. Kak Julang mengetuk dahan dengan paruhnya. Tok! Tarian selesai. Ano memandangi barisan kerikilnya. Di baris paling bawah, kerikil merah berdiri di atas kerikil hijau yang baru saja dibuka, dan tak ada aturan lagi untuk langkah sesudahnya. \"Catatanku juga bilang Lambo berhenti!\" seru Ano gembira.",
+        "image": "/images/verifikasi-representasi/fabel-4.webp",
+        "parentTip": "Ramalan Kak Julang dan catatan Ano sampai pada jawaban yang sama. Tanyakan kepada anak: kalau ramalannya benar, apakah catatannya juga harus berkata sama?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Aturan dan Catatan Bersahabat",
+        "text": "Malam turun dan kunang-kunang menyala di antara daun. Kak Julang berkata, \"Aturan memberi tahu apa yang akan terjadi. Catatan yang jujur memberi tahu apa yang sudah terjadi. Kalau aturannya benar, keduanya selalu bersahabat.\" Lambo menguap lebar dan meringkuk di dahan. Ano menyimpan satu kerikil merah di dekat kakinya, sebagai kenang-kenangan tarian paling pelan di hutan itu.",
+        "image": "/images/verifikasi-representasi/fabel-5.webp",
+        "parentTip": "Aturan dan catatan adalah dua cara mengetahui hal yang sama. Ajak anak membandingkan rencana hari ini dengan apa yang benar-benar terjadi sebelum tidur."
+      }
+    ],
+    "moral": "Kalau kita tahu aturannya dan tahu langkah pertamanya, setiap langkah berikutnya sudah tersirat, termasuk langkah terakhir. Dan catatan yang jujur tentang apa yang sungguh terjadi akan selalu sejalan dengan aturan yang benar. Ramalan dan catatan bukan saingan; keduanya sahabat."
+  },
+  "poem": {
+    "title": "Kelong Kipas di Rel Kayu",
+    "subtitle": "Sepuluh bait kelong tentang kitab aturan dan kalimat berhenti, potret setiap ketukan, gema yang menyusul tabuhan, langkah kanan, langkah kiri, dan Lembar Jejak yang menjadi dunia jujur, dari sanggar Pakarena di Sungguminasa",
+    "image": "/images/verifikasi-representasi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kipas terbuka di rel kayu,",
+          "gandrang ditabuh riuh berlagu,",
+          "kepala bergeser,",
+          "satu petak tiap ketukan berlalu."
+        ]
+      },
+      {
+        "lines": [
+          "Kitab ditulis halaman pertama,",
+          "rel sebelum gandrang bersuara,",
+          "aturan menyusul,",
+          "kalau begini, maka begitu rupa."
+        ]
+      },
+      {
+        "lines": [
+          "Halaman akhir satu kalimat,",
+          "ada saat aturan tak dapat,",
+          "itulah berhenti,",
+          "pelita di menara pun terlihat."
+        ]
+      },
+      {
+        "lines": [
+          "Dua tanya dari penabuh tua,",
+          "kertas dan kayu, setiakah dua?",
+          "kiri dan kanan,",
+          "dua papan, dua jalan berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Satu baris satu potret saat,",
+          "kepala, kipas, semua dicatat,",
+          "di kanan batas,",
+          "satu garis nila, tertutup rapat."
+        ]
+      },
+      {
+        "lines": [
+          "Dari kitab dan potret sekarang,",
+          "potret berikut lahir terang,",
+          "gema langkah,",
+          "menyusul tabuhan tak pernah hilang."
+        ]
+      },
+      {
+        "lines": [
+          "Langkah ke kanan, aturan diisi,",
+          "nomor petak, nomor ketuk pasti,",
+          "kipas tak disentuh,",
+          "tetap seperti tadi di posisi."
+        ]
+      },
+      {
+        "lines": [
+          "Mundur selangkah, kaki berpindah,",
+          "kipas tertinggal di tempat sudah,",
+          "di tiang ukir,",
+          "kepala menempel, tak bisa lengah."
+        ]
+      },
+      {
+        "lines": [
+          "Kain berpetak di lantai pendapa,",
+          "manik dipasang menonton nyata,",
+          "dunia bilangan,",
+          "kitab pun benar di dalamnya."
+        ]
+      },
+      {
+        "lines": [
+          "Valid di semua dunia yang ada,",
+          "benar pula di lembar yang jujur saja,",
+          "pita emas terpasang,",
+          "gandrang berhenti, sungguh adanya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk kelong, puisi lisan Makassar yang lazim berbait empat baris dan sering dilagukan. Kelong tradisional cenderung mengikuti pola suku kata delapan, delapan, lima, delapan; di sini pola itu ditiru dengan longgar, dan baris ketiga setiap bait dibuat pendek, supaya isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: mesin pita dengan kipas sebagai simbol dan ketukan gandrang sebagai langkah; kitab $\\tau(M, w)$ dan kalimat berhenti $\\alpha(M, w)$; dua pertanyaan, berhenti mengakibatkan valid dan valid mengakibatkan berhenti; potret $\\chi(M, w, n)$ dengan ekor kosong $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$; gema langkah $\\tau(M, w) \\vDash \\chi(M, w, n)$ dengan induksi; kasus kanan dengan instansiasi dan $\\varphi(\\overline{m}, \\overline{n})$; kasus kiri yang ditulis dengan $x'$ serta kasus petak $0$; struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$; dan penutup bahwa kalimat yang valid benar pula di $\\mathfrak{M}$, sehingga mesin sungguh berhenti."
+  },
+  "verse": {
+    "surahTitle": "Kitab dan Jejak",
+    "subtitle": "Sembilan ayat alegoris tentang aturan yang menyiratkan setiap langkah, potret yang mencatat satu saat, gema yang menyusul tabuhan, dan dunia jujur tempat kalimat yang valid membuktikan dirinya",
+    "invocation": "Dengan kesabaran penari yang tak pernah menebak gerak berikutnya, dan kejujuran pencatat yang hanya memasang manik untuk apa yang sungguh terjadi.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kitab yang menuliskan aturan sebuah mesin dan rupa pitanya sebelum ketukan pertama. Kitab itu hanya kertas, tetapi ia boleh berkata benar tentang kayu dan kipas, bila ia setia.",
+        "gloss": "$\\tau(M, w)$ menggambarkan instruksi $M$ dan masukan $w$ dalam bahasa $\\mathcal{L}_M$."
+      },
+      {
+        "number": 2,
+        "text": "Dan di halaman terakhirnya tertulis: ada saat ketika tak satu aturan pun dapat dijalankan. Maka ditanyakanlah dua hal: bila mesin berhenti, wajibkah kalimat itu benar di setiap dunia? Dan bila ia benar di setiap dunia, sungguhkah mesin berhenti?",
+        "gloss": "$M$ berhenti pada $w$ jika dan hanya jika $\\vDash \\tau(M, w) \\to \\alpha(M, w)$."
+      },
+      {
+        "number": 3,
+        "text": "Potretlah satu saat saja: di mana kepala berdiri, dengan pita apa, kipas mana yang terbuka sampai batas yang pernah disentuh, dan bahwa di seberang batas itu semuanya tertutup.",
+        "gloss": "$\\chi(M, w, n)$ dengan batas $k$ dan ekor $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$."
+      },
+      {
+        "number": 4,
+        "text": "Ketahuilah, potret berikut tersirat dalam kitab dan potret sekarang, sebagaimana gema tersirat dalam tabuhan. Maka dari ketukan nol sampai ketukan terakhir, setiap potret adalah akibat kitab itu.",
+        "gloss": "Induksi pada $n$: $\\tau(M, w) \\vDash \\chi(M, w, n)$ selama mesin belum berhenti."
+      },
+      {
+        "number": 5,
+        "text": "Isilah aturan umum dengan nomor petak dan nomor ketukan, dan petiklah akibatnya. Kipas yang tak disentuh tetap di tempatnya, asal diketahui bahwa ia di kiri atau di kanan sang kepala.",
+        "gloss": "Instansiasi universal, modus ponens, $\\varphi(\\overline{m}, \\overline{n})$, dan $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$ untuk $i < m$."
+      },
+      {
+        "number": 6,
+        "text": "Dan bila kepala mundur, tulislah tempat lamanya sebagai sesudah tempat barunya, sebab kitab tak mengenal kata sebelum. Di tiang ukir, mundur berarti tetap.",
+        "gloss": "Aksioma geser kiri memakai $x'$, dengan $\\overline{l}' \\equiv \\overline{m}$; konjung khusus untuk petak $0$."
+      },
+      {
+        "number": 7,
+        "text": "Potret saat akhir memuat kepala yang berdiri di atas kipas tanpa aturan. Potret itu sendiri telah menyaksikan halaman terakhir kitab, maka rantai dari kitab sampai halaman terakhir menjadi utuh.",
+        "gloss": "$\\chi(M, w, k) \\vDash \\alpha(M, w)$, jadi $\\tau(M, w) \\vDash \\alpha(M, w)$."
+      },
+      {
+        "number": 8,
+        "text": "Lalu gelarlah kain yang mencatat apa yang sungguh terjadi, baris demi baris, dengan bilangan sebagai petak dan bilangan sebagai saat. Kitab benar di kain itu, sebab kain itu disalin dari mesin yang menjalankan kitab.",
+        "gloss": "Struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$; $\\mathfrak{M} \\vDash \\tau(M, w)$."
+      },
+      {
+        "number": 9,
+        "text": "Kalimat yang benar di setiap dunia benar pula di dunia yang jujur. Bila di sana ada satu baris berpita emas, maka mesin sungguh berhenti, bukan di atas kertas, melainkan di atas rel.",
+        "gloss": "Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $\\mathfrak{M} \\vDash \\alpha(M, w)$, dan $M$ berhenti."
+      }
+    ],
+    "closingReflection": "Ada dua cara mengetahui sesuatu tentang sebuah proses: mengikuti aturannya, atau menyaksikan jalannya. Bagian ini menunjukkan bahwa, untuk mesin Turing yang diterjemahkan ke dalam kalimat, kedua cara itu bersepakat. Bila mesin berhenti, aturan saja sudah cukup untuk menurunkan bahwa ia berhenti, di setiap dunia yang mungkin. Bila kalimatnya benar di setiap dunia, satu dunia yang jujur cukup untuk menyaksikan bahwa mesin sungguh berhenti. Kesepakatan inilah yang kelak membuat logika ikut menanggung batas mesin: pertanyaan tentang kebenaran kalimat menjadi sama sulitnya dengan pertanyaan tentang berhentinya mesin."
+  },
+  "socratic": {
+    "title": "Dialog di Pendapa: Kertas yang Berkata Benar tentang Kayu",
+    "setting": "Pendapa sanggar Pakarena di Sungguminasa, larut malam sesudah latihan. Gandrang sudah diselimuti kain, kipas-kipas penari tersusun di rak. Di halaman, rel Mesin Kipas berkilau di bawah lampu. Sokrates duduk bersila di depan papan tulis yang terbagi dua; seorang murid yang baru saja membaca definisi τ(M, w) dan α(M, w) duduk di hadapannya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Kau sudah menulis dua kalimat untuk mesin $M$ dan masukan $w$: $\\tau(M, w)$ untuk aturannya dan masukannya, $\\alpha(M, w)$ untuk \"ada saat ketika tak ada instruksi yang bisa dijalankan\". Apa yang harus kita buktikan agar terjemahan ini boleh dipercaya?",
+        "choices": [
+          {
+            "label": "Bahwa $\\tau(M, w)$ selalu benar.",
+            "nextId": "t2",
+            "insight": "Bukan itu. Yang dipersoalkan adalah hubungan antara validitas kalimat $\\tau(M, w) \\to \\alpha(M, w)$ dan berhentinya mesin."
+          },
+          {
+            "label": "Bahwa $\\tau(M, w) \\to \\alpha(M, w)$ valid tepat ketika $M$ berhenti pada $w$.",
+            "nextId": "t2",
+            "insight": "Tepat. Ada dua arah: berhenti mengakibatkan valid, dan valid mengakibatkan berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Murid",
+        "text": "Jadi dua arah. Untuk arah pertama, aku harus menunjukkan bahwa kalimat itu valid bila $M$ berhenti. Tapi setiap mesin berbeda. Bagaimana aku bisa menurunkan kalimat untuk semua mesin sekaligus?",
+        "nextId": "t3"
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kau tak perlu menurunkan satu kalimat raksasa. Bayangkan kau memotret mesin pada satu saat, pada langkah ke-$n$. Apa saja yang perlu ada di potret itu?",
+        "choices": [
+          {
+            "label": "Hanya keadaan mesin.",
+            "nextId": "t4",
+            "insight": "Belum cukup: kita juga perlu tahu di mana kepala berdiri dan apa isi setiap petak."
+          },
+          {
+            "label": "Keadaan dan posisi kepala, isi petak sampai batas $k$, dan bahwa sisanya kosong.",
+            "nextId": "t4",
+            "insight": "Itulah $\\chi(M, w, n)$: $Q_q(\\overline{m}, \\overline{n})$, konjung $S_{\\sigma_i}(\\overline{i}, \\overline{n})$ untuk $i \\le k$, dan $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagus. Sekarang, bila kitab $\\tau(M, w)$ mengakibatkan potret saat $n$, dan mesin belum berhenti, bagaimana kau mendapat potret saat $n+1$?",
+        "choices": [
+          {
+            "label": "Ambil aturan yang cocok, isi $x$ dan $y$ dengan $\\overline{m}$ dan $\\overline{n}$, lalu pakai modus ponens.",
+            "nextId": "t5",
+            "insight": "Ya: instansiasi universal lalu modus ponens memberi keadaan baru, posisi baru, isi petak $m$, dan $\\varphi(\\overline{m}, \\overline{n})$."
+          },
+          {
+            "label": "Jalankan mesinnya dan lihat.",
+            "nextId": "t5",
+            "insight": "Itu cara arah kedua. Di arah pertama kita harus bekerja di semua struktur, jadi kita memakai akibat logis dari kitab, bukan menonton."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Murid",
+        "text": "Setelah modus ponens, aku tahu isi petak $m$ di saat berikutnya. Tapi petak-petak lain? Aku punya $\\varphi(\\overline{m}, \\overline{n})$, yang berkata petak di kiri atau di kanan $\\overline{m}$ tak berubah.",
+        "nextId": "t6"
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan untuk memakainya pada petak $i$, apa yang harus kau ketahui lebih dulu?",
+        "choices": [
+          {
+            "label": "Bahwa $\\overline{i} < \\overline{m}$ atau $\\overline{m} < \\overline{i}$ diakibatkan oleh $\\tau(M, w)$.",
+            "nextId": "t7",
+            "insight": "Benar. Itu proposisi dari bagian sebelumnya: bila $i < m$, maka $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$, dari $\\forall x\\,(x < x')$ dan transitivitas."
+          },
+          {
+            "label": "Tidak ada; $\\varphi$ otomatis berlaku.",
+            "nextId": "t7",
+            "insight": "Hati-hati. Anteseden $\\varphi$ memuat $z < x \\lor x < z$; tanpa fakta urutan itu, modus ponens tak bisa dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Murid",
+        "text": "Lalu bagaimana dengan ekor pita? Dan bagaimana bila kepala berdiri tepat di petak $k$ lalu bergeser ke kanan?",
+        "nextId": "t8"
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bila $m < k$, semua $x$ dengan $\\overline{k} < x$ juga memenuhi $\\overline{m} < x$, jadi $\\varphi$ menurunkan ekor. Bila $m = k$, batasnya naik menjadi $k + 1$. Dari mana kau tahu petak $k + 1$ masih kosong?",
+        "choices": [
+          {
+            "label": "Dari ekor lama: $\\overline{k} < \\overline{k}'$ memberi $S_0(\\overline{k}', \\overline{n}')$.",
+            "nextId": "t9",
+            "insight": "Tepat. Aksioma $\\forall x\\,(x < x')$ memberi $\\overline{k} < \\overline{k}'$, dan ekor yang sudah diturunkan ke saat $n+1$ memberi petak baru itu; ekor baru dengan transitivitas."
+          },
+          {
+            "label": "Karena mesin baru saja menulis $0$ di sana.",
+            "nextId": "t9",
+            "insight": "Tidak. Mesin menulis di petak $m = k$, bukan di $k + 1$. Petak baru itu kosong karena belum pernah disentuh."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Murid",
+        "text": "Geser kiri ditulis dengan $x'$, karena bahasanya tak punya pendahulu. Jadi untuk kepala di petak $m > 0$ aku memakai $l = m - 1$, dan $\\overline{l}'$ sama persis dengan $\\overline{m}$. Untuk $m = 0$ ada aturan sendiri. Kasus diam mirip kasus kanan. Maka untuk setiap $n$ sampai mesin berhenti, $\\tau(M, w) \\vDash \\chi(M, w, n)$.",
+        "nextId": "t10"
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan potret saat berhenti memuat $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$ dengan $\\langle q, \\sigma \\rangle \\in X$. Arah pertama selesai. Sekarang arah kedua: kau tahu kalimatnya valid. Apakah kau perlu memeriksa semua struktur?",
+        "choices": [
+          {
+            "label": "Ya, semuanya.",
+            "nextId": "t11",
+            "insight": "Untuk membuktikan valid, ya. Tetapi di sini validitas sudah diketahui; kita hanya memetik akibatnya."
+          },
+          {
+            "label": "Tidak, cukup satu struktur yang meniru jalannya mesin.",
+            "nextId": "t11",
+            "insight": "Tepat. Struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$ dengan $Q_q$ dan $S_\\sigma$ menurut apa yang sungguh dilakukan $M$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Murid",
+        "text": "Di $\\mathfrak{M}$, kitab $\\tau(M, w)$ benar, karena $\\mathfrak{M}$ disalin dari mesin yang menjalankan kitab itu. Jadi $\\alpha(M, w)$ juga benar di $\\mathfrak{M}$. Saksinya adalah $m, n \\in \\mathbb{N}$ dengan $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$ dan $\\delta(q, \\sigma)$ tak terdefinisi. Itu berarti setelah $n$ langkah mesin sungguh berhenti.",
+        "nextId": "t12"
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kertas itu setia pada kayunya: $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ jika dan hanya jika $M$ berhenti pada $w$. Ingat asimetrinya. Untuk menunjukkan valid, kau berbicara tentang semua dunia sekaligus. Untuk memetik akibat dari yang valid, satu dunia yang jujur sudah cukup. Besok kita lihat apa artinya bagi mesin yang ingin memeriksa validitas semua kalimat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ilham",
+    "authorHandle": "@ilham_mesinkipas",
+    "authorBio": "Mahasiswa teknik informatika. Merakit Mesin Kipas di sanggar Pakarena, Sungguminasa. Skripsi: ketakterputusan. Adik saya penari, dan dia yang membuktikan arah kedua.",
+    "timestamp": "21.40 · 18 Des",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Utas: bagaimana memastikan kalimat logika berkata benar tentang mesin Turing. Saya sudah menulis $\\tau(M, w)$ (aturan + masukan) dan $\\alpha(M, w)$ (\"ada saat tanpa instruksi\"). Yang harus dibuktikan: kalimat di bawah valid tepat ketika mesin berhenti. 🧵",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w",
+        "likes": 214,
+        "reposts": 37,
+        "reply": {
+          "handle": "@daengsila_gandrang",
+          "displayName": "Daeng Sila",
+          "time": "21.44",
+          "text": "Kertas tetap kertas, Ndi'. Buktikan dua arahnya. Saya tunggu di pendapa."
+        }
+      },
+      {
+        "index": 2,
+        "text": "Kunci arah pertama: potret satu saat. $\\chi(M, w, n)$ mencatat keadaan dan posisi kepala, isi petak $0$ sampai $k$, dan satu kalimat berkuantor untuk semua petak kosong di kanan $k$. $k$ = yang terbesar di antara panjang $w$ dan petak terkanan yang dikunjungi.",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))",
+        "likes": 168,
+        "reposts": 22
+      },
+      {
+        "index": 3,
+        "text": "Lema gema langkah: selama mesin belum berhenti sebelum langkah ke-$n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$. Induksi pada $n$, di tingkat meta. Basisnya hampir gratis: potret saat $0$ adalah aksioma masukan (masukan kosong butuh $\\overline{0} < \\overline{1}$).",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\Rightarrow \\tau(M, w) \\vDash \\chi(M, w, n+1)",
+        "likes": 152,
+        "reposts": 19
+      },
+      {
+        "index": 4,
+        "text": "Langkah ke kanan: instansiasi aturan umum dengan $\\overline{m}, \\overline{n}$, modus ponens. Petak lain disalin lewat $\\varphi(\\overline{m}, \\overline{n})$, butuh $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$. Bila $m = k$, batas naik: $\\overline{k} < \\overline{k}'$ memberi petak baru kosong.",
+        "formula": "\\overline{k} < \\overline{k}',\\ \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}')) \\vDash S_0(\\overline{k}', \\overline{n}')",
+        "likes": 131,
+        "reposts": 15,
+        "reply": {
+          "handle": "@nurul_pakarena",
+          "displayName": "Nurul",
+          "time": "22.03",
+          "text": "Di Lembar Jejak aku cuma angkat ujung garis nila satu petak dan pasang satu manik nila baru 😄",
+          "nestedReply": {
+            "handle": "@ilham_mesinkipas",
+            "displayName": "Ilham",
+            "time": "22.05",
+            "text": "Persis itu, Dik. Garis nila = $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "Langkah ke kiri ditulis terbalik di kitab: \"bila membaca petak $x + 1$\", karena bahasanya tak punya fungsi pendahulu. Dan petak yang ditulisi adalah $x'$, jadi bingkainya $\\varphi(x', y)$, bukan $\\varphi(x, y)$. Untuk $m > 0$ pakai $l = m - 1$; untuk $m = 0$ ada konjung khusus.",
+        "formula": "(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))",
+        "likes": 119,
+        "reposts": 14
+      },
+      {
+        "index": 6,
+        "text": "Potret saat berhenti memuat $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$ dengan $\\langle q, \\sigma \\rangle \\in X$. Itu satu disjung $\\alpha(M, w)$. Jadi bila $M$ berhenti setelah $k$ langkah: rantai lengkap.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, k) \\vDash \\alpha(M, w)",
+        "likes": 143,
+        "reposts": 21,
+        "reply": {
+          "handle": "@daengsila_gandrang",
+          "displayName": "Daeng Sila",
+          "time": "22.18",
+          "text": "Baik, yang kiri lulus. Yang kanan?"
+        }
+      },
+      {
+        "index": 7,
+        "text": "Arah kedua dikerjakan adik saya. Ambil struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$: $Q_q$ dan $S_\\sigma$ ditafsirkan menurut apa yang sungguh dilakukan $M$. Jelas $\\mathfrak{M} \\vDash \\tau(M, w)$. Bila kalimatnya valid, $\\mathfrak{M} \\vDash \\alpha(M, w)$, dan saksinya adalah saat berhenti yang sungguh terjadi.",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w) \\implies M \\text{ berhenti}",
+        "likes": 197,
+        "reposts": 33
+      },
+      {
+        "index": 8,
+        "text": "Asimetri yang saya suka: untuk membuktikan valid, harus bekerja di semua struktur (makanya rantai akibat logis). Untuk memetik akibat dari yang valid, satu struktur jujur cukup. Utas berikutnya: kenapa ini membuat masalah keputusan tak terpecahkan. 🔚",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w) \\not\\Rightarrow\\ \\vDash \\tau(M, w) \\to \\alpha(M, w)",
+        "likes": 176,
+        "reposts": 28,
+        "reply": {
+          "handle": "@halimah_logika",
+          "displayName": "Bu Halimah",
+          "time": "23.02",
+          "text": "Rapi. Satu catatan: kau menulis $\\vDash$, padahal berjanji memberi derivasi. Kelengkapan menutup jaraknya, tapi sebutkan di skripsimu."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat pendek dari papan tulis sanggar Pakarena di Sungguminasa, tentang kertas yang harus setia pada kayu, potret satu ketukan, gema yang menyusul tabuhan, dan dunia jujur yang cukup satu saja.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebuah terjemahan baru boleh dipercaya bila ia setia dua arah: yang terjadi tersurat, dan yang tersurat sungguh terjadi.",
+        "resonance": "Bagian ini membuktikan $M$ berhenti pada $w$ jika dan hanya jika $\\vDash \\tau(M, w) \\to \\alpha(M, w)$."
+      },
+      {
+        "number": "02",
+        "text": "Pita tak berujung muat dalam kalimat berhingga, asal kau tahu di mana keramaian berakhir dan kesunyian dimulai.",
+        "resonance": "Batas $k$ dan ekor $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$ di $\\chi(M, w, n)$."
+      },
+      {
+        "number": "03",
+        "text": "Tak perlu melihat seluruh tarian. Cukup tahu gerak pertama, dan bagaimana gerak berikut lahir dari gerak sekarang.",
+        "resonance": "Induksi pada $n$: basis $\\tau(M, w) \\vDash \\chi(M, w, 0)$ dan langkah dari $\\chi(M, w, n)$ ke $\\chi(M, w, n+1)$."
+      },
+      {
+        "number": "04",
+        "text": "Aturan umum menjadi berguna ketika ia diisi nama tempat dan nama saat.",
+        "resonance": "Instansiasi universal dengan $\\overline{m}$ dan $\\overline{n}$, lalu modus ponens."
+      },
+      {
+        "number": "05",
+        "text": "Yang tak disentuh tetap seperti semula, tetapi kau harus bisa menunjukkan bahwa ia memang tak disentuh.",
+        "resonance": "$\\varphi(\\overline{m}, \\overline{n})$ hanya bekerja bersama $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$ atau $\\overline{m} < \\overline{i}$."
+      },
+      {
+        "number": "06",
+        "text": "Bahasa yang hanya punya kata sesudah tetap bisa bercerita tentang langkah mundur: sebut tempat lama sebagai sesudah tempat baru.",
+        "resonance": "Aksioma geser kiri memakai $x'$; untuk $m > 0$, $\\overline{l}' \\equiv \\overline{m}$ dengan $l = m - 1$."
+      },
+      {
+        "number": "07",
+        "text": "Potret saat terakhir sudah memuat kesaksian bahwa tak ada lagi yang bisa dikerjakan.",
+        "resonance": "$\\chi(M, w, n) \\vDash \\alpha(M, w)$ bila $\\chi(M, w, n)$ menggambarkan konfigurasi berhenti."
+      },
+      {
+        "number": "08",
+        "text": "Untuk menunjukkan sesuatu benar di semua dunia, kau harus berbicara tentang semuanya. Untuk memetik buah dari yang benar di semua dunia, satu dunia yang jujur sudah cukup.",
+        "resonance": "Arah pertama lewat akibat logis; arah kedua lewat satu struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Daeng Te'ne Menutup Kipas",
+    "subtitle": "Pikiran seorang pelatih Pakarena tua pada malam festival, saat gandrang di menara berhenti tepat pada pose akhir tariannya",
+    "paragraphs": [
+      "Pelan, pelan, jangan angkat kaki terlalu tinggi, begitu kata nenekku dulu, dan aku mengulanginya kepada enam puluh angkatan murid, termasuk Nurul yang matanya selalu lari ke halaman, ke rel kayu kakaknya, ke kipas-kipas kuningan yang terbuka tertutup tanpa penari. Gandrang di pendapa riuh, gandrang kecil di menara ikut riuh, dan aku tahu gerak berikutku bukan karena aku menebak, tapi karena gerak ini dan aturan tari ini sudah memuatnya, seperti kalimat kitab Ilham yang katanya memuat setiap potret, potret ketukan nol, potret ketukan satu, dan seterusnya, sampai yang terakhir, dan aku tersenyum karena empat puluh tahun aku mengajarkan induksi tanpa tahu namanya.",
+      "Ilham bilang ada dua papan. Papan kiri untuk yang mengikuti aturan, papan kanan untuk yang menonton. Aku dulu juga begitu: belajar dari nenek dengan mengikuti aturan, lalu belajar lagi dengan menonton penari tua di Balla Lompoa dan mencatat dalam kepala. Nurul menggelar kain kostum di lantai, memasang manik satu per satu, dan Daeng Sila berlutut seperti orang memeriksa jaring, mencocokkan kitab dengan kain, dan katanya tentu saja cocok, kain itu disalin dari mesin, mesin itu menjalankan kitab. Dan kalau kalimatnya benar di semua dunia, ia benar di kain itu, dan kain itu tidak bisa berbohong tentang gandrang yang berhenti, karena kain itu hanya tahu yang sungguh terjadi.",
+      "Ketukan pertama, kepala bergeser. Ketukan kedua, kepala sampai di petak yang belum pernah disentuh, dan kipasnya masih tertutup karena memang sejak awal tertutup. Ketukan ketiga, kipas terbuka, pita berganti emas. Lalu sunyi. Pelita di menara menyala dan kipasku menutup, tepat, tanpa kuhitung, karena aku tahu aturannya dan tahu awalnya. Di seberang sana Jeneberang mengalir ke laut dan Nurul pasti membayangkan kipas-kipas hanyut tanpa ujung, dan memang ada mesin yang tak pernah berhenti, kata Ilham, dan untuk mesin seperti itu kain Nurul akan memanjang selamanya tanpa satu pun pita emas, dan itu juga kesaksian, kesaksian bahwa kalimatnya tidak valid. Aku melipat kipas, meletakkannya di rak, dan berpikir bahwa setia itu bukan menebak dengan benar, melainkan tidak perlu menebak."
+    ]
+  },
+  "song": {
+    "title": "Gandrang Berhenti di Ketukan Ketiga",
+    "artist": "Kelompok Gandrang Sanggar Jeneberang",
+    "album": "Kelong Mesin Kipas",
+    "tempo": "Dua lapis: gerak lambat 60 BPM untuk vokal, gandrang riuh 120 BPM di bawahnya",
+    "keySignature": "D minor, pui-pui di register tinggi",
+    "coverImage": "/images/verifikasi-representasi/lagu-cover.webp",
+    "gradientFrom": "#b43a29",
+    "gradientTo": "#1f5c6e",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "a-a-b-b",
+        "lines": [
+          "Di halaman Balla Lompoa rel kayu terbentang,",
+          "kipas terbuka, kipas tertutup, berjajar panjang,",
+          "kitab di tanganku menulis aturan dan awal,",
+          "halaman terakhir berkata: ada saat tanpa aturan."
+        ]
+      },
+      {
+        "label": "Prakorus",
+        "rhymePattern": "a-a",
+        "lines": ["Kertas bertanya pada kayu, setiakah kita?", "Dua papan di pendapa, kiri dan kanan menjawabnya."]
+      },
+      {
+        "label": "Korus",
+        "rhymePattern": "a-b-a-b",
+        "lines": [
+          "Gandrang berhenti di ketukan ketiga,",
+          "kitab sudah tahu sebelum dipukul,",
+          "valid di semua dunia, benar pula di kain kita,",
+          "pita emas terpasang, pelita pun menyala."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "a-a-b-b",
+        "lines": [
+          "Satu baris satu ketukan, potret sebuah saat,",
+          "kepala, kipas sampai batas, semua dicatat,",
+          "isi aturan dengan nomor petak dan nomor ketukan,",
+          "yang tak disentuh tetap, asal di kiri atau kanan."
+        ]
+      },
+      {
+        "label": "Jembatan",
+        "rhymePattern": "a-a-b-b",
+        "lines": [
+          "Mundur selangkah, kitab tak kenal kata sebelum,",
+          "sebut tempat lama sebagai sesudah yang baru,",
+          "di tiang ukir kepala menempel, diam di petak nol,",
+          "kipas tetap berganti, pita tetap berganti warna."
+        ]
+      },
+      {
+        "label": "Korus Akhir",
+        "rhymePattern": "a-b-a-b",
+        "lines": [
+          "Gandrang berhenti di ketukan ketiga,",
+          "rantai potret utuh dari kitab ke halaman akhir,",
+          "kain yang jujur menyaksikan yang sungguh terjadi,",
+          "kertas setia pada kayu, dua arah sudah terbukti."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini meniru susunan musik pengiring Pakarena: vokal dan melodi pui-pui bergerak lambat seperti penarinya, sementara dua gandrang ditabuh riuh dua kali lebih cepat di bawahnya. Korus dinyanyikan tepat ketika gandrang berhenti, sehingga diam itu menjadi bagian lagu, seperti potret saat berhenti χ(M, w, n) yang memuat Q_q(m̄, n̄) ∧ S_σ(m̄, n̄) dengan ⟨q, σ⟩ ∈ X. Bait pertama memperkenalkan τ(M, w) dan α(M, w); bait kedua merangkum potret dan langkah induksi kasus kanan; jembatan merangkum kasus kiri; korus akhir merangkum dua arah: rantai akibat logis dan struktur 𝔐 yang jujur."
+  },
+  "guidedImagery": {
+    "title": "Berjalan di Sepanjang Rel Kipas",
+    "intro": "Cari tempat duduk yang nyaman. Bayangkan halaman sanggar Pakarena di Sungguminasa pada senja hari, dengan rel kayu panjang berpetak dan Menara Gandrang di ujungnya. Kita akan menyusuri satu jalannya mesin, ketukan demi ketukan, lalu menyaksikannya dari sebuah kain yang jujur.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Halaman Pertama Kitab",
+        "durationSeconds": 60,
+        "prompt": "Tarik napas pelan. Lihat rel kayu di depanmu: tiang ukir di petak nol, dua kipas terbuka di petak satu dan dua, dan di kanannya kipas-kipas tertutup yang berjajar sampai hilang di kejauhan. Kereta kepala berpita putih berdiri di petak satu. Semua ini tertulis di halaman pertama kitab.",
+        "sensoryCue": "Rasakan dinginnya kuningan engsel kipas di ujung jarimu, dan dengar gandrang di pendapa yang mulai ditabuh pelan.",
+        "image": "/images/verifikasi-representasi/guided-1.webp",
+        "conceptAnchor": "Aksioma masukan di $\\tau(M, w)$ adalah $\\chi(M, w, 0)$: $Q_{q_0}(\\overline{1}, \\overline{0})$, isi petak, dan ekor $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{0}))$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Ketukan, Satu Potret",
+        "durationSeconds": 75,
+        "prompt": "Gandrang di menara berbunyi satu kali. Kepala membaca kipas terbuka di bawahnya, membiarkannya terbuka, lalu meluncur ke petak dua. Bayangkan kamu memotret saat ini dan memasang satu baris manik di kain: manik soga untuk kipas terbuka, manik nila untuk yang tertutup, manik berpita di tempat kepala. Di kanan batas, cukup satu garis sulam nila.",
+        "sensoryCue": "Dengarkan satu dentum gandrang, lalu hening sejenak sebelum dentum berikutnya.",
+        "conceptAnchor": "Potret $\\chi(M, w, n)$; langkahnya dibenarkan oleh instansiasi aturan geser kanan dan modus ponens."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Yang Tak Disentuh",
+        "durationSeconds": 75,
+        "prompt": "Perhatikan kipas-kipas yang tidak disentuh kepala. Mereka diam di tempatnya. Salin manik mereka ke baris berikutnya, satu per satu, sambil memastikan setiap petak memang di kiri atau di kanan petak kepala. Ketika kepala tiba di ujung garis nila dan melangkah ke petak baru, angkat ujung garis itu satu petak.",
+        "sensoryCue": "Rasakan benang sulam nila yang licin di jarimu ketika kau menggesernya satu kotak.",
+        "conceptAnchor": "$\\varphi(\\overline{m}, \\overline{n})$ bersama $\\tau(M, w) \\vDash \\overline{i} < \\overline{m}$; bila $m = k$, $\\overline{k} < \\overline{k}'$ memberi $S_0(\\overline{k}', \\overline{n}')$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Pelita Menyala",
+        "durationSeconds": 60,
+        "prompt": "Ketukan ketiga. Kepala membuka kipas tertutup di bawahnya, pitanya berganti emas, dan ia tetap di tempat. Lengan gandrang terangkat, lalu tak turun lagi. Pelita di puncak menara menyala. Lihat potret ketukan ini: manik berpita emas di atas manik soga, dan tak ada satu kartu aturan pun untuk pasangan itu.",
+        "sensoryCue": "Rasakan hangat cahaya pelita di wajahmu, dan sunyi yang tiba-tiba sesudah riuh gandrang.",
+        "conceptAnchor": "$\\chi(M, w, n)$ memuat $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$ dengan $\\langle q, \\sigma \\rangle \\in X$, jadi $\\chi(M, w, n) \\vDash \\alpha(M, w)$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kain yang Jujur",
+        "durationSeconds": 90,
+        "prompt": "Sekarang mundurlah dan pandangi seluruh kain dari atas tangga pendapa. Kolom-kolomnya adalah petak, baris-barisnya adalah ketukan, bilangan nol, satu, dua, dan seterusnya. Kain ini adalah dunia yang meniru mesin. Kitab benar di dunia ini. Bila kitab dan halaman terakhirnya terhubung di semua dunia, mereka terhubung juga di sini, dan pita emas di baris terakhir adalah saksinya. Tarik napas panjang, lalu buka matamu perlahan.",
+        "sensoryCue": "Rasakan lantai kayu pendapa di bawah lututmu dan angin sungai Jeneberang yang masuk dari halaman.",
+        "conceptAnchor": "Struktur $\\mathfrak{M}$ berdomain $\\mathbb{N}$; $\\mathfrak{M} \\vDash \\tau(M, w)$, dan bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ maka $\\mathfrak{M} \\vDash \\alpha(M, w)$, jadi $M$ berhenti."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Pertanyaan yang sering muncul ketika pertama kali membaca verifikasi bahwa kalimat $\\tau(M, w) \\to \\alpha(M, w)$ setia pada mesin Turing $M$ dan masukan $w$: tentang dua arahnya, potret $\\chi(M, w, n)$, langkah induksi, struktur $\\mathfrak{M}$, dan jebakan yang lazim.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Bahwa penggambaran mesin Turing dari bagian sebelumnya bekerja: untuk setiap mesin $M$ dan masukan $w$, kalimat $\\tau(M, w) \\to \\alpha(M, w)$ valid jika dan hanya jika $M$ berhenti pada masukan $w$. Buktinya terdiri atas dua lema, satu untuk setiap arah, ditambah dua lema pembantu untuk arah pertama.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa isi $\\tau(M, w)$ dan $\\alpha(M, w)$?",
+        "answer": "$\\tau(M, w)$ adalah konjungsi aksioma untuk $<$ ($\\forall x\\,(x < x')$ dan transitivitas), aksioma masukan (keadaan awal $q_0$ di petak $1$ pada saat $0$, isi pita awal, dan ekor kosong), dan satu aksioma untuk setiap instruksi $\\delta(q, \\sigma)$. $\\alpha(M, w)$ berkata bahwa pada suatu saat $y$ dan petak $x$, mesin berada di keadaan $q$ membaca $\\sigma$ dengan $\\langle q, \\sigma \\rangle \\in X$, yaitu pasangan yang tak punya instruksi.",
+        "formula": "\\alpha(M, w) = \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu $\\chi(M, w, n)$?",
+        "answer": "Kalimat yang menggambarkan konfigurasi $M$ setelah $n$ langkah: $Q_q(\\overline{m}, \\overline{n})$ untuk keadaan $q$ dan petak $m$ yang dibaca, $S_{\\sigma_i}(\\overline{i}, \\overline{n})$ untuk isi petak $0 \\le i \\le k$, dan $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))$ untuk semua petak di kanan $k$. Bilangan $k$ adalah yang lebih besar di antara panjang $w$ dan petak terkanan yang dikunjungi sampai saat $n$, termasuk posisi awal $1$.",
+        "formula": "\\chi(M, w, n) = Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa kedua arah dibuktikan dengan cara yang sangat berbeda?",
+        "answer": "Arah pertama harus menunjukkan bahwa sebuah kalimat valid, yaitu benar di setiap struktur; maka ia memakai akibat logis, langkah demi langkah, yang berlaku di semua struktur sekaligus. Arah kedua sudah diberi validitas sebagai hipotesis; ia cukup memetik akibatnya di satu struktur yang dipilih dengan cermat, yaitu $\\mathfrak{M}$ yang meniru jalannya mesin."
+      },
+      {
+        "id": "faq-5",
+        "category": "Analogi",
+        "question": "Apa yang diwakili Mesin Kipas dan Lembar Jejak di cerita?",
+        "answer": "Rel berpetak dengan kipas adalah pita; kipas terbuka adalah simbol $1$, kipas tertutup adalah simbol kosong $0$, tiang ukir adalah $\\triangleright$; kereta berpita warna adalah kepala dan keadaannya; satu pukulan gandrang adalah satu langkah. Kitab Ilham adalah $\\tau(M, w)$ dan halaman terakhirnya $\\alpha(M, w)$. Satu baris Lembar Jejak adalah satu potret $\\chi(M, w, n)$, dan seluruh kain, yang dipasang dengan menonton mesin, adalah struktur $\\mathfrak{M}$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Analogi",
+        "question": "Mengapa analogi tari Pakarena cocok untuk lema gema langkah?",
+        "answer": "Penari Pakarena tidak menebak: gerak berikutnya sudah ditentukan oleh gerak sekarang dan aturan tarinya. Begitu pula $\\chi(M, w, n+1)$ diakibatkan oleh $\\tau(M, w)$ bersama $\\chi(M, w, n)$. Dengan tahu gerak pertama ($\\chi(M, w, 0)$) dan cara gerak berikut lahir dari gerak sekarang (langkah induksi), seluruh tarian tersirat.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\Rightarrow \\tau(M, w) \\vDash \\chi(M, w, n+1)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\overline{n}$ dan $\\overline{n}'$?",
+        "answer": "$\\overline{n}$ adalah numeral untuk $n$: konstanta $0$ yang diberi tanda penerus $\\prime$ sebanyak $n$ kali. Maka $\\overline{n}'$ adalah term yang persis sama dengan $\\overline{n+1}$. Inilah sebabnya pada kasus kiri naskah bisa menulis $\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}$: tiga cara menulis term yang sama, huruf demi huruf.",
+        "formula": "\\overline{0} = 0, \\qquad \\overline{n+1} = \\overline{n}'"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "$S_0$ di sini maksudnya apa? Bukankah $0$ itu konstanta?",
+        "answer": "Di naskah ini simbol kosong mesin Turing ditulis $0$, jadi $S_0(x, y)$ berarti \"setelah $y$ langkah, petak $x$ kosong\". Konstanta $0$ dalam bahasa $\\mathcal{L}_M$ adalah hal lain: nama untuk petak dan saat ke-nol, yang muncul di dalam numeral $\\overline{0}$. Yang satu indeks predikat, yang lain term."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa isi formula $\\varphi(x, y)$, dan mengapa ia ada di setiap aksioma instruksi?",
+        "answer": "$\\varphi(x, y)$ adalah konjungsi, untuk setiap simbol $\\sigma$ dari mesin, formula yang berkata bahwa setiap petak $z$ selain $x$ yang berisi $\\sigma$ pada saat $y$ masih berisi $\\sigma$ pada saat $y'$. Tanpa $\\varphi$, kitab tidak berkata apa pun tentang petak yang tak disentuh, dan potret saat berikutnya tak bisa diturunkan.",
+        "formula": "\\forall z\\, (((z < x \\lor x < z) \\land S_\\sigma(z, y)) \\to S_\\sigma(z, y'))"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $X$?",
+        "answer": "$X$ adalah himpunan pasangan $\\langle q, \\sigma \\rangle$ sehingga $\\delta(q, \\sigma)$ tak terdefinisi, yaitu pasangan keadaan dan simbol yang membuat mesin berhenti. Karena mesin punya berhingga banyak keadaan dan simbol, $X$ berhingga, jadi disjungsi besar $\\bigvee_{\\langle q, \\sigma \\rangle \\in X}$ di $\\alpha(M, w)$ adalah formula yang sah."
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa aksioma geser kiri ditulis dengan $x'$, bukan dengan $x$?",
+        "answer": "Bahasa $\\mathcal{L}_M$ hanya punya fungsi penerus, tidak punya pengurangan atau fungsi pendahulu. Untuk berkata \"bila kepala di petak $x$, ia pindah ke petak $x - 1$\", naskah membaliknya: \"bila kepala di petak $x + 1$, ia pindah ke petak $x$\". Karena petak yang ditulisi adalah $x'$, kalimat bingkainya pun $\\varphi(x', y)$. Petak $0$ diurus konjung tersendiri karena tak ada petak di kirinya.",
+        "formula": "\\forall x\\, \\forall y\\, ((Q_q(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q'}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y)))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup menunjukkan $\\mathfrak{M} \\vDash \\alpha(M, w)$ untuk arah pertama?",
+        "answer": "Tidak. Valid berarti benar di setiap struktur, bukan hanya di $\\mathfrak{M}$. Ada struktur lain yang membuat $\\tau(M, w)$ benar, misalnya dengan unsur tambahan di luar numeral. Arah pertama memakai akibat logis $\\tau(M, w) \\vDash \\chi(M, w, n)$ justru agar berlaku di semua struktur itu sekaligus.",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w) \\not\\Rightarrow\\ \\vDash \\tau(M, w) \\to \\alpha(M, w)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah induksi pada $n$ dilakukan di dalam $\\tau(M, w)$?",
+        "answer": "Tidak. $\\tau(M, w)$ tidak memuat aksioma induksi. Induksi dilakukan di tingkat meta, pada bilangan asli $n$: untuk setiap $n$ kita menunjukkan fakta tentang akibat logis, $\\tau(M, w) \\vDash \\chi(M, w, n)$. Setiap kalimat $\\chi(M, w, n)$ diturunkan dari $\\tau(M, w)$ dengan langkah-langkah berhingga yang tak memerlukan induksi di dalam logika."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\varphi(\\overline{m}, \\overline{n})$ saja belum cukup untuk menyalin petak $i$?",
+        "answer": "Karena antesedennya memuat $\\overline{i} < \\overline{m} \\lor \\overline{m} < \\overline{i}$. Fakta urutan ini harus diturunkan dari aksioma untuk $<$ di $\\tau(M, w)$; itulah proposisi bagian sebelumnya, bila $m < k$ maka $\\tau(M, w) \\vdash \\overline{m} < \\overline{k}$. Latihan kedua naskah meminta derivasi persis langkah ini."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Mengapa konjung $S_{\\sigma_m}(\\overline{m}, \\overline{n}')$ dikecualikan dari baris tengah?",
+        "answer": "Petak $m$ baru saja ditulisi, jadi isinya sekarang $\\sigma'$, bukan $\\sigma_m = \\sigma$. Konjung yang benar untuk petak itu, $S_{\\sigma'}(\\overline{m}, \\overline{n}')$, datang dari konsekuen aksioma instruksi. Lagi pula $\\varphi(\\overline{m}, \\overline{n})$ tak bisa dipakai untuk petak $m$ sendiri, karena $\\overline{m} < \\overline{m}$ tidak diakibatkan."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Mengapa masukan kosong perlu perlakuan khusus di basis induksi?",
+        "answer": "Karena kepala mulai di petak $1$, batas $k$ untuk $\\chi(M, w, 0)$ adalah $1$ walau panjang $w$ nol. Maka $\\chi(M, w, 0)$ memuat $S_0(\\overline{1}, \\overline{0})$ dan $\\forall x\\, (\\overline{1} < x \\to S_0(x, \\overline{0}))$, padahal aksioma masukan hanya berkata $\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0}))$. Keduanya diturunkan dengan $\\overline{0} < \\overline{1}$ dan transitivitas."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Naskah berbicara tentang derivasi, tetapi buktinya memakai $\\vDash$. Apakah ini masalah?",
+        "answer": "Tidak. Teorema kesehatan dan kelengkapan logika orde pertama menjamin $\\Gamma \\vdash \\psi$ tepat bila $\\Gamma \\vDash \\psi$. Langkah-langkah di arah pertama (instansiasi universal, modus ponens, generalisasi eksistensial, transitivitas) masing-masing juga langkah derivasi, jadi bukti itu bisa dibaca sebagai resep derivasi. Dua latihan naskah memang meminta derivasi.",
+        "formula": "\\Gamma \\vdash \\psi \\iff \\Gamma \\vDash \\psi"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathfrak{M} \\vDash \\tau(M, w)$ dianggap jelas?",
+        "answer": "Karena $\\mathfrak{M}$ dibangun dari jalannya $M$ yang sungguh terjadi, dan setiap aksioma $\\tau(M, w)$ hanyalah pernyataan tentang jalannya mesin: aksioma $<$ benar di $\\mathbb{N}$, aksioma masukan benar pada saat $0$, dan setiap aksioma instruksi menggambarkan apa yang dilakukan $\\delta$. Satu hal yang tak dirinci naskah adalah tafsiran sesudah mesin berhenti; bila sesudah itu $Q_q^{\\mathfrak{M}}$ tak memuat pasangan apa pun, anteseden aksioma instruksi tak pernah terpenuhi di sana dan aksioma tetap benar."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa yang terjadi bila $M$ tidak berhenti pada $w$?",
+        "answer": "Struktur $\\mathfrak{M}$ tetap membuat $\\tau(M, w)$ benar, tetapi tak ada saat $n$ ketika pasangan keadaan dan simbol di petak kepala termasuk $X$. Jadi $\\mathfrak{M} \\nvDash \\alpha(M, w)$, dan $\\mathfrak{M}$ adalah struktur pembantah untuk $\\tau(M, w) \\to \\alpha(M, w)$. Ini kontraposisi lema arah kedua.",
+        "formula": "\\mathfrak{M} \\vDash \\tau(M, w) \\land \\lnot \\alpha(M, w)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa hasil ini dipakai sesudahnya?",
+        "answer": "Untuk membuktikan bahwa masalah keputusan logika orde pertama tak terpecahkan. Bila ada mesin $D$ yang memutuskan validitas, kita bisa merakit mesin yang, diberi $e$ dan $w$, menuliskan $\\tau(M_e, w) \\to \\alpha(M_e, w)$ lalu menjalankan $D$. Mesin gabungan itu akan memecahkan masalah penghentian, yang mustahil. Jadi $D$ tak ada.",
+        "formula": "\\vDash \\tau(M_e, w) \\to \\alpha(M_e, w) \\iff M_e \\text{ berhenti pada } w"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang verifikasi representasi, bagian dari bab Undecidability di Open Logic: penjelasan strategi dua arah, definisi $\\chi(M, w, n)$, lema bahwa potret berhenti mengakibatkan $\\alpha(M, w)$, lema bahwa $\\tau(M, w) \\vDash \\chi(M, w, n)$ dengan buktinya untuk tiga kasus instruksi, tiga latihan naskah, lema bahwa berhenti mengakibatkan valid, dan lema bahwa valid mengakibatkan berhenti. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, batas $k$, mengapa $\\varphi$ butuh urutan, geser kiri dan petak nol, mengapa $\\mathfrak{M} \\vDash \\tau(M, w)$, asimetri dua arah, derivasi dan kelengkapan, tautan ke bab sebelumnya, contoh tambahan, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Memverifikasi Representasi",
+        "body": "Untuk memverifikasi bahwa representasi kita bekerja, kita harus membuktikan dua hal. Pertama, kita harus menunjukkan bahwa bila $M$ berhenti pada masukan $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid. Lalu kita harus menunjukkan kebalikannya, yaitu bahwa bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, maka $M$ memang suatu saat berhenti ketika dijalankan pada masukan $w$.\nStrategi untuk membuktikan keduanya sangat berbeda. Untuk hasil pertama, kita harus menunjukkan bahwa sebuah kalimat logika orde pertama, yaitu $\\tau(M, w) \\to \\alpha(M, w)$, valid. Cara termudah adalah memberi derivasinya. Tetapi bukti kita harus bekerja untuk semua $M$ dan $w$, jadi sebenarnya tak ada satu kalimat tertentu yang harus kita beri derivasinya, melainkan tak hingga banyaknya. Maka yang terbaik yang bisa kita lakukan adalah membuktikan dengan induksi bahwa, bagaimanapun rupa $M$ dan $w$, dan berapa pun banyak langkah yang dibutuhkan $M$ untuk berhenti pada masukan $w$, akan ada derivasi untuk $\\tau(M, w) \\to \\alpha(M, w)$.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ berhenti pada } w"
+      },
+      {
+        "kind": "explain",
+        "title": "Strategi Arah Pertama (terjemahan naskah)",
+        "body": "Tentu saja induksi kita akan berjalan pada banyak langkah yang ditempuh $M$ sebelum mencapai konfigurasi berhenti. Dalam bukti induktif kita, kita akan menetapkan bahwa untuk setiap langkah $n$ dari jalannya $M$ pada masukan $w$, $\\tau(M, w) \\vDash \\chi(M, w, n)$, dengan $\\chi(M, w, n)$ menggambarkan secara tepat konfigurasi $M$ yang dijalankan pada $w$ setelah $n$ langkah. Bila $M$ berhenti pada masukan $w$ setelah, katakanlah, $n$ langkah, $\\chi(M, w, n)$ akan menggambarkan konfigurasi berhenti. Kita juga akan menunjukkan bahwa $\\chi(M, w, n) \\vDash \\alpha(M, w)$ setiap kali $\\chi(M, w, n)$ menggambarkan konfigurasi berhenti. Jadi, bila $M$ berhenti pada masukan $w$, maka untuk suatu $n$, $M$ akan berada dalam konfigurasi berhenti setelah $n$ langkah. Maka $\\tau(M, w) \\vDash \\chi(M, w, n)$ dengan $\\chi(M, w, n)$ menggambarkan konfigurasi berhenti, dan karena dalam hal itu $\\chi(M, w, n) \\vDash \\alpha(M, w)$, kita mendapat $\\tau(M, w) \\vDash \\alpha(M, w)$, yaitu $\\vDash \\tau(M, w) \\to \\alpha(M, w)$.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n) \\vDash \\alpha(M, w)"
+      },
+      {
+        "kind": "explain",
+        "title": "Strategi Arah Kedua (terjemahan naskah)",
+        "body": "Strategi untuk kebalikannya sangat berbeda. Di sini kita mengandaikan $\\vDash \\tau(M, w) \\to \\alpha(M, w)$ dan harus membuktikan bahwa $M$ berhenti pada masukan $w$. Dari hipotesis kita mendapat $\\tau(M, w) \\vDash \\alpha(M, w)$, yaitu $\\alpha(M, w)$ benar di setiap struktur tempat $\\tau(M, w)$ benar. Jadi kita akan menggambarkan sebuah struktur $\\mathfrak{M}$ tempat $\\tau(M, w)$ benar: domainnya $\\mathbb{N}$, dan tafsiran semua $Q_q$ dan $S_\\sigma$ akan diberikan oleh konfigurasi $M$ selama dijalankan pada masukan $w$. Jadi, misalnya, $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n})$ jika dan hanya jika $M$, ketika dijalankan pada masukan $w$ selama $n$ langkah, berada di keadaan $q$ dan membaca petak $m$. Karena $\\tau(M, w) \\vDash \\alpha(M, w)$ menurut hipotesis, dan karena $\\mathfrak{M} \\vDash \\tau(M, w)$ menurut konstruksinya, maka $\\mathfrak{M} \\vDash \\alpha(M, w)$. Tetapi $\\mathfrak{M} \\vDash \\alpha(M, w)$ jika dan hanya jika ada $n \\in |\\mathfrak{M}| = \\mathbb{N}$ sehingga $M$, yang dijalankan pada masukan $w$, berada dalam konfigurasi berhenti setelah $n$ langkah.",
+        "formula": "\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\iff M \\text{ setelah } n \\text{ langkah di } q \\text{ membaca petak } m"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Gambaran Konfigurasi",
+        "body": "Misalkan $\\chi(M, w, n)$ adalah kalimat di bawah, dengan $q$ keadaan $M$ pada saat $n$, $M$ membaca petak $m$ pada saat $n$, petak $i$ berisi simbol $\\sigma_i$ pada saat $n$ untuk $0 \\le i \\le k$, dan $k$ yang lebih besar di antara panjang seluruh kata masukan $w$ dan petak paling kanan yang telah dikunjungi kepala pita sampai saat $n$ (termasuk posisi awalnya, $1$).",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Konfigurasi Berhenti Mengakibatkan α",
+        "body": "Bila $M$ yang dijalankan pada masukan $w$ berada dalam konfigurasi berhenti setelah $n$ langkah, maka $\\chi(M, w, n) \\vDash \\alpha(M, w)$.\nBukti. Andaikan $M$ berhenti untuk masukan $w$ setelah $n$ langkah. Ada keadaan $q$, petak $m$, dan simbol $\\sigma$ sehingga: (1) setelah $n$ langkah, $M$ berada di keadaan $q$ membaca petak $m$ yang memuat $\\sigma$; (2) fungsi transisi $\\delta(q, \\sigma)$ tak terdefinisi. $\\chi(M, w, n)$ adalah gambaran konfigurasi ini dan akan memuat klausa $Q_q(\\overline{m}, \\overline{n})$ dan $S_\\sigma(\\overline{m}, \\overline{n})$. Klausa-klausa ini bersama-sama mengakibatkan $\\alpha(M, w)$, yaitu $\\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$, karena $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n}) \\vDash \\bigvee_{\\langle q', \\sigma' \\rangle \\in X} (Q_{q'}(\\overline{m}, \\overline{n}) \\land S_{\\sigma'}(\\overline{m}, \\overline{n}))$, sebab $\\langle q, \\sigma \\rangle \\in X$.\nJadi bila $M$ berhenti untuk masukan $w$, ada suatu $n$ sehingga $\\chi(M, w, n) \\vDash \\alpha(M, w)$. Sekarang kita akan menunjukkan bahwa untuk setiap saat $n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$.",
+        "formula": "\\chi(M, w, n) \\vDash \\alpha(M, w)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Kitab Mengakibatkan Setiap Potret",
+        "body": "Untuk setiap $n$, bila $M$ belum berhenti sebelum langkah ke-$n$, maka $\\tau(M, w) \\vDash \\chi(M, w, n)$.\nBasis induksi: bila $n = 0$ dan $w$ tidak kosong, konjung-konjung $\\chi(M, w, 0)$ juga konjung $\\tau(M, w)$, jadi diakibatkan olehnya. Bila $w$ kosong, $\\chi(M, w, 0)$ memuat $S_0(\\overline{1}, \\overline{0})$ dan $\\forall x\\, (\\overline{1} < x \\to S_0(x, \\overline{0}))$, sedangkan $\\tau(M, w)$ memuat $\\forall x\\, (\\overline{0} < x \\to S_0(x, \\overline{0}))$. Yang terakhir mengakibatkan dua yang pertama, karena menurut aksioma untuk $<$ kita punya $\\overline{0} < \\overline{1}$, dan $\\overline{0} < x$ setiap kali $\\overline{1} < x$.\nHipotesis induksi: bila $M$ belum berhenti sebelum langkah ke-$n$, maka $\\tau(M, w) \\vDash \\chi(M, w, n)$. Kita harus menunjukkan bahwa (kecuali bila $\\chi(M, w, n)$ menggambarkan konfigurasi berhenti) $\\tau(M, w) \\vDash \\chi(M, w, n+1)$.\nAndaikan setelah $n$ langkah, $M$ yang dimulai pada $w$ berada di keadaan $q$ membaca petak $m$. Karena $M$ tidak berhenti setelah $n$ langkah, program $M$ pasti memuat instruksi dengan salah satu dari tiga bentuk berikut: (1) $\\delta(q, \\sigma) = \\langle q', \\sigma', R \\rangle$; (2) $\\delta(q, \\sigma) = \\langle q', \\sigma', L \\rangle$; (3) $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$. Kita akan memeriksa ketiga kasus ini satu per satu.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Kasus 1, Geser Kanan (terjemahan naskah)",
+        "body": "Andaikan ada instruksi berbentuk (1). Menurut definisi $\\tau(M, w)$, ini berarti $\\forall x\\, \\forall y\\, ((Q_q(x, y) \\land S_\\sigma(x, y)) \\to (Q_{q'}(x', y') \\land S_{\\sigma'}(x, y') \\land \\varphi(x, y)))$ adalah konjung $\\tau(M, w)$. Kalimat ini mengakibatkan kalimat berikut (instansiasi universal, $\\overline{m}$ untuk $x$ dan $\\overline{n}$ untuk $y$): $(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))$.\nMenurut hipotesis induksi, $\\tau(M, w) \\vDash \\chi(M, w, n)$. Karena setelah $n$ langkah petak pita $m$ berisi $\\sigma$, konjung yang bersesuaian adalah $S_\\sigma(\\overline{m}, \\overline{n})$, jadi ini mengakibatkan $Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$. Kita sekarang mendapat $Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}') \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}') \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$ sebagai berikut. Baris pertama datang langsung dari konsekuen kondisional sebelumnya, dengan modus ponens. Setiap konjung di baris tengah, yang tidak memuat $S_{\\sigma_m}(\\overline{m}, \\overline{n}')$, diperoleh dari konjung yang bersesuaian di $\\chi(M, w, n)$ bersama $\\varphi(\\overline{m}, \\overline{n})$.",
+        "formula": "(Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})) \\to (Q_{q'}(\\overline{m}', \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land \\varphi(\\overline{m}, \\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Kasus 1, Ekor dan Batas Baru (terjemahan naskah)",
+        "body": "Bila $m < k$, $\\tau(M, w) \\vdash \\overline{m} < \\overline{k}$ (proposisi di bagian sebelumnya) dan dengan transitivitas $<$ kita punya $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$. Bila $m = k$, maka $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$ berlaku oleh logika saja. Baris terakhir lalu diperoleh dari konjung yang bersesuaian di $\\chi(M, w, n)$, $\\forall x\\, (\\overline{k} < x \\to \\overline{m} < x)$, dan $\\varphi(\\overline{m}, \\overline{n})$. Bila $m < k$, ini sudah $\\chi(M, w, n+1)$.\nSekarang andaikan $m = k$. Dalam hal itu, setelah $n+1$ langkah, kepala pita juga sudah mengunjungi petak $k+1$, yang kini menjadi petak terkanan yang dikunjungi. Jadi $\\chi(M, w, n+1)$ punya konjung baru, $S_0(\\overline{k}', \\overline{n}')$, dan konjung terakhirnya $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$. Kita harus memeriksa bahwa dua kalimat ini juga diakibatkan.\nKita sudah punya $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$. Khususnya, ini memberi $\\overline{k} < \\overline{k}' \\to S_0(\\overline{k}', \\overline{n}')$. Dari aksioma $\\forall x\\,(x < x')$ kita mendapat $\\overline{k} < \\overline{k}'$. Dengan modus ponens, $S_0(\\overline{k}', \\overline{n}')$ diperoleh. Juga, karena $\\tau(M, w) \\vdash \\overline{k} < \\overline{k}'$, aksioma transitivitas $<$ memberi kita $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$. (Verifikasinya kami tinggalkan sebagai latihan.)",
+        "formula": "\\overline{k} < \\overline{k}' \\to S_0(\\overline{k}', \\overline{n}')"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Kasus 2, Geser Kiri (terjemahan naskah)",
+        "body": "Andaikan ada instruksi berbentuk (2). Maka, menurut definisi $\\tau(M, w)$, konjungsi dari $\\forall x\\, \\forall y\\, ((Q_q(x', y) \\land S_\\sigma(x', y)) \\to (Q_{q'}(x, y') \\land S_{\\sigma'}(x', y') \\land \\varphi(x', y)))$ dan $\\forall y\\, ((Q_q(\\overline{0}, y) \\land S_\\sigma(\\overline{0}, y)) \\to (Q_{q'}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y)))$ adalah konjung $\\tau(M, w)$. Bila $m > 0$, misalkan $l = m - 1$ (yaitu $m = l + 1$). Konjung pertama kalimat di atas mengakibatkan $(Q_q(\\overline{l}', \\overline{n}) \\land S_\\sigma(\\overline{l}', \\overline{n})) \\to (Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{l}', \\overline{n}') \\land \\varphi(\\overline{l}', \\overline{n}))$. Bila tidak, misalkan $l = m = 0$ dan tinjau kalimat berikut yang diakibatkan konjung kedua: $(Q_q(\\overline{0}, \\overline{n}) \\land S_\\sigma(\\overline{0}, \\overline{n})) \\to (Q_{q'}(\\overline{0}, \\overline{n}') \\land S_{\\sigma'}(\\overline{0}, \\overline{n}') \\land \\varphi(\\overline{0}, \\overline{n}))$.\nKalimat mana pun mengakibatkan $Q_{q'}(\\overline{l}, \\overline{n}') \\land S_{\\sigma'}(\\overline{m}, \\overline{n}') \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}') \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}') \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$ seperti sebelumnya. (Perhatikan bahwa pada kasus pertama $\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}$ dan pada kasus kedua $\\overline{l} \\equiv \\overline{0}$.) Tetapi ini tak lain adalah $\\chi(M, w, n+1)$.\nKasus 3 ditinggalkan sebagai latihan. Kita telah menunjukkan bahwa untuk setiap $n$, $\\tau(M, w) \\vDash \\chi(M, w, n)$.",
+        "formula": "\\overline{l}' \\equiv \\overline{l+1} \\equiv \\overline{m}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 1",
+        "body": "Lengkapi kasus (3), instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$, dalam bukti lema bahwa $\\tau(M, w) \\vDash \\chi(M, w, n)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 2",
+        "body": "Berikan derivasi $S_{\\sigma_i}(\\overline{i}, \\overline{n}')$ dari $S_{\\sigma_i}(\\overline{i}, \\overline{n})$ dan $\\varphi(\\overline{m}, \\overline{n})$, bersama aksioma untuk $<$ di $\\tau(M, w)$ (dengan mengandaikan $i \\neq m$, yaitu $i < m$ atau $m < i$)."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 3",
+        "body": "Berikan derivasi $\\forall x\\, (\\overline{k}' < x \\to S_0(x, \\overline{n}'))$ dari $\\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}'))$, $\\forall x\\,(x < x')$, dan $\\forall x\\, \\forall y\\, \\forall z\\, ((x < y \\land y < z) \\to x < z)$."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Berhenti Mengakibatkan Valid",
+        "body": "Bila $M$ berhenti pada masukan $w$, maka $\\tau(M, w) \\to \\alpha(M, w)$ valid.\nBukti. Menurut lema sebelumnya, kita tahu bahwa untuk setiap saat $n$, gambaran $\\chi(M, w, n)$ tentang konfigurasi $M$ pada saat $n$ diakibatkan oleh $\\tau(M, w)$. Andaikan $M$ berhenti setelah $k$ langkah. Pada saat itu ia akan membaca petak $m$, untuk suatu $m \\in \\mathbb{N}$. Maka $\\chi(M, w, k)$ menggambarkan konfigurasi berhenti $M$, yaitu memuat sebagai konjung $Q_q(\\overline{m}, \\overline{k})$ dan $S_\\sigma(\\overline{m}, \\overline{k})$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Jadi, menurut lema konfigurasi berhenti, $\\chi(M, w, k) \\vDash \\alpha(M, w)$. Tetapi karena $\\tau(M, w) \\vDash \\chi(M, w, k)$, kita punya $\\tau(M, w) \\vDash \\alpha(M, w)$, dan karena itu $\\tau(M, w) \\to \\alpha(M, w)$ valid.",
+        "formula": "\\tau(M, w) \\vDash \\alpha(M, w)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema: Valid Mengakibatkan Berhenti",
+        "body": "Untuk melengkapi verifikasi klaim kita, kita juga harus menetapkan arah sebaliknya: bila $\\tau(M, w) \\to \\alpha(M, w)$ valid, maka $M$ memang berhenti ketika dimulai pada masukan $w$.\nLema. Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka $M$ berhenti pada masukan $w$.\nBukti. Tinjau struktur $\\mathcal{L}_M$ bernama $\\mathfrak{M}$ dengan domain $\\mathbb{N}$ yang menafsirkan $0$ sebagai $0$, $\\prime$ sebagai fungsi penerus, dan $<$ sebagai relasi kurang dari, serta predikat $Q_q$ dan $S_\\sigma$ sebagai berikut: $Q_q^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga, dimulai pada $w$, setelah $n$ langkah $M$ berada di keadaan $q$ membaca petak $m$; $S_\\sigma^{\\mathfrak{M}}$ adalah himpunan pasangan $\\langle m, n \\rangle$ sehingga, dimulai pada $w$, setelah $n$ langkah petak $m$ dari $M$ berisi simbol $\\sigma$. Dengan kata lain, kita membangun struktur $\\mathfrak{M}$ sehingga ia menggambarkan apa yang sungguh dilakukan $M$ yang dimulai pada masukan $w$, langkah demi langkah.\nJelas $\\mathfrak{M} \\vDash \\tau(M, w)$. Bila $\\vDash \\tau(M, w) \\to \\alpha(M, w)$, maka juga $\\mathfrak{M} \\vDash \\alpha(M, w)$, yaitu $\\mathfrak{M} \\vDash \\exists x\\, \\exists y\\, \\bigvee_{\\langle q, \\sigma \\rangle \\in X} (Q_q(x, y) \\land S_\\sigma(x, y))$. Karena $|\\mathfrak{M}| = \\mathbb{N}$, pasti ada $m, n \\in \\mathbb{N}$ sehingga $\\mathfrak{M} \\vDash Q_q(\\overline{m}, \\overline{n}) \\land S_\\sigma(\\overline{m}, \\overline{n})$ untuk suatu $q$ dan $\\sigma$ dengan $\\delta(q, \\sigma)$ tak terdefinisi. Menurut definisi $\\mathfrak{M}$, ini berarti $M$ yang dimulai pada masukan $w$, setelah $n$ langkah, berada di keadaan $q$ dan membaca simbol $\\sigma$, dan fungsi transisinya tak terdefinisi, yaitu $M$ sudah berhenti.",
+        "formula": "Q_q^{\\mathfrak{M}} = \\{\\langle m, n \\rangle : \\text{dimulai pada } w, \\text{ setelah } n \\text{ langkah, } M \\text{ di } q \\text{ membaca petak } m\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\psi \\vDash \\theta$ dibaca \"$\\psi$ mengakibatkan $\\theta$\": setiap struktur yang membuat $\\psi$ benar juga membuat $\\theta$ benar. $\\vDash \\psi$ dibaca \"$\\psi$ valid\". $\\mathfrak{M} \\vDash \\psi$ dibaca \"$\\psi$ benar di $\\mathfrak{M}$\". $\\vdash$ dibaca \"terturunkan\". $\\overline{n}$ adalah numeral untuk $n$, dan $\\overline{n}'$ adalah penerusnya, term yang sama dengan $\\overline{n+1}$. $\\equiv$ berarti dua term identik huruf demi huruf. $Q_q^{\\mathfrak{M}}$ adalah tafsiran predikat $Q_q$ di $\\mathfrak{M}$. $|\\mathfrak{M}|$ adalah domain $\\mathfrak{M}$.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff \\tau(M, w) \\vDash \\alpha(M, w)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Batas k Dipilih Begitu",
+        "body": "Pita tak berujung, tetapi kalimat harus berhingga. Petak $0$ sampai $k$ dicatat satu per satu; petak di kanan $k$ dirangkum dengan satu kalimat berkuantor. Rangkuman itu benar karena di kanan masukan pita mula-mula kosong, dan kepala hanya menulis di petak yang dikunjunginya. Batas $k$ tak pernah lebih kecil dari $1$, karena posisi awal kepala ikut dihitung; itu sebabnya masukan kosong perlu pekerjaan kecil di basis induksi.",
+        "formula": "k = \\max(|w|,\\ \\text{petak terkanan yang dikunjungi sampai saat } n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa φ Membutuhkan Urutan",
+        "body": "$\\varphi(\\overline{m}, \\overline{n})$ menjamin bahwa petak $z$ tak berubah hanya bila $z < \\overline{m}$ atau $\\overline{m} < z$. Untuk menyalin petak $i$, kita harus menurunkan $\\overline{i} < \\overline{m}$ (bila $i < m$) atau $\\overline{m} < \\overline{i}$ (bila $m < i$) dari aksioma $\\tau(M, w)$. Itu dikerjakan dengan menerapkan $\\forall x\\,(x < x')$ berulang kali dan menyambungkannya dengan transitivitas: $\\overline{i} < \\overline{i}' < \\overline{i}'' < \\dots < \\overline{m}$. Proposisi di bagian sebelumnya sudah melakukannya; latihan kedua naskah meminta derivasinya untuk satu petak.",
+        "formula": "\\overline{i} < \\overline{i}',\\ \\overline{i}' < \\overline{i}'' \\vdash \\overline{i} < \\overline{i}''"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Geser Kiri dan Petak Nol",
+        "body": "Karena tak ada fungsi pendahulu, aksioma geser kiri berbicara tentang kepala di petak $x'$ yang pindah ke $x$. Untuk menerapkannya pada kepala di petak $m > 0$, kita butuh term yang berbentuk \"sesuatu aksen\" dan sama dengan $\\overline{m}$: itulah $\\overline{l}'$ dengan $l = m - 1$, yang identik dengan $\\overline{m}$. Untuk $m = 0$ tak ada term seperti itu, karena $\\overline{0}$ tak berbentuk \"sesuatu aksen\"; maka $\\tau(M, w)$ memuat konjung kedua yang khusus untuk petak $0$, sesuai konvensi bahwa mesin yang mencoba bergeser kiri dari petak $0$ tetap di tempat.",
+        "formula": "\\forall y\\, ((Q_q(\\overline{0}, y) \\land S_\\sigma(\\overline{0}, y)) \\to (Q_{q'}(\\overline{0}, y') \\land S_{\\sigma'}(\\overline{0}, y') \\land \\varphi(\\overline{0}, y)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa M Memenuhi τ(M, w)",
+        "body": "Naskah cukup berkata \"jelas\". Rinciannya: aksioma $\\forall x\\,(x < x')$ dan transitivitas benar di $\\mathbb{N}$; aksioma masukan benar karena pada saat $0$ mesin memang di $q_0$ membaca petak $1$, petak $0$ berisi $\\triangleright$, petak $1$ sampai $|w|$ berisi $w$, dan sisanya kosong; setiap aksioma instruksi benar karena $M$ berperilaku menurut $\\delta$, dan $\\varphi$ benar karena mesin hanya mengubah petak yang dibacanya. Naskah tidak menyebut apa yang terjadi sesudah mesin berhenti; bila kita sepakat bahwa sesudah saat berhenti tidak ada pasangan baru di $Q_q^{\\mathfrak{M}}$, anteseden aksioma instruksi tak terpenuhi di sana dan semuanya tetap benar.",
+        "formula": "\\mathfrak{M} \\vDash \\tau(M, w)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Asimetri Dua Arah",
+        "body": "Untuk membuktikan bahwa sebuah kalimat valid, kita harus berbicara tentang semua struktur, termasuk struktur aneh yang domainnya lebih besar dari $\\mathbb{N}$. Itulah sebabnya arah pertama memakai rantai akibat logis yang berlaku di mana saja. Untuk memetik akibat dari kalimat yang sudah valid, cukup satu struktur, dan kita bebas memilih yang paling jujur: $\\mathfrak{M}$, yang meniru mesin. Struktur yang sama, bila mesin tak berhenti, menjadi pembantah validitas.",
+        "formula": "M \\text{ tak berhenti} \\implies \\mathfrak{M} \\vDash \\tau(M, w) \\land \\lnot \\alpha(M, w)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Derivasi dan Kelengkapan",
+        "body": "Paragraf pembuka naskah berjanji tentang derivasi, sedangkan buktinya ditulis dengan $\\vDash$. Teorema kesehatan dan kelengkapan, yang sudah dibuktikan di Tahap Logika Orde Pertama, menjembatani keduanya: $\\Gamma \\vdash \\psi$ tepat bila $\\Gamma \\vDash \\psi$. Setiap langkah arah pertama juga langkah derivasi yang sah: eliminasi $\\forall$ (instansiasi universal), eliminasi $\\to$ (modus ponens), pengenalan $\\lor$ dan $\\exists$ (generalisasi eksistensial). Naskah bahkan menulis $\\tau(M, w) \\vdash \\overline{m} < \\overline{k}$ di tengah bukti.",
+        "formula": "\\Gamma \\vdash \\psi \\iff \\Gamma \\vDash \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bagian Lain",
+        "body": "Bagian sebelumnya, \"Representing Turing Machines\", menyusun bahasa $\\mathcal{L}_M$, kalimat $\\tau(M, w)$ dan $\\alpha(M, w)$, formula $\\varphi(x, y)$, serta proposisi bahwa $\\tau(M, w) \\vdash \\overline{m} < \\overline{k}$ bila $m < k$. Bagian ini memverifikasi penggambaran itu. Bagian berikutnya, \"The Decision Problem is Unsolvable\", memakai kesetaraan $\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M$ berhenti pada $w$ untuk mereduksi masalah penghentian ke masalah keputusan. Ingat juga bab Logika Orde Pertama untuk struktur, tafsiran, dan validitas.",
+        "formula": "\\text{masalah penghentian} \\le \\text{masalah keputusan}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Penambah Satu",
+        "body": "Ambil $M$ dengan $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$ dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, masukan $w = 11$. Maka $X = \\{\\langle q_0, \\triangleright \\rangle, \\langle q_1, \\triangleright \\rangle, \\langle q_1, 0 \\rangle, \\langle q_1, 1 \\rangle\\}$. Potret-potretnya: $\\chi(M, w, 0) = Q_{q_0}(\\overline{1}, \\overline{0}) \\land S_\\triangleright(\\overline{0}, \\overline{0}) \\land S_1(\\overline{1}, \\overline{0}) \\land S_1(\\overline{2}, \\overline{0}) \\land \\forall x\\, (\\overline{2} < x \\to S_0(x, \\overline{0}))$, yang konjung-konjungnya ada di aksioma masukan. Langkah ke saat $1$ memakai kasus kanan dengan $m = 1 < k = 2$: kepala ke petak $2$, batas tetap. Langkah ke saat $2$ memakai kasus kanan dengan $m = k = 2$: kepala ke petak $3$, muncul konjung baru $S_0(\\overline{3}, \\overline{2})$ dan ekor $\\forall x\\, (\\overline{3} < x \\to S_0(x, \\overline{2}))$. Langkah ke saat $3$ memakai kasus diam: $Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3})$. Karena $\\langle q_1, 1 \\rangle \\in X$, $\\chi(M, w, 3) \\vDash \\alpha(M, w)$, dan di $\\mathfrak{M}$ saksinya adalah $m = 3$, $n = 3$.",
+        "formula": "\\chi(M, w, 3) = Q_{q_1}(\\overline{3}, \\overline{3}) \\land S_\\triangleright(\\overline{0}, \\overline{3}) \\land S_1(\\overline{1}, \\overline{3}) \\land S_1(\\overline{2}, \\overline{3}) \\land S_1(\\overline{3}, \\overline{3}) \\land \\forall x\\, (\\overline{3} < x \\to S_0(x, \\overline{3}))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Potret Mesin Geser Kiri",
+        "body": "Ambil mesin dengan $\\delta(q_0, 1) = \\langle q_1, 0, L \\rangle$ dan masukan $w = 1$. Tuliskan $\\chi(M, w, 0)$ dan $\\chi(M, w, 1)$, lalu tunjukkan instansiasi aksioma geser kiri yang dipakai (dengan $l = 0$ dan $\\overline{l}' \\equiv \\overline{1}$). Apakah mesin berhenti setelah satu langkah? Pasangan apa di $X$ yang menjadi saksi?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Struktur Pembantah",
+        "body": "Ambil mesin dengan dua instruksi $\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle$ dan $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, dan masukan kosong. Gambarkan $Q_{q_0}^{\\mathfrak{M}}$ dan $S_0^{\\mathfrak{M}}$. Jelaskan mengapa $\\mathfrak{M} \\vDash \\tau(M, w)$ tetapi $\\mathfrak{M} \\nvDash \\alpha(M, w)$, dan simpulkan bahwa $\\tau(M, w) \\to \\alpha(M, w)$ tidak valid."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Mengapa Bukan Satu Struktur",
+        "body": "Jelaskan dengan kata-katamu sendiri mengapa bukti lema \"berhenti mengakibatkan valid\" tidak bisa diganti dengan pemeriksaan $\\mathfrak{M} \\vDash \\alpha(M, w)$ saja. Petunjuk: apa arti valid, dan apakah $\\mathfrak{M}$ satu-satunya struktur yang membuat $\\tau(M, w)$ benar?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Mesin Kipas di Sungguminasa",
+        "body": "Di cerita, Mesin Kipas Ilham menjalankan mesin penambah satu di atas. Rel berkipas adalah pita, kereta berpita warna adalah kepala dan keadaannya, setiap pukulan gandrang adalah satu langkah. Kitab Ilham adalah $\\tau(M, w)$, halaman terakhirnya $\\alpha(M, w)$. Papan kiri sanggar memuat rantai $\\tau(M, w) \\vDash \\chi(M, w, 0), \\chi(M, w, 1), \\chi(M, w, 2), \\chi(M, w, 3) \\vDash \\alpha(M, w)$: gema langkah dan potret saat akhir. Papan kanan adalah Lembar Jejak Nurul, struktur $\\mathfrak{M}$ yang kolomnya petak dan barisnya ketukan; Daeng Sila memeriksa bahwa kitab benar di sana, dan manik berpita emas di baris ketiga adalah saksi $\\alpha(M, w)$. Ketika kartu kedua ditukar sehingga mesin tak pernah berhenti, lembar itu memanjang tanpa pita emas: struktur pembantah."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Verifying the Representation}\n\n\\begin{defn} \nLet $!C(M, w, n)$ be the !!{sentence}\n\\[ \n\\Obj Q_q(\\num{m}, \\num{n}) \\land \\Obj S_{\\sigma_0}(\\num{0}, \\num{n})\n\\land \\dots \\land \\Obj S_{\\sigma_k}(\\num{k}, \\num{n}) \\land\n\\lforall[x][(\\num{k} < x \\lif \\Obj S_\\TMblank(x, \\num{n}))]\n\\] \nwhere $q$ is the state of $M$ at time~$n$, $M$ is scanning square~$m$\nat time~$n$, square~$i$ contains symbol~$\\sigma_i$ at time~$n$ for $0\n\\le i \\le k$ and $k$ is the greater of the length of the full input\nword~$w$ and the right-most square the tape head has visited up to time~$n$\n(including its initial position~$1$).\n\\end{defn}\n\n\\begin{lem}\\ollabel{lem:halt-config-implies-halt}\nIf $M$ run on input~$w$ is in a halting configuration after $n$ steps,\nthen $!C(M, w, n) \\Entails !E(M, w)$.\n\\end{lem}\n\n\\begin{proof}\nSuppose that $M$ halts for input~$w$ after $n$ steps.\nThere is some state~$q$, square~$m$, and symbol~$\\sigma$ such that:\n\\begin{enumerate} \n\\item After $n$ steps, $M$ is in state~$q$ scanning square~$m$ on\n  which~$\\sigma$ appears.\n\\item The transition function $\\delta(q, \\sigma)$ is undefined.\n\\end{enumerate}\n$!C(M, w, n)$ is the description of this configuration and will\ninclude the clauses $\\Obj Q_{q}(\\num{m}, \\num{n})$ and $\\Obj\nS_{\\sigma}(\\num{m}, \\num{n})$. These clauses together imply $!E(M,\nw)$:\n\\[\n\\lexists[x][\\lexists[y][(\\bigvee_{\\tuple{q, \\sigma} \\in\n      X}(\\Obj Q_q(x, y) \\land \\Obj S_\\sigma(x, y)))]]\n\\]\nsince $\\Obj Q_q(\\num{m}, \\num{n}) \\land \\Obj S_\\sigma(\\num{m},\n\\num{n}) \\Entails \\bigvee_{\\tuple{q', \\sigma'} \\in X} (\\Obj Q_{q'}(\\num{m},\n\\num{n}) \\land \\Obj S_{\\sigma'}(\\num{m}, \\num{n}))$, as\n$\\tuple{q,\\sigma} \\in X$. \n\\end{proof}\n\n% ...\n\n\\begin{lem}\n\\ollabel{lem:halt-if-valid}\nIf $\\Entails !T(M, w) \\lif !E(M, w)$, then $M$ halts on input~$w$.\n\\end{lem}\n\n\\begin{proof}\nConsider the $\\Lang L_M$-!!{structure}~$\\Struct M$ with\ndomain~$\\Nat$ which interprets $\\Obj 0$ as~$0$, $\\prime$~as the successor\nfunction, and $<$~as the less-than relation, and the predicates $\\Obj Q_q$\nand~$\\Obj S_\\sigma$ as follows:\n\\begin{align*}\n  \\Assign{\\Obj Q_q}{M} & =\n\\Setabs{\\tuple{m, n}}{\\begin{array}{ll}\\text{started on~$w$, after~$n$ steps,}\\\\ \\text{$M$ is in state $q$\n  scanning square~$m$}\\end{array}} \\\\\n\\Assign{\\Obj S_\\sigma}{M} & = \\Setabs{\\tuple{m, n}}{\\begin{array}{ll}\n\\text{started on~$w$, after $n$ steps,}\\\\ \\text{square~$m$ of $M$ contains\n  symbol~$\\sigma$}\\end{array}}\n\\end{align*}\nIn other words, we construct the !!{structure}~$\\Struct{M}$ so that it\ndescribes what $M$ started on input~$w$ actually does, step by step.\nClearly, $\\Sat{M}{!T(M, w)}$. If $\\Entails !T(M, w) \\lif !E(M, w)$,\nthen also $\\Sat{M}{!E(M, w)}$, i.e.,\n\\[\n\\Sat{M}{\\lexists[x][\\lexists[y][(\\bigvee_{\\tuple{q, \\sigma} \\in\n      X}(\\Obj Q_q(x, y) \\land \\Obj S_\\sigma(x, y)))]]}.\n\\]\nAs $\\Domain{M} = \\Nat$, there must be $m$, $n \\in \\Nat$ so that\n$\\Sat{M}{\\Obj Q_q(\\num{m}, \\num{n}) \\land \\Obj S_\\sigma(\\num{m},\n\\num{n})}$ for some~$q$ and~$\\sigma$ such that $\\delta(q, \\sigma)$ is\nundefined. By the definition of~$\\Struct M$, this means that $M$\nstarted on input~$w$ after~$n$ steps is in state~$q$ and reading\nsymbol~$\\sigma$, and the transition function is undefined, i.e.,\n$M$~has halted.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Verifying the Representation",
+        "text": "To verify the representation, two things are proved: if M halts on input w, then τ(M, w) → α(M, w) is valid; and conversely, if τ(M, w) → α(M, w) is valid, then M eventually halts on w. The first is proved by induction on the number of steps, the second by describing a structure.",
+        "formula": "\\vDash \\tau(M, w) \\to \\alpha(M, w) \\iff M \\text{ halts on } w"
+      },
+      {
+        "heading": "Definition of χ(M, w, n)",
+        "text": "χ(M, w, n) records the state q and scanned square m at time n, the symbols in squares 0 to k, and that every square beyond k is blank, where k is the greater of the length of w and the right-most square visited up to time n (including the initial position 1).",
+        "formula": "Q_q(\\overline{m}, \\overline{n}) \\land S_{\\sigma_0}(\\overline{0}, \\overline{n}) \\land \\dots \\land S_{\\sigma_k}(\\overline{k}, \\overline{n}) \\land \\forall x\\, (\\overline{k} < x \\to S_0(x, \\overline{n}))"
+      },
+      {
+        "heading": "Lemma: configurations are entailed",
+        "text": "For each n, if M has not halted before the nth step, τ(M, w) entails χ(M, w, n). The proof is by induction on n, with cases for right moves, left moves, and staying put; left moves are handled using the successor of the target square.",
+        "formula": "\\tau(M, w) \\vDash \\chi(M, w, n)"
+      },
+      {
+        "heading": "Lemma: halting if valid",
+        "text": "Take the structure with domain the natural numbers in which the state and symbol predicates are interpreted by what M actually does when started on w. It satisfies τ(M, w); if τ(M, w) → α(M, w) is valid, it satisfies α(M, w), so M is in a halting configuration after some number of steps.",
+        "formula": "\\mathfrak{M} \\vDash \\alpha(M, w)"
+      }
+    ]
+  }
+}

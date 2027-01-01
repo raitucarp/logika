@@ -1,0 +1,1632 @@
+{
+  "sectionId": "tur-mac-con",
+  "slug": "konfigurasi-dan-komputasi",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Potret Tiap Langkah di Meja Cap",
+  "originalTitle": "Configurations and Computations",
+  "texPath": "content/turing-machines/machines-computations/configuration.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/configuration.tex",
+  "concepts": [
+    {
+      "id": "kdk-imaji",
+      "kind": "Penjelasan",
+      "label": "Pita dan Kepala Hanyalah Cara Membayangkan",
+      "summary": "Pita, kepala baca-tulis, dan program mesin Turing sebenarnya hanyalah cara intuitif untuk membayangkan sebuah komputasi. Secara formal, komputasi sebuah mesin Turing pada suatu masukan didefinisikan sebagai barisan konfigurasi. Satu konfigurasi terdiri atas barisan simbol (isi pita pada saat itu), sebuah bilangan (posisi kepala baca-tulis), dan sebuah keadaan. Dengan bahan ini kita bisa mendefinisikan apa yang dihitung mesin $M$ pada sebuah masukan.",
+      "connectionNote": "Si Cap, kereta cap jati-kuningan rakitan Ratih di Kampung Batik Kliwonan, memang benda nyata. Tetapi yang dikirim ke pemesan bukan Si Cap, melainkan album potret: satu potret untuk setiap langkahnya."
+    },
+    {
+      "id": "kdk-defn-konfigurasi",
+      "kind": "Definisi",
+      "label": "Konfigurasi",
+      "formula": "\\langle C, m, q \\rangle, \\quad C \\in \\Sigma^*,\\; m \\in \\mathbb{N},\\; m < \\mathrm{len}(C),\\; q \\in Q",
+      "summary": "Konfigurasi mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah tripel $\\langle C, m, q \\rangle$ dengan (1) $C \\in \\Sigma^*$ sebuah barisan berhingga simbol dari $\\Sigma$, (2) $m \\in \\mathbb{N}$ sebuah bilangan dengan $m < \\mathrm{len}(C)$, dan (3) $q \\in Q$.",
+      "connectionNote": "Pak Wakijo, tukang cap senior, selalu ingat tiga hal setiap kali berhenti ngecap: kainnya sudah sampai mana, ia berdiri di petak mana, dan cap apa yang sedang di tangannya. Itulah tripel $\\langle C, m, q \\rangle$."
+    },
+    {
+      "id": "kdk-sigma-bintang",
+      "kind": "Penjelasan",
+      "label": "Himpunan Untai Σ*",
+      "formula": "\\Sigma^* = \\{\\, \\text{semua barisan berhingga simbol dari } \\Sigma \\,\\}",
+      "summary": "$\\Sigma^*$ adalah himpunan semua barisan berhingga simbol dari abjad $\\Sigma$, termasuk barisan kosong. Syarat $C \\in \\Sigma^*$ berarti isi pita yang dicatat selalu berhingga dan hanya memuat simbol dari abjad mesin. Simbol ke-$i$ dari $C$ ditulis $C(i)$, untuk $i < \\mathrm{len}(C)$.",
+      "connectionNote": "Potongan kain contoh di rak ruang cap: setiap potongan punya ujung, dan setiap petaknya dicap dengan salah satu cap yang tergantung di dinding."
+    },
+    {
+      "id": "kdk-beda-keadaan",
+      "kind": "Contoh",
+      "label": "Pengayaan: Pita Sama, Keadaan Berbeda",
+      "formula": "\\langle \\triangleright 11110, 4, q_1 \\rangle \\to \\langle \\triangleright 11110, 5, q_0 \\rangle, \\quad \\langle \\triangleright 11110, 4, q_0 \\rangle \\to \\langle \\triangleright 11110, 5, q_1 \\rangle",
+      "summary": "Pada mesin genap, $\\langle \\triangleright 11110, 4, q_1 \\rangle$ dan $\\langle \\triangleright 11110, 4, q_0 \\rangle$ punya isi pita dan posisi kepala yang sama. Yang pertama menghasilkan $\\langle \\triangleright 11110, 5, q_0 \\rangle$, tempat mesin berhenti. Yang kedua menghasilkan $\\langle \\triangleright 11110, 5, q_1 \\rangle$, lalu mesin bergerak ke kanan selamanya. Keadaan bukan pelengkap; ia bisa menentukan berhenti atau tidaknya mesin.",
+      "connectionNote": "Dua potret dengan kain yang sama, piringan yang berbeda: satu album berakhir dengan lampu menara, satu lagi tak pernah berakhir."
+    },
+    {
+      "id": "kdk-isi-pita",
+      "kind": "Penjelasan",
+      "label": "Isi Pita C",
+      "formula": "C = C(0)\\,C(1)\\,\\cdots\\,C(\\mathrm{len}(C) - 1)",
+      "summary": "Secara intuitif, $C$ adalah isi pita: simbol-simbol semua petak, dari petak paling kiri sampai petak terakhir yang tidak kosong atau yang pernah dikunjungi. Pita sendiri tak berujung ke kanan, tetapi bagian sesudah $C$ seluruhnya kosong, jadi tak perlu dicatat. Karena itu $C$ selalu berhingga.",
+      "connectionNote": "Gulungan mori di ujung meja cap masih panjang, tetapi potret Bayu hanya memuat kain dari tumpal sampai petak terjauh yang pernah disentuh Si Cap. Sisanya mori polos semua."
+    },
+    {
+      "id": "kdk-nomor-petak",
+      "kind": "Penjelasan",
+      "label": "Nomor Petak m",
+      "formula": "m \\in \\{0, 1, \\dots, \\mathrm{len}(C) - 1\\}",
+      "summary": "$m$ adalah nomor petak yang sedang dibaca kepala baca-tulis. Penomoran mulai dari $0$ untuk petak paling kiri. Syarat $m < \\mathrm{len}(C)$ menjamin kepala selalu berada di salah satu petak yang tercatat di $C$.",
+      "connectionNote": "Petak $0$ di meja cap adalah petak tumpal, segitiga di tepi kiri kain. Bayu menempelkan lidi kuning di tepi meja tepat di petak tempat Si Cap berdiri, supaya nomornya ikut terpotret."
+    },
+    {
+      "id": "kdk-keadaan",
+      "kind": "Penjelasan",
+      "label": "Keadaan q",
+      "formula": "q \\in Q",
+      "summary": "$q$ adalah keadaan mesin saat itu. Isi pita dan posisi kepala saja tidak cukup untuk meneruskan komputasi, karena instruksi yang berlaku bergantung pada keadaan. Dua mesin dengan pita dan posisi kepala yang sama bisa melangkah berbeda bila keadaannya berbeda.",
+      "connectionNote": "Si Cap punya piringan keadaan dari kayu: segmen soga untuk $q_0$, segmen nila untuk $q_1$. Potret pertama Bayu tidak memotret piringan itu, dan karena itu tak seorang pun bisa melanjutkan pekerjaan sesudah listrik padam."
+    },
+    {
+      "id": "kdk-masukan",
+      "kind": "Penjelasan",
+      "label": "Masukan sebagai Untai Simbol",
+      "formula": "I \\in \\Sigma^*",
+      "summary": "Masukan sebuah mesin Turing adalah barisan simbol, biasanya barisan yang menyandikan sebuah bilangan dalam bentuk tertentu. Konfigurasi awal adalah konfigurasi tempat kita mulai menjalankan mesin pada masukan itu: pita berisi penanda ujung pita yang langsung diikuti masukan di petak-petak sebelah kanannya, kepala membaca petak paling kiri dari masukan (petak di kanan penanda ujung), dan mesin berada di keadaan awal $q_0$.",
+      "connectionNote": "Sebelum Si Cap berjalan, Bu Sarni menorehkan pola pesanan dengan cap kecil di petak-petak sesudah tumpal. Itulah masukan $I$."
+    },
+    {
+      "id": "kdk-defn-awal",
+      "kind": "Definisi",
+      "label": "Konfigurasi Awal",
+      "formula": "\\langle \\triangleright \\frown I \\frown 0,\\; 1,\\; q_0 \\rangle",
+      "summary": "Konfigurasi awal mesin $M$ untuk masukan $I \\in \\Sigma^*$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$. Isi pitanya $\\triangleright$ disambung $I$ lalu satu $0$, kepala di petak $1$, dan keadaannya $q_0$. Simbol $0$ terakhir memastikan petak $1$ ada walaupun masukannya kosong.",
+      "connectionNote": "Potret pertama dalam setiap album Bayu: tumpal di petak $0$, pola pesanan mulai petak $1$ dan ditutup satu petak polos, Si Cap berdiri di petak $1$, piringannya menunjuk soga."
+    },
+    {
+      "id": "kdk-sambung",
+      "kind": "Penjelasan",
+      "label": "Lambang Sambung ⌢",
+      "formula": "\\triangleright \\frown 1101 = \\triangleright 1101",
+      "summary": "Lambang $\\frown$ berarti penyambungan (concatenation): untai masukan dimulai tepat di sebelah kanan penanda ujung kiri. Jadi $\\triangleright \\frown I \\frown 0$ adalah untai yang simbol pertamanya $\\triangleright$, diikuti simbol-simbol $I$ dalam urutan yang sama, lalu satu $0$. Simbol $0$ terakhir itu memastikan petak $1$ ada walaupun masukannya kosong.",
+      "connectionNote": "Tumpal dan pola pesanan dicap bersambung, tanpa petak polos di antaranya."
+    },
+    {
+      "id": "kdk-defn-langkah",
+      "kind": "Definisi",
+      "label": "Menghasilkan dalam Satu Langkah",
+      "formula": "C(m) = \\sigma,\\quad \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle,\\quad C'(m) = \\sigma'",
+      "summary": "Konfigurasi $\\langle C, m, q \\rangle$ menghasilkan konfigurasi $\\langle C', m', q' \\rangle$ dalam satu langkah (menurut $M$) jika dan hanya jika: (1) simbol ke-$m$ dari $C$ adalah $\\sigma$; (2) himpunan instruksi $M$ menetapkan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$; (3) simbol ke-$m$ dari $C'$ adalah $\\sigma'$; (4) gerak kepala sesuai $D$; (5) pita bertambah satu petak kosong bila kepala melewati ujungnya; dan (6) petak-petak lain tidak berubah.",
+      "connectionNote": "Pak Wakijo memeriksa dua potret berurutan dengan cara yang sama: petak di bawah Si Cap berganti isi sesuai kartu perintah, Si Cap bergeser paling jauh satu petak, piringannya berputar ke keadaan baru, dan petak lain tetap."
+    },
+    {
+      "id": "kdk-arah",
+      "kind": "Penjelasan",
+      "label": "Arah Gerak L, R, N",
+      "formula": "m' = \\begin{cases} m - 1 & D = L,\\; m > 0 \\\\ 0 & D = L,\\; m = 0 \\\\ m + 1 & D = R \\\\ m & D = N \\end{cases}",
+      "summary": "Syarat keempat: bila $D = L$, maka $m' = m - 1$ jika $m > 0$, dan $m' = 0$ jika tidak; bila $D = R$, maka $m' = m + 1$; bila $D = N$, maka $m' = m$. Jadi kepala bergeser ke kiri, ke kanan, atau diam, tepat satu petak atau tidak sama sekali.",
+      "connectionNote": "Di kartu perintah Si Cap, arah ditandai pasak: pasak kiri, pasak kanan, atau pasak tengah untuk diam."
+    },
+    {
+      "id": "kdk-diam",
+      "kind": "Penjelasan",
+      "label": "Diam di Tempat: D = N",
+      "formula": "D = N \\;\\Rightarrow\\; m' = m",
+      "summary": "Bila $D = N$, kepala tidak bergeser, tetapi petak yang dibaca sudah berisi $\\sigma'$ dan keadaan sudah $q'$. Pada langkah berikutnya mesin membaca $\\sigma'$ dalam keadaan $q'$. Contoh: dengan $\\delta(q_0, 1) = \\langle q_1, 0, N \\rangle$, konfigurasi $\\langle \\triangleright 11, 1, q_0 \\rangle$ menghasilkan $\\langle \\triangleright 01, 1, q_1 \\rangle$.",
+      "connectionNote": "Pasak tengah di kartu perintah: Si Cap mengelap motif di petaknya dan memutar piringan, tanpa bergeser."
+    },
+    {
+      "id": "kdk-kiri-nol",
+      "kind": "Penjelasan",
+      "label": "Ke Kiri dari Petak 0",
+      "formula": "D = L,\\; m = 0 \\;\\Rightarrow\\; m' = 0",
+      "summary": "Pita hanya tak berujung ke kanan. Di sebelah kiri petak $0$ tidak ada petak lagi. Definisi menangani kasus ini dengan tegas: perintah bergerak ke kiri ketika kepala sudah di petak $0$ membuat kepala tetap di petak $0$. Langkahnya tetap terjadi; simbol tetap ditulis dan keadaan tetap berganti.",
+      "connectionNote": "Di ujung kiri meja cap ada patok kayu. Bila kartu menyuruh Si Cap ke kiri padahal ia sudah di petak tumpal, kereta itu hanya menyentuh patok dan tetap di tempat."
+    },
+    {
+      "id": "kdk-tambah-petak",
+      "kind": "Penjelasan",
+      "label": "Pita Bertambah Satu Petak Kosong",
+      "formula": "m' = \\mathrm{len}(C) \\;\\Rightarrow\\; \\mathrm{len}(C') = \\mathrm{len}(C) + 1,\\; C'(m') = 0",
+      "summary": "Syarat kelima: jika $m' = \\mathrm{len}(C)$, kepala baru saja melangkah ke petak yang belum tercatat. Maka $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan simbol ke-$m'$ dari $C'$ adalah simbol kosong $0$. Jika tidak, $\\mathrm{len}(C') = \\mathrm{len}(C)$. Dengan begitu syarat $m' < \\mathrm{len}(C')$ tetap terpenuhi.",
+      "connectionNote": "Setiap kali Si Cap melewati petak terakhir, Bayu mengurai satu petak mori polos lagi dari gulungan. Album pun mencatat kain yang satu petak lebih panjang."
+    },
+    {
+      "id": "kdk-petak-lain",
+      "kind": "Penjelasan",
+      "label": "Petak Lain Tidak Berubah",
+      "formula": "\\forall i\\, \\big(i < \\mathrm{len}(C) \\wedge i \\neq m \\;\\Rightarrow\\; C'(i) = C(i)\\big)",
+      "summary": "Syarat keenam: untuk semua $i$ dengan $i < \\mathrm{len}(C)$ dan $i \\neq m$, berlaku $C'(i) = C(i)$. Satu langkah hanya mengubah petak yang sedang dibaca. Petak lain disalin apa adanya.",
+      "connectionNote": "Cap Si Cap hanya sebesar satu petak. Ia tak mungkin mengubah motif di petak sebelah."
+    },
+    {
+      "id": "kdk-defn-run",
+      "kind": "Definisi",
+      "label": "Run (Jalannya Mesin)",
+      "formula": "C_0, C_1, C_2, \\dots \\quad C_0 = \\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle",
+      "summary": "Sebuah run mesin $M$ pada masukan $I$ adalah barisan konfigurasi $C_i$ dari $M$ dengan $C_0$ konfigurasi awal $M$ untuk masukan $I$, dan setiap $C_i$ menghasilkan $C_{i+1}$ dalam satu langkah.",
+      "connectionNote": "Satu album Bayu adalah satu run: potret pertama konfigurasi awal, dan setiap potret menurunkan potret sesudahnya."
+    },
+    {
+      "id": "kdk-defn-berhenti",
+      "kind": "Definisi",
+      "label": "Berhenti setelah k Langkah",
+      "formula": "C_k = \\langle C, m, q \\rangle,\\; C(m) = \\sigma,\\; \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+      "summary": "$M$ berhenti pada masukan $I$ setelah $k$ langkah jika $C_k = \\langle C, m, q \\rangle$, simbol ke-$m$ dari $C$ adalah $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi. Tak ada instruksi untuk keadaan dan simbol saat itu, jadi tak ada konfigurasi berikutnya.",
+      "connectionNote": "Saat kartu perintah tak punya lubang pasak untuk keadaan dan motif yang sedang dihadapi, Si Cap diam dan lampu di menara bambu ujung meja menyala."
+    },
+    {
+      "id": "kdk-defn-keluaran",
+      "kind": "Definisi",
+      "label": "Keluaran O",
+      "formula": "C = \\triangleright \\frown O \\frown 0^j, \\quad j \\in \\mathbb{N}",
+      "summary": "Bila $M$ berhenti setelah $k$ langkah dengan $C_k = \\langle C, m, q \\rangle$, keluaran $M$ untuk masukan $I$ adalah $O$: untai simbol yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. Di sini $0^j$ adalah barisan $j$ buah $0$.",
+      "connectionNote": "Panen kain: Bu Sarni membuang mori polos di ujung kanan, tetapi petak polos di tengah pola tetap ikut dikirim."
+    },
+    {
+      "id": "kdk-keluaran-kosong",
+      "kind": "Penjelasan",
+      "label": "Keluaran Tak Berakhir dengan 0, atau Kosong",
+      "formula": "\\triangleright 110100 \\;\\mapsto\\; O = 1101, \\qquad \\triangleright 000 \\;\\mapsto\\; O = \\text{untai kosong}",
+      "summary": "Menurut definisi ini, keluaran $O$ selalu berakhir dengan simbol selain $0$. Bila pada saat $k$ seluruh pita berisi $0$ (kecuali $\\triangleright$ di paling kiri), $O$ adalah untai kosong. Untai $O$ itu tunggal: $j$ adalah banyaknya $0$ berturut-turut di ujung kanan $C$.",
+      "connectionNote": "Kalau Si Cap berhenti dan semua petak sesudah tumpal masih polos, tak ada kain berpola yang dipanen. Keluarannya kosong, bukan tidak ada."
+    },
+    {
+      "id": "kdk-contoh-genap",
+      "kind": "Contoh",
+      "label": "Mesin Genap dalam Bahasa Konfigurasi",
+      "formula": "\\langle \\triangleright 11110, 1, q_0 \\rangle, \\langle \\triangleright 11110, 2, q_1 \\rangle, \\dots, \\langle \\triangleright 11110, 5, q_0 \\rangle",
+      "summary": "Mesin genap dari bagian sebelumnya: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Dengan masukan $1111$, run-nya $\\langle \\triangleright 11110, 1, q_0 \\rangle$, $\\langle \\triangleright 11110, 2, q_1 \\rangle$, $\\langle \\triangleright 11110, 3, q_0 \\rangle$, $\\langle \\triangleright 11110, 4, q_1 \\rangle$, $\\langle \\triangleright 11110, 5, q_0 \\rangle$. Petak $5$ sudah berisi $0$ sejak konfigurasi awal, jadi pita tidak perlu tumbuh. Karena $\\delta(q_0, 0)$ tak terdefinisi, mesin berhenti setelah $4$ langkah, dengan keluaran $1111$. (Penelusuran ini adalah pengayaan: naskah menelusuri mesin genap di bagian sebelumnya dengan gambar pita, di sini kita menuliskannya ulang sebagai tripel.)",
+      "connectionNote": "Album uji pertama Bayu berisi lima potret dan berakhir dengan lampu menara menyala."
+    },
+    {
+      "id": "kdk-contoh-tiga",
+      "kind": "Contoh",
+      "label": "Pengayaan: Run yang Tak Pernah Selesai",
+      "formula": "\\langle \\triangleright 1110, 1, q_0 \\rangle, \\dots, \\langle \\triangleright 1110, 4, q_1 \\rangle, \\langle \\triangleright 11100, 5, q_1 \\rangle, \\dots",
+      "summary": "Mesin genap dengan masukan $111$ tiba di $\\langle \\triangleright 1110, 4, q_1 \\rangle$. Sejak itu instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku terus: setiap langkah menambah satu petak kosong dan menggeser kepala ke kanan. Run-nya adalah barisan tak berhingga, tak ada $k$ tempat mesin berhenti, dan karena itu tak ada keluaran.",
+      "connectionNote": "Gulungan mori terus menipis, lampu menara tak pernah menyala, dan Pak Wakijo akhirnya mencabut steker."
+    },
+    {
+      "id": "kdk-contoh-ganda",
+      "kind": "Contoh",
+      "label": "Pengayaan: Mesin Pengganda pada Satu Coretan",
+      "formula": "\\langle \\triangleright 10, 1, q_0 \\rangle \\;\\to\\; \\cdots \\;\\to\\; \\langle \\triangleright 0011, 2, q_0 \\rangle, \\quad O = 0011",
+      "summary": "Mesin pengganda dari bagian Menggambarkan Mesin Turing, dijalankan dengan masukan $1$, melewati delapan konfigurasi dan berhenti setelah $7$ langkah di $\\langle \\triangleright 0011, 2, q_0 \\rangle$, karena $\\delta(q_0, 0)$ tak terdefinisi. Menurut definisi naskah, keluarannya $0011$, bukan $11$: hanya deretan $0$ di ujung kanan yang dibuang, sedangkan $0$ di depan tetap bagian dari $O$.",
+      "connectionNote": "Bu Sarni hanya memotong mori polos di ujung kanan. Dua petak polos di awal ikut terkirim ke pemesan."
+    },
+    {
+      "id": "kdk-tunggal",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Satu Konfigurasi, Satu Penerus",
+      "formula": "\\langle C, m, q \\rangle \\text{ dan } \\delta \\;\\Rightarrow\\; \\langle C', m', q' \\rangle \\text{ tunggal}",
+      "summary": "Karena $\\delta$ adalah fungsi (parsial), setiap konfigurasi menghasilkan paling banyak satu konfigurasi dalam satu langkah: $q'$ dan $\\sigma'$ ditentukan oleh $\\delta(q, \\sigma)$, $m'$ oleh $D$, dan $C'$ oleh syarat 3, 5, dan 6. Akibatnya, untuk setiap masukan ada tepat satu run. Kesimpulan ini tidak ditulis eksplisit di naskah, tetapi langsung mengikuti dari definisinya.",
+      "connectionNote": "Dari satu potret dan kartu perintah, Pak Wakijo bisa menggambar potret berikutnya tanpa melihat Si Cap."
+    },
+    {
+      "id": "kdk-tautan-rekaman",
+      "kind": "Penjelasan",
+      "label": "Tautan: Rekaman Komputasi di Bab 30",
+      "summary": "Di bab Teori Komputabilitas kamu bertemu rekaman komputasi: catatan lengkap sebuah komputasi yang berhenti, disandikan sebagai bilangan $s$ dengan $T(e, x, s)$. Bagian ini memberi isi yang tepat untuk gagasan itu dalam model mesin pita: rekaman adalah run $C_0, \\dots, C_k$ yang berhenti, dan setiap $C_i$ adalah tripel berhingga yang bisa disandikan.",
+      "connectionNote": "Album Bayu adalah rekaman. Album yang tak pernah selesai bukan rekaman siapa pun."
+    },
+    {
+      "id": "kdk-berikutnya",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Bilangan Unar",
+      "summary": "Kini kita tahu tepat apa keluaran sebuah mesin untuk sebuah masukan. Bagian berikutnya memilih cara menuliskan bilangan di pita, yaitu deretan coretan $1$, sehingga keluaran ini bisa dibaca sebagai nilai sebuah fungsi.",
+      "connectionNote": "Pesanan berikutnya datang dari warung pecel di seberang jalan: kain yang banyak motifnya sama dengan banyak pincuk terjual."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 04",
+    "headline": "Satu Potret untuk Setiap Langkah",
+    "subheadline": "Di Kampung Batik Kliwonan, Sragen, sebuah kereta cap dari jati dan kuningan berjalan di atas rel sepanjang meja cap, membaca satu petak kain, menimpanya dengan cap, lalu bergeser. Suatu malam listrik padam di tengah pekerjaan, dan tak seorang pun tahu harus melanjutkan dari mana. Bagian ini mendefinisikan dengan tepat apa yang perlu dicatat: konfigurasi ⟨C, m, q⟩, yaitu isi pita, nomor petak yang dibaca, dan keadaan mesin. Sesudahnya kamu bisa menuliskan konfigurasi awal sebuah mesin, menurunkan konfigurasi berikutnya dari instruksinya, menyusun run sampai mesin berhenti, dan memungut keluarannya dari pita.",
+    "heroImage": "/images/konfigurasi-dan-komputasi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Konfigurasi adalah potret lengkap",
+        "detail": "Konfigurasi mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah tripel $\\langle C, m, q \\rangle$: $C \\in \\Sigma^*$ isi pita dari petak paling kiri sampai petak terakhir yang tidak kosong atau pernah dikunjungi, $m < \\mathrm{len}(C)$ nomor petak yang dibaca (mulai dari $0$), dan $q \\in Q$ keadaan mesin."
+      },
+      {
+        "title": "Semua mulai dari konfigurasi awal",
+        "detail": "Untuk masukan $I \\in \\Sigma^*$, konfigurasi awalnya $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$: penanda ujung pita diikuti masukan dan satu petak kosong, kepala di petak $1$ (petak pertama masukan), dan mesin di keadaan awal $q_0$."
+      },
+      {
+        "title": "Satu langkah, satu potret baru",
+        "detail": "Bila $C(m) = \\sigma$ dan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$, konfigurasi berikutnya menulis $\\sigma'$ di petak $m$, menggeser kepala sesuai $D$ (ke kiri dari petak $0$ berarti tetap di $0$), menambah satu petak $0$ bila kepala melewati ujung $C$, dan membiarkan petak lain tetap."
+      },
+      {
+        "title": "Run adalah album",
+        "detail": "Run mesin $M$ pada masukan $I$ adalah barisan konfigurasi $C_0, C_1, \\dots$ dengan $C_0$ konfigurasi awal dan setiap $C_i$ menghasilkan $C_{i+1}$ dalam satu langkah. Run bisa berhingga atau tak berhingga."
+      },
+      {
+        "title": "Berhenti berarti tak ada instruksi",
+        "detail": "$M$ berhenti setelah $k$ langkah bila di $C_k = \\langle C, m, q \\rangle$ simbol yang dibaca $\\sigma$ dan $\\delta(q, \\sigma)$ tidak terdefinisi. Tak ada konfigurasi $C_{k+1}$."
+      },
+      {
+        "title": "Keluaran: buang 0 di ujung kanan",
+        "detail": "Keluarannya $O$, untai yang tidak berakhir dengan $0$, dengan $C = \\triangleright \\frown O \\frown 0^j$. Misalnya $\\triangleright 110100$ memberi $O = 1101$. Bila semua petak sesudah $\\triangleright$ berisi $0$, keluarannya untai kosong."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Listrik Padam di Petak Ketujuh",
+      "body": "Di Kliwonan, sebuah desa batik di Kecamatan Masaran, Sragen, tidak jauh dari Bengawan Solo, bau malam panas sudah tercium sejak pagi. Para tukang cap berdiri di depan meja panjang beralas empuk. Mereka mencelupkan cap tembaga ke loyang malam, menekannya ke kain mori, lalu bergeser satu petak dan menekan lagi, sampai satu kain penuh motif yang bersambung.\nBayangkan pekerjaan itu berhenti mendadak karena listrik padam. Besok pagi, apa yang perlu kamu ketahui untuk melanjutkannya persis dari titik yang sama? Melihat kainnya saja tidak cukup. Kamu juga perlu tahu tukang cap tadi berdiri di petak mana, dan cap apa yang sedang ia pegang, karena itu menentukan langkah berikutnya.\nTiga hal inilah yang di dalam teori disebut konfigurasi mesin Turing. Bagian ini mendefinisikannya dengan tepat, lalu memakainya untuk mendefinisikan apa artinya mesin berjalan, berhenti, dan memberi keluaran."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: potret sekarang ↔ potret sesudah satu langkah dengan δ(q₁, 0) = ⟨q₁, 0, R⟩",
+      "initialTex": "\\langle \\triangleright 1110,\\; 4,\\; q_1 \\rangle \\qquad C(4) = 0,\\; \\mathrm{len}(C) = 5",
+      "swappedTex": "\\langle \\triangleright 11100,\\; 5,\\; q_1 \\rangle \\qquad m' = 5 = \\mathrm{len}(C) \\Rightarrow \\text{satu petak } 0 \\text{ ditambahkan}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Batik Kliwonan",
+        "title": "Kereta Cap di Atas Rel",
+        "analogy": "Ratih pulang ke Kliwonan sesudah bertahun-tahun bekerja di bengkel mesin tekstil di Solo. Di rumah batik ibunya, ia memasang rel kuningan sepanjang meja cap dua belas meter dan merakit Si Cap: kereta kecil dari kayu jati, dengan satu cap tembaga yang bisa dicelup dan ditekan, sebuah piringan keadaan berwarna soga dan nila, dan sebuah kartu perintah berpasak yang menentukan apa yang harus dilakukan untuk setiap keadaan dan setiap motif yang terbaca.",
+        "explanation": "Si Cap adalah mesin Turing yang bisa diraba. Kain mori adalah pita, satu bekas cap adalah satu petak, kereta adalah kepala baca-tulis, piringan adalah keadaan, dan kartu perintah adalah fungsi transisi $\\delta$.\nNaskah membuka bagian ini dengan mengingatkan bahwa mekanisme seperti itu hanyalah cara intuitif untuk membayangkan komputasi. Untuk menyatakan dengan tepat apa yang dihitung sebuah mesin, kita butuh benda matematis: barisan konfigurasi.",
+        "image": "/images/konfigurasi-dan-komputasi/hero.webp",
+        "imageCaption": "Meja cap panjang di Kliwonan pada pagi hari: rel kuningan di sepanjang tepinya, Si Cap berdiri di salah satu petak, dan gulungan mori polos di ujung kanan."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Mesin Turing",
+        "title": "Empat Bagian Sebuah Mesin",
+        "analogy": "Kartu perintah Si Cap ditempel di dinding: baris untuk setiap keadaan, kolom untuk setiap motif yang mungkin terbaca, dan di setiap sel ada pasak yang menunjukkan cap mana yang ditekan, ke mana kereta bergeser, dan ke keadaan apa piringan berputar. Beberapa sel sengaja dibiarkan kosong.",
+        "explanation": "Dari bagian sebelumnya: mesin Turing adalah $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, dengan $Q$ himpunan berhingga keadaan, $\\Sigma$ abjad berhingga yang memuat $\\triangleright$ dan $0$, $q_0 \\in Q$ keadaan awal, dan $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$ fungsi transisi parsial.\n$\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dibaca: dalam keadaan $q$ dan membaca $\\sigma$, tulis $\\sigma'$, gerak menurut $D$, lalu pindah ke keadaan $q'$. Sel kosong pada kartu adalah pasangan $\\langle q, \\sigma \\rangle$ tempat $\\delta$ tak terdefinisi.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "formulaCaption": "Definisi mesin Turing dari bagian sebelumnya."
+      },
+      {
+        "id": "sec-padam",
+        "badge": "Gagasan · Apa yang Perlu Dicatat",
+        "title": "Malam Listrik Padam",
+        "analogy": "Bayu, sepupu Ratih yang masih sekolah di SMK, memotret kain setiap kali Si Cap selesai menekan, untuk dikirim ke pemesan. Suatu malam listrik padam di tengah pekerjaan. Pagi harinya, Si Cap tergeser karena ada yang menyapu meja, dan piringannya terputar. Bayu membuka potret terakhirnya. Isinya hanya kain.",
+        "explanation": "Potret kain saja tak cukup untuk melanjutkan. Dari kain kita tak tahu petak mana yang sedang dibaca, dan tak tahu keadaan mesin. Dua mesin dengan isi pita yang sama tetapi posisi kepala atau keadaan berbeda bisa melangkah ke arah yang sama sekali lain.\nJadi potret yang lengkap harus memuat tiga hal: isi pita, posisi kepala, dan keadaan. Itulah gagasan di balik definisi konfigurasi."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Inti Bagian Ini",
+        "title": "Tripel ⟨C, m, q⟩",
+        "analogy": "Pak Wakijo, tukang cap yang sudah empat puluh tahun ngecap, tertawa ketika mendengar soal potret itu. \"Kalau aku berhenti, aku ingat tiga hal,\" katanya. \"Kainnya sudah sampai mana, aku berdiri di petak mana, cap apa di tanganku. Cuma itu.\"",
+        "explanation": "Naskah mendefinisikan: konfigurasi mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah tripel $\\langle C, m, q \\rangle$ dengan\n1. $C \\in \\Sigma^*$, barisan berhingga simbol dari $\\Sigma$;\n2. $m \\in \\mathbb{N}$, sebuah bilangan dengan $m < \\mathrm{len}(C)$;\n3. $q \\in Q$.\n$\\Sigma^*$ adalah himpunan semua barisan berhingga simbol dari $\\Sigma$, dan $\\mathrm{len}(C)$ adalah panjang barisan $C$.",
+        "formula": "\\langle C, m, q \\rangle \\quad\\text{dengan}\\quad C \\in \\Sigma^*,\\;\\; m \\in \\mathbb{N},\\;\\; m < \\mathrm{len}(C),\\;\\; q \\in Q",
+        "formulaCaption": "Definisi konfigurasi.",
+        "image": "/images/konfigurasi-dan-komputasi/section-potret.webp",
+        "imageCaption": "Potret tiga bagian: kain dari tumpal sampai petak terjauh, lidi kuning di tepi meja menandai petak yang dibaca, dan piringan keadaan Si Cap yang menunjuk segmen nila."
+      },
+      {
+        "id": "sec-sigma",
+        "badge": "Penjelasan · Σ*",
+        "title": "Semua Untai yang Bisa Dicap",
+        "analogy": "Di rak ruang cap tersimpan potongan-potongan kain contoh: ada yang hanya selebar satu petak, ada yang puluhan petak, ada yang belum dicap sama sekali. Setiap potongan berisi deretan motif dari cap yang tersedia di dinding, dan setiap potongan punya ujung.",
+        "explanation": "Untuk abjad $\\Sigma$, lambang $\\Sigma^*$ menyatakan himpunan semua barisan berhingga simbol dari $\\Sigma$, termasuk barisan kosong. Jadi $C \\in \\Sigma^*$ berarti $C$ adalah deretan simbol yang panjangnya berhingga, dan setiap simbolnya anggota $\\Sigma$.\nUntuk mesin genap, $\\Sigma = \\{\\triangleright, 0, 1\\}$, sehingga $\\triangleright 1111$, $\\triangleright 11110$, dan bahkan $10\\triangleright$ semuanya anggota $\\Sigma^*$. Tidak semua anggota $\\Sigma^*$ akan muncul sebagai isi pita dalam sebuah run, tetapi definisi konfigurasi hanya menuntut $C \\in \\Sigma^*$.",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\} \\;\\Rightarrow\\; \\triangleright 1111 \\in \\Sigma^*,\\;\\; \\triangleright 11110 \\in \\Sigma^*",
+        "formulaCaption": "Σ* memuat semua untai berhingga atas Σ."
+      },
+      {
+        "id": "sec-isi-pita",
+        "badge": "Penjelasan · Isi Pita",
+        "title": "Kain dari Tumpal sampai Petak Terjauh",
+        "analogy": "Gulungan mori di ujung meja masih puluhan meter, tetapi Bayu tak pernah memotret seluruh gulungan. Ia memotret kain dari tumpal di tepi kiri sampai petak paling jauh yang pernah disentuh Si Cap. Sisanya mori polos, semua orang tahu.",
+        "explanation": "Secara intuitif, $C$ adalah isi pita: simbol semua petak dari petak paling kiri sampai petak terakhir yang tidak kosong atau yang pernah dikunjungi kepala. Pita mesin Turing tak berujung ke kanan, tetapi hanya sebagian berhingga yang pernah berisi sesuatu selain $0$ atau pernah dikunjungi. Bagian itulah yang dicatat.\nKarena $C$ adalah barisan, kita bisa menyebut simbol ke-$i$-nya, $C(i)$, untuk $i < \\mathrm{len}(C)$. Petak paling kiri adalah $C(0)$.",
+        "formula": "C = C(0)\\,C(1)\\,\\cdots\\,C(\\mathrm{len}(C) - 1)",
+        "formulaCaption": "Isi pita sebagai barisan berhingga."
+      },
+      {
+        "id": "sec-nomor",
+        "badge": "Penjelasan · Posisi Kepala",
+        "title": "Petak Tumpal Bernomor Nol",
+        "analogy": "Bayu menempelkan sebatang lidi kuning di tepi meja, tepat di petak tempat Si Cap berdiri, dan menulis nomor petak di buku catatannya. Pak Wakijo menghitung petak seperti ia menghitung bekas cap: petak tumpal tidak dihitung sebagai yang pertama, melainkan sebagai petak nol.",
+        "explanation": "$m$ adalah nomor petak yang sedang dibaca kepala baca-tulis, dimulai dengan $0$ untuk petak paling kiri. Syarat $m < \\mathrm{len}(C)$ memastikan kepala selalu berada di petak yang tercatat di $C$, bukan di wilayah kosong yang tak tercatat.\nJadi bila $C = \\triangleright 1101$, maka $\\mathrm{len}(C) = 5$ dan $m$ hanya boleh $0, 1, 2, 3$, atau $4$.",
+        "formula": "C = \\triangleright 1101 \\;\\Rightarrow\\; \\mathrm{len}(C) = 5,\\quad m \\in \\{0, 1, 2, 3, 4\\}",
+        "formulaCaption": "Kepala selalu berada di dalam isi pita yang tercatat."
+      },
+      {
+        "id": "sec-keadaan",
+        "badge": "Penjelasan · Keadaan",
+        "title": "Piringan Soga dan Nila",
+        "analogy": "Piringan keadaan Si Cap adalah cakram kayu yang dicat dua warna: soga untuk $q_0$, nila untuk $q_1$. Pada mesin dengan lebih banyak keadaan, Ratih menambah segmen warna lain. Sesudah malam listrik padam, Bayu memotret piringan itu dari dekat di setiap langkah.",
+        "explanation": "$q \\in Q$ adalah keadaan mesin saat itu. Komponen ini sering terlupa justru karena tak terlihat di pita. Padahal $\\delta$ membaca pasangan $\\langle q, \\sigma \\rangle$, bukan $\\sigma$ saja.\nPada mesin genap, misalnya, membaca $1$ dalam keadaan $q_0$ membawa mesin ke $q_1$, sedangkan membaca $1$ dalam keadaan $q_1$ membawanya ke $q_0$. Membaca $0$ dalam keadaan $q_0$ menghentikan mesin; membaca $0$ dalam keadaan $q_1$ tidak."
+      },
+      {
+        "id": "sec-beda-keadaan",
+        "badge": "Jebakan · Isi Pita Saja",
+        "title": "Kain yang Sama, Nasib yang Berbeda",
+        "analogy": "Pak Wakijo menunjukkan dua potret yang kainnya persis sama: tumpal lalu empat motif, kereta di petak empat. Bedanya hanya pada piringan: yang satu soga, yang lain nila. \"Coba ikuti kartunya,\" katanya kepada Bayu. Satu album berakhir dengan lampu menara menyala. Album yang lain tak pernah berakhir.",
+        "explanation": "Pada mesin genap, bandingkan $\\langle \\triangleright 11110, 4, q_1 \\rangle$ dan $\\langle \\triangleright 11110, 4, q_0 \\rangle$. Isi pita dan posisi kepala sama, keadaannya berbeda.\nYang pertama memakai $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$ dan menghasilkan $\\langle \\triangleright 11110, 5, q_0 \\rangle$, tempat mesin berhenti. Yang kedua memakai $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$ dan menghasilkan $\\langle \\triangleright 11110, 5, q_1 \\rangle$; dari sana $\\delta(q_1, 0)$ berlaku terus dan mesin tak pernah berhenti. Satu komponen yang terlupa bisa membalik akhir cerita.",
+        "formula": "\\langle \\triangleright 11110, 4, q_1 \\rangle \\to \\langle \\triangleright 11110, 5, q_0 \\rangle \\qquad \\langle \\triangleright 11110, 4, q_0 \\rangle \\to \\langle \\triangleright 11110, 5, q_1 \\rangle",
+        "formulaCaption": "Isi pita dan posisi sama, keadaan berbeda: yang kiri berhenti, yang kanan berjalan selamanya."
+      },
+      {
+        "id": "sec-masukan",
+        "badge": "Penjelasan · Masukan",
+        "title": "Pola Pesanan di Petak-Petak Awal",
+        "analogy": "Setiap pesanan datang dengan pola: deretan motif dan petak polos yang harus dicap Bu Sarni lebih dulu di petak-petak sesudah tumpal. Baru sesudah itu Si Cap diletakkan dan dinyalakan.",
+        "explanation": "Masukan mesin Turing adalah barisan simbol $I \\in \\Sigma^*$, biasanya barisan yang menyandikan sebuah bilangan dalam bentuk tertentu. Konfigurasi awal adalah konfigurasi saat mesin mulai bekerja pada masukan itu: pita berisi penanda ujung pita $\\triangleright$ yang langsung diikuti masukan di petak-petak sebelah kanannya, kepala membaca petak paling kiri dari masukan (petak di sebelah kanan penanda ujung), dan mesin berada di keadaan awal $q_0$."
+      },
+      {
+        "id": "sec-awal",
+        "badge": "Definisi · Konfigurasi Awal",
+        "title": "Potret Pertama di Setiap Album",
+        "analogy": "Potret pertama di setiap album Bayu selalu tampak serupa: tumpal di petak nol, pola pesanan mulai petak satu dan ditutup satu petak polos, Si Cap berdiri di petak satu, dan piringannya menunjuk soga.",
+        "explanation": "Naskah mendefinisikan: konfigurasi awal $M$ untuk masukan $I \\in \\Sigma^*$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$.\nLambang $\\frown$ adalah penyambungan (concatenation): untai masukan dimulai tepat di sebelah kanan penanda ujung kiri. Simbol $0$ terakhir memastikan petak $1$ ada walaupun masukannya kosong. Misalnya, untuk masukan $I = 1111$, konfigurasi awalnya $\\langle \\triangleright 11110, 1, q_0 \\rangle$. Dalam gambar pita dari bagian sebelumnya, ini adalah $\\triangleright 1_0 111 0 \\ldots$, dengan indeks keadaan ditulis di bawah simbol yang dibaca.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0,\\; 1,\\; q_0 \\rangle",
+        "formulaCaption": "Konfigurasi awal untuk masukan I."
+      },
+      {
+        "id": "sec-subskrip",
+        "badge": "Tautan · Gambar Pita",
+        "title": "Dari Gambar Bersubskrip ke Tripel",
+        "analogy": "Sebelum memotret, Bayu biasa menggambar kain di buku tulisnya: deretan motif, dengan angka kecil di bawah petak tempat kereta berdiri. Angka kecil itu nomor warna piringan. Ratih menunjukkan bahwa gambar itu dan potret tiga bagian memuat informasi yang persis sama.",
+        "explanation": "Di bagian Menggambarkan Mesin Turing, naskah menulis jalannya mesin genap dengan gambar seperti $\\triangleright 1 1_1 1 1 0 \\ldots$: subskrip di bawah simbol yang dibaca menunjukkan sekaligus posisi kepala dan keadaan. Dalam bahasa konfigurasi, gambar itu adalah $\\langle \\triangleright 11110, 2, q_1 \\rangle$.\nTripel memisahkan tiga informasi yang dalam gambar ditumpuk menjadi satu. Bedanya lagi, gambar menulis $0 \\ldots$ di ujung untuk mengingatkan bahwa pita berlanjut, sedangkan $C$ hanya mencatat petak sampai yang terakhir tidak kosong atau pernah dikunjungi, ditambah satu $0$ sesudah masukan yang sudah disediakan konfigurasi awal.",
+        "formula": "\\triangleright 1 1_1 1 1 0 \\ldots \\;\\leftrightarrow\\; \\langle \\triangleright 11110, 2, q_1 \\rangle",
+        "formulaCaption": "Gambar bersubskrip dan konfigurasi memuat informasi yang sama."
+      },
+      {
+        "id": "sec-langkah",
+        "badge": "Definisi · Satu Langkah",
+        "title": "Dari Potret ke Potret Berikutnya",
+        "analogy": "Pak Wakijo tidak percaya mesin sebelum ia bisa memeriksanya. Ia meletakkan dua potret berurutan di meja, lalu kartu perintah di antaranya. \"Petak di bawah kereta berganti sesuai kartu. Kereta bergeser satu, atau diam. Piringannya berputar. Petak lain tetap. Kalau ada yang lain berubah, berarti ada yang curang.\"",
+        "explanation": "Naskah mendefinisikan: $\\langle C, m, q \\rangle$ menghasilkan $\\langle C', m', q' \\rangle$ dalam satu langkah (menurut $M$) jika dan hanya jika\n1. simbol ke-$m$ dari $C$ adalah $\\sigma$,\n2. himpunan instruksi $M$ menetapkan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$,\n3. simbol ke-$m$ dari $C'$ adalah $\\sigma'$, dan\n4. gerak kepala mengikuti $D$, ditambah dua syarat lagi tentang ujung pita dan petak lain, yang dibahas berikut.",
+        "formula": "C(m) = \\sigma,\\;\\; \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle,\\;\\; C'(m) = \\sigma'",
+        "formulaCaption": "Tiga syarat pertama: baca, cari instruksi, tulis.",
+        "image": "/images/konfigurasi-dan-komputasi/section-langkah.webp",
+        "imageCaption": "Dua potret berjajar di meja kerja Pak Wakijo, kartu perintah berpasak di antaranya, dan satu petak yang berbeda di antara kedua potret disorot cahaya emas."
+      },
+      {
+        "id": "sec-arah",
+        "badge": "Penjelasan · Arah Gerak",
+        "title": "Pasak Kiri, Pasak Kanan, Pasak Tengah",
+        "analogy": "Di kartu perintah, arah ditandai dengan pasak kuningan di salah satu dari tiga lubang: kiri, kanan, atau tengah. Pasak tengah berarti kereta tidak bergeser, hanya menekan cap dan memutar piringan.",
+        "explanation": "Syarat keempat menentukan posisi baru kepala:\n(a) $D = L$ dan $m' = m - 1$ bila $m > 0$, sedangkan bila tidak, $m' = 0$; atau\n(b) $D = R$ dan $m' = m + 1$; atau\n(c) $D = N$ dan $m' = m$.\nJadi dalam satu langkah kepala bergeser paling jauh satu petak.",
+        "formula": "m' = \\begin{cases} m - 1 & D = L,\\; m > 0 \\\\ 0 & D = L,\\; m = 0 \\\\ m + 1 & D = R \\\\ m & D = N \\end{cases}",
+        "formulaCaption": "Syarat keempat: posisi kepala yang baru."
+      },
+      {
+        "id": "sec-diam",
+        "badge": "Penjelasan · Diam di Tempat",
+        "title": "Pasak Tengah: Tekan tanpa Bergeser",
+        "analogy": "Kadang kartu menyuruh Si Cap mengelap motif di petaknya sampai polos lagi, lalu memutar piringan tanpa bergeser. Langkah berikutnya, kereta membaca petak yang sama, kini polos, dengan piringan yang sudah berganti warna.",
+        "explanation": "Bila $D = N$, maka $m' = m$. Kepala tetap membaca petak yang sama, tetapi isi petak itu sudah diganti $\\sigma'$ dan keadaannya sudah $q'$. Jadi pada langkah berikutnya mesin membaca $\\sigma'$ dalam keadaan $q'$.\nContoh: dengan $\\delta(q_0, 1) = \\langle q_1, 0, N \\rangle$, konfigurasi $\\langle \\triangleright 11, 1, q_0 \\rangle$ menghasilkan $\\langle \\triangleright 01, 1, q_1 \\rangle$. Panjang pita tidak berubah, karena $m' = 1 < \\mathrm{len}(C) = 3$.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 0, N \\rangle: \\quad \\langle \\triangleright 11, 1, q_0 \\rangle \\to \\langle \\triangleright 01, 1, q_1 \\rangle",
+        "formulaCaption": "Gerak N: tulis dan ganti keadaan tanpa bergeser."
+      },
+      {
+        "id": "sec-patok",
+        "badge": "Penjelasan · Ujung Kiri",
+        "title": "Patok di Ujung Meja",
+        "analogy": "Di ujung kiri meja cap, sebelum petak tumpal, Ratih memasang patok kayu nangka. Suatu kali kartu uji menyuruh Si Cap ke kiri ketika ia sudah berdiri di petak tumpal. Kereta itu hanya menyentuh patok dengan bunyi tok pelan, menekan capnya, memutar piringannya, dan tetap di tempat.",
+        "explanation": "Pita mesin Turing hanya tak berujung ke satu arah. Di kiri petak $0$ tak ada petak. Kasus (a) di atas menangani ini: bila $D = L$ dan $m = 0$, maka $m' = 0$.\nPerhatikan bahwa langkahnya tetap terjadi. Simbol $\\sigma'$ tetap ditulis di petak $0$ dan keadaan tetap berganti menjadi $q'$; hanya posisinya yang tidak berubah. Contoh kecil: dengan $\\delta(q_1, \\triangleright) = \\langle q_2, \\triangleright, L \\rangle$, konfigurasi $\\langle \\triangleright 10, 0, q_1 \\rangle$ menghasilkan $\\langle \\triangleright 10, 0, q_2 \\rangle$.",
+        "formula": "\\langle \\triangleright 10, 0, q_1 \\rangle \\;\\text{ menghasilkan }\\; \\langle \\triangleright 10, 0, q_2 \\rangle",
+        "formulaCaption": "Bergerak ke kiri dari petak 0 berarti tetap di petak 0."
+      },
+      {
+        "id": "sec-tambah",
+        "badge": "Penjelasan · Ujung Kanan",
+        "title": "Mengurai Satu Petak Mori Lagi",
+        "analogy": "Setiap kali Si Cap melangkah melewati petak terakhir yang sudah dipotret, Bayu menarik gulungan mori dan mengurai tepat satu petak polos lagi ke atas meja. Album pun mencatat kain yang satu petak lebih panjang.",
+        "explanation": "Syarat kelima: jika $m' = \\mathrm{len}(C)$, maka $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan simbol ke-$m'$ dari $C'$ adalah $0$. Jika tidak, $\\mathrm{len}(C') = \\mathrm{len}(C)$.\nKarena $m < \\mathrm{len}(C)$, posisi baru $m'$ paling jauh sama dengan $\\mathrm{len}(C)$. Bila itu terjadi, kepala tiba di petak yang belum tercatat, dan petak itu pasti kosong. Dengan menambah satu $0$, syarat $m' < \\mathrm{len}(C')$ tetap berlaku untuk konfigurasi yang baru.",
+        "formula": "m' = \\mathrm{len}(C) \\;\\Rightarrow\\; \\mathrm{len}(C') = \\mathrm{len}(C) + 1 \\text{ dan } C'(m') = 0",
+        "formulaCaption": "Syarat kelima: pita tumbuh satu petak kosong."
+      },
+      {
+        "id": "sec-lain",
+        "badge": "Penjelasan · Petak Lain",
+        "title": "Cap Hanya Sebesar Satu Petak",
+        "analogy": "Cap tembaga Si Cap persis sebesar satu petak. Ketika ditekan, ia tidak mungkin menyentuh motif di petak sebelah, apalagi petak di ujung meja.",
+        "explanation": "Syarat keenam: untuk semua $i$ dengan $i < \\mathrm{len}(C)$ dan $i \\neq m$, berlaku $C'(i) = C(i)$. Satu langkah hanya mengubah petak yang sedang dibaca.\nKeenam syarat bersama-sama menentukan $C'$ sepenuhnya: petak $m$ berisi $\\sigma'$, petak lain sama dengan di $C$, dan bila pita tumbuh, petak barunya berisi $0$.",
+        "formula": "i < \\mathrm{len}(C),\\; i \\neq m \\;\\Rightarrow\\; C'(i) = C(i)",
+        "formulaCaption": "Syarat keenam: petak lain tidak berubah."
+      },
+      {
+        "id": "sec-rinci",
+        "badge": "Contoh · Enam Syarat Diperiksa",
+        "title": "Pak Wakijo Memeriksa dengan Jari",
+        "analogy": "Untuk satu langkah mesin pengganda, Pak Wakijo memeriksa enam hal satu per satu dengan telunjuknya, seperti memeriksa enam sambungan motif. Bayu mencatat setiap centang di bukunya.",
+        "explanation": "Mesin pengganda punya $\\delta(q_3, 0) = \\langle q_3, 1, L \\rangle$. Periksa bahwa $\\langle \\triangleright 0010, 4, q_3 \\rangle$ menghasilkan $\\langle \\triangleright 0011, 3, q_3 \\rangle$:\n(1) $C(4) = 0$, jadi $\\sigma = 0$. (2) $\\delta(q_3, 0) = \\langle q_3, 1, L \\rangle$, jadi $q' = q_3$, $\\sigma' = 1$, $D = L$. (3) $C'(4) = 1$. (4) $D = L$ dan $m = 4 > 0$, jadi $m' = 3$. (5) $m' = 3 \\neq 5 = \\mathrm{len}(C)$, jadi $\\mathrm{len}(C') = 5$. (6) Petak $0$ sampai $3$ tetap $\\triangleright 001$. Keenam syarat terpenuhi.",
+        "formula": "\\langle \\triangleright 0010, 4, q_3 \\rangle \\;\\to\\; \\langle \\triangleright 0011, 3, q_3 \\rangle",
+        "formulaCaption": "Satu langkah mesin pengganda, diperiksa syarat demi syarat."
+      },
+      {
+        "id": "sec-run",
+        "badge": "Definisi · Run",
+        "title": "Satu Album, Satu Run",
+        "analogy": "Album Bayu kini disusun dengan aturan ketat. Potret pertama harus konfigurasi awal. Setiap potret harus bisa diturunkan dari potret sebelumnya dengan kartu perintah. Pak Wakijo memeriksa album seperti memeriksa kain: halaman demi halaman.",
+        "explanation": "Naskah mendefinisikan: run mesin $M$ pada masukan $I$ adalah barisan $C_i$ konfigurasi $M$, dengan $C_0$ konfigurasi awal $M$ untuk masukan $I$, dan setiap $C_i$ menghasilkan $C_{i+1}$ dalam satu langkah.\nRun inilah definisi formal dari komputasi. Semua yang tadinya kita bayangkan sebagai kepala yang bergerak di pita kini menjadi barisan benda matematis yang berhingga satu per satu.",
+        "formula": "C_0 = \\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle,\\quad C_i \\text{ menghasilkan } C_{i+1}",
+        "formulaCaption": "Run mesin M pada masukan I."
+      },
+      {
+        "id": "sec-genap",
+        "badge": "Contoh · Mesin Genap",
+        "title": "Album Uji Pertama",
+        "analogy": "Untuk uji pertama, Ratih memasang kartu mesin genap dan Bu Sarni mengecap empat motif sesudah tumpal. Bayu memotret lima kali. Pada potret kelima, lampu menara bambu di ujung meja menyala.",
+        "explanation": "Mesin genap: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Dengan masukan $1111$:\n$C_0 = \\langle \\triangleright 11110, 1, q_0 \\rangle$, $C_1 = \\langle \\triangleright 11110, 2, q_1 \\rangle$, $C_2 = \\langle \\triangleright 11110, 3, q_0 \\rangle$, $C_3 = \\langle \\triangleright 11110, 4, q_1 \\rangle$, $C_4 = \\langle \\triangleright 11110, 5, q_0 \\rangle$.\nPetak $5$ sudah berisi $0$ sejak konfigurasi awal, jadi dari $C_3$ ke $C_4$ panjang pita tetap. Di $C_4$, $\\delta(q_0, 0)$ tak terdefinisi. (Penelusuran ini pengayaan: naskah menelusuri mesin yang sama di bagian sebelumnya dengan gambar pita.)",
+        "formula": "C_3 = \\langle \\triangleright 11110, 4, q_1 \\rangle \\;\\to\\; C_4 = \\langle \\triangleright 11110, 5, q_0 \\rangle",
+        "formulaCaption": "Langkah terakhir mesin genap pada empat coretan."
+      },
+      {
+        "id": "sec-berhenti",
+        "badge": "Definisi · Berhenti",
+        "title": "Lampu di Menara Bambu",
+        "analogy": "Ratih memasang menara kecil dari bambu di ujung kanan meja cap, dengan sebuah lampu minyak tua yang kini berlampu listrik. Lampu itu menyala ketika kartu perintah tak punya pasak untuk keadaan dan motif yang sedang dihadapi Si Cap. Kereta berhenti, dan semua orang di rumah batik tahu pekerjaan selesai.",
+        "explanation": "Naskah mendefinisikan: $M$ berhenti pada masukan $I$ setelah $k$ langkah bila $C_k = \\langle C, m, q \\rangle$, simbol ke-$m$ dari $C$ adalah $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi.\nTak ada instruksi, jadi tak ada konfigurasi yang dihasilkan $C_k$, dan run berakhir di $C_k$. Mesin genap pada $1111$ berhenti setelah $4$ langkah, karena di $C_4$ ia membaca $0$ dalam keadaan $q_0$.",
+        "formula": "C_k = \\langle C, m, q \\rangle,\\;\\; C(m) = \\sigma,\\;\\; \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "formulaCaption": "M berhenti setelah k langkah."
+      },
+      {
+        "id": "sec-bukan-habis",
+        "badge": "Jebakan · Pita Tak Pernah Habis",
+        "title": "Ujung Kain Bukan Alasan Berhenti",
+        "analogy": "Bayu pernah mengira Si Cap akan berhenti begitu sampai di petak terakhir yang sudah terurai. Ternyata tidak. Kartu menyuruhnya terus ke kanan, dan Bayu harus buru-buru mengurai satu petak lagi. Yang membuat Si Cap berhenti hanya satu hal: sel kosong di kartu perintah.",
+        "explanation": "Ujung $C$ bukan ujung pita. Bila kepala melangkah melewati ujung $C$, syarat kelima menambah petak $0$, dan komputasi berlanjut. Pita mesin Turing tak pernah habis ke kanan.\nSatu-satunya cara sebuah run berakhir adalah ketika $\\delta(q, \\sigma)$ tidak terdefinisi untuk keadaan $q$ dan simbol $\\sigma$ yang dibaca. Itu bisa terjadi di tengah pita, di ujung $C$, atau di petak $0$; yang menentukan adalah instruksinya, bukan letak kepalanya."
+      },
+      {
+        "id": "sec-keluaran",
+        "badge": "Definisi · Keluaran",
+        "title": "Memanen Kain",
+        "analogy": "Ketika lampu menara menyala, Bu Sarni memotong kain untuk dikirim. Ia mulai sesudah tumpal, dan membuang mori polos di ujung kanan, karena itu bukan bagian dari pesanan. Petak polos yang terselip di tengah pola tidak dibuang; itu bagian dari pola.",
+        "explanation": "Naskah: bila $M$ berhenti setelah $k$ langkah dengan $C_k = \\langle C, m, q \\rangle$, keluaran $M$ untuk masukan $I$ adalah $O$, yaitu untai simbol yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. Di sini $0^j$ adalah barisan $j$ buah $0$.\nMisalnya, bila $C = \\triangleright 110100$, maka $O = 1101$ dan $j = 2$. Untuk mesin genap pada $1111$, $C = \\triangleright 11110$, jadi keluarannya $1111$.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j, \\qquad \\triangleright 110100 = \\triangleright \\frown 1101 \\frown 0^2",
+        "formulaCaption": "Keluaran: isi pita sesudah ▷, tanpa deretan 0 di ujung kanan.",
+        "image": "/images/konfigurasi-dan-komputasi/section-panen.webp",
+        "imageCaption": "Bu Sarni menggunting kain di meja cap: deretan motif bersambung sesudah tumpal, satu petak polos di tengah pola tetap utuh, dan potongan mori polos dari ujung kanan tergulung terpisah."
+      },
+      {
+        "id": "sec-kosong",
+        "badge": "Penjelasan · Keluaran Kosong",
+        "title": "Kalau Semua Petak Masih Polos",
+        "analogy": "Suatu kali kartu uji menghapus semua motif masukan sebelum berhenti. Bu Sarni menatap kain itu lama: tumpal, lalu mori polos sampai ujung. \"Jadi keluarannya apa?\" tanya Bayu. \"Tidak ada yang dipanen,\" jawab Bu Sarni, \"tapi itu tetap jawaban.\"",
+        "explanation": "Menurut definisi ini, keluaran $O$ selalu berakhir dengan simbol selain $0$. Bila pada saat $k$ seluruh pita berisi $0$ (kecuali $\\triangleright$ di paling kiri), $O$ adalah untai kosong.\nUntai kosong adalah keluaran yang sah, berbeda dengan tidak ada keluaran sama sekali. Mesin yang tak pernah berhenti tidak punya keluaran; mesin yang berhenti dengan pita kosong punya keluaran, yaitu untai kosong.",
+        "formula": "C = \\triangleright 000 = \\triangleright \\frown O \\frown 0^3 \\;\\Rightarrow\\; O = \\text{untai kosong}",
+        "formulaCaption": "Pita yang seluruhnya kosong memberi keluaran untai kosong."
+      },
+      {
+        "id": "sec-latih-panen",
+        "badge": "Latihan · Memungut Keluaran",
+        "title": "Tiga Kain di Meja Bu Sarni",
+        "analogy": "Bu Sarni meletakkan tiga kain hasil uji di meja dan meminta Bayu menandai di mana gunting harus memotong. Bayu menandai dengan kapur: mulai sesudah tumpal, berhenti sesudah motif terakhir.",
+        "explanation": "Untuk setiap isi pita akhir, cari $O$ dan $j$ dengan $C = \\triangleright \\frown O \\frown 0^j$ dan $O$ tidak berakhir dengan $0$.\n$C = \\triangleright 1010$: $O = 101$, $j = 1$.\n$C = \\triangleright 0$: $O$ untai kosong, $j = 1$.\n$C = \\triangleright 01000$: $O = 01$, $j = 3$.\nCaranya selalu sama: buang $\\triangleright$ di depan, lalu buang semua $0$ berturut-turut dari ujung kanan sampai bertemu simbol lain atau sampai tak ada yang tersisa.",
+        "formula": "\\triangleright 1010 \\mapsto 101, \\qquad \\triangleright 0 \\mapsto \\text{kosong}, \\qquad \\triangleright 01000 \\mapsto 01",
+        "formulaCaption": "Tiga contoh memungut keluaran."
+      },
+      {
+        "id": "sec-tak-henti",
+        "badge": "Pengayaan · Run Tak Berhingga",
+        "title": "Gulungan yang Terus Menipis",
+        "analogy": "Uji kedua memakai tiga motif. Si Cap melewati ketiganya lalu terus berjalan ke kanan di atas mori polos, petak demi petak. Bayu mengurai satu petak setiap langkah. Gulungan menipis, lampu menara tidak menyala, dan menjelang tengah malam Pak Wakijo mencabut steker.",
+        "explanation": "Mesin genap pada $111$ tiba di $\\langle \\triangleright 1110, 4, q_1 \\rangle$, lalu $\\langle \\triangleright 11100, 5, q_1 \\rangle$, $\\langle \\triangleright 111000, 6, q_1 \\rangle$, dan seterusnya. Setiap langkah memakai $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ dan menambah satu petak $0$.\nRun ini tak berhingga: untuk setiap $i$ ada $C_{i+1}$. Tak ada $k$ tempat mesin berhenti, jadi definisi keluaran tak pernah berlaku. Mencabut steker bukan berhenti dalam arti definisi; itu menghentikan percobaan, bukan mesinnya."
+      },
+      {
+        "id": "sec-ganda",
+        "badge": "Pengayaan · Mesin Pengganda",
+        "title": "Dua Petak Polos di Depan",
+        "analogy": "Ratih memasang kartu mesin pengganda dengan satu motif masukan. Si Cap menghapus motif itu, berjalan ke kanan, mengecap dua motif, lalu kembali. Delapan potret kemudian lampu menara menyala. Bu Sarni memotong kain dan bertanya, \"Dua petak polos di depan ini ikut dikirim?\"",
+        "explanation": "Mesin pengganda dari bagian sebelumnya, pada masukan $1$, melewati $\\langle \\triangleright 10, 1, q_0 \\rangle$, $\\langle \\triangleright 00, 2, q_1 \\rangle$, $\\langle \\triangleright 000, 3, q_2 \\rangle$, $\\langle \\triangleright 0010, 4, q_3 \\rangle$, $\\langle \\triangleright 0011, 3, q_3 \\rangle$, $\\langle \\triangleright 0011, 2, q_4 \\rangle$, $\\langle \\triangleright 0011, 1, q_5 \\rangle$, $\\langle \\triangleright 0011, 2, q_0 \\rangle$, lalu berhenti setelah $7$ langkah karena $\\delta(q_0, 0)$ tak terdefinisi.\nMenurut definisi, $C = \\triangleright 0011$, jadi $j = 0$ dan $O = 0011$. Hanya $0$ di ujung kanan yang dibuang; $0$ di depan tetap bagian keluaran. Bagian-bagian berikutnya akan membahas mesin yang merapikan keluarannya.",
+        "formula": "C_7 = \\langle \\triangleright 0011, 2, q_0 \\rangle, \\qquad O = 0011",
+        "formulaCaption": "Keluaran mesin pengganda pada satu coretan, menurut definisi naskah."
+      },
+      {
+        "id": "sec-tunggal",
+        "badge": "Pengayaan · Satu Penerus",
+        "title": "Potret Berikutnya Bisa Digambar Tanpa Melihat",
+        "analogy": "Suatu sore Pak Wakijo menantang Bayu: \"Tutup matamu. Ini potret sekarang, ini kartunya. Gambar potret berikutnya.\" Bayu menggambarnya, lalu membuka mata. Potret yang dicetak Si Cap persis sama.",
+        "explanation": "Karena $\\delta$ adalah fungsi, setiap konfigurasi menghasilkan paling banyak satu konfigurasi dalam satu langkah. $\\sigma$ dibaca dari $C(m)$, $\\delta(q, \\sigma)$ menentukan $q'$, $\\sigma'$, dan $D$; $D$ menentukan $m'$; dan syarat 3, 5, dan 6 menentukan $C'$.\nAkibatnya, setiap masukan punya tepat satu run, dan pertanyaan apakah mesin berhenti pada masukan itu punya jawaban yang pasti. Kesimpulan ini tidak dinyatakan eksplisit di naskah, tetapi langsung mengikuti definisinya."
+      },
+      {
+        "id": "sec-mengapa-formal",
+        "badge": "Lanjutan · Mengapa Repot",
+        "title": "Gambaran Tak Bisa Diperiksa, Catatan Bisa",
+        "analogy": "Murid-murid sekolah kejuruan di Solo yang memesan kain tidak pernah melihat Si Cap. Mereka hanya menerima album dan kartu perintah. Tetapi dengan dua benda itu mereka bisa memeriksa setiap langkah, dan bisa membuktikan bahwa kain yang mereka terima memang hasil pola yang mereka kirim.",
+        "explanation": "Dengan konfigurasi, \"mesin $M$ pada masukan $I$ berhenti dengan keluaran $O$\" menjadi pernyataan tentang barisan berhingga benda-benda berhingga, yang setiap langkahnya bisa diperiksa dengan enam syarat. Pernyataan seperti itu bisa dibuktikan, dibandingkan, dan disandikan.\nInilah fondasi untuk bagian-bagian berikutnya: kapan sebuah mesin menghitung sebuah fungsi, mesin yang menjalankan mesin lain, dan pada Bab 32, mengapa tak ada mesin yang bisa memutuskan apakah setiap mesin berhenti."
+      },
+      {
+        "id": "sec-tautan",
+        "badge": "Tautan · Bab 30",
+        "title": "Album Itu Bernama Rekaman",
+        "analogy": "Ratih menyimpan album-album Bayu di lemari kaca. Album yang selesai diberi pita emas di punggungnya. Album uji tiga motif tak pernah selesai, dan tak pernah diberi pita.",
+        "explanation": "Kamu sudah bertemu gagasan ini di Bab 30 dalam versi fungsi rekursif: rekaman komputasi, catatan lengkap sebuah komputasi yang berhenti, yang sandinya $s$ memenuhi $T(e, x, s)$. Yang baru di sini adalah isi tepatnya untuk mesin pita: rekaman adalah run berhingga $C_0, \\dots, C_k$ yang berhenti, dan setiap $C_i$ adalah tripel berhingga.\nKarena setiap konfigurasi berhingga, run yang berhenti pun berhingga dan bisa dicatat seluruhnya. Gagasan konfigurasi dipakai lagi di bab berikutnya, misalnya ketika jalannya sebuah mesin Turing dinyatakan langkah demi langkah dengan kalimat orde pertama."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Bilangan Unar",
+        "title": "Kain yang Bisa Dibaca sebagai Bilangan",
+        "analogy": "Pesanan berikutnya datang dari warung pecel di seberang jalan: kain yang banyak motifnya sama dengan banyak pincuk yang terjual hari itu. Ratih tertawa. \"Berarti keluaran Si Cap harus dibaca sebagai bilangan.\"",
+        "explanation": "Sekarang kita tahu tepat apa keluaran sebuah mesin pada sebuah masukan. Bagian berikutnya memilih cara menuliskan bilangan di pita, yaitu deretan coretan $1$, dan mendefinisikan kapan sebuah mesin Turing menghitung sebuah fungsi. Definisi itu dibangun langsung di atas konfigurasi awal, run, berhenti, dan keluaran dari bagian ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Album Si Cap",
+    "subtitle": "Sebuah cerpen tentang perancang mesin yang pulang ke rumah batik ibunya, tukang cap tua yang selalu ingat tiga hal, sepupu remaja yang memotret setiap langkah, dan malam ketika listrik padam di tengah pesanan, di Kampung Batik Kliwonan, Sragen",
+    "setting": "Kampung Batik Kliwonan, Kecamatan Masaran, Sragen, Jawa Tengah, tidak jauh dari Bengawan Solo, pada musim pesanan seragam menjelang tahun ajaran baru: rumah-rumah batik dengan halaman jemuran kain, ruang cap yang beraroma malam panas, meja cap panjang beralas empuk, loyang malam di atas kompor, cap-cap tembaga yang digantung berjajar di dinding, bak celup dan tungku lorod di belakang, gulungan mori yang menunggu di rak, tanggul Bengawan Solo yang tampak dari jendela belakang, dan di salah satu rumah batik, rel kuningan sepanjang meja cap dua belas meter tempat Si Cap berjalan, dengan menara lampu bambu di ujung kanannya",
+    "backgroundImage": "/images/konfigurasi-dan-komputasi/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kliwonan, pagi selalu dimulai dengan bau malam. Begitu kompor dinyalakan, loyang malam di ujung meja cap mulai mencair, dan baunya merambat ke seluruh rumah batik Bu Sarni, ke halaman jemuran, sampai ke jalan desa. Pak Wakijo sudah berdiri di depan meja cap sebelum azan subuh selesai berkumandang di surau sebelah. Ia mencelupkan cap tembaga ke loyang, mengetukkannya sekali di bibir loyang supaya malamnya tidak menetes, lalu menekannya ke kain mori. Geser satu petak, celup, tekan. Geser satu petak, celup, tekan. Empat puluh tahun ia ngecap, dan ia masih menggumamkan setiap langkah dengan suara rendah: \"Kembang, petak pitu, geser tengen.\"",
+      "Ratih pulang ke Kliwonan pada musim kemarau, sesudah delapan tahun bekerja di bengkel mesin tekstil di Solo. Ia tidak pulang untuk beristirahat. Di ruang cap, sepanjang tepi meja cap dua belas meter, ia memasang rel kuningan, lalu merakit sebuah kereta kecil dari kayu jati sisa kusen rumah neneknya. Di bawah kereta tergantung satu cap tembaga sebesar satu petak. Di atasnya berdiri piringan kayu yang dicat soga dan nila. Di dinding ada kartu perintah, papan berlubang yang ditancapi pasak kuningan. Ratih menamainya Si Cap. \"Ia membaca petak di bawahnya, menekan cap atau mengelapnya, bergeser, lalu memutar piringan,\" jelasnya kepada ibunya. \"Semua menurut kartu.\"",
+      "Bu Sarni tidak terlalu peduli bagaimana Si Cap bekerja. Yang ia pedulikan adalah pemesan. Pesanan musim ini datang dari sebuah sekolah kejuruan di Solo: kain seragam berpola yang disusun murid-murid jurusan rekayasa perangkat lunak. Pola masukannya dikirim lewat pesan, dan pemesan ingin melihat kemajuan pekerjaan setiap hari. Maka Bayu, sepupu Ratih yang sedang libur sekolah, diberi tugas memotret. Setiap kali Si Cap selesai satu langkah, Bayu mengangkat ponselnya dan memotret kain dari atas, lalu mengirimkannya ke grup pesanan.",
+      "Si Cap bekerja tanpa lelah. Kereta itu menekan, bergeser, memutar piringan, dan menekan lagi, dengan bunyi klik-klak yang teratur seperti alat tenun. Di ujung kanan meja, Ratih memasang menara kecil dari bambu dengan lampu minyak tua milik kakeknya yang kini diganti bohlam. \"Kalau kartu tidak punya pasak untuk keadaan dan motif yang sedang dihadapi Si Cap, ia berhenti, dan lampu ini menyala,\" katanya. Pak Wakijo memandangi menara itu dengan curiga. \"Mesin yang tahu kapan harus berhenti,\" gumamnya. \"Lebih pintar dari sebagian tukang cap.\"",
+      "Malam ketiga, hujan pertama turun, dan listrik di seluruh desa padam. Si Cap berhenti di tengah pekerjaan, tetapi lampu menara tidak menyala, karena bukan kartu yang menyuruhnya berhenti. Pagi harinya, sebelum ada yang sempat mencegah, Mbok Rah yang membantu bersih-bersih menyapu meja cap dan menggeser kereta itu ke tepi. Piringannya ikut terputar. Ratih berdiri di depan meja dengan wajah pucat. \"Bayu, potret terakhirmu.\" Bayu membuka ponselnya. Potret terakhir menunjukkan kain dari atas, rapi dan jelas. Hanya kain.",
+      "\"Si Cap tadi di petak mana?\" tanya Ratih. Bayu menggeleng. \"Piringannya soga atau nila?\" Bayu menggeleng lagi. Mereka mencoba menebak dari kain. Petak ketujuh baru dicap, jadi mungkin Si Cap di petak ketujuh, atau sudah bergeser ke petak kedelapan, atau mungkin ke petak keenam karena kartu ini kadang menyuruh mundur. Piringannya bisa soga, bisa nila. Ada enam kemungkinan, dan masing-masing akan membuat sisa kain berbeda. Pesanan seragam tak boleh beda sebelah.",
+      "Pak Wakijo, yang sejak tadi diam sambil mengaduk malam, tertawa pendek. \"Kalian ini sekolah tinggi-tinggi,\" katanya. \"Kalau aku berhenti ngecap karena azan atau mati lampu, aku ingat tiga hal. Kainnya sudah sampai mana. Aku berdiri di petak mana. Cap apa di tanganku. Cuma tiga itu, dan besok aku bisa lanjut seperti tidak pernah berhenti.\" Ratih menatapnya lama, lalu mengambil kapur dan menulis di papan tulis di dinding ruang cap: ⟨C, m, q⟩. \"Kain, petak, keadaan,\" katanya. \"Pak Wakijo benar. Potret yang lengkap harus memuat tiga-tiganya.\"",
+      "Hari itu juga Bayu mengubah cara memotretnya. Ia menempelkan sebatang lidi kuning di tepi meja, tepat di petak tempat Si Cap berdiri. Ia memotret piringan keadaan dari dekat. Ia mencatat nomor petak di buku tulis, dengan petak tumpal di tepi kiri dihitung nol, karena begitulah Pak Wakijo menghitung. Dan ia hanya memotret kain dari tumpal sampai petak terjauh yang pernah disentuh Si Cap. \"Sisa gulungan tak usah,\" kata Ratih. \"Semua orang tahu itu mori polos.\" Mereka mengulang pesanan dari awal. Potret pertama album baru: tumpal di petak nol, pola pesanan mulai petak satu dan ditutup satu petak mori polos, Si Cap di petak satu, piringan soga.",
+      "Pak Wakijo masih belum percaya pada mesin. Setiap sore ia meminta album hari itu, meletakkan dua potret berurutan di meja kerjanya, dan menaruh kartu perintah di antaranya. Ia memeriksa dengan jari. Petak di bawah kereta harus berganti sesuai kartu. Kereta harus bergeser satu petak, atau diam bila pasaknya di tengah. Piringan harus berputar ke warna yang ditunjuk kartu. Semua petak lain harus sama persis. \"Kalau ada petak lain yang berubah,\" katanya, \"berarti ada yang curang. Entah mesinnya, entah yang motret.\" Selama seminggu, ia tak menemukan satu kecurangan pun.",
+      "Ada dua hal yang membuat Bayu bingung pada minggu pertama. Yang pertama terjadi ketika kartu menyuruh Si Cap bergeser ke kiri padahal ia sudah berdiri di petak tumpal. Ratih sudah memasang patok kayu nangka di ujung kiri meja. Si Cap menyentuh patok itu dengan bunyi tok pelan, menekan capnya, memutar piringannya, dan tetap di petak nol. \"Jadi ke kiri dari petak nol artinya tetap di nol,\" catat Bayu. Yang kedua terjadi setiap kali Si Cap melangkah melewati petak terjauh. Bayu harus menarik gulungan dan mengurai satu petak mori polos lagi, dan sejak itu kain di albumnya satu petak lebih panjang.",
+      "Pada akhir minggu, lampu menara menyala untuk pertama kalinya pada pesanan sungguhan. Si Cap diam di tengah meja. Bu Sarni datang membawa gunting besar. Ia mulai memotong tepat sesudah tumpal, mengikuti pola sampai motif terakhir, lalu berhenti. \"Mori polos di ujung kanan ini bukan pesanan,\" katanya sambil menggulung sisanya. Bayu menunjuk satu petak polos di tengah pola. \"Yang ini juga dibuang, Bu?\" Bu Sarni menggeleng. \"Itu bagian dari pola. Yang dibuang cuma polos yang di ujung, sesudah motif terakhir.\"",
+      "Malam itu Ratih mencoba kartu uji yang lain, kartu mesin genap, dengan tiga motif sebagai masukan. Si Cap melewati ketiga motif, lalu terus berjalan ke kanan di atas mori polos. Klik-klak, satu petak. Bayu mengurai satu petak. Klik-klak, satu petak lagi. Gulungan menipis, album bertambah tebal, dan lampu menara tak juga menyala. Menjelang tengah malam, Pak Wakijo berdiri dan mencabut steker. \"Ini bukan berhenti,\" kata Ratih pelan. \"Ini kita yang menyerah. Menurut kartunya, ia akan berjalan selamanya.\" Album itu tak pernah punya halaman terakhir.",
+      "Keesokan harinya, Pak Wakijo menantang Bayu. \"Tutup matamu,\" katanya, sambil menyodorkan satu potret dan kartu perintah. \"Gambar potret berikutnya.\" Bayu memejamkan mata sebentar, membuka lagi, lalu menggambar dengan pensil: petak yang sama ditimpa motif yang ditunjuk kartu, lidi kuning bergeser satu ke kanan, piringan berganti nila. Ratih menjalankan Si Cap satu langkah. Potret yang dicetak persis sama dengan gambar Bayu. Pak Wakijo mengangguk pelan, untuk pertama kalinya tanpa curiga. \"Berarti mesinmu tidak punya kehendak sendiri,\" katanya kepada Ratih. \"Bagus.\"",
+      "Pesanan seragam selesai dua minggu kemudian. Bu Sarni mengirim kain ke Solo bersama satu album tebal, dan murid-murid di sekolah itu memeriksa setiap potret dengan kartu perintah mereka sendiri. Ratih menyimpan album-album lain di lemari kaca di ruang tamu. Album yang selesai diberi pita emas di punggungnya. Album uji tiga motif diletakkan di rak paling bawah, tanpa pita. \"Kenapa tidak dibuang saja?\" tanya Bayu. \"Supaya kita ingat,\" jawab Ratih, \"bahwa tidak semua album punya halaman terakhir.\"",
+      "Sejak musim itu, Pak Wakijo punya kebiasaan baru. Setiap kali ia berhenti ngecap untuk minum teh atau salat, ia mengucapkan tiga hal dengan suara keras, seperti mantra: \"Kain sampai petak sekian, aku di petak sekian, cap kembang di tangan.\" Anak-anak magang tertawa dan menirukannya. Di ujung kanan meja cap, menara bambu berdiri dengan lampunya yang padam, menunggu kartu berikutnya. Dan di seberang jalan, pemilik warung pecel sudah datang dua kali, menanyakan apakah Si Cap bisa membuat kain yang banyak motifnya sama dengan banyak pincuk yang ia jual hari itu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/konfigurasi-dan-komputasi/cerpen-intermezzo-1.webp",
+        "caption": "Pagi sesudah listrik padam: Ratih berdiri di depan meja cap panjang, Si Cap tergeser ke tepi rel dengan piringan yang terputar, dan Bayu menunduk memandangi ponselnya, sementara Pak Wakijo mengaduk loyang malam di ujung meja.",
+        "quote": "Kainnya sampai mana, aku di petak mana, cap apa di tanganku. Cuma tiga itu."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/konfigurasi-dan-komputasi/cerpen-intermezzo-2.webp",
+        "caption": "Menjelang tengah malam, Si Cap terus berjalan di atas mori polos menuju ujung kanan meja, gulungan mori menipis di tangan Bayu, dan lampu menara bambu tetap padam.",
+        "quote": "Ini bukan berhenti. Ini kita yang menyerah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Cap, kereta cap di atas rel sepanjang meja cap",
+        "texConcept": "Mesin Turing sebagai mekanisme yang dibayangkan",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Kain adalah pita, petak cap adalah petak pita, kereta adalah kepala baca-tulis, piringan adalah keadaan, kartu perintah adalah fungsi transisi."
+      },
+      {
+        "storyElement": "Kartu perintah berpasak di dinding",
+        "texConcept": "Fungsi transisi parsial $\\delta$",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle",
+        "explanation": "Setiap sel kartu memberi motif yang ditekan, arah geser, dan keadaan baru untuk satu pasangan keadaan dan motif."
+      },
+      {
+        "storyElement": "Potret Bayu yang hanya memuat kain",
+        "texConcept": "Isi pita saja tidak cukup",
+        "explanation": "Tanpa posisi kepala dan keadaan, langkah berikutnya tak bisa ditentukan; Ratih dan Bayu menemukan enam kemungkinan."
+      },
+      {
+        "storyElement": "Tiga hal yang selalu diingat Pak Wakijo",
+        "texConcept": "Konfigurasi",
+        "formula": "\\langle C, m, q \\rangle",
+        "explanation": "Kain sampai mana adalah $C$, petak tempat berdiri adalah $m$, cap di tangan adalah keadaan $q$."
+      },
+      {
+        "storyElement": "Kain dari tumpal sampai petak terjauh yang pernah disentuh",
+        "texConcept": "Isi pita $C \\in \\Sigma^*$",
+        "formula": "C \\in \\Sigma^*",
+        "explanation": "Simbol semua petak dari petak paling kiri sampai petak terakhir yang tidak kosong atau pernah dikunjungi."
+      },
+      {
+        "storyElement": "Lidi kuning dan nomor petak di buku Bayu",
+        "texConcept": "Posisi kepala $m$",
+        "formula": "m < \\mathrm{len}(C)",
+        "explanation": "Nomor petak yang dibaca, dengan petak paling kiri bernomor $0$."
+      },
+      {
+        "storyElement": "Petak tumpal di tepi kiri kain",
+        "texConcept": "Penanda ujung pita",
+        "formula": "\\triangleright",
+        "explanation": "Simbol khusus di petak $0$ yang menandai ujung kiri pita."
+      },
+      {
+        "storyElement": "Piringan soga dan nila",
+        "texConcept": "Keadaan $q \\in Q$",
+        "formula": "q_0, q_1",
+        "explanation": "Keadaan mesin, yang tak tampak di pita tetapi menentukan instruksi mana yang berlaku."
+      },
+      {
+        "storyElement": "Pola pesanan yang dicap Bu Sarni lebih dulu",
+        "texConcept": "Masukan $I$",
+        "formula": "I \\in \\Sigma^*",
+        "explanation": "Barisan simbol yang ditulis di petak-petak sesudah penanda ujung sebelum mesin mulai."
+      },
+      {
+        "storyElement": "Potret pertama album baru",
+        "texConcept": "Konfigurasi awal",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle",
+        "explanation": "Tumpal, pola pesanan, dan satu petak polos; kereta di petak satu, piringan soga."
+      },
+      {
+        "storyElement": "Tumpal dan pola pesanan dicap bersambung",
+        "texConcept": "Penyambungan",
+        "formula": "\\triangleright \\frown I",
+        "explanation": "Masukan dimulai tepat di sebelah kanan penanda ujung, tanpa petak di antaranya."
+      },
+      {
+        "storyElement": "Pemeriksaan dua potret berurutan oleh Pak Wakijo",
+        "texConcept": "Menghasilkan dalam satu langkah",
+        "formula": "C(m) = \\sigma,\\; \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle,\\; C'(m) = \\sigma'",
+        "explanation": "Petak yang dibaca berganti sesuai instruksi, kepala bergeser sesuai arah, keadaan berganti, petak lain tetap."
+      },
+      {
+        "storyElement": "Pasak kiri, kanan, atau tengah",
+        "texConcept": "Arah gerak $D \\in \\{L, R, N\\}$",
+        "formula": "m' = m - 1,\\; m + 1,\\; m",
+        "explanation": "Kepala bergeser satu petak ke kiri, ke kanan, atau tetap."
+      },
+      {
+        "storyElement": "Patok kayu nangka di ujung kiri meja",
+        "texConcept": "Gerak ke kiri dari petak $0$",
+        "formula": "D = L,\\; m = 0 \\Rightarrow m' = 0",
+        "explanation": "Tak ada petak di kiri petak $0$; kepala tetap di sana, tetapi simbol tetap ditulis dan keadaan tetap berganti."
+      },
+      {
+        "storyElement": "Bayu mengurai satu petak mori polos",
+        "texConcept": "Pita tumbuh satu petak kosong",
+        "formula": "m' = \\mathrm{len}(C) \\Rightarrow \\mathrm{len}(C') = \\mathrm{len}(C) + 1",
+        "explanation": "Bila kepala melewati ujung $C$, satu simbol $0$ ditambahkan di posisi baru."
+      },
+      {
+        "storyElement": "\"Kalau ada petak lain yang berubah, berarti ada yang curang\"",
+        "texConcept": "Petak lain tidak berubah",
+        "formula": "i \\neq m \\Rightarrow C'(i) = C(i)",
+        "explanation": "Satu langkah hanya mengubah petak yang sedang dibaca."
+      },
+      {
+        "storyElement": "Album potret yang disusun dari potret pertama",
+        "texConcept": "Run mesin $M$ pada masukan $I$",
+        "formula": "C_0, C_1, C_2, \\dots",
+        "explanation": "Barisan konfigurasi yang dimulai dari konfigurasi awal dan setiap anggotanya menghasilkan anggota berikutnya."
+      },
+      {
+        "storyElement": "Lampu menara bambu yang menyala",
+        "texConcept": "Berhenti setelah $k$ langkah",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Tak ada instruksi untuk keadaan dan simbol yang dibaca di $C_k$."
+      },
+      {
+        "storyElement": "Listrik padam",
+        "texConcept": "Bukan berhenti dalam arti definisi",
+        "explanation": "Mesin berhenti hanya bila $\\delta$ tak terdefinisi; gangguan dari luar bukan bagian dari run."
+      },
+      {
+        "storyElement": "Bu Sarni memotong mori polos di ujung kanan",
+        "texConcept": "Keluaran $O$",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "explanation": "Keluaran adalah isi pita sesudah penanda ujung, tanpa deretan $0$ di ujung kanan."
+      },
+      {
+        "storyElement": "Petak polos di tengah pola tetap dikirim",
+        "texConcept": "Hanya $0$ di ujung kanan yang dibuang",
+        "formula": "\\triangleright 110100 \\mapsto 1101",
+        "explanation": "$O$ tidak berakhir dengan $0$, tetapi boleh memuat $0$ di tengah atau di depan."
+      },
+      {
+        "storyElement": "Album uji tiga motif tanpa halaman terakhir",
+        "texConcept": "Run tak berhingga, tanpa keluaran",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "explanation": "Mesin genap pada $111$ terus bergerak ke kanan; tak ada $k$ tempat ia berhenti."
+      },
+      {
+        "storyElement": "Bayu menggambar potret berikutnya dengan mata tertutup",
+        "texConcept": "Konfigurasi berikutnya tunggal (pengayaan)",
+        "explanation": "Karena $\\delta$ fungsi, satu konfigurasi menghasilkan paling banyak satu konfigurasi."
+      },
+      {
+        "storyElement": "Album berpita emas di lemari kaca",
+        "texConcept": "Rekaman komputasi dari Bab 30",
+        "explanation": "Run berhingga yang berhenti adalah rekaman lengkap sebuah komputasi."
+      },
+      {
+        "storyElement": "Pesanan dari warung pecel",
+        "texConcept": "Bagian berikutnya: bilangan unar",
+        "explanation": "Keluaran akan dibaca sebagai bilangan bila bilangan ditulis sebagai deretan coretan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kiki si Katak dan Tiga Ingatan",
+    "subtitle": "Dongeng ceria tentang katak kecil yang bermain lompat daun di tepi Bengawan Solo, lupa sedang bermain apa sesudah tidur siang, dan bulus tua yang mengajarinya mengingat tiga hal",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Main Lompat Daun",
+        "text": "Di tepi Bengawan Solo, ada deretan daun teratai yang berjajar lurus seperti jalan setapak. Daun pertama punya bunga segitiga merah, tanda awal permainan. Kiki si katak kecil suka sekali bermain lompat daun. Ia melompat ke satu daun, melihat ada kelopak bunga atau tidak, lalu menaruh kelopak atau mengambilnya. Hop! Lalu melompat ke daun berikutnya. \"Kalau aku sedang main Tanam, aku menaruh kelopak. Kalau sedang main Petik, aku mengambilnya,\" kata Kiki.",
+        "image": "/images/konfigurasi-dan-komputasi/fabel-1.webp",
+        "parentTip": "Deretan daun mirip pita mesin, dan kelopak mirip simbol yang ditulis. Ajak anak berjalan di atas ubin lantai sambil menaruh dan mengambil kancing di setiap ubin."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tidur Siang di Tengah Permainan",
+        "text": "Matahari makin panas. Kiki menguap lebar. \"Aku tidur sebentar,\" katanya, lalu tertidur di atas daun. Waktu ia bangun, angin sudah meniup daun-daun sehingga Kiki tak ingat lagi. Tadi aku di daun yang mana? Tadi aku main Tanam atau main Petik? Kiki memandangi deretan daun dan kelopak-kelopaknya. \"Aduh, aku lupa!\" Ia hampir menangis. Permainannya jadi kacau.",
+        "image": "/images/konfigurasi-dan-komputasi/fabel-2.webp",
+        "parentTip": "Melihat daun dan kelopak saja tidak cukup untuk melanjutkan. Tanyakan kepada anak: apa saja yang perlu Kiki ingat supaya bisa melanjutkan permainan?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Mbah Bulus yang Bijak",
+        "text": "Dari dalam air muncul Mbah Bulus, kura-kura bercangkang lunak yang sudah sangat tua. \"Kenapa sedih, Kiki?\" tanya Mbah Bulus. Kiki bercerita. Mbah Bulus tersenyum. \"Sebelum tidur, ingatlah tiga hal, seperti memotret dalam kepalamu. Satu, daun mana yang ada kelopaknya. Dua, kamu berdiri di daun nomor berapa. Tiga, kamu sedang main apa. Kalau kamu ingat tiga itu, kamu bisa melanjutkan kapan saja.\"",
+        "image": "/images/konfigurasi-dan-komputasi/fabel-3.webp",
+        "parentTip": "Tiga hal Mbah Bulus adalah isi pita, posisi, dan keadaan. Bersama-sama, ketiganya disebut konfigurasi. Ajak anak menyebut tiga hal itu dengan jarinya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Potret Setiap Lompatan",
+        "text": "Kiki mulai lagi dari daun bunga segitiga. Kali ini Capung Cici terbang menemaninya. Setiap kali Kiki selesai melompat, Cici berseru, \"Potret!\" dan Kiki menyebut tiga hal keras-keras: \"Kelopak di daun satu dan dua. Aku di daun tiga. Aku main Petik!\" Kalau Kiki sudah di daun pertama lalu ingin mundur, ia tidak bisa, karena di belakangnya hanya air. Jadi ia tetap di daun pertama. Kalau ia melompat ke ujung jalan, Mbah Bulus mendorongkan satu daun kosong lagi.",
+        "image": "/images/konfigurasi-dan-komputasi/fabel-4.webp",
+        "parentTip": "Setiap lompatan menghasilkan satu potret baru. Barisan potret itu disebut run. Mainkan permainan ini dan sebutkan tiga hal di setiap langkah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Menghitung Kelopak di Akhir",
+        "text": "Akhirnya Kiki sampai di daun yang tak punya aturan. \"Main Tanam di daun kosong? Belum ada aturannya!\" Maka Kiki berhenti, dan Cici menyalakan cahaya ekornya. Waktunya menghitung hasil! Mbah Bulus menunjuk: \"Hitung kelopak sesudah bunga segitiga. Daun kosong di ujung tidak usah dihitung, tapi daun kosong di tengah tetap bagian dari permainanmu.\" Kiki tertawa. Kali ini ia tidak lupa apa-apa.",
+        "image": "/images/konfigurasi-dan-komputasi/fabel-5.webp",
+        "parentTip": "Hasil permainan adalah keluaran: isi deretan sesudah tanda awal, tanpa daun kosong di ujung. Ajak anak menunjukkan mana yang dihitung dan mana yang tidak."
+      }
+    ],
+    "moral": "Kalau harus berhenti di tengah jalan, ingatlah tiga hal: apa yang sudah terjadi, di mana kamu berdiri, dan apa yang sedang kamu kerjakan. Dengan tiga ingatan itu, kamu selalu bisa melanjutkan, dan di akhir permainan kamu tahu persis apa hasilnya."
+  },
+  "poem": {
+    "title": "Tembang Pocung Meja Cap",
+    "subtitle": "Sepuluh bait dalam pola tembang Pocung yang dilonggarkan, tentang potret tiga bagian, tumpal di petak nol, satu langkah yang hanya mengubah satu petak, lampu menara bambu, dan panen kain di Kampung Batik Kliwonan",
+    "image": "/images/konfigurasi-dan-komputasi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Bau malam pagi merambat ke ruang bambu,",
+          "cap tembaga tiba,",
+          "petak demi petak ditekan rapi,",
+          "geser satu, tekan lagi, sampai senja."
+        ]
+      },
+      {
+        "lines": [
+          "Listrik padam, malam turun berhujan deru,",
+          "kereta tertinggal di sana,",
+          "potret kain tak bercerita lagi,",
+          "di petak mana tadi, piringan apa warnanya?"
+        ]
+      },
+      {
+        "lines": [
+          "Tukang cap tua berkata tenang dan lugu:",
+          "tiga hal saja,",
+          "kainnya sampai di mana, aku berdiri di petak ini,",
+          "cap apa di tangan, itulah ⟨C, m, q⟩ namanya."
+        ]
+      },
+      {
+        "lines": [
+          "Kain dihitung dari tumpal di tepi hulu,",
+          "tumpal bernomor nol, petak pertama,",
+          "sampai petak terjauh yang pernah dikunjungi,",
+          "sisa gulungan polos tak usah dibawa."
+        ]
+      },
+      {
+        "lines": [
+          "Pola pesanan dicap lebih dulu,",
+          "bersambung tanpa jeda,",
+          "kereta di petak satu menanti,",
+          "piringan soga, q₀ awal mula."
+        ]
+      },
+      {
+        "lines": [
+          "Baca petak, cari pasak di kartu,",
+          "tulis motif yang diminta,",
+          "geser satu ke kanan, ke kiri, atau diam di sini,",
+          "piringan berputar, petak lain tetap sama."
+        ]
+      },
+      {
+        "lines": [
+          "Di petak nol ada patok kayu,",
+          "ke kiri tak ke mana-mana,",
+          "kereta tetap, tapi cap tetap ditekan sekali,",
+          "dan bila lewat ujung, satu petak polos terbuka."
+        ]
+      },
+      {
+        "lines": [
+          "Album disusun halaman demi halaman berlalu,",
+          "potret pertama konfigurasi awal adanya,",
+          "tiap potret melahirkan satu yang mengikuti,",
+          "itulah run, barisan yang setia."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu tak berpasak, lampu menara pun menyala biru,",
+          "kereta diam di tempatnya,",
+          "panen kain sesudah tumpal dimulai,",
+          "polos di ujung dibuang, polos di tengah tetap dijaga."
+        ]
+      },
+      {
+        "lines": [
+          "Ada pula malam gulungan menipis tak tentu,",
+          "lampu menara tak menyala,",
+          "album tanpa halaman terakhir disimpan di rak sunyi,",
+          "tidak semua jalan punya ujung yang kita kira."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam pola tembang Pocung, salah satu tembang macapat Jawa yang sering dipakai untuk cangkriman atau teka-teki ringan. Pocung baku punya empat baris dengan guru wilangan 12, 6, 8, 12 dan guru lagu u, a, i, a. Di sini polanya dilonggarkan: jumlah suku kata tidak dihitung ketat, tetapi bunyi akhir setiap baris berusaha mengikuti u, a, i, a, supaya isi matematikanya tetap tepat. Sepuluh baitnya mengikuti jalan pikiran bagian ini: mesin yang membaca, menulis, dan bergeser; potret kain yang tidak cukup; konfigurasi $\\langle C, m, q \\rangle$; isi pita $C$ dari petak $0$ sampai petak terjauh; konfigurasi awal $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$; enam syarat langkah tunggal; kasus ke kiri dari petak $0$ dan pita yang tumbuh satu petak $0$; run sebagai barisan konfigurasi; berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi beserta keluaran $C = \\triangleright \\frown O \\frown 0^j$; dan run tak berhingga yang tak punya keluaran. Lampu menara yang \"menyala biru\" di bait kesembilan adalah cahaya nila yang dipakai di seluruh ilustrasi bagian ini."
+  },
+  "verse": {
+    "surahTitle": "Tiga Ingatan",
+    "subtitle": "Sembilan ayat alegoris tentang potret yang lengkap, tanda di tepi kiri, langkah yang hanya mengubah satu petak, lampu yang menyala ketika perintah habis, dan panen yang jujur",
+    "invocation": "Dengan ketelitian tukang cap yang menghitung petak tanpa melompati satu pun, dan kejujuran pencatat yang memotret apa adanya, bukan apa yang ia harapkan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kereta yang membaca, menulis, lalu bergeser. Ia tampak hidup, padahal yang bisa diperiksa hanyalah jejaknya, potret demi potret.",
+        "gloss": "Komputasi didefinisikan secara formal sebagai barisan konfigurasi, bukan sebagai mekanisme yang bergerak."
+      },
+      {
+        "number": 2,
+        "text": "Barang siapa hanya memotret kain, ia memotret separuh kebenaran. Kereta di petak mana, dan piringan menunjuk warna apa, itulah separuh yang lain.",
+        "gloss": "Konfigurasi adalah tripel $\\langle C, m, q \\rangle$: isi pita, posisi kepala, dan keadaan."
+      },
+      {
+        "number": 3,
+        "text": "Hitunglah dari tanda di tepi kiri, dan berilah ia nomor nol. Jangan catat gulungan yang belum disentuh, sebab semua tahu ia polos.",
+        "gloss": "$C \\in \\Sigma^*$ memuat petak dari petak $0$ sampai petak terakhir yang tidak kosong atau pernah dikunjungi, dan $m < \\mathrm{len}(C)$."
+      },
+      {
+        "number": 4,
+        "text": "Setiap pekerjaan bermula dari tanda, lalu pesanan yang bersambung dengannya, dan pekerja berdiri di petak pertama pesanan dengan niat yang pertama.",
+        "gloss": "Konfigurasi awal untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$."
+      },
+      {
+        "number": 5,
+        "text": "Satu langkah hanya mengubah satu petak, menggeser satu kali atau tidak sama sekali, dan memutar niat sekali. Selebihnya biarkan seperti sediakala.",
+        "gloss": "$C'(m) = \\sigma'$ dengan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$; $m'$ menurut $D$; dan $C'(i) = C(i)$ untuk $i \\neq m$."
+      },
+      {
+        "number": 6,
+        "text": "Di tepi kiri ada patok. Yang hendak mundur dari sana tetap di tempatnya, namun tugasnya tetap ia kerjakan. Di tepi kanan tak ada patok; yang melangkah ke sana menemukan petak polos yang baru.",
+        "gloss": "Bila $D = L$ dan $m = 0$, maka $m' = 0$. Bila $m' = \\mathrm{len}(C)$, satu $0$ ditambahkan di ujung $C$."
+      },
+      {
+        "number": 7,
+        "text": "Kumpulkanlah potret-potret itu menurut urutannya, yang pertama dari awal pekerjaan, dan setiap potret lahir dari potret sebelumnya. Itulah kitab sebuah pekerjaan.",
+        "gloss": "Run mesin $M$ pada masukan $I$ adalah barisan $C_0, C_1, \\dots$ dengan $C_0$ konfigurasi awal dan $C_i$ menghasilkan $C_{i+1}$."
+      },
+      {
+        "number": 8,
+        "text": "Ketika perintah habis bagi niat dan petak yang dihadapi, lampu pun menyala. Itulah akhir yang sah. Adapun gelap karena hujan dan badai, itu bukan akhir, itu hanya jeda dari luar.",
+        "gloss": "$M$ berhenti setelah $k$ langkah bila di $C_k$, $\\delta(q, \\sigma)$ tidak terdefinisi."
+      },
+      {
+        "number": 9,
+        "text": "Panenlah dengan jujur: ambil semua sesudah tanda, buang hanya yang polos di ujung. Yang polos di tengah adalah bagian dari pola. Dan ketahuilah, ada pekerjaan yang tak pernah selesai, dan ia tak meninggalkan panen.",
+        "gloss": "Keluaran $O$ tidak berakhir dengan $0$ dan $C = \\triangleright \\frown O \\frown 0^j$; run yang tak berhenti tidak punya keluaran."
+      }
+    ],
+    "closingReflection": "Ada ketenangan dalam definisi yang teliti. Sebelum bagian ini, mesin Turing adalah gambaran: kepala yang bergerak, pita yang panjang, keadaan yang berganti. Gambaran itu membantu, tetapi ia tak bisa diperiksa. Konfigurasi mengubah gambaran menjadi catatan: tiga hal yang cukup untuk melanjutkan pekerjaan dari titik mana pun, dan aturan yang menentukan dengan pasti catatan berikutnya. Dari catatan-catatan itu kita bisa menyatakan apa artinya berjalan, berhenti, dan menghasilkan sesuatu. Seperti tukang cap tua yang selalu ingat tiga hal, kita tidak perlu mengingat segalanya. Kita hanya perlu mengingat yang cukup, dan jujur tentang di mana kita berdiri."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa yang Cukup untuk Melanjutkan?",
+    "setting": "Di ruang cap sebuah rumah batik di Kliwonan, Sragen, menjelang magrib, sesudah Si Cap berhenti dan lampu menara bambu di ujung meja menyala, dengan bau malam yang mulai dingin, album potret terbuka di atas meja, dan kartu perintah berpasak kuningan yang masih tergantung di dinding",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, andaikan Si Cap berhenti di tengah pekerjaan karena listrik padam, dan besok engkau ingin melanjutkannya persis seperti tak pernah berhenti. Apakah potret kainnya saja sudah cukup?",
+        "choices": [
+          {
+            "label": "Belum. Aku juga perlu tahu kereta berdiri di petak mana dan piringannya menunjuk keadaan apa.",
+            "nextId": "t2",
+            "insight": "Tepat. Instruksi yang berlaku bergantung pada keadaan dan simbol yang dibaca, jadi posisi kepala dan keadaan sama pentingnya dengan isi pita."
+          },
+          {
+            "label": "Cukup, karena dari kain kelihatan petak mana yang terakhir dicap.",
+            "nextId": "t2",
+            "insight": "Petak terakhir yang dicap belum tentu tempat kepala sekarang: sesudah menulis, kepala bisa bergeser ke kiri, ke kanan, atau diam. Dan dari kain sama sekali tak terlihat keadaan mesin."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Maka naskah mendefinisikan konfigurasi mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ sebagai tripel $\\langle C, m, q \\rangle$. Apa saja syarat bagi ketiga komponennya?",
+        "choices": [
+          {
+            "label": "$C \\in \\Sigma^*$ barisan berhingga simbol, $m \\in \\mathbb{N}$ dengan $m < \\mathrm{len}(C)$, dan $q \\in Q$.",
+            "nextId": "t3",
+            "insight": "Benar. $C$ adalah isi pita, $m$ nomor petak yang dibaca dengan petak paling kiri bernomor $0$, dan $q$ keadaan saat itu."
+          },
+          {
+            "label": "$C$ adalah seluruh pita yang tak berujung, $m$ sembarang bilangan, dan $q \\in Q$.",
+            "nextId": "t3",
+            "insight": "$C$ harus berhingga: ia memuat petak dari yang paling kiri sampai petak terakhir yang tidak kosong atau pernah dikunjungi. Sisanya kosong dan tak perlu dicatat. Dan $m$ harus kurang dari $\\mathrm{len}(C)$, supaya kepala berada di petak yang tercatat."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila $C = \\triangleright 1101$, berapa $\\mathrm{len}(C)$, dan nilai $m$ mana saja yang diperbolehkan?",
+        "choices": [
+          {
+            "label": "$\\mathrm{len}(C) = 5$, jadi $m$ boleh $0, 1, 2, 3$, atau $4$.",
+            "nextId": "t4",
+            "insight": "Tepat. Penanda $\\triangleright$ ikut dihitung sebagai simbol di petak $0$."
+          },
+          {
+            "label": "$\\mathrm{len}(C) = 4$, karena $\\triangleright$ bukan bagian dari isi pita.",
+            "nextId": "t4",
+            "insight": "$\\triangleright$ adalah simbol di abjad $\\Sigma$ dan menempati petak $0$. Jadi $C$ punya lima simbol, dan $m$ boleh dari $0$ sampai $4$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang masukan $I = 1111$. Konfigurasi apa yang menjadi konfigurasi awal?",
+        "choices": [
+          {
+            "label": "$\\langle \\triangleright 11110, 1, q_0 \\rangle$: penanda ujung disambung masukan, kepala di petak $1$, keadaan awal $q_0$.",
+            "nextId": "t5",
+            "insight": "Benar. Naskah menulisnya $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$: satu $0$ ditambahkan sesudah masukan, dan kepala membaca petak paling kiri dari masukan, tepat di kanan penanda ujung."
+          },
+          {
+            "label": "$\\langle \\triangleright 11110, 0, q_0 \\rangle$: kepala mulai dari petak paling kiri.",
+            "nextId": "t5",
+            "insight": "Petak $0$ berisi penanda ujung, bukan masukan. Naskah menetapkan kepala mulai di petak $1$, petak pertama masukan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Konfigurasi $\\langle C, m, q \\rangle$ menghasilkan $\\langle C', m', q' \\rangle$ dalam satu langkah bila beberapa syarat dipenuhi. Bila $C(m) = \\sigma$ dan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$, apa yang terjadi pada petak $m$ dan petak-petak lain?",
+        "choices": [
+          {
+            "label": "Petak $m$ di $C'$ berisi $\\sigma'$, dan setiap petak lain $i < \\mathrm{len}(C)$ tetap: $C'(i) = C(i)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Satu langkah hanya menulis di petak yang sedang dibaca. Petak lain disalin apa adanya."
+          },
+          {
+            "label": "Petak $m$ berisi $\\sigma'$, dan petak berikutnya ikut disiapkan untuk ditulis.",
+            "nextId": "t6",
+            "insight": "Tidak ada petak lain yang disentuh. Syarat keenam menetapkan $C'(i) = C(i)$ untuk semua $i \\neq m$ dengan $i < \\mathrm{len}(C)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Andaikan $m = 0$ dan $D = L$. Pita tak punya petak di kiri petak $0$. Apa kata definisi?",
+        "choices": [
+          {
+            "label": "$m' = 0$. Kepala tetap di petak $0$, tetapi simbol tetap ditulis dan keadaan tetap berganti.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah menulis: $D = L$ dan $m' = m - 1$ bila $m > 0$, dan $m' = 0$ bila tidak. Langkahnya tetap sah dan tetap terjadi."
+          },
+          {
+            "label": "Mesin berhenti, karena ia mencoba jatuh dari pita.",
+            "nextId": "t7",
+            "insight": "Berhenti hanya terjadi bila $\\delta(q, \\sigma)$ tak terdefinisi. Bergerak ke kiri dari petak $0$ bukan alasan berhenti; kepala hanya tetap di petak $0$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini andaikan $D = R$ dan $m = \\mathrm{len}(C) - 1$, jadi kepala melangkah melewati petak terakhir yang tercatat. Bagaimana dengan $C'$?",
+        "choices": [
+          {
+            "label": "$m' = \\mathrm{len}(C)$, jadi $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan $C'(m') = 0$.",
+            "nextId": "t8",
+            "insight": "Tepat. Pita tumbuh tepat satu petak kosong, sehingga syarat $m' < \\mathrm{len}(C')$ tetap berlaku."
+          },
+          {
+            "label": "Tak ada yang berubah pada panjang $C$; kepala hanya berada di luar $C$.",
+            "nextId": "t8",
+            "insight": "Konfigurasi menuntut $m < \\mathrm{len}(C)$, jadi kepala tak boleh berada di luar $C$. Karena itu syarat kelima menambah satu petak $0$ di ujung."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mesin genap punya $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, dan $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Dari $\\langle \\triangleright 11110, 4, q_1 \\rangle$, konfigurasi apa yang dihasilkan?",
+        "choices": [
+          {
+            "label": "$\\langle \\triangleright 11110, 5, q_0 \\rangle$.",
+            "nextId": "t9",
+            "insight": "Benar. $C(4) = 1$, jadi $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$ berlaku. Petak $4$ tetap $1$ dan $m' = 5 < 6 = \\mathrm{len}(C)$, jadi panjang pita tetap: petak $5$ sudah berisi $0$ sejak konfigurasi awal."
+          },
+          {
+            "label": "$\\langle \\triangleright 111100, 5, q_0 \\rangle$.",
+            "nextId": "t9",
+            "insight": "Syarat kelima hanya menambah petak bila $m' = \\mathrm{len}(C)$. Di sini $m' = 5$ dan $\\mathrm{len}(\\triangleright 11110) = 6$, jadi panjang pita tetap dan hasilnya $\\langle \\triangleright 11110, 5, q_0 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Di $\\langle \\triangleright 11110, 5, q_0 \\rangle$ mesin membaca $0$ dalam keadaan $q_0$. Apa yang terjadi sekarang?",
+        "choices": [
+          {
+            "label": "$\\delta(q_0, 0)$ tak terdefinisi, jadi mesin berhenti setelah $4$ langkah.",
+            "nextId": "t10",
+            "insight": "Tepat. Run-nya $C_0, \\dots, C_4$, dan menurut naskah $M$ berhenti pada masukan $1111$ setelah $4$ langkah."
+          },
+          {
+            "label": "Mesin terus ke kanan, karena masih ada pita kosong.",
+            "nextId": "t10",
+            "insight": "Arah gerak hanya datang dari instruksi. Tak ada instruksi untuk $\\langle q_0, 0 \\rangle$, jadi tak ada langkah berikutnya: mesin berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Ketika mesin berhenti dengan $C_k = \\langle C, m, q \\rangle$, keluarannya adalah $O$ yang tidak berakhir dengan $0$ dan memenuhi $C = \\triangleright \\frown O \\frown 0^j$. Bila $C = \\triangleright 110100$, apa keluarannya?",
+        "choices": [
+          {
+            "label": "$O = 1101$, dengan $j = 2$.",
+            "nextId": "t11",
+            "insight": "Benar. Hanya deretan $0$ di ujung kanan yang dibuang. $0$ di tengah tetap bagian dari $O$."
+          },
+          {
+            "label": "$O = 111$, karena semua $0$ dibuang.",
+            "nextId": "t11",
+            "insight": "Definisi hanya membuang $0^j$ di ujung kanan. Petak $0$ di antara dua $1$ adalah bagian dari keluaran, jadi $O = 1101$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila mesin genap diberi masukan $111$, lalu bergerak ke kanan selamanya di atas petak-petak $0$, apa keluarannya?",
+        "choices": [
+          {
+            "label": "Tidak ada. Run-nya tak berhingga, tak ada $k$ tempat mesin berhenti, jadi definisi keluaran tak berlaku.",
+            "nextId": "t12",
+            "insight": "Tepat. Keluaran hanya didefinisikan untuk mesin yang berhenti. Ini berbeda dari keluaran untai kosong, yang dimiliki mesin yang berhenti dengan pita berisi $0$ semua."
+          },
+          {
+            "label": "Untai kosong, karena pita di kanan semuanya $0$.",
+            "nextId": "t12",
+            "insight": "Untai kosong adalah keluaran mesin yang berhenti dengan semua petak sesudah $\\triangleright$ berisi $0$. Mesin genap pada $111$ tidak pernah berhenti, jadi ia tak punya keluaran sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang definisi formal komputasi mesin Turing. Konfigurasi $\\langle C, m, q \\rangle$ mencatat isi pita, nomor petak yang dibaca, dan keadaan. Konfigurasi awal untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$. Satu langkah menulis $\\sigma'$ di petak $m$, menggeser kepala menurut $D$, menumbuhkan pita bila perlu, dan membiarkan petak lain. Run adalah barisan konfigurasi dari konfigurasi awal. Mesin berhenti setelah $k$ langkah bila $\\delta$ tak terdefinisi di $C_k$, dan keluarannya isi pita sesudah $\\triangleright$ tanpa deretan $0$ di ujung kanan. Di bagian berikutnya kita akan menuliskan bilangan sebagai deretan coretan, sehingga keluaran ini bisa dibaca sebagai nilai sebuah fungsi."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ratih · Rumah Batik Kliwonan",
+    "authorHandle": "@ratih_sicap",
+    "authorBio": "Delapan tahun di bengkel mesin tekstil Solo, kini pulang ke rumah batik Ibu di Kliwonan, Sragen. Merakit Si Cap, kereta cap di atas rel. Masih kalah cepat dari Pak Wakijo.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu lalu listrik padam waktu Si Cap (kereta cap rakitanku) lagi ngerjain pesanan seragam. Paginya keretanya kegeser, piringan keadaannya keputar. Potret terakhir sepupuku cuma berisi KAIN. Ternyata itu nggak cukup buat melanjutkan. Utas tentang KONFIGURASI mesin Turing:",
+        "likes": "2,1 rb",
+        "reposts": "534"
+      },
+      {
+        "index": 2,
+        "text": "1/ Si Cap itu mesin Turing beneran. Kain = pita, satu bekas cap = satu petak, kereta = kepala baca-tulis, piringan soga/nila = keadaan, kartu pasak di dinding = fungsi transisi δ. Tapi di naskah, mesin kayak gini cuma 'cara membayangkan'. Yang formal: barisan konfigurasi.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "likes": "812",
+        "reposts": "167"
+      },
+      {
+        "index": 3,
+        "text": "2/ Konfigurasi = tripel ⟨C, m, q⟩. C = isi pita dari petak paling kiri sampai petak terakhir yang nggak kosong atau pernah dikunjungi. m = nomor petak yang lagi dibaca, mulai dari 0, dan harus < len(C). q = keadaan. Tiga hal ini persis yang selalu diingat Pak Wakijo, tukang cap kami.",
+        "formula": "\\langle C, m, q \\rangle,\\; C \\in \\Sigma^*,\\; m < \\mathrm{len}(C),\\; q \\in Q",
+        "likes": "954",
+        "reposts": "203",
+        "reply": {
+          "handle": "@wakijo_ngecap",
+          "displayName": "Pak Wakijo (akun dibuatkan Bayu)",
+          "time": "3 jam lalu",
+          "text": "Kain sampai mana, aku di petak mana, cap apa di tangan. Empat puluh tahun ngecap, belum pernah butuh lebih dari itu."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Konfigurasi awal buat masukan I: ⟨▷⌢I⌢0, 1, q₀⟩. Petak 0 = penanda ujung (di kain kami: tumpal segitiga), masukan nyambung langsung sesudahnya, ditutup satu petak polos biar petak 1 selalu ada, kepala di petak 1, keadaan q₀. Album Bayu selalu dibuka pakai potret ini.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0,\\; 1,\\; q_0 \\rangle",
+        "likes": "688",
+        "reposts": "141"
+      },
+      {
+        "index": 5,
+        "text": "4/ Satu langkah: baca σ = C(m), cari δ(q, σ) = ⟨q′, σ′, D⟩, tulis σ′ di petak m, geser menurut D, ganti keadaan ke q′, petak lain TETAP. Dua kasus pinggir: ke kiri dari petak 0 = tetap di 0 (ada patok di meja kami). Lewat ujung kanan C = tambah satu petak 0 (Bayu ngurai satu petak mori).",
+        "formula": "m' = \\mathrm{len}(C) \\Rightarrow \\mathrm{len}(C') = \\mathrm{len}(C) + 1,\\; C'(m') = 0",
+        "likes": "1,3 rb",
+        "reposts": "312",
+        "reply": {
+          "handle": "@bayu_motret",
+          "displayName": "Bayu",
+          "time": "3 jam lalu",
+          "text": "Fix sekarang tiap motret aku tempel lidi kuning di petak tempat Si Cap berdiri + foto piringannya dari dekat. Album pesanan kemarin 300-an potret, hehe.",
+          "nestedReply": {
+            "handle": "@ratih_sicap",
+            "displayName": "Ratih · Rumah Batik Kliwonan",
+            "time": "2 jam lalu",
+            "text": "Dan Pak Wakijo periksa semuanya pakai jari. Nol kecurangan."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Run = barisan konfigurasi C₀, C₁, … dengan C₀ konfigurasi awal dan tiap Cᵢ menghasilkan Cᵢ₊₁. Mesin BERHENTI setelah k langkah kalau di C_k nggak ada instruksi buat keadaan dan simbol yang dibaca. Di meja kami: lampu menara bambu nyala. Listrik padam BUKAN berhenti.",
+        "formula": "C_k = \\langle C, m, q \\rangle,\\; \\delta(q, C(m)) \\text{ tak terdefinisi}",
+        "likes": "907",
+        "reposts": "188"
+      },
+      {
+        "index": 7,
+        "text": "6/ Keluaran: O, untai yang nggak diakhiri 0, dengan C = ▷⌢O⌢0ʲ. Jadi buang 0 di ujung kanan SAJA. ▷110100 → 1101. Pita kosong semua → keluaran untai kosong. Jebakan: mesin pengganda pada 1 berhenti di ▷0011, keluarannya 0011, bukan 11. Nol di depan tetap ikut.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "likes": "1,1 rb",
+        "reposts": "246"
+      },
+      {
+        "index": 8,
+        "text": "7/ Satu album lagi: mesin genap dengan 3 motif. Si Cap jalan ke kanan terus di atas mori polos, gulungan habis duluan, lampu nggak pernah nyala. Run tak berhingga = NGGAK ADA keluaran (beda sama keluaran kosong!). Albumnya kusimpan tanpa pita emas. Bagian berikutnya: bilangan unar, pesanan warung pecel.",
+        "likes": "1,5 rb",
+        "reposts": "377"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari meja cap di Kampung Batik Kliwonan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Potret kain saja hanya separuh cerita; separuh lainnya adalah di mana kau berdiri dan apa niatmu.",
+        "resonance": "Konfigurasi adalah tripel $\\langle C, m, q \\rangle$, bukan isi pita $C$ saja."
+      },
+      {
+        "number": "02",
+        "text": "Yang belum pernah disentuh tak perlu dicatat, sebab semua tahu ia polos.",
+        "resonance": "$C$ hanya memuat petak sampai petak terakhir yang tidak kosong atau pernah dikunjungi; sisanya berisi $0$."
+      },
+      {
+        "number": "03",
+        "text": "Setiap pekerjaan dimulai dari tanda di tepi, dengan langkah pertama di petak pertama.",
+        "resonance": "Konfigurasi awal untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$."
+      },
+      {
+        "number": "04",
+        "text": "Satu langkah yang jujur hanya mengubah satu petak.",
+        "resonance": "Bila $\\langle C, m, q \\rangle$ menghasilkan $\\langle C', m', q' \\rangle$, maka $C'(i) = C(i)$ untuk setiap $i \\neq m$ dengan $i < \\mathrm{len}(C)$."
+      },
+      {
+        "number": "05",
+        "text": "Yang mundur dari tepi tetap di tepi, tetapi tugasnya tetap ia kerjakan.",
+        "resonance": "Bila $D = L$ dan $m = 0$, maka $m' = 0$, sementara $\\sigma'$ tetap ditulis dan keadaan tetap menjadi $q'$."
+      },
+      {
+        "number": "06",
+        "text": "Jalan baru terbuka tepat satu petak setiap kali kau melangkah melewati ujungnya.",
+        "resonance": "Bila $m' = \\mathrm{len}(C)$, maka $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan $C'(m') = 0$."
+      },
+      {
+        "number": "07",
+        "text": "Akhir yang sah datang dari dalam perintah, bukan dari gelap di luar jendela.",
+        "resonance": "$M$ berhenti setelah $k$ langkah hanya bila $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan dan simbol di $C_k$."
+      },
+      {
+        "number": "08",
+        "text": "Buang yang polos di ujung, simpan yang polos di tengah; dan ingat, pekerjaan tanpa akhir tak meninggalkan panen.",
+        "resonance": "Keluaran $O$ memenuhi $C = \\triangleright \\frown O \\frown 0^j$ dan tidak berakhir dengan $0$; run tak berhingga tidak punya keluaran."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Mengingat Tiga Hal",
+    "subtitle": "Catatan batin seorang tukang cap tua pada malam ketika mesin rakitan keponakannya terus berjalan tanpa menyalakan lampu, di ruang cap Kampung Batik Kliwonan",
+    "paragraphs": [
+      "Malamnya sudah dingin di loyang, harus dipanaskan lagi besok, kereta itu masih jalan saja, klik-klak, klik-klak, di atas mori polos, Bayu sudah mengurai entah berapa petak, gulungan tinggal sejengkal, lampu menara itu tidak juga menyala, dulu waktu aku muda aku juga pernah begini, ngecap terus karena takut berhenti, juragan dari Solo bilang selesaikan, aku selesaikan, tapi aku selalu tahu di mana aku berdiri, petak sekian, cap kawung atau cap kembang, kainnya sampai mana, tiga itu saja, orang kira tukang cap cuma tangan, padahal kepala juga.",
+      "Anak itu, Ratih, menulis di papan pakai kapur, kurung sudut, C, m, q, katanya itu namanya konfigurasi, aku tidak tahu soal nama, yang aku tahu kalau azan aku berhenti, kalau mati lampu aku berhenti, dan besoknya aku lanjut seperti tak pernah berhenti, karena aku ingat tiga hal, dan Bayu sekarang motret lidi kuning dan piringan, bagus, dulu dia cuma motret kain, kain itu cantik tapi kain tidak tahu apa-apa, kain tidak tahu tanganku sedang pegang cap apa, kalau ke kiri dari tumpal ya mentok patok, mau ke mana lagi, tetap di situ, tapi capnya tetap ditekan, itu juga pekerjaan.",
+      "Sudah hampir tengah malam, aku cabut saja steker ini, Ratih bilang ini bukan berhenti, ini kita yang menyerah, menurut kartunya ia akan jalan selamanya, aneh juga, mesin yang tidak tahu kapan selesai, tapi ada juga tukang yang begitu, aku pernah lihat, ngecap terus padahal pesanannya sudah lewat, besok Bu Sarni potong kain yang kemarin, buang polos di ujung, yang di tengah biarkan, itu pola, album yang ini tidak usah diberi pita, biar saja di rak bawah, supaya anak-anak ingat, tidak semua pekerjaan punya ujung, dan yang tidak punya ujung tidak bisa dipanen."
+    ]
+  },
+  "song": {
+    "title": "Potret Tiap Langkah",
+    "artist": "Orkes Campursari Tepi Bengawan",
+    "album": "Almanak Komputasi Mesin Turing · Lagu Keempat",
+    "tempo": "88 BPM · Irama campursari langgam",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/konfigurasi-dan-komputasi/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi di Kliwonan bau malam merebak,",
+          "kereta di rel kuningan berjalan bergerak,",
+          "baca satu petak, tekan cap di sana,",
+          "geser satu langkah, piringan berganti warna."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Listrik padam, hujan turun semalam,",
+          "potret kain saja, semua jadi kelam,",
+          "di petak mana tadi kereta menanti,",
+          "soga atau nila, tak ada yang pasti."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ingat tiga hal, kain, petak, keadaan,",
+          "C, m, dan q, potret yang sepadan,",
+          "satu langkah satu petak berganti,",
+          "potret demi potret, album pun terisi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dari tumpal di petak nol kita bermula,",
+          "kereta di petak satu, q-nol awal segala,",
+          "mundur dari tepi, tetap di tempat juga,",
+          "lewat ujung kanan, satu petak polos terbuka."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu tak berpasak, lampu menara menyala,",
+          "panen sesudah tumpal, polos di ujung tak dibawa,",
+          "tapi ada malam gulungan terus menipis,",
+          "lampu tak menyala, album tak pernah habis."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Kain, petak, keadaan, ingatlah selalu,", "besok kita lanjutkan dari potret yang satu."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama campursari langgam, perpaduan gamelan Jawa dan alat musik Barat yang sangat hidup di Sragen, Solo, dan sekitarnya. Siter dan kendang memimpin di bait pertama, seperti bunyi klik-klak kereta cap yang teratur. Bait kedua turun ke nada rendah dengan gesekan biola yang ragu, saat listrik padam. Reff terbuka lebar dengan saron dan gong, dan tiga ketukan kendang pada kata \"kain, petak, keadaan\" menandai tiga komponen konfigurasi. Bait ketiga dimainkan lebih rapat, dan pada baris \"mundur dari tepi\" kendang berhenti sebentar, lalu kembali di ketukan yang sama, seperti kereta yang menyentuh patok dan tetap di tempat. Bridge hampir tanpa iringan, hanya suara penyanyi dan satu nada siter yang terus diulang, seperti mesin yang tak pernah berhenti. Outro ditutup dengan satu pukulan gong, tanda lampu menara akhirnya menyala."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Meja Cap, Rel, dan Menara Lampu",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan ke ruang cap sebuah rumah batik di Kliwonan, mengikuti sebuah kereta cap petak demi petak, lalu merasakan apa artinya mengingat tiga hal yang cukup untuk melanjutkan apa pun.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Bau Malam di Pagi Hari",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu masuk ke ruang cap pada pagi hari. Bau malam panas memenuhi udara, hangat dan sedikit manis. Di depanmu terbentang meja panjang beralas empuk, dan di atasnya selembar kain mori yang dibagi petak-petak. Di tepi kiri kain ada deretan segitiga, tumpal, tanda awal. Tariklah napas, dan rasakan bahwa setiap petak menunggu giliran.",
+        "sensoryCue": "Hirup bau malam panas dan rasakan hangat loyang di ujung meja.",
+        "image": "/images/konfigurasi-dan-komputasi/guided-1.webp",
+        "conceptAnchor": "Pita adalah barisan petak, dengan penanda ujung $\\triangleright$ di petak $0$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kereta yang Membaca dan Menekan",
+        "durationSeconds": 40,
+        "prompt": "Sekarang lihatlah kereta kecil dari kayu jati di atas rel kuningan. Ia berhenti di satu petak, membaca motif di bawahnya, lalu menekan capnya dengan pelan. Klik. Ia bergeser satu petak ke kanan. Klak. Piringan di atasnya berputar dari soga ke nila. Ikuti gerakannya dengan matamu, satu petak, satu napas.",
+        "sensoryCue": "Dengarkan bunyi klik-klak kereta di atas rel, teratur seperti napasmu.",
+        "conceptAnchor": "Satu langkah: baca $\\sigma = C(m)$, tulis $\\sigma'$, geser menurut $D$, ganti keadaan ke $q'$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Gelap Tiba-Tiba",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan lampu ruangan padam. Kereta berhenti di tengah kain. Dalam gelap, tanyakan pada dirimu: apa yang perlu kuingat supaya besok bisa melanjutkan persis dari sini? Biarkan tiga jawaban muncul pelan-pelan. Kainnya sampai mana. Kereta di petak mana. Piringannya menunjuk warna apa. Genggam ketiganya seperti tiga butir kelereng di telapak tanganmu.",
+        "sensoryCue": "Rasakan tiga butir kecil di telapak tangan, masing-masing satu ingatan.",
+        "conceptAnchor": "Konfigurasi $\\langle C, m, q \\rangle$: isi pita, nomor petak yang dibaca, dan keadaan."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Album yang Bertambah Halaman",
+        "durationSeconds": 45,
+        "prompt": "Lampu menyala kembali. Kereta melanjutkan, dan setiap kali ia selesai satu langkah, sebuah potret jatuh pelan ke dalam album di pangkuanmu. Potret pertama: tumpal, pola pesanan, kereta di petak satu. Potret kedua lahir dari yang pertama. Potret ketiga lahir dari yang kedua. Ketika kereta melewati ujung kain, satu petak mori polos terurai dari gulungan, dan potret berikutnya sedikit lebih panjang.",
+        "sensoryCue": "Rasakan berat album yang bertambah sedikit demi sedikit di pangkuanmu.",
+        "conceptAnchor": "Run adalah barisan $C_0, C_1, \\dots$ dengan $C_0 = \\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$ dan setiap $C_i$ menghasilkan $C_{i+1}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu Menara dan Panen Kain",
+        "durationSeconds": 45,
+        "prompt": "Di ujung kanan meja, sebuah menara bambu berdiri. Bayangkan kartu perintah tak lagi punya pasak untuk petak yang sedang dibaca kereta. Kereta diam, dan lampu menara menyala lembut. Kain itu kini terbentang di depanmu. Potonglah dengan gunting khayalan: mulai sesudah tumpal, buang hanya mori polos di ujung kanan, biarkan yang polos di tengah. Lalu bayangkan, di kejauhan, kain lain yang terus terurai di atas tanggul sungai menuju kabut, tanpa lampu yang menyala. Kain itu tak punya panen. Tarik napas panjang, dan kembalilah perlahan.",
+        "sensoryCue": "Rasakan cahaya hangat lampu menara di wajahmu, lalu sejuk kabut sungai di kejauhan.",
+        "conceptAnchor": "Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi; keluaran $O$ memenuhi $C = \\triangleright \\frown O \\frown 0^j$; run tak berhingga tak punya keluaran."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang konfigurasi dan komputasi mesin Turing: apa yang dicatat sebuah konfigurasi, mengapa posisi kepala dan keadaan perlu, cara menulis konfigurasi awal, enam syarat langkah tunggal, kasus ujung kiri dan ujung kanan pita, run, kapan mesin berhenti, cara memungut keluaran, jebakan-jebakan yang lazim, dan hubungannya dengan rekaman komputasi di Bab 30.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu konfigurasi mesin Turing?",
+        "answer": "Konfigurasi adalah catatan lengkap keadaan sebuah komputasi pada satu saat. Untuk mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, konfigurasi adalah tripel $\\langle C, m, q \\rangle$ dengan $C \\in \\Sigma^*$ isi pita, $m \\in \\mathbb{N}$ nomor petak yang dibaca dengan $m < \\mathrm{len}(C)$, dan $q \\in Q$ keadaan mesin.",
+        "formula": "\\langle C, m, q \\rangle"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita butuh definisi formal, padahal gambar pita dan kepala sudah jelas?",
+        "answer": "Pita, kepala, dan program hanyalah cara intuitif untuk membayangkan komputasi. Untuk menyatakan dengan tepat apa yang dihitung sebuah mesin, misalnya untuk membuktikan sesuatu tentang semua mesin, kita butuh benda matematis. Naskah mendefinisikan komputasi sebagai barisan konfigurasi, dan setiap konfigurasi adalah tripel berhingga."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa yang dimuat C, dan mengapa ia berhingga padahal pita tak berujung?",
+        "answer": "$C$ memuat simbol semua petak dari petak paling kiri sampai petak terakhir yang tidak kosong atau yang pernah dikunjungi kepala. Pada setiap saat, hanya berhingga banyak petak yang pernah ditulisi atau dikunjungi; semua petak sesudahnya berisi $0$. Jadi bagian yang perlu dicatat selalu berhingga.",
+        "formula": "C \\in \\Sigma^*"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan sebuah mesin Turing dikatakan berhenti?",
+        "answer": "$M$ berhenti pada masukan $I$ setelah $k$ langkah bila konfigurasi ke-$k$ run-nya, $C_k = \\langle C, m, q \\rangle$, membaca simbol $\\sigma = C(m)$ dan $\\delta(q, \\sigma)$ tidak terdefinisi. Tak ada instruksi, jadi tak ada konfigurasi berikutnya.",
+        "formula": "\\delta(q, C(m)) \\text{ tak terdefinisi}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca ⟨▷ ⌢ I ⌢ 0, 1, q₀⟩?",
+        "answer": "Itu konfigurasi awal untuk masukan $I$. Komponen pertama, $\\triangleright \\frown I \\frown 0$, adalah penanda ujung $\\triangleright$ yang disambung dengan untai masukan $I$, lalu satu simbol kosong $0$. Komponen kedua, $1$, berarti kepala membaca petak $1$, petak pertama masukan. Komponen ketiga, $q_0$, adalah keadaan awal. Contoh: untuk $I = 101$, konfigurasi awalnya $\\langle \\triangleright 1010, 1, q_0 \\rangle$.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0,\\; 1,\\; q_0 \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti Σ* dan len(C)?",
+        "answer": "$\\Sigma^*$ adalah himpunan semua barisan berhingga simbol dari abjad $\\Sigma$, termasuk barisan kosong. $\\mathrm{len}(C)$ adalah panjang barisan $C$, yaitu banyaknya simbol di dalamnya. Simbol-simbolnya bernomor $C(0), C(1), \\dots, C(\\mathrm{len}(C) - 1)$.",
+        "formula": "C \\in \\Sigma^*,\\quad C = C(0) \\cdots C(\\mathrm{len}(C) - 1)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa saja enam syarat \"menghasilkan dalam satu langkah\"?",
+        "answer": "$\\langle C, m, q \\rangle$ menghasilkan $\\langle C', m', q' \\rangle$ bila: (1) $C(m) = \\sigma$; (2) $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$; (3) $C'(m) = \\sigma'$; (4) $m' = m - 1$ atau $0$ bila $D = L$ (tergantung $m > 0$), $m + 1$ bila $D = R$, $m$ bila $D = N$; (5) bila $m' = \\mathrm{len}(C)$, maka $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan $C'(m') = 0$, dan bila tidak, panjangnya sama; (6) $C'(i) = C(i)$ untuk $i < \\mathrm{len}(C)$, $i \\neq m$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti 0ʲ dalam definisi keluaran?",
+        "answer": "$0^j$ adalah barisan $j$ buah simbol $0$. Misalnya $0^3 = 000$ dan $0^0$ adalah barisan kosong. Dalam $C = \\triangleright \\frown O \\frown 0^j$, ia adalah deretan $0$ yang dibuang dari ujung kanan isi pita untuk memperoleh keluaran $O$.",
+        "formula": "0^3 = 000,\\qquad 0^0 = \\text{barisan kosong}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana konfigurasi berhubungan dengan gambar pita bersubskrip di bagian sebelumnya?",
+        "answer": "Di bagian Menggambarkan Mesin Turing, naskah menulis $\\triangleright 1_0 111 0 \\ldots$ untuk menyatakan bahwa mesin dalam keadaan $q_0$ membaca $1$ yang pertama. Dalam bahasa konfigurasi, ini $\\langle \\triangleright 11110, 1, q_0 \\rangle$: subskrip menunjukkan sekaligus posisi kepala dan keadaan, sedangkan dari deretan $0 \\ldots$ di ujung, $C$ hanya mencatat satu $0$ sesudah masukan (dari konfigurasi awal) dan petak yang pernah dikunjungi.",
+        "formula": "\\triangleright 1_0 111 0 \\ldots \\;\\leftrightarrow\\; \\langle \\triangleright 11110, 1, q_0 \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah isi pita saja sudah cukup untuk melanjutkan komputasi?",
+        "answer": "Tidak. Instruksi yang berlaku ditentukan oleh pasangan keadaan dan simbol yang dibaca, $\\langle q, C(m) \\rangle$. Isi pita yang sama dengan posisi kepala atau keadaan yang berbeda bisa membawa ke langkah yang berbeda. Pada mesin genap, membaca $0$ dalam keadaan $q_0$ menghentikan mesin, sedangkan membaca $0$ dalam keadaan $q_1$ tidak."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kepala mulai di petak 0 atau petak 1?",
+        "answer": "Petak $1$. Petak $0$ berisi penanda ujung $\\triangleright$, dan masukan dimulai di petak $1$. Konfigurasi awal $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$ menempatkan kepala di petak paling kiri dari masukan, tepat di kanan penanda ujung."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau mesin disuruh bergerak ke kiri di petak 0, apakah ia berhenti atau rusak?",
+        "answer": "Tidak keduanya. Naskah menetapkan: bila $D = L$ dan $m = 0$, maka $m' = 0$. Kepala tetap di petak $0$, tetapi langkahnya tetap terjadi: $\\sigma'$ ditulis di petak $0$ dan keadaan menjadi $q'$. Mesin hanya berhenti bila $\\delta$ tak terdefinisi.",
+        "formula": "D = L,\\; m = 0 \\;\\Rightarrow\\; m' = 0"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah keluaran membuang semua simbol 0?",
+        "answer": "Tidak. Hanya deretan $0$ di ujung kanan yang dibuang. Bila $C = \\triangleright 110100$, keluarannya $1101$, dengan $0$ di tengah tetap ada. Bila $C = \\triangleright 0011$, keluarannya $0011$: $0$ di depan pun tetap bagian dari keluaran.",
+        "formula": "\\triangleright 110100 \\mapsto 1101, \\qquad \\triangleright 0011 \\mapsto 0011"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apa bedanya keluaran kosong dengan tidak punya keluaran?",
+        "answer": "Mesin yang berhenti dengan semua petak sesudah $\\triangleright$ berisi $0$ punya keluaran, yaitu untai kosong. Mesin yang tak pernah berhenti tak punya keluaran sama sekali, karena definisi keluaran hanya berlaku bila ada $k$ tempat mesin berhenti. Mesin genap pada $111$ termasuk jenis kedua."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa padanan konfigurasi di meja cap Kliwonan?",
+        "answer": "Potret tiga bagian buatan Bayu: kain dari tumpal sampai petak terjauh yang pernah disentuh Si Cap (isi pita $C$), lidi kuning di petak tempat kereta berdiri dengan nomornya di buku catatan (posisi $m$), dan piringan keadaan soga atau nila (keadaan $q$). Tiga hal yang sama selalu diingat Pak Wakijo setiap kali berhenti ngecap."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Mengapa listrik padam bukan \"berhenti\" dalam arti definisi?",
+        "answer": "Karena berhenti didefinisikan dari dalam mesin: $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan dan simbol yang dibaca. Listrik padam, atau Pak Wakijo yang mencabut steker, adalah gangguan dari luar yang tidak tercatat dalam run. Menurut kartu perintahnya, mesin itu masih punya langkah berikutnya. Di meja cap, hanya lampu menara yang menandai berhenti yang sah."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah setiap konfigurasi punya tepat satu konfigurasi berikutnya?",
+        "answer": "Paling banyak satu. Bila $\\delta(q, C(m))$ terdefinisi, keenam syarat menentukan $\\langle C', m', q' \\rangle$ secara tunggal; bila tak terdefinisi, tidak ada konfigurasi berikutnya. Akibatnya setiap masukan punya tepat satu run. Kesimpulan ini tidak ditulis eksplisit di naskah, tetapi langsung mengikuti dari definisinya (pengayaan)."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan masukan kosong?",
+        "answer": "Naskah sudah menyiapkannya: konfigurasi awal selalu diakhiri satu $0$, jadi bila $I$ kosong, konfigurasi awalnya $\\langle \\triangleright 0, 1, q_0 \\rangle$. Kepala tetap mulai di petak $1$, yang kosong, dan syarat $m < \\mathrm{len}(C)$ terpenuhi karena $\\mathrm{len}(\\triangleright 0) = 2$. Tanpa $0$ itu, isi pitanya hanya $\\triangleright$ dan petak $1$ tidak tercatat sama sekali; itulah alasan naskah menambahkannya.",
+        "formula": "I \\text{ kosong}: \\;\\langle \\triangleright 0, 1, q_0 \\rangle"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan rekaman komputasi di Bab 30?",
+        "answer": "Di Bab 30 kamu bertemu rekaman komputasi dalam versi fungsi rekursif: sandi $s$ dengan $T(e, x, s)$ yang mencatat seluruh komputasi yang berhenti. Bagian ini memberi isi tepatnya untuk model mesin pita: rekaman adalah run berhingga $C_0, \\dots, C_k$ yang berhenti, dan keluaran dibaca dari $C_k$. Komputasi yang tak berhenti punya run tak berhingga dan tak punya rekaman."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Dari mana istilah \"konfigurasi\" berasal?",
+        "answer": "Dari Alan Turing sendiri. Dalam makalahnya tahun 1936, \"On Computable Numbers\", Turing menyebut keadaan internal mesin \"m-configuration\", menyebut pasangan m-configuration dan simbol yang dibaca \"configuration\", dan menyebut gabungan nomor petak yang dibaca, seluruh isi pita, dan m-configuration \"complete configuration\". Konfigurasi dalam naskah ini adalah versi modern dari \"complete configuration\" itu, dengan istilah keadaan untuk yang dulu disebut m-configuration."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang konfigurasi dan komputasi, bagian dari bab Turing Machine Computations di Open Logic: pengantar tentang komputasi sebagai barisan konfigurasi, definisi konfigurasi, konfigurasi awal, syarat menghasilkan dalam satu langkah, serta definisi run, berhenti, dan keluaran. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, contoh-contoh penelusuran, mengapa pita tumbuh satu petak, ketunggalan langkah, catatan tentang masukan kosong, tautan ke Bab 30, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Konfigurasi dan Komputasi",
+        "body": "Ingat kembali penelusuran konfigurasi mesin genap sebelumnya. Mekanisme khayalan yang terdiri atas pita, kepala baca-tulis, dan program mesin Turing sebenarnya hanyalah cara intuitif untuk membayangkan apa itu komputasi mesin Turing. Secara formal, kita dapat mendefinisikan komputasi sebuah mesin Turing pada suatu masukan sebagai barisan konfigurasi, dan sebuah konfigurasi pada gilirannya adalah sebuah barisan simbol (sesuai dengan isi pita pada suatu titik dalam komputasi), sebuah bilangan yang menunjukkan posisi kepala baca-tulis, dan sebuah keadaan. Dengan bahan-bahan ini, kita dapat mendefinisikan apa yang dihitung mesin Turing $M$ pada suatu masukan."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Konfigurasi",
+        "body": "Sebuah konfigurasi mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah tripel $\\langle C, m, q \\rangle$ dengan\n1. $C \\in \\Sigma^*$ sebuah barisan berhingga simbol dari $\\Sigma$,\n2. $m \\in \\mathbb{N}$ sebuah bilangan $< \\mathrm{len}(C)$, dan\n3. $q \\in Q$.\nSecara intuitif, barisan $C$ adalah isi pita (simbol semua petak dari petak paling kiri sampai petak terakhir yang tidak kosong atau yang pernah dikunjungi), $m$ adalah nomor petak yang sedang dibaca kepala baca-tulis (dimulai dengan $0$ sebagai nomor petak paling kiri), dan $q$ adalah keadaan mesin saat itu.",
+        "formula": "\\langle C, m, q \\rangle, \\quad C \\in \\Sigma^*,\\; m \\in \\mathbb{N},\\; m < \\mathrm{len}(C),\\; q \\in Q"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Masukan dan Konfigurasi Awal",
+        "body": "Calon masukan sebuah mesin Turing adalah barisan simbol, biasanya barisan yang menyandikan sebuah bilangan dalam bentuk tertentu. Konfigurasi awal mesin Turing adalah konfigurasi tempat kita mulai menjalankan mesin Turing pada masukan itu: pita berisi penanda ujung pita yang langsung diikuti masukan yang ditulis di petak-petak sebelah kanannya, kepala baca-tulis membaca petak paling kiri dari masukan (yaitu petak di sebelah kanan penanda ujung kiri), dan mekanismenya berada di keadaan awal yang ditetapkan, $q_0$."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Konfigurasi Awal",
+        "body": "Konfigurasi awal $M$ untuk masukan $I \\in \\Sigma^*$ adalah\n$\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0,\\; 1,\\; q_0 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Lambang ⌢",
+        "body": "Lambang $\\frown$ adalah lambang penyambungan (concatenation): untai masukan dimulai tepat di sebelah kanan penanda ujung kiri. Simbol $0$ terakhir memastikan petak $1$ ada walaupun masukannya kosong."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Menghasilkan dalam Satu Langkah",
+        "body": "Kita katakan bahwa konfigurasi $\\langle C, m, q \\rangle$ menghasilkan konfigurasi $\\langle C', m', q' \\rangle$ dalam satu langkah (menurut $M$) jika dan hanya jika\n1. simbol ke-$m$ dari $C$ adalah $\\sigma$,\n2. himpunan instruksi $M$ menetapkan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$,\n3. simbol ke-$m$ dari $C'$ adalah $\\sigma'$, dan\n4. (a) $D = L$ dan $m' = m - 1$ bila $m > 0$, sedangkan bila tidak $m' = 0$, atau (b) $D = R$ dan $m' = m + 1$, atau (c) $D = N$ dan $m' = m$,\n5. jika $m' = \\mathrm{len}(C)$, maka $\\mathrm{len}(C') = \\mathrm{len}(C) + 1$ dan simbol ke-$m'$ dari $C'$ adalah $0$; jika tidak, $\\mathrm{len}(C') = \\mathrm{len}(C)$,\n6. untuk semua $i$ dengan $i < \\mathrm{len}(C)$ dan $i \\neq m$, $C'(i) = C(i)$.",
+        "formula": "C(m) = \\sigma,\\;\\; \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle,\\;\\; C'(m) = \\sigma'"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Run, Berhenti, dan Keluaran",
+        "body": "Sebuah run $M$ pada masukan $I$ adalah barisan $C_i$ konfigurasi $M$, dengan $C_0$ konfigurasi awal $M$ untuk masukan $I$, dan setiap $C_i$ menghasilkan $C_{i+1}$ dalam satu langkah.\nKita katakan bahwa $M$ berhenti pada masukan $I$ setelah $k$ langkah bila $C_k = \\langle C, m, q \\rangle$, simbol ke-$m$ dari $C$ adalah $\\sigma$, dan $\\delta(q, \\sigma)$ tidak terdefinisi. Dalam hal itu, keluaran $M$ untuk masukan $I$ adalah $O$, dengan $O$ sebuah untai simbol yang tidak berakhir dengan $0$ sedemikian sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. ($0^j$ adalah barisan $j$ buah $0$.)",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Bentuk Keluaran",
+        "body": "Menurut definisi ini, keluaran $O$ dari $M$ selalu berakhir dengan simbol selain $0$, atau, bila pada saat $k$ seluruh pita berisi $0$ (kecuali $\\triangleright$ di paling kiri), $O$ adalah untai kosong."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Lambang",
+        "body": "(Tambahan penyusun.) $\\langle C, m, q \\rangle$ dibaca \"konfigurasi dengan isi pita $C$, kepala di petak $m$, keadaan $q$\". $\\Sigma^*$ dibaca \"sigma bintang\", himpunan semua untai berhingga atas $\\Sigma$. $\\mathrm{len}(C)$ dibaca \"panjang $C$\". $C(i)$ adalah simbol ke-$i$ dari $C$, mulai dari $C(0)$. $\\triangleright \\frown I \\frown 0$ dibaca \"penanda ujung disambung $I$, disambung $0$\". $L$, $R$, $N$ adalah kiri, kanan, dan tidak bergerak. $0^j$ dibaca \"nol pangkat $j$\" tetapi artinya $j$ buah nol berjajar, bukan perpangkatan bilangan. Dalam naskah, $0$ adalah simbol kosong dan $1$ adalah coretan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Genap pada Empat Coretan",
+        "body": "(Tambahan penyusun.) Mesin genap: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Run pada masukan $1111$:\n$C_0 = \\langle \\triangleright 11110, 1, q_0 \\rangle$,\n$C_1 = \\langle \\triangleright 11110, 2, q_1 \\rangle$,\n$C_2 = \\langle \\triangleright 11110, 3, q_0 \\rangle$,\n$C_3 = \\langle \\triangleright 11110, 4, q_1 \\rangle$,\n$C_4 = \\langle \\triangleright 11110, 5, q_0 \\rangle$.\nDari $C_3$ ke $C_4$, $m' = 5 < 6 = \\mathrm{len}(\\triangleright 11110)$, jadi syarat kelima tidak menambah petak: petak $5$ sudah berisi $0$ sejak konfigurasi awal. Di $C_4$, $C(5) = 0$ dan $\\delta(q_0, 0)$ tak terdefinisi, jadi $M$ berhenti setelah $4$ langkah. Karena $\\triangleright 11110 = \\triangleright \\frown 1111 \\frown 0^1$, keluarannya $1111$.",
+        "formula": "C_4 = \\langle \\triangleright 11110, 5, q_0 \\rangle,\\quad O = 1111"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Genap pada Tiga Coretan",
+        "body": "(Tambahan penyusun.) Run pada masukan $111$: $\\langle \\triangleright 1110, 1, q_0 \\rangle$, $\\langle \\triangleright 1110, 2, q_1 \\rangle$, $\\langle \\triangleright 1110, 3, q_0 \\rangle$, $\\langle \\triangleright 1110, 4, q_1 \\rangle$, $\\langle \\triangleright 11100, 5, q_1 \\rangle$, $\\langle \\triangleright 111000, 6, q_1 \\rangle$, dan seterusnya. Sejak $C_3$, setiap langkah memakai $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ dan menambah satu $0$. Secara umum $C_{n} = \\langle \\triangleright 111\\,0^{n-2}, n + 1, q_1 \\rangle$ untuk $n \\geq 3$. Tak ada $k$ dengan $\\delta$ tak terdefinisi di $C_k$, jadi $M$ tidak berhenti dan tak punya keluaran untuk masukan ini.",
+        "formula": "C_n = \\langle \\triangleright 111\\,0^{n-2},\\; n + 1,\\; q_1 \\rangle \\quad (n \\geq 3)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Ke Kiri dari Petak 0",
+        "body": "(Tambahan penyusun.) Ambil mesin dengan $\\delta(q_0, 1) = \\langle q_1, 1, L \\rangle$ dan $\\delta(q_1, \\triangleright) = \\langle q_2, \\triangleright, L \\rangle$, tanpa instruksi lain. Pada masukan $1$: $C_0 = \\langle \\triangleright 10, 1, q_0 \\rangle$, $C_1 = \\langle \\triangleright 10, 0, q_1 \\rangle$, dan karena $m = 0$ dan $D = L$, $C_2 = \\langle \\triangleright 10, 0, q_2 \\rangle$. Di $C_2$ tak ada instruksi untuk $\\langle q_2, \\triangleright \\rangle$, jadi mesin berhenti setelah $2$ langkah dengan keluaran $1$, karena $\\triangleright 10 = \\triangleright \\frown 1 \\frown 0^1$. Perhatikan bahwa langkah kedua tetap terjadi walaupun kepala tidak berpindah.",
+        "formula": "\\langle \\triangleright 10, 0, q_1 \\rangle \\;\\to\\; \\langle \\triangleright 10, 0, q_2 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Pengganda pada Satu Coretan",
+        "body": "(Tambahan penyusun.) Mesin pengganda dari bagian Menggambarkan Mesin Turing punya $\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$, $\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, R \\rangle$, $\\delta(q_3, 0) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_5, 0, L \\rangle$, $\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, 0) = \\langle q_0, 0, R \\rangle$. Pada masukan $1$:\n$\\langle \\triangleright 10, 1, q_0 \\rangle$, $\\langle \\triangleright 00, 2, q_1 \\rangle$, $\\langle \\triangleright 000, 3, q_2 \\rangle$, $\\langle \\triangleright 0010, 4, q_3 \\rangle$, $\\langle \\triangleright 0011, 3, q_3 \\rangle$, $\\langle \\triangleright 0011, 2, q_4 \\rangle$, $\\langle \\triangleright 0011, 1, q_5 \\rangle$, $\\langle \\triangleright 0011, 2, q_0 \\rangle$.\nDi konfigurasi terakhir mesin membaca $0$ dalam keadaan $q_0$, dan $\\delta(q_0, 0)$ tak terdefinisi. Jadi mesin berhenti setelah $7$ langkah, dan karena $\\triangleright 0011 = \\triangleright \\frown 0011 \\frown 0^0$, keluarannya menurut definisi adalah $0011$.",
+        "formula": "C_7 = \\langle \\triangleright 0011, 2, q_0 \\rangle,\\quad O = 0011"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Pita Tumbuh Tepat Satu Petak",
+        "body": "(Tambahan penyusun.) Karena $m < \\mathrm{len}(C)$ dan kepala bergeser paling jauh satu petak, posisi baru memenuhi $m' \\leq m + 1 \\leq \\mathrm{len}(C)$. Jadi kepala hanya bisa keluar dari $C$ dengan tiba tepat di petak $\\mathrm{len}(C)$. Syarat kelima menambah tepat satu petak berisi $0$ untuk kasus itu, sehingga $m' < \\mathrm{len}(C')$. Bersama syarat-syarat lain, ini menjamin bahwa yang dihasilkan sebuah konfigurasi dalam satu langkah selalu konfigurasi lagi. Simbol yang ditambahkan adalah $0$ karena petak yang belum pernah dikunjungi memang kosong."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Satu Konfigurasi, Paling Banyak Satu Penerus",
+        "body": "(Tambahan penyusun.) Karena $\\delta$ adalah fungsi parsial, untuk setiap konfigurasi $\\langle C, m, q \\rangle$ ada paling banyak satu $\\langle C', m', q' \\rangle$ yang dihasilkannya dalam satu langkah: $\\sigma = C(m)$ menentukan $\\delta(q, \\sigma)$, yang memberi $q'$, $\\sigma'$, dan $D$; $D$ memberi $m'$; dan syarat 3, 5, dan 6 menentukan setiap simbol $C'$. Akibatnya, untuk setiap masukan $I$ ada tepat satu run, berhingga bila $M$ berhenti dan tak berhingga bila tidak. Inilah sebabnya kita boleh berbicara tentang \"keluaran\" mesin, bukan \"salah satu keluaran\"."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Masukan Kosong dan Penanda yang Ditimpa",
+        "body": "(Tambahan penyusun.) Dua hal kecil. Pertama, mengapa konfigurasi awal diakhiri satu $0$? Bila $I$ untai kosong dan $0$ itu tidak ada, isi pitanya hanya $\\triangleright$, panjangnya $1$, sehingga petak $1$ tidak tercatat dan syarat $m < \\mathrm{len}(C)$ dilanggar. Dengan $0$ tambahan, konfigurasi awalnya $\\langle \\triangleright 0, 1, q_0 \\rangle$: kepala di petak $1$ yang kosong. Untuk masukan yang tidak kosong, $0$ itu hanya petak kosong pertama sesudah masukan, yang memang ada di pita. Kedua, naskah membolehkan mesin menimpa $\\triangleright$. Definisi keluaran $C = \\triangleright \\frown O \\frown 0^j$ mengandaikan petak $0$ masih berisi $\\triangleright$ saat mesin berhenti; karena itu naskah menyarankan agar mesin dirancang dengan hati-hati supaya tidak menimpa $\\triangleright$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tautan ke Rekaman Komputasi di Bab 30",
+        "body": "(Tambahan penyusun.) Di bab Teori Komputabilitas, rekaman komputasi adalah catatan lengkap sebuah komputasi yang berhenti, dengan sandi $s$ yang memenuhi relasi rekursif primitif $T(e, x, s)$, dan $U(s)$ membaca keluarannya. Bagian ini memberi isi tepatnya untuk model mesin pita: rekaman adalah run berhingga $C_0, \\dots, C_k$ yang berhenti, dan keluarannya dibaca dari $C_k$ dengan $C = \\triangleright \\frown O \\frown 0^j$. Karena setiap konfigurasi berhingga dan setiap langkah ditentukan oleh enam syarat yang bisa diperiksa, memeriksa apakah sebuah barisan konfigurasi adalah run yang berhenti adalah pekerjaan mekanis."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sejarah",
+        "body": "(Tambahan penyusun.) Istilah konfigurasi berasal dari Alan Turing sendiri. Dalam makalah \"On Computable Numbers, with an Application to the Entscheidungsproblem\" (1936), Turing menyebut keadaan internal mesinnya \"m-configuration\", menyebut pasangan m-configuration dan simbol yang dibaca \"configuration\", dan menyebut gabungan nomor petak yang dibaca, seluruh isi pita, dan m-configuration \"complete configuration\". Konfigurasi dalam naskah ini adalah \"complete configuration\" milik Turing, dituliskan sebagai tripel."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Mesin Genap pada Dua Coretan",
+        "body": "(Tambahan penyusun.) Tuliskan run mesin genap pada masukan $11$, mulai dari konfigurasi awalnya. Setelah berapa langkah mesin berhenti, dan apa keluarannya?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Memungut Keluaran",
+        "body": "(Tambahan penyusun.) Andaikan sebuah mesin berhenti dengan isi pita $C$ berikut. Tentukan $O$ dan $j$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk setiap kasus: (a) $C = \\triangleright 1010$; (b) $C = \\triangleright 0$; (c) $C = \\triangleright 01000$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Hasilnya Selalu Konfigurasi",
+        "body": "(Tambahan penyusun.) Buktikan: bila $\\langle C, m, q \\rangle$ adalah konfigurasi dan ia menghasilkan $\\langle C', m', q' \\rangle$ dalam satu langkah, maka $m' < \\mathrm{len}(C')$. Petunjuk: bedakan kasus $m' < \\mathrm{len}(C)$ dan $m' = \\mathrm{len}(C)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Meja Cap di Kampung Batik Kliwonan",
+        "body": "(Tambahan penyusun.) Di cerita bagian ini, Ratih merakit Si Cap, kereta cap jati-kuningan yang berjalan di atas rel sepanjang meja cap di rumah batik ibunya di Kliwonan, Sragen. Kain mori adalah pita, satu bekas cap adalah satu petak, tumpal di tepi kiri adalah $\\triangleright$ di petak $0$, mori polos adalah $0$, piringan soga dan nila adalah keadaan, dan kartu perintah berpasak adalah $\\delta$. Ketika listrik padam, potret kain saja ternyata tak cukup untuk melanjutkan; Pak Wakijo mengingatkan tiga hal yang selalu ia ingat, yaitu $\\langle C, m, q \\rangle$. Album potret Bayu adalah run, lampu menara bambu menandai berhenti, dan potongan kain Bu Sarni tanpa mori polos di ujung kanan adalah keluaran $O$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Configurations and Computations}\n\n\\begin{explain}\nRecall tracing through the configurations of the even machine earlier.\nThe imaginary mechanism consisting of tape, read/write head, and\nTuring machine program is really just an intuitive way of visualizing\nwhat a Turing machine computation is.  Formally, we can define the\ncomputation of a Turing machine on a given input as a sequence of\n\\emph{configurations}---and a configuration in turn is a sequence of\nsymbols (corresponding to the contents of the tape at a given point in\nthe computation), a number indicating the position of the read/write\nhead, and a state. Using these, we can define what the Turing\nmachine~$M$ computes on a given input.\n\\end{explain}\n\n\\begin{defn}[Configuration]\nA \\emph{configuration} of Turing machine $M = \\tuple{Q, \\Sigma, q_0,\n\\delta}$ is a triple $\\tuple{C, m, q}$ where\n\\begin{enumerate}\n\\item $C \\in \\Sigma^*$ is a finite sequence of symbols from $\\Sigma$,\n\\item $m \\in \\Nat$ is a number $< \\len{C}$, and\n\\item $q \\in Q$\n\\end{enumerate}\nIntuitively, the sequence~$C$ is the content of the tape (symbols of\nall squares from the leftmost square to the last non-blank or\npreviously visited square), $m$~is the number of the square the\nread/write head is scanning (beginning with $0$ being the number of\nthe leftmost square), and $q$ is the current state of the machine.\n\\end{defn}\n\n\\begin{explain}\nThe potential input for a Turing machine is a sequence of symbols,\nusually a sequence that encodes a number in some form.  The initial\nconfiguration of the Turing machine is that configuration in which we\nstart the Turing machine to work on that input: the tape contains the\ntape end marker immediately followed by the input written on the\nsquares to the right, the read/write head is scanning the leftmost\nsquare of the input (i.e., the square to the right of the left end\nmarker), and the mechanism is in the designated start state~$q_0$.\n\\end{explain}\n\n\\begin{defn}[Initial configuration]\nThe \\emph{initial configuration} of $M$ for input $I \\in \\Sigma^*$ is\n\\[\n\\tuple{\\TMendtape \\frown I \\frown \\TMblank, 1, q_0}.\n\\]\n\\end{defn}\n\n\\begin{explain}\nThe~$\\frown$ symbol is for \\emph{concatenation}---the input string\nbegins immediately to the right of the left end marker. The\nfinal~$\\TMblank$ makes sure that square~$1$ exists even if the input is\nempty.\n\\end{explain}\n\n\\begin{defn}\nWe say that a configuration $\\tuple{C, m, q}$ \\emph{yields the\nconfiguration $\\tuple{C', m', q'}$ in one step} (according to~$M$),\niff\n\\begin{enumerate}\n\\item the $m$-th symbol of $C$ is $\\sigma$,\n\\item the instruction set of $M$ specifies $\\delta(q, \\sigma) =\n  \\tuple{q', \\sigma', D}$,\n\\item the $m$-th symbol of $C'$ is $\\sigma'$, and \n\\item\n\\begin{enumerate}\n\\item $D = L$ and $m' = m - 1$ if $m>0$, otherwise $m'=0$, or\n\\item $D = R$ and $m' = m + 1$, or\n\\item $D = N$ and $m' = m$,\n\\end{enumerate}\n\\item if $m' = \\len{C}$, then $\\len{C'} = \\len{C} + 1$ and the $m'$-th\n  symbol of $C'$ is~$\\TMblank$. Otherwise $\\len{C'}=\\len{C}$.\n\\item for all $i$ such that $i < \\len{C}$ and $i \\neq m$, $C'(i) = C(i)$,\n\\end{enumerate}\n\\end{defn}\n\n\\begin{defn}\\ollabel{defn:run-output}\nA \\emph{run of $M$ on input~$I$} is a sequence $C_i$ of configurations\nof $M$, where $C_0$ is the initial configuration of $M$ for input~$I$,\nand each $C_i$ yields $C_{i+1}$ in one step.\n\nWe say that $M$ \\emph{halts on input $I$ after $k$ steps} if $C_k =\n\\tuple{C, m, q}$, the $m$th symbol of~$C$ is~$\\sigma$, and $\\delta(q,\n\\sigma)$ is undefined.  In that case, the \\emph{output} of~$M$ for\ninput~$I$ is~$O$, where $O$ is a string of symbols not ending\nin~$\\TMblank$ such that $C = \\TMendtape \\concat O \\concat \\TMblank^j$\nfor some~$j \\in \\Nat$. ($\\TMblank^j$ is a sequence of $j$ $\\TMblank$'s.)\n\\end{defn}\n\n\\begin{explain}\nAccording to this definition, the output~$O$ of~$M$ always \nends in a symbol other than~$\\TMblank$, or, if at time~$k$ the entire\ntape is filled with~$\\TMblank$ (except for the leftmost~$\\TMendtape$),\n$O$~is the empty string.\n\\end{explain}",
+    "sourceExcerpts": [
+      {
+        "heading": "Configurations and Computations",
+        "text": "Tape, head, and program are an intuitive way of picturing a computation. Formally, a computation on an input is a sequence of configurations, each made of the tape contents, the head position, and a state.",
+        "formula": "\\langle C, m, q \\rangle"
+      },
+      {
+        "heading": "Initial Configuration",
+        "text": "For input I, the machine starts with the end-of-tape marker followed by I and one blank, the head on square 1, and state q0; the blank makes sure square 1 exists even for empty input.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle"
+      },
+      {
+        "heading": "Yielding in One Step",
+        "text": "One step writes the new symbol on the scanned square, moves the head according to the instruction (staying at 0 when moving left from square 0), adds a blank square when the head moves past the end, and leaves every other square unchanged.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle"
+      },
+      {
+        "heading": "Runs, Halting, and Output",
+        "text": "A run starts at the initial configuration; the machine halts after k steps when no instruction applies at the k-th configuration, and the output is the tape after the marker with trailing blanks removed.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j"
+      }
+    ]
+  }
+}

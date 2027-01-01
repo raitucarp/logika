@@ -1,0 +1,1586 @@
+{
+  "sectionId": "tur-und-uni",
+  "slug": "mesin-turing-universal",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "ketakterputusan",
+  "title": "Gamolan yang Bisa Menjadi Mesin Mana Saja",
+  "originalTitle": "Universal Turing Machines",
+  "texPath": "content/turing-machines/undecidability/universal-tm.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/undecidability/universal-tm.tex",
+  "concepts": [
+    {
+      "id": "mtu-recap",
+      "kind": "Penjelasan",
+      "label": "Setiap Mesin Punya Deskripsi Berhingga",
+      "formula": "s_M = \\langle |Q|, Q, |\\Sigma|, \\Sigma, q_0, \\dots, \\langle q, \\sigma, q', \\sigma', d \\rangle, \\dots \\rangle \\in (\\mathbb{Z}^+)^*",
+      "summary": "Di bagian sebelumnya, setiap mesin Turing dibakukan sehingga keadaan dan simbolnya berupa bilangan bulat positif ($\\triangleright$ menjadi $1$, $0$ menjadi $2$, $1$ menjadi $3$). Mesin itu lalu dideskripsikan oleh barisan berhingga bilangan bulat positif: banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbol-simbolnya, keadaan awal, lalu semua lima-an $\\langle q, \\sigma, q', \\sigma', d \\rangle$ dari fungsi transisinya. Himpunan semua deskripsi seperti ini terbilang.",
+      "connectionNote": "Di bengkel Tamong Darwis di Liwa, setiap kotak gamolan pita sudah ditulis Ayu sebagai satu deret pasak di bilah catatan: berapa roda keadaan, roda mana yang mula-mula, dan gigi apa saja yang ada."
+    },
+    {
+      "id": "mtu-enumeration",
+      "kind": "Penjelasan",
+      "label": "Satu Daftar Tetap untuk Semua Deskripsi",
+      "formula": "\\mathbb{N} \\twoheadrightarrow \\{\\, s_M \\mid M \\text{ mesin Turing baku} \\,\\}",
+      "summary": "Karena himpunan deskripsi terbilang tak hingga, ada fungsi surjektif dari $\\mathbb{N}$ ke himpunan itu, misalnya lewat metode zig-zag Cantor. Fungsi seperti itu memberi pencacahan semua (deskripsi) mesin Turing. Bila kita menetapkan satu pencacahan, masuk akal berbicara tentang mesin Turing ke-$1$, ke-$2$, $\\dots$, ke-$e$.",
+      "connectionNote": "Ayu menyusun Daftar Panjang: semua deret pasak yang mungkin diurutkan satu kali untuk selamanya, sehingga setiap kotak gamolan pita jatuh di suatu nomor."
+    },
+    {
+      "id": "mtu-index",
+      "kind": "Definisi",
+      "label": "Indeks dan Mesin ke-e",
+      "formula": "M_e = \\text{mesin Turing ke-}e \\text{ dalam pencacahan tetap kita}",
+      "summary": "Bila $M$ adalah mesin Turing ke-$e$ dalam pencacahan yang sudah ditetapkan, kita katakan $e$ adalah indeks $M$. Mesin Turing ke-$e$ ditulis $M_e$.",
+      "connectionNote": "Gamolan Genap milik Tamong berada di nomor tertentu dalam Daftar Panjang; nomor itu indeksnya, dan kotak bernomor itu disebut $M_e$."
+    },
+    {
+      "id": "mtu-many-indices",
+      "kind": "Penjelasan",
+      "label": "Satu Mesin, Banyak Indeks",
+      "formula": "M_{e} = M_{e'} \\text{ mungkin terjadi walaupun } e \\neq e'",
+      "summary": "Sebuah mesin bisa punya lebih dari satu indeks. Misalnya, dua deskripsi mesin $M$ bisa berbeda hanya dalam urutan instruksi yang didaftarkan, dan dua deskripsi yang berbeda itu mendapat indeks yang berbeda.",
+      "connectionNote": "Ayu pernah menulis Gamolan Genap dua kali dengan urutan gigi yang berbeda; kotaknya satu, nomornya dua."
+    },
+    {
+      "id": "mtu-effective",
+      "kind": "Penjelasan",
+      "label": "Dari Indeks ke Deskripsi dan Kembali",
+      "formula": "e \\;\\longmapsto\\; s_{M_e} \\qquad s_M \\;\\longmapsto\\; \\text{suatu indeks } M",
+      "summary": "Pencacahan deskripsi bisa dipilih sedemikian rupa sehingga deskripsi $M$ dapat dihitung secara efektif dari indeksnya, dan sebuah indeks $M$ dapat dihitung secara efektif dari deskripsinya. Menurut tesis Church–Turing, ada mesin Turing yang, diberi indeks $e$, menulis deskripsi $M_e$ di pitanya sebagai barisan blok coretan $1$ (tiap blok mewakili satu bilangan bulat positif dalam deskripsi).",
+      "connectionNote": "Mesin kecil Ayu, Si Pembuka, menerima deret $e$ pasak lalu memasang di pita deskripsi kotak bernomor $e$, satu blok pasak untuk setiap bilangan."
+    },
+    {
+      "id": "mtu-functions-of-indices",
+      "kind": "Penjelasan",
+      "label": "Fungsi dan Sifat Indeks",
+      "formula": "e \\mapsto (\\text{sesuatu tentang } M_e) \\;:\\; \\text{terhitung? terputuskan?}",
+      "summary": "Sesudah indeks bisa diterjemahkan secara mekanis, wajar bertanya: fungsi indeks mesin Turing mana yang bisa dihitung oleh mesin Turing, dan sifat indeks mana yang bisa diputuskan oleh mesin Turing?",
+      "connectionNote": "Fajar, sepupu kecil Ayu, langsung bertanya tentang nomor-nomor kotak: berapa roda keadaannya, apa yang dimainkannya, kapan ia berhenti."
+    },
+    {
+      "id": "mtu-states",
+      "kind": "Contoh",
+      "label": "Banyaknya Keadaan Itu Terhitung",
+      "formula": "e \\mapsto \\text{banyaknya keadaan } M_e",
+      "summary": "Fungsi yang memetakan indeks $e$ ke banyaknya keadaan mesin Turing berindeks $e$ dapat dihitung oleh mesin Turing. Dimulai pada pita berisi satu blok $e$ coretan $1$, mesin itu membongkar $e$ menjadi deskripsinya. Unsur pertama deskripsi adalah banyaknya keadaan, jadi mesin cukup menghapus semua kecuali blok pertama, lalu berhenti.",
+      "connectionNote": "Fajar menyerahkan deret nomor Gamolan Genap; mesin kecil Ayu membongkarnya, mencabut semua pasak kecuali blok pertama, dan yang tersisa dua pasak: dua roda keadaan."
+    },
+    {
+      "id": "mtu-even-description",
+      "kind": "Contoh",
+      "label": "Deskripsi Mesin Genap",
+      "formula": "2,\\, 1, 2,\\, 3,\\, 1, 2, 3,\\, 1,\\, 1, 3, 2, 3, 2,\\, 2, 2, 2, 2, 2,\\, 2, 3, 1, 3, 2",
+      "summary": "Contoh dari bagian sebelumnya: mesin Genap baku, yang berhenti pada $n$ coretan tepat bila $n$ genap, disandikan oleh barisan di atas. Dua keadaan $1, 2$; tiga simbol $1, 2, 3$; keadaan awal $1$; lalu tiga instruksi $\\delta(1,3) = \\langle 2,3,R \\rangle$, $\\delta(2,2) = \\langle 2,2,R \\rangle$, $\\delta(2,3) = \\langle 1,3,R \\rangle$. Unsur pertamanya $2$, jadi mesin penghitung keadaan mengeluarkan $2$.",
+      "connectionNote": "Gamolan Genap adalah kotak tertua Tamong: ia berbunyi penutup bila jumlah pasak masukannya genap, dan keretanya meluncur ke kanan tanpa henti bila ganjil."
+    },
+    {
+      "id": "mtu-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema: Ada Mesin Turing Universal",
+      "formula": "U(\\langle e, n \\rangle) \\text{ berhenti} \\iff M_e(n) \\text{ berhenti}; \\quad M_e(n) = m \\Rightarrow U(\\langle e, n \\rangle) = m",
+      "summary": "Ada mesin Turing universal $U$ yang, bila dijalankan pada masukan $\\langle e, n \\rangle$, (1) berhenti jika dan hanya jika $M_e$ berhenti pada masukan $n$, dan (2) bila $M_e$ berhenti dengan keluaran $m$, $U$ pun begitu.",
+      "connectionNote": "Gamolan Semesta rakitan Ayu menerima nomor kotak dan deret masukan, lalu berbuat persis seperti kotak bernomor itu: lampu menaranya menyala tepat bila lampu kotak aslinya akan menyala, dan deret pasak hasilnya sama."
+    },
+    {
+      "id": "mtu-partial-function",
+      "kind": "Penjelasan",
+      "label": "Fungsi Parsial yang Dihitung U",
+      "formula": "f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}, \\quad f(e, n) = \\begin{cases} m & M_e \\text{ pada } n \\text{ berhenti dengan keluaran } m \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+      "summary": "Jadi $U$ menghitung fungsi parsial $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$ dengan $f(e, n) = m$ bila $M_e$ yang dijalankan pada masukan $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak. Fungsi ini parsial: ia tak terdefinisi tepat di pasangan yang membuat $M_e$ tak berhenti, atau berhenti tanpa keluaran berupa bilangan.",
+      "connectionNote": "Bila kotak bernomor itu meluncur selamanya, Gamolan Semesta pun meluncur selamanya; lampunya tak pernah menyala dan tak ada deret hasil."
+    },
+    {
+      "id": "mtu-sketch",
+      "kind": "Penjelasan",
+      "label": "Bukti Berupa Garis Besar",
+      "formula": "\\text{garis besar kerja } U \\;+\\; \\text{tesis Church–Turing}",
+      "summary": "Benar-benar membuat tabel instruksi $U$ hampir mustahil, karena mesinnya amat rumit. Naskah menguraikan garis besar cara $U$ bekerja, lalu menyandarkan diri pada tesis Church–Turing: prosedur yang jelas mekanis seperti ini dapat dilaksanakan oleh suatu mesin Turing.",
+      "connectionNote": "Ayu tidak menggambar setiap gigi Gamolan Semesta di kertas. Ia menulis urutan kerjanya di papan, dan Tamong, yang sudah empat puluh tahun membuat gigi, yakin setiap langkah itu bisa diberi gigi."
+    },
+    {
+      "id": "mtu-initial-tape",
+      "kind": "Penjelasan",
+      "label": "Pita Awal dan Pembongkaran Indeks",
+      "formula": "1^e\\, 0\\, 1^n \\;\\leadsto\\; 1^e\\, 0\\, 1^n\\, 0\\, \\underbrace{\\cdots}_{\\text{deskripsi } M_e}",
+      "summary": "Mula-mula pita $U$ berisi satu blok $e$ coretan diikuti satu blok $n$ coretan. $U$ lebih dulu membongkar indeks $e$ di sebelah kanan masukan $n$. Hasilnya daftar bilangan, yaitu blok-blok coretan yang dipisahkan $0$, yang mendeskripsikan instruksi-instruksi $M_e$.",
+      "connectionNote": "Bagian pertama pita panjang Gamolan Semesta memuat nomor kotak dan deret masukan; di kanannya Si Pembuka memasang deskripsi kotak itu, blok demi blok."
+    },
+    {
+      "id": "mtu-state-position",
+      "kind": "Penjelasan",
+      "label": "Mencatat Keadaan dan Posisi Kepala",
+      "formula": "\\underbrace{1^{q_0}}_{\\text{keadaan sekarang}}\\; 0\\; \\underbrace{1}_{\\text{posisi kepala}}",
+      "summary": "Lalu $U$ menulis, di kanan deskripsi $M_e$, nomor keadaan awal $M_e$ dan bilangan $1$, keduanya dalam bentuk unar (blok coretan). Yang pertama menjadi catatan keadaan sekarang, yang kedua catatan posisi kepala sekarang.",
+      "connectionNote": "Dua laci kecil di pita Semesta: laci roda, berisi sebanyak pasak nomor roda keadaan yang sedang aktif, dan laci kereta, berisi sebanyak pasak nomor petak tempat kereta kotak asli seharusnya berada."
+    },
+    {
+      "id": "mtu-simulated-tape",
+      "kind": "Penjelasan",
+      "label": "Pita Tiruan: Tiap 1 Menjadi Tiga Coretan",
+      "formula": "\\triangleright\\,1\\,1\\,0 \\;\\leadsto\\; 1\\; 0\\; 111\\; 0\\; 111\\; 0\\; 11",
+      "summary": "Berikutnya $U$ menyalin masukan (blok $n$ coretan) ke kanan, tetapi setiap $1$ diganti blok tiga coretan, karena nomor simbol $1$ adalah $3$ (nomor $\\triangleright$ adalah $1$ dan nomor $0$ adalah $2$). Di ujung kiri barisan blok ini (yang dipisahkan simbol $0$), $U$ menulis satu coretan, sandi untuk $\\triangleright$. $U$ juga menambahkan satu blok dua coretan untuk petak kosong awal; setiap kali kepala yang ditiru bergerak melewati \"pita\" yang terwakili, ia menambahkan satu blok seperti itu lagi. Inilah \"pita\" $M_e$ versi tiruan.",
+      "connectionNote": "Di ujung kanan pita Semesta, setiap pasak masukan kotak asli dipasang sebagai tiga pasak rapat, petak kosong sebagai dua, dan kepala ukir di ujung kiri sebagai satu."
+    },
+    {
+      "id": "mtu-ledger",
+      "kind": "Penjelasan",
+      "label": "Lima Catatan di Satu Pita",
+      "formula": "e \\mid n \\mid \\text{deskripsi } M_e \\mid \\text{keadaan} \\mid \\text{posisi} \\mid \\text{\"pita\"}",
+      "summary": "Kini pita $U$ memuat indeks $e$, bilangan $n$, nomor keadaan awal (\"keadaan sekarang\"), nomor posisi kepala awal $1$ (\"posisi kepala sekarang\"), dan isi awal \"pita\": barisan blok coretan yang mewakili nomor-nomor simbol $M_e$, dipisahkan $0$. Satu pita biasa cukup untuk mencatat seluruh konfigurasi mesin lain, karena konfigurasi itu sendiri hanya data berhingga.",
+      "connectionNote": "Tamong menghitung dengan jari: nomor, masukan, buku gigi, laci roda, laci kereta, dan pita tiruan. \"Satu pita, semua catatan,\" katanya."
+    },
+    {
+      "id": "mtu-loop",
+      "kind": "Penjelasan",
+      "label": "Satu Putaran Tiruan",
+      "formula": "k \\to \\text{blok ke-}k \\to \\delta(q, \\sigma) \\to \\sigma' \\to q' \\to k \\pm 1",
+      "summary": "$U$ meniru apa yang akan dilakukan $M_e$ pada masukan $n$: (1) temukan bilangan $k$ di catatan posisi kepala; (2) pergi ke blok ke-$k$ di \"pita\" dan baca \"simbol\"-nya; (3) cari instruksi yang cocok dengan \"keadaan\" dan \"simbol\" sekarang; (4) kembali ke blok ke-$k$ dan ganti \"simbol\" di sana dengan nomor simbol yang akan ditulis $M_e$; (5) ganti catatan keadaan dengan nomor keadaan baru; (6) di catatan posisi, hapus satu coretan atau tambah satu coretan, bila instruksinya ke kiri atau ke kanan; (7) ulangi.",
+      "connectionNote": "Untuk satu langkah Gamolan Genap, kereta Gamolan Semesta berlari bolak-balik sepanjang rel puluhan kali: ke laci kereta, ke pita tiruan, ke buku gigi, kembali lagi."
+    },
+    {
+      "id": "mtu-space",
+      "kind": "Penjelasan",
+      "label": "Catatan Kaki: Ruang Tambahan",
+      "formula": "k \\mapsto k + 1 \\;\\Rightarrow\\; \\text{geser seluruh \"pita\" ke kanan}",
+      "summary": "Naskah mengakui ada kesulitan halus yang dilewati: misalnya, $U$ mungkin perlu ruang tambahan ketika menaikkan penghitung posisi kepala. Dalam kasus itu $U$ harus menggeser seluruh \"pita\" ke kanan.",
+      "connectionNote": "Laci kereta Semesta terletak tepat di kiri pita tiruan; setiap kali ia perlu satu pasak lagi, seluruh pita tiruan harus digeser satu petak ke kanan."
+    },
+    {
+      "id": "mtu-nonhalting",
+      "kind": "Penjelasan",
+      "label": "Bila Mₑ Tak Pernah Berhenti",
+      "formula": "M_e(n)\\uparrow \\;\\Rightarrow\\; U(\\langle e, n \\rangle)\\uparrow \\;\\Rightarrow\\; f(e, n) \\text{ tak terdefinisi}",
+      "summary": "Bila $M_e$ yang dimulai pada masukan $n$ tak pernah berhenti, putaran tiruan tak pernah kehabisan instruksi, jadi $U$ juga tak pernah berhenti, dan keluarannya tak terdefinisi.",
+      "connectionNote": "Gamolan Genap pada satu pasak meluncur ke kanan selamanya; Gamolan Semesta yang menirunya juga berlari bolak-balik selamanya, dan lampu menaranya tak pernah menyala."
+    },
+    {
+      "id": "mtu-halting",
+      "kind": "Penjelasan",
+      "label": "Bila Tak Ada Instruksi: Merapikan Keluaran",
+      "formula": "111 \\mapsto 1 \\quad (\\text{untuk setiap blok tiga coretan}),\\;\\; 11 \\text{ di ujung dihapus} \\;\\Rightarrow\\; 1^m",
+      "summary": "Bila pada langkah (3) ternyata deskripsi $M_e$ tak memuat instruksi untuk pasangan \"keadaan\"/\"simbol\" sekarang, berarti $M_e$ berhenti. Maka $U$ menghapus bagian pitanya di kiri \"pita\", beserta sandi $\\triangleright$ di awal \"pita\". Untuk setiap blok tiga coretan (mewakili satu $1$ di pita $M_e$), $U$ menulis satu $1$ di ujung kiri pitanya sendiri, dan menghapus \"pita\" itu sedikit demi sedikit. Bila yang tersisa hanya blok dua coretan (mewakili $0$), blok-blok itu pun dihapus. Setelah selesai, pita $U$ berisi satu blok coretan sepanjang $m$.",
+      "connectionNote": "Begitu buku gigi tak punya gigi untuk roda dan simbol yang sedang dicatat, Semesta mencabut semua catatan di kiri, lalu menukar setiap tiga pasak rapat dengan satu pasak di ujung kiri, dan lampu menaranya menyala."
+    },
+    {
+      "id": "mtu-garbage",
+      "kind": "Penjelasan",
+      "label": "Bila Isi Pita Bukan Bilangan",
+      "formula": "\\text{hal lain di \"pita\"} \\;\\Rightarrow\\; U \\text{ menulis } 0\\,1 \\text{ lalu berhenti};\\; f(e, n) \\text{ tak terdefinisi}",
+      "summary": "Bila $U$ menemukan hal lain di \"pita\", misalnya blok dua coretan yang masih diikuti blok tiga coretan, ia menghapus sisa \"pita\", menulis $0\\,1$ di sebelah kanan coretan yang sudah ia tulis, lalu berhenti. Karena dalam kasus ini pita $U$ tidak berisi satu blok coretan saja, keluarannya bukan bilangan asli, artinya $f(e, n)$ tak terdefinisi.",
+      "connectionNote": "Kotak Gamolan Ukir milik Tamong meninggalkan petak kosong di antara pasak-pasaknya; saat merapikan, Semesta bertemu blok dua pasak yang masih diikuti blok tiga pasak; ia mencabut sisa pita titipan, memasang satu lubang kosong dan satu pasak, lalu berhenti, sehingga pitanya tak berbentuk satu deret pasak."
+    },
+    {
+      "id": "mtu-worked",
+      "kind": "Contoh",
+      "label": "Pengayaan: U Meniru Mesin Genap",
+      "formula": "f(e_G, 0) = 0, \\quad f(e_G, 1)\\uparrow, \\quad f(e_G, 2) = 2, \\quad f(e_G, 3)\\uparrow",
+      "summary": "Pengayaan di luar naskah, dihitung dengan definisi naskah: misalkan $e_G$ indeks mesin Genap baku. Pada masukan $2$, tiruan berjalan dari keadaan $1$ di posisi $1$ ke keadaan $2$ di posisi $2$, lalu ke keadaan $1$ di posisi $3$, yaitu blok petak kosong awal yang berisi $0$ (nomor $2$). Tak ada instruksi untuk $\\langle 1, 2 \\rangle$, jadi $M_{e_G}$ berhenti dengan pita $\\triangleright 1 1$, dan $U$ mengeluarkan $1^2$. Pada masukan $1$, mesin Genap bertemu $0$ dalam keadaan $2$ dan bergerak ke kanan selamanya, jadi $U$ juga tak berhenti.",
+      "connectionNote": "Uji pertama di bengkel Tamong: dua pasak masuk, lampu Semesta menyala, dua pasak keluar. Satu pasak masuk, kereta tak pernah pulang."
+    },
+    {
+      "id": "mtu-trap-predict",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Meniru Bukan Meramal",
+      "summary": "$U$ menjawab \"apa yang dikeluarkan $M_e$ pada $n$?\" hanya dengan benar-benar menjalankan tiruannya. Bila $M_e$ tak berhenti, $U$ pun tak berhenti, dan tak pernah melaporkan \"tidak akan berhenti\". Jadi keberadaan $U$ tidak berarti masalah penghentian terputuskan; bagian berikutnya justru membuktikan bahwa masalah itu tak terputuskan.",
+      "connectionNote": "Bang Rizal bertanya apakah Semesta bisa memberi tahu lebih dulu kotak mana yang tak akan pernah selesai. Ayu menggeleng: Semesta hanya bisa ikut berjalan."
+    },
+    {
+      "id": "mtu-link-un",
+      "kind": "Penjelasan",
+      "label": "Tautan: Un(e, x) dari Bab 30",
+      "formula": "f(e, n) \\simeq \\text{keluaran } M_e \\text{ pada } n \\quad\\text{versus}\\quad \\mathrm{Un}(e, x) \\simeq \\varphi_e(x)",
+      "summary": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: fungsi terhitung parsial universal $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$, yang dibuktikan lewat bentuk normal Kleene. Yang baru di sini adalah sudut mesin pita: satu mesin Turing tertentu, dengan satu pita, menyimpan deskripsi, keadaan, posisi kepala, dan pita mesin lain sebagai blok coretan, lalu menirunya langkah demi langkah.",
+      "connectionNote": "Di Bab 30 semuanya disandikan sebagai bilangan dan rekaman; di bengkel Tamong, semuanya berupa pasak di satu pita bambu yang bisa disentuh."
+    },
+    {
+      "id": "mtu-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Masalah Penghentian",
+      "summary": "Mesin universal dan indeks $M_e$ adalah bahan utama bagian berikutnya. Di sana kita bertanya apakah ada mesin Turing yang, diberi $e$ (dan $n$), selalu berhenti dan menjawab apakah $M_e$ berhenti. Jawabannya tidak, dan buktinya memakai mesin yang menerima indeksnya sendiri sebagai masukan.",
+      "connectionNote": "Pertanyaan Bang Rizal tentang kotak yang tak pernah selesai akan dijawab, dengan tegas, di bagian berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 32 · Topik 03",
+    "headline": "Satu Mesin yang Meniru Semua Mesin",
+    "subheadline": "Di Liwa, Lampung Barat, Tamong Darwis punya empat puluh kotak gamolan pita, dan setiap kotak hanya bisa satu pekerjaan. Cucunya, Ayu, merakit satu mesin pita panjang yang bisa menjadi kotak mana saja: beri ia nomor kotak dan deret masukan, dan ia berbuat persis seperti kotak itu. Bagian ini memberi setiap mesin Turing sebuah indeks e, lalu membuktikan bahwa ada mesin Turing universal U: pada masukan ⟨e, n⟩, U berhenti tepat ketika Mₑ berhenti pada n, dengan keluaran yang sama. Sesudahnya kamu bisa membaca indeks sebagai deskripsi mesin, menghitung hal-hal sederhana dari indeks, dan menata satu pita agar memuat seluruh konfigurasi mesin lain.",
+    "heroImage": "/images/mesin-turing-universal/hero.webp",
+    "takeaways": [
+      {
+        "title": "Indeks Mesin Turing",
+        "detail": "Deskripsi semua mesin Turing baku bisa dicacah dalam satu daftar tetap. Bila $M$ adalah mesin ke-$e$ dalam daftar itu, $e$ disebut indeks $M$, dan kita menulis $M_e$ untuk mesin ke-$e$. Satu mesin bisa punya banyak indeks."
+      },
+      {
+        "title": "Indeks Bisa Dibongkar Secara Mekanis",
+        "detail": "Pencacahan bisa dipilih sehingga deskripsi $M_e$ terhitung dari $e$ dan sebaliknya. Akibatnya beberapa fungsi indeks terhitung, misalnya $e \\mapsto$ banyaknya keadaan $M_e$: bongkar $e$, hapus semua kecuali blok pertama, berhenti."
+      },
+      {
+        "title": "Teorema Mesin Universal",
+        "detail": "Ada mesin Turing $U$ yang pada masukan $\\langle e, n \\rangle$ berhenti jika dan hanya jika $M_e$ berhenti pada $n$, dan bila $M_e$ berhenti dengan keluaran $m$, $U$ pun begitu."
+      },
+      {
+        "title": "Fungsi Parsial yang Dihitung U",
+        "detail": "$U$ menghitung $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$ dengan $f(e, n) = m$ bila $M_e$ pada $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak."
+      },
+      {
+        "title": "Satu Pita, Lima Catatan",
+        "detail": "$U$ menyimpan di pitanya sendiri: indeks $e$, masukan $n$, deskripsi $M_e$, keadaan sekarang, posisi kepala sekarang, dan \"pita\" $M_e$ dengan setiap simbol diganti blok coretan sepanjang nomornya ($\\triangleright \\mapsto 1$, $0 \\mapsto 11$, $1 \\mapsto 111$)."
+      },
+      {
+        "title": "Meniru, Bukan Meramal",
+        "detail": "$U$ menjalankan tiruan langkah demi langkah. Bila $M_e$ tak berhenti, $U$ juga tak berhenti. Mesin universal tidak memutuskan masalah penghentian; ia hanya ikut berjalan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Orgen Tunggal di Hajatan",
+      "body": "Di pekon-pekon sekitar Liwa, hajatan pernikahan jarang lengkap tanpa orgen tunggal. Satu orang duduk di belakang satu papan kunci, dan dari papan itu keluar bunyi kendang, gitar, suling, bahkan sebuah orkes melayu utuh. Penyanyi memilih lagu dari buku bernomor, pemain orgen menekan beberapa tombol, dan papan kunci itu \"menjadi\" band yang tak pernah datang.\nTopik ini membahas versi matematis dari kejutan itu. Setiap mesin Turing bisa diberi nomor, yang disebut indeks $e$. Lalu ternyata ada satu mesin Turing $U$ yang, bila diberi nomor $e$ dan sebuah masukan $n$, berbuat persis seperti mesin bernomor $e$ pada masukan $n$: berhenti bila mesin itu berhenti, dengan keluaran yang sama. Satu mesin, cukup dengan membaca deskripsi, bisa menjadi mesin mana saja."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kotak Gamolan Genap ↔ Gamolan Semesta yang diberi nomor kotak itu",
+      "initialTex": "M_e \\text{ pada } 1^n \\;\\longrightarrow\\; \\text{berhenti dengan } 1^m \\;\\text{ atau }\\; \\text{tak berhenti}",
+      "swappedTex": "U \\text{ pada } 1^e\\,0\\,1^n \\;\\longrightarrow\\; \\text{berhenti dengan } 1^m \\;\\text{ atau }\\; \\text{tak berhenti} \\qquad (\\text{selalu sama dengan } M_e)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Liwa, Lampung Barat",
+        "title": "Empat Puluh Kotak, Empat Puluh Pekerjaan",
+        "analogy": "Liwa adalah kota sejuk di dataran tinggi Lampung Barat, dikelilingi kebun kopi robusta dan dibayangi Gunung Pesagi, gunung tertinggi di Lampung. Di samping rumah panggung kayunya, Tamong Darwis (tamong adalah sapaan untuk kakek) sudah empat puluh tahun membuat gamolan pekhing, gamolan bambu khas Lampung Barat. Di masa tuanya ia membuat sesuatu yang lain: kotak gamolan pita. Setiap kotak punya sebilah pita bambu berlubang yang bisa diberi pasak, kereta kecil di atas rel rotan yang membaca dan memasang pasak petak demi petak, dan sebuah roda keadaan bergigi. Bila pekerjaannya selesai, lampu kecil di menara kotak itu menyala dan bilah gamolannya membunyikan nada penutup. Ada empat puluh kotak, dan setiap kotak hanya bisa satu pekerjaan.",
+        "explanation": "Di Bab 31 kita belajar bahwa sebuah mesin Turing adalah satu pekerjaan yang terpaku: keadaan, abjad pita, keadaan awal, dan fungsi transisi $\\delta$ yang tetap. Di bagian sebelumnya, Mencacah Mesin Turing, kita melihat bahwa setiap mesin Turing bisa dideskripsikan oleh barisan berhingga bilangan bulat positif, dan bahwa himpunan semua deskripsi itu terbilang.\nBagian ini memanfaatkan dua fakta itu. Pertama, kita memberi setiap mesin sebuah nomor, yang disebut indeks. Kedua, kita membuktikan sesuatu yang mengejutkan: ada satu mesin Turing $U$ yang, diberi indeks $e$ dan masukan $n$, meniru mesin ke-$e$ pada masukan $n$.",
+        "formula": "\\text{empat puluh mesin } M_e \\quad\\leadsto\\quad \\text{satu mesin } U",
+        "formulaCaption": "Dari satu kotak untuk satu pekerjaan, ke satu kotak untuk semua pekerjaan.",
+        "image": "/images/mesin-turing-universal/hero.webp",
+        "imageCaption": "Pagi di Liwa: biji kopi dijemur di halaman, rak kotak gamolan pita Tamong Darwis di kolong rumah panggung, dan pita bambu panjang Gamolan Semesta yang terbentang di sepanjang dinding bengkel, dengan Gunung Pesagi di belakang kabut."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Mesin Baku dan Deskripsinya",
+        "title": "Setiap Kotak Bisa Ditulis sebagai Deret Pasak",
+        "analogy": "Bulan lalu Ayu, cucu Tamong, menulis ulang semua kotak itu. Ia tak peduli kayu apa yang dipakai untuk roda keadaan atau pasak macam apa di pita. Yang ia catat hanya angka: berapa roda keadaan, nomor roda-roda itu, berapa macam isi petak, nomor isi-isi itu, roda mana yang mula-mula, lalu setiap gigi pada roda: \"bila di roda $q$ dan membaca isi $\\sigma$, pasang $\\sigma'$, pindah ke roda $q'$, geser ke arah $d$\". Semuanya ia pasang sebagai deret pasak di sebilah bilah catatan.",
+        "explanation": "Bagian sebelumnya membakukan mesin Turing: keadaan dan simbolnya dianggap bilangan bulat positif. Simbol $\\triangleright$ diberi nomor $1$, $0$ nomor $2$, dan $1$ nomor $3$; arah kiri, kanan, dan diam diberi nomor $1$, $2$, $3$. Perilaku mesin tidak berubah oleh penggantian nama seperti ini.\nMesin baku $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ lalu dideskripsikan oleh barisan: banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbol-simbolnya, keadaan awal, lalu semua lima-an $\\langle q, \\sigma, q', \\sigma', d \\rangle$ dengan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dan $d$ nomor arah $D$. Jadi setiap mesin baku punya deskripsi $s_M \\in (\\mathbb{Z}^+)^*$.",
+        "formula": "s_M = |Q|,\\; Q,\\; |\\Sigma|,\\; \\Sigma,\\; q_0,\\; \\langle q, \\sigma, q', \\sigma', d \\rangle, \\dots",
+        "formulaCaption": "Deskripsi mesin baku: barisan berhingga bilangan bulat positif."
+      },
+      {
+        "id": "sec-enumerable",
+        "badge": "Penjelasan · Daftar Tetap",
+        "title": "Daftar Panjang Ayu",
+        "analogy": "Ayu tak berhenti pada empat puluh kotak milik Tamong. Ia menyusun Daftar Panjang: semua deret pasak yang mungkin, untuk semua kotak yang mungkin dibuat, diurutkan sekali untuk selamanya. Caranya mirip menyusuri papan bersilang secara zig-zag, supaya tak ada deret yang terlewat. Begitu urutannya ditetapkan, setiap deret jatuh di satu tempat: deret pertama, kedua, ketiga, dan seterusnya. \"Mulai hari ini,\" kata Ayu, \"kotak ditanyakan dengan nomornya.\"",
+        "explanation": "Himpunan semua deskripsi mesin Turing baku adalah himpunan bagian $(\\mathbb{Z}^+)^*$, jadi terbilang. Karena himpunan itu terbilang tak hingga, ada fungsi surjektif dari $\\mathbb{N}$ ke himpunan deskripsi tersebut. Fungsi seperti itu bisa diperoleh, misalnya, dengan metode zig-zag Cantor dari Bab Ukuran Himpunan.\nFungsi surjektif itu memberi kita cara mencacah semua (deskripsi) mesin Turing. Bila kita menetapkan satu pencacahan, masuk akal untuk berbicara tentang mesin Turing ke-$1$, ke-$2$, $\\dots$, ke-$e$.",
+        "formula": "\\mathbb{N} \\twoheadrightarrow \\{\\, s_M \\mid M \\text{ mesin Turing baku} \\,\\}",
+        "formulaCaption": "Surjeksi dari bilangan asli ke semua deskripsi: sebuah pencacahan tetap."
+      },
+      {
+        "id": "sec-index",
+        "badge": "Definisi · Indeks",
+        "title": "Mesin ke-e",
+        "analogy": "Di buku lagu orgen tunggal Ayu, setiap lagu punya nomor, dan penyanyi cukup menyebut nomor itu. Daftar Panjang bekerja dengan cara yang sama untuk kotak. Gamolan Genap, kotak tertua Tamong, berada di nomor tertentu dalam daftar. Nomor itulah yang ditempelkan Ayu di kotaknya, dan sejak hari itu Fajar, sepupu kecilnya, menyebut kotak-kotak itu dengan nomornya.",
+        "explanation": "Definisi. Bila $M$ adalah mesin Turing ke-$e$ (dalam pencacahan tetap kita), kita katakan bahwa $e$ adalah indeks $M$. Kita menulis $M_e$ untuk mesin Turing ke-$e$.\nPerhatikan arahnya. Indeks adalah posisi dalam daftar deskripsi yang sudah ditetapkan. Mengganti pencacahan berarti mengganti indeks semua mesin, jadi kita memilih satu pencacahan lalu tidak menggantinya lagi.",
+        "formula": "M_e = \\text{mesin Turing ke-}e",
+        "formulaCaption": "Nomor dalam daftar tetap: indeks.",
+        "image": "/images/mesin-turing-universal/section-nomor.webp",
+        "imageCaption": "Rak kotak gamolan pita di bengkel Tamong: setiap kotak kayu dengan bilah bambu di atasnya, pita berpasak di dalamnya, dan sebilah bilah catatan bernomor-pasak tergantung di depannya."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Penjelasan · Banyak Nomor",
+        "title": "Satu Kotak, Dua Nomor",
+        "analogy": "Tamong tertawa ketika melihat bilah-bilah catatan Ayu. \"Gamolan Genap kau tulis dua kali.\" Memang begitu: sekali Ayu menulis gigi untuk roda pertama dulu, sekali lagi gigi untuk roda kedua dulu. Kotaknya satu dan perilakunya sama, tetapi deretnya berbeda, jadi Daftar Panjang memberinya dua nomor. Di buku lagu orgen pun begitu: satu lagu bisa muncul dua kali, sekali dalam nada asli dan sekali dalam nada yang diturunkan.",
+        "explanation": "Sebuah mesin bisa punya lebih dari satu indeks. Misalnya, dua deskripsi $M$ bisa berbeda hanya dalam urutan instruksi yang didaftarkan. Deskripsi yang berbeda adalah barisan yang berbeda, jadi mendapat indeks yang berbeda.\nAkibatnya, dari $M_e = M_{e'}$ (mesin yang sama, atau setidaknya berperilaku sama) kita tak boleh menyimpulkan $e = e'$. Pemetaan dari indeks ke mesin bersifat surjektif, tetapi tidak injektif.",
+        "formula": "e \\neq e' \\text{ tetapi } M_e \\text{ dan } M_{e'} \\text{ hanya berbeda urutan instruksi}",
+        "formulaCaption": "Indeks menamai deskripsi, bukan perilaku."
+      },
+      {
+        "id": "sec-effective",
+        "badge": "Penjelasan · Dua Arah yang Mekanis",
+        "title": "Si Pembuka: dari Nomor ke Deskripsi",
+        "analogy": "Ayu tidak menyimpan Daftar Panjang sebagai buku tebal. Daftarnya tak hingga, jadi tak muat di rak mana pun. Ia membuat mesin kecil bernama Si Pembuka. Beri Si Pembuka deret $e$ pasak, dan ia menelusuri urutan zig-zag itu sampai tempat ke-$e$, lalu memasang deskripsi kotak bernomor itu di pita: satu blok pasak untuk setiap bilangan, dipisahkan petak kosong. Ia juga membuat kebalikannya: dari deskripsi, temukan nomornya.",
+        "explanation": "Pencacahan deskripsi mesin Turing bisa dipilih sedemikian rupa sehingga kita dapat secara efektif menghitung deskripsi $M$ dari indeksnya, dan secara efektif menghitung sebuah indeks mesin $M$ dari deskripsinya.\nMenurut tesis Church–Turing, karena prosedurnya efektif, ada mesin Turing yang memulihkan deskripsi mesin Turing berindeks $e$ dan menuliskannya di pita sebagai keluaran. Deskripsi itu berupa barisan blok coretan $1$, setiap blok mewakili satu bilangan bulat positif dalam barisan yang mendeskripsikan $M_e$.",
+        "formula": "1^e \\;\\longmapsto\\; 1^{s_1}\\, 0\\, 1^{s_2}\\, 0 \\cdots 0\\, 1^{s_k} \\quad (s_{M_e} = s_1, s_2, \\dots, s_k)",
+        "formulaCaption": "Indeks masuk, deskripsi keluar sebagai blok-blok coretan."
+      },
+      {
+        "id": "sec-questions",
+        "badge": "Gagasan · Pertanyaan tentang Nomor",
+        "title": "Apa Saja yang Bisa Ditanyakan pada Sebuah Nomor?",
+        "analogy": "Begitu kotak-kotak punya nomor, Fajar tak berhenti bertanya. \"Kotak nomor ini rodanya berapa? Kotak nomor itu memasang pasak atau mencabut? Kotak nomor sekian nanti berhenti atau tidak?\" Ayu mencatat semua pertanyaan itu di papan. Sebagian, katanya, bisa dijawab mesin. Sebagian lagi akan mereka bicarakan lain kali.",
+        "explanation": "Dengan indeks yang bisa diterjemahkan secara mekanis, wajar untuk bertanya: fungsi indeks mesin Turing mana yang sendiri dapat dihitung oleh mesin Turing? Sifat indeks mesin Turing mana yang dapat diputuskan oleh mesin Turing?\nPertanyaan ini akan menjadi tema bab ini. Sebagian jawabannya mudah, seperti contoh berikut. Sebagian lain, seperti \"apakah $M_e$ berhenti pada $n$?\", ternyata tak terputuskan; itu dibuktikan di bagian berikutnya.",
+        "formula": "e \\mapsto F(e) \\text{ terhitung?} \\qquad \\{\\, e \\mid M_e \\text{ bersifat } P \\,\\} \\text{ terputuskan?}",
+        "formulaCaption": "Dua jenis pertanyaan tentang indeks."
+      },
+      {
+        "id": "sec-states",
+        "badge": "Contoh · Banyaknya Keadaan",
+        "title": "Berapa Roda Keadaan Kotak Ini?",
+        "analogy": "Pertanyaan pertama Fajar ternyata paling mudah. Ayu menyambungkan Si Pembuka dengan sebuah pencabut. Fajar memasukkan deret nomor sebuah kotak. Si Pembuka memasang deskripsinya, blok demi blok. Lalu pencabut menyusuri pita dan mencabut semua pasak kecuali blok pertama. Blok pertama itu tak lain adalah banyaknya roda keadaan. Kereta berhenti, lampu menyala, dan Fajar menghitung pasak yang tersisa.",
+        "explanation": "Contoh dari naskah: fungsi yang memetakan indeks $e$ ke banyaknya keadaan mesin Turing berindeks $e$ dapat dihitung oleh mesin Turing.\nBeginilah kerja mesin itu. Dimulai pada pita berisi satu blok $e$ coretan, ia lebih dulu membongkar $e$ menjadi deskripsinya. Deskripsi itu kini berupa barisan blok coretan di pita. Unsur pertama barisan itu adalah banyaknya keadaan. Jadi yang tersisa hanyalah menghapus semua kecuali blok coretan pertama, lalu berhenti.",
+        "formula": "1^e \\;\\longmapsto\\; 1^{|Q|}\\,0\\,1^{s_2}\\,0 \\cdots \\;\\longmapsto\\; 1^{|Q|}",
+        "formulaCaption": "Bongkar, sisakan blok pertama, berhenti."
+      },
+      {
+        "id": "sec-even",
+        "badge": "Contoh Berjalan · Gamolan Genap",
+        "title": "Deret Pasak Mesin Genap",
+        "analogy": "Fajar memilih Gamolan Genap. Kotak itu berbunyi penutup bila diberi pasak dalam jumlah genap, dan keretanya meluncur ke kanan tanpa pernah pulang bila jumlahnya ganjil. Si Pembuka memasang deretnya: dua, satu, dua, tiga, satu, dua, tiga, satu, lalu tiga gigi masing-masing lima bilangan. Pencabut membuang semua kecuali blok pertama. Tersisa dua pasak. \"Dua roda,\" kata Tamong, \"benar.\"",
+        "explanation": "Mesin Genap baku dari bagian sebelumnya punya keadaan $1$ (awal) dan $2$, simbol $1, 2, 3$ (yaitu $\\triangleright, 0, 1$), dan tiga instruksi: $\\delta(1,3) = \\langle 2,3,R \\rangle$, $\\delta(2,2) = \\langle 2,2,R \\rangle$, $\\delta(2,3) = \\langle 1,3,R \\rangle$. Deskripsinya adalah barisan di bawah ini: $2$ keadaan; keadaan $1, 2$; $3$ simbol; simbol $1, 2, 3$; keadaan awal $1$; lalu tiga lima-an dengan $2$ sebagai nomor arah kanan.\nUnsur pertamanya $2$, jadi mesin penghitung keadaan berhenti dengan keluaran $1^2$.",
+        "formula": "\\underbrace{2}_{|Q|}, \\underbrace{1, 2}_{Q}, \\underbrace{3}_{|\\Sigma|}, \\underbrace{1, 2, 3}_{\\Sigma}, \\underbrace{1}_{q_0}, \\underbrace{1, 3, 2, 3, 2}_{\\delta(1,3)}, \\underbrace{2, 2, 2, 2, 2}_{\\delta(2,2)}, \\underbrace{2, 3, 1, 3, 2}_{\\delta(2,3)}",
+        "formulaCaption": "Deskripsi mesin Genap baku; blok pertamanya menjawab pertanyaan Fajar."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Gamolan Semesta",
+        "analogy": "Bang Rizal, panitia Festival Sekala Bekhak, datang dengan permintaan: kotak-kotak Tamong hendak dipamerkan dalam arak-arakan. Tamong menolak; empat puluh kotak terlalu rapuh untuk diarak di atas gerobak. Ayu punya jawaban lain. Ia akan merakit satu mesin saja, Gamolan Semesta. Beri ia nomor sebuah kotak dan deret masukan, dan ia berbuat persis seperti kotak itu. Bila kotak itu akan berhenti dengan deret hasil tertentu, Semesta berhenti dengan deret yang sama. Bila kotak itu tak akan berhenti, Semesta pun tidak.",
+        "explanation": "Teorema. Ada mesin Turing universal $U$ yang, bila dimulai pada masukan $\\langle e, n \\rangle$,\n1. berhenti jika dan hanya jika $M_e$ berhenti pada masukan $n$, dan\n2. bila $M_e$ berhenti dengan keluaran $m$, $U$ juga berhenti dengan keluaran $m$.\nDi sini masukan $\\langle e, n \\rangle$ ditulis seperti biasa untuk fungsi dua argumen: satu blok $e$ coretan, satu $0$, lalu satu blok $n$ coretan.",
+        "formula": "U(1^e\\,0\\,1^n)\\downarrow \\iff M_e(1^n)\\downarrow, \\qquad M_e(1^n) = 1^m \\;\\Rightarrow\\; U(1^e\\,0\\,1^n) = 1^m",
+        "formulaCaption": "Satu mesin yang berbuat persis seperti mesin bernomor mana pun.",
+        "image": "/images/mesin-turing-universal/section-semesta.webp",
+        "imageCaption": "Gamolan Semesta di bengkel Tamong: pita bambu berpasak yang terbentang di sepanjang rel rotan, kereta baca-tulis berkepala kuningan, deretan bilah gamolan di atasnya, dan menara kecil berlampu di ujung rel."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Penjelasan · Fungsi Parsial f",
+        "title": "Kadang Ada Hasil, Kadang Tidak",
+        "analogy": "Bang Rizal mencatat di bukunya: nomor kotak dan deret masukan masuk, deret hasil keluar. \"Selalu keluar?\" tanyanya. \"Tidak,\" kata Ayu. \"Hanya kalau kotak aslinya selesai dengan deret yang rapi. Kalau tidak, Semesta tak punya hasil untuk diberikan.\" Tamong menambahkan: \"Seperti orgen di hajatan. Lagunya keluar kalau ada di buku. Kalau nomornya ngawur, ya tak ada lagu.\"",
+        "explanation": "Teorema itu berarti $U$ menghitung fungsi parsial $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$ yang diberikan oleh $f(e, n) = m$ bila $M_e$ yang dimulai pada masukan $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak.\nTanda $\\rightharpoonup$ menandai fungsi parsial: tidak setiap pasangan $\\langle e, n \\rangle$ harus punya nilai. Nilai tak ada bila $M_e$ tak berhenti pada $n$, atau berhenti tetapi keluarannya bukan satu blok coretan.",
+        "formula": "f(e, n) = \\begin{cases} m & M_e \\text{ pada } n \\text{ berhenti dengan keluaran } m \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi dua argumen yang dihitung mesin universal."
+      },
+      {
+        "id": "sec-sketch",
+        "badge": "Strategi · Sketsa dan Tesis",
+        "title": "Tak Setiap Gigi Perlu Digambar",
+        "analogy": "Ayu tidak menggambar setiap gigi Gamolan Semesta di atas kertas. Roda keadaannya akan punya ratusan gigi, dan gambarnya akan lebih panjang daripada rel di dinding. Yang ia tulis di papan adalah urutan kerja: pertama begini, lalu begitu, lalu ulangi. Tamong, yang sudah empat puluh tahun memahat gigi, membaca urutan itu dan mengangguk. \"Setiap langkah ini bisa diberi gigi.\"",
+        "explanation": "Naskah berterus terang: benar-benar membuat $U$ pada dasarnya mustahil, karena mesinnya amat rumit. Yang bisa dilakukan adalah menguraikan garis besar cara kerjanya, lalu memakai tesis Church–Turing.\nAlasannya: setiap langkah dalam uraian itu jelas mekanis, seperti menyalin blok, membandingkan panjang dua blok, atau menambah satu coretan. Bab 31 sudah menunjukkan cara membuat mesin untuk pekerjaan-pekerjaan seperti itu dan cara menggabungkannya. Tesis Church–Turing menyatakan bahwa prosedur efektif seperti ini dapat dilaksanakan oleh mesin Turing.",
+        "formula": "\\text{uraian efektif} \\;\\xrightarrow{\\text{tesis Church–Turing}}\\; \\text{mesin Turing } U",
+        "formulaCaption": "Bukti berupa sketsa, ditopang tesis Church–Turing."
+      },
+      {
+        "id": "sec-start",
+        "badge": "Bukti · Pita Awal",
+        "title": "Nomor dan Masukan di Kiri, Deskripsi di Kanan",
+        "analogy": "Pita Gamolan Semesta jauh lebih panjang daripada pita kotak mana pun; ia terbentang di sepanjang dinding bengkel di atas rel rotan. Di ujung kirinya Ayu memasang nomor kotak, deret $e$ pasak, lalu satu petak kosong, lalu deret masukan, $n$ pasak. Langkah pertama Semesta adalah menjalankan Si Pembuka: di kanan deret masukan, ia memasang deskripsi kotak bernomor $e$, satu blok pasak untuk setiap bilangan.",
+        "explanation": "Saat dimulai, pita $U$ berisi satu blok $e$ coretan diikuti satu blok $n$ coretan. $U$ lebih dulu \"membongkar\" indeks $e$ di sebelah kanan masukan $n$.\nHasilnya adalah daftar bilangan, yaitu blok-blok coretan yang dipisahkan $0$, yang mendeskripsikan instruksi-instruksi mesin $M_e$. Masukan $e$ dan $n$ tetap ada di kiri; deskripsi menempel di kanannya.",
+        "formula": "\\triangleright\\, 1^e\\, 0\\, 1^n \\;\\leadsto\\; \\triangleright\\, 1^e\\, 0\\, 1^n\\, 0\\, \\underbrace{1^{s_1}\\, 0\\, 1^{s_2}\\, 0 \\cdots 0\\, 1^{s_k}}_{\\text{deskripsi } M_e}",
+        "formulaCaption": "Langkah pertama: bongkar indeks di kanan masukan."
+      },
+      {
+        "id": "sec-state-position",
+        "badge": "Bukti · Keadaan dan Posisi",
+        "title": "Laci Roda dan Laci Kereta",
+        "analogy": "Di kanan deskripsi, Semesta menyiapkan dua laci kecil. Laci roda berisi sebanyak pasak nomor roda keadaan yang sedang aktif pada kotak tiruan; mula-mula, nomor roda awalnya. Laci kereta berisi sebanyak pasak nomor petak tempat kereta kotak tiruan berada; mula-mula satu pasak, karena kereta setiap kotak mulai di petak pertama sesudah kepala ukir. Semesta tak punya roda keadaan milik kotak lain. Ia hanya punya catatan tentang roda itu.",
+        "explanation": "$U$ lalu menulis, di pita di sebelah kanan deskripsi $M_e$, nomor keadaan awal $M_e$ dan bilangan $1$. Keduanya, sekali lagi, ditulis dalam bentuk unar sebagai blok coretan.\nIngat konfigurasi awal dari Bab 31: $\\langle \\triangleright \\frown I, 1, q_0 \\rangle$. Kepala mulai di petak $1$, tepat di kanan $\\triangleright$, dalam keadaan awal $q_0$. Dua blok baru ini adalah salinan unar dari dua komponen konfigurasi itu: keadaan sekarang dan posisi kepala sekarang.",
+        "formula": "\\cdots\\, 0\\, \\underbrace{1^{q_0}}_{\\text{\"keadaan\"}}\\, 0\\, \\underbrace{1}_{\\text{\"posisi kepala\"}}",
+        "formulaCaption": "Dua catatan unar: keadaan sekarang dan posisi kepala sekarang."
+      },
+      {
+        "id": "sec-copy",
+        "badge": "Bukti · Pita Tiruan",
+        "title": "Setiap Pasak Menjadi Tiga",
+        "analogy": "Tamong mengerutkan dahi. \"Kotak yang ditiru punya pita sendiri. Pitamu cuma satu, dan sudah penuh catatan.\" Ayu menunjuk ujung kanan rel. Di sana Semesta menyalin deret masukan, tetapi setiap pasak dipasang sebagai tiga pasak rapat, karena isi \"pasak\" bernomor tiga. Petak kosong, bernomor dua, dipasang sebagai dua pasak: satu kelompok untuk petak kosong pertama sesudah masukan, dan satu lagi setiap kali kereta tiruan melewati ujung pita titipan. Kepala ukir di ujung kiri, bernomor satu, sebagai satu pasak. Blok-blok itu dipisahkan petak kosong. \"Inilah pita kotak itu,\" kata Ayu, \"versi titipan.\"",
+        "explanation": "Berikutnya $U$ menyalin masukan (blok $n$ coretan) ke kanan, tetapi setiap $1$ diganti blok tiga coretan. Ingat, nomor simbol $1$ adalah $3$; nomor $\\triangleright$ adalah $1$, dan nomor $0$ adalah $2$. Di ujung kiri barisan blok ini (yang dipisahkan simbol $0$ di pita $U$), $U$ menulis satu coretan, sandi untuk $\\triangleright$. Ia juga menambahkan satu blok dua coretan untuk petak kosong awal; setiap kali kepala yang ditiru bergerak melewati \"pita\" yang terwakili, ia menambahkan satu blok seperti itu lagi.\nHasilnya adalah \"pita\" $M_e$ dalam bentuk sandi: setiap petak pita $M_e$ menjadi satu blok coretan sepanjang nomor simbolnya. Tanda kutip di sekitar \"pita\" mengingatkan bahwa ini bukan pita sungguhan, melainkan bagian pita $U$ yang berperan sebagai pita $M_e$.",
+        "formula": "\\triangleright\\, \\underbrace{1\\,1 \\cdots 1}_{n}\\,0 \\;\\leadsto\\; 1\\; 0\\; \\underbrace{111\\; 0\\; 111\\; 0 \\cdots 0\\; 111}_{n \\text{ blok}}\\; 0\\; 11",
+        "formulaCaption": "Pita masukan Mₑ yang dititipkan di pita U.",
+        "image": "/images/mesin-turing-universal/section-tiruan.webp",
+        "imageCaption": "Ujung kanan rel Gamolan Semesta dari dekat: pasak bambu dipasang berkelompok tiga-tiga, dipisahkan lubang kosong, dengan satu pasak berkepala ukir di paling kiri dan kereta kuningan yang sedang membaca."
+      },
+      {
+        "id": "sec-ledger",
+        "badge": "Bukti · Lima Catatan",
+        "title": "Satu Pita, Semua Catatan",
+        "analogy": "Tamong menghitung dengan jari sambil berjalan menyusuri rel. Nomor kotak. Deret masukan. Buku gigi kotak itu. Laci roda. Laci kereta. Pita titipan. \"Jadi seluruh keadaan kotak lain tersimpan di pitamu,\" katanya pelan. \"Rodanya, keretanya, pitanya. Semua jadi pasak.\" Ayu mengangguk. Konfigurasi sebuah kotak hanya tiga hal berhingga, dan tiga hal berhingga selalu bisa ditulis sebagai pasak.",
+        "explanation": "Pada titik ini pita $U$ memuat: indeks $e$, bilangan $n$, deskripsi $M_e$, nomor kode keadaan awal (\"keadaan sekarang\"), nomor posisi kepala awal $1$ (\"posisi kepala sekarang\"), dan isi awal \"pita\": barisan blok coretan yang mewakili nomor-nomor kode simbol $M_e$ (\"simbol-simbol\"), dipisahkan $0$.\nIni adalah konfigurasi awal $M_e$ untuk masukan $n$, ditulis lengkap dalam sandi, ditambah deskripsi mesinnya. Dari sini $U$ tak perlu tahu apa-apa lagi tentang $M_e$ selain apa yang tertulis di pitanya sendiri.",
+        "formula": "\\triangleright\\, 1^e\\, 0\\, 1^n\\, 0\\, [\\text{deskripsi}]\\, 0\\, 1^{q}\\, 0\\, 1^{k}\\, 0\\, [\\text{\"pita\"}]",
+        "formulaCaption": "Tata letak pita U sebelum peniruan dimulai."
+      },
+      {
+        "id": "sec-loop",
+        "badge": "Bukti · Satu Putaran Tiruan",
+        "title": "Tujuh Langkah Kereta",
+        "analogy": "Lalu Semesta mulai bekerja, dan Fajar menonton keretanya berlari. Ke laci kereta, menghitung pasaknya. Ke pita titipan, menghitung blok sampai blok yang ditunjuk, membaca berapa pasak di sana. Ke buku gigi, mencari gigi yang cocok dengan laci roda dan isi itu. Kembali ke blok tadi, menggantinya. Ke laci roda, menggantinya. Ke laci kereta, mencabut atau menambah satu pasak. Lalu dari awal lagi. Untuk satu langkah Gamolan Genap, kereta Semesta bolak-balik puluhan kali.",
+        "explanation": "$U$ kini meniru apa yang akan dilakukan $M_e$ bila dimulai pada masukan $n$, dengan mengerjakan hal berikut:\n1. Temukan bilangan $k$ di catatan \"posisi kepala sekarang\" (mula-mula $1$).\n2. Pergi ke blok ke-$k$ di \"pita\" untuk melihat \"simbol\" apa yang ada di sana.\n3. Temukan instruksi yang cocok dengan \"keadaan\" dan \"simbol\" sekarang.\n4. Kembali ke blok ke-$k$ di \"pita\" dan ganti \"simbol\" di sana dengan nomor kode simbol yang akan ditulis $M_e$.\n5. Gerakkan kepala ke tempat $U$ mencatat \"keadaan\" sekarang, dan ganti bilangan di sana dengan nomor keadaan baru.\n6. Pergi ke tempat $U$ mencatat \"posisi pita\", lalu hapus satu $1$ atau tambah satu $1$, bila instruksinya bergerak ke kiri atau ke kanan.\n7. Ulangi.",
+        "formula": "\\langle C, k, q \\rangle \\text{ dalam sandi} \\;\\leadsto\\; \\langle C', k \\pm 1, q' \\rangle \\text{ dalam sandi}",
+        "formulaCaption": "Satu putaran U = satu langkah Mₑ, ditulis ulang di pita U."
+      },
+      {
+        "id": "sec-space",
+        "badge": "Bukti · Ruang Tambahan",
+        "title": "Ketika Laci Kereta Perlu Satu Pasak Lagi",
+        "analogy": "Hari kedua, Semesta macet. Laci kereta terletak tepat di kiri pita titipan, dan ketika kereta kotak tiruan bergeser ke kanan, laci itu perlu satu pasak lagi. Tak ada petak kosong untuknya. Tamong lalu membuat kereta geser: alat yang mengangkat seluruh pita titipan satu petak ke kanan, pasak demi pasak, supaya laci kereta mendapat ruang. Lambat, tetapi tak pernah salah.",
+        "explanation": "Naskah menambahkan catatan kaki yang jujur: kita melewati beberapa kesulitan halus. Misalnya, $U$ mungkin memerlukan ruang tambahan ketika menaikkan penghitung tempat ia mencatat \"posisi kepala sekarang\". Dalam kasus itu $U$ harus menggeser seluruh \"pita\" ke kanan.\nKesulitan semacam ini tidak mengubah gagasannya. Menggeser sebuah barisan blok satu petak ke kanan adalah pekerjaan mekanis biasa, sama seperti menyalin. Ia hanya membuat $U$ lebih lambat.",
+        "formula": "\\cdots 0\\, 1^{k}\\, 0\\, [\\text{\"pita\"}] \\;\\leadsto\\; \\cdots 0\\, 1^{k+1}\\, 0\\, [\\text{\"pita\" digeser ke kanan}]",
+        "formulaCaption": "Penghitung yang tumbuh mendorong pita titipan ke kanan."
+      },
+      {
+        "id": "sec-never",
+        "badge": "Bukti · Bila Mₑ Tak Berhenti",
+        "title": "Kereta yang Tak Pernah Pulang",
+        "analogy": "Fajar mencoba Gamolan Genap dengan satu pasak. Kotak aslinya, di rak, langsung menunjukkan nasibnya: keretanya meluncur ke kanan, petak kosong demi petak kosong, dan Tamong terus menyambung pita kosong di ujungnya. Gamolan Semesta, yang diberi nomor kotak itu dan satu pasak, juga tak pernah berhenti. Keretanya bolak-balik antara buku gigi dan pita titipan, menambah satu pasak di laci kereta setiap putaran. Lampu menaranya tak pernah menyala.",
+        "explanation": "Bila $M_e$ yang dimulai pada masukan $n$ tak pernah berhenti, maka $U$ juga tak pernah berhenti, sehingga keluarannya tak terdefinisi.\nAlasannya: $M_e$ tak berhenti berarti setiap konfigurasi dalam jalannya punya instruksi yang berlaku. Setiap putaran $U$ menemukan instruksi itu di langkah 3, lalu melanjutkan. Tak ada putaran yang berakhir dengan \"tak ada instruksi\", jadi $U$ tak pernah sampai ke bagian penutup.",
+        "formula": "M_e(n)\\uparrow \\;\\Rightarrow\\; U(\\langle e, n \\rangle)\\uparrow \\;\\Rightarrow\\; f(e, n) \\text{ tak terdefinisi}",
+        "formulaCaption": "Tiruan setia, termasuk dalam hal tak pernah selesai."
+      },
+      {
+        "id": "sec-halt",
+        "badge": "Bukti · Bila Tak Ada Instruksi",
+        "title": "Tiga Pasak Menjadi Satu",
+        "analogy": "Dengan dua pasak, ceritanya lain. Suatu saat buku gigi tak punya gigi untuk roda dan isi yang tercatat. Artinya kotak aslinya akan berhenti di situ. Semesta lalu membereskan diri: semua catatan di kiri pita titipan dicabut, nomor, masukan, buku gigi, laci-laci. Kemudian, untuk setiap kelompok tiga pasak di pita titipan, ia memasang satu pasak di ujung kiri pitanya sendiri, sambil mencabut pita titipan sedikit demi sedikit. Lampu menara menyala, dan di ujung kiri ada dua pasak.",
+        "explanation": "Bila pada langkah 3 ternyata deskripsi $M_e$ tidak memuat instruksi untuk pasangan \"keadaan\"/\"simbol\" sekarang, maka $M_e$ berhenti di sana. Bila ini terjadi, $U$ menghapus bagian pitanya di sebelah kiri \"pita\", beserta sandi $\\triangleright$ di awal \"pita\".\nUntuk setiap blok tiga coretan (yang mewakili satu $1$ di pita $M_e$), $U$ menulis satu $1$ di ujung kiri pitanya sendiri, dan menghapus \"pita\" itu sedikit demi sedikit. Bila yang tersisa hanya blok dua coretan (yang mewakili $0$), $U$ menghapusnya juga. Setelah selesai, pita $U$ berisi satu blok coretan sepanjang $m$, yaitu keluaran $M_e$.",
+        "formula": "[\\text{\"pita\"}] = 1\\, 0\\, \\underbrace{111\\, 0 \\cdots 0\\, 111}_{m \\text{ blok}}\\, 0\\, 11 \\cdots 0\\, 11 \\;\\leadsto\\; \\triangleright\\, 1^m",
+        "formulaCaption": "Menerjemahkan keluaran kembali dari sandi ke coretan biasa."
+      },
+      {
+        "id": "sec-garbage",
+        "badge": "Bukti · Keluaran yang Bukan Bilangan",
+        "title": "Gamolan Ukir yang Berantakan",
+        "analogy": "Fajar iseng memasukkan nomor Gamolan Ukir, kotak yang dulu dibuat Tamong untuk menghias pita: ia memasang pasak, melompati petak, memasang lagi. Kotak aslinya berhenti dengan pita bercelah, bukan satu deret pasak. Saat Semesta membereskan pita titipannya, ia bertemu blok dua pasak, petak kosong, di tengah barisan. Karena sesudahnya masih ada kelompok tiga pasak, Semesta mencabut sisa pita titipan, memasang satu lubang kosong dan satu pasak di kanan pasak yang sudah ia pasang, lalu berhenti. Pitanya kini berisi pasak, lubang kosong, pasak, bukan satu deret rapi. \"Lampunya menyala,\" kata Fajar, \"tapi hasilnya bukan bilangan.\"",
+        "explanation": "Bila $U$ menemukan hal lain di \"pita\", misalnya blok dua coretan yang masih diikuti blok tiga coretan, ia menghapus sisa \"pita\", menulis $0\\,1$ di sebelah kanan coretan yang sudah ia tulis, lalu berhenti. Dalam kasus ini pita $U$ tidak berisi satu blok coretan saja, jadi keluarannya bukan bilangan asli, artinya $f(e, n)$ tak terdefinisi.\nIni cocok dengan teorema: bila $M_e$ berhenti dengan pita yang tidak berbentuk $\\triangleright 1^m$ (diikuti petak kosong), maka $M_e$ tidak berhenti \"dengan keluaran $m$\" untuk $m$ mana pun, dan teorema tidak menuntut apa-apa tentang keluaran $U$ selain bahwa $U$ berhenti.",
+        "formula": "\\text{hal lain di \"pita\"} \\;\\Rightarrow\\; U \\text{ menulis } 0\\,1 \\text{ lalu berhenti}, \\;\\; f(e, n) \\text{ tak terdefinisi}",
+        "formulaCaption": "Berhenti boleh; keluarannya saja yang bukan bilangan."
+      },
+      {
+        "id": "sec-worked",
+        "badge": "Pengayaan · Menelusuri Satu Tiruan",
+        "title": "Gamolan Semesta Meniru Gamolan Genap",
+        "analogy": "Ayu menuliskan uji pertama di papan, baris demi baris, supaya Bang Rizal bisa mengikuti. Laci roda satu pasak, laci kereta satu pasak, pita titipan: satu pasak, tiga, tiga, dua. Blok pertama sesudah kepala ukir berisi tiga pasak; gigi yang cocok memindahkan roda ke nomor dua dan kereta ke kanan. Blok kedua juga tiga pasak; gigi berikutnya kembali ke roda satu dan ke kanan lagi. Blok ketiga adalah kelompok dua pasak, petak kosong, bernomor dua. Tak ada gigi untuk roda satu dan isi dua. Selesai.",
+        "explanation": "Pengayaan di luar naskah, dihitung dengan definisi naskah. Misalkan $e_G$ indeks mesin Genap baku. Pada masukan $2$, catatan awalnya: keadaan $1$, posisi $1$, \"pita\" $1\\,0\\,111\\,0\\,111\\,0\\,11$.\nPutaran pertama: blok di posisi $1$ bernomor $3$, instruksi $\\delta(1,3) = \\langle 2,3,R \\rangle$, jadi keadaan menjadi $2$ dan posisi $2$. Putaran kedua: nomor $3$, instruksi $\\delta(2,3) = \\langle 1,3,R \\rangle$, keadaan $1$, posisi $3$. Putaran ketiga: posisi $3$ berisi blok petak kosong awal (nomor $2$), dan tak ada instruksi untuk $\\langle 1, 2 \\rangle$. Jadi $M_{e_G}$ berhenti dengan pita $\\triangleright 11$, dan $U$ berhenti dengan $1^2$. Pada masukan $1$, mesin Genap tiba di petak kosong dalam keadaan $2$, dan $\\delta(2,2) = \\langle 2,2,R \\rangle$ membuatnya bergerak ke kanan selamanya; $U$ pun tak berhenti. (Setiap kali kepala yang ditiru melewati blok terakhir \"pita\", $U$ menambahkan satu blok $11$ lagi, seperti diuraikan naskah.)",
+        "formula": "f(e_G, 0) = 0, \\quad f(e_G, 1)\\uparrow, \\quad f(e_G, 2) = 2, \\quad f(e_G, 3)\\uparrow",
+        "formulaCaption": "Fungsi f pada baris indeks mesin Genap."
+      },
+      {
+        "id": "sec-trap-predict",
+        "badge": "Jebakan · Meniru Bukan Meramal",
+        "title": "Semesta Tak Bisa Melihat ke Depan",
+        "analogy": "Bang Rizal punya ide: \"Kalau Semesta tahu semua kotak, suruh dia bilang lebih dulu kotak mana yang tak akan selesai. Biar yang begitu tak usah diarak.\" Ayu menggeleng. Semesta tidak tahu apa-apa lebih dulu. Ia hanya ikut berjalan, langkah demi langkah. Bila kotak aslinya berhenti, Semesta tahu sesudahnya. Bila tidak, Semesta tak pernah tahu, dan tak pernah bilang \"tidak akan\".",
+        "explanation": "Kesalahan yang sering terjadi: mengira bahwa karena $U$ bisa meniru semua mesin, $U$ bisa memutuskan apakah sebuah mesin berhenti. Tidak demikian. $U$ berhenti pada $\\langle e, n \\rangle$ tepat ketika $M_e$ berhenti pada $n$; bila $M_e$ tak berhenti, $U$ pun tak berhenti, dan tidak memberi jawaban apa pun.\nMesin yang memutuskan penghentian harus selalu berhenti dan menjawab ya atau tidak. Bagian berikutnya membuktikan bahwa mesin seperti itu tidak ada.",
+        "formula": "U \\text{ meniru } M_e \\;\\not\\Rightarrow\\; \\text{\"apakah } M_e \\text{ berhenti?\" terputuskan}",
+        "formulaCaption": "Universal bukan berarti mahatahu."
+      },
+      {
+        "id": "sec-trap-total",
+        "badge": "Jebakan · Universal Bukan Total",
+        "title": "Tak Setiap Pasangan Punya Hasil",
+        "analogy": "Fajar pernah bertanya: \"Semesta kan bisa semua. Jadi semua nomor pasti keluar hasilnya?\" Tamong tertawa. \"Bisa meniru semua, ya. Tapi yang ditiru ada yang tak selesai. Tiruan yang setia ikut tak selesai.\" Gamolan Semesta justru setia karena ia tak memberi hasil ketika kotak aslinya tak memberi hasil.",
+        "explanation": "Fungsi $f$ yang dihitung $U$ adalah fungsi parsial, bukan fungsi total. Itu bukan kekurangan $U$, melainkan syarat agar ia universal: kalau $f(e, n)$ selalu terdefinisi, $U$ tidak lagi meniru mesin-mesin yang tak berhenti.\nIni sejalan dengan yang kamu temui di Bab 30: ada fungsi terhitung parsial universal $\\mathrm{Un}(e, x)$, tetapi tidak ada fungsi terhitung total yang universal bagi semua fungsi terhitung total.",
+        "formula": "f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N} \\quad (\\text{parsial, dan memang harus})",
+        "formulaCaption": "Kesetiaan meniru menuntut keparsialan."
+      },
+      {
+        "id": "sec-trap-index",
+        "badge": "Jebakan · Nomor Bukan Kotak",
+        "title": "Jangan Mengira Satu Nomor untuk Satu Mesin",
+        "analogy": "Bang Rizal ingin menulis di brosur festival: \"Gamolan Genap adalah kotak nomor sekian.\" Ayu meralat: \"Salah satu nomornya.\" Satu kotak bisa ditulis dengan urutan gigi yang berbeda, dan setiap urutan punya nomor sendiri. Semesta tak peduli nomor mana yang dipakai: diberi nomor mana pun dari Gamolan Genap, ia berbuat persis seperti Gamolan Genap.",
+        "explanation": "Indeks menamai deskripsi, bukan perilaku. Karena satu mesin bisa punya banyak deskripsi, ia punya banyak indeks. Teorema mesin universal tetap berlaku untuk setiap indeks: bila $e$ dan $e'$ sama-sama indeks mesin $M$, maka $U$ pada $\\langle e, n \\rangle$ dan $U$ pada $\\langle e', n \\rangle$ sama-sama meniru $M$ pada $n$.\nAkibat kecil yang berguna: bila sebuah fungsi indeks ingin bermakna tentang mesin, nilainya tidak boleh bergantung pada indeks mana yang dipilih. Banyaknya keadaan memenuhi ini, karena dua deskripsi yang hanya berbeda urutan instruksi punya blok pertama yang sama.",
+        "formula": "M_e = M_{e'} \\;\\Rightarrow\\; f(e, n) \\simeq f(e', n) \\text{ untuk setiap } n",
+        "formulaCaption": "Nomor berbeda, tiruan sama."
+      },
+      {
+        "id": "sec-link-un",
+        "badge": "Tautan · Dari Bab 30",
+        "title": "Un(e, x) yang Kini Punya Rel",
+        "analogy": "Ayu pernah membaca tentang fungsi universal di bangku kuliah: semuanya bilangan, sandi, dan rekaman komputasi yang dicari. Di bengkel Tamong, gagasan yang sama menjadi benda yang bisa disentuh. Nomor kotak berupa pasak. Konfigurasi berupa laci-laci. Pita kotak lain berupa kelompok tiga pasak. Dan peniruan berupa kereta yang berlari di rel.",
+        "explanation": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: fungsi terhitung parsial universal $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$, yang diperoleh dari bentuk normal Kleene, dengan $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$.\nYang baru di bagian ini adalah sudut mesin pita. Universalitas tidak hanya berarti \"ada fungsi terhitung yang menghitung semua fungsi terhitung\". Ia berarti ada satu mesin Turing tertentu, dengan satu pita dan abjad tetap, yang menyimpan deskripsi, keadaan, posisi kepala, dan isi pita mesin lain sebagai blok coretan, lalu menirunya langkah demi langkah.",
+        "formula": "\\mathrm{Un}(e, x) \\simeq \\varphi_e(x) \\qquad\\longleftrightarrow\\qquad U(1^e\\,0\\,1^n) \\simeq M_e(1^n)",
+        "formulaCaption": "Dua wajah universalitas: fungsi dan mesin."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Turing 1936",
+        "title": "Mesin yang Dibayangkan Turing",
+        "analogy": "Tamong suka bercerita bahwa ia belajar membuat kotak pertamanya dari sebuah kotak musik tua yang dibongkarnya sendiri. Ayu membalas dengan cerita dari bukunya: mesin universal juga lahir di dalam tulisan tentang soal lain, sebuah soal logika, lalu menjadi gagasan yang dipakai di mana-mana.",
+        "explanation": "Pengayaan sejarah, di luar naskah. Alan Turing memperkenalkan mesinnya dalam makalah tahun 1936, \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Dalam makalah itu juga ia menguraikan sebuah mesin universal yang, diberi deskripsi mesin lain dalam sandi, mengerjakan apa yang dikerjakan mesin itu.\nGagasan bahwa satu mesin tetap bisa menjalankan deskripsi mesin lain sebagai data kelak sering dikaitkan dengan komputer program-tersimpan. Yang perlu diingat di sini hanyalah pelajaran matematisnya: deskripsi mesin adalah data berhingga, dan data berhingga bisa dibaca serta dijalankan oleh mesin lain.",
+        "formula": "\\text{deskripsi mesin} = \\text{data}",
+        "formulaCaption": "Gagasan inti mesin universal."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Masalah Penghentian",
+        "title": "Pertanyaan Bang Rizal yang Belum Dijawab",
+        "analogy": "Malam sebelum festival, Bang Rizal masih penasaran. \"Kalau Semesta bisa jadi kotak mana saja, bisakah Ayu merakit satu kotak lagi yang menjawab, untuk kotak mana pun, apakah ia akan selesai?\" Ayu tersenyum. \"Itu kita coba besok.\" Fajar, di sudut, sudah bertanya hal lain: \"Semesta juga kotak, kan? Jadi Semesta juga punya nomor?\"",
+        "explanation": "Indeks $M_e$ dan mesin universal $U$ adalah bahan utama bagian berikutnya, Masalah Penghentian. Di sana kita bertanya apakah ada mesin Turing yang, diberi $e$ dan $n$, selalu berhenti dan menjawab apakah $M_e$ berhenti pada $n$.\nJawabannya tidak. Buktinya memakai gagasan yang baru saja muncul dari pertanyaan Fajar: $U$ sendiri adalah mesin Turing, jadi punya indeks, dan sebuah mesin bisa diberi indeksnya sendiri sebagai masukan.",
+        "formula": "h(e, n) = \\begin{cases} 1 & M_e \\text{ berhenti pada } n \\\\ 0 & \\text{bila tidak} \\end{cases} \\quad \\text{terhitung-Turing?}",
+        "formulaCaption": "Pertanyaan bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Satu Kotak untuk Arak-arakan",
+    "subtitle": "Sebuah cerpen tentang pembuat gamolan tua dan empat puluh kotak mesinnya, cucunya yang pemain orgen tunggal, panitia festival yang meminta semua kotak diarak, dan seorang bocah yang bertanya tentang nomor, di Liwa, Lampung Barat",
+    "setting": "Liwa, ibu kota Kabupaten Lampung Barat, pada pekan-pekan menjelang Festival Sekala Bekhak: kota dataran tinggi yang sejuk dengan kabut pagi, kebun kopi robusta di lereng-lereng, biji kopi yang dijemur di halaman rumah, Gunung Pesagi yang membiru di kejauhan, rumah panggung kayu Tamong Darwis dengan kolong yang menjadi bengkel, rak empat puluh kotak gamolan pita yang masing-masing punya pita bambu berpasak, kereta kecil di atas rel rotan, roda keadaan bergigi, dan menara kecil berlampu, serta di dinding belakang bengkel, rel rotan panjang tempat Ayu merakit Gamolan Semesta",
+    "backgroundImage": "/images/mesin-turing-universal/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut belum turun dari lereng Pesagi ketika Tamong Darwis membuka pintu kolong rumahnya. Di halaman, biji kopi robusta sudah dihamparkan di atas terpal, dan di bawah lantai panggung, di bengkel yang wanginya campuran bambu kering dan minyak kelapa, empat puluh kotak berdiri berjajar di rak. Setiap kotak sebesar peti beras kecil. Di atasnya terpasang beberapa bilah gamolan pekhing, gamolan bambu yang sejak muda ia buat untuk sanggar-sanggar di Lampung Barat. Di dalamnya ada sebilah pita bambu panjang yang berlubang-lubang, kereta kecil yang berjalan di atas rel rotan, dan roda kayu bergigi yang ia sebut roda keadaan. Kereta itu membaca lubang di bawahnya: berpasak atau kosong. Lalu, menurut gigi roda yang sedang menghadap, ia memasang atau mencabut pasak, bergeser selangkah, dan roda berputar ke gigi lain. Bila tak ada gigi yang cocok, kereta diam, lampu di menara kecil kotak itu menyala, dan bilah gamolannya membunyikan satu nada penutup.",
+      "\"Setiap kotak satu pekerjaan,\" begitu Tamong menjelaskan kepada siapa saja yang mampir. Ada kotak yang menggandakan deret pasak. Ada yang menjumlahkan dua deret. Ada Gamolan Genap, kotak tertuanya, yang membunyikan nada penutup bila diberi pasak dalam jumlah genap dan keretanya meluncur ke kanan tanpa pernah pulang bila jumlahnya ganjil. Cucunya, Ayu, pulang dari kuliah di Bandar Lampung dua tahun lalu. Pada akhir pekan ia bermain orgen tunggal di hajatan-hajatan di pekon sekitar Liwa: satu papan kunci, satu buku lagu bernomor, dan dari papan itu keluar kendang, gitar, suling, kadang satu orkes melayu utuh. Pada hari biasa ia ada di bengkel, membetulkan rel yang aus dan mencatat kotak-kotak kakeknya.",
+      "Pagi itu datang Bang Rizal, salah satu panitia Festival Sekala Bekhak. Ia membawa permintaan yang menurutnya sederhana. \"Tamong, kotak-kotak ini mau kami bawa di arak-arakan. Orang dari Bandar Lampung, dari Jakarta, harus lihat.\" Tamong menggeleng pelan. Empat puluh kotak, masing-masing dengan pita bambu yang mudah retak dan rel rotan yang bisa lepas di jalan berbatu, tak akan selamat di atas gerobak. Bang Rizal tak menyerah. \"Satu saja kalau begitu. Tapi yang bisa memainkan semuanya.\" Tamong tertawa. Ayu tidak. Ia menatap rak itu lama, lalu mengambil kapur.",
+      "Bulan sebelumnya Ayu sudah menulis ulang semua kotak itu dengan cara yang membuat Tamong bingung. Ia tak mencatat kayunya, warnanya, atau nama yang diberikan Tamong. Ia mencatat bilangan saja: berapa roda keadaan, nomor roda-roda itu, berapa macam isi petak, nomornya, roda mana yang mula-mula menghadap, lalu setiap gigi: bila di roda sekian dan membaca isi sekian, pasang isi sekian, pindah ke roda sekian, geser ke kiri, ke kanan, atau diam. Kepala ukir di ujung kiri setiap pita ia beri nomor satu, petak kosong nomor dua, petak berpasak nomor tiga. Lalu semua deret bilangan yang mungkin, untuk semua kotak yang mungkin dibuat siapa pun, ia urutkan dalam Daftar Panjang dengan cara zig-zag yang ia pelajari di kampus. Setiap kotak kini punya nomor. Tamong menunjuk dua bilah catatan yang berbeda dan bertanya mengapa Gamolan Genap punya dua nomor. \"Karena Ayu menulisnya dua kali,\" jawab Ayu, \"sekali dengan gigi roda pertama di depan, sekali dengan gigi roda kedua di depan. Kotaknya sama, deretnya beda.\"",
+      "Fajar, sepupu Ayu yang berumur sepuluh tahun, sudah menunggu di ambang pintu dengan pertanyaannya sendiri. \"Kak, kalau kukasih nomor kotak, bisa tidak mesin bilang rodanya ada berapa?\" Ayu menunjukkan Si Pembuka, mesin kecil yang ia rakit untuk Daftar Panjang. Beri ia deret pasak sepanjang nomor sebuah kotak, dan ia menelusuri urutan zig-zag itu sampai tempat yang dimaksud, lalu memasang deskripsi kotak bernomor itu di pita: satu blok pasak untuk setiap bilangan, dipisahkan petak kosong. Ayu menyambungkannya dengan pencabut yang membuang semua pasak kecuali blok pertama. Fajar memasukkan nomor Gamolan Genap. Kereta berjalan lama, lampu menyala, dan di pita tersisa dua pasak. \"Dua roda,\" kata Tamong tanpa melihat. Ia yang membuatnya.",
+      "Malam itu Ayu mulai merakit di dinding belakang bengkel. Ia memasang rel rotan sepanjang dinding, lebih panjang daripada rel kotak mana pun, dan di atasnya sebilah pita bambu yang tersambung-sambung, berlubang rapat. Di ujung kiri, nomor kotak yang hendak ditiru. Lalu petak kosong. Lalu deret masukan. Lalu Si Pembuka akan memasang deskripsi kotak itu. Lalu dua laci kecil: laci roda, berisi sebanyak pasak nomor roda keadaan kotak tiruan, dan laci kereta, berisi sebanyak pasak nomor petak tempat kereta kotak tiruan berada. Tamong menonton dari bangku sambil memegang gelas kopi. \"Kotak yang kau tiru punya pita sendiri,\" katanya akhirnya. \"Pitamu cuma satu, dan sudah penuh catatan. Di mana pita kotak itu?\"",
+      "Ayu menunjuk ujung kanan rel. Di sana Semesta, begitu ia menamai mesinnya, akan menyalin deret masukan, tetapi setiap pasak dipasang sebagai tiga pasak rapat, karena petak berpasak bernomor tiga. Petak kosong menjadi dua pasak: satu kelompok untuk petak kosong pertama sesudah masukan, dan satu kelompok lagi setiap kali kereta tiruan melewati ujung pita titipan. Kepala ukir di ujung kiri menjadi satu pasak. Di antara kelompok-kelompok itu, satu lubang kosong sebagai pemisah. \"Ini pita kotak itu, Tamong. Versi titipan.\" Tamong lama memandangi kelompok-kelompok pasak itu. Lalu ia menghitung dengan jari: nomor, masukan, buku gigi, laci roda, laci kereta, pita titipan. \"Jadi seluruh keadaan kotak lain tersimpan di pitamu,\" katanya. \"Rodanya jadi pasak, keretanya jadi pasak, pitanya jadi pasak.\" Ayu mengangguk. Kotak mana pun, pada saat mana pun, hanya punya tiga hal yang penting: isi pitanya, letak keretanya, dan roda yang menghadap. Tiga hal itu berhingga, dan yang berhingga selalu bisa dipasakkan.",
+      "Kerja Semesta ternyata lebih lambat daripada yang dibayangkan siapa pun. Untuk meniru satu langkah sebuah kotak, keretanya harus pergi ke laci kereta dan menghitung pasaknya, katakanlah k. Lalu ke pita titipan, menghitung kelompok sampai kelompok ke-k, membaca berapa pasak di sana. Lalu ke buku gigi, menyusuri setiap gigi sampai menemukan yang cocok dengan laci roda dan isi tadi. Lalu kembali ke kelompok ke-k untuk menggantinya dengan isi yang akan dipasang kotak asli. Lalu ke laci roda, menggantinya dengan nomor roda baru. Lalu ke laci kereta, mencabut satu pasak bila gigi itu menyuruh ke kiri, atau menambah satu bila ke kanan. Lalu dari awal lagi. Tamong, yang menghitung dengan menuang kopi, berkata bahwa satu langkah Gamolan Genap menghabiskan setengah gelas.",
+      "Uji pertama dilakukan tiga hari kemudian, disaksikan Bang Rizal yang datang dengan buku catatan. Ayu memasang nomor Gamolan Genap dan dua pasak masukan. Di rak, kotak Gamolan Genap yang asli juga diberi dua pasak, supaya bisa dibandingkan. Kotak asli selesai dalam beberapa detik: tiga langkah, lampu menyala, nada penutup. Semesta butuh hampir sepanjang sore. Keretanya bolak-balik, laci roda berganti dari satu pasak ke dua lalu ke satu lagi, laci kereta tumbuh dari satu pasak menjadi tiga. Lalu kereta berhenti di depan buku gigi untuk waktu yang lama, menyusuri semua gigi, dan tak menemukan gigi untuk roda satu dan petak kosong. Semesta mulai membereskan diri. Semua catatan di kiri pita titipan dicabut, juga pasak tunggal kepala ukir di awal pita titipan. Untuk setiap kelompok tiga pasak, satu pasak dipasang di ujung kiri pita. Kelompok dua pasak di ujung, petak kosong titipan, ikut dicabut. Lampu menara Semesta menyala, bilah gamolannya berbunyi, dan di ujung kiri ada dua pasak. Sama persis dengan kotak di rak. Bang Rizal bertepuk tangan sendirian.",
+      "Lalu Fajar mencoba satu pasak. Kotak asli di rak langsung menunjukkan nasibnya: keretanya membaca pasak, pindah roda, bergeser, lalu bertemu petak kosong dan meluncur ke kanan, petak kosong demi petak kosong. Tamong harus terus menyambungkan bilah pita kosong di ujungnya sampai ia menyerah dan mengangkat kereta itu dengan tangan. Semesta, yang diberi nomor Gamolan Genap dan satu pasak, juga tak berhenti. Keretanya terus bolak-balik antara buku gigi dan pita titipan, laci keretanya bertambah satu pasak setiap putaran. Bang Rizal bertanya kapan ia selesai. \"Kalau aslinya tak selesai,\" kata Ayu, \"tiruannya juga tak selesai. Itu justru tandanya tiruannya benar.\"",
+      "Hari berikutnya Semesta macet di tempat yang tak terduga. Laci kereta terletak persis di kiri pita titipan, dan ketika kereta kotak tiruan terus bergeser ke kanan, laci itu butuh satu pasak lagi, tetapi tak ada lubang kosong untuknya. Tamong memandangi masalah itu sambil menggaruk dagu, lalu menghilang ke kolong dan kembali dua hari kemudian dengan kereta geser: alat kecil yang mengangkat seluruh pita titipan satu petak ke kanan, pasak demi pasak, supaya laci kereta mendapat ruang. Ayu tertawa melihatnya. \"Buku yang kubaca menyebut ini di catatan kaki, Tamong. Katanya kesulitan halus.\" Tamong mendengus. \"Halus untuk yang menulis. Tidak untuk yang memahat.\"",
+      "Fajar, yang mulai merasa Semesta adalah mainannya, memasukkan nomor Gamolan Ukir. Kotak itu dulu dibuat Tamong untuk menghias pita: ia memasang pasak, melompati satu petak, memasang lagi, lalu berhenti. Pitanya bercelah, bukan satu deret rapi. Semesta menirunya dengan setia sampai buku gigi kehabisan gigi, lalu mulai membereskan diri. Satu kelompok tiga pasak, satu pasak di kiri. Lalu ia bertemu kelompok dua pasak, petak kosong titipan, yang masih diikuti kelompok tiga pasak. Itu bukan ekor kosong yang boleh dicabut. Semesta mencabut sisa pita titipan, memasang satu lubang kosong dan satu pasak di kanan pasak tadi, lalu berhenti. Lampunya menyala. Tetapi pitanya kini berisi pasak, lubang kosong, pasak, bukan satu deret. \"Hasilnya bukan bilangan,\" kata Ayu. \"Semesta berhenti, karena aslinya berhenti. Tapi tak ada bilangan yang bisa dibacakan.\" Fajar mengangguk serius, seolah ia sudah tahu.",
+      "Malam sebelum festival, ketika Ayu dan Bang Rizal memeriksa roda gerobak di halaman, Tamong duduk sendiri di depan rak. Empat puluh tahun ia membuat satu kotak untuk satu pekerjaan, dan setiap kali ada pekerjaan baru, ia memahat kotak baru. Kini cucunya membuat satu kotak yang tak punya pekerjaan sama sekali, kecuali membaca. Beri ia nomor, dan ia menjadi kotak itu. Tamong tidak merasa kotak-kotaknya kalah. Justru tanpa kotak-kotak itu, tanpa gigi-gigi yang ia pahat satu per satu, tak akan ada deret yang bisa dibaca Semesta. Ia mengusap rak itu, lalu memadamkan pelita.",
+      "Arak-arakan Festival Sekala Bekhak lewat di jalan utama Liwa pada siang yang cerah. Di antara rombongan penari dan penabuh, gerobak kayu membawa Gamolan Semesta dengan rel rotannya yang panjang dan menara kecil berlampu di ujungnya. Penonton boleh memilih nomor dari daftar yang dibawa Fajar dan menyerahkan deret pasak masukan. Ayu memasangnya, dan Semesta mulai berlari. Karena tak ada yang mau menunggu sepanjang sore, Ayu memilih kotak-kotak yang cepat: penjumlah, pengganda, Gamolan Genap dengan pasak genap. Setiap kali lampu menara menyala dan bilah gamolannya berbunyi, anak-anak bersorak. Bang Rizal berjalan di samping gerobak dengan wajah orang yang idenya berhasil.",
+      "Sore harinya, di halaman yang masih berbau kopi, Bang Rizal bertanya satu hal lagi. \"Semesta bisa jadi kotak mana saja. Bisakah kau rakit satu kotak lagi yang bilang lebih dulu, untuk kotak mana pun, apakah ia akan selesai? Biar yang tak selesai tak usah dibawa.\" Ayu terdiam. Semesta tidak bisa; ia hanya ikut berjalan, dan bila kotak aslinya tak selesai, ia pun tak pernah bilang apa-apa. Tamong menyeruput kopinya. \"Yang tak selesai, ya ditunggu. Itu saja yang kutahu.\" Lalu Fajar, yang sedang membersihkan pasak di sudut, mengangkat kepala. \"Kak, Semesta juga kotak, kan? Berarti Semesta juga punya nomor? Bisa Semesta meniru Semesta?\" Ayu memandangi bocah itu, lalu memandangi rel panjang di dinding. \"Bisa,\" katanya pelan. \"Dan dari situ, kurasa, kita bisa menjawab pertanyaan Bang Rizal. Besok.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/mesin-turing-universal/cerpen-intermezzo-1.webp",
+        "caption": "Malam pertama perakitan di kolong rumah panggung: Ayu berlutut di depan rel rotan panjang di dinding belakang bengkel dengan sekantong pasak bambu, sementara Tamong Darwis duduk di bangku dengan segelas kopi dan rak kotak gamolan pita berderet di belakangnya.",
+        "quote": "Pitamu cuma satu, dan sudah penuh catatan. Di mana pita kotak itu?"
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/mesin-turing-universal/cerpen-intermezzo-2.webp",
+        "caption": "Fajar berjongkok di depan ujung kanan Gamolan Semesta, memandangi pasak-pasak yang tersusun tiga-tiga, sementara Tamong memasang kereta geser buatannya dan Ayu memegang lampu senter.",
+        "quote": "Halus untuk yang menulis. Tidak untuk yang memahat."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kotak gamolan pita Tamong: pita bambu berpasak, kereta di rel rotan, roda keadaan bergigi",
+        "texConcept": "Mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Pita berpetak, kepala baca-tulis, keadaan, dan fungsi transisi; satu kotak untuk satu pekerjaan."
+      },
+      {
+        "storyElement": "Lampu menara menyala dan nada penutup ketika tak ada gigi yang cocok",
+        "texConcept": "Mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Berhenti berarti tak ada instruksi untuk pasangan keadaan dan simbol sekarang."
+      },
+      {
+        "storyElement": "Kepala ukir bernomor satu, petak kosong nomor dua, petak berpasak nomor tiga",
+        "texConcept": "Mesin baku: $\\triangleright$ diberi nomor $1$, $0$ nomor $2$, $1$ nomor $3$",
+        "formula": "\\triangleright \\mapsto 1, \\quad 0 \\mapsto 2, \\quad 1 \\mapsto 3",
+        "explanation": "Mengganti nama simbol dan keadaan dengan bilangan bulat positif tidak mengubah perilaku mesin."
+      },
+      {
+        "storyElement": "Deret bilangan Ayu: banyak roda, nomor roda, banyak isi, nomor isi, roda awal, lalu gigi-gigi",
+        "texConcept": "Deskripsi mesin baku sebagai barisan bilangan bulat positif",
+        "formula": "s_M \\in (\\mathbb{Z}^+)^*",
+        "explanation": "Setiap mesin baku dideskripsikan oleh barisan berhingga, dengan setiap instruksi sebagai lima-an $\\langle q, \\sigma, q', \\sigma', d \\rangle$."
+      },
+      {
+        "storyElement": "Daftar Panjang yang diurutkan secara zig-zag",
+        "texConcept": "Pencacahan tetap semua deskripsi mesin Turing",
+        "formula": "\\mathbb{N} \\twoheadrightarrow \\{\\, s_M \\,\\}",
+        "explanation": "Himpunan deskripsi terbilang, jadi ada surjeksi dari $\\mathbb{N}$ ke sana, misalnya lewat zig-zag Cantor."
+      },
+      {
+        "storyElement": "Nomor kotak dalam Daftar Panjang",
+        "texConcept": "Indeks $e$ dan mesin $M_e$",
+        "formula": "M_e",
+        "explanation": "Bila $M$ adalah mesin ke-$e$ dalam pencacahan tetap, $e$ adalah indeksnya."
+      },
+      {
+        "storyElement": "Gamolan Genap yang punya dua nomor",
+        "texConcept": "Satu mesin bisa punya banyak indeks",
+        "formula": "e \\neq e', \\; M_e = M_{e'}",
+        "explanation": "Dua deskripsi yang berbeda urutan instruksinya mendapat indeks berbeda."
+      },
+      {
+        "storyElement": "Buku lagu orgen tunggal bernomor",
+        "texConcept": "Indeks sebagai nomor katalog",
+        "explanation": "Nomor menunjuk satu deskripsi; satu lagu, seperti satu mesin, bisa tercantum dengan lebih dari satu nomor."
+      },
+      {
+        "storyElement": "Si Pembuka, yang memasang deskripsi kotak dari deret nomornya",
+        "texConcept": "Deskripsi $M_e$ terhitung dari $e$ (dan indeks terhitung dari deskripsi)",
+        "formula": "1^e \\mapsto 1^{s_1}\\,0\\,1^{s_2}\\,0 \\cdots",
+        "explanation": "Pencacahan bisa dipilih agar kedua arah efektif; menurut tesis Church–Turing, ada mesin Turing yang melakukannya."
+      },
+      {
+        "storyElement": "Pertanyaan Fajar: berapa roda kotak bernomor ini?",
+        "texConcept": "Fungsi $e \\mapsto$ banyaknya keadaan $M_e$ terhitung",
+        "formula": "e \\mapsto |Q_{M_e}|",
+        "explanation": "Bongkar $e$, hapus semua kecuali blok pertama, berhenti."
+      },
+      {
+        "storyElement": "Permintaan Bang Rizal: satu kotak yang bisa memainkan semuanya",
+        "texConcept": "Mesin Turing universal $U$",
+        "formula": "U(\\langle e, n \\rangle) \\simeq M_e(n)",
+        "explanation": "$U$ berhenti pada $\\langle e, n \\rangle$ tepat bila $M_e$ berhenti pada $n$, dengan keluaran yang sama."
+      },
+      {
+        "storyElement": "Urutan kerja di papan Ayu, tanpa gambar setiap gigi",
+        "texConcept": "Bukti berupa garis besar ditambah tesis Church–Turing",
+        "explanation": "Membuat $U$ secara lengkap hampir mustahil; cukup diuraikan langkah-langkah mekanisnya."
+      },
+      {
+        "storyElement": "Nomor kotak, petak kosong, deret masukan di ujung kiri rel",
+        "texConcept": "Pita awal $U$: blok $e$ coretan lalu blok $n$ coretan",
+        "formula": "1^e\\,0\\,1^n",
+        "explanation": "Masukan dua argumen ditulis sebagai dua blok unar dipisahkan $0$."
+      },
+      {
+        "storyElement": "Laci roda dan laci kereta",
+        "texConcept": "Catatan unar keadaan sekarang dan posisi kepala sekarang",
+        "formula": "1^{q}\\,0\\,1^{k}",
+        "explanation": "Mula-mula nomor keadaan awal dan posisi $1$, sesuai konfigurasi awal $\\langle \\triangleright \\frown I, 1, q_0 \\rangle$."
+      },
+      {
+        "storyElement": "Pita titipan: setiap pasak menjadi tiga, kepala ukir menjadi satu",
+        "texConcept": "\"Pita\" $M_e$ dalam sandi blok coretan",
+        "formula": "\\triangleright\\,1\\,1\\,0 \\leadsto 1\\,0\\,111\\,0\\,111\\,0\\,11",
+        "explanation": "Setiap petak $M_e$ menjadi blok coretan sepanjang nomor simbolnya."
+      },
+      {
+        "storyElement": "Tamong menghitung dengan jari: nomor, masukan, buku gigi, laci roda, laci kereta, pita titipan",
+        "texConcept": "Seluruh konfigurasi $M_e$ beserta deskripsinya tersimpan di pita $U$",
+        "explanation": "Konfigurasi hanyalah data berhingga, jadi bisa ditulis sebagai blok coretan."
+      },
+      {
+        "storyElement": "Kereta Semesta yang bolak-balik antara laci, pita titipan, dan buku gigi",
+        "texConcept": "Tujuh langkah putaran peniruan",
+        "formula": "k \\to \\text{blok ke-}k \\to \\delta(q, \\sigma) \\to \\sigma', q', k \\pm 1",
+        "explanation": "Satu putaran $U$ meniru satu langkah $M_e$."
+      },
+      {
+        "storyElement": "Kereta geser buatan Tamong",
+        "texConcept": "Catatan kaki naskah: menggeser \"pita\" ke kanan bila penghitung posisi perlu ruang",
+        "explanation": "Kesulitan halus yang tidak mengubah gagasan, hanya memperlambat $U$."
+      },
+      {
+        "storyElement": "Semesta dengan satu pasak, tak pernah berhenti",
+        "texConcept": "Bila $M_e$ tak berhenti pada $n$, $U$ juga tak berhenti",
+        "formula": "M_e(n)\\uparrow \\Rightarrow U(\\langle e, n \\rangle)\\uparrow",
+        "explanation": "Setiap putaran menemukan instruksi, jadi peniruan tak pernah sampai ke penutup."
+      },
+      {
+        "storyElement": "Tiga pasak menjadi satu di ujung kiri, lampu menyala",
+        "texConcept": "Bila tak ada instruksi, $U$ merapikan \"pita\" menjadi $1^m$",
+        "formula": "111 \\mapsto 1",
+        "explanation": "Keluaran $M_e$ diterjemahkan kembali dari sandi ke coretan biasa."
+      },
+      {
+        "storyElement": "Gamolan Ukir dengan pita bercelah",
+        "texConcept": "Bertemu hal lain di \"pita\": $U$ menulis $0\\,1$ lalu berhenti, $f(e, n)$ tak terdefinisi",
+        "explanation": "Pita $U$ tidak berisi satu blok coretan, jadi keluarannya bukan bilangan asli."
+      },
+      {
+        "storyElement": "Pertanyaan Bang Rizal: kotak mana yang tak akan selesai?",
+        "texConcept": "Masalah penghentian (bagian berikutnya)",
+        "explanation": "$U$ hanya meniru; ia tidak memutuskan penghentian. Mesin yang memutuskannya ternyata tidak ada."
+      },
+      {
+        "storyElement": "Pertanyaan Fajar: Semesta juga punya nomor?",
+        "texConcept": "$U$ sendiri adalah mesin Turing, jadi punya indeks",
+        "explanation": "Mesin bisa diberi indeksnya sendiri sebagai masukan; gagasan ini dipakai di bagian berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ciko si Murai dan Barisan Biji Kopi",
+    "subtitle": "Dongeng ceria tentang burung murai kecil yang tak punya lagu sendiri, rangkong tua yang menyimpan semua lagu hutan sebagai barisan biji kopi, dan jangkrik yang lagunya tak pernah selesai",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Konser di Pinggir Kebun Kopi",
+        "text": "Di pinggir kebun kopi, dekat hutan yang hijau, hewan-hewan sedang mengadakan konser. Kodok Dodo bernyanyi \"kung, kung, kung, plung!\" lalu diam. Burung Cucak bernyanyi naik turun, naik turun, lalu selesai. Jangkrik Krik bernyanyi \"krik, krik, krik\" dan tak pernah berhenti. Semua bertepuk tangan. Hanya Ciko, murai batu kecil berekor panjang, yang duduk murung di dahan. \"Aku tak punya lagu sendiri,\" bisiknya.",
+        "image": "/images/mesin-turing-universal/fabel-1.webp",
+        "parentTip": "Setiap hewan punya lagunya sendiri, seperti setiap mesin punya satu pekerjaan. Ajak anak menirukan bunyi kodok, burung, dan jangkrik, lalu tanyakan: lagu mana yang selesai, lagu mana yang terus?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Buku Biji Kopi Tamong Rangkong",
+        "text": "Tamong Rangkong, burung tua berparuh besar, terbang turun membawa sebuah papan panjang. Di papan itu ada banyak barisan biji kopi. Biji merah berarti nada naik. Biji hijau berarti nada turun. Lubang kosong berarti diam sebentar. Setiap barisan punya nomor. \"Ini lagu semua hewan di hutan,\" kata Tamong Rangkong. \"Barisan nomor satu, lagu Kodok Dodo. Barisan nomor dua, lagu Burung Cucak. Kau tak perlu lagu sendiri, Ciko. Kau bisa belajar membaca.\"",
+        "image": "/images/mesin-turing-universal/fabel-2.webp",
+        "parentTip": "Barisan biji itu seperti resep lagu. Coba susun beberapa kancing atau biji berwarna bersama anak, lalu nyanyikan bersama: merah naik, hijau turun."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Ciko Membaca Barisan",
+        "text": "Ciko melompat ke papan. Ia membaca barisan nomor satu, biji demi biji. Lalu ia bernyanyi: \"kung, kung, kung, plung!\" Persis lagu Kodok Dodo! Kodok Dodo sampai melompat kaget. Ciko membaca barisan nomor dua, dan bernyanyi naik turun, naik turun, lalu selesai. Persis lagu Burung Cucak! \"Hore!\" seru semua hewan. \"Ciko bisa menyanyikan lagu siapa saja, asal diberi nomornya!\"",
+        "image": "/images/mesin-turing-universal/fabel-3.webp",
+        "parentTip": "Ciko tidak menghafal semua lagu. Ia cukup membaca barisan, lalu menirukan. Ajak anak membacakan barisan pendek dan menirukannya, giliran-giliran."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lagu Jangkrik yang Panjang Sekali",
+        "text": "\"Sekarang lagu Jangkrik Krik!\" pinta Kodok Dodo. Ciko membaca barisan nomor tiga dan bernyanyi \"krik, krik, krik...\" Hewan-hewan menunggu lagunya selesai. Bulan naik. Kodok Dodo menguap. Burung Cucak tertidur. Ciko masih bernyanyi \"krik, krik, krik.\" Akhirnya Tamong Rangkong menutup papan, dan Ciko berhenti untuk minum embun. \"Lagunya sudah selesai?\" tanya Ciko. \"Belum,\" kata Tamong Rangkong lembut. \"Lagu Jangkrik memang tak pernah selesai. Kau berhenti karena berhenti membaca, bukan karena lagunya habis.\"",
+        "image": "/images/mesin-turing-universal/fabel-4.webp",
+        "parentTip": "Ada pekerjaan yang selesai dan ada yang terus berjalan. Peniru yang setia juga ikut terus berjalan. Tanyakan pada anak: kalau lagunya tak pernah habis, kapan penirunya selesai?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Satu Suara untuk Semua Lagu",
+        "text": "Pagi harinya Ciko tidak murung lagi. \"Aku memang tak punya lagu sendiri,\" katanya, \"tapi aku bisa menjadi lagu siapa saja.\" Jangkrik Krik bertanya, \"Kalau begitu, bisakah kau bilang lebih dulu lagu mana yang akan selesai?\" Ciko berpikir lama. \"Tidak,\" katanya jujur. \"Aku cuma tahu sesudah aku sampai di ujungnya.\" Lalu semua hewan bernyanyi bersama, dan Ciko menirukan mereka satu per satu, dengan gembira.",
+        "image": "/images/mesin-turing-universal/fabel-5.webp",
+        "parentTip": "Menjadi peniru yang baik itu juga sebuah kepandaian. Pujilah anak ketika ia bisa mengikuti petunjuk langkah demi langkah, walaupun ia belum tahu ujungnya."
+      }
+    ],
+    "moral": "Kita tidak harus pandai dalam satu hal saja. Dengan belajar membaca petunjuk dengan teliti, satu suara bisa menirukan semua lagu. Tetapi peniru yang jujur tak berpura-pura tahu ujung sebuah lagu sebelum sampai di sana."
+  },
+  "poem": {
+    "title": "Pantun Gamolan Semesta",
+    "subtitle": "Sepuluh bait pantun dari dataran tinggi Liwa tentang kotak yang hanya bisa satu pekerjaan, nomor dalam daftar tetap, pita titipan yang setiap pasaknya menjadi tiga, dan mesin yang meniru tanpa meramal",
+    "image": "/images/mesin-turing-universal/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun di lereng Pesagi,",
+          "biji kopi dijemur di halaman;",
+          "empat puluh kotak berderet rapi,",
+          "satu kotak satu pekerjaan."
+        ]
+      },
+      {
+        "lines": [
+          "Bambu dibelah dibuat bilah,",
+          "diikat rotan di atas rangka;",
+          "kotak ditulis tanpa salah,",
+          "roda dan gigi menjadi angka."
+        ]
+      },
+      {
+        "lines": [
+          "Jalan ke Ranau melewati bukit,",
+          "singgah sebentar di warung kopi;",
+          "deret disusun zig-zag sedikit,",
+          "setiap kotak bernomor kini."
+        ]
+      },
+      {
+        "lines": [
+          "Orgen tunggal di hajatan,",
+          "nomor disebut lagu berbunyi;",
+          "satu kotak dua catatan,",
+          "urutan gigi ditukar lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi dipetik merah semua,",
+          "dipikul pulang ke rumah panggung;",
+          "nomor dibongkar, blok pertama,",
+          "itulah roda yang dihitung."
+        ]
+      },
+      {
+        "lines": [
+          "Rel rotan terbentang di dinding bengkel,",
+          "pita bambu berlubang rapat;",
+          "nomor, masukan, di kiri menempel,",
+          "buku gigi menyusul tepat."
+        ]
+      },
+      {
+        "lines": [
+          "Laci roda dan laci kereta,",
+          "keadaan dan letak dicatat sudah;",
+          "satu pasak jadi tiga,",
+          "pita titipan tersusun indah."
+        ]
+      },
+      {
+        "lines": [
+          "Kereta berlari bolak dan balik,",
+          "membaca blok mencari gigi;",
+          "bila tak ada gigi yang cocok,",
+          "tiga jadi satu, lampu menyala lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak yang asli meluncur ke kanan,",
+          "tak pernah pulang ke petak semula;",
+          "Semesta setia ikut berjalan,",
+          "lampu menaranya tak pernah menyala."
+        ]
+      },
+      {
+        "lines": [
+          "Arak-arakan di jalan Liwa,",
+          "gamolan berbunyi riuh dan ramai;",
+          "meniru semua bukan tahu semua,",
+          "yang tak selesai tak pernah usai."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk pantun, yang dalam tradisi lisan Lampung dikenal antara lain sebagai segata: empat baris, dua baris pertama sampiran dari alam sekitar dan dua baris terakhir isi. Sampirannya diambil dari Liwa dan sekitarnya: kabut Pesagi, jemuran kopi, bilah gamolan yang diikat rotan, jalan ke Danau Ranau, orgen tunggal di hajatan. Rimanya dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan bagian ini: mesin Turing sebagai satu pekerjaan yang terpaku; deskripsi mesin baku sebagai barisan bilangan; pencacahan tetap yang memberi indeks $e$ dan mesin $M_e$; satu mesin dengan banyak indeks; fungsi $e \\mapsto$ banyaknya keadaan $M_e$ yang terhitung; tata letak pita $U$, yaitu $1^e\\,0\\,1^n$ lalu deskripsi; catatan keadaan dan posisi kepala serta \"pita\" dengan $1 \\mapsto 111$; putaran peniruan yang berakhir dengan merapikan $111 \\mapsto 1$ bila tak ada instruksi; $U$ yang tak berhenti bila $M_e$ tak berhenti; dan penutup bahwa mesin universal meniru, bukan meramal."
+  },
+  "verse": {
+    "surahTitle": "Kotak yang Menjadi Semua Kotak",
+    "subtitle": "Sembilan ayat alegoris tentang nomor dan deskripsi, pita yang menitipkan pita lain, peniruan langkah demi langkah, dan kerendahan hati mesin yang hanya bisa ikut berjalan",
+    "invocation": "Dengan ketekunan pemahat yang membuat satu gigi untuk satu keperluan, dan dengan kesabaran pembaca yang menjadikan setiap deskripsi sebuah perjalanan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kotak-kotak yang berderet di rak. Masing-masing dibuat untuk satu pekerjaan, dan masing-masing tak tahu pekerjaan saudaranya.",
+        "gloss": "Setiap mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ terpaku pada satu fungsi transisi."
+      },
+      {
+        "number": 2,
+        "text": "Lalu tuliskanlah setiap kotak sebagai deret bilangan, dan susunlah semua deret dalam satu daftar yang tak pernah diubah. Maka setiap kotak mendapat nama yang bisa diucapkan.",
+        "gloss": "Deskripsi mesin baku dicacah tetap; mesin ke-$e$ ditulis $M_e$, dan $e$ adalah indeksnya."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah engkau heran bila satu kotak dipanggil dengan dua nama. Nama menunjuk tulisan, dan satu kotak bisa ditulis dengan banyak cara.",
+        "gloss": "Satu mesin bisa punya banyak indeks, misalnya bila urutan instruksinya berbeda."
+      },
+      {
+        "number": 4,
+        "text": "Nama itu bukan rahasia. Ia bisa dibuka menjadi tulisan, dan tulisan bisa ditutup kembali menjadi nama, oleh tangan yang tak berpikir sekalipun.",
+        "gloss": "Deskripsi $M_e$ terhitung dari $e$, dan sebuah indeks terhitung dari deskripsi; tesis Church–Turing memberi mesinnya."
+      },
+      {
+        "number": 5,
+        "text": "Dan dirakitlah satu kotak yang tak punya pekerjaan sendiri, kecuali membaca. Berikan kepadanya sebuah nama dan sebuah masukan, maka ia menjadi kotak yang bernama itu.",
+        "gloss": "Mesin universal $U$ pada $\\langle e, n \\rangle$ berhenti tepat bila $M_e$ berhenti pada $n$, dengan keluaran yang sama."
+      },
+      {
+        "number": 6,
+        "text": "Ia menitipkan pita kotak lain di dalam pitanya sendiri: setiap tanda menjadi tiga, setiap kekosongan menjadi dua, dan ujung pita menjadi satu.",
+        "gloss": "\"Pita\" $M_e$ disandikan sebagai blok coretan: $\\triangleright \\mapsto 1$, $0 \\mapsto 11$, $1 \\mapsto 111$."
+      },
+      {
+        "number": 7,
+        "text": "Ia berlari bolak-balik antara catatan dan aturan, langkah demi langkah, tanpa pernah melompati satu pun. Kesetiaan adalah seluruh kepandaiannya.",
+        "gloss": "Setiap putaran $U$ membaca posisi $k$, simbol di blok ke-$k$, mencari instruksi, lalu memperbarui simbol, keadaan, dan posisi."
+      },
+      {
+        "number": 8,
+        "text": "Bila yang ditiru beristirahat, ia pun beristirahat dan merapikan hasilnya. Bila yang ditiru berjalan tanpa akhir, ia pun berjalan tanpa akhir, dan tak berkata apa-apa.",
+        "gloss": "Tak ada instruksi: $U$ mengubah setiap $111$ menjadi $1$ dan berhenti dengan $1^m$. Bila $M_e$ tak berhenti, $U$ pun tak berhenti."
+      },
+      {
+        "number": 9,
+        "text": "Maka janganlah engkau meminta kepada peniru untuk meramalkan ujung perjalanan. Ia hanya tahu ujung itu sesudah tiba di sana, dan tentang yang tak bertepi, ia diam.",
+        "gloss": "Keberadaan $U$ tidak memutuskan masalah penghentian; bagian berikutnya membuktikan masalah itu tak terputuskan."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati yang aneh dalam mesin universal. Ia mampu menjadi mesin mana saja, dan karena itu kita tergoda mengira ia mengetahui segalanya tentang mesin-mesin itu. Padahal yang ia miliki hanyalah kesetiaan: membaca, meniru, dan menunggu bersama mesin yang ditirunya. Pelajaran dari bengkel di Liwa bukan bahwa satu kotak bisa menggantikan empat puluh kotak, melainkan bahwa sebuah pekerjaan, setelah ditulis dengan jujur sebagai deret bilangan, bisa dibaca dan dijalankan oleh siapa saja yang tekun. Dan bahwa membaca sebuah pekerjaan sampai habis tidak sama dengan mengetahui, sebelum memulai, apakah ia akan habis."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Satu Mesin Menjadi Semua Mesin?",
+    "setting": "Di kolong rumah panggung Tamong Darwis di Liwa, pada sore yang berkabut, di depan rak empat puluh kotak gamolan pita dan rel rotan panjang Gamolan Semesta. Sokrates berbincang dengan seorang murid yang baru saja menyelesaikan Bab 31 tentang komputasi mesin Turing.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah rak itu. Empat puluh kotak, masing-masing mesin Turing dengan satu fungsi transisi. Bila esok ada pekerjaan keempat puluh satu, apa yang harus dilakukan pembuatnya?",
+        "choices": [
+          {
+            "label": "Membuat kotak baru dengan fungsi transisi baru.",
+            "nextId": "t2",
+            "insight": "Begitulah selama ini. Sebuah mesin Turing terpaku pada $\\delta$-nya. Pertanyaan kita hari ini: haruskah selalu begitu?"
+          },
+          {
+            "label": "Mengubah salah satu kotak lama.",
+            "nextId": "t2",
+            "insight": "Mengubah $\\delta$ sama saja dengan membuat mesin baru. Kotak lama tetap mengerjakan pekerjaannya yang lama."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kita sudah melihat bahwa setiap mesin baku bisa ditulis sebagai barisan bilangan bulat positif: banyaknya keadaan, keadaan-keadaannya, banyaknya simbol, simbolnya, keadaan awal, lalu lima-an $\\langle q, \\sigma, q', \\sigma', d \\rangle$. Bila semua barisan itu dicacah dalam satu daftar tetap, apa yang kita peroleh untuk setiap mesin?",
+        "choices": [
+          {
+            "label": "Sebuah nomor: posisi deskripsinya dalam daftar, yaitu indeks $e$.",
+            "nextId": "t3",
+            "insight": "Tepat. Bila $M$ adalah mesin ke-$e$, $e$ adalah indeks $M$, dan kita menulis $M_e$ untuk mesin ke-$e$."
+          },
+          {
+            "label": "Sebuah nomor yang unik untuk setiap mesin.",
+            "nextId": "t3",
+            "insight": "Sebuah nomor, ya, tetapi tidak unik. Deskripsi yang berbeda urutan instruksinya mendapat indeks berbeda, jadi satu mesin bisa punya banyak indeks."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Daftar itu tak hingga panjangnya. Bagaimana mungkin sebuah mesin mengetahui deskripsi $M_e$ hanya dari $e$?",
+        "choices": [
+          {
+            "label": "Pencacahannya dipilih agar deskripsi terhitung dari indeks, dan tesis Church–Turing memberi mesinnya.",
+            "nextId": "t4",
+            "insight": "Benar. Mesin itu tidak menyimpan daftar; ia menghitung tempat ke-$e$ dalam urutan yang tetap, lalu menulis deskripsinya sebagai blok-blok coretan."
+          },
+          {
+            "label": "Mesin itu harus menyimpan seluruh daftar di pitanya.",
+            "nextId": "t4",
+            "insight": "Daftar tak hingga tak muat di pita berhingga mana pun pada saat mana pun. Yang dibutuhkan bukan penyimpanan, melainkan prosedur efektif dari $e$ ke deskripsi."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila deskripsi bisa dibongkar dari indeks, pertanyaan apa tentang $M_e$ yang bisa dijawab mesin? Coba yang paling sederhana: banyaknya keadaan $M_e$.",
+        "choices": [
+          {
+            "label": "Bongkar $e$, hapus semua kecuali blok pertama, berhenti.",
+            "nextId": "t5",
+            "insight": "Itulah contoh naskah. Unsur pertama deskripsi adalah banyaknya keadaan, jadi fungsi $e \\mapsto$ banyaknya keadaan $M_e$ terhitung."
+          },
+          {
+            "label": "Jalankan $M_e$ dan hitung keadaan yang dikunjungi.",
+            "nextId": "t5",
+            "insight": "Itu bisa tak pernah selesai, dan tidak menghitung keadaan yang tak dikunjungi. Jawabannya sudah tertulis di deskripsi; tak perlu menjalankan apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang pertanyaan yang lebih berani. Adakah satu mesin $U$ yang, diberi $e$ dan $n$, berbuat persis seperti $M_e$ pada $n$?",
+        "choices": [
+          {
+            "label": "Ada: mesin Turing universal. Ia berhenti tepat bila $M_e$ berhenti pada $n$, dengan keluaran yang sama.",
+            "nextId": "t6",
+            "insight": "Itulah teoremanya. $U$ menghitung $f(e, n) = m$ bila $M_e$ pada $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak."
+          },
+          {
+            "label": "Tidak mungkin, karena $U$ hanya punya satu fungsi transisi yang tetap.",
+            "nextId": "t6",
+            "insight": "Fungsi transisinya memang tetap, tetapi yang tetap itu adalah aturan untuk membaca deskripsi. Deskripsi mesin lain menjadi data di pitanya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mari kita ikuti cara kerjanya. Pita $U$ mula-mula berisi $1^e\\,0\\,1^n$. Apa langkah pertama $U$?",
+        "choices": [
+          {
+            "label": "Membongkar indeks $e$ di sebelah kanan masukan, menjadi deskripsi $M_e$ dalam blok-blok coretan.",
+            "nextId": "t7",
+            "insight": "Benar. Kini $U$ punya buku instruksi $M_e$ di pitanya sendiri."
+          },
+          {
+            "label": "Langsung menjalankan $M_e$ pada $n$.",
+            "nextId": "t7",
+            "insight": "$U$ tak bisa \"langsung menjalankan\" apa pun selain dirinya. Ia harus lebih dulu menuliskan deskripsi $M_e$ supaya ada yang bisa dibaca."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "$M_e$ punya keadaan, posisi kepala, dan pita. $U$ hanya punya satu pita. Di mana ia menyimpan ketiganya?",
+        "choices": [
+          {
+            "label": "Di pitanya sendiri: keadaan dan posisi sebagai blok unar, lalu \"pita\" $M_e$ dengan setiap simbol diganti blok sepanjang nomornya.",
+            "nextId": "t8",
+            "insight": "Tepat. Mula-mula nomor keadaan awal dan $1$; lalu $1$ untuk $\\triangleright$, $111$ untuk setiap $1$ masukan, dan $11$ untuk petak kosong awal, dipisahkan $0$."
+          },
+          {
+            "label": "Ia butuh tiga pita tambahan.",
+            "nextId": "t8",
+            "insight": "Tidak perlu. Konfigurasi $\\langle C, k, q \\rangle$ hanyalah data berhingga, jadi bisa ditulis sebagai blok-blok coretan di satu pita."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa setiap $1$ di pita $M_e$ ditulis sebagai tiga coretan, bukan satu?",
+        "choices": [
+          {
+            "label": "Karena nomor simbol $1$ adalah $3$; $\\triangleright$ bernomor $1$ dan $0$ bernomor $2$.",
+            "nextId": "t9",
+            "insight": "Benar. Setiap petak menjadi blok sepanjang nomor simbolnya, sehingga ketiga simbol bisa dibedakan, dan $0$ di pita $U$ bebas dipakai sebagai pemisah."
+          },
+          {
+            "label": "Supaya lebih mudah dilihat.",
+            "nextId": "t9",
+            "insight": "Alasannya bukan tampilan. Bila $1$ ditulis satu coretan, ia tak bisa dibedakan dari sandi $\\triangleright$. Panjang blok adalah nomor simbol."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Satu putaran $U$: temukan $k$, pergi ke blok ke-$k$, baca simbolnya, cari instruksi, ganti simbol, ganti keadaan, tambah atau kurangi posisi. Apa yang terjadi bila $M_e$ tak pernah berhenti pada $n$?",
+        "choices": [
+          {
+            "label": "Setiap putaran menemukan instruksi, jadi $U$ juga tak pernah berhenti.",
+            "nextId": "t10",
+            "insight": "Ya. Dan itu sesuai teorema: $U$ berhenti jika dan hanya jika $M_e$ berhenti. Keluarannya tak terdefinisi."
+          },
+          {
+            "label": "$U$ menyadari perulangan itu dan berhenti dengan jawaban \"tak berhenti\".",
+            "nextId": "t10",
+            "insight": "$U$ tidak dirancang begitu, dan teorema justru menuntut $U$ tak berhenti dalam kasus ini. Lagi pula, bagian berikutnya membuktikan tak ada mesin yang selalu bisa mendeteksi hal itu."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan bila pada suatu putaran tak ada instruksi untuk keadaan dan simbol sekarang?",
+        "choices": [
+          {
+            "label": "$M_e$ berhenti; $U$ menghapus bagian kiri dan sandi $\\triangleright$, mengubah setiap blok tiga coretan menjadi satu $1$ di ujung kiri, menghapus blok dua coretan di ujung, dan berhenti dengan $1^m$.",
+            "nextId": "t11",
+            "insight": "Tepat. Keluaran diterjemahkan kembali dari sandi ke coretan biasa."
+          },
+          {
+            "label": "$U$ langsung berhenti dengan pita apa adanya.",
+            "nextId": "t11",
+            "insight": "Pita apa adanya penuh catatan: indeks, deskripsi, laci-laci. Supaya keluarannya $1^m$, $U$ harus merapikan diri dulu."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir. Saat merapikan, $U$ bertemu blok dua coretan yang masih diikuti blok tiga coretan di \"pita\". Apa yang terjadi, dan apakah teorema dilanggar?",
+        "choices": [
+          {
+            "label": "$U$ menghapus sisa \"pita\", menulis $0\\,1$, lalu berhenti; pitanya bukan satu blok, jadi $f(e, n)$ tak terdefinisi. Teorema tak dilanggar karena $M_e$ juga tak berhenti dengan keluaran bilangan.",
+            "nextId": "t12",
+            "insight": "Benar. $U$ berhenti karena $M_e$ berhenti, dan butir kedua teorema hanya berbicara tentang $M_e$ yang berhenti dengan keluaran $m$."
+          },
+          {
+            "label": "$U$ harus terus berjalan agar tidak memberi keluaran yang salah.",
+            "nextId": "t12",
+            "insight": "Bila $U$ terus berjalan, butir pertama teorema dilanggar: $M_e$ berhenti, jadi $U$ wajib berhenti. Yang tak ada hanyalah keluaran berupa bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu bahwa setiap mesin Turing punya indeks, bahwa deskripsi bisa dibongkar dari indeks secara mekanis, dan bahwa ada mesin Turing universal $U$ yang, pada $\\langle e, n \\rangle$, berhenti tepat bila $M_e$ berhenti pada $n$, dengan keluaran yang sama. Ingat pula batasnya: $U$ meniru, tidak meramal. Di bagian berikutnya kita akan bertanya apakah ada mesin yang selalu berhenti dan menjawab \"apakah $M_e$ berhenti pada $n$?\", dan kita akan melihat bahwa $U$, yang juga punya indeks, ikut berperan dalam jawabannya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ayu · Bengkel Gamolan Pita Liwa",
+    "authorHandle": "@ayu_gamolanpita",
+    "authorBio": "Pemain orgen tunggal akhir pekan, perakit mesin pita bambu di kolong rumah Tamong di Liwa. Lulusan matematika, masih belajar memahat gigi.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Panitia Festival Sekala Bekhak minta 40 kotak gamolan pita Tamong-ku diarak. Mustahil, kotaknya rapuh. Jadi aku rakit SATU mesin yang bisa jadi kotak mana saja. Namanya Gamolan Semesta. Di buku namanya MESIN TURING UNIVERSAL. Utas:",
+        "likes": "2,1 rb",
+        "reposts": "538"
+      },
+      {
+        "index": 2,
+        "text": "1/ Setiap kotak = mesin Turing: pita bambu berlubang (pasak = 1, kosong = 0, kepala ukir di ujung kiri = ▷), kereta baca-tulis di rel rotan, roda keadaan bergigi. Bila tak ada gigi yang cocok, lampu menara nyala = berhenti.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "likes": "812",
+        "reposts": "144"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bulan lalu aku tulis tiap kotak sebagai deret bilangan: banyak roda, nomor roda, banyak simbol, nomor simbol (▷=1, 0=2, 1=3), roda awal, lalu tiap gigi sebagai 5 bilangan. Semua deret yang mungkin kuurutkan zig-zag. Posisi dalam daftar = INDEKS e. Kotak ke-e ditulis Mₑ.",
+        "formula": "M_e = \\text{mesin ke-}e",
+        "likes": "690",
+        "reposts": "131",
+        "reply": {
+          "handle": "@rizal_sekalabekhak",
+          "displayName": "Bang Rizal",
+          "time": "4 j",
+          "text": "Jadi Gamolan Genap itu kotak nomor berapa? Mau kutulis di brosur.",
+          "nestedReply": {
+            "handle": "@ayu_gamolanpita",
+            "displayName": "Ayu",
+            "time": "4 j",
+            "text": "Tulis \"salah satu nomornya\" ya Bang. Aku nulis dia dua kali dengan urutan gigi beda, jadi nomornya dua. Satu mesin bisa punya banyak indeks."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Nomor bisa dibongkar jadi deskripsi SECARA MEKANIS (dan sebaliknya). Mesin kecilku Si Pembuka: masuk e pasak, keluar deskripsi Mₑ sebagai blok-blok pasak. Sepupuku Fajar langsung pakai buat nanya \"rodanya berapa?\": bongkar, cabut semua kecuali blok pertama, selesai.",
+        "formula": "e \\mapsto \\text{banyaknya keadaan } M_e \\text{ terhitung}",
+        "likes": "544",
+        "reposts": "97"
+      },
+      {
+        "index": 5,
+        "text": "4/ TEOREMA: ada mesin U yang, diberi ⟨e, n⟩, berhenti PERSIS kalau Mₑ berhenti pada n, dengan keluaran yang sama. U menghitung f(e, n) = keluaran Mₑ pada n, atau tak terdefinisi kalau Mₑ tak berhenti.",
+        "formula": "U(\\langle e, n \\rangle)\\downarrow \\iff M_e(n)\\downarrow, \\quad M_e(n) = m \\Rightarrow U(\\langle e, n \\rangle) = m",
+        "likes": "1,3 rb",
+        "reposts": "301"
+      },
+      {
+        "index": 6,
+        "text": "5/ Triknya: SATU pita untuk semua catatan. Kiri ke kanan: e, n, deskripsi Mₑ, keadaan sekarang (unar), posisi kepala (unar), lalu \"pita\" Mₑ dengan tiap simbol jadi blok sepanjang nomornya: ▷ → 1, 0 → 11, 1 → 111. Ditambah satu blok 11 untuk petak kosong awal. Tamong: \"Rodanya jadi pasak, keretanya jadi pasak.\"",
+        "formula": "\\triangleright\\,1\\,1\\,0 \\;\\leadsto\\; 1\\,0\\,111\\,0\\,111\\,0\\,11",
+        "likes": "967",
+        "reposts": "210"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tiap putaran: baca posisi k, ke blok ke-k, baca simbol, cari gigi yang cocok, ganti simbol, ganti keadaan, tambah/cabut satu pasak di posisi. Ulangi. Tak ada gigi = Mₑ berhenti: tiap 111 jadi satu pasak di kiri, lampu nyala. Ketemu celah kosong yang masih diikuti 111 = tulis 0 1 lalu berhenti, hasilnya bukan bilangan. Bonus: laci posisi butuh ruang, Tamong bikin \"kereta geser\" buat menggeser seluruh pita titipan.",
+        "likes": "733",
+        "reposts": "158"
+      },
+      {
+        "index": 8,
+        "text": "7/ Yang sering salah paham: U MENIRU, bukan MERAMAL. Gamolan Genap dengan 1 pasak meluncur ke kanan selamanya, dan Semesta ikut berlari selamanya. Bang Rizal tanya bisakah kotak lain bilang DULUAN mana yang tak selesai. Jawabannya di utas berikutnya. Spoiler: tidak bisa. Dan Fajar sudah nanya: \"Semesta juga punya nomor, kan?\"",
+        "likes": "1,8 rb",
+        "reposts": "462",
+        "reply": {
+          "handle": "@fajar.liwa",
+          "displayName": "Fajar",
+          "time": "1 j",
+          "text": "punya kak!! aku udah ngitung, tapi deretnya panjaaang banget"
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bengkel gamolan pita di Liwa.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebuah mesin adalah pekerjaan yang terpaku; deskripsinya adalah pekerjaan yang bisa dibawa ke mana-mana.",
+        "resonance": "Setiap mesin baku punya deskripsi berhingga $s_M \\in (\\mathbb{Z}^+)^*$, dan deskripsi itu bisa ditulis di pita mesin lain."
+      },
+      {
+        "number": "02",
+        "text": "Nomor menunjuk tulisan, bukan perilaku; satu kotak boleh punya banyak nama.",
+        "resonance": "Indeks $e$ adalah posisi deskripsi dalam pencacahan tetap; satu mesin bisa punya banyak indeks."
+      },
+      {
+        "number": "03",
+        "text": "Nama yang bisa dibuka tanpa berpikir adalah nama yang berguna.",
+        "resonance": "Deskripsi $M_e$ terhitung dari $e$ dan sebaliknya; menurut tesis Church–Turing, ada mesin Turing yang melakukannya."
+      },
+      {
+        "number": "04",
+        "text": "Kadang jawaban sudah tertulis di halaman pertama; tak perlu membaca sampai habis.",
+        "resonance": "Banyaknya keadaan $M_e$ adalah blok pertama deskripsinya: bongkar $e$, hapus sisanya, berhenti."
+      },
+      {
+        "number": "05",
+        "text": "Kotak yang tak punya pekerjaan sendiri bisa mengerjakan semua pekerjaan, asal pandai membaca.",
+        "resonance": "Mesin universal $U$ pada $\\langle e, n \\rangle$ berhenti tepat bila $M_e$ berhenti pada $n$, dengan keluaran yang sama."
+      },
+      {
+        "number": "06",
+        "text": "Satu pita cukup untuk menitipkan seluruh dunia mesin lain, asal tanda-tandanya diberi panjang yang berbeda.",
+        "resonance": "$U$ menyimpan keadaan, posisi kepala, dan \"pita\" $M_e$ sebagai blok coretan: $\\triangleright \\mapsto 1$, $0 \\mapsto 11$, $1 \\mapsto 111$."
+      },
+      {
+        "number": "07",
+        "text": "Peniru yang setia ikut tersesat bersama yang ditirunya.",
+        "resonance": "Bila $M_e$ tak berhenti pada $n$, $U$ juga tak berhenti, dan $f(e, n)$ tak terdefinisi."
+      },
+      {
+        "number": "08",
+        "text": "Mampu menjadi siapa saja tidak sama dengan mengetahui ujung siapa saja.",
+        "resonance": "Keberadaan $U$ tidak memutuskan masalah penghentian; bagian berikutnya membuktikan masalah itu tak terputuskan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Kotak dan Satu Rel Panjang",
+    "subtitle": "Catatan batin seorang pembuat gamolan tua pada malam sebelum festival, ketika kotak buatan cucunya meniru semua kotak buatannya",
+    "paragraphs": [
+      "Pelita ini tinggal sedikit minyaknya, nanti saja kuisi, di luar Ayu dan si Rizal masih ribut soal roda gerobak, biar, aku duduk di sini saja di depan rak, empat puluh kotak, empat puluh tahun kurang sedikit, yang pertama Gamolan Genap waktu Ayu belum lahir, aku ingat memahat gigi rodanya di bawah lampu minyak juga, dua roda saja, sederhana, kalau pasaknya genap dia berbunyi, kalau ganjil keretanya lari ke kanan dan aku harus menangkapnya dengan tangan sebelum jatuh dari meja, dulu kupikir itu cacat, sekarang kata Ayu itu sifatnya, mesin yang tak berhenti, ada namanya di buku, ya sudah.",
+      "Lalu anak itu pulang dari kampus dan menulis kotak-kotakku jadi angka, roda jadi angka, pasak jadi angka, gigi jadi lima angka berjejer, aku marah sedikit waktu itu, kotak bukan angka, kotak itu bambu dan rotan dan kuningan yang kubeli di Bandar Lampung, tapi dia benar juga rupanya, karena dari angka-angka itu dia bikin rel panjang di dinding belakang, satu pita yang memuat pita kotak lain di dalamnya, setiap pasak jadi tiga, setiap kosong jadi dua, kepala ukir jadi satu, aku yang memahat kereta gesernya, halus kata buku, halus apanya, dua malam aku tak tidur, dan setengah gelas kopi untuk satu langkah Gamolan Genap, setengah gelas, Ayu tertawa, katanya mesin universal memang lambat, yang penting setia.",
+      "Setia, itu kata yang bagus, kotakku yang lari ke kanan ditirunya lari ke kanan juga, tak ada yang ia sembunyikan, tak ada yang ia percepat, si Rizal mau dia meramal mana yang tak selesai, Ayu bilang tidak bisa, aku sudah tahu dari dulu, yang tak selesai ya ditunggu, empat puluh tahun aku menunggu kotak-kotakku, kadang lampunya menyala, kadang tidak, tapi aku tak merasa kalah oleh kotak baru itu, justru tanpa gigi-gigi yang kupahat satu per satu dia tak punya apa-apa untuk dibaca, besok dia diarak, biar, biar orang dari jauh lihat, nanti kalau Fajar tanya lagi soal nomor Semesta sendiri, aku tak tahu jawabnya, biar Ayu saja, minyak pelita habis, sudahlah."
+    ]
+  },
+  "song": {
+    "title": "Gamolan Semesta",
+    "artist": "Orgen Tunggal Pekon Liwa",
+    "album": "Almanak Ketakterputusan · Lagu Ketiga",
+    "tempo": "100 BPM · Irama pop melayu orgen tunggal dengan bilah gamolan",
+    "keySignature": "A Minor",
+    "coverImage": "/images/mesin-turing-universal/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di kolong rumah, kotak berjajar,",
+          "satu kotak, satu yang diajar,",
+          "pasak dibaca, gigi berputar,",
+          "lampu menyala, kerja selesai."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kutulis kotak jadi bilangan,",
+          "kuurut semua dalam satu barisan,",
+          "nomor kusebut, deret kubuka,",
+          "satu kotak, dua nomornya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gamolan Semesta, sebut nomornya,",
+          "beri masukan, ia menjadi dia,",
+          "berhenti bila yang asli berhenti,",
+          "keluar hasil yang sama sekali."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu pita, semua catatan,",
+          "laci roda, laci kereta, berdampingan,",
+          "satu pasak jadi tiga,",
+          "pita titipan di ujung sana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Yang asli berlari tak pernah pulang,", "tiruannya setia, ikut menghilang."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan minta ia meramal,",
+          "ia cuma meniru, langkah demi langkah,",
+          "lampu menara di jalan Liwa,",
+          "menyala bila memang selesai."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam gaya orgen tunggal yang biasa mengiringi hajatan di Lampung: satu papan kunci memainkan kendang, bas, dan melodi pop melayu sekaligus. Intronya dibuka bukan oleh orgen, melainkan oleh empat pukulan bilah gamolan pekhing, bambu yang berbunyi kering dan hangat, lalu orgen masuk menirukan pola gamolan itu nada demi nada, seolah papan kunci sedang membaca deret pasak. Bait 1 dan 2 dinyanyikan santai seperti orang bercerita di kolong rumah. Reff naik setengah oktaf, dan pada kata \"menjadi dia\" orgen mengganti warna suaranya menjadi suara gamolan, seperti mesin universal yang menjadi mesin lain. Bait 3 memakai ketukan tiga-tiga yang rapat untuk baris \"satu pasak jadi tiga\". Bridge hampir tanpa iringan: hanya satu nada orgen yang ditahan panjang dan tak pernah diselesaikan. Outro kembali ke bilah gamolan, dan lagu berakhir dengan satu nada penutup yang jelas, bunyi lampu menara yang menyala."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rak, Rel, dan Pita Titipan",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Tarik napas pelan dan rasakan udara sejuk dataran tinggi. Kita akan berjalan dari satu kotak yang hanya bisa satu pekerjaan, ke satu rel panjang yang bisa menjadi kotak mana saja, lalu berhenti di tepi pertanyaan yang belum terjawab.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Satu Kotak di Rak",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan dirimu di kolong rumah panggung kayu pada pagi yang berkabut. Bau bambu kering dan kopi yang dijemur memenuhi udara. Di depanmu ada rak penuh kotak kayu. Ambil satu kotak. Di dalamnya, sebuah kereta kecil berdiri di atas rel rotan, di atas pita bambu berlubang. Masukkan dua pasak, dan lihat kereta itu bergerak, membaca, berpindah roda, lalu diam. Lampu kecil di menaranya menyala.",
+        "sensoryCue": "Dengarkan bunyi kering bilah bambu ketika kotak itu membunyikan nada penutup.",
+        "image": "/images/mesin-turing-universal/guided-1.webp",
+        "conceptAnchor": "Satu mesin Turing $M_e$ mengerjakan satu pekerjaan, lalu berhenti ketika tak ada instruksi yang cocok."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Nomor di Depan Setiap Kotak",
+        "durationSeconds": 35,
+        "prompt": "Sekarang lihat bahwa di depan setiap kotak tergantung sebilah bilah catatan berisi deret pasak. Deret itu adalah nomor kotak tersebut dalam satu daftar panjang yang tak pernah diubah. Beberapa kotak punya dua bilah catatan. Sentuh keduanya. Tulisannya berbeda, tetapi kotaknya sama.",
+        "sensoryCue": "Rasakan permukaan pasak yang halus di ujung jarimu, satu per satu.",
+        "conceptAnchor": "Indeks $e$ menunjuk posisi deskripsi dalam pencacahan tetap; satu mesin bisa punya banyak indeks."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Rel Panjang di Dinding",
+        "durationSeconds": 40,
+        "prompt": "Berbaliklah ke dinding belakang. Sebuah rel rotan terbentang dari ujung ke ujung, dengan pita bambu panjang di atasnya. Berjalanlah pelan menyusurinya. Di ujung kiri, nomor sebuah kotak. Lalu masukan. Lalu deret panjang yang merupakan buku instruksi kotak itu. Lalu dua laci kecil. Lalu, di ujung kanan, pasak-pasak yang berkelompok tiga-tiga.",
+        "sensoryCue": "Dengarkan derit halus rotan ketika kereta kuningan mulai bergerak di atas rel.",
+        "conceptAnchor": "Pita $U$ memuat $e$, $n$, deskripsi $M_e$, keadaan, posisi kepala, dan \"pita\" $M_e$ dalam sandi."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kereta yang Bolak-balik",
+        "durationSeconds": 45,
+        "prompt": "Ikuti kereta itu dengan matamu. Ia berlari ke laci kereta, menghitung. Ke pita titipan, membaca. Ke buku instruksi, mencari. Kembali, mengganti. Lagi, lagi, dan lagi. Tak ada yang terburu-buru. Setiap langkah kotak kecil di rak dikerjakan ulang di sini, pelan dan setia. Biarkan napasmu mengikuti iramanya.",
+        "sensoryCue": "Rasakan ketukan kecil setiap kali kereta berhenti di depan satu blok pasak.",
+        "conceptAnchor": "Setiap putaran $U$ meniru satu langkah $M_e$: baca $k$, baca simbol di blok ke-$k$, cari $\\delta(q, \\sigma)$, perbarui simbol, keadaan, dan posisi."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu yang Menyala, Lampu yang Menunggu",
+        "durationSeconds": 40,
+        "prompt": "Akhirnya kereta berhenti di depan buku instruksi dan tak menemukan apa pun. Pasak-pasak tiga-tiga dicabut, dan satu pasak muncul untuk setiap kelompok di ujung kiri. Lampu menara menyala. Sekarang bayangkan kotak lain, yang keretanya tak pernah berhenti. Di rel panjang, kereta tiruannya pun terus berlari ke dalam kabut. Kau tidak perlu tahu kapan ia selesai. Kau cukup menemaninya. Tarik napas, dan perlahan kembalilah ke ruanganmu.",
+        "sensoryCue": "Lihat cahaya emas lampu menara di satu sisi, dan kabut nila yang tenang di sisi lain.",
+        "conceptAnchor": "Bila tak ada instruksi, $U$ merapikan keluaran menjadi $1^m$; bila $M_e$ tak berhenti, $U$ pun tak berhenti."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang mesin Turing universal di bab Ketakterputusan: apa itu indeks $e$ dan mesin $M_e$, mengapa satu mesin bisa punya banyak indeks, bagaimana deskripsi dibongkar dari indeks, mengapa banyaknya keadaan terhitung, apa yang dinyatakan teorema mesin universal, bagaimana pita $U$ ditata, dan apa yang tidak bisa dilakukan $U$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu mesin Turing universal?",
+        "answer": "Mesin Turing $U$ yang, bila dimulai pada masukan $\\langle e, n \\rangle$, berhenti jika dan hanya jika mesin $M_e$ berhenti pada masukan $n$, dan bila $M_e$ berhenti dengan keluaran $m$, $U$ juga berhenti dengan keluaran $m$. Jadi satu mesin yang tetap bisa meniru mesin bernomor mana pun.",
+        "formula": "U(\\langle e, n \\rangle) \\simeq M_e(n)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan indeks sebuah mesin Turing?",
+        "answer": "Kita menetapkan satu pencacahan semua deskripsi mesin Turing baku. Bila $M$ adalah mesin ke-$e$ dalam pencacahan itu, $e$ disebut indeks $M$. Mesin Turing ke-$e$ ditulis $M_e$.",
+        "formula": "M_e = \\text{mesin Turing ke-}e"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa semua mesin Turing bisa dicacah?",
+        "answer": "Setiap mesin bisa dibakukan (keadaan dan simbol menjadi bilangan bulat positif) tanpa mengubah perilakunya, dan setiap mesin baku dideskripsikan oleh barisan berhingga bilangan bulat positif. Himpunan $(\\mathbb{Z}^+)^*$ terbilang, jadi himpunan deskripsi, sebagai himpunan bagiannya, juga terbilang. Ada surjeksi dari $\\mathbb{N}$ ke himpunan itu, misalnya lewat zig-zag Cantor.",
+        "formula": "\\{\\, s_M \\,\\} \\subseteq (\\mathbb{Z}^+)^*"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah setiap mesin hanya punya satu indeks?",
+        "answer": "Tidak. Sebuah mesin bisa punya lebih dari satu indeks. Misalnya, dua deskripsi $M$ bisa berbeda hanya dalam urutan instruksi yang didaftarkan, dan deskripsi yang berbeda mendapat indeks yang berbeda.",
+        "formula": "e \\neq e' \\text{ dengan } M_e = M_{e'}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana masukan $\\langle e, n \\rangle$ ditulis di pita?",
+        "answer": "Seperti masukan fungsi dua argumen di Bab 31: satu blok $e$ coretan, satu $0$, lalu satu blok $n$ coretan. Naskah menyebutnya \"blok $e$ coretan diikuti blok $n$ coretan\".",
+        "formula": "\\triangleright\\, 1^e\\, 0\\, 1^n"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$?",
+        "answer": "Panah setengah $\\rightharpoonup$ menandai fungsi parsial: $f$ mengambil pasangan bilangan asli dan memberi bilangan asli, tetapi tidak harus terdefinisi untuk setiap pasangan. Di sini $f(e, n) = m$ bila $M_e$ pada $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak.",
+        "formula": "f(e, n) = m \\iff M_e \\text{ pada } n \\text{ berhenti dengan keluaran } m"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\triangleright$, $0$, dan $1$ diberi nomor $1$, $2$, dan $3$?",
+        "answer": "Itu kesepakatan dari bagian Mencacah Mesin Turing ketika mesin dibakukan: simbol-simbol diganti bilangan bulat positif, dengan $\\triangleright$ sebagai $1$, $0$ sebagai $2$, dan $1$ sebagai $3$. Arah kiri, kanan, dan diam juga diberi nomor $1$, $2$, $3$.",
+        "formula": "\\triangleright \\mapsto 1, \\quad 0 \\mapsto 2, \\quad 1 \\mapsto 3"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dimaksud \"pita\" dalam tanda kutip?",
+        "answer": "Bagian pita $U$ yang berperan sebagai pita $M_e$. Setiap petak pita $M_e$ ditulis sebagai blok coretan sepanjang nomor simbolnya, dan blok-blok dipisahkan $0$. Begitu pula \"keadaan\" dan \"simbol\" dalam tanda kutip adalah catatan $U$ tentang keadaan dan simbol $M_e$.",
+        "formula": "\\triangleright\\,1\\,1\\,0 \\;\\leadsto\\; 1\\,0\\,111\\,0\\,111\\,0\\,11"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa saja yang tertulis di pita $U$ sebelum peniruan dimulai?",
+        "answer": "Dari kiri: indeks $e$, bilangan $n$, deskripsi $M_e$ (blok-blok coretan), nomor keadaan awal sebagai \"keadaan sekarang\", bilangan $1$ sebagai \"posisi kepala sekarang\", lalu \"pita\": satu coretan untuk $\\triangleright$, satu blok tiga coretan untuk setiap $1$ masukan, lalu satu blok dua coretan untuk petak kosong awal. Semuanya dalam unar, dipisahkan $0$.",
+        "formula": "1^e\\,0\\,1^n\\,0\\,[\\text{deskripsi}]\\,0\\,1^{q_0}\\,0\\,1\\,0\\,1\\,0\\,111\\,0 \\cdots 0\\,111\\,0\\,11"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau $U$ bisa meniru semua mesin, bukankah $U$ bisa memutuskan apakah sebuah mesin berhenti?",
+        "answer": "Tidak. $U$ hanya menjalankan tiruannya. Bila $M_e$ berhenti, $U$ berhenti; bila $M_e$ tak berhenti, $U$ pun tak berhenti dan tak pernah melapor \"tidak berhenti\". Mesin yang memutuskan harus selalu berhenti dengan jawaban ya atau tidak. Bagian berikutnya membuktikan mesin seperti itu tidak ada."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $f$ yang dihitung $U$ fungsi total?",
+        "answer": "Bukan. $f(e, n)$ tak terdefinisi bila $M_e$ tak berhenti pada $n$, atau berhenti dengan pita yang bukan satu blok coretan. Keparsialan ini justru syarat agar $U$ meniru dengan setia.",
+        "formula": "M_e(n)\\uparrow \\Rightarrow f(e, n)\\uparrow"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Untuk menghitung banyaknya keadaan $M_e$, apakah $M_e$ harus dijalankan?",
+        "answer": "Tidak. Banyaknya keadaan adalah unsur pertama deskripsi. Mesin cukup membongkar $e$ menjadi deskripsinya, menghapus semua kecuali blok coretan pertama, lalu berhenti. Menjalankan $M_e$ malah bisa tak pernah selesai.",
+        "formula": "e \\mapsto |Q_{M_e}|"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila $U$ bertemu celah kosong di tengah \"pita\" saat merapikan, bukankah ia seharusnya tidak berhenti agar $f$ tak terdefinisi?",
+        "answer": "Tidak perlu. Dalam kasus itu $M_e$ memang berhenti, jadi menurut butir pertama teorema $U$ wajib berhenti. Yang membuat $f(e, n)$ tak terdefinisi adalah keluarannya: $U$ menghapus sisa \"pita\", menulis $0\\,1$, lalu berhenti, sehingga pitanya tidak berisi satu blok coretan, jadi bukan bilangan asli."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Seperti apa mesin universal dalam kehidupan sehari-hari?",
+        "answer": "Seperti orgen tunggal di hajatan: satu papan kunci yang, diberi nomor lagu dan gaya iringan, \"menjadi\" sebuah band. Atau seperti Gamolan Semesta di cerita ini: satu mesin pita panjang yang, diberi nomor sebuah kotak gamolan pita dan deret masukan, berbuat persis seperti kotak itu. Bedanya, $U$ menirukan perilaku secara tepat sampai ke soal berhenti atau tidak."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa padanan \"setiap $1$ menjadi tiga coretan\" dalam cerita?",
+        "answer": "Pita titipan di ujung kanan rel Gamolan Semesta: setiap pasak di pita kotak asli dipasang sebagai tiga pasak rapat, petak kosong sebagai dua pasak, dan kepala ukir sebagai satu pasak. Panjang kelompok membedakan ketiga isi petak, dan lubang kosong bebas dipakai sebagai pemisah."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa buktinya hanya garis besar? Apakah itu sah?",
+        "answer": "Naskah mengakui bahwa membuat $U$ secara lengkap pada dasarnya mustahil karena amat rumit. Yang diberikan adalah uraian langkah-langkah yang jelas mekanis, ditambah tesis Church–Turing: prosedur efektif seperti itu dapat dilaksanakan mesin Turing. Bab 31 sudah menunjukkan cara membuat dan menggabungkan mesin untuk pekerjaan seperti menyalin dan menambah coretan; mesin universal lengkap memang pernah ditulis orang, tetapi panjang."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa \"kesulitan halus\" yang disebut catatan kaki naskah?",
+        "answer": "Contohnya: catatan \"posisi kepala sekarang\" terletak di kiri \"pita\", sehingga ketika penghitung itu bertambah satu coretan, $U$ mungkin perlu ruang tambahan dan harus menggeser seluruh \"pita\" ke kanan. Petak kosong sendiri sudah ditangani naskah: \"pita\" awal memuat satu blok $11$ untuk petak kosong, dan $U$ menambahkan blok $11$ lagi setiap kali $M_e$ bergerak melewati ujung kanan \"pita\" yang terwakili. Ini memperlambat $U$, tetapi tidak mengubah gagasannya.",
+        "formula": "1^{k}\\,0\\,[\\text{\"pita\"}] \\;\\leadsto\\; 1^{k+1}\\,0\\,[\\text{\"pita\"}]"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan $U$ di sini dengan $\\mathrm{Un}(e, x)$ di Bab 30?",
+        "answer": "Keduanya mengungkapkan universalitas. Di Bab 30, $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$ adalah fungsi terhitung parsial yang meniru semua fungsi terhitung parsial, dibuktikan lewat bentuk normal Kleene. Di sini universalitas berupa satu mesin Turing tertentu yang menata deskripsi dan konfigurasi mesin lain di pitanya sendiri. Huruf $U$ di Bab 30 adalah fungsi pembaca hasil, bukan mesin universal ini."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah $U$ sendiri punya indeks?",
+        "answer": "Ya. $U$ adalah mesin Turing, jadi deskripsinya muncul dalam pencacahan dan ia punya indeks (bahkan banyak). Akibatnya $U$ bisa diberi indeks $U$ sendiri sebagai bagian masukan, dan sebuah mesin bisa diberi indeksnya sendiri. Gagasan masukan berupa indeks sendiri ini dipakai di bagian berikutnya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama kali menggambarkan mesin universal?",
+        "answer": "Pengayaan sejarah, di luar naskah: Alan Turing, dalam makalah tahun 1936 \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Di makalah itu ia memperkenalkan mesinnya dan menguraikan sebuah mesin universal yang membaca deskripsi mesin lain dalam sandi lalu mengerjakan apa yang dikerjakan mesin itu."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang mesin Turing universal, bagian dari bab Undecidability di Open Logic: pengingat bahwa setiap mesin Turing punya deskripsi berhingga dan bahwa deskripsi-deskripsi itu bisa dicacah, definisi indeks $e$ dan mesin $M_e$, catatan bahwa satu mesin bisa punya banyak indeks, keterhitungan dua arah antara indeks dan deskripsi, contoh fungsi banyaknya keadaan, teorema mesin Turing universal $U$, dan garis besar buktinya. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, tabel sandi, contoh berjalan dengan mesin Genap, catatan tentang blok petak kosong dan langkah perapian, universal bukan total, tautan ke Bab 30, catatan sejarah, latihan tambahan, dan contoh berjalan di Liwa.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Mesin Turing Universal",
+        "body": "Di bagian Mencacah Mesin Turing kita membahas bagaimana setiap mesin Turing dapat dideskripsikan oleh barisan berhingga bilangan bulat. Barisan ini menyandikan keadaan, abjad, keadaan awal, dan instruksi mesin Turing tersebut. Kita juga mencatat bahwa himpunan semua deskripsi seperti ini terbilang. Karena himpunan deskripsi tersebut terbilang tak hingga, berarti ada fungsi surjektif dari $\\mathbb{N}$ ke deskripsi-deskripsi ini. Fungsi surjektif seperti itu dapat diperoleh, misalnya, dengan metode zig-zag Cantor. Fungsi itu memberi kita cara untuk mencacah semua (deskripsi) mesin Turing. Bila kita menetapkan satu pencacahan seperti itu, kini masuk akal untuk berbicara tentang mesin Turing ke-$1$, ke-$2$, $\\dots$, ke-$e$. Bilangan-bilangan ini disebut indeks.",
+        "formula": "\\mathbb{N} \\twoheadrightarrow \\{\\, s_M \\mid M \\text{ mesin Turing baku} \\,\\}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Indeks",
+        "body": "Bila $M$ adalah mesin Turing ke-$e$ (dalam pencacahan tetap kita), kita katakan bahwa $e$ adalah indeks $M$. Kita menulis $M_e$ untuk mesin Turing ke-$e$.",
+        "formula": "M_e = \\text{mesin Turing ke-}e"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Banyak Indeks, Dua Arah yang Efektif",
+        "body": "Sebuah mesin bisa punya lebih dari satu indeks; misalnya, dua deskripsi $M$ bisa berbeda dalam urutan instruksi yang kita daftarkan, dan deskripsi-deskripsi yang berbeda ini akan punya indeks yang berbeda.\nYang penting, pencacahan deskripsi mesin Turing dapat diberikan sedemikian rupa sehingga kita dapat secara efektif menghitung deskripsi $M$ dari indeksnya, dan secara efektif menghitung sebuah indeks mesin $M$ dari deskripsinya. Menurut tesis Church–Turing, maka mungkin ditemukan sebuah mesin Turing yang memulihkan deskripsi mesin Turing berindeks $e$ dan menuliskan deskripsi tersebut di pitanya sebagai keluaran. Deskripsi itu berupa barisan blok-blok $1$ (yang mewakili bilangan-bilangan bulat positif dalam barisan yang mendeskripsikan $M_e$).",
+        "formula": "1^e \\;\\longmapsto\\; 1^{s_1}\\,0\\,1^{s_2}\\,0 \\cdots 0\\,1^{s_k}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Fungsi tentang Indeks",
+        "body": "Dengan ini, menjadi wajar untuk bertanya: fungsi indeks mesin Turing mana yang sendiri dapat dihitung oleh mesin Turing? Sifat indeks mesin Turing mana yang dapat diputuskan oleh mesin Turing? Sebuah contoh: fungsi yang memetakan indeks $e$ ke banyaknya keadaan mesin Turing berindeks $e$ dapat dihitung oleh mesin Turing. Inilah yang akan dikerjakan mesin Turing seperti itu: dimulai pada pita yang berisi satu blok $e$ coretan $1$, mesin itu lebih dulu membongkar $e$ menjadi deskripsinya. Deskripsi itu kini diwakili oleh barisan blok-blok $1$ di pita. Unsur pertama barisan ini adalah banyaknya keadaan. Jadi yang perlu dilakukan sekarang hanyalah menghapus semua kecuali blok $1$ yang pertama, lalu berhenti.\nSebuah hasil yang luar biasa adalah teorema berikut.",
+        "formula": "e \\mapsto \\text{banyaknya keadaan } M_e"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema: Mesin Turing Universal",
+        "body": "Ada mesin Turing universal $U$ yang, bila dimulai pada masukan $\\langle e, n \\rangle$,\n1. berhenti jika dan hanya jika $M_e$ berhenti pada masukan $n$, dan\n2. bila $M_e$ berhenti dengan keluaran $m$, $U$ pun begitu.\nJadi $U$ menghitung fungsi $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$ yang diberikan oleh $f(e, n) = m$ bila $M_e$ yang dimulai pada masukan $n$ berhenti dengan keluaran $m$, dan tak terdefinisi bila tidak.",
+        "formula": "f(e, n) = \\begin{cases} m & M_e \\text{ pada } n \\text{ berhenti dengan keluaran } m \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti, Bagian 1: Menata Pita (terjemahan naskah)",
+        "body": "Benar-benar membuat $U$ pada dasarnya mustahil, karena ia mesin yang amat rumit. Tetapi kita dapat menguraikan garis besar cara kerjanya, lalu memakai tesis Church–Turing. Saat dimulai, pita $U$ berisi satu blok $e$ coretan $1$ diikuti satu blok $n$ coretan $1$. Mula-mula $U$ \"membongkar\" indeks $e$ di sebelah kanan masukan $n$. Ini menghasilkan daftar bilangan (yaitu blok-blok $1$ yang dipisahkan $0$) yang mendeskripsikan instruksi-instruksi mesin $M_e$. Lalu $U$ menulis nomor keadaan awal $M_e$ dan bilangan $1$ di pita, di sebelah kanan deskripsi $M_e$. (Sekali lagi, keduanya diwakili dalam unar, sebagai blok-blok $1$.) Berikutnya, $U$ menyalin masukan (blok $n$ coretan) ke kanan, tetapi mengganti setiap $1$ dengan blok tiga $1$ (ingat, nomor simbol $1$ adalah $3$; $1$ adalah nomor $\\triangleright$ dan $2$ adalah nomor $0$). Di ujung kiri barisan ini (yang dipisahkan simbol $0$ di pita $U$), $U$ menulis satu $1$, sandi untuk $\\triangleright$. Ia juga menambahkan satu blok dua $1$ untuk petak kosong awal; setiap kali kepala yang ditiru bergerak melewati \"pita\" yang terwakili, ia menambahkan satu blok seperti itu lagi.\nKini $U$ memiliki di pitanya: indeks $e$, bilangan $n$, nomor kode keadaan awal (\"keadaan sekarang\"), nomor posisi kepala awal $1$ (\"posisi kepala sekarang\"), dan isi awal \"pita\" (barisan blok-blok $1$ yang mewakili nomor-nomor kode simbol $M_e$, yaitu \"simbol-simbol\", dipisahkan $0$).",
+        "formula": "1^e\\,0\\,1^n\\,0\\,[\\text{deskripsi } M_e]\\,0\\,1^{q_0}\\,0\\,1\\,0\\,1\\,0\\,\\underbrace{111\\,0 \\cdots 0\\,111}_{n}\\,0\\,11"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti, Bagian 2: Peniruan (terjemahan naskah)",
+        "body": "$U$ kini meniru apa yang akan dilakukan $M_e$ bila dimulai pada masukan $n$, dengan mengerjakan hal berikut:\n1. Temukan bilangan $k$ dari \"posisi kepala sekarang\" (pada awalnya, $1$),\n2. Pergi ke blok ke-$k$ di \"pita\" untuk melihat \"simbol\" apa yang ada di sana,\n3. Temukan instruksi yang cocok dengan \"keadaan\" dan \"simbol\" sekarang,\n4. Kembali ke blok ke-$k$ di \"pita\" dan ganti \"simbol\" di sana dengan nomor kode simbol yang akan ditulis $M_e$,\n5. Gerakkan kepala ke tempat $U$ mencatat \"keadaan\" sekarang dan ganti bilangan di sana dengan nomor keadaan baru,\n6. Pergi ke tempat $U$ mencatat \"posisi pita\" dan hapus satu $1$ atau tambah satu $1$ (bila instruksinya berkata bergerak ke kiri atau ke kanan, berturut-turut),\n7. Ulangi.\nCatatan kaki naskah: kita melewati beberapa kesulitan halus di sini. Misalnya, $U$ mungkin memerlukan ruang tambahan ketika menaikkan penghitung tempat ia mencatat \"posisi kepala sekarang\"; dalam kasus itu ia harus memindahkan seluruh \"pita\" ke kanan.",
+        "formula": "k \\to \\text{blok ke-}k \\to \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\to \\sigma' \\to q' \\to k \\pm 1"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti, Bagian 3: Berhenti atau Tidak (terjemahan naskah)",
+        "body": "Bila $M_e$ yang dimulai pada masukan $n$ tak pernah berhenti, maka $U$ juga tak pernah berhenti, sehingga keluarannya tak terdefinisi.\nBila pada langkah 3 ternyata deskripsi $M_e$ tidak memuat instruksi untuk pasangan \"keadaan\"/\"simbol\" sekarang, maka $M_e$ akan berhenti. Bila ini terjadi, $U$ menghapus bagian pitanya di sebelah kiri \"pita\", dan sandi untuk $\\triangleright$ di awal \"pita\". Untuk setiap blok tiga $1$ (yang mewakili satu $1$ di pita $M_e$), $U$ menulis satu $1$ di ujung kiri pitanya sendiri, dan menghapus \"pita\" itu sedikit demi sedikit. Bila yang tersisa hanya blok-blok dua $1$ (yang mewakili $0$), $U$ menghapusnya juga. Setelah ini selesai, pita $U$ berisi satu blok $1$ sepanjang $m$.\nBila $U$ bertemu hal lain di \"pita\", ia menghapus sisa \"pita\", menulis $0\\,1$ di sebelah kanan coretan $1$ yang sudah ia tulis, lalu berhenti. Karena dalam kasus ini pita $U$ tidak berisi satu blok $1$ saja, keluarannya bukan bilangan asli, yaitu $f(e, n)$ tak terdefinisi dalam kasus ini.",
+        "formula": "111 \\mapsto 1,\\; 11 \\text{ di ujung dihapus} \\;\\Rightarrow\\; 1^m; \\qquad \\text{hal lain} \\Rightarrow 0\\,1,\\; f(e, n) \\text{ tak terdefinisi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$M_e$ dibaca \"M e\": mesin Turing ke-$e$ dalam pencacahan tetap. $\\langle e, n \\rangle$ adalah pasangan masukan, ditulis di pita sebagai $1^e\\,0\\,1^n$. $1^n$ berarti barisan $n$ coretan $1$ (barisan kosong bila $n = 0$). $\\triangleright$ adalah simbol awal di ujung kiri pita. $f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}$ dibaca \"$f$ fungsi parsial dari pasangan bilangan asli ke bilangan asli\". $M_e(n)\\downarrow$ dan $M_e(n)\\uparrow$ adalah singkatan kita (bukan naskah) untuk \"$M_e$ berhenti pada $n$\" dan \"$M_e$ tak berhenti pada $n$\". $\\mathbb{Z}^+$ adalah himpunan bilangan bulat positif, dan $(\\mathbb{Z}^+)^*$ himpunan semua barisan berhingganya.",
+        "formula": "M_e, \\quad \\langle e, n \\rangle, \\quad 1^n, \\quad \\triangleright, \\quad f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tabel Sandi",
+        "body": "Kesepakatan dari bagian Mencacah Mesin Turing yang dipakai $U$. Simbol: $\\triangleright$ bernomor $1$, $0$ bernomor $2$, $1$ bernomor $3$. Arah: kiri $1$, kanan $2$, diam $3$. Setiap instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ ditulis sebagai lima-an $q, \\sigma, q', \\sigma', d$. Di pita $U$, setiap bilangan $s$ ditulis sebagai blok $1^s$, dan blok-blok dipisahkan satu $0$. Karena setiap bilangan dalam deskripsi bernilai positif, tak ada blok kosong, sehingga $0$ selalu bisa dibaca sebagai pemisah.",
+        "formula": "\\triangleright \\mapsto 1,\\; 0 \\mapsto 2,\\; 1 \\mapsto 3; \\qquad L \\mapsto 1,\\; R \\mapsto 2,\\; N \\mapsto 3"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: U Meniru Mesin Genap",
+        "body": "Pengayaan di luar naskah, dihitung dengan definisi naskah. Mesin Genap baku dideskripsikan oleh $2, 1, 2, 3, 1, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 1, 3, 2$; misalkan $e_G$ salah satu indeksnya. Pada $\\langle e_G, 2 \\rangle$, catatan awal $U$ adalah: keadaan $1$, posisi $1$, \"pita\" $1\\,0\\,111\\,0\\,111\\,0\\,11$.\nPutaran 1: posisi $1$ berisi blok $111$ (nomor $3$); instruksi $\\langle 1, 3, 2, 3, 2 \\rangle$; tulis $3$, keadaan $2$, kanan, posisi $2$.\nPutaran 2: posisi $2$ berisi nomor $3$; instruksi $\\langle 2, 3, 1, 3, 2 \\rangle$; keadaan $1$, posisi $3$.\nPutaran 3: posisi $3$ berisi blok $11$ untuk petak kosong awal (nomor $2$). Tak ada instruksi yang dimulai dengan $1, 2$, jadi $M_{e_G}$ berhenti. $U$ merapikan: sandi $\\triangleright$ dihapus, dua blok $111$ menjadi $1^2$, dan blok $11$ di ujung dihapus. Jadi $f(e_G, 2) = 2$.\nPada $\\langle e_G, 1 \\rangle$: putaran 1 membawa ke keadaan $2$, posisi $2$, yang kosong; instruksi $\\langle 2, 2, 2, 2, 2 \\rangle$ terus berlaku dan posisi naik tanpa akhir, sementara $U$ menambahkan satu blok $11$ setiap kali kepala yang ditiru melewati ujung \"pita\". $U$ tak berhenti, dan $f(e_G, 1)$ tak terdefinisi.",
+        "formula": "f(e_G, 0) = 0, \\quad f(e_G, 1)\\uparrow, \\quad f(e_G, 2) = 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Blok Petak Kosong dan Langkah Perapian",
+        "body": "Dua rincian dalam sketsa naskah layak dibaca pelan-pelan. Pertama, blok $11$ (nomor $2$) mewakili petak kosong. \"Pita\" awal sudah memuat satu blok seperti itu sesudah masukan, dan setiap kali kepala yang ditiru bergerak melewati blok terakhir, $U$ menambahkan satu blok $11$ lagi. Jadi posisi kepala yang ditiru selalu jatuh pada blok yang tertulis. Kedua, langkah perapian mengikuti definisi keluaran di Bab 31: keluaran $M_e$ adalah isi pitanya sesudah $\\triangleright$, tanpa petak kosong di ujung kanan. Karena itu $U$ menghapus sandi $\\triangleright$ di awal \"pita\" dan blok-blok $11$ di ujung kanan, sesudah coretan terakhir. Yang membuat $f(e, n)$ tak terdefinisi adalah keluaran yang tidak berbentuk $1^m$, misalnya ada petak kosong di antara coretan; dalam kasus itu $U$ menulis $0\\,1$ sehingga pitanya bukan satu blok.",
+        "formula": "\\triangleright\\,1\\,1\\,0\\,0:\\; 1\\,0\\,111\\,0\\,111\\,0\\,11\\,0\\,11 \\leadsto 11; \\qquad \\triangleright\\,1\\,0\\,1:\\; 1\\,0\\,111\\,0\\,11\\,0\\,111 \\leadsto 1\\,0\\,1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Universal Bukan Total, Meniru Bukan Meramal",
+        "body": "Fungsi $f$ yang dihitung $U$ adalah fungsi parsial. Itu memang harus begitu: bila $M_e$ tak berhenti pada $n$, tiruan yang setia juga tak berhenti. Jangan mengira bahwa karena $U$ bisa meniru setiap mesin, $U$ bisa memutuskan apakah sebuah mesin berhenti. $U$ hanya berhenti ketika $M_e$ berhenti; ia tak pernah memberi jawaban \"tidak berhenti\". Bagian berikutnya, Masalah Penghentian, membuktikan bahwa tak ada mesin Turing yang selalu berhenti dan menjawab pertanyaan itu dengan benar.",
+        "formula": "M_e(n)\\uparrow \\Rightarrow U(\\langle e, n \\rangle)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bab 30",
+        "body": "Kamu sudah bertemu versi fungsi rekursifnya di Bab 30: fungsi terhitung parsial universal $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$, dengan $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$, dibuktikan lewat bentuk normal Kleene. (Huruf $U$ di sana adalah fungsi pembaca hasil, bukan mesin universal.) Bagian ini membangun universalitas dari mesin pita: satu mesin Turing tertentu dengan satu pita menyimpan deskripsi dan konfigurasi mesin lain sebagai blok coretan, lalu menirunya langkah demi langkah. Hasil keduanya sejalan; jalannya berbeda.",
+        "formula": "\\mathrm{Un}(e, x) \\simeq \\varphi_e(x) \\qquad U(1^e\\,0\\,1^n) \\simeq M_e(1^n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Pengayaan di luar naskah. Alan Turing memperkenalkan mesinnya dalam makalah tahun 1936, \"On Computable Numbers, with an Application to the Entscheidungsproblem\". Di makalah yang sama ia menguraikan sebuah mesin universal yang, diberi deskripsi mesin lain dalam sandi, mengerjakan apa yang dikerjakan mesin itu. Gagasan bahwa deskripsi mesin bisa diperlakukan sebagai data yang dibaca mesin lain kelak sering dikaitkan dengan komputer program-tersimpan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Tata Letak Awal",
+        "body": "Tuliskan isi lengkap pita $U$ sebelum putaran pertama, untuk masukan $\\langle e_G, 3 \\rangle$, dengan $e_G$ indeks mesin Genap baku. Tulis deskripsi sebagai blok-blok coretan, dan tandai bagian \"keadaan\", \"posisi kepala\", dan \"pita\". Lalu jalankan tiruannya beberapa putaran dan jelaskan mengapa $f(e_G, 3)$ tak terdefinisi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Fungsi Indeks Lain",
+        "body": "Jelaskan, dengan gaya contoh banyaknya keadaan, mesin Turing yang menghitung fungsi $e \\mapsto$ banyaknya simbol $M_e$. Lalu jelaskan mesin yang menghitung banyaknya instruksi $M_e$. (Petunjuk: setelah lima unsur awal yang ditentukan oleh banyaknya keadaan dan banyaknya simbol, instruksi datang dalam kelompok lima bilangan.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Arah Diam",
+        "body": "Langkah 6 dalam sketsa naskah hanya menyebut bergerak ke kiri atau ke kanan. Apa yang harus dilakukan $U$ pada catatan \"posisi kepala sekarang\" bila instruksinya berarah diam (nomor $3$)? Apa yang harus dilakukan bila $M_e$ mencoba bergerak ke kiri dari petak $0$? Periksa definisi langkah komputasi di Bab 31."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Gamolan Pita di Liwa",
+        "body": "Dalam semua format topik ini, kotak gamolan pita Tamong Darwis adalah mesin Turing: pita bambu berlubang dengan pasak ($1$), lubang kosong ($0$), dan kepala ukir di ujung kiri ($\\triangleright$); kereta di rel rotan sebagai kepala baca-tulis; roda keadaan bergigi sebagai keadaan dan fungsi transisi; dan lampu menara yang menyala ketika tak ada gigi yang cocok, yaitu ketika mesin berhenti. Daftar Panjang Ayu adalah pencacahan tetap; nomor sebuah kotak adalah indeksnya, dan Gamolan Genap punya dua nomor. Si Pembuka membongkar nomor menjadi deskripsi. Gamolan Semesta adalah mesin universal $U$: di pitanya ada nomor, masukan, buku gigi, laci roda (keadaan), laci kereta (posisi kepala), dan pita titipan tempat setiap pasak menjadi tiga. Kereta geser Tamong adalah jawaban atas catatan kaki naskah, dan Gamolan Ukir adalah contoh mesin yang berhenti tanpa keluaran berupa bilangan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Universal Turing Machines}\n\nIn \\olref[enu]{sec} we discussed how every Turing machine can be\ndescribed by a finite sequence of integers. This sequence encodes the\nstates, alphabet, start state, and instructions of the Turing machine.\nWe also pointed out that the set of all of these descriptions is\n!!{enumerable}. Since the set of such descriptions is !!{denumerable},\nthis means that there is !!a{surjective} function from~$\\Nat$ to\nthese descriptions. Such !!a{surjective} function can be obtained, for\ninstance, using Cantor's zig-zag method.  It gives us a way of\nenumerating all (descriptions) of Turing machines. If we fix one such\nenumeration, it now makes sense to talk of the $1$st, $2$nd, \\dots,\n$e$th Turing machine.  These numbers are called \\emph{indices}.\n\n\\begin{defn}\nIf $M$~is the $e$th Turing machine (in our fixed enumeration), we\nsay that $e$~is an \\emph{index} of~$M$. We write $M_e$ for the $e$th\nTuring machine.\n\\end{defn}\n\nA machine may have more than one index, e.g., two descriptions of~$M$\nmay differ in the order in which we list its instructions, and these\ndifferent descriptions will have different indices.\n\nImportantly, it is possible to give the enumeration of Turing machine\ndescriptions in such a way that we can effectively compute the\ndescription of~$M$ from its index, and effectively compute an index\nof a machine~$M$ from its description.  By the Church--Turing thesis,\nit is then possible to find a Turing machine which recovers the\ndescription of the Turing machine with index~$e$ and writes the\ncorresponding description on its tape as output. The description would\nbe a sequence of blocks of~$\\TMstroke$'s (representing the positive\nintegers in the sequence describing~$M_e$).\n\nGiven this, it now becomes natural to ask: what functions of Turing\nmachine indices are themselves computable by Turing machines? What\nproperties of Turing machine indices can be decided by Turing\nmachines?  An example: the function that maps an index~$e$ to the\nnumber of states the Turing machine with index~$e$ has, is computable\nby a Turing machine. Here's what such a Turing machine would do:\nstarted on a tape containing a single block of $e$~$\\TMstroke$'s, it\nwould first decode $e$ into its description. The description is now\nrepresented by a sequence of blocks of~$\\TMstroke$'s on the tape.\nThe first !!{element} in this sequence is the number of states.\nSo all that has to be done now is to erase everything but the first\nblock of $\\TMstroke$'s and then halt.\n\nA remarkable result is the following:\n\n\\begin{thm}\\ollabel{thm:universal-tm} There is a \\emph{universal\n  Turing machine}~$U$ which, when started on input $\\tuple{e,n}$ \n  \\begin{enumerate}\n    \\item halts iff $M_e$ halts on input~$n$, and\n    \\item if $M_e$ halts with output $m$, so does~$U$.\n  \\end{enumerate}\n  $U$ thus computes the function $f\\colon \\Nat \\times \\Nat \\pto \\Nat$\n  given by $f(e,n) = m$ if $M_e$ started on input~$n$ halts with\n  output~$m$, and undefined otherwise.\n\\end{thm}\n\n\\begin{proof}\n  To actually produce~$U$ is basically impossible, since it is an\n  extremely complicated machine. But we can describe in outline how it\n  works, and then invoke the Church--Turing thesis.  When it starts,\n  $U$'s tape contains a block of $e$ $\\TMstroke$'s followed by a block\n  of $n$~$\\TMstroke$'s. It first ``decodes'' the index~$e$ to the\n  right of the input~$n$. This produces a list of numbers (i.e.,\n  blocks of $\\TMstroke$'s separated by~$\\TMblank$'s) that describes\n  the instructions of machine~$M_e$. $U$ then writes the number of the\n  start state of~$M_e$ and the number~$1$ on the tape to the right of\n  the description of~$M_e$. (Again, these are represented in unary, as\n  blocks of $\\TMstroke$'s.) Next, it copies the input (block of\n  $n$~$\\TMstroke$'s) to the right---but it replaces each $\\TMstroke$\n  by a block of three $\\TMstroke$'s (remember, the number of the $\\TMstroke$\n  symbol is~$3$, $1$ being the number of~$\\TMendtape$ and $2$ being\n  the number of~$\\TMblank$). At the left end of this sequence of blocks\n  (separated by $\\TMblank$ symbols on the tape of~$U$), it writes a\n  single~$\\TMstroke$, the code for~$\\TMendtape$. It also appends a\n  block of two strokes for an initial blank square; whenever the simulated\n  head moves beyond the represented tape, it appends another such block.\n\n  $U$ now has on its tape: the index~$e$, the number~$n$, the code\n  number of the start state (the ``current state''), the number of the\n  initial head position~$1$ (the ``current head position''), and the\n  initial contents of the ``tape'' (a sequence of blocks\n  of~$\\TMstroke$'s representing the code numbers of the symbols\n  of~$M_e$---the ``symbols''---separated by~$\\TMblank$'s).\n\n  It now simulates what $M_e$ would do if started on input~$n$, by\n  doing the following:\n  \\begin{enumerate}\n    \\item Find the number~$k$ of the ``current head position'' (at the\n    beginning, that's~$1$),\n    \\item Move to the $k$th block in the ``tape'' to see what the\n    ``symbol'' there is,\n    \\item\\ollabel{find-inst}%\n    Find the instruction matching the current ``state'' and\n    ``symbol,''\n    \\item Move back to the $k$th block on the ``tape'' and replace the\n    ``symbol'' there with the code number of the symbol $M_e$ would\n    write,\n    \\item Move the head to where it records the current ``state'' and\n    replace the number there with the number of the new state,\n    \\item Move to the place where it records the ``tape position'' and\n    erase a~$\\TMstroke$ or add a~$\\TMstroke$ (if the instruction says\n    to move left or right, respectively).\n    \\item Repeat.\\footnote{We're glossing over some subtle\n    difficulties here. E.g., $U$~may need some extra space when it\n    increases the counter where it keeps track of the ``current head\n    position''---in that case it will have to move the entire ``tape''\n    to the right.}\n  \\end{enumerate}\n  If $M_e$ started on input~$n$ never halts, then $U$ also never\n  halts, so its output is undefined.\n\n  If in step~\\olref{find-inst} it turns out that the description\n  of~$M_e$ contains no instruction for the current\n  ``state''/``symbol'' pair, then $M_e$ would halt. If this happens,\n  $U$ erases the part of its tape to the left of the ``tape,'' and the\n  code for~$\\TMendtape$ at the beginning of the ``tape.'' For\n  each block of three~$\\TMstroke$'s (representing a~$\\TMstroke$ on\n  $M_e$'s tape), it writes a $\\TMstroke$ on the left end of its own\n  tape, and successively erases the ``tape.'' If only blocks of\n  two~$\\TMstroke$'s (representing~$\\TMblank$) are left, it erases them\n  as well. When this is done, $U$'s~tape contains a single block\n  of~$\\TMstroke$'s of length~$m$.\n  \n  If $U$ encounters anything else on the ``tape,'' it erases the rest of\n  the ``tape,'' writes $\\TMblank\\TMstroke$ to the right of the\n  $\\TMstroke$'s it has already written, and halts. Since\n  $U$'s~tape in this case does not contain a single block\n  of~$\\TMstroke$'s, its output is not a natural number, i.e., $f(e,n)$\n  is undefined in this case.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Indices",
+        "text": "If M is the e-th Turing machine in our fixed enumeration, e is an index of M, and M_e is the e-th machine. A machine may have more than one index.",
+        "formula": "M_e"
+      },
+      {
+        "heading": "Decoding Indices",
+        "text": "The enumeration can be chosen so that the description of M is effectively computable from its index and an index from its description; e.g., the number of states of M_e is computable from e.",
+        "formula": "e \\mapsto \\text{banyaknya keadaan } M_e"
+      },
+      {
+        "heading": "The Universal Turing Machine",
+        "text": "There is a universal Turing machine U which, on input (e, n), halts iff M_e halts on n, and if M_e halts with output m, so does U.",
+        "formula": "f\\colon \\mathbb{N} \\times \\mathbb{N} \\rightharpoonup \\mathbb{N}"
+      },
+      {
+        "heading": "Simulation Outline",
+        "text": "U decodes e, records the current state, head position and a coded copy of M_e's tape (with a block of two strokes for each blank square), and repeatedly looks up and applies the matching instruction; when none matches, it converts the coded tape back into its output.",
+        "formula": "111 \\mapsto 1"
+      }
+    ]
+  }
+}

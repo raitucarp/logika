@@ -1,0 +1,1615 @@
+{
+  "sectionId": "tur-mac-tur",
+  "slug": "definisi-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Empat Laci Cukup untuk Satu Mesin",
+  "originalTitle": "Turing Machines",
+  "texPath": "content/turing-machines/machines-computations/turing-machines.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/turing-machines.tex",
+  "concepts": [
+    {
+      "id": "tur-pack-everything",
+      "kind": "Penjelasan",
+      "label": "Satu Struktur untuk Seluruh Keterangan",
+      "summary": "Naskah membuka bagian ini dengan menenangkan pembaca: definisi formal mesin Turing tampak abstrak, padahal isinya sederhana. Definisi itu hanya mengemas ke dalam satu struktur matematis semua keterangan yang dibutuhkan untuk menentukan cara kerja sebuah mesin Turing, yaitu (1) keadaan apa saja yang bisa ditempati mesin, (2) simbol apa saja yang boleh ada di pita, (3) keadaan mana yang menjadi titik mula, dan (4) apa himpunan instruksinya.",
+      "connectionNote": "Ketika sanggar kenalan di Maumere ingin membuat kembaran Si Gulung, Ros sadar bahwa yang harus dikirim hanya empat hal. Ia memasukkannya ke Peti Empat Laci."
+    },
+    {
+      "id": "tur-defn-machine",
+      "kind": "Definisi",
+      "label": "Definisi Mesin Turing",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+      "summary": "Sebuah mesin Turing $M$ adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang terdiri atas (1) himpunan berhingga keadaan $Q$, (2) abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, (3) keadaan awal $q_0 \\in Q$, dan (4) himpunan instruksi berhingga $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Fungsi parsial $\\delta$ juga disebut fungsi transisi $M$.",
+      "connectionNote": "Laci pertama berisi pasak takik (keadaan), laci kedua contoh tanda petak (abjad), laci ketiga satu pasak bertanda (keadaan awal), laci keempat kartu-kartu perintah dari anyaman daun gewang (instruksi)."
+    },
+    {
+      "id": "tur-defn-states",
+      "kind": "Definisi",
+      "label": "Himpunan Keadaan Q",
+      "formula": "Q \\text{ berhingga}",
+      "summary": "Komponen pertama adalah himpunan berhingga $Q$ yang anggotanya disebut keadaan. Pada setiap saat mesin berada di tepat satu keadaan. Naskah biasa menamai keadaan $q_0, q_1, q_2, \\dots$, tetapi yang penting hanyalah bahwa banyaknya berhingga dan setiap keadaan bisa dibedakan dari yang lain.",
+      "connectionNote": "Di punggung Si Gulung ada tuas kuningan dengan beberapa takik. Tuas selalu berada di satu takik. Banyak takiknya berhingga, dan semuanya tercatat di laci pertama."
+    },
+    {
+      "id": "tur-defn-alphabet",
+      "kind": "Definisi",
+      "label": "Abjad Σ",
+      "formula": "\\triangleright \\in \\Sigma, \\quad 0 \\in \\Sigma, \\quad \\Sigma \\text{ berhingga}",
+      "summary": "Komponen kedua adalah abjad $\\Sigma$: himpunan berhingga simbol yang boleh muncul di petak-petak pita. Definisi mewajibkan dua anggota: simbol awal $\\triangleright$, penanda ujung kiri pita, dan simbol kosong $0$. Selain itu abjad boleh memuat simbol lain; yang paling sering dipakai adalah coretan $1$, tetapi naskah juga memakai abjad seperti $\\{\\triangleright, 0, A, B\\}$.",
+      "connectionNote": "Laci kedua berisi contoh setiap tanda yang boleh ada di lungsin: tiang tambat, petak polos, dan petak berikat tali gewang. Mama Lusia mengingatkan agar tiang tambat dan petak polos jangan sampai lupa dimasukkan."
+    },
+    {
+      "id": "tur-defn-initial",
+      "kind": "Definisi",
+      "label": "Keadaan Awal q₀",
+      "formula": "q_0 \\in Q",
+      "summary": "Komponen ketiga adalah keadaan awal $q_0$, yang wajib merupakan anggota $Q$. Ia menentukan keadaan mesin ketika komputasi dimulai. Tanpa komponen ini dua mesin dengan keadaan, abjad, dan instruksi yang sama masih bisa bertingkah berbeda, karena mulai dari keadaan yang berbeda.",
+      "connectionNote": "Laci ketiga hanya berisi satu pasak yang diberi benang merah: takik tempat tuas Si Gulung dipasang sebelum mesin dijalankan."
+    },
+    {
+      "id": "tur-defn-delta",
+      "kind": "Definisi",
+      "label": "Himpunan Instruksi δ",
+      "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+      "summary": "Komponen keempat adalah himpunan instruksi berhingga $\\delta$, sebuah fungsi parsial dari pasangan (keadaan, simbol) ke tripel (keadaan baru, simbol baru, arah). Arah $L$ berarti geser kiri, $R$ geser kanan, dan $N$ diam di tempat. Karena $\\delta$ parsial, boleh ada pasangan yang tidak diberi instruksi. Fungsi parsial ini juga disebut fungsi transisi.",
+      "connectionNote": "Setiap kartu anyaman di laci keempat berbunyi: bila tuas di takik ini dan kepala meraba tanda ini, ganti tanda menjadi itu, geser ke arah sana, pindahkan tuas ke takik itu."
+    },
+    {
+      "id": "tur-read-instruction",
+      "kind": "Penjelasan",
+      "label": "Membaca Satu Instruksi",
+      "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle",
+      "summary": "Persamaan $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dibaca: bila mesin berada di keadaan $q$ dan membaca simbol $\\sigma$, ia menimpa simbol di petak itu dengan $\\sigma'$, menggeser kepala menurut $D$ (kiri, kanan, atau diam), lalu masuk ke keadaan $q'$. Penjelasan ini berasal dari bagian pengantar bab, dan definisi formal di bagian ini memberinya bentuk yang tepat.",
+      "connectionNote": "Ros membacakan kartu pertama mesin genap: \"Takik nol, petak berikat: biarkan ikatannya, geser ke arah laut, pindah ke takik satu.\""
+    },
+    {
+      "id": "tur-partial-halt",
+      "kind": "Penjelasan",
+      "label": "Pasangan Tanpa Instruksi",
+      "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\implies \\text{mesin berhenti}",
+      "summary": "Karena $\\delta$ fungsi parsial, sebagian pasangan $\\langle q, \\sigma \\rangle$ boleh tidak punya nilai. Menurut bagian pengantar bab, mesin berhenti tepat ketika ia bertemu keadaan $q$ dan simbol $\\sigma$ yang tidak punya instruksi: tak ada lagi yang harus dikerjakan. Naskah juga menyebut bahwa berhenti kadang diwakili keadaan berhenti khusus $h$; itu dibahas di bagian lain bab ini.",
+      "connectionNote": "Bila Ros mencari kartu untuk takik dan tanda yang sedang dihadapi dan laci keempat tidak menyimpannya, Si Gulung diam. Pekerjaannya selesai."
+    },
+    {
+      "id": "tur-one-way-tape",
+      "kind": "Penjelasan",
+      "label": "Pita Tak Berhingga ke Satu Arah",
+      "summary": "Naskah menganggap pita tak berhingga hanya ke satu arah, yaitu ke kanan. Ada petak paling kiri, tetapi tidak ada petak paling kanan. Inilah alasan definisi memerlukan simbol khusus yang menandai ujung kiri.",
+      "connectionNote": "Lungsin Si Gulung diikat pada tiang tambat kayu di ujung kiri los, lalu terentang ke arah laut tanpa ujung, sampai hilang di kabut."
+    },
+    {
+      "id": "tur-end-marker",
+      "kind": "Penjelasan",
+      "label": "Simbol Awal ▷ sebagai Penanda Ujung",
+      "formula": "\\triangleright",
+      "summary": "Karena pita hanya tak berhingga ke kanan, berguna sekali menetapkan simbol khusus $\\triangleright$ sebagai penanda ujung kiri pita. Dengan penanda ini, program mesin Turing lebih mudah mengetahui kapan ia \"terancam\" jatuh dari pita.",
+      "connectionNote": "Kepala rotan Si Gulung bisa meraba ukiran tiang tambat. Begitu merasakannya, kartu yang tepat bisa menyuruhnya berbalik sebelum melewati ujung."
+    },
+    {
+      "id": "tur-overwrite",
+      "kind": "Penjelasan",
+      "label": "Bolehkah ▷ Ditimpa?",
+      "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle \\ \\text{(tidak diwajibkan di sini)}",
+      "summary": "Kita bisa saja mengandaikan bahwa simbol $\\triangleright$ tak pernah ditimpa, yaitu $\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle$ setiap kali $\\delta(q, \\triangleright)$ terdefinisi. Sebagian buku teks melakukannya; naskah ini tidak. Pembuat mesin cukup berhati-hati agar mesinnya tak pernah menimpa $\\triangleright$. Lagi pula, ada kasus ketika mengizinkan penimpaan itu memberi keluwesan yang berguna.",
+      "connectionNote": "Om Neles ingin memaku tiang tambat supaya ukirannya tak bisa dicabut. Mama Lusia menolak: \"Jangan dipaku. Kita hati-hati saja. Kadang ada gunanya.\""
+    },
+    {
+      "id": "tur-ex-even",
+      "kind": "Contoh",
+      "label": "Mesin Genap secara Formal",
+      "formula": "Q = \\{q_0, q_1\\}, \\quad \\Sigma = \\{\\triangleright, 0, 1\\}",
+      "summary": "Mesin genap secara formal adalah empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dengan $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, dan $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$.",
+      "connectionNote": "Ini kebiasaan Mama Lusia yang dijadikan mesin: menghitung ikatan sambil berbisik \"satu, dua, satu, dua\". Bila hitungan berhenti di \"dua\", ikatannya berpasangan."
+    },
+    {
+      "id": "tur-ex-even-gaps",
+      "kind": "Contoh",
+      "label": "Enam Pasangan, Tiga Celah",
+      "formula": "\\lvert Q \\times \\Sigma \\rvert = 2 \\cdot 3 = 6",
+      "summary": "Pengayaan dari contoh naskah. Himpunan $Q \\times \\Sigma$ untuk mesin genap punya $6$ pasangan. Tiga di antaranya diberi instruksi: $\\langle q_0, 1 \\rangle$, $\\langle q_1, 1 \\rangle$, $\\langle q_1, 0 \\rangle$. Tiga sisanya, $\\langle q_0, 0 \\rangle$, $\\langle q_0, \\triangleright \\rangle$, dan $\\langle q_1, \\triangleright \\rangle$, tak terdefinisi. Celah yang benar-benar dicapai mesin adalah $\\langle q_0, 0 \\rangle$: di situlah mesin berhenti.",
+      "connectionNote": "Ros menggambar petak enam kotak di papan. Tiga kotak terisi kartu, tiga kosong. Kotak kosong yang sering didatangi Si Gulung adalah takik nol di petak polos."
+    },
+    {
+      "id": "tur-ex-even-run",
+      "kind": "Contoh",
+      "label": "Menjalankan Mesin Genap",
+      "formula": "\\triangleright\\ 1_{q_0}\\ 1\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1_{q_1}\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1\\ 0_{q_0}",
+      "summary": "Pengayaan yang mengulang cara bagian sebelumnya menelusuri mesin genap. Dengan dua coretan, mesin bergerak dari $q_0$ ke $q_1$ ke $q_0$ dan tiba di petak kosong dalam keadaan $q_0$; tak ada instruksi untuk $\\langle q_0, 0 \\rangle$, jadi mesin berhenti. Dengan tiga coretan, ia tiba di petak kosong dalam keadaan $q_1$, lalu instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ membuatnya bergeser ke kanan selamanya. Mesin genap berhenti tepat bila banyak coretannya genap, dengan anggapan semua coretan datang sebelum $0$ pertama.",
+      "connectionNote": "Dengan dua ikatan Si Gulung diam di petak polos ketiga. Dengan tiga ikatan ia terus menggelinding ke arah laut sampai Om Neles mengangkatnya dari rel."
+    },
+    {
+      "id": "tur-ex-one-instruction",
+      "kind": "Contoh",
+      "label": "Mesin Satu Instruksi",
+      "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle",
+      "summary": "Pengayaan yang menulis ulang contoh pertama bagian diagram keadaan dalam bentuk formal: $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan satu-satunya instruksi $\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle$. Kelima pasangan lain tak terdefinisi.",
+      "connectionNote": "Kartu pertama yang pernah Ros anyam hanya satu: takik nol, petak polos, ikat, geser ke laut, pindah ke takik satu."
+    },
+    {
+      "id": "tur-ex-never-halts",
+      "kind": "Contoh",
+      "label": "Mesin Genap yang Tak Pernah Berhenti",
+      "formula": "\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle",
+      "summary": "Pengayaan dari bagian diagram keadaan. Bila instruksi $\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle$ ditambahkan ke mesin genap, celah tempat mesin berhenti tertutup. Mesin baru itu tak pernah berhenti pada masukan berupa coretan yang diikuti petak kosong.",
+      "connectionNote": "Om Neles iseng menyelipkan satu kartu tambahan ke laci keempat. Sejak itu Si Gulung tak pernah diam, berapa pun banyak ikatannya."
+    },
+    {
+      "id": "tur-tuple-order",
+      "kind": "Penjelasan",
+      "label": "Tupel Berurutan",
+      "formula": "\\langle Q, \\Sigma, q_0, \\delta \\rangle",
+      "summary": "Pengayaan. Mesin Turing didefinisikan sebagai tupel, yaitu barisan berhingga yang urutannya penting, seperti di Teori Himpunan Naif. Komponen pertama selalu himpunan keadaan, kedua abjad, ketiga keadaan awal, keempat fungsi transisi. Dua mesin sama bila keempat komponennya sama.",
+      "connectionNote": "Laci-laci Peti Empat Laci diberi warna benang berbeda dan selalu dibuka dari kiri ke kanan. Urutannya tak pernah ditukar."
+    },
+    {
+      "id": "tur-determinism",
+      "kind": "Penjelasan",
+      "label": "Satu Pasangan, Paling Banyak Satu Instruksi",
+      "formula": "\\delta(q, \\sigma) = t \\ \\land\\ \\delta(q, \\sigma) = t' \\implies t = t'",
+      "summary": "Pengayaan. Karena $\\delta$ adalah fungsi (walaupun parsial), setiap pasangan $\\langle q, \\sigma \\rangle$ punya paling banyak satu instruksi. Mesin tak pernah ragu memilih di antara dua perintah. Daftar yang memuat dua instruksi berbeda untuk pasangan yang sama bukan fungsi transisi menurut definisi ini.",
+      "connectionNote": "Mama Lusia menolak ketika Om Neles menyelipkan dua kartu untuk takik dan tanda yang sama. \"Si Gulung mau ikut yang mana? Satu pertanyaan, satu jawaban.\""
+    },
+    {
+      "id": "tur-finite",
+      "kind": "Penjelasan",
+      "label": "Mengapa Semua Komponen Berhingga",
+      "formula": "\\lvert \\operatorname{dom}(\\delta) \\rvert \\le \\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert",
+      "summary": "Pengayaan. Karena $Q$ dan $\\Sigma$ berhingga, $Q \\times \\Sigma$ berhingga, sehingga $\\delta$ punya paling banyak $\\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert$ instruksi. Seluruh mesin bisa ditulis lengkap di atas kertas. Pita boleh tak berhingga, tetapi deskripsi mesinnya selalu berhingga. Untuk $Q = \\{q_0, q_1\\}$ dan $\\Sigma = \\{\\triangleright, 0, 1\\}$ ada tepat $19^6 = 47\\,045\\,881$ fungsi transisi yang mungkin.",
+      "connectionNote": "Peti Empat Laci cukup kecil untuk dibawa ojek ke Maumere. Lungsinnya tak berujung, tetapi petinya tidak."
+    },
+    {
+      "id": "tur-prob-doubler",
+      "kind": "Latihan",
+      "label": "Merinci Mesin Pengganda",
+      "formula": "Q = \\{q_0, \\dots, q_5\\}, \\quad \\lvert \\operatorname{dom}(\\delta) \\rvert = 11",
+      "summary": "Latihan tambahan. Tuliskan mesin pengganda dari bagian diagram keadaan sebagai empat-tupel: $Q = \\{q_0, q_1, q_2, q_3, q_4, q_5\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan sebelas instruksi yang dibaca dari panah-panahnya. Lalu tentukan pasangan mana yang tak terdefinisi.",
+      "connectionNote": "Ros memberi Om Neles tugas: menganyam sebelas kartu dari gambar panah di papan, lalu memeriksa apakah ada pasangan yang kartunya ganda."
+    },
+    {
+      "id": "tur-prob-diagram",
+      "kind": "Latihan",
+      "label": "Dari Diagram ke Empat-Tupel",
+      "summary": "Latihan tambahan. Diberi diagram keadaan, tuliskan keempat komponen mesinnya. Kumpulkan semua lingkaran menjadi $Q$, semua simbol yang muncul di panah ditambah $\\triangleright$ dan $0$ menjadi $\\Sigma$, keadaan yang ditandai panah masuk menjadi $q_0$, dan setiap panah berlabel $\\sigma, \\sigma', D$ dari $q$ ke $q'$ menjadi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$.",
+      "connectionNote": "Cara Ros memindahkan gambar Mama Lusia di papan ke dalam empat laci."
+    },
+    {
+      "id": "tur-bridge-config",
+      "kind": "Penjelasan",
+      "label": "Menuju Konfigurasi",
+      "summary": "Definisi di bagian ini menjawab \"apa itu mesin\". Ia belum menjawab \"apa yang terjadi ketika mesin bekerja\". Bagian berikutnya mendefinisikan konfigurasi, yaitu isi pita, posisi kepala, dan keadaan, serta aturan langkah demi langkah yang membuat $\\delta$ benar-benar dijalankan.",
+      "connectionNote": "Peti Empat Laci sudah sampai di Maumere. Pertanyaan berikutnya Ros: bagaimana mencatat seluruh keadaan lungsin dan tuas pada satu saat?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 03",
+    "headline": "Satu Mesin, Empat Laci",
+    "subheadline": "Di Watublapi, di perbukitan Kabupaten Sikka tidak jauh dari Maumere, sebuah sanggar tenun ikat punya mesin bambu bernama Si Gulung yang berjalan di sepanjang benang lungsin, meraba ikatan, dan mengikat atau melepasnya petak demi petak. Ketika sanggar lain ingin membuat kembarannya, Ros harus memutuskan apa saja yang wajib dikirim. Bagian ini memberi definisi formal mesin Turing: empat-tupel M = ⟨Q, Σ, q₀, δ⟩ berisi himpunan keadaan, abjad yang memuat ▷ dan 0, keadaan awal, dan fungsi transisi parsial. Sesudahnya kamu bisa merinci mesin apa pun menjadi empat komponen itu, menulis mesin genap secara lengkap, dan membaca setiap instruksinya.",
+    "heroImage": "/images/definisi-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Empat komponen",
+        "detail": "Mesin Turing adalah tupel $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$: keadaan, abjad, keadaan awal, dan himpunan instruksi. Semua keterangan tentang cara kerja mesin tersimpan di empat komponen itu, tidak lebih."
+      },
+      {
+        "title": "Abjad wajib memuat ▷ dan 0",
+        "detail": "$\\Sigma$ berhingga dan selalu memuat simbol awal $\\triangleright$, penanda ujung kiri pita, serta simbol kosong $0$. Simbol lain, seperti coretan $1$, ditambahkan sesuai kebutuhan."
+      },
+      {
+        "title": "Fungsi transisi parsial",
+        "detail": "$\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ berarti: tulis $\\sigma'$, geser menurut $D$, masuk ke $q'$. Pasangan tanpa instruksi adalah tempat mesin berhenti."
+      },
+      {
+        "title": "Pita ke satu arah",
+        "detail": "Pita tak berhingga hanya ke kanan. $\\triangleright$ menandai petak paling kiri agar mesin tahu kapan ia hampir jatuh dari pita. Naskah ini tidak melarang $\\triangleright$ ditimpa; pembuat mesin cukup berhati-hati."
+      },
+      {
+        "title": "Mesin genap",
+        "detail": "$Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Ia berhenti tepat bila banyak coretannya genap."
+      },
+      {
+        "title": "Deskripsi berhingga",
+        "detail": "Pengayaan: karena $Q$ dan $\\Sigma$ berhingga, $\\delta$ punya paling banyak $\\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert$ instruksi. Pitanya tak berujung, tetapi mesinnya selalu bisa ditulis lengkap di selembar kertas."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Yang Harus Dikirim ke Maumere",
+      "body": "Di perbukitan Kabupaten Sikka, Flores, para penenun ikat bekerja dengan benang yang direntang pada bingkai kayu. Sebelum dicelup ke rendaman nila dan akar mengkudu, bagian-bagian benang diikat erat dengan tali gewang supaya warnanya tidak masuk. Pola kain lahir dari keputusan kecil yang diulang ratusan kali: petak ini diikat, petak itu dibiarkan.\nDi sebuah sanggar di Watublapi, keputusan-keputusan kecil itu kini juga dikerjakan Si Gulung, mesin bambu dan kuningan yang berjalan di sepanjang lungsin. Suatu hari sanggar kenalan di Maumere bertanya: apa saja yang perlu kami terima supaya mesin buatan kami bekerja persis seperti Si Gulung? Jawabannya ternyata hanya empat hal.\nTopik ini adalah jawaban matematis untuk pertanyaan yang sama. Definisi formal mesin Turing terlihat abstrak, tetapi sebenarnya sederhana: ia mengemas semua keterangan yang diperlukan untuk menentukan cara kerja sebuah mesin ke dalam satu struktur, sebuah empat-tupel."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: daftar instruksi mesin genap ↔ empat laci yang dikirim ke Maumere",
+      "initialTex": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle, \\quad \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle, \\quad \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+      "swappedTex": "M = \\langle \\{q_0, q_1\\},\\ \\{\\triangleright, 0, 1\\},\\ q_0,\\ \\delta \\rangle"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Watublapi, Sikka",
+        "title": "Lungsin di Bukit Watublapi",
+        "analogy": "Di Watublapi, di perbukitan Sikka tidak jauh dari Maumere, Mama Lusia sudah empat puluh tahun menenun ikat. Di los panjang sanggarnya, benang lungsin direntang dari sebuah tiang tambat kayu berukir ke arah halaman. Cucunya, Ros, siswi SMK di Maumere, bersama Om Neles, tukang bambu dan kuningan, merakit Si Gulung: mesin dari bambu, rotan, dan kuningan yang menggelinding di sepanjang lungsin, meraba setiap petak, lalu mengikat atau melepas ikatannya.",
+        "explanation": "Ini bagian ketiga bab Komputasi Mesin Turing. Di bagian pengantar kita sudah membayangkan mesin pita: pita berpetak, kepala baca-tulis, keadaan, dan program berupa fungsi parsial. Di bagian sebelumnya kita menggambar mesin dengan diagram keadaan dan tabel mesin.\nBagian ini memberi definisi formal. Isinya pendek: satu definisi, satu penjelasan tentang ujung pita, dan satu contoh. Tetapi justru di sinilah \"mesin\" berubah dari gambar menjadi objek matematis yang tepat. Sesudah membaca topik ini kamu bisa merinci mesin apa pun menjadi empat komponennya, memeriksa apakah sebuah rincian sah, dan membaca setiap instruksinya tanpa ragu.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "formulaCaption": "Seluruh mesin dalam satu baris. Di akhir topik ini, setiap hurufnya akan terasa akrab.",
+        "image": "/images/definisi-mesin-turing/hero.webp",
+        "imageCaption": "Pagi di sanggar tenun ikat di Watublapi: los panjang beratap ilalang, lungsin yang terentang dari tiang tambat berukir ke arah laut, Mama Lusia di alat tenunnya, dan Si Gulung, mesin bambu-kuningan, menggelinding pelan di atas lungsin menuju kabut."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingatan · Mesin Pita",
+        "title": "Yang Sudah Kita Kenal dari Si Gulung",
+        "analogy": "Sebelum memikirkan kiriman ke Maumere, Ros mengulang cara kerja Si Gulung kepada Om Neles. Lungsinnya terbagi menjadi petak-petak. Kepala rotan Si Gulung meraba satu petak pada satu waktu. Tuas kuningan di punggungnya selalu berada di salah satu takik. Petak yang diraba dan takik tuas bersama-sama menentukan apa yang dikerjakan berikutnya.",
+        "explanation": "Ringkasan dari bagian pengantar. Mesin Turing dibayangkan sebagai pita yang tak berhingga ke kanan dan terbagi menjadi petak, masing-masing berisi satu simbol dari abjad berhingga. Kepala baca-tulis membaca satu petak. Mesin selalu berada di salah satu dari berhingga banyak keadaan.\nPada setiap langkah, isi petak yang dibaca dan keadaan mesin menentukan langkah berikutnya lewat program: fungsi parsial yang menerima keadaan $q$ dan simbol $\\sigma$, lalu mengeluarkan tripel $\\langle q', \\sigma', D \\rangle$. Mesin menimpa simbol dengan $\\sigma'$, menggeser kepala ke kiri, ke kanan, atau diam menurut $D$, lalu masuk ke keadaan $q'$. Bila program tak memberi instruksi untuk $\\langle q, \\sigma \\rangle$, mesin berhenti.",
+        "formula": "\\langle q, \\sigma \\rangle \\ \\longmapsto \\ \\langle q', \\sigma', D \\rangle",
+        "formulaCaption": "Satu langkah mesin pita: keadaan dan simbol masuk, keadaan baru, simbol baru, dan arah keluar."
+      },
+      {
+        "id": "sec-why-formal",
+        "badge": "Gagasan · Mengemas Semua Keterangan",
+        "title": "Apa yang Harus Dikirim ke Maumere",
+        "analogy": "Sanggar kenalan di Maumere sudah punya tukang yang pandai. Mereka bisa membuat badan mesin, kepala rotan, dan rel bambu sendiri. Yang mereka minta hanya satu: \"Kirimkan semua yang kami perlu tahu supaya mesin kami bekerja persis seperti Si Gulung. Jangan kurang, dan jangan kirim yang tidak perlu.\" Ros duduk lama di depan papan tulis sanggar, mendaftar, mencoret, dan mendaftar lagi.",
+        "explanation": "Naskah membuka bagian ini dengan pengamatan yang menenangkan: definisi formal mesin Turing tampak abstrak, tetapi sebenarnya sederhana. Ia hanya mengemas ke dalam satu struktur matematis semua keterangan yang diperlukan untuk menentukan cara kerja sebuah mesin Turing.\nKeterangan itu ada empat: (1) keadaan mana saja yang bisa ditempati mesin, (2) simbol mana saja yang boleh ada di pita, (3) di keadaan mana mesin harus mulai, dan (4) apa himpunan instruksinya. Bahan, warna, dan ukuran mesin tidak termasuk; semua itu tak memengaruhi apa yang dikerjakan mesin.",
+        "formula": "\\text{(1) keadaan} \\quad \\text{(2) simbol} \\quad \\text{(3) titik mula} \\quad \\text{(4) instruksi}",
+        "formulaCaption": "Empat keterangan yang cukup untuk menentukan cara kerja sebuah mesin Turing."
+      },
+      {
+        "id": "sec-definition",
+        "badge": "Definisi · Mesin Turing",
+        "title": "Peti Empat Laci",
+        "analogy": "Om Neles membuatkan peti kayu dengan empat laci. Laci pertama berisi pasak-pasak kecil bertakik, satu pasak untuk setiap takik tuas Si Gulung. Laci kedua berisi contoh setiap tanda yang boleh ada di lungsin. Laci ketiga hanya berisi satu pasak berbenang merah: takik awal. Laci keempat berisi kartu-kartu kecil dari anyaman daun gewang, masing-masing satu perintah. \"Ini saja,\" kata Ros. \"Kalau empat laci ini sampai, mesin mereka akan sama dengan mesin kita.\"",
+        "explanation": "Definisi (Mesin Turing). Sebuah mesin Turing $M$ adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang terdiri atas:\n(1) himpunan berhingga keadaan $Q$,\n(2) abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$,\n(3) keadaan awal $q_0 \\in Q$,\n(4) himpunan instruksi berhingga $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nFungsi parsial $\\delta$ juga disebut fungsi transisi dari $M$. Tanda $\\rightharpoonup$ menunjukkan fungsi parsial, seperti di bab Fungsi pada Teori Himpunan Naif: $\\delta$ tidak harus memberi nilai pada setiap pasangan.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "formulaCaption": "Definisi lengkap. Seluruh bagian ini adalah upaya membaca baris ini pelan-pelan.",
+        "image": "/images/definisi-mesin-turing/section-laci.webp",
+        "imageCaption": "Peti Empat Laci di meja sanggar: laci pasak bertakik, laci contoh tanda lungsin, laci satu pasak berbenang merah, dan laci kartu anyaman daun gewang yang tersusun rapi. Hanya kartu-kartu perintah yang berkilau emas tipis."
+      },
+      {
+        "id": "sec-tuple",
+        "badge": "Penjelasan · Tupel Berurutan",
+        "title": "Laci Dibuka dari Kiri ke Kanan",
+        "analogy": "Om Neles memberi setiap laci benang berwarna berbeda pada pegangannya dan memakunya dalam urutan tetap. \"Kenapa urutannya penting?\" tanya Om Neles. \"Karena kalau tukang di Maumere mengira laci kedua itu kartu perintah,\" jawab Ros, \"mereka akan menganyam lungsin dari pasak.\"",
+        "explanation": "Pengayaan yang menyambung ke Teori Himpunan Naif. Mesin Turing didefinisikan sebagai tupel, yaitu barisan berhingga yang urutannya penting. Empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ berbeda dari himpunan $\\{Q, \\Sigma, q_0, \\delta\\}$: di dalam tupel, posisi pertama selalu himpunan keadaan, kedua abjad, ketiga keadaan awal, dan keempat fungsi transisi.\nAkibatnya, dua mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ dan $M' = \\langle Q', \\Sigma', q_0', \\delta' \\rangle$ sama tepat bila $Q = Q'$, $\\Sigma = \\Sigma'$, $q_0 = q_0'$, dan $\\delta = \\delta'$. Perhatikan pula bahwa $\\delta$ sendiri adalah himpunan pasangan berurutan, seperti setiap fungsi.",
+        "formula": "\\langle Q, \\Sigma, q_0, \\delta \\rangle = \\langle Q', \\Sigma', q_0', \\delta' \\rangle \\iff Q = Q',\\ \\Sigma = \\Sigma',\\ q_0 = q_0',\\ \\delta = \\delta'",
+        "formulaCaption": "Dua mesin sama bila keempat komponennya sama, satu per satu dan menurut urutan."
+      },
+      {
+        "id": "sec-states",
+        "badge": "Definisi · Himpunan Keadaan",
+        "title": "Pasak-Pasak Bertakik",
+        "analogy": "Tuas kuningan di punggung Si Gulung bisa berhenti di beberapa takik. Ketika tuas pindah takik, Si Gulung \"berganti suasana\": perintah yang sama untuk petak yang sama bisa berbeda hasilnya. Ros mengukir satu pasak kayu untuk setiap takik. Untuk mesin genap cukup dua pasak. Untuk mesin pengganda, enam.",
+        "explanation": "Komponen pertama adalah $Q$, himpunan berhingga yang anggotanya disebut keadaan. Pada setiap saat mesin berada di tepat satu keadaan, dan keadaan itulah satu-satunya \"ingatan\" mesin selain isi pita.\nNaskah biasanya menamai keadaan $q_0, q_1, q_2, \\dots$. Nama tidak penting; yang penting ada berhingga banyak keadaan yang bisa saling dibedakan. Karena $Q$ berhingga, mesin tidak bisa \"mengingat\" bilangan sebesar apa pun di dalam keadaannya. Itulah sebabnya, misalnya, mesin pengganda harus mencatat hitungannya di pita, bukan di keadaannya.",
+        "formula": "Q = \\{q_0, q_1, \\dots, q_n\\} \\quad \\text{berhingga}",
+        "formulaCaption": "Berapa pun banyaknya, keadaan selalu berhingga."
+      },
+      {
+        "id": "sec-alphabet",
+        "badge": "Definisi · Abjad",
+        "title": "Tiang Tambat, Petak Polos, Petak Berikat",
+        "analogy": "Di laci kedua Ros menaruh tiga benda: potongan kecil kayu berukir seperti tiang tambat, seutas benang polos, dan seutas benang yang dililit tali gewang. \"Hanya tiga tanda ini yang boleh ada di lungsin mesin genap,\" katanya. Mama Lusia mengangguk, lalu menunjuk dua yang pertama. \"Dua ini jangan pernah lupa. Lungsin tanpa tiang tambat lepas. Lungsin tanpa petak polos tak bisa diperpanjang.\"",
+        "explanation": "Komponen kedua adalah abjad $\\Sigma$, himpunan berhingga simbol yang boleh muncul di petak pita. Definisi mewajibkan dua anggota tertentu: $\\triangleright$, simbol awal yang menandai ujung kiri pita, dan $0$, simbol kosong yang mengisi setiap petak yang belum ditulisi.\nSelebihnya bebas, asal berhingga. Bab ini kebanyakan cukup dengan tiga simbol, $\\triangleright$, $0$, dan coretan $1$. Tetapi naskah juga meminta, misalnya, mesin dengan abjad $\\{\\triangleright, 0, A, B\\}$. Perhatikan bahwa $0$ di sini adalah simbol pita, bukan bilangan nol; nanti bilangan akan dinyatakan dengan barisan coretan.",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\} \\quad \\text{atau} \\quad \\Sigma = \\{\\triangleright, 0, A, B\\}",
+        "formulaCaption": "Dua abjad yang sah. Keduanya memuat ▷ dan 0."
+      },
+      {
+        "id": "sec-initial",
+        "badge": "Definisi · Keadaan Awal",
+        "title": "Pasak Berbenang Merah",
+        "analogy": "Laci ketiga paling sederhana: satu pasak dengan sehelai benang merah terlilit di lehernya. \"Sebelum Si Gulung diletakkan di lungsin, tuasnya dipasang di takik ini,\" tulis Ros di kertas pengantar. Om Neles bertanya apakah laci itu perlu. Ros mengambil mesin genap sebagai contoh: bila tuas dipasang di takik satu, mesin itu berhenti pada ikatan ganjil, bukan genap.",
+        "explanation": "Komponen ketiga adalah keadaan awal $q_0$, dan syaratnya hanya satu: $q_0 \\in Q$. Ketika komputasi dimulai, mesin berada di keadaan ini.\nKeadaan awal bukan hiasan. Dua mesin dengan $Q$, $\\Sigma$, dan $\\delta$ yang sama tetapi keadaan awal berbeda bisa mengerjakan hal yang sangat berbeda. Pengayaan: pada mesin genap, bila keadaan awalnya $q_1$ dan bukan $q_0$, mesin itu berhenti tepat bila banyak coretannya ganjil, dengan anggapan yang sama bahwa semua coretan mendahului $0$ pertama.",
+        "formula": "q_0 \\in Q",
+        "formulaCaption": "Keadaan awal wajib salah satu keadaan mesin itu sendiri."
+      },
+      {
+        "id": "sec-delta",
+        "badge": "Definisi · Himpunan Instruksi",
+        "title": "Laci Kartu Anyaman",
+        "analogy": "Laci keempat yang paling penuh. Setiap kartu dianyam dari daun gewang dengan simpul-simpul kecil: di sisi kiri dua simpul menyebut takik dan tanda yang sedang dihadapi; di sisi kanan tiga simpul menyebut takik baru, tanda baru, dan arah geser. Tak ada kartu yang sisi kirinya sama dengan kartu lain.",
+        "explanation": "Komponen keempat adalah $\\delta$, himpunan instruksi berhingga. Secara tepat, $\\delta$ adalah fungsi parsial\n$\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nDaerah asalnya adalah pasangan $\\langle q, \\sigma \\rangle$ dengan $q$ keadaan dan $\\sigma$ simbol. Daerah kawannya adalah tripel $\\langle q', \\sigma', D \\rangle$: keadaan baru, simbol yang ditulis, dan arah. Setiap pasangan yang diberi nilai oleh $\\delta$ adalah satu instruksi.\nNaskah menyebut $\\delta$ \"himpunan instruksi berhingga\". Karena $Q$ dan $\\Sigma$ berhingga, $Q \\times \\Sigma$ juga berhingga, sehingga $\\delta$ otomatis hanya punya berhingga banyak instruksi.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "formulaCaption": "Daerah asal: pasangan keadaan dan simbol. Daerah kawan: keadaan, simbol, dan arah."
+      },
+      {
+        "id": "sec-read-instruction",
+        "badge": "Penjelasan · Membaca Satu Instruksi",
+        "title": "Lima Simpul di Satu Kartu",
+        "analogy": "Ros mengajari Om Neles membaca kartu pertama mesin genap. \"Dua simpul kiri: takik nol, petak berikat. Tiga simpul kanan: takik satu, tetap berikat, geser ke laut.\" Om Neles mengulanginya sambil meraba: \"Kalau tuas di takik nol dan kepala meraba ikatan, biarkan ikatannya, geser satu petak ke arah laut, pindahkan tuas ke takik satu.\"",
+        "explanation": "Instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dibaca: bila mesin berada di keadaan $q$ dan membaca $\\sigma$, ia menimpa simbol pada petak itu dengan $\\sigma'$, menggeser kepala menurut $D$, lalu masuk ke keadaan $q'$.\nUrutan di dalam tripel mengikuti definisi: keadaan baru dulu, lalu simbol baru, lalu arah. Bila $\\sigma' = \\sigma$, petaknya praktis tidak berubah, seperti contoh di pengantar ketika mesin \"menimpa $0$ dengan $0$ lain\". Pada kartu pertama mesin genap, $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$: coretan dibiarkan, kepala bergeser ke kanan, mesin pindah ke $q_1$.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle",
+        "formulaCaption": "Di keadaan q₀ membaca 1: tulis 1, geser kanan, masuk ke q₁."
+      },
+      {
+        "id": "sec-directions",
+        "badge": "Penjelasan · Tiga Arah",
+        "title": "Ke Tiang, ke Laut, atau Diam",
+        "analogy": "Simpul arah di kartu anyaman hanya punya tiga bentuk. Simpul miring ke kiri berarti geser ke arah tiang tambat. Simpul miring ke kanan berarti geser ke arah laut. Simpul tegak berarti diam di petak yang sama. \"Tak ada simpul lompat dua petak?\" tanya Om Neles. \"Tidak ada,\" jawab Ros. \"Kalau mau dua petak, pakai dua kartu.\"",
+        "explanation": "Komponen ketiga tripel diambil dari himpunan $\\{L, R, N\\}$. $L$ berarti kepala bergeser satu petak ke kiri, $R$ satu petak ke kanan, dan $N$ berarti kepala diam di tempat.\nMesin Turing tak pernah melompat lebih dari satu petak dalam satu langkah. Gerakan yang lebih jauh dirakit dari banyak langkah, masing-masing satu instruksi. Apa yang terjadi bila kepala sudah di petak paling kiri dan diperintah $L$ akan ditetapkan di bagian berikutnya, ketika konfigurasi dan langkah komputasi didefinisikan secara formal.",
+        "formula": "D \\in \\{L, R, N\\}",
+        "formulaCaption": "Kiri, kanan, atau diam. Tak ada pilihan keempat."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Penjelasan · Fungsi Parsial",
+        "title": "Pasangan yang Tak Punya Kartu",
+        "analogy": "Suatu sore Si Gulung diam di tengah lungsin. Om Neles mengira ada yang rusak. Ros memeriksa: tuas di takik nol, kepala meraba petak polos. Ia membongkar laci keempat dan tidak menemukan kartu untuk pasangan itu. \"Tidak rusak, Om,\" katanya. \"Tidak ada perintah, jadi pekerjaannya selesai.\"",
+        "explanation": "Kata kunci dalam definisi adalah parsial: $\\delta$ tidak harus terdefinisi untuk setiap pasangan $\\langle q, \\sigma \\rangle$. Menurut bagian pengantar bab, mesin berhenti ketika ia bertemu keadaan $q$ dan simbol $\\sigma$ yang tidak punya instruksi, yaitu ketika $\\delta(q, \\sigma)$ tak terdefinisi. Mesin tak punya lagi instruksi untuk dikerjakan, dan pada saat itu ia berhenti bekerja.\nJadi keparsialan $\\delta$ bukan cacat, melainkan cara definisi ini menyatakan \"selesai\". Naskah juga mencatat bahwa berhenti kadang dinyatakan dengan keadaan berhenti khusus $h$; cara itu dibahas lebih rinci di bagian Keadaan Berhenti.",
+        "formula": "\\langle q, \\sigma \\rangle \\notin \\operatorname{dom}(\\delta) \\implies \\text{mesin berhenti}",
+        "formulaCaption": "Celah di fungsi transisi adalah tempat mesin berhenti."
+      },
+      {
+        "id": "sec-transition",
+        "badge": "Istilah · Fungsi Transisi",
+        "title": "Nama Lain Laci Keempat",
+        "analogy": "Om Neles menyebut laci keempat \"laci kartu\". Mama Lusia menyebutnya \"laci aturan\". Ros, yang membaca buku dari perpustakaan sekolah, menyebutnya \"fungsi transisi\". Ketiganya menunjuk benda yang sama: kumpulan perintah yang memindahkan Si Gulung dari satu takik ke takik lain.",
+        "explanation": "Naskah memberi $\\delta$ dua nama. Sebagai kumpulan perintah, ia disebut himpunan instruksi. Sebagai objek matematis, ia disebut fungsi transisi dari $M$, karena ia menentukan transisi, perpindahan, mesin dari satu keadaan ke keadaan berikutnya, sekaligus apa yang ditulis dan ke mana kepala bergeser.\nDi bagian sebelumnya, informasi yang sama digambar sebagai diagram keadaan (setiap panah satu instruksi) dan sebagai tabel mesin (setiap sel terisi satu instruksi, setiap sel kosong satu celah). Diagram, tabel, dan daftar persamaan hanyalah tiga cara menuliskan satu fungsi parsial $\\delta$.",
+        "formula": "\\text{himpunan instruksi} \\ = \\ \\text{fungsi transisi} \\ = \\ \\delta",
+        "formulaCaption": "Satu benda, dua nama, tiga cara menggambarnya."
+      },
+      {
+        "id": "sec-one-way",
+        "badge": "Penjelasan · Pita ke Satu Arah",
+        "title": "Lungsin yang Hanya Berujung di Satu Sisi",
+        "analogy": "Lungsin Si Gulung diikat erat pada tiang tambat di ujung kiri los. Dari situ ia terentang melewati halaman, melewati pagar bambu, dan terus ke arah laut, makin tipis di kabut pagi, tanpa pernah terlihat ujungnya. Ke kanan tak ada akhir. Ke kiri ada tiang.",
+        "explanation": "Naskah menetapkan bahwa pita tak berhingga hanya ke satu arah. Pita punya petak paling kiri, tetapi tidak punya petak paling kanan: ke kanan, petak-petaknya tak pernah habis, dan setiap petak yang belum disentuh berisi $0$.\nPilihan ini bukan satu-satunya yang mungkin. Ada buku yang memakai pita tak berhingga ke dua arah; bagian Varian Mesin Turing di akhir bab membicarakan perubahan semacam ini. Tetapi dengan pita satu arah, satu masalah langsung muncul: apa yang mencegah kepala berjalan melewati ujung kiri?",
+        "formula": "\\text{petak } 0,\\ 1,\\ 2,\\ 3,\\ \\dots \\quad \\text{(ada yang pertama, tak ada yang terakhir)}",
+        "formulaCaption": "Petak pita bisa diberi nomor mulai dari nol, seperti bilangan asli."
+      },
+      {
+        "id": "sec-end-marker",
+        "badge": "Penjelasan · Simbol Awal",
+        "title": "Ukiran di Tiang Tambat",
+        "analogy": "Tiang tambat itu diukir Om Neles dengan pola timbul yang tak ada di petak lain. Kepala rotan Si Gulung bisa merabanya. \"Kalau kepala merasakan ukiran ini,\" kata Ros, \"artinya Si Gulung sudah di ujung. Kartu yang baik akan menyuruhnya berbalik ke arah laut.\"",
+        "explanation": "Karena pita hanya tak berhingga ke kanan, naskah menganggap berguna untuk menetapkan simbol khusus $\\triangleright$ sebagai penanda ujung kiri pita. Simbol ini berada di petak paling kiri.\nGunanya praktis: dengan penanda itu, program mesin Turing lebih mudah mengetahui kapan ia \"terancam\" jatuh dari pita. Mesin yang membaca $\\triangleright$ tahu bahwa tak ada petak di kirinya, dan instruksi untuk pasangan $\\langle q, \\triangleright \\rangle$ bisa dirancang untuk berbalik ke kanan. Inilah sebabnya definisi mewajibkan $\\triangleright \\in \\Sigma$: simbol itu harus menjadi bagian abjad agar instruksi bisa menyebutnya.",
+        "formula": "\\triangleright\\ \\sigma_1\\ \\sigma_2\\ \\sigma_3\\ \\cdots",
+        "formulaCaption": "Petak paling kiri berisi penanda ujung; petak lain berisi simbol apa saja dari Σ.",
+        "image": "/images/definisi-mesin-turing/section-tambat.webp",
+        "imageCaption": "Tiang tambat berukir di ujung kiri los: lungsin terikat erat pada tiang, kepala rotan Si Gulung menyentuh ukiran timbulnya, dan ke kanan lungsin terentang tanpa ujung ke arah laut yang berkabut."
+      },
+      {
+        "id": "sec-overwrite",
+        "badge": "Penjelasan · Bolehkah Ditimpa",
+        "title": "Tiang yang Tidak Dipaku",
+        "analogy": "Om Neles ingin memaku ukiran tiang tambat supaya Si Gulung tak pernah bisa mencabutnya. Mama Lusia menahan tangannya. \"Jangan dipaku. Kita hati-hati saja waktu menganyam kartu.\" Om Neles bertanya kenapa. \"Kadang ada gunanya,\" kata Mama. \"Nanti kau lihat sendiri.\"",
+        "explanation": "Kita bisa saja mengandaikan bahwa simbol $\\triangleright$ tak pernah ditimpa, yaitu bahwa $\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle$ setiap kali $\\delta(q, \\triangleright)$ terdefinisi. Sebagian buku teks melakukan itu. Naskah ini tidak.\nSebagai gantinya, kamu cukup berhati-hati ketika merancang mesin Turing agar mesinmu tak pernah menimpa $\\triangleright$. Selain itu, menurut naskah, ada kasus ketika mengizinkan penimpaan semacam itu memberi keluwesan yang berguna. Jadi menurut definisi ini, sebuah mesin dengan instruksi $\\delta(q, \\triangleright) = \\langle q', 0, R \\rangle$ tetap mesin Turing yang sah; hanya saja ia membuang penandanya sendiri.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle \\quad \\text{(tidak diwajibkan)}",
+        "formulaCaption": "Syarat yang dipakai sebagian buku, tetapi sengaja tidak dipakai di sini."
+      },
+      {
+        "id": "sec-overwrite-risk",
+        "badge": "Pengayaan · Akibat Menimpa Penanda",
+        "title": "Mesin yang Kehilangan Tiangnya",
+        "analogy": "Om Neles mencoba kartu nakal: \"Takik nol, meraba ukiran tiang: cabut ukirannya, geser ke laut, tetap takik nol.\" Si Gulung mencabut ukiran dan melaju. Ketika kemudian ia diperintah kembali ke kiri, kepalanya meraba petak polos di tempat tiang. Ia tidak lagi tahu bahwa ia sudah di ujung.",
+        "explanation": "Pengayaan, di luar naskah. Mengapa pembuat mesin perlu berhati-hati? Bila $\\triangleright$ ditimpa, misalnya dengan $0$, petak paling kiri tampak sama dengan petak kosong lain. Instruksi yang dirancang untuk \"berbalik ketika membaca $\\triangleright$\" tak akan pernah terpicu lagi.\nMesinnya tetap sah dan tetap bekerja menurut $\\delta$; tak ada aturan yang dilanggar. Yang hilang hanyalah kemudahan yang diberikan penanda: kemampuan program untuk mengenali ujung kiri dengan membaca satu simbol. Itulah maksud naskah ketika menyerahkan urusan ini kepada kehati-hatian perancang, bukan kepada definisi.\nSebaliknya, karena definisi memperlakukan $\\triangleright$ sebagai anggota biasa $\\Sigma$, mesin boleh juga menulis $\\triangleright$ di petak lain. Di bagian Bilangan Unar nanti ada mesin yang memakai $\\triangleright$ sebagai penanda sementara di tengah pita lalu menghapusnya kembali. Itu salah satu bentuk keluwesan yang dimaksud.",
+        "formula": "\\delta(q_0, \\triangleright) = \\langle q_0, 0, R \\rangle",
+        "formulaCaption": "Instruksi sah yang membuang penanda ujung. Boleh, tetapi biasanya tidak bijak."
+      },
+      {
+        "id": "sec-even",
+        "badge": "Contoh · Mesin Genap",
+        "title": "Hitungan Satu-Dua Mama Lusia",
+        "analogy": "Setiap kali memeriksa ikatan, Mama Lusia berbisik \"satu, dua, satu, dua\". Bila bisikan berhenti di \"dua\", ikatannya berpasangan. Ros menjadikan kebiasaan itu mesin. Laci pertama: dua pasak, takik nol dan takik satu. Laci kedua: tiang, polos, berikat. Laci ketiga: takik nol. Laci keempat: tiga kartu saja.",
+        "explanation": "Contoh naskah. Mesin genap secara formal adalah empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dengan\n$Q = \\{q_0, q_1\\}$,\n$\\Sigma = \\{\\triangleright, 0, 1\\}$,\n$\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$,\n$\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$,\n$\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$.\nKeadaan awalnya adalah $q_0$, dan hanya tiga pasangan yang diberi instruksi. Ini mesin yang sama dengan diagram dua lingkaran di bagian sebelumnya; kini ia tertulis sebagai objek matematis yang lengkap.",
+        "formula": "M_{\\text{genap}} = \\langle \\{q_0, q_1\\},\\ \\{\\triangleright, 0, 1\\},\\ q_0,\\ \\delta \\rangle",
+        "formulaCaption": "Mesin genap dalam satu baris, dengan δ diberikan oleh tiga instruksi.",
+        "image": "/images/definisi-mesin-turing/section-genap.webp",
+        "imageCaption": "Tiga kartu anyaman daun gewang mesin genap tersusun di atas kain tenun: dua pasak bertakik di sampingnya, dan di lungsin di belakangnya dua petak berikat tali gewang diikuti petak-petak polos."
+      },
+      {
+        "id": "sec-even-table",
+        "badge": "Contoh · Enam Pasangan",
+        "title": "Tiga Kotak Terisi, Tiga Kotak Kosong",
+        "analogy": "Ros menggambar petak dua baris dan tiga kolom di papan tulis: baris untuk takik, kolom untuk tanda. Ia menempelkan tiga kartu ke tiga kotak. Tiga kotak lain tetap kosong. \"Di kotak-kotak kosong inilah Si Gulung berhenti,\" katanya, \"kalau ia sampai ke sana.\"",
+        "explanation": "Pengayaan yang menghubungkan definisi dengan tabel mesin dari bagian sebelumnya. Untuk mesin genap, $Q \\times \\Sigma$ punya $2 \\cdot 3 = 6$ pasangan. Tiga diberi instruksi: $\\langle q_0, 1 \\rangle$, $\\langle q_1, 1 \\rangle$, $\\langle q_1, 0 \\rangle$. Tiga lainnya tak terdefinisi: $\\langle q_0, 0 \\rangle$, $\\langle q_0, \\triangleright \\rangle$, $\\langle q_1, \\triangleright \\rangle$.\nCelah $\\langle q_0, 0 \\rangle$ adalah celah yang benar-benar dicapai ketika banyak coretan genap. Dua celah di kolom $\\triangleright$ tak pernah dicapai dari masukan yang wajar, karena mesin genap hanya bergeser ke kanan dan tak pernah kembali ke ujung kiri.",
+        "formula": "\\operatorname{dom}(\\delta) = \\{\\langle q_0, 1 \\rangle, \\langle q_1, 1 \\rangle, \\langle q_1, 0 \\rangle\\} \\subsetneq Q \\times \\Sigma",
+        "formulaCaption": "Daerah asal δ hanya separuh dari Q × Σ. Sisanya adalah celah."
+      },
+      {
+        "id": "sec-even-run-even",
+        "badge": "Contoh · Dua Ikatan",
+        "title": "Si Gulung Diam di Petak Ketiga",
+        "analogy": "Ros mengikat dua petak berturut-turut, lalu meletakkan Si Gulung di petak berikat pertama dengan tuas di takik nol. Kartu pertama: geser ke laut, takik satu. Kartu kedua: geser ke laut, takik nol. Kini kepala meraba petak polos dengan tuas di takik nol. Ros membongkar laci: tak ada kartunya. Si Gulung diam. \"Dua,\" bisik Mama Lusia, tepat pada saat yang sama.",
+        "explanation": "Pengayaan yang mengulang penelusuran dari bagian sebelumnya dengan masukan dua coretan. Kita tulis keadaan mesin sebagai indeks di bawah petak yang sedang dibaca (naskah menulis $1_0$; di sini $1_{q_0}$ agar jelas). Kepala mulai di petak pertama sesudah $\\triangleright$, seperti di bagian sebelumnya.\n$\\triangleright\\ 1_{q_0}\\ 1\\ 0$: instruksi $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$ berlaku.\n$\\triangleright\\ 1\\ 1_{q_1}\\ 0$: instruksi $\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$ berlaku.\n$\\triangleright\\ 1\\ 1\\ 0_{q_0}$: tak ada instruksi untuk $\\langle q_0, 0 \\rangle$. Mesin berhenti.",
+        "formula": "\\triangleright\\ 1_{q_0}\\ 1\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1_{q_1}\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1\\ 0_{q_0}",
+        "formulaCaption": "Dua coretan: mesin tiba di petak kosong dalam keadaan q₀, lalu berhenti."
+      },
+      {
+        "id": "sec-even-run-odd",
+        "badge": "Contoh · Tiga Ikatan",
+        "title": "Si Gulung Menggelinding ke Kabut",
+        "analogy": "Kali ini tiga ikatan. Takik nol, satu, nol, lalu kepala meraba petak polos dengan tuas di takik satu. Ada kartunya: biarkan polos, geser ke laut, tetap takik satu. Petak berikutnya polos lagi, kartu yang sama lagi. Si Gulung menggelinding melewati pagar bambu, menuju kabut di atas laut. Om Neles berlari mengejarnya dan mengangkatnya dari lungsin.",
+        "explanation": "Pengayaan dengan masukan tiga coretan.\n$\\triangleright\\ 1_{q_0}\\ 1\\ 1\\ 0 \\leadsto \\triangleright\\ 1\\ 1_{q_1}\\ 1\\ 0 \\leadsto \\triangleright\\ 1\\ 1\\ 1_{q_0}\\ 0 \\leadsto \\triangleright\\ 1\\ 1\\ 1\\ 0_{q_1}$.\nKini berlaku $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$. Karena pita berisi $0$ tanpa akhir ke kanan, instruksi yang sama berlaku lagi dan lagi. Mesin tetap di $q_1$, bergeser makin jauh ke kanan, dan tak pernah berhenti.\nDalam matematika tak ada Om Neles yang mengangkat mesin. Mesin yang tidak berhenti memang tidak pernah berhenti. Mesin genap berhenti tepat bila banyak coretannya genap, dengan anggapan semua coretan mendahului $0$ pertama.",
+        "formula": "\\triangleright\\ 1\\ 1\\ 1\\ 0_{q_1}\\ 0\\ 0 \\cdots \\ \\leadsto\\ \\triangleright\\ 1\\ 1\\ 1\\ 0\\ 0_{q_1}\\ 0 \\cdots \\ \\leadsto\\ \\cdots",
+        "formulaCaption": "Tiga coretan: q₁ di petak kosong, lalu bergeser ke kanan selamanya."
+      },
+      {
+        "id": "sec-one-instruction",
+        "badge": "Contoh · Satu Kartu Saja",
+        "title": "Kartu Pertama yang Dianyam Ros",
+        "analogy": "Kartu pertama yang dulu Ros anyam hanya satu: takik nol, petak polos, ikat, geser ke laut, pindah ke takik satu. Mesin itu hanya bisa mengikat satu petak lalu diam. Tetapi untuk dikirim ke Maumere, mesin sekecil itu pun tetap butuh empat laci lengkap.",
+        "explanation": "Pengayaan yang menulis contoh pertama bagian diagram keadaan dalam bentuk formal. Mesinnya punya dua keadaan dan satu instruksi:\n$Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan $\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle$.\nKelima pasangan lain di $Q \\times \\Sigma$ tak terdefinisi. Perhatikan bahwa $q_1$ tetap anggota $Q$ walaupun tak ada instruksi yang dimulai dari $q_1$: ia muncul sebagai keadaan tujuan, jadi ia harus ada di $Q$ agar $\\delta$ benar-benar fungsi ke $Q \\times \\Sigma \\times \\{L, R, N\\}$.",
+        "formula": "\\langle \\{q_0, q_1\\},\\ \\{\\triangleright, 0, 1\\},\\ q_0,\\ \\{\\langle q_0, 0 \\rangle \\mapsto \\langle q_1, 1, R \\rangle\\} \\rangle",
+        "formulaCaption": "Mesin terkecil yang masih menulis sesuatu: satu instruksi, empat komponen."
+      },
+      {
+        "id": "sec-never-halts",
+        "badge": "Contoh · Celah yang Ditutup",
+        "title": "Kartu Iseng Om Neles",
+        "analogy": "Om Neles menyelipkan kartu keempat ke laci mesin genap: \"takik nol, petak polos: biarkan, geser ke laut, tetap takik nol\". Sejak itu, dua ikatan pun membuat Si Gulung menggelinding ke kabut. Mama Lusia tertawa. \"Kau isi kotak kosongnya, Neles. Sekarang ia tak punya tempat untuk berhenti.\"",
+        "explanation": "Pengayaan dari bagian diagram keadaan. Bila celah $\\langle q_0, 0 \\rangle$ diisi dengan instruksi $\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle$, mesin genap yang dimodifikasi tak pernah berhenti pada masukan berupa blok coretan.\nPelajarannya umum: bila berhenti berarti kehabisan instruksi, kita bisa membuat mesin yang tak pernah berhenti dengan memastikan setiap keadaan punya instruksi untuk setiap simbol yang bisa ditemuinya. Pada mesin ini masih ada celah di kolom $\\triangleright$, tetapi celah itu tak pernah dicapai karena mesin selalu bergeser ke kanan.",
+        "formula": "\\delta' = \\delta \\cup \\{\\langle q_0, 0 \\rangle \\mapsto \\langle q_0, 0, R \\rangle\\}",
+        "formulaCaption": "Satu instruksi tambahan, dan mesin tak lagi berhenti."
+      },
+      {
+        "id": "sec-determinism",
+        "badge": "Pengayaan · Satu Pertanyaan, Satu Jawaban",
+        "title": "Dua Kartu untuk Satu Kotak",
+        "analogy": "Om Neles pernah menganyam dua kartu untuk kotak yang sama: takik satu, petak polos. Yang satu menyuruh geser ke laut, yang lain menyuruh mengikat. Mama Lusia menarik salah satunya dari laci. \"Si Gulung mau ikut yang mana? Satu pertanyaan, satu jawaban.\"",
+        "explanation": "Pengayaan, di luar naskah. Karena $\\delta$ adalah fungsi, walaupun parsial, setiap pasangan $\\langle q, \\sigma \\rangle$ punya paling banyak satu nilai. Akibatnya, pada setiap langkah mesin tahu persis apa yang harus dikerjakan, atau tahu bahwa ia harus berhenti; tak pernah ada dua pilihan.\nDaftar yang memuat $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ sekaligus $\\delta(q_1, 0) = \\langle q_1, 1, N \\rangle$ bukan fungsi transisi menurut definisi ini. Mesin yang boleh memilih di antara beberapa instruksi memang dipelajari orang: bila himpunan instruksinya berupa relasi, bukan fungsi, kita mendapat mesin Turing nondeterministik. Bagian Varian Mesin Turing di akhir bab menyebutnya; definisi di bagian ini sengaja tidak mencakupnya.",
+        "formula": "\\delta(q, \\sigma) = t \\ \\land\\ \\delta(q, \\sigma) = t' \\implies t = t'",
+        "formulaCaption": "Sifat fungsi: satu pasangan, paling banyak satu instruksi."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Pengayaan · Deskripsi Berhingga",
+        "title": "Peti yang Muat di Ojek",
+        "analogy": "Peti Empat Laci diikat di jok belakang ojek dan turun ke Maumere lewat jalan berkelok di lereng bukit. Om Neles tertawa melihatnya. \"Lungsinnya tak berujung, tapi petinya muat di ojek.\" Ros mengangguk. \"Itu yang penting. Yang dikirim harus bisa dikirim.\"",
+        "explanation": "Pengayaan. Karena $Q$ dan $\\Sigma$ berhingga, $\\lvert Q \\times \\Sigma \\rvert = \\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert$ berhingga, dan $\\delta$ punya paling banyak sebanyak itu instruksi. Seluruh mesin Turing bisa ditulis lengkap dengan berhingga banyak simbol, walaupun pitanya tak berhingga.\nKita bahkan bisa menghitung berapa banyak fungsi transisi yang mungkin. Untuk $Q = \\{q_0, q_1\\}$ dan $\\Sigma = \\{\\triangleright, 0, 1\\}$, ada $6$ pasangan, dan setiap pasangan bisa tak terdefinisi atau dipetakan ke salah satu dari $2 \\cdot 3 \\cdot 3 = 18$ tripel. Jadi ada $19^6 = 47\\,045\\,881$ kemungkinan $\\delta$. Fakta bahwa setiap mesin adalah objek berhingga inilah yang nanti, di bab Ketakterputusan, memungkinkan semua mesin Turing dicacah satu per satu.",
+        "formula": "\\lvert \\operatorname{dom}(\\delta) \\rvert \\le \\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert, \\qquad (18 + 1)^6 = 47\\,045\\,881",
+        "formulaCaption": "Pita tak berhingga, tetapi deskripsi mesin selalu berhingga."
+      },
+      {
+        "id": "sec-trap-components",
+        "badge": "Jebakan · Rincian yang Tidak Sah",
+        "title": "Laci yang Lupa Diisi",
+        "analogy": "Sebelum peti dikirim, Mama Lusia memeriksa setiap laci seperti memeriksa benang sebelum dicelup. Laci kedua tanpa tiang tambat? Tolak. Pasak berbenang merah yang tak ada di laci pertama? Tolak. Kartu yang menyuruh mengikat dengan tali yang tak ada di laci kedua? Tolak.",
+        "explanation": "Jebakan yang sering muncul ketika merinci mesin. Periksa empat hal.\n(1) $\\Sigma$ harus memuat $\\triangleright$ dan $0$, walaupun instruksinya tak pernah menyebut keduanya.\n(2) $q_0$ harus anggota $Q$.\n(3) Setiap keadaan dan simbol yang muncul di instruksi, baik di kiri maupun di kanan, harus anggota $Q$ dan $\\Sigma$. Instruksi $\\delta(q_0, 1) = \\langle q_7, 1, R \\rangle$ tidak sah bila $q_7 \\notin Q$.\n(4) Arah harus salah satu dari $L$, $R$, $N$.\nBila salah satu gagal, yang kamu tulis belum mesin Turing menurut definisi.",
+        "formula": "\\triangleright, 0 \\in \\Sigma, \\quad q_0 \\in Q, \\quad \\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\Rightarrow q, q' \\in Q,\\ \\sigma, \\sigma' \\in \\Sigma,\\ D \\in \\{L, R, N\\}",
+        "formulaCaption": "Daftar periksa sebelum menyebut sesuatu mesin Turing."
+      },
+      {
+        "id": "sec-trap-halt",
+        "badge": "Jebakan · Keadaan Berhenti",
+        "title": "Tak Ada Laci untuk Berhenti",
+        "analogy": "Om Neles bertanya di mana laci untuk \"takik selesai\". Ros menggeleng. \"Tidak ada laci khusus. Si Gulung selesai kalau tidak ada kartu. Itu sudah cukup.\" Lalu ia menambahkan, \"Ada juga sanggar yang memakai takik khusus untuk selesai. Kita akan lihat nanti.\"",
+        "explanation": "Jebakan umum: mencari keadaan berhenti di dalam definisi. Definisi di bagian ini tidak punya komponen khusus untuk berhenti. Berhenti dinyatakan lewat keparsialan $\\delta$: mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan $q$ dan simbol $\\sigma$ yang sedang dihadapinya.\nNaskah memang menyebut bahwa berhenti kadang diwakili keadaan berhenti khusus $h$, dan bagian Keadaan Berhenti nanti membahas cara itu. Tetapi dalam empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang kita pakai di sini, tak ada $h$ yang wajib.",
+        "formula": "\\text{berhenti} \\iff \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "formulaCaption": "Di definisi ini, berhenti adalah ketiadaan instruksi, bukan keadaan khusus."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Mesin Pengganda",
+        "title": "Sebelas Kartu dari Gambar Panah",
+        "analogy": "Ros menggambar mesin pengganda di papan: enam lingkaran dan sebelas panah. Ia memberi Om Neles tugas menganyam satu kartu untuk setiap panah. Om Neles bekerja sampai sore. Ketika selesai, ia menghitung kotak di petak enam kali tiga: sebelas terisi, tujuh kosong.",
+        "explanation": "Latihan tambahan dari diagram mesin pengganda di bagian sebelumnya. Tuliskan mesin itu sebagai empat-tupel. Jawaban: $Q = \\{q_0, \\dots, q_5\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan\n$\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$,\n$\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, R \\rangle$, $\\delta(q_3, 0) = \\langle q_3, 1, L \\rangle$,\n$\\delta(q_3, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_5, 0, L \\rangle$,\n$\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, 0) = \\langle q_0, 0, R \\rangle$.\nDari $18$ pasangan, $11$ terdefinisi. Celah yang dicapai pada akhir komputasi adalah $\\langle q_0, 0 \\rangle$.",
+        "formula": "\\lvert Q \\times \\Sigma \\rvert = 6 \\cdot 3 = 18, \\qquad \\lvert \\operatorname{dom}(\\delta) \\rvert = 11",
+        "formulaCaption": "Sebelas panah, sebelas instruksi, tujuh celah."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Konfigurasi",
+        "title": "Mencatat Lungsin dan Tuas pada Satu Saat",
+        "analogy": "Seminggu kemudian datang kabar dari Maumere: mesin kembaran sudah jalan, dan dengan dua ikatan ia diam di petak yang sama dengan Si Gulung. Ros senang, tetapi ia punya pertanyaan baru. \"Kalau aku mau menceritakan apa yang terjadi di tengah jalan,\" katanya, \"bagaimana mencatat seluruh lungsin, letak kepala, dan takik tuas dalam satu catatan?\"",
+        "explanation": "Definisi di bagian ini menjawab pertanyaan \"apa itu mesin Turing\". Ia belum menjawab \"apa itu komputasi\". Bagian berikutnya, Konfigurasi dan Komputasi, mendefinisikan konfigurasi sebagai tripel berisi isi pita, nomor petak yang sedang dibaca, dan keadaan, lalu menetapkan dengan tepat kapan satu konfigurasi menghasilkan konfigurasi berikutnya menurut $\\delta$.\nDengan dua definisi itu, kalimat seperti \"mesin genap berhenti pada dua coretan\" akan menjadi pernyataan matematis yang bisa dibuktikan, bukan sekadar cerita tentang mesin yang menggelinding.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle \\ \\longrightarrow\\ \\langle C, m, q \\rangle",
+        "formulaCaption": "Dari mesin ke konfigurasi: bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Peti Empat Laci untuk Sanggar di Maumere",
+    "subtitle": "Sebuah cerpen tentang penenun ikat yang menghitung ikatan sambil berbisik, cucunya yang merakit mesin bambu pembaca lungsin, seorang tukang kuningan yang suka menyelipkan kartu iseng, dan sebuah peti kecil yang harus memuat seluruh cara kerja sebuah mesin, di Watublapi, Kabupaten Sikka, Flores",
+    "setting": "Watublapi, di perbukitan Kabupaten Sikka, Flores, pada musim kemarau ketika benang-benang lungsin dijemur dan dicelup: sanggar tenun ikat milik Mama Lusia dengan bingkai-bingkai ikat dari kayu, gulungan tali gewang, rendaman nila dan akar mengkudu dalam tempayan, alat tenun yang ditahan sabuk di pinggang penenun; los panjang beratap ilalang yang dijuluki Rumah Pita, tempat sehelai lungsin panjang terentang dari tiang tambat berukir ke arah halaman dan terus ke kabut ke arah laut; Si Gulung, mesin bambu-rotan-kuningan dengan kepala rotan berjari kuningan dan tuas bertakik di punggungnya; papan tulis sanggar yang penuh coretan kapur; dan jalan berkelok yang turun ke kota Maumere",
+    "backgroundImage": "/images/definisi-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Musim kemarau di Watublapi adalah musim benang. Sejak pagi para penenun duduk di serambi sanggar, memintal kapas, merentang benang lungsin di bingkai kayu, lalu mengikat bagian-bagiannya erat-erat dengan tali gewang supaya warna tak masuk ketika benang dicelup. Mama Lusia sudah empat puluh tahun mengerjakan itu. Ia menghitung ikatan dengan jari, sambil berbisik pelan, \"satu, dua, satu, dua\". Di kejauhan, laut berkilau biru, dan di sore hari kabut tipis naik dari arah laut.",
+      "Dua tahun lalu cucunya, Ros, pulang dari SMK di Maumere dengan sebuah gagasan. Bersama Om Neles, tukang bambu dan kuningan yang juga sepupu Mama Lusia, ia merakit mesin yang kemudian dipanggil Si Gulung. Badannya bambu, kepalanya cincin rotan dengan jari-jari kuningan yang bisa meraba ikatan, dan di punggungnya ada tuas kuningan yang bisa berhenti di beberapa takik. Si Gulung berjalan di sepanjang sehelai lungsin panjang di los yang mereka namai Rumah Pita. Lungsin itu diikat pada tiang tambat berukir di ujung kiri, lalu terentang ke halaman, melewati pagar bambu, dan hilang di kabut.",
+      "Cara kerja Si Gulung sederhana. Ia meraba satu petak lungsin, melihat takik tuasnya, lalu mencari perintah yang cocok. Perintah itu menyuruhnya mengikat atau melepas petak itu, atau membiarkannya, lalu bergeser satu petak ke arah tiang atau ke arah laut, atau diam, lalu memindahkan tuasnya ke takik lain. Perintah-perintah itu dianyam Ros dari daun gewang menjadi kartu-kartu kecil, dengan simpul-simpul yang bisa dibaca dengan jari. Bila tak ada kartu untuk takik dan petak yang sedang dihadapi, Si Gulung diam. Pekerjaannya selesai.",
+      "Suatu siang datang pesan dari Kak Etin, pengurus sebuah sanggar di Maumere. \"Kami mau buat kembaran Si Gulung,\" tulisnya. \"Tukang kami bisa buat badan, rel, dan kepalanya. Kirimkan semua yang kami perlu tahu supaya mesin kami bekerja persis seperti mesin kalian. Jangan kurang. Dan tolong jangan kirim yang tidak perlu, pengiriman ke kota mahal.\" Ros membaca pesan itu dua kali, lalu berdiri di depan papan tulis sanggar dengan sebatang kapur.",
+      "Ia mulai mendaftar. Jenis bambu. Panjang rotan. Tebal kuningan. Warna cat tuas. Lalu ia mencoret satu per satu. \"Kalau bambunya lain, apakah Si Gulung mengikat petak yang lain?\" tanyanya kepada Om Neles. \"Tidak,\" jawab Om Neles. \"Kalau tuasnya dicat merah?\" \"Tidak juga.\" Yang tersisa di papan hanya empat baris: takik apa saja yang ada di tuas, tanda apa saja yang boleh ada di lungsin, di takik mana tuas dipasang sebelum mulai, dan kartu-kartu perintahnya. Malam itu Om Neles mulai membuat sebuah peti kayu dengan empat laci.",
+      "Mama Lusia memeriksa laci kedua sebelum Ros sempat menutupnya. Isinya dua benda: seutas benang polos dan seutas benang yang dililit tali gewang. \"Mana tiang tambatnya?\" tanya Mama. Ros menjelaskan bahwa mesin genap yang akan mereka kirim tak pernah menyebut tiang tambat di kartunya. Mama Lusia menggeleng. \"Lungsin tetap punya tiang, walaupun kartunya tak menyebutnya. Dan lungsin tetap punya petak polos tanpa ujung. Yang ada di lungsin, harus ada di laci.\" Ros mengukir sepotong kayu kecil berpola seperti tiang tambat dan menaruhnya di laci kedua.",
+      "Om Neles punya kekhawatiran lain. \"Lungsin kita hanya berujung di satu sisi,\" katanya sambil menepuk tiang tambat. \"Kalau Si Gulung terus ke kiri, ia bisa jatuh dari tiang. Bagaimana kalau ukiran tiang ini kupaku, supaya tak pernah bisa dicabut, dan kepala rotannya selalu tahu ia sudah di ujung?\" Mama Lusia menahan tangannya. \"Jangan dipaku. Biar kepala rotan merabanya, dan kita hati-hati saja waktu menganyam kartu. Kadang ada gunanya kalau ukiran itu bisa dipindah. Nanti kau lihat sendiri.\"",
+      "Mesin yang akan dikirim adalah mesin genap, dan ia lahir dari kebiasaan Mama Lusia sendiri. Hitungan \"satu, dua, satu, dua\" itu Ros pindahkan ke tuas: takik nol berarti \"baru saja dua\", takik satu berarti \"baru saja satu\". Laci pertama berisi dua pasak bertakik. Laci ketiga berisi pasak takik nol yang diberi benang merah. Laci keempat berisi tiga kartu saja. Takik nol meraba ikatan: biarkan, geser ke laut, pindah ke takik satu. Takik satu meraba ikatan: biarkan, geser ke laut, pindah ke takik nol. Takik satu meraba petak polos: biarkan, geser ke laut, tetap di takik satu.",
+      "Sebelum dikirim, mesin itu diuji di Rumah Pita. Ros mengikat dua petak berturut-turut dan meletakkan Si Gulung di petak berikat pertama, tuas di takik nol. Takik satu, takik nol, lalu kepala rotan meraba petak polos dengan tuas di takik nol. Ros membuka laci keempat dan mencari. Tidak ada kartu untuk pasangan itu. Si Gulung diam. Pada saat yang sama, dari serambi, terdengar bisikan Mama Lusia yang ikut menghitung: \"dua\".",
+      "Lalu tiga ikatan. Takik nol, satu, nol, dan kepala meraba petak polos dengan tuas di takik satu. Ada kartunya: biarkan, geser ke laut, tetap takik satu. Petak berikutnya polos, kartu yang sama. Dan berikutnya. Si Gulung menggelinding melewati halaman, melewati pagar bambu, ke arah kabut. Om Neles berlari mengejarnya dan mengangkatnya dari lungsin dengan napas terengah. \"Kalau di buku,\" kata Ros sambil tertawa, \"tak ada Om Neles yang mengangkatnya. Mesin itu jalan terus selamanya.\"",
+      "Om Neles yang masih kesal menyelipkan dua kartu iseng ke laci. Yang pertama menyebut takik satu dan petak polos, sama dengan kartu yang sudah ada, tetapi menyuruh mengikat. Mama Lusia langsung mencabutnya. \"Si Gulung mau ikut yang mana? Satu pertanyaan, satu jawaban.\" Kartu kedua mengisi pasangan yang kosong: takik nol, petak polos, geser ke laut, tetap takik nol. Kartu itu sah, tetapi sejak diselipkan, dua ikatan pun membuat Si Gulung menggelinding ke kabut. \"Kau isi kotak kosongnya,\" kata Mama. \"Sekarang ia tak punya tempat berhenti.\"",
+      "Ros menggambar petak dua baris tiga kolom di papan: baris untuk takik nol dan takik satu, kolom untuk tiang, polos, dan berikat. Ia menempelkan tiga kartu asli ke kotak masing-masing. Tiga kotak tersisa kosong. \"Kotak kosong ini bukan kekurangan,\" katanya kepada Ferdi, bocah tetangga yang sering membawakan gulungan tali gewang. \"Ini tempat Si Gulung boleh berhenti. Yang di kolom tiang tak pernah didatangi, karena mesin genap selalu berjalan ke laut. Yang di takik nol dan petak polos, itulah tempat ia berhenti kalau ikatannya berpasangan.\"",
+      "Ferdi bertanya berapa banyak mesin berbeda yang bisa dibuat dengan dua takik dan tiga tanda. Ros menghitung di papan. Ada enam kotak. Setiap kotak bisa kosong, atau berisi satu dari delapan belas kartu yang mungkin: dua takik tujuan, tiga tanda, tiga arah. Sembilan belas pilihan untuk setiap kotak, enam kotak, jadi sembilan belas pangkat enam: empat puluh tujuh juta lebih. Ferdi membelalak. \"Tapi petinya tetap kecil, kan, Kak?\" Ros mengangguk. \"Petinya selalu kecil. Lungsinnya yang tak berujung.\"",
+      "Pagi berikutnya Mama Lusia memeriksa peti itu seperti memeriksa benang sebelum dicelup. Laci kedua memuat tiang, polos, dan berikat. Pasak berbenang merah di laci ketiga juga ada di laci pertama. Setiap kartu di laci keempat hanya menyebut takik yang ada di laci pertama dan tanda yang ada di laci kedua, dan arahnya hanya ke tiang, ke laut, atau diam. Tak ada dua kartu yang sisi kirinya sama. \"Sudah,\" kata Mama. \"Empat laci, tidak kurang, tidak lebih.\" Peti itu diikat di jok belakang ojek dan turun ke Maumere lewat jalan berkelok.",
+      "Seminggu kemudian Kak Etin mengirim kabar. Mesin kembaran sudah jalan. Bentuknya lain sama sekali, badannya dari bambu yang lebih gelap dan tuasnya dicat hijau, tetapi dengan dua ikatan ia diam di petak yang sama dengan Si Gulung, dan dengan tiga ikatan ia menggelinding ke ujung rel mereka. Malam itu Ros dan Mama Lusia duduk di dekat tiang tambat, memandangi lungsin yang hilang di kabut di atas laut. \"Sekarang aku tahu apa itu mesin,\" kata Ros. \"Yang belum aku tahu: bagaimana mencatat seluruh lungsin, letak kepala, dan takik tuas pada satu saat, supaya orang lain bisa mengikuti jalannya langkah demi langkah.\" Mama Lusia tersenyum. \"Besok saja. Kabutnya sudah turun.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/definisi-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Malam di sanggar: Ros berdiri di depan papan tulis yang penuh daftar tercoret, Om Neles mengampelas peti kayu kecil berlaci empat di meja kerja, dan di sudut, Si Gulung beristirahat di atas lungsin dengan tuas kuningannya terangkat.",
+        "quote": "Kalau bambunya lain, apakah Si Gulung mengikat petak yang lain?"
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/definisi-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Sore di Rumah Pita: Om Neles berlari di sepanjang lungsin mengejar Si Gulung yang menggelinding ke arah kabut di atas laut, Ros tertawa di dekat tiang tambat, dan Mama Lusia memandang dari serambi dengan gulungan tali gewang di pangkuan.",
+        "quote": "Kau isi kotak kosongnya. Sekarang ia tak punya tempat berhenti."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Peti Empat Laci yang dikirim ke Maumere",
+        "texConcept": "Mesin Turing sebagai empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "explanation": "Seluruh keterangan yang menentukan cara kerja mesin dikemas dalam satu struktur dengan empat komponen."
+      },
+      {
+        "storyElement": "Bambu, rotan, kuningan, dan warna cat yang dicoret dari daftar",
+        "texConcept": "Hal-hal yang tidak termasuk definisi",
+        "explanation": "Mesin Turing adalah konstruksi matematis murni. Bahan dan bentuk tidak memengaruhi apa yang dikerjakannya, jadi tidak masuk definisi."
+      },
+      {
+        "storyElement": "Pasak-pasak bertakik di laci pertama",
+        "texConcept": "Himpunan berhingga keadaan $Q$",
+        "formula": "Q = \\{q_0, q_1\\}",
+        "explanation": "Setiap takik tuas adalah satu keadaan. Banyaknya berhingga."
+      },
+      {
+        "storyElement": "Tiang, petak polos, dan petak berikat di laci kedua",
+        "texConcept": "Abjad $\\Sigma$ yang memuat $\\triangleright$ dan $0$",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\}",
+        "explanation": "Tiang tambat adalah simbol awal, petak polos adalah simbol kosong, petak berikat adalah coretan."
+      },
+      {
+        "storyElement": "Nasihat Mama Lusia: yang ada di lungsin harus ada di laci",
+        "texConcept": "Syarat $\\triangleright \\in \\Sigma$ dan $0 \\in \\Sigma$",
+        "explanation": "Kedua simbol itu wajib menjadi anggota abjad, walaupun instruksi sebuah mesin tidak menyebutnya."
+      },
+      {
+        "storyElement": "Pasak berbenang merah di laci ketiga",
+        "texConcept": "Keadaan awal $q_0 \\in Q$",
+        "formula": "q_0 \\in Q",
+        "explanation": "Takik tempat tuas dipasang sebelum mesin dijalankan. Ia harus salah satu takik di laci pertama."
+      },
+      {
+        "storyElement": "Kartu anyaman daun gewang di laci keempat",
+        "texConcept": "Instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "explanation": "Dua simpul kiri adalah pasangan keadaan dan simbol; tiga simpul kanan adalah keadaan baru, simbol baru, dan arah."
+      },
+      {
+        "storyElement": "Geser ke tiang, geser ke laut, atau diam",
+        "texConcept": "Arah $L$, $R$, $N$",
+        "formula": "D \\in \\{L, R, N\\}",
+        "explanation": "Kepala bergeser satu petak ke kiri, satu petak ke kanan, atau tetap di tempat."
+      },
+      {
+        "storyElement": "Si Gulung diam ketika laci tak menyimpan kartu yang cocok",
+        "texConcept": "$\\delta$ parsial; mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi",
+        "explanation": "Keparsialan fungsi transisi adalah cara definisi ini menyatakan bahwa pekerjaan selesai."
+      },
+      {
+        "storyElement": "Lungsin yang terikat di tiang dan hilang di kabut",
+        "texConcept": "Pita tak berhingga ke satu arah",
+        "explanation": "Ada petak paling kiri, tetapi tak ada petak paling kanan."
+      },
+      {
+        "storyElement": "Ukiran tiang tambat yang bisa diraba kepala rotan",
+        "texConcept": "Simbol awal $\\triangleright$ sebagai penanda ujung kiri",
+        "formula": "\\triangleright",
+        "explanation": "Dengan penanda ini program mudah mengetahui kapan ia terancam jatuh dari pita."
+      },
+      {
+        "storyElement": "Mama Lusia melarang ukiran tiang dipaku",
+        "texConcept": "$\\triangleright$ boleh ditimpa menurut definisi naskah",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle \\ \\text{tidak diwajibkan}",
+        "explanation": "Sebagian buku melarang penimpaan; naskah ini menyerahkannya kepada kehati-hatian perancang, karena kadang penimpaan berguna."
+      },
+      {
+        "storyElement": "Hitungan \"satu, dua, satu, dua\" Mama Lusia",
+        "texConcept": "Mesin genap",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "explanation": "Dua keadaan bergantian setiap kali bertemu coretan; berhenti di petak kosong hanya bila sedang di q₀."
+      },
+      {
+        "storyElement": "Dua ikatan: Si Gulung diam, Mama berbisik \"dua\"",
+        "texConcept": "Mesin genap berhenti pada banyak coretan genap",
+        "formula": "\\triangleright\\ 1\\ 1\\ 0_{q_0}",
+        "explanation": "Tiba di petak kosong dalam keadaan q₀, dan pasangan itu tak punya instruksi."
+      },
+      {
+        "storyElement": "Tiga ikatan: Si Gulung menggelinding ke kabut",
+        "texConcept": "Mesin genap tak berhenti pada banyak coretan ganjil",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "explanation": "Tiba di petak kosong dalam keadaan q₁, lalu bergeser ke kanan selamanya."
+      },
+      {
+        "storyElement": "Om Neles mengangkat Si Gulung dari lungsin",
+        "texConcept": "Tak ada yang menghentikan mesin dari luar",
+        "explanation": "Dalam matematika mesin yang tak berhenti memang berjalan selamanya; tak ada campur tangan dari luar definisi."
+      },
+      {
+        "storyElement": "Dua kartu untuk pasangan yang sama, dicabut Mama Lusia",
+        "texConcept": "$\\delta$ adalah fungsi: paling banyak satu instruksi per pasangan",
+        "explanation": "Pengayaan: daftar dengan dua instruksi untuk satu pasangan bukan fungsi transisi."
+      },
+      {
+        "storyElement": "Kartu iseng yang mengisi kotak kosong",
+        "texConcept": "Mesin genap yang dimodifikasi agar tak pernah berhenti",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle",
+        "explanation": "Celah tempat mesin berhenti tertutup, sehingga mesin tak pernah berhenti pada blok coretan."
+      },
+      {
+        "storyElement": "Petak dua kali tiga di papan tulis",
+        "texConcept": "$Q \\times \\Sigma$ dan daerah asal $\\delta$",
+        "formula": "\\lvert Q \\times \\Sigma \\rvert = 6, \\quad \\lvert \\operatorname{dom}(\\delta) \\rvert = 3",
+        "explanation": "Kotak terisi adalah instruksi; kotak kosong adalah celah. Sama dengan tabel mesin di bagian sebelumnya."
+      },
+      {
+        "storyElement": "Hitungan Ferdi: sembilan belas pangkat enam",
+        "texConcept": "Banyaknya fungsi transisi yang mungkin",
+        "formula": "19^6 = 47\\,045\\,881",
+        "explanation": "Pengayaan: setiap pasangan tak terdefinisi atau dipetakan ke satu dari 18 tripel."
+      },
+      {
+        "storyElement": "Peti yang muat di ojek, lungsin yang tak berujung",
+        "texConcept": "Deskripsi mesin selalu berhingga",
+        "explanation": "Q, Σ, dan δ berhingga walaupun pita tak berhingga. Inilah yang kelak memungkinkan mesin Turing dicacah."
+      },
+      {
+        "storyElement": "Pemeriksaan Mama Lusia sebelum peti dikirim",
+        "texConcept": "Syarat sah sebuah empat-tupel",
+        "explanation": "▷ dan 0 di Σ, q₀ di Q, setiap keadaan dan simbol di instruksi termasuk Q dan Σ, arah hanya L, R, N."
+      },
+      {
+        "storyElement": "Mesin kembaran yang bentuknya lain tetapi berhenti di petak yang sama",
+        "texConcept": "Mesin ditentukan oleh empat komponennya",
+        "explanation": "Dua mesin dengan empat-tupel yang sama bekerja sama persis, apa pun bentuk fisiknya."
+      },
+      {
+        "storyElement": "Pertanyaan Ros tentang mencatat seluruh lungsin pada satu saat",
+        "texConcept": "Konfigurasi di bagian berikutnya",
+        "explanation": "Isi pita, posisi kepala, dan keadaan pada satu saat akan didefinisikan sebagai konfigurasi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Bubu Kumbang dan Empat Kantong Nenek Laba-Laba",
+    "subtitle": "Dongeng ceria tentang kumbang kecil yang ingin membantu, nenek laba-laba penenun di pohon gewang, empat kantong berisi semua yang perlu diketahui, dan sehelai daun panjang tempat embun berderet di bukit Sikka",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Daun Panjang di Bukit",
+        "text": "Di bukit dekat Maumere tumbuh pohon gewang yang tinggi. Di salah satu daunnya yang panjang, embun pagi berderet seperti manik-manik. Bubu, kumbang kecil berpunggung hijau, ingin sekali membantu Nenek Laba-laba yang sedang menenun jaring di ujung daun. \"Nek, aku mau membantu! Aku mau memeriksa embun di daun ini!\" seru Bubu.",
+        "image": "/images/definisi-mesin-turing/fabel-1.webp",
+        "parentTip": "Ajak anak melihat embun pagi di daun atau rumput. Hitung bersama berapa butir yang berderet, sambil menunjuk satu per satu."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Empat Kantong",
+        "text": "Nenek Laba-laba tersenyum dan memberi Bubu empat kantong kecil dari benang. Kantong pertama berisi dua topi: topi merah dan topi biru. Kantong kedua berisi tiga benda yang bisa Bubu temui di daun: sebutir batu kecil, sepotong daun kosong, dan setetes embun. Kantong ketiga berisi pesan: \"Pakai topi merah dulu.\" Kantong keempat berisi tiga aturan.",
+        "image": "/images/definisi-mesin-turing/fabel-2.webp",
+        "parentTip": "Saat memberi tugas kepada anak, sebutkan semua yang ia perlu tahu: apa saja yang mungkin ia temui, harus mulai dari mana, dan apa aturannya. Tanyakan: apa lagi yang perlu kamu tahu?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Tiga Aturan",
+        "text": "Bubu membaca aturan-aturannya. \"Topi merah, ketemu embun: ganti topi biru, maju satu langkah. Topi biru, ketemu embun: ganti topi merah, maju satu langkah. Topi biru, ketemu daun kosong: tetap topi biru, maju satu langkah.\" Bubu bertanya, \"Nek, kalau topi merah ketemu daun kosong?\" Nenek berkata, \"Tak ada aturannya. Kalau tak ada aturan, kamu berhenti.\"",
+        "image": "/images/definisi-mesin-turing/fabel-3.webp",
+        "parentTip": "Mainkan permainan topi dengan dua benda berwarna. Setiap kali anak melangkahi sebuah mainan di lantai, ia menukar bendanya. Bila tak ada aturan untuk keadaan itu, permainan selesai."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Embun",
+        "text": "Bubu mulai di embun pertama dengan topi merah. Embun! Ganti topi biru, maju. Embun lagi! Ganti topi merah, maju. Daun kosong, dan topinya merah. Tak ada aturan. Bubu berhenti. \"Nenek, aku berhenti dengan topi merah!\" \"Bagus, Bubu,\" kata Nenek. \"Itu artinya embunnya berpasangan.\" Bubu menari-nari kecil di atas daun.",
+        "image": "/images/definisi-mesin-turing/fabel-4.webp",
+        "parentTip": "Hitung benda berpasangan bersama anak: sepasang sandal, sepasang mata, sepasang tangan. Berhenti di \"dua\" berarti semuanya punya pasangan."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tiga Embun dan Kakatua",
+        "text": "Besoknya ada tiga embun. Merah, biru, merah, lalu daun kosong dengan topi biru. Ada aturannya: maju! Daun kosong lagi, maju lagi! Bubu berjalan terus ke ujung daun, ke daun berikutnya, ke arah laut. Seekor kakatua berjambul kuning terbang menjemputnya. \"Aturanmu tak pernah bilang berhenti kalau topimu biru,\" kata Nenek lembut. \"Sekarang kamu tahu: aturan yang kita tulis menentukan kapan kita selesai.\"",
+        "image": "/images/definisi-mesin-turing/fabel-5.webp",
+        "parentTip": "Ceritakan bahwa aturan yang baik juga perlu tahu kapan berhenti. Tanyakan kepada anak: aturan apa yang bisa kita tambahkan supaya Bubu tidak berjalan terus?"
+      }
+    ],
+    "moral": "Untuk mengerjakan sebuah tugas, kita perlu tahu empat hal: suasana apa saja yang mungkin, benda apa saja yang bisa ditemui, harus mulai dari mana, dan apa aturannya. Dan aturan yang baik bukan hanya memberi tahu apa yang harus dilakukan, tetapi juga, dengan diam, kapan kita boleh berhenti."
+  },
+  "poem": {
+    "title": "Syair Empat Laci di Watublapi",
+    "subtitle": "Sepuluh bait syair tentang lungsin yang terikat di tiang tambat, empat laci yang cukup untuk satu mesin, kartu-kartu anyaman daun gewang, dan hitungan satu-dua seorang penenun ikat di perbukitan Sikka",
+    "image": "/images/definisi-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di bukit Sikka benang direntang,",
+          "tali gewang mengikat petak yang terang,",
+          "lungsin terikat di tiang yang terpancang,",
+          "ke arah laut ia tak berujung panjang."
+        ]
+      },
+      {
+        "lines": [
+          "Sanggar di kota meminta kiriman,",
+          "cara kerja mesin tanpa kekurangan,",
+          "bambu dan rotan bukanlah pesan,",
+          "empat laci saja yang jadi tumpuan."
+        ]
+      },
+      {
+        "lines": [
+          "Laci pertama pasak bertakik,",
+          "keadaan mesin berhingga dan cantik,",
+          "satu takik pada setiap detik,",
+          "itulah Q yang ditulis dengan apik."
+        ]
+      },
+      {
+        "lines": [
+          "Laci kedua tanda di lungsin,",
+          "tiang dan polos tak boleh lupa ikut serta,",
+          "berikat gewang boleh ditambah juga,",
+          "abjad berhingga, Sigma namanya."
+        ]
+      },
+      {
+        "lines": [
+          "Laci ketiga pasak bertali merah,",
+          "takik pertama sebelum melangkah,",
+          "keadaan awal tak boleh salah,",
+          "harus anggota himpunan yang sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Laci keempat kartu dianyam,",
+          "takik dan tanda di sisi kiri diam,",
+          "takik baru, tanda, dan arah digenggam,",
+          "fungsi transisi bekerja siang dan malam."
+        ]
+      },
+      {
+        "lines": [
+          "Ke tiang, ke laut, atau tetap di sana,",
+          "tiga arah saja yang tersedia,",
+          "satu petak saja setiap kerja,",
+          "lompatan jauh dirakit bersama."
+        ]
+      },
+      {
+        "lines": [
+          "Bila tak ada kartu yang sesuai,",
+          "Si Gulung diam, kerjanya usai,",
+          "fungsi parsial tak perlu disesali,",
+          "celah di tabel tempat berhenti."
+        ]
+      },
+      {
+        "lines": [
+          "Satu, dua, Mama berbisik pelan,",
+          "dua ikatan, mesin pun diam,",
+          "tiga ikatan, ia terus berjalan,",
+          "ke kabut laut tanpa ketahuan."
+        ]
+      },
+      {
+        "lines": [
+          "Peti kecil dibawa turun ke kota,",
+          "lungsin tak berujung tinggal di desa,",
+          "mesin berhingga, pitanya tak terhingga,",
+          "empat laci cukup untuk semuanya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk syair, bentuk puisi Melayu lama yang tersebar luas di Nusantara: empat baris sebait, setiap baris berisi, dengan rima akhir a-a-a-a yang di sini dijaga longgar agar isi matematikanya tetap tepat. Flores sendiri punya tradisi lisan yang kaya; syair dipilih karena bentuknya yang bercerita cocok untuk mengurutkan isi bagian ini. Bait pertama dan kedua membuka latar Watublapi dan pertanyaan tentang apa yang harus dikirim. Bait ketiga sampai keenam mengurai empat komponen $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ satu per satu: keadaan yang berhingga, abjad yang wajib memuat $\\triangleright$ dan $0$, keadaan awal $q_0 \\in Q$, dan fungsi transisi $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Bait ketujuh menyebut tiga arah. Bait kedelapan tentang keparsialan $\\delta$ dan celah tempat mesin berhenti. Bait kesembilan merangkum mesin genap. Bait penutup kembali ke gagasan utama: deskripsi mesin berhingga walaupun pitanya tak berhingga."
+  },
+  "verse": {
+    "surahTitle": "Empat Laci",
+    "subtitle": "Sembilan ayat alegoris tentang apa yang cukup untuk menentukan sebuah perbuatan, tentang permulaan, tentang aturan yang hanya satu untuk setiap pertanyaan, tentang diam yang menandai selesai, dan tentang hal berhingga yang bekerja di atas yang tak berujung",
+    "invocation": "Dengan ketelitian penenun yang menghitung ikatan satu per satu, dan kejujuran akal yang berani berkata: inilah semua yang perlu diketahui, tidak kurang dan tidak lebih.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin yang bekerja di sepanjang benang. Kayunya boleh berganti, warnanya boleh berganti, tetapi perbuatannya tidak berganti selama empat perkara tetap.",
+        "gloss": "Mesin Turing ditentukan seluruhnya oleh $\\langle Q, \\Sigma, q_0, \\delta \\rangle$; bahan dan bentuk fisik tidak termasuk."
+      },
+      {
+        "number": 2,
+        "text": "Perkara pertama adalah suasana-suasana yang dapat ditempatinya. Banyaknya dapat dihitung dengan jari, dan pada setiap saat ia hanya berada dalam satu.",
+        "gloss": "$Q$ himpunan keadaan yang berhingga; mesin selalu berada di tepat satu keadaan."
+      },
+      {
+        "number": 3,
+        "text": "Perkara kedua adalah tanda-tanda yang boleh ada di jalannya. Di antaranya selalu ada tanda permulaan dan tanda kekosongan, walau tak ada aturan yang menyebut keduanya.",
+        "gloss": "$\\Sigma$ abjad berhingga yang wajib memuat $\\triangleright$ dan $0$."
+      },
+      {
+        "number": 4,
+        "text": "Perkara ketiga adalah tempat ia memulai. Barangsiapa memulai dari suasana yang lain, perbuatannya pun menjadi lain.",
+        "gloss": "Keadaan awal $q_0 \\in Q$; mengganti keadaan awal bisa mengubah apa yang dikerjakan mesin."
+      },
+      {
+        "number": 5,
+        "text": "Perkara keempat adalah aturan-aturannya. Untuk setiap suasana dan setiap tanda, ada paling banyak satu aturan; dan aturan itu menyebut suasana berikutnya, tanda yang ditulis, dan arah langkah.",
+        "gloss": "$\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$ fungsi parsial; $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$."
+      },
+      {
+        "number": 6,
+        "text": "Dan apabila tak ada aturan bagi suasana dan tanda yang dihadapinya, ia diam. Diamnya bukan kegagalan; diamnya adalah selesai.",
+        "gloss": "Mesin berhenti tepat ketika $\\delta(q, \\sigma)$ tak terdefinisi."
+      },
+      {
+        "number": 7,
+        "text": "Jalannya berujung di satu sisi dan tak berujung di sisi lain. Maka ditandailah ujung itu, supaya yang berjalan tahu kapan ia hampir jatuh. Penanda itu tidak dipaku; yang dijaga adalah kehati-hatian.",
+        "gloss": "Pita tak berhingga ke kanan; $\\triangleright$ menandai ujung kiri; naskah tidak melarang $\\triangleright$ ditimpa."
+      },
+      {
+        "number": 8,
+        "text": "Lihatlah penghitung yang berbisik satu, dua. Bila bisikannya berhenti pada dua, ia diam; bila pada satu, ia berjalan terus ke arah kabut, dan tak seorang pun menariknya kembali.",
+        "gloss": "Mesin genap berhenti tepat bila banyak coretannya genap; bila ganjil, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ membuatnya berjalan selamanya."
+      },
+      {
+        "number": 9,
+        "text": "Berbahagialah yang dapat menuliskan seluruh aturannya pada selembar kecil, walau jalan yang ditempuhnya tak berujung. Sebab yang berhingga dapat dikirim, dapat diperiksa, dan dapat dihitung satu per satu.",
+        "gloss": "Pengayaan: $Q$, $\\Sigma$, $\\delta$ berhingga, sehingga setiap mesin adalah objek berhingga; ini kelak memungkinkan semua mesin Turing dicacah."
+      }
+    ],
+    "closingReflection": "Ada kelegaan dalam mengetahui bahwa sesuatu yang bekerja tanpa ujung dapat diterangkan seluruhnya dengan beberapa perkara saja. Definisi mesin Turing mengajarkan kebiasaan yang berguna jauh di luar matematika: sebelum menyerahkan tugas, tanyakan apa saja keadaan yang mungkin, tanda apa saja yang bisa ditemui, dari mana harus mulai, dan apa aturannya; lalu biarkan ketiadaan aturan menjadi tanda bahwa pekerjaan telah selesai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Saja yang Cukup untuk Menentukan Sebuah Mesin?",
+    "setting": "Di serambi sanggar tenun ikat di Watublapi, pada sore musim kemarau, ketika benang-benang yang baru dicelup nila dijemur di bingkai kayu, dengan sebuah peti kecil berlaci empat di atas tikar dan sehelai lungsin panjang yang terentang dari tiang tambat berukir ke arah kabut dan laut di kejauhan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bayangkan kau harus mengirim sebuah mesin pita ke kota lain, bukan badannya, melainkan keterangan yang cukup agar orang di sana membuat mesin yang bekerja persis sama. Apakah bahan badan mesin, bambu atau kayu, termasuk keterangan itu?",
+        "choices": [
+          {
+            "label": "Tidak. Bahan tidak mengubah apa yang dikerjakan mesin.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menegaskan bahwa mesin Turing, walau namanya membangkitkan bayangan benda bergerak, adalah konstruksi matematis murni. Yang perlu dikirim hanyalah keterangan yang menentukan cara kerjanya."
+          },
+          {
+            "label": "Ya, karena mesin dari bahan lain bisa bekerja lain.",
+            "nextId": "t2",
+            "insight": "Dalam dunia nyata mungkin begitu, tetapi mesin Turing adalah objek matematis. Dua mesin dengan keterangan yang sama mengerjakan hal yang sama, apa pun bahan yang kita bayangkan. Bahan tidak masuk definisi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu keterangan apa yang perlu? Ingatlah cara mesin bekerja: pada setiap langkah, isi petak yang dibaca dan keadaan mesin menentukan apa yang terjadi berikutnya. Apa saja yang harus kita ketahui?",
+        "choices": [
+          {
+            "label": "Keadaan apa saja yang ada, simbol apa saja yang boleh di pita, keadaan mana untuk mulai, dan apa instruksinya.",
+            "nextId": "t3",
+            "insight": "Itulah empat keterangan yang disebut naskah. Definisi formal hanya mengemasnya menjadi satu struktur: $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$."
+          },
+          {
+            "label": "Cukup instruksinya saja.",
+            "nextId": "t3",
+            "insight": "Instruksi memang inti, tetapi belum cukup. Tanpa keadaan awal kita tak tahu dari mana mulai, dan tanpa abjad kita tak tahu simbol apa yang mungkin ditemui di pita, termasuk simbol yang tak disebut instruksi. Naskah menyebut empat keterangan: keadaan, simbol, keadaan awal, dan instruksi."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mari kita lihat komponen pertama, $Q$. Mengapa definisi mewajibkan $Q$ berhingga, padahal pita boleh tak berhingga?",
+        "choices": [
+          {
+            "label": "Agar mesin bisa ditulis lengkap; keadaan adalah ingatan mesin yang terbatas, sedangkan pita adalah tempat menyimpan yang tak terbatas.",
+            "nextId": "t4",
+            "insight": "Bagus. Pengayaan: karena $Q$ berhingga, mesin tak bisa menyimpan bilangan sebesar apa pun di keadaannya; itulah sebabnya mesin pengganda mencatat hitungannya di pita. Dan karena $Q$, $\\Sigma$, dan $\\delta$ berhingga, seluruh mesin adalah objek berhingga."
+          },
+          {
+            "label": "Tidak ada alasannya; $Q$ boleh saja tak berhingga.",
+            "nextId": "t4",
+            "insight": "Definisi naskah tegas: $Q$ himpunan berhingga. Bila keadaan boleh tak berhingga, sebuah \"mesin\" bisa menyimpan jawaban untuk setiap masukan di keadaannya, dan gagasan prosedur mekanis yang bisa ditulis lengkap akan hilang."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kini abjad $\\Sigma$. Sebuah mesin hanya punya instruksi yang menyebut simbol $1$ dan $0$. Apakah sah bila abjadnya ditulis $\\Sigma = \\{0, 1\\}$?",
+        "choices": [
+          {
+            "label": "Tidak. Definisi mewajibkan $\\triangleright \\in \\Sigma$; abjadnya harus sekurang-kurangnya $\\{\\triangleright, 0, 1\\}$.",
+            "nextId": "t5",
+            "insight": "Tepat. $\\triangleright$ ada di petak paling kiri setiap pita, jadi ia harus menjadi anggota abjad walaupun instruksi mesin itu tak pernah menyebutnya."
+          },
+          {
+            "label": "Sah, karena simbol yang tak dipakai instruksi tak perlu ditulis.",
+            "nextId": "t5",
+            "insight": "Belum. Definisi mensyaratkan bahwa $\\Sigma$ memuat $\\triangleright$ dan $0$, apa pun instruksinya. Simbol yang ada di pita harus ada di abjad, dan $\\triangleright$ selalu ada di petak paling kiri."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mengapa pula perlu simbol khusus $\\triangleright$? Apa yang istimewa dari ujung kiri pita?",
+        "choices": [
+          {
+            "label": "Pita tak berhingga hanya ke kanan. Di kiri ada ujung, dan $\\triangleright$ membantu program tahu kapan ia hampir jatuh dari pita.",
+            "nextId": "t6",
+            "insight": "Benar. Itulah alasan naskah: karena pita hanya tak berhingga ke satu arah, berguna untuk menandai ujung kirinya, sehingga program mudah mengetahui kapan ia \"terancam\" jatuh."
+          },
+          {
+            "label": "Karena pita juga berujung di kanan.",
+            "nextId": "t6",
+            "insight": "Tidak. Di kanan pita tak pernah habis; setiap petak yang belum disentuh berisi $0$. Ujungnya hanya di kiri, dan $\\triangleright$ menandainya agar program tahu kapan ia hampir jatuh dari pita."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebagian buku mensyaratkan bahwa $\\triangleright$ tak pernah ditimpa: setiap $\\delta(q, \\triangleright)$ yang terdefinisi harus berbentuk $\\langle q', \\triangleright, x \\rangle$. Apakah naskah kita memakai syarat itu?",
+        "choices": [
+          {
+            "label": "Tidak. Perancang cukup berhati-hati, dan kadang penimpaan memberi keluwesan yang berguna.",
+            "nextId": "t7",
+            "insight": "Tepat. Jadi instruksi seperti $\\delta(q, \\triangleright) = \\langle q', 0, R \\rangle$ tetap sah menurut definisi ini. Hanya saja, mesin itu membuang penandanya sendiri."
+          },
+          {
+            "label": "Ya, karena tanpa syarat itu mesin bisa rusak.",
+            "nextId": "t7",
+            "insight": "Naskah menyebut secara terang bahwa sebagian buku memakai syarat itu, tetapi naskah ini tidak. Mesin yang menimpa $\\triangleright$ tidak \"rusak\"; ia hanya kehilangan cara mudah mengenali ujung kiri. Perancang diminta berhati-hati, bukan dilarang."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini komponen ketiga. Mesin genap punya $Q = \\{q_0, q_1\\}$. Bila semua komponen lain tetap tetapi keadaan awalnya diganti $q_1$, apakah mesinnya masih sama?",
+        "choices": [
+          {
+            "label": "Tidak. Tupelnya berbeda, dan mesin baru itu berhenti pada banyak coretan ganjil, bukan genap.",
+            "nextId": "t8",
+            "insight": "Tepat. Dua tupel sama hanya bila setiap komponennya sama. Pengayaan: dimulai di $q_1$, mesin itu tiba di petak kosong dalam keadaan $q_0$ tepat bila banyak coretannya ganjil, dan di situlah ia berhenti."
+          },
+          {
+            "label": "Ya, karena instruksinya tetap sama.",
+            "nextId": "t8",
+            "insight": "Instruksi yang sama dari titik mula yang berbeda bisa menghasilkan perilaku yang berbeda. Coba telusuri satu coretan: dari $q_1$ mesin pindah ke $q_0$ dan berhenti di petak kosong, padahal satu itu ganjil. Mesinnya berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Komponen keempat, $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Bagaimana kau membaca $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$?",
+        "choices": [
+          {
+            "label": "Bila di keadaan $q_1$ membaca $0$: tulis $0$, geser ke kanan, tetap di $q_1$.",
+            "nextId": "t9",
+            "insight": "Benar. Urutan tripel mengikuti definisi: keadaan baru, simbol baru, arah. Karena simbol barunya sama, petak itu praktis tidak berubah."
+          },
+          {
+            "label": "Bila di keadaan $q_1$ membaca $0$: pindah ke keadaan $0$, tulis $R$.",
+            "nextId": "t9",
+            "insight": "Hati-hati dengan urutan. Komponen pertama tripel adalah keadaan baru ($q_1$), kedua simbol yang ditulis ($0$), ketiga arah ($R$). Lagi pula $0$ bukan keadaan dan $R$ bukan simbol abjad."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Tanda panah setengah, $\\rightharpoonup$, menyatakan bahwa $\\delta$ parsial. Pada mesin genap, $\\delta(q_0, 0)$ tak terdefinisi. Apa artinya bagi mesin yang sedang di $q_0$ dan membaca $0$?",
+        "choices": [
+          {
+            "label": "Mesin berhenti, karena tak ada instruksi untuk dikerjakan.",
+            "nextId": "t10",
+            "insight": "Tepat. Menurut bagian pengantar bab, mesin berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi. Keparsialan adalah cara definisi ini menyatakan \"selesai\"."
+          },
+          {
+            "label": "Mesin rusak, karena definisinya tidak lengkap.",
+            "nextId": "t10",
+            "insight": "Bukan rusak. Fungsi transisi boleh parsial justru supaya mesin bisa berhenti. Di definisi ini tak ada komponen khusus untuk berhenti; celah di $\\delta$ itulah tempat berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang jalankan mesin genap pada dua coretan, $\\triangleright\\ 1\\ 1\\ 0$, dengan kepala di coretan pertama dan keadaan $q_0$. Di mana ia berakhir?",
+        "choices": [
+          {
+            "label": "$q_0 \\to q_1 \\to q_0$, lalu di petak kosong dalam keadaan $q_0$. Tak ada instruksi; ia berhenti.",
+            "nextId": "t11",
+            "insight": "Benar. Dengan tiga coretan ia tiba di petak kosong dalam keadaan $q_1$, dan $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ membuatnya bergeser ke kanan selamanya. Mesin genap berhenti tepat bila banyak coretannya genap."
+          },
+          {
+            "label": "Di petak kosong dalam keadaan $q_1$, lalu terus ke kanan.",
+            "nextId": "t11",
+            "insight": "Hitung lagi. Coretan pertama memindahkan $q_0$ ke $q_1$; coretan kedua memindahkan $q_1$ kembali ke $q_0$. Jadi di petak kosong mesin berada di $q_0$, dan $\\delta(q_0, 0)$ tak terdefinisi: ia berhenti. Yang kau gambarkan terjadi pada tiga coretan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seorang tukang menulis dua instruksi untuk pasangan yang sama: $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ dan $\\delta(q_1, 0) = \\langle q_1, 1, N \\rangle$. Apakah itu fungsi transisi yang sah?",
+        "choices": [
+          {
+            "label": "Tidak. $\\delta$ fungsi, jadi setiap pasangan punya paling banyak satu nilai.",
+            "nextId": "t12",
+            "insight": "Tepat. Mesin yang boleh memilih di antara beberapa instruksi memang ada dalam kepustakaan, yaitu mesin nondeterministik dengan relasi transisi, dan bagian Varian Mesin Turing menyebutnya. Tetapi itu bukan mesin Turing menurut definisi di bagian ini."
+          },
+          {
+            "label": "Sah, mesin tinggal memilih salah satu.",
+            "nextId": "t12",
+            "insight": "Definisi meminta $\\delta$ berupa fungsi, meskipun parsial: setiap pasangan dipetakan ke paling banyak satu tripel. Dua nilai untuk satu pasangan melanggar itu. Mesin di sini tak pernah memilih."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, untuk mesin genap, berapa pasangan ada di $Q \\times \\Sigma$, dan berapa yang diberi instruksi?",
+        "choices": [
+          {
+            "label": "Enam pasangan, tiga instruksi. Celahnya $\\langle q_0, 0 \\rangle$, $\\langle q_0, \\triangleright \\rangle$, $\\langle q_1, \\triangleright \\rangle$.",
+            "nextId": "t13",
+            "insight": "Benar. Tabel mesin di bagian sebelumnya memperlihatkan hal yang sama: tiga sel terisi, tiga sel kosong. Celah yang benar-benar dicapai adalah $\\langle q_0, 0 \\rangle$."
+          },
+          {
+            "label": "Tiga pasangan, karena hanya tiga instruksi yang ditulis.",
+            "nextId": "t13",
+            "insight": "Tiga adalah banyaknya instruksi, yaitu ukuran daerah asal $\\delta$. Tetapi $Q \\times \\Sigma$ punya $2 \\cdot 3 = 6$ pasangan. Tiga sisanya adalah celah, dan salah satunya, $\\langle q_0, 0 \\rangle$, adalah tempat mesin berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang definisi yang menjadi dasar seluruh bagian Mesin Turing. Sebuah mesin Turing adalah $\\langle Q, \\Sigma, q_0, \\delta \\rangle$: keadaan yang berhingga, abjad berhingga yang memuat $\\triangleright$ dan $0$, keadaan awal di dalam $Q$, dan fungsi transisi parsial $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Bawalah pulang dua kebiasaan: setiap kali melihat diagram atau tabel mesin, rincilah menjadi empat komponen ini; dan setiap kali menulis rincian, periksalah bahwa setiap keadaan dan simbol yang disebut instruksi benar-benar ada di $Q$ dan $\\Sigma$. Di bagian berikutnya kita akan mencatat apa yang terjadi ketika mesin ini benar-benar bekerja."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ros · Rumah Pita Watublapi",
+    "authorHandle": "@ros_sigulung",
+    "authorBio": "Siswi SMK di Maumere, cucu penenun ikat di Watublapi. Merakit mesin bambu-kuningan yang berjalan di sepanjang lungsin. Masih kalah teliti dari Mama kalau menghitung ikatan.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sanggar di Maumere mau bikin kembaran Si Gulung, mesin lungsin kami. Mereka minta: kirim SEMUA yang perlu, jangan kurang, jangan lebih. Ternyata jawabannya cuma empat laci. Ini definisi mesin Turing, versi sanggar. Utas.",
+        "likes": "2,1 rb",
+        "reposts": "604"
+      },
+      {
+        "index": 2,
+        "text": "1/ Yang NGGAK perlu dikirim: jenis bambu, tebal kuningan, warna cat tuas. Semua itu nggak mengubah apa yang dikerjakan mesin. Yang tersisa di papan cuma empat baris.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "likes": "844",
+        "reposts": "171"
+      },
+      {
+        "index": 3,
+        "text": "2/ Laci 1: takik-takik tuas = keadaan. Berhingga. Laci 2: tanda yang boleh ada di lungsin = abjad. WAJIB ada tiang tambat (▷) dan petak polos (0), walaupun kartunya nggak nyebut. Kata Mama: yang ada di lungsin harus ada di laci.",
+        "formula": "\\triangleright \\in \\Sigma, \\quad 0 \\in \\Sigma",
+        "likes": "733",
+        "reposts": "140",
+        "reply": {
+          "handle": "@mamalusia_tenun",
+          "displayName": "Mama Lusia · Penenun Watublapi",
+          "time": "5 jam lalu",
+          "text": "Lungsin tanpa tiang itu lepas. Mesin juga begitu."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Laci 3: satu pasak benang merah = keadaan awal, harus salah satu takik di laci 1. Laci 4: kartu anyaman gewang = instruksi. Tiap kartu: takik + tanda → takik baru, tanda baru, arah (tiang / laut / diam).",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "likes": "912",
+        "reposts": "203"
+      },
+      {
+        "index": 5,
+        "text": "4/ Panahnya setengah (⇀) karena PARSIAL: boleh ada pasangan tanpa kartu. Dan itu justru penting. Kalau laci nggak punya kartu buat takik + tanda yang lagi dihadapi, mesin diam. Selesai. Nggak ada \"laci berhenti\" khusus.",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\implies \\text{berhenti}",
+        "likes": "1,0 rb",
+        "reposts": "238",
+        "reply": {
+          "handle": "@omneles_kuningan",
+          "displayName": "Om Neles · Bambu & Kuningan",
+          "time": "5 jam lalu",
+          "text": "Pantas kemarin dia diam di tengah jalan. Sa kira rusak.",
+          "nestedReply": {
+            "handle": "@ros_sigulung",
+            "displayName": "Ros · Rumah Pita Watublapi",
+            "time": "5 jam lalu",
+            "text": "Bukan rusak, Om. Kotaknya kosong. Kotak kosong = tempat berhenti."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Contoh: mesin genap, dari kebiasaan Mama menghitung \"satu, dua\". 2 takik, 3 tanda, mulai takik nol, 3 kartu aja. Dua ikatan → diam. Tiga ikatan → menggelinding ke kabut selamanya (Om Neles yang ngejar).",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle,\\ \\delta(q_1, 1) = \\langle q_0, 1, R \\rangle,\\ \\delta(q_1, 0) = \\langle q_1, 0, R \\rangle",
+        "likes": "1,4 rb",
+        "reposts": "355"
+      },
+      {
+        "index": 7,
+        "text": "6/ Soal tiang tambat: lungsin cuma berujung di kiri, jadi ▷ ngasih tahu mesin kalau dia hampir jatuh. Om Neles mau memaku ukirannya biar nggak bisa ditimpa. Mama bilang jangan, hati-hati aja. Persis naskah: ada buku yang melarang ▷ ditimpa, naskah ini nggak.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle \\ \\text{(tidak diwajibkan)}",
+        "likes": "688",
+        "reposts": "121"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: 2 takik × 3 tanda = 6 kotak. Tiap kotak kosong atau isi 1 dari 18 kartu. Jadi ada 19⁶ = 47.045.881 mesin beda dengan ukuran segitu. Lungsinnya nggak berujung, tapi petinya muat di jok ojek ke Maumere. Mesin = deskripsi berhingga.",
+        "formula": "(2 \\cdot 3 \\cdot 3 + 1)^{2 \\cdot 3} = 19^6",
+        "likes": "1,2 rb",
+        "reposts": "297",
+        "reply": {
+          "handle": "@etin_sanggarmaumere",
+          "displayName": "Kak Etin · Sanggar Maumere",
+          "time": "2 jam lalu",
+          "text": "Petinya sudah sampai. Mesin kami tuasnya hijau, tapi dua ikatan dia berhenti di petak yang sama. Terima kasih, Ros!"
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah sanggar tenun ikat di Watublapi.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang menentukan perbuatan sebuah mesin bukan kayunya, melainkan empat lacinya.",
+        "resonance": "Mesin Turing ditentukan seluruhnya oleh tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$."
+      },
+      {
+        "number": "02",
+        "text": "Yang ada di jalan harus ada di daftar, walau tak pernah disebut aturan.",
+        "resonance": "$\\triangleright \\in \\Sigma$ dan $0 \\in \\Sigma$ wajib, apa pun instruksinya."
+      },
+      {
+        "number": "03",
+        "text": "Mulai dari tempat lain, dan perbuatan yang sama menjadi perbuatan lain.",
+        "resonance": "Keadaan awal $q_0 \\in Q$ adalah bagian dari mesin; mengubahnya mengubah mesin."
+      },
+      {
+        "number": "04",
+        "text": "Satu pertanyaan, paling banyak satu jawaban.",
+        "resonance": "$\\delta$ fungsi: setiap pasangan $\\langle q, \\sigma \\rangle$ punya paling banyak satu instruksi."
+      },
+      {
+        "number": "05",
+        "text": "Kotak yang kosong bukan kekurangan; di sanalah pekerjaan boleh selesai.",
+        "resonance": "$\\delta$ parsial; mesin berhenti tepat ketika $\\delta(q, \\sigma)$ tak terdefinisi."
+      },
+      {
+        "number": "06",
+        "text": "Jalan yang berujung di satu sisi perlu tanda di ujungnya, bukan paku.",
+        "resonance": "$\\triangleright$ menandai ujung kiri pita; naskah tidak melarang $\\triangleright$ ditimpa, hanya meminta perancang berhati-hati."
+      },
+      {
+        "number": "07",
+        "text": "Bisikan yang berhenti pada dua akan diam; bisikan yang berhenti pada satu akan berjalan selamanya.",
+        "resonance": "Mesin genap berhenti tepat bila banyak coretan genap; bila ganjil, $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berulang tanpa akhir."
+      },
+      {
+        "number": "08",
+        "text": "Pitanya tak berujung, tetapi petinya muat di jok ojek.",
+        "resonance": "Pengayaan: $Q$, $\\Sigma$, dan $\\delta$ berhingga, jadi setiap mesin Turing adalah deskripsi berhingga."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Satu, Dua, Satu, Dua",
+    "subtitle": "Catatan batin seorang penenun ikat tua di Watublapi pada sore ketika cucunya memasukkan seluruh cara kerja sebuah mesin ke dalam peti berlaci empat",
+    "paragraphs": [
+      "Tali gewang ini harus ditarik kencang, kalau longgar nila masuk dan polanya rusak, satu, dua, satu, dua, Ros masih di depan papan dengan kapurnya, mencoret bambu, mencoret rotan, mencoret warna cat, anak ini dari kecil suka mencoret, dulu dia coret dinding dapur pakai arang, sekarang dia coret papan sanggar, katanya sanggar di kota mau buat mesin seperti Si Gulung, katanya yang dikirim cukup empat laci saja, empat, aku tertawa dalam hati, empat puluh tahun aku menenun dan tak pernah aku berpikir cara kerjaku bisa masuk peti, tapi kalau dipikir, ya, apa yang kutahu waktu menenun, aku tahu sedang di hitungan mana, aku tahu benang ini terikat atau polos, aku tahu mulai dari mana, dan aku tahu aturannya, itu saja, tangan ini yang lain-lain.",
+      "Neles mau memaku tiang tambat, laki-laki itu kalau takut sesuatu langsung mau memaku, dulu atap dapur juga dia paku sampai bocor, aku bilang jangan, biar saja ukirannya bisa dipindah, kita yang hati-hati, sebab kalau semua dipaku tak ada lagi yang bisa diubah kalau suatu hari perlu, Ros diam saja tapi aku lihat dia menulis sesuatu di bukunya, lalu dia tanya kenapa tiang tambat harus masuk laci padahal kartu mesin genap tak pernah menyebutnya, aku bilang lungsin tetap punya tiang, apa yang ada di lungsin harus ada di laci, kalau tidak, orang di kota akan menganyam lungsin tanpa ujung di kiri dan mesin mereka jatuh, dia mengangguk, anak ini mengangguk seperti ibunya dulu, pelan dan lama.",
+      "Tadi sore Si Gulung menggelinding ke kabut dengan tiga ikatan, Neles berlari seperti anak kecil mengejar layangan, aku tertawa sampai sabuk tenunku lepas, satu, dua, satu, kalau hitunganku berhenti di satu memang ada yang tak punya pasangan, dan mesin itu tak punya kartu untuk diam kalau tuasnya di takik satu, jadi dia jalan saja, terus, terus, ke laut, kata Ros di buku tak ada yang mengangkatnya, dia jalan selamanya, aku pikir itu menakutkan, tapi lalu aku pikir lagi, benang juga begitu, kalau tak ada yang memutusnya ia bisa dipintal terus sampai ke kota, sampai ke laut, sampai ke mana, besok peti itu turun ke Maumere, kecil sekali, muat di jok ojek, dan lungsin kita tetap di sini, hilang di kabut, tak berujung, dua."
+    ]
+  },
+  "song": {
+    "title": "Empat Laci, Satu Mesin",
+    "artist": "Sanggar Rumah Pita Watublapi",
+    "album": "Almanak Mesin Turing · Lagu Ketiga",
+    "tempo": "116 BPM · Irama dansa Maumere",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/definisi-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di bukit Sikka benang direntang,",
+          "dari tiang tambat ke laut yang tenang,",
+          "sanggar di kota minta kiriman,",
+          "cara kerja mesin tanpa kekurangan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bambu dan rotan, coret saja,",
+          "warna kuningan tak ubah kerja,",
+          "yang tinggal di papan hanya empat,",
+          "dalam peti kecil semuanya rapat."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Empat laci, satu mesin,",
+          "takik, tanda, awal, kartu dijalin,",
+          "tak ada kartu, mesin pun diam,",
+          "satu, dua, satu, dua, sampai malam."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tiang tambat jangan dipaku,",
+          "cukup diraba, hati-hati selalu,",
+          "dua ikatan, Si Gulung berhenti,",
+          "tiga ikatan, ke kabut ia pergi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Lungsinnya panjang tak berujung,", "petinya kecil muat di jok ojek di lereng gunung."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Peti turun ke Maumere,",
+          "kembarannya hijau, tuasnya berseri,",
+          "dua ikatan, diam di petak yang sama,",
+          "empat laci cukup, itu saja."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama dansa Maumere yang riang, irama yang membuat orang di Flores dan di banyak kota lain berdiri dan berbaris menari bersama, seperti lagu-lagu dansa Maumere yang terkenal. Gitar memetik akor yang melompat-lompat, keyboard mengisi melodi pendek di sela baris, dan bas berjalan rapat mengikuti hentakan kaki. Di bagian awal, gong dan gendang dalam ansambel gong waning khas Sikka menandai pergantian bait, seakan tuas Si Gulung berpindah takik. Reff dinyanyikan bersama dengan sahut-sahutan, dan baris \"satu, dua, satu, dua\" diucapkan berirama seperti hitungan penenun. Bridge hampir sunyi, hanya gong yang dipukul pelan dan dibiarkan bergaung panjang seperti lungsin yang hilang di kabut. Outro kembali riang, lalu berhenti mendadak pada satu hentakan, persis seperti mesin yang tak menemukan kartu berikutnya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lungsin dari Tiang Tambat ke Kabut Laut",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan ke sebuah sanggar tenun ikat di perbukitan Sikka, Flores, menyentuh tiang tambat, membuka empat laci, dan merasakan bagaimana sebuah mesin yang bekerja tanpa ujung bisa dimuat dalam sebuah peti kecil.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tiang Tambat di Ujung Kiri",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dalam los panjang beratap ilalang. Di depanmu ada tiang kayu berukir, dan sehelai benang lungsin terikat erat padanya. Ikuti benang itu dengan matamu: ia terentang ke kanan, melewati halaman, melewati pagar bambu, dan hilang di kabut di atas laut. Sadari bahwa ke kiri ada ujung, ke kanan tidak.",
+        "sensoryCue": "Rasakan permukaan ukiran yang timbul di ujung jarimu, dan bau samar nila dari tempayan di dekatmu.",
+        "image": "/images/definisi-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Pita tak berhingga ke satu arah; petak paling kiri berisi simbol awal $\\triangleright$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Petak Demi Petak",
+        "durationSeconds": 40,
+        "prompt": "Sentuh lungsin itu pelan-pelan dari tiang ke kanan. Sebagian petak terasa licin dan polos. Sebagian lain terasa menonjol, dililit tali gewang. Hanya ada tiga rasa di bawah jarimu: ukiran tiang, benang polos, benang berikat. Tak ada rasa keempat.",
+        "sensoryCue": "Rasakan bedanya benang polos yang halus dan lilitan tali gewang yang kasar.",
+        "conceptAnchor": "Abjad berhingga $\\Sigma = \\{\\triangleright, 0, 1\\}$: setiap petak berisi tepat satu simbol dari abjad."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Empat Laci",
+        "durationSeconds": 50,
+        "prompt": "Kini duduklah di depan sebuah peti kayu kecil. Buka laci pertama: dua pasak bertakik. Laci kedua: tiga contoh tanda lungsin. Laci ketiga: satu pasak berbenang merah. Laci keempat: tiga kartu anyaman daun gewang. Tutup kembali satu per satu dan sadari bahwa tak ada lagi yang perlu ditambahkan.",
+        "sensoryCue": "Dengar bunyi kayu laci yang bergeser, dan rasakan ringannya kartu anyaman di telapak tangan.",
+        "conceptAnchor": "$M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$: keadaan, abjad, keadaan awal, dan fungsi transisi; itulah seluruh mesin."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kotak yang Kosong",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan mesin bambu kecil berjalan di atas lungsin, dua petak berikat di depannya. Ia meraba, berganti takik, bergeser; meraba, berganti takik, bergeser. Lalu ia meraba petak polos, dan ketika kau mencari kartunya di laci, tak ada. Mesin itu diam. Biarkan dirimu ikut diam sejenak.",
+        "sensoryCue": "Tahan napas sebentar seperti mesin yang berhenti, lalu lepaskan perlahan.",
+        "conceptAnchor": "Bila $\\delta(q, \\sigma)$ tak terdefinisi, mesin berhenti; mesin genap berhenti di $\\langle q_0, 0 \\rangle$ tepat bila banyak coretannya genap."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Peti Turun ke Kota",
+        "durationSeconds": 40,
+        "prompt": "Keluarlah ke halaman. Peti kecil itu diikat di jok belakang ojek dan perlahan turun lewat jalan berkelok ke arah kota di tepi laut. Di belakangmu lungsin tetap terentang, hilang di kabut. Rasakan dua hal sekaligus: sesuatu yang tak berujung, dan sesuatu yang kecil yang menerangkannya seluruhnya.",
+        "sensoryCue": "Rasakan angin bukit yang sejuk di wajah dan dengar deru ojek yang makin jauh.",
+        "conceptAnchor": "Pengayaan: $Q$, $\\Sigma$, dan $\\delta$ berhingga; pita tak berhingga, tetapi deskripsi mesin selalu berhingga."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang definisi formal mesin Turing di bab Komputasi Mesin Turing: apa empat komponen $\\langle Q, \\Sigma, q_0, \\delta \\rangle$, mengapa abjad wajib memuat $\\triangleright$ dan $0$, cara membaca fungsi transisi, kapan mesin berhenti, soal ujung kiri pita, contoh mesin genap, jebakan-jebakan yang lazim, dan mengapa setiap mesin adalah deskripsi berhingga.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa definisi formal mesin Turing?",
+        "answer": "Sebuah mesin Turing $M$ adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang terdiri atas himpunan berhingga keadaan $Q$, abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0 \\in Q$, dan himpunan instruksi berhingga $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$. Fungsi parsial $\\delta$ juga disebut fungsi transisi $M$.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa justru empat komponen itu?",
+        "answer": "Karena menurut naskah, definisi ini hanya mengemas semua keterangan yang dibutuhkan untuk menentukan cara kerja mesin: keadaan mana yang bisa ditempati ($Q$), simbol mana yang boleh ada di pita ($\\Sigma$), keadaan mana untuk memulai ($q_0$), dan apa himpunan instruksinya ($\\delta$). Dengan keempatnya, apa yang dikerjakan mesin pada setiap pita sudah tertentu sepenuhnya."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa $\\Sigma$ wajib memuat $\\triangleright$ dan $0$?",
+        "answer": "$\\triangleright$ selalu berada di petak paling kiri pita, sebagai penanda ujung, dan $0$ mengisi setiap petak yang belum ditulisi. Keduanya pasti muncul di pita mesin mana pun, jadi keduanya harus menjadi anggota abjad, walaupun instruksi sebuah mesin tertentu tak pernah menyebutnya.",
+        "formula": "\\triangleright \\in \\Sigma, \\quad 0 \\in \\Sigma"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu fungsi transisi?",
+        "answer": "Fungsi transisi adalah nama lain himpunan instruksi $\\delta$. Ia fungsi parsial yang memetakan pasangan $\\langle q, \\sigma \\rangle$, keadaan dan simbol yang sedang dibaca, ke tripel $\\langle q', \\sigma', D \\rangle$: keadaan baru, simbol yang ditulis, dan arah gerak kepala. Diagram keadaan dan tabel mesin di bagian sebelumnya adalah cara lain menuliskan fungsi yang sama.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Kapan mesin berhenti menurut definisi ini?",
+        "answer": "Ketika ia bertemu keadaan $q$ dan simbol $\\sigma$ yang tidak punya instruksi, yaitu ketika $\\delta(q, \\sigma)$ tak terdefinisi. Mesin tak punya lagi yang harus dikerjakan. Penjelasan ini berasal dari bagian pengantar bab; naskah juga mencatat bahwa berhenti kadang dinyatakan dengan keadaan berhenti khusus $h$, yang dibahas di bagian Keadaan Berhenti.",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\implies \\text{berhenti}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$?",
+        "answer": "\"Bila mesin berada di keadaan $q$ dan membaca $\\sigma$, tulis $\\sigma'$ di petak itu, geser kepala menurut $D$, lalu masuk ke keadaan $q'$.\" Urutan tripel mengikuti definisi: keadaan baru, simbol baru, arah. Contoh: $\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$ berarti di $q_0$ membaca $1$, tulis $1$, geser kanan, masuk $q_1$.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti panah setengah $\\rightharpoonup$?",
+        "answer": "Panah $\\rightharpoonup$ menandai fungsi parsial, seperti di bab Fungsi pada Teori Himpunan Naif. $f\\colon A \\rightharpoonup B$ memberi setiap anggota $A$ paling banyak satu anggota $B$, dan boleh tidak memberi nilai sama sekali. Untuk $\\delta$, artinya: setiap pasangan keadaan-simbol punya paling banyak satu instruksi, dan sebagian pasangan boleh tanpa instruksi.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $L$, $R$, dan $N$?",
+        "answer": "Ketiganya arah gerak kepala sesudah menulis: $L$ satu petak ke kiri, $R$ satu petak ke kanan, $N$ diam di tempat. Kepala tak pernah bergerak lebih dari satu petak dalam satu langkah. Apa yang terjadi bila kepala di petak paling kiri diperintah $L$ ditetapkan di bagian Konfigurasi dan Komputasi.",
+        "formula": "D \\in \\{L, R, N\\}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apakah simbol $0$ di pita sama dengan bilangan nol?",
+        "answer": "Tidak. Di pita, $0$ hanyalah simbol kosong, salah satu anggota abjad, seperti spasi kosong di kertas. Coretan $1$ juga simbol, bukan bilangan satu. Bilangan baru akan dinyatakan di pita di bagian Bilangan Unar, sebagai blok coretan, dan di sana $0$ berfungsi sebagai pemisah."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah abjad sebuah mesin ditulis $\\{0, 1\\}$ saja?",
+        "answer": "Tidak menurut definisi ini. $\\Sigma$ wajib memuat $\\triangleright$, jadi abjad terkecil yang memuat coretan adalah $\\{\\triangleright, 0, 1\\}$. Ada buku lain yang hanya memakai dua simbol pita; bagian Varian Mesin Turing di akhir bab membandingkan pilihan-pilihan semacam itu.",
+        "formula": "\\{0, 1\\} \\ \\text{tidak sah}, \\quad \\{\\triangleright, 0, 1\\} \\ \\text{sah}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Haruskah $\\delta$ terdefinisi untuk setiap pasangan $\\langle q, \\sigma \\rangle$?",
+        "answer": "Tidak. $\\delta$ fungsi parsial, dan celahnya justru penting: di situlah mesin berhenti. Mesin genap hanya punya tiga instruksi dari enam pasangan yang mungkin. Bila semua celah yang bisa dicapai diisi, mesin tak lagi punya tempat untuk berhenti, seperti mesin genap yang diberi instruksi tambahan $\\delta(q_0, 0) = \\langle q_0, 0, R \\rangle$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Di mana keadaan berhenti dalam definisi ini?",
+        "answer": "Tidak ada komponen khusus untuk itu. Di definisi naskah, mesin berhenti karena kehabisan instruksi, bukan karena memasuki keadaan tertentu. Konvensi dengan keadaan berhenti $h \\in Q$ dibahas di bagian Keadaan Berhenti, dan bagian Varian Mesin Turing menjelaskan bahwa kedua konvensi tidak mengubah apa yang bisa dihitung."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah mesin menimpa $\\triangleright$?",
+        "answer": "Menurut naskah ini, boleh. Sebagian buku mensyaratkan $\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle$ setiap kali terdefinisi, sehingga $\\triangleright$ tak pernah ditimpa. Naskah ini tidak memakai syarat itu: perancang cukup berhati-hati agar mesinnya tidak menimpa $\\triangleright$, dan ada kasus ketika penimpaan memberi keluwesan yang berguna.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle \\ \\text{(tidak diwajibkan)}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bila sebuah keadaan hanya muncul di ruas kanan instruksi, apakah ia tetap harus ada di $Q$?",
+        "answer": "Ya. Daerah kawan $\\delta$ adalah $Q \\times \\Sigma \\times \\{L, R, N\\}$, jadi keadaan tujuan $q'$ harus anggota $Q$. Pada mesin satu instruksi $\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle$, tak ada instruksi yang dimulai dari $q_1$, tetapi $q_1$ tetap harus ada di $Q$. Hal yang sama berlaku untuk simbol yang ditulis: $\\sigma'$ harus anggota $\\Sigma$.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\implies q' \\in Q,\\ \\sigma' \\in \\Sigma"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa keadaan, abjad, dan instruksi harus berhingga?",
+        "answer": "Pengayaan. Dengan $Q$ dan $\\Sigma$ berhingga, $\\delta$ punya paling banyak $\\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert$ instruksi, sehingga seluruh mesin bisa ditulis lengkap dengan berhingga banyak simbol. Ini cocok dengan gagasan prosedur mekanis yang bisa dituliskan dan diikuti. Di bab Ketakterputusan, fakta inilah yang memungkinkan semua mesin Turing dicacah.",
+        "formula": "\\lvert \\operatorname{dom}(\\delta) \\rvert \\le \\lvert Q \\rvert \\cdot \\lvert \\Sigma \\rvert"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa pita hanya tak berhingga ke kanan?",
+        "answer": "Itu pilihan definisi naskah. Akibatnya pita punya ujung kiri, dan $\\triangleright$ menandainya. Definisi lain memakai pita yang tak berhingga ke dua arah, atau beberapa pita. Bagian Varian Mesin Turing menjelaskan bahwa mesin dengan satu pita satu arah dapat meniru varian-varian itu, jadi pilihan ini tidak membatasi apa yang bisa dihitung."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa yang berubah bila keadaan awal mesin genap diganti $q_1$?",
+        "answer": "Pengayaan. Tupelnya berbeda, jadi mesinnya berbeda. Dimulai di $q_1$ pada coretan pertama, mesin itu tiba di petak kosong dalam keadaan $q_0$ tepat bila banyak coretannya ganjil, dan berhenti di sana. Bila genap, ia tiba dalam keadaan $q_1$ dan bergeser ke kanan selamanya. Instruksi yang sama, titik mula yang berbeda, perilaku yang berlawanan.",
+        "formula": "\\langle \\{q_0, q_1\\}, \\{\\triangleright, 0, 1\\}, q_1, \\delta \\rangle"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Berapa banyak fungsi transisi yang mungkin untuk $Q$ dan $\\Sigma$ tertentu?",
+        "answer": "Pengayaan. Bila $\\lvert Q \\rvert = k$ dan $\\lvert \\Sigma \\rvert = m$, ada $km$ pasangan, dan setiap pasangan bisa tak terdefinisi atau dipetakan ke salah satu dari $3km$ tripel. Jadi ada $(3km + 1)^{km}$ fungsi transisi. Untuk mesin genap, $k = 2$ dan $m = 3$, sehingga ada $19^6 = 47\\,045\\,881$ kemungkinan.",
+        "formula": "(3km + 1)^{km}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa peran Peti Empat Laci, tiang tambat, dan kartu anyaman dalam cerita?",
+        "answer": "Peti Empat Laci adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$. Pasak bertakik di laci pertama adalah keadaan, contoh tanda lungsin di laci kedua adalah abjad, pasak berbenang merah adalah $q_0$, dan kartu anyaman daun gewang adalah instruksi. Tiang tambat berukir adalah $\\triangleright$ di petak paling kiri, petak polos adalah $0$, dan petak berikat adalah coretan $1$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa Mama Lusia melarang ukiran tiang tambat dipaku?",
+        "answer": "Karena itu sikap naskah terhadap $\\triangleright$. Memaku ukiran sama dengan mensyaratkan bahwa $\\triangleright$ tak pernah ditimpa, seperti yang dilakukan sebagian buku. Naskah ini memilih tidak mensyaratkannya: perancang diminta berhati-hati, dan keluwesan untuk menimpa atau menulis $\\triangleright$ kadang berguna, misalnya untuk penanda sementara di bagian Bilangan Unar."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang mesin Turing, bagian ketiga bab Turing Machine Computations di Open Logic: penjelasan tentang apa yang dikemas definisi formal, definisi mesin Turing sebagai empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$, penjelasan tentang pita satu arah dan simbol $\\triangleright$, serta contoh mesin genap. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, dari mana datangnya \"berhenti\", kesamaan tupel, tabel enam pasangan mesin genap, penelusuran, sifat fungsi, banyaknya mesin, penanda yang ditimpa dan ditulis, letak kepala di awal, contoh dan latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Apa yang Dikemas Definisi",
+        "body": "Definisi formal tentang apa yang membentuk sebuah mesin Turing tampak abstrak, tetapi sebenarnya sederhana: ia hanya mengemas ke dalam satu struktur matematis semua keterangan yang diperlukan untuk menentukan cara kerja sebuah mesin Turing. Keterangan itu meliputi (1) keadaan mana saja yang bisa ditempati mesin, (2) simbol mana saja yang boleh ada di pita, (3) di keadaan mana mesin harus mulai, dan (4) apa himpunan instruksi mesin itu."
+      },
+      {
+        "kind": "defn",
+        "title": "Mesin Turing",
+        "body": "Sebuah mesin Turing $M$ adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ yang terdiri atas\n(1) himpunan berhingga keadaan $Q$,\n(2) abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$,\n(3) keadaan awal $q_0 \\in Q$,\n(4) himpunan instruksi berhingga $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nFungsi parsial $\\delta$ juga disebut fungsi transisi dari $M$.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Pita Satu Arah dan Penanda Ujung",
+        "body": "Kita menganggap pita tak berhingga hanya ke satu arah. Karena itu berguna untuk menetapkan simbol khusus $\\triangleright$ sebagai penanda ujung kiri pita. Ini memudahkan program mesin Turing mengetahui kapan mereka \"terancam\" jatuh dari pita.\nKita bisa saja menganggap bahwa simbol ini tak pernah ditimpa, yaitu bahwa $\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle$ bila $\\delta(q, \\triangleright)$ terdefinisi. Sebagian buku teks melakukan ini; kita tidak. Kamu cukup berhati-hati ketika membuat mesin Turing agar mesin itu tak pernah menimpa $\\triangleright$. Lagi pula, ada kasus ketika mengizinkan penimpaan semacam itu memberi keluwesan yang memudahkan.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\triangleright, x \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Mesin Genap",
+        "body": "Mesin genap secara formal adalah empat-tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dengan\n$Q = \\{q_0, q_1\\}$,\n$\\Sigma = \\{\\triangleright, 0, 1\\}$,\n$\\delta(q_0, 1) = \\langle q_1, 1, R \\rangle$,\n$\\delta(q_1, 1) = \\langle q_0, 1, R \\rangle$,\n$\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$.",
+        "formula": "Q = \\{q_0, q_1\\}, \\quad \\Sigma = \\{\\triangleright, 0, 1\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dibaca \"tupel Q, Sigma, q-nol, delta\". $\\Sigma$ adalah huruf Yunani sigma besar, $\\delta$ delta kecil. $Q \\times \\Sigma$ adalah hasil kali Kartesius: himpunan semua pasangan $\\langle q, \\sigma \\rangle$ dengan $q \\in Q$ dan $\\sigma \\in \\Sigma$. $\\rightharpoonup$ menandai fungsi parsial. $\\{L, R, N\\}$ adalah himpunan tiga arah: kiri, kanan, diam. $\\triangleright$ adalah simbol awal, penanda ujung kiri pita; $0$ adalah simbol kosong; $1$ adalah coretan. Di contoh ini semuanya simbol pita, bukan bilangan.",
+        "formula": "Q \\times \\Sigma = \\{\\langle q, \\sigma \\rangle \\mid q \\in Q,\\ \\sigma \\in \\Sigma\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Mana Datangnya \"Berhenti\"",
+        "body": "Definisi di bagian ini tidak menyebut kata berhenti. Maknanya diberikan bagian pengantar bab: mesin berhenti ketika ia bertemu keadaan $q_n$ dan simbol $\\sigma$ yang tak punya instruksi, yaitu ketika fungsi transisi untuk masukan $\\langle q_n, \\sigma \\rangle$ tak terdefinisi. Bagian pengantar juga mencatat bahwa berhenti kadang diwakili keadaan berhenti khusus $h$. Bagian Keadaan Berhenti nanti membahas konvensi itu, dan bagian Varian Mesin Turing menjelaskan bahwa ia tidak mengubah apa yang bisa dihitung.",
+        "formula": "\\langle q, \\sigma \\rangle \\notin \\operatorname{dom}(\\delta) \\implies \\text{mesin berhenti}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tupel dan Kesamaan Mesin",
+        "body": "Pengayaan. Tupel adalah barisan berhingga yang urutannya penting, sehingga dua mesin $\\langle Q, \\Sigma, q_0, \\delta \\rangle$ dan $\\langle Q', \\Sigma', q_0', \\delta' \\rangle$ sama tepat bila keempat komponennya sama satu per satu. Karena itu mengganti keadaan awal saja sudah menghasilkan mesin lain. Sebaliknya, mengganti nama keadaan, misalnya $q_1$ menjadi $p$, secara harfiah juga menghasilkan tupel lain, walaupun mesinnya bekerja \"dengan cara yang sama\"; kesamaan perilaku semacam itu dibicarakan di bagian-bagian lanjut, bukan di definisi ini.",
+        "formula": "\\langle Q, \\Sigma, q_0, \\delta \\rangle = \\langle Q', \\Sigma', q_0', \\delta' \\rangle \\iff Q = Q',\\ \\Sigma = \\Sigma',\\ q_0 = q_0',\\ \\delta = \\delta'"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Enam Pasangan Mesin Genap",
+        "body": "Untuk mesin genap, $Q \\times \\Sigma$ berisi enam pasangan. Bila ditata sebagai tabel mesin seperti di bagian sebelumnya, dengan baris $q_0, q_1$ dan kolom $0, 1, \\triangleright$:\nbaris $q_0$: kolom $0$ kosong, kolom $1$ berisi $\\langle q_1, 1, R \\rangle$, kolom $\\triangleright$ kosong;\nbaris $q_1$: kolom $0$ berisi $\\langle q_1, 0, R \\rangle$, kolom $1$ berisi $\\langle q_0, 1, R \\rangle$, kolom $\\triangleright$ kosong.\nTiga sel terisi adalah daerah asal $\\delta$. Sel kosong $\\langle q_0, 0 \\rangle$ adalah tempat mesin berhenti; dua sel di kolom $\\triangleright$ tak pernah dicapai karena mesin genap selalu bergeser ke kanan.",
+        "formula": "\\operatorname{dom}(\\delta) = \\{\\langle q_0, 1 \\rangle, \\langle q_1, 1 \\rangle, \\langle q_1, 0 \\rangle\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Menelusuri Mesin Genap",
+        "body": "Penelusuran ini mengulang cara bagian sebelumnya. Keadaan ditulis sebagai indeks di bawah petak yang sedang dibaca; naskah menulis $1_0$, di sini $1_{q_0}$.\nDua coretan: $\\triangleright\\ 1_{q_0}\\ 1\\ 0 \\leadsto \\triangleright\\ 1\\ 1_{q_1}\\ 0 \\leadsto \\triangleright\\ 1\\ 1\\ 0_{q_0}$. Tak ada instruksi untuk $\\langle q_0, 0 \\rangle$: mesin berhenti.\nTiga coretan: $\\triangleright\\ 1_{q_0}\\ 1\\ 1\\ 0 \\leadsto \\triangleright\\ 1\\ 1_{q_1}\\ 1\\ 0 \\leadsto \\triangleright\\ 1\\ 1\\ 1_{q_0}\\ 0 \\leadsto \\triangleright\\ 1\\ 1\\ 1\\ 0_{q_1}$. Instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle$ berlaku untuk setiap petak kosong berikutnya: mesin tak pernah berhenti.\nTanpa coretan: $\\triangleright\\ 0_{q_0}$, dan mesin langsung berhenti; nol memang genap.",
+        "formula": "\\triangleright\\ 1_{q_0}\\ 1\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1_{q_1}\\ 0 \\ \\leadsto\\ \\triangleright\\ 1\\ 1\\ 0_{q_0}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Fungsi, Bukan Relasi",
+        "body": "Karena $\\delta$ fungsi, setiap pasangan $\\langle q, \\sigma \\rangle$ punya paling banyak satu instruksi, dan mesin tak pernah memilih. Bagian Varian Mesin Turing di akhir bab menyebut definisi lain, ketika himpunan instruksi berupa relasi antara pasangan $\\langle q, \\sigma \\rangle$ dan tripel $\\langle q', \\sigma', D \\rangle$, sehingga relasi itu bisa memuat dua instruksi untuk pasangan yang sama. Mesin semacam itu disebut mesin Turing nondeterministik dan berperan penting dalam teori kompleksitas komputasi. Definisi di bagian ini tidak mencakupnya.",
+        "formula": "\\delta(q, \\sigma) = t \\ \\land\\ \\delta(q, \\sigma) = t' \\implies t = t'"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Banyaknya Mesin dengan Keadaan dan Abjad Tertentu",
+        "body": "Bila $\\lvert Q \\rvert = k$ dan $\\lvert \\Sigma \\rvert = m$, maka $Q \\times \\Sigma$ punya $km$ pasangan dan $Q \\times \\Sigma \\times \\{L, R, N\\}$ punya $3km$ tripel. Setiap pasangan bisa tak terdefinisi atau dipetakan ke salah satu tripel, jadi ada $(3km + 1)^{km}$ fungsi parsial $\\delta$. Dengan $Q$, $\\Sigma$, dan $q_0$ tetap, itulah banyaknya mesin Turing yang berbeda. Untuk $k = 2$ dan $m = 3$ hasilnya $19^6 = 47\\,045\\,881$. Bilangan ini besar, tetapi berhingga, dan setiap mesinnya bisa ditulis di selembar kertas.",
+        "formula": "(3km + 1)^{km}, \\qquad 19^6 = 47\\,045\\,881"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penanda yang Ditimpa dan Penanda yang Ditulis",
+        "body": "Karena definisi memperlakukan $\\triangleright$ sebagai anggota biasa $\\Sigma$, sebuah instruksi boleh menimpanya, misalnya $\\delta(q, \\triangleright) = \\langle q', 0, R \\rangle$, dan boleh juga menuliskannya di petak lain. Menimpa $\\triangleright$ di petak paling kiri membuat mesin kehilangan cara mudah mengenali ujung pita. Menulis $\\triangleright$ di tengah pita justru bisa berguna: di bagian Bilangan Unar ada mesin pemindah yang menandai ujung blok coretan dengan $\\triangleright$ dan menghapusnya di akhir. Keluwesan semacam ini yang dijaga naskah dengan tidak melarang penimpaan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Di Mana Kepala Mulai",
+        "body": "Di seluruh bab ini kepala mulai di petak nomor $1$, petak paling kiri dari masukan, tepat di kanan $\\triangleright$. Begitulah pengantar bab menggambarkannya, begitu pula penelusuran mesin genap di bagian diagram keadaan, dan definisi konfigurasi awal di bagian berikutnya menetapkannya dengan tepat. Posisi ini penting: andaikan kepala mulai di petak $\\triangleright$, mesin genap akan membaca $\\triangleright$ dalam keadaan $q_0$ dan langsung berhenti karena $\\delta(q_0, \\triangleright)$ tak terdefinisi.",
+        "formula": "\\langle \\triangleright \\frown I \\frown 0,\\ 1,\\ q_0 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Satu Instruksi",
+        "body": "Diagram pertama di bagian sebelumnya hanya punya dua keadaan dan satu panah berlabel $0, 1, R$ dari $q_0$ ke $q_1$. Sebagai empat-tupel: $Q = \\{q_0, q_1\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan $\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle$, sedangkan kelima pasangan lain tak terdefinisi. Dimulai pada pita kosong, mesin ini menulis satu coretan, bergeser ke kanan, lalu berhenti, karena $\\delta(q_1, 0)$ tak terdefinisi.",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Genap yang Tak Pernah Berhenti",
+        "body": "Bagian sebelumnya mengubah mesin genap agar tak pernah berhenti dengan menambah instruksi untuk $0$ di $q_0$. Secara formal, fungsi transisinya menjadi $\\delta' = \\delta \\cup \\{\\langle \\langle q_0, 0 \\rangle, \\langle q_0, 0, R \\rangle \\rangle\\}$; komponen lain tetap. Pada masukan berupa blok coretan, mesin ini selalu menemukan instruksi: untuk $1$ di kedua keadaan dan untuk $0$ di kedua keadaan. Ia tak pernah kembali ke $\\triangleright$, jadi celah di kolom $\\triangleright$ tak berguna untuk berhenti.",
+        "formula": "\\delta'(q_0, 0) = \\langle q_0, 0, R \\rangle"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Rinci Mesin Pengganda",
+        "body": "Tuliskan mesin pengganda dari bagian diagram keadaan sebagai empat-tupel, lalu tentukan pasangan mana yang tak terdefinisi. Jawaban: $Q = \\{q_0, \\dots, q_5\\}$, $\\Sigma = \\{\\triangleright, 0, 1\\}$, keadaan awal $q_0$, dan\n$\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$, $\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, R \\rangle$, $\\delta(q_3, 0) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 1) = \\langle q_4, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_5, 0, L \\rangle$, $\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, 0) = \\langle q_0, 0, R \\rangle$.\nTujuh pasangan tak terdefinisi: $\\langle q_0, 0 \\rangle$ dan keenam pasangan di kolom $\\triangleright$.",
+        "formula": "\\lvert Q \\times \\Sigma \\rvert = 18, \\quad \\lvert \\operatorname{dom}(\\delta) \\rvert = 11"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Sah atau Tidak",
+        "body": "Tentukan mana yang mesin Turing menurut definisi. (a) $\\langle \\{q_0\\}, \\{0, 1\\}, q_0, \\emptyset \\rangle$. (b) $\\langle \\{q_0, q_1\\}, \\{\\triangleright, 0, 1\\}, q_2, \\delta \\rangle$. (c) $\\langle \\{q_0\\}, \\{\\triangleright, 0\\}, q_0, \\{\\langle \\langle q_0, 0 \\rangle, \\langle q_0, 0, R \\rangle \\rangle\\} \\rangle$. (d) $\\langle \\{q_0\\}, \\{\\triangleright, 0\\}, q_0, \\delta \\rangle$ dengan $\\delta(q_0, 0) = \\langle q_0, 1, R \\rangle$.\nJawaban: (a) tidak, $\\triangleright \\notin \\Sigma$. (b) tidak, $q_2 \\notin Q$. (c) sah; mesin ini bergeser ke kanan selamanya pada pita kosong. (d) tidak, simbol yang ditulis, $1$, bukan anggota $\\Sigma$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Mesin Ganjil",
+        "body": "Rancang mesin Turing yang berhenti tepat bila banyak coretan di pita ganjil, dengan anggapan yang sama seperti mesin genap. Petunjuk: kamu tak perlu instruksi baru. Jawaban yang mungkin: ambil $Q$, $\\Sigma$, dan $\\delta$ mesin genap, tetapi jadikan $q_1$ keadaan awal. Periksa dengan satu coretan: $\\triangleright\\ 1_{q_1}\\ 0 \\leadsto \\triangleright\\ 1\\ 0_{q_0}$, berhenti. Dengan dua coretan: mesin tiba di petak kosong dalam keadaan $q_1$ dan bergeser ke kanan selamanya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Menghitung Mesin",
+        "body": "Berapa banyak fungsi transisi $\\delta$ yang mungkin bila $Q = \\{q_0\\}$ dan $\\Sigma = \\{\\triangleright, 0\\}$? Berapa di antaranya yang menghasilkan mesin yang langsung berhenti pada pita kosong (kepala di petak nomor $1$, keadaan $q_0$)? Jawaban: ada $2$ pasangan dan $3 \\cdot 1 \\cdot 2 = 6$ tripel, jadi $7^2 = 49$ fungsi. Mesin langsung berhenti tepat bila $\\delta(q_0, 0)$ tak terdefinisi, sedangkan $\\delta(q_0, \\triangleright)$ bebas: $7$ fungsi.",
+        "formula": "(3 \\cdot 1 \\cdot 2 + 1)^{1 \\cdot 2} = 49"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Rumah Pita di Watublapi",
+        "body": "Di cerita topik ini, Peti Empat Laci adalah tupel $\\langle Q, \\Sigma, q_0, \\delta \\rangle$. Pasak bertakik adalah keadaan; tiang tambat berukir, petak polos, dan petak berikat tali gewang adalah $\\triangleright$, $0$, dan $1$; pasak berbenang merah adalah $q_0$; kartu anyaman daun gewang adalah instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$, dengan arah ke tiang ($L$), ke laut ($R$), atau diam ($N$). Si Gulung diam ketika laci tak menyimpan kartu yang cocok. Hitungan \"satu, dua\" Mama Lusia adalah mesin genap, dan mesin kembaran di Maumere yang bentuknya lain tetapi berhenti di petak yang sama adalah gagasan bahwa mesin ditentukan oleh empat komponennya saja.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Turing Machines}\n\n\\begin{explain}\nThe formal definition of what constitutes a Turing machine looks\nabstract, but is actually simple: it merely packs into one\nmathematical structure all the information needed to specify the\nworkings of a Turing machine. This includes (1) which states the\nmachine can be in, (2) which symbols are allowed to be on the tape, (3)\nwhich state the machine should start in, and (4) what the instruction\nset of the machine is.\n\\end{explain}\n\n\\begin{defn}[Turing machine]\nA \\emph{Turing machine} $M$ is a tuple $\\langle Q, \\Sigma, q_0,\n\\delta\\rangle$ consisting of\n\\begin{enumerate}\n\\item a finite set of \\emph{states}~$Q$,\n\\item a finite \\emph{alphabet} $\\Sigma$ which includes $\\TMendtape$ and\n  $\\TMblank$,\n\\item an \\emph{initial state}~$q_0 \\in Q$,\n\\item a finite \\emph{instruction set}~$\\delta\\colon Q \\times \\Sigma\n  \\pto Q \\times \\Sigma \\times \\{\\TMleft, \\TMright, \\TMstay\\}$.\n\\end{enumerate}\nThe partial function~$\\delta$ is also called the \\emph{transition function}\nof~$M$.\n\\end{defn}\n\n\\begin{explain}\nWe assume that the tape is infinite in one direction only. For this\nreason it is useful to designate a special symbol~$\\TMendtape$ as a\nmarker for the left end of the tape. This makes it easier for Turing\nmachine programs to tell when they're ``in danger'' of running off the\ntape. We could assume that this symbol is never overwritten, i.e.,\nthat $\\delta(q,\\TMendtape) = \\tuple{q', \\TMendtape, x}$ if\n$\\delta(q,\\TMendtape)$ is defined. Some textbooks do this, we do not.\nYou can simply be careful when constructing your Turing machine that\nit never overwrites~$\\TMendtape$.  Moreover, there are cases where\nallowing such overwriting provides some convenient flexibility.\n\\end{explain}\n\n\\begin{ex}\n\\emph{Even Machine:} The even machine is formally\nthe quadruple $\\tuple{Q, \\Sigma, q_0, \\delta}$ where\n\\begin{align*}\nQ & = \\{ q_0, q_1 \\} \\\\\n\\Sigma & = \\{ \\TMendtape, \\TMblank, \\TMstroke \\}, \\\\\n\\delta(q_0, \\TMstroke) & = \\tuple{q_1, \\TMstroke, \\TMright},\\\\\n\\delta(q_1, \\TMstroke) & = \\tuple{q_0, \\TMstroke, \\TMright},\\\\\n\\delta(q_1, \\TMblank)  & = \\tuple{q_1, \\TMblank, \\TMright}.\n\\end{align*}\n\\end{ex}",
+    "sourceExcerpts": [
+      {
+        "heading": "What the Definition Packs",
+        "text": "The formal definition looks abstract but is simple: it packs into one structure everything needed to specify how a Turing machine works, namely its states, its tape symbols, its starting state, and its instruction set."
+      },
+      {
+        "heading": "Turing Machine",
+        "text": "A Turing machine is a tuple of a finite set of states, a finite alphabet containing the end-of-tape marker and the blank, an initial state, and a finite instruction set given as a partial transition function into new state, new symbol, and direction.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle"
+      },
+      {
+        "heading": "The Left End of the Tape",
+        "text": "The tape is infinite in one direction only, so a special symbol marks its left end and helps programs notice when they are about to run off the tape. Some textbooks forbid overwriting this marker; this text does not, and asks only for care.",
+        "formula": "\\triangleright"
+      },
+      {
+        "heading": "Even Machine",
+        "text": "The even machine has two states, the alphabet of end marker, blank and stroke, and three instructions: two that alternate states on each stroke while moving right, and one that keeps moving right on blanks in the second state.",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R \\rangle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1571 @@
+{
+  "sectionId": "tur-mac-cmb",
+  "slug": "menggabungkan-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Serah Terima di Pangkal Rel",
+  "originalTitle": "Combining Turing Machines",
+  "texPath": "content/turing-machines/machines-computations/combining-machines.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/combining-machines.tex",
+  "concepts": [
+    {
+      "id": "cmb-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Mesin Perlu Digabungkan",
+      "formula": "\\text{masalah rumit} \\;=\\; \\text{bagian sederhana} \\;+\\; \\text{bagian sederhana} \\;+\\; \\cdots",
+      "summary": "Contoh mesin Turing sejauh ini sederhana, padahal setiap masalah yang bisa dipecahkan dengan bahasa pemrograman modern juga bisa dipecahkan dengan mesin Turing. Untuk membangun mesin yang lebih rumit, kita perlu yakin bahwa mesin-mesin bisa digabungkan: masalah dipecah menjadi beberapa tahap, tiap tahap dikerjakan mesin sederhana, lalu mesin-mesin itu disatukan menjadi satu mesin. Naskah menekankan bahwa gagasan ini penting untuk bab berikutnya tentang masalah penghentian.",
+      "connectionNote": "Ratna di Cibaduyut sudah punya dua mesin pita yang masing-masing bekerja baik, Si Rangkai dan Si Kembar. Pesanan Bu Imas menuntut keduanya bekerja sebagai satu mesin."
+    },
+    {
+      "id": "cmb-recap",
+      "kind": "Penjelasan",
+      "label": "Mesin Turing sebagai Empat Bagian",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+      "summary": "Sebuah mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ terdiri atas himpunan keadaan $Q$, abjad pita $\\Sigma$ (memuat $\\triangleright$ dan simbol kosong $0$), keadaan awal $q_0$, dan fungsi transisi parsial $\\delta$. Mesin berhenti tepat ketika $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan $q$ dan simbol $\\sigma$ yang sedang dibaca.",
+      "connectionNote": "Setiap mesin di Bengkel Pita punya cincin lempeng keadaan, rak kartu instruksi, dan satu lempeng awal. Mesin berhenti ketika tak ada kartu untuk lempeng dan petak yang sedang dihadapi."
+    },
+    {
+      "id": "cmb-idea",
+      "kind": "Penjelasan",
+      "label": "Hasil Mesin Pertama Jadi Masukan Mesin Kedua",
+      "formula": "\\text{konfigurasi pita saat } M \\text{ berhenti} \\;\\longrightarrow\\; \\text{konfigurasi masukan bagi } M'",
+      "summary": "Untuk menggabungkan $M$ dan $M'$, konfigurasi pita sesudah $M$ berhenti dipakai sebagai konfigurasi masukan bagi satu jalannya $M'$. Mesin gabungannya ditulis $M \\frown M'$.",
+      "connectionNote": "Rel acuan yang ditinggalkan Si Rangkai langsung menjadi rel masukan Si Kembar, tanpa diangkat, disusun ulang, atau disalin."
+    },
+    {
+      "id": "cmb-rename",
+      "kind": "Definisi",
+      "label": "Langkah 1: Menamai Ulang Keadaan",
+      "formula": "Q \\cap Q' = \\emptyset",
+      "summary": "Langkah pertama: nomori ulang (atau beri label ulang) semua keadaan $Q'$ milik $M'$ sehingga $M$ dan $M'$ tidak punya keadaan yang sama, yaitu $Q \\cap Q' = \\emptyset$. Tanpa langkah ini, mesin gabungan tak tahu instruksi mesin mana yang berlaku ketika berada di keadaan bernama sama.",
+      "connectionNote": "Lempeng keadaan Si Kembar semula bernomor nol sampai lima, sama seperti lempeng Si Rangkai. Ratna mengukir ulang lempeng Si Kembar menjadi empat sampai sembilan."
+    },
+    {
+      "id": "cmb-parts",
+      "kind": "Definisi",
+      "label": "Langkah 2 sampai 4: Keadaan, Abjad, dan Keadaan Awal",
+      "formula": "Q \\cup Q', \\qquad \\Sigma \\cup \\Sigma', \\qquad q_0",
+      "summary": "Keadaan $M \\frown M'$ adalah $Q \\cup Q'$. Abjad pitanya $\\Sigma \\cup \\Sigma'$. Keadaan awalnya $q_0$, keadaan awal mesin pertama.",
+      "connectionNote": "Cincin lempeng mesin gandengan memuat lempeng kedua mesin, rak simbolnya memuat semua benda yang dipakai keduanya, dan pekerjaan selalu dimulai dari lempeng awal Si Rangkai."
+    },
+    {
+      "id": "cmb-delta",
+      "kind": "Definisi",
+      "label": "Langkah 5: Fungsi Transisi Gandengan",
+      "formula": "\\delta''(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ terdefinisi} \\\\ \\delta'(q, \\sigma) & \\text{bila } q \\in Q' \\\\ \\langle q_0', \\sigma, N \\rangle & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi} \\end{cases}",
+      "summary": "Fungsi transisi $M \\frown M'$ adalah $\\delta''$: di keadaan milik $Q$ yang punya instruksi untuk simbol yang dibaca ia memakai $\\delta$, di keadaan milik $Q'$ ia memakai $\\delta'$, dan bila mesin di keadaan $q \\in Q$ membaca $\\sigma$ yang tidak punya instruksi di $M$, ia pindah ke $q_0'$ dengan menulis kembali $\\sigma$ dan tanpa bergeser ($N$). Baris pertama dan ketiga dibedakan oleh terdefinisi atau tidaknya $\\delta(q, \\sigma)$.",
+      "connectionNote": "Di rak kartu Ratna menambahkan kartu serah terima: setiap kali Si Rangkai tak punya kartu, gantungkan lempeng awal Si Kembar, biarkan acuan dan kepala di tempatnya."
+    },
+    {
+      "id": "cmb-handover",
+      "kind": "Penjelasan",
+      "label": "Serah Terima Tanpa Mengusik Pita",
+      "formula": "\\langle q_0', \\sigma, N \\rangle",
+      "summary": "Instruksi tambahan $\\langle q_0', \\sigma, N \\rangle$ menulis ulang simbol yang sedang dibaca dan tidak menggeser kepala. Jadi isi pita dan posisi kepala tepat seperti saat $M$ akan berhenti; yang berubah hanya keadaannya, kini $q_0'$. Mesin gabungan memakai instruksi $M$ selama berada di $Q$ dan instruksi $M'$ selama berada di $Q'$.",
+      "connectionNote": "Kartu serah terima tidak menyentuh acuan dan tidak menggeser kereta kepala. Ia hanya mengganti lempeng yang tergantung di depan mesin."
+    },
+    {
+      "id": "cmb-head",
+      "kind": "Penjelasan",
+      "label": "Di Mana Kepala Saat Mesin Pertama Berhenti?",
+      "formula": "\\text{bila } M \\text{ tak berdisiplin: kepala belum tentu di petak } 1",
+      "summary": "Kecuali $M$ berdisiplin, kita tidak tahu di mana kepala berada ketika $M$ berhenti, sehingga konfigurasi berhenti $M$ belum tentu membuat kepala membaca petak $1$. Padahal $M'$ dirancang untuk mulai di petak $1$. Naskah meminta hal ini selalu diingat saat menggabungkan mesin.",
+      "connectionNote": "Pada uji pertama, Si Rangkai berhenti di ujung kanan deretan acuan. Si Kembar mulai di petak kosong itu, tak menemukan kartu, dan lampu menara langsung menyala tanpa satu acuan pun digandakan."
+    },
+    {
+      "id": "cmb-disc",
+      "kind": "Definisi",
+      "label": "Mesin Berdisiplin (Ingatan)",
+      "formula": "h \\text{ tunggal}, \\quad \\text{berhenti di petak } 1, \\quad \\triangleright \\text{ tak dihapus}, \\quad \\text{tak ke kiri dari petak } 0",
+      "summary": "Dari bagian sebelumnya: mesin $M$ berdisiplin bila ia punya satu keadaan berhenti khusus $h$, berhenti (kalau berhenti) sambil membaca petak $1$, tak pernah menghapus $\\triangleright$ di petak $0$, dan tak pernah mencoba bergeser ke kiri dari petak $0$.",
+      "connectionNote": "Abah Odin menyebutnya adab serah terima: pekerjaan diserahkan di pangkal rel, ganjal ujung tak boleh dicabut, dan kereta kepala tak boleh menabrak ganjal."
+    },
+    {
+      "id": "cmb-ex-goal",
+      "kind": "Contoh",
+      "label": "Contoh: Dari Dua Blok ke 2(m + n)",
+      "formula": "1^n \\, 0 \\, 1^m \\;\\longmapsto\\; \\text{satu blok } 1^{2(m+n)}",
+      "summary": "Naskah merancang mesin yang, bila dimulai pada dua blok coretan sepanjang $n$ dan $m$, berhenti dengan satu blok berisi $2(m+n)$ coretan. Caranya menggabungkan dua mesin yang sudah dikenal: mesin penjumlah dan mesin pengganda.",
+      "connectionNote": "Bu Imas memesan sepatu drumben untuk dua regu, $n$ anak dan $m$ anak. Setiap anak perlu sepasang, jadi bengkel harus menyiapkan $2(m+n)$ acuan."
+    },
+    {
+      "id": "cmb-adder",
+      "kind": "Contoh",
+      "label": "Mesin Penjumlah",
+      "formula": "\\delta(q_0,1) = \\langle q_0,1,R\\rangle,\\; \\delta(q_0,0) = \\langle q_1,1,N\\rangle,\\; \\delta(q_1,1) = \\langle q_1,1,R\\rangle,\\; \\delta(q_1,0) = \\langle q_2,0,L\\rangle,\\; \\delta(q_2,1) = \\langle q_2,0,N\\rangle",
+      "summary": "Mesin penjumlah mengisi petak kosong pemisah dengan $1$, berjalan ke ujung blok, lalu menghapus coretan terakhir. Ia berhenti di $q_2$ ketika membaca petak yang baru dikosongkan, yaitu di ujung kanan hasilnya, bukan di petak $1$.",
+      "connectionNote": "Si Rangkai menaruh satu acuan di petak kosong di antara dua regu, berjalan ke ujung, lalu mengangkat acuan terakhir."
+    },
+    {
+      "id": "cmb-return",
+      "kind": "Contoh",
+      "label": "Mengantar Kepala ke Coretan Pertama",
+      "formula": "\\delta(q_2,1) = \\langle q_3,0,L\\rangle,\\quad \\delta(q_3,1) = \\langle q_3,1,L\\rangle,\\quad \\delta(q_3,\\triangleright) = \\langle q_4,\\triangleright,R\\rangle",
+      "summary": "Alih-alih berhenti di $q_2$, mesin penjumlah diubah: sesudah menghapus coretan terakhir ia bergeser ke kiri ($q_3$), terus ke kiri melewati semua coretan, dan ketika membaca $\\triangleright$ ia bergeser satu petak ke kanan dan masuk $q_4$. Kini kepala membaca coretan pertama hasil penjumlahan.",
+      "connectionNote": "Ratna mengganti kartu terakhir Si Rangkai: angkat acuan terakhir, lalu jalan pulang ke ganjal ujung dan maju satu petak."
+    },
+    {
+      "id": "cmb-doubler",
+      "kind": "Contoh",
+      "label": "Mesin Pengganda Dinomori Ulang",
+      "formula": "q_0, q_1, \\dots, q_5 \\;\\longmapsto\\; q_4, q_5, \\dots, q_9",
+      "summary": "Mesin pengganda menghapus coretan pertama masukan, melewati sisa masukan dan satu petak kosong, menulis dua coretan, lalu kembali untuk coretan berikutnya. Agar bisa disambung di $q_4$, keadaannya dinomori ulang mulai dari $q_4$, bukan $q_0$, sehingga tidak ada dua keadaan awal.",
+      "connectionNote": "Lempeng Si Kembar diukir ulang empat sampai sembilan, dan lempeng empat menggantung tepat saat kereta kepala tiba di acuan pertama."
+    },
+    {
+      "id": "cmb-figure",
+      "kind": "Contoh",
+      "label": "Diagram Gabungan Penjumlah dan Pengganda",
+      "formula": "q_0 \\to q_1 \\to q_2 \\to q_3 \\to q_4 \\to q_5 \\to \\cdots \\to q_9 \\to q_4",
+      "summary": "Diagram akhir punya sepuluh keadaan $q_0, \\dots, q_9$ dan delapan belas instruksi: tujuh dari penjumlah yang diubah ($q_0$ sampai $q_3$) dan sebelas dari pengganda yang dinomori ulang ($q_4$ sampai $q_9$). Mesin ini berhenti ketika $q_4$ membaca $0$, yaitu ketika seluruh masukan pengganda sudah terhapus.",
+      "connectionNote": "Satu cincin berisi sepuluh lempeng dan satu rak berisi delapan belas kartu: Si Rangkai dan Si Kembar kini satu mesin, Si Rangkai-Kembar."
+    },
+    {
+      "id": "cmb-prop",
+      "kind": "Proposisi",
+      "label": "Gandengan Mesin Berdisiplin",
+      "formula": "M, M' \\text{ berdisiplin, menghitung } f\\colon \\mathbb{N}^k \\to \\mathbb{N} \\text{ dan } f'\\colon \\mathbb{N} \\to \\mathbb{N} \\;\\Longrightarrow\\; M \\frown M' \\text{ menghitung } f' \\circ f \\text{, dan berdisiplin bila } \\Sigma = \\Sigma'",
+      "summary": "Bila $M$ dan $M'$ berdisiplin dan masing-masing menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, maka $M \\frown M'$ menghitung $f' \\circ f$, yaitu fungsi yang membawa $\\langle n_1, \\dots, n_k \\rangle$ ke $f'(f(n_1, \\dots, n_k))$. Bila $M$ dan $M'$ juga memakai abjad pita yang sama, $\\Sigma = \\Sigma'$, gandengannya juga berdisiplin.",
+      "connectionNote": "Abah Odin merumuskannya dengan caranya sendiri: kalau dua tukang sama-sama tahu adab dan mengenal benda yang sama di rel, gabungan mereka juga tahu adab, dan hasilnya pekerjaan tukang kedua atas hasil tukang pertama."
+    },
+    {
+      "id": "cmb-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Proposisi",
+      "formula": "\\langle \\triangleright 1^{m} \\cdots, 1, h \\rangle \\;\\leadsto\\; \\langle \\triangleright 1^{m} \\cdots, 1, q_0' \\rangle \\;\\leadsto\\; \\cdots \\;\\leadsto\\; \\langle \\triangleright 1^{f'(m)} \\cdots, 1, h' \\rangle",
+      "summary": "Karena $M$ berdisiplin, ketika ia berhenti dengan keluaran $f(n_1, \\dots, n_k) = m$, kepala membaca petak $1$. Bila sekarang masuk keadaan awal $M'$, mesin akan berhenti dengan keluaran $f'(m)$, lagi-lagi membaca petak $1$. Bila abjad pita keduanya sama, syarat-syarat lain mesin berdisiplin juga terpenuhi.",
+      "connectionNote": "Begitu Si Rangkai yang berdisiplin selesai, rel berisi tepat satu blok acuan yang dimulai di petak satu, dan kereta kepala menunggu di sana. Bagi Si Kembar, itu sama persis dengan pagi biasa."
+    },
+    {
+      "id": "cmb-order",
+      "kind": "Penjelasan",
+      "label": "Urutan dalam f′ ∘ f",
+      "formula": "(f' \\circ f)(n_1, \\dots, n_k) = f'(f(n_1, \\dots, n_k))",
+      "summary": "Dalam $f' \\circ f$, fungsi $f$ dikerjakan lebih dulu, lalu $f'$. Urutan ini sama dengan urutan mesin dalam $M \\frown M'$: $M$ berjalan lebih dulu. Naskah menulisnya dengan makro komposisi yang membaca $f$ dulu lalu $f'$, dan artinya tetap $f' \\circ f$.",
+      "connectionNote": "Si Rangkai dulu, Si Kembar sesudahnya: hasilnya $2(n + m)$, bukan $2n + m$."
+    },
+    {
+      "id": "cmb-unary",
+      "kind": "Penjelasan",
+      "label": "Mengapa f′ Berargumen Satu",
+      "formula": "f'\\colon \\mathbb{N} \\to \\mathbb{N}",
+      "summary": "Mesin berdisiplin yang menghitung $f$ berhenti dengan satu blok $1^{m}$ yang dimulai di petak $1$. Itu adalah masukan untuk fungsi berargumen satu. Karena itu proposisi menuntut $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, sementara $f$ boleh berargumen $k$.",
+      "connectionNote": "Si Rangkai menerima dua regu sekaligus, tetapi yang ia serahkan ke Si Kembar selalu satu deret acuan tanpa celah."
+    },
+    {
+      "id": "cmb-prob",
+      "kind": "Latihan",
+      "label": "Latihan: x + 2 dari M ⌢ M",
+      "formula": "f(x) = x + 1 \\;\\Longrightarrow\\; M \\frown M \\text{ menghitung } x + 2",
+      "summary": "Naskah meminta mesin berdisiplin yang menghitung $f(x) = x + 2$ dengan mengambil mesin berdisiplin $M$ untuk $x + 1$ dari bagian sebelumnya lalu membangun $M \\frown M$. Salinan kedua harus dinomori ulang lebih dulu supaya keadaannya tidak sama dengan salinan pertama.",
+      "connectionNote": "Ujang menggandeng Si Tambah Satu dengan salinan dirinya sendiri, dan setiap regu mendapat dua acuan cadangan."
+    },
+    {
+      "id": "cmb-naive",
+      "kind": "Contoh",
+      "label": "Pengayaan: Bila Penjumlah Asli Disambung Begitu Saja",
+      "formula": "\\langle \\triangleright 1100, 3, q_2 \\rangle \\;\\leadsto\\; \\langle \\triangleright 1100, 3, q_0' \\rangle \\quad \\text{dan berhenti}",
+      "summary": "Pengayaan, bukan isi naskah. Bila mesin penjumlah asli (yang berhenti di $q_2$) digabung dengan pengganda memakai $\\delta''$ apa adanya, $q_2$ yang membaca $0$ diserahkan ke $q_0'$. Pengganda di $q_0'$ membaca $0$, tidak punya instruksi, dan langsung berhenti. Untuk masukan $\\langle 1, 1 \\rangle$, hasilnya hanya $11$, bukan $1111$. Inilah peringatan naskah tentang kepala yang tidak berada di petak $1$.",
+      "connectionNote": "Lampu menara menyala setelah tujuh langkah, rel berisi dua acuan, dan Ratna tahu ada yang salah sebelum Abah sempat bertanya."
+    },
+    {
+      "id": "cmb-output",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Keluaran yang Tidak Rapat Kiri",
+      "formula": "\\triangleright\\, 0\\,0\\,0\\,1\\,1\\,1\\,1 \\quad (\\text{masukan } \\langle 1, 1 \\rangle)",
+      "summary": "Pengayaan yang ditarik dari naskah. Mesin gabungan pada contoh berhenti dengan satu blok $2(m+n)$ coretan, tetapi blok itu didahului petak-petak kosong, warisan mesin pengganda. Menurut definisi keluaran, untuk $n + m \\geq 1$ keluarannya adalah $0^{n+m+1} 1^{2(n+m)}$, bukan $1^{2(n+m)}$. Jadi, dalam arti ketat, mesin itu belum menghitung $2(n+m)$, persis seperti pengganda yang belum menghitung $2x$.",
+      "connectionNote": "Sepatu untuk Bu Imas tetap jadi, tetapi Ratna mencatat: sebelum hasil ini boleh diserahkan ke mesin ketiga, Si Kembar harus dibuat berdisiplin."
+    },
+    {
+      "id": "cmb-turing",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Tabel Kerangka Turing",
+      "summary": "Catatan sejarah di luar naskah. Dalam makalahnya tahun 1936, Alan Turing sudah memakai tabel kerangka (skeleton tables), yaitu potongan tabel mesin yang bisa dipakai berulang sebagai bagian dari mesin yang lebih besar. Gagasan menggabungkan mesin, yang kini kita kenal sebagai subrutin, setua mesin Turing sendiri.",
+      "connectionNote": "Abah Odin menyimpan pola sepatu dasar di map lusuh dan memakainya ulang untuk ratusan model. Ratna menyimpan rak kartu Si Rangkai dan Si Kembar dengan cara yang sama."
+    },
+    {
+      "id": "cmb-next",
+      "kind": "Penjelasan",
+      "label": "Menuju Masalah Penghentian",
+      "summary": "Naskah menyebut bahwa menggabungkan mesin sangat penting untuk masalah penghentian di bab berikutnya. Di sana mesin-mesin dibangun dari mesin lain, misalnya mesin yang menjalankan mesin hipotetis lalu berbuat sebaliknya. Di Bab 30 kamu sudah bertemu masalah penghentian versi fungsi rekursif; Bab 32 membangunnya dari mesin pita, dan gandengan adalah salah satu alat utamanya.",
+      "connectionNote": "Rak kartu yang bisa disambung-sambung adalah bekal Ratna untuk pertanyaan yang lebih berat: mesin yang memeriksa mesin lain."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 08",
+    "headline": "Dua Mesin Pita, Satu Gandengan",
+    "subheadline": "Di sebuah gang di Cibaduyut, Bandung, Ratna punya dua mesin pita yang masing-masing bekerja baik: Si Rangkai menyatukan dua deret acuan sepatu, Si Kembar menggandakan setiap acuan menjadi sepasang. Pesanan sepatu drumben untuk dua regu menuntut keduanya bekerja sebagai satu mesin. Bagian ini menunjukkan cara membuat mesin gandengan M ⌢ M′: menamai ulang keadaan agar tak bertabrakan, menyatukan keadaan dan abjad, lalu menyerahkan pekerjaan ke keadaan awal mesin kedua tepat ketika mesin pertama akan berhenti. Sesudahnya kamu bisa menggabungkan mesin penjumlah dengan mesin pengganda, tahu mengapa kepala harus diantar pulang ke petak 1 lebih dulu, dan membuktikan bahwa gandengan dua mesin berdisiplin menghitung komposisi f′ ∘ f.",
+    "heroImage": "/images/menggabungkan-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Hasil jadi masukan",
+        "detail": "Menggabungkan $M$ dan $M'$ berarti memakai konfigurasi pita sesudah $M$ berhenti sebagai konfigurasi masukan bagi $M'$. Mesin tunggal yang melakukannya ditulis $M \\frown M'$."
+      },
+      {
+        "title": "Nama ulang dulu",
+        "detail": "Keadaan $M'$ dinomori ulang sampai $Q \\cap Q' = \\emptyset$. Lalu keadaan gandengan $Q \\cup Q'$, abjadnya $\\Sigma \\cup \\Sigma'$, dan keadaan awalnya $q_0$ milik $M$."
+      },
+      {
+        "title": "Serah terima di tempat",
+        "detail": "Bila $M$ di keadaan $q \\in Q$ membaca $\\sigma$ tanpa instruksi, $\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$: mesin masuk keadaan awal $M'$, isi pita dan posisi kepala dibiarkan apa adanya."
+      },
+      {
+        "title": "Awas posisi kepala",
+        "detail": "Kecuali $M$ berdisiplin, kepala belum tentu membaca petak $1$ ketika $M$ berhenti. Mesin penjumlah asli berhenti di ujung kanan hasilnya, jadi perlu diantar pulang ke coretan pertama sebelum pengganda mulai."
+      },
+      {
+        "title": "Penjumlah lalu pengganda",
+        "detail": "Dengan penjumlah yang diubah ($q_0$ sampai $q_3$) dan pengganda yang dinomori ulang ($q_4$ sampai $q_9$), mesin gandengan mengubah dua blok sepanjang $n$ dan $m$ menjadi satu blok $2(m+n)$ coretan."
+      },
+      {
+        "title": "Gandengan menghitung komposisi",
+        "detail": "Bila $M$ dan $M'$ berdisiplin dan menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, maka $M \\frown M'$ menghitung $f' \\circ f$, dan bila abjad pita keduanya sama, gandengannya juga berdisiplin. Contohnya, mesin $x + 1$ digandeng dengan dirinya sendiri menghitung $x + 2$ dan tetap berdisiplin."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sepatu Itu Sepasang",
+      "body": "Di sepanjang Jalan Cibaduyut di selatan Kota Bandung, toko-toko sepatu berderet dengan etalase penuh pantofel, sepatu kets, dan sandal kulit. Di belakang toko-toko itu, di gang-gang sempit, ada ratusan bengkel rumahan: ruang depan untuk memotong pola, ruang tengah untuk menjahit, ruang belakang untuk merekatkan sol. Pekerjaan berpindah dari satu tukang ke tukang berikutnya, dan setiap tukang tahu satu hal yang tak bisa ditawar. Tukang pola menyerahkan potongan kulit yang rapi di meja penjahit, bukan berserakan di lantai. Tukang jahit menyerahkan sepatu yang sudah membungkus acuan kayunya, bukan setengah jadi.\nTopik ini tentang serah terima seperti itu, tetapi antara dua mesin Turing. Kita sudah punya mesin-mesin kecil: mesin yang menjumlahkan, mesin yang menggandakan. Pertanyaannya: bagaimana dua mesin dijadikan satu, sehingga hasil mesin pertama langsung dikerjakan mesin kedua? Jawabannya ternyata sederhana, asalkan kita ingat dua adab: jangan memakai nama yang sama untuk dua keadaan berbeda, dan serahkan pekerjaan di tempat yang benar."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: dua mesin terpisah ↔ satu mesin gandengan Si Rangkai-Kembar",
+      "initialTex": "M\\colon\\; 1^n\\,0\\,1^m \\mapsto 1^{n+m} \\qquad M'\\colon\\; 1^{k} \\mapsto 1^{2k} \\qquad (\\text{dua mesin, dua kali jalan})",
+      "swappedTex": "M \\frown M'\\colon\\; 1^n\\,0\\,1^m \\;\\mapsto\\; \\text{satu blok } 1^{2(m+n)} \\qquad (\\text{satu mesin, sekali jalan})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Cibaduyut",
+        "title": "Bengkel di Ujung Gang",
+        "analogy": "Di sebuah gang di belakang Jalan Cibaduyut, Abah Odin sudah empat puluh lima tahun membuat sepatu. Ruang depannya penuh acuan kayu, cetakan berbentuk kaki yang berjajar di rak menurut ukurannya. Cucunya, Ratna, lulusan teknik manufaktur, pulang dan mengubah ruang belakang menjadi Bengkel Pita: sebuah rel kayu panjang berpetak membentang dari dinding ke dinding, berujung ganjal kayu berukir di sisi kiri. Di atas rel berjalan kereta kepala dari kuningan dan rotan yang bisa mengangkat dan menaruh acuan. Di atap, menara lampu kecil menyala setiap kali mesin berhenti.",
+        "explanation": "Bab ini membangun komputasi dari mesin pita. Sejauh ini kita sudah merinci mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$, menelusuri konfigurasinya, menyandikan bilangan secara unar dengan blok coretan $1^n$, dan mengenal mesin berdisiplin.\nBagian ini menjawab pertanyaan praktis yang muncul begitu mesin-mesin kecil sudah tersedia: bagaimana menggabungkan dua mesin menjadi satu mesin yang lebih besar, sehingga hasil mesin pertama langsung dikerjakan oleh mesin kedua?",
+        "formula": "M \\frown M'",
+        "formulaCaption": "Mesin gandengan: jalankan M, lalu M′ pada pita yang ditinggalkan M.",
+        "image": "/images/menggabungkan-mesin-turing/hero.webp",
+        "imageCaption": "Senja di gang Cibaduyut: bengkel sepatu Abah Odin dengan rak acuan kayu, rel berpetak Bengkel Pita yang menjulur dari jendela belakang, dan menara lampu kecil di atap."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Memecah Masalah",
+        "title": "Pekerjaan Besar dari Pekerjaan Kecil",
+        "analogy": "Sepasang sepatu tidak dibuat oleh satu gerakan. Ada yang memotong pola, ada yang menjahit, ada yang mengelem sol, ada yang mengampelas. Masing-masing pekerjaan sederhana; yang membuat sepatu jadi adalah urutan dan serah terimanya. Ratna ingin mesin-mesinnya bekerja dengan cara yang sama.",
+        "explanation": "Naskah membuka dengan pengamatan jujur: contoh-contoh mesin Turing sejauh ini cukup sederhana. Padahal setiap masalah yang bisa dipecahkan dengan bahasa pemrograman modern apa pun juga bisa dipecahkan dengan mesin Turing.\nUntuk membangun mesin yang lebih rumit, kita perlu yakin bahwa mesin-mesin bisa digabungkan. Bila sebuah masalah rumit bisa dipecah secara wajar menjadi bagian-bagian, kita bisa mengerjakannya dalam beberapa tahap: membuat beberapa mesin Turing sederhana, lalu menggabungkannya menjadi satu mesin yang memecahkan masalah itu. Naskah menambahkan bahwa hal ini sangat penting ketika kita menghadapi masalah penghentian di bab berikutnya.",
+        "formula": "\\text{masalah} \\;=\\; \\text{tahap}_1 \\;\\text{lalu}\\; \\text{tahap}_2 \\;\\text{lalu}\\; \\cdots",
+        "formulaCaption": "Pecah, kerjakan dengan mesin kecil, lalu gabungkan."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Empat Bagian Mesin",
+        "title": "Lempeng, Rak Simbol, dan Kartu",
+        "analogy": "Setiap mesin di Bengkel Pita punya tiga perlengkapan: cincin lempeng kuningan bernomor yang menandai keadaannya, rak simbol berisi benda yang boleh ada di petak (ganjal ujung, petak kosong, acuan), dan rak kartu instruksi. Satu kartu berbunyi: kalau lempeng ini tergantung dan petak di bawah kepala berisi benda ini, taruh benda itu, geser ke kiri, ke kanan, atau diam, lalu gantung lempeng itu.",
+        "explanation": "Ingat definisinya: mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ terdiri atas himpunan keadaan berhingga $Q$, abjad pita $\\Sigma$ yang memuat simbol awal $\\triangleright$ dan simbol kosong $0$, keadaan awal $q_0 \\in Q$, dan fungsi transisi parsial $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$.\nInstruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dibaca: bila di keadaan $q$ dan membaca $\\sigma$, tulis $\\sigma'$, geser ke arah $D$, lalu masuk keadaan $q'$. Mesin berhenti tepat ketika $\\delta(q, \\sigma)$ tak terdefinisi. Keluarannya adalah isi pita sesudah $\\triangleright$ sampai simbol tak kosong terakhir.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\qquad D \\in \\{L, R, N\\}",
+        "formulaCaption": "Satu kartu instruksi: keadaan dan simbol masuk, tulisan, arah, dan keadaan baru keluar."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Hasil Jadi Masukan",
+        "title": "Rel yang Tidak Diangkat",
+        "analogy": "Sebelum ada gandengan, Ratna menjalankan Si Rangkai, menunggu lampu menara menyala, lalu memindahkan rel ke Si Kembar dan menyalakannya dari awal. Pemindahan itu memakan waktu dan, lebih buruk, membuat dua mesin yang mestinya satu. Ia ingin rel tetap di tempat, dan mesin kedua langsung mulai dari apa yang ditinggalkan mesin pertama.",
+        "explanation": "Misalkan $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ dan $M' = \\langle Q', \\Sigma', q_0', \\delta' \\rangle$ dua mesin Turing. Naskah bertanya: bagaimana kita menggabungkannya?\nJawabannya: kita memakai konfigurasi pita sesudah $M$ berhenti sebagai konfigurasi masukan bagi satu jalannya mesin $M'$. Untuk mendapat satu mesin Turing tunggal $M \\frown M'$ yang melakukan hal ini, naskah memberi lima langkah. Lambang $\\frown$ di sini adalah nama untuk penggabungan mesin; jangan dikacaukan dengan penyambungan untaian simbol yang memakai lambang serupa.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\quad M' = \\langle Q', \\Sigma', q_0', \\delta' \\rangle \\quad \\leadsto \\quad M \\frown M'",
+        "formulaCaption": "Dua mesin masuk, satu mesin keluar."
+      },
+      {
+        "id": "sec-rename",
+        "badge": "Langkah 1 · Nama Ulang",
+        "title": "Dua Lempeng Bernomor Nol",
+        "analogy": "Pada percobaan pertama, Ratna menggantung semua lempeng kedua mesin di satu cincin. Masalahnya langsung terlihat: ada dua lempeng bernomor nol, dua bernomor satu, dua bernomor dua. Ketika lempeng satu tergantung, kartu mana yang berlaku, kartu Si Rangkai atau kartu Si Kembar? Abah Odin tertawa: \"Dina hiji imah, budak teu meunang ngaran sarua.\" Dalam satu rumah, anak tak boleh bernama sama.",
+        "explanation": "Langkah pertama: nomori ulang, atau beri label ulang, semua keadaan $Q'$ milik $M'$ sehingga $M$ dan $M'$ tidak punya keadaan bersama, yaitu $Q \\cap Q' = \\emptyset$.\nMengapa perlu? Fungsi transisi menentukan langkah dari pasangan keadaan dan simbol. Bila $q_1$ adalah keadaan di kedua mesin, pasangan $\\langle q_1, \\sigma \\rangle$ bisa punya dua instruksi yang berbeda, dan gabungannya bukan lagi sebuah fungsi. Penamaan ulang tidak mengubah perilaku $M'$ sedikit pun: mesin yang keadaannya diganti nama bekerja persis sama.",
+        "formula": "Q \\cap Q' = \\emptyset",
+        "formulaCaption": "Tak ada keadaan yang dimiliki kedua mesin.",
+        "image": "/images/menggabungkan-mesin-turing/section-nomor.webp",
+        "imageCaption": "Meja kerja Ratna: cincin lempeng kuningan Si Kembar yang sedang diukir ulang, kikir dan tatah kecil, serta serpih kuningan di atas kain lap."
+      },
+      {
+        "id": "sec-union",
+        "badge": "Langkah 2–4 · Keadaan, Abjad, Awal",
+        "title": "Satu Cincin, Satu Rak, Satu Lempeng Awal",
+        "analogy": "Sesudah lempeng Si Kembar diukir ulang, semua lempeng muat di satu cincin tanpa nomor kembar. Rak simbol mesin gandengan berisi semua benda yang dipakai salah satu mesin. Dan setiap pagi, pekerjaan dimulai dengan lempeng awal Si Rangkai, karena Si Rangkailah yang menerima rel dari Bu Imas.",
+        "explanation": "Tiga langkah berikutnya langsung:\nKeadaan mesin $M \\frown M'$ adalah $Q \\cup Q'$.\nAbjad pitanya adalah $\\Sigma \\cup \\Sigma'$, supaya setiap simbol yang dipakai salah satu mesin tersedia.\nKeadaan awalnya adalah $q_0$, keadaan awal $M$. Keadaan $q_0'$ tetap ada di $Q \\cup Q'$, tetapi ia bukan lagi tempat mesin dimulai; ia menjadi tempat mesin masuk ketika pekerjaan $M$ selesai.",
+        "formula": "M \\frown M' = \\langle Q \\cup Q', \\; \\Sigma \\cup \\Sigma', \\; q_0, \\; \\delta'' \\rangle",
+        "formulaCaption": "Empat bagian mesin gandengan; tinggal δ″ yang perlu dirumuskan."
+      },
+      {
+        "id": "sec-delta",
+        "badge": "Langkah 5 · Fungsi Transisi",
+        "title": "Kartu Serah Terima",
+        "analogy": "Rak kartu mesin gandengan berisi semua kartu Si Rangkai dan semua kartu Si Kembar yang sudah dinomori ulang. Ratna menambahkan satu jenis kartu baru. Setiap kali Si Rangkai memegang lempeng dan membaca petak yang tidak punya kartu, artinya Si Rangkai mestinya berhenti. Kartu baru itu berbunyi: jangan berhenti, gantunglah lempeng awal Si Kembar, taruh kembali benda yang sama di petak itu, dan jangan bergeser.",
+        "explanation": "Fungsi transisi mesin gandengan adalah $\\delta''$ yang diberikan oleh tiga baris pada rumus di bawah.\nBaris pertama: di keadaan $q \\in Q$, bila $\\delta(q, \\sigma)$ terdefinisi, pakai instruksi $M$. Baris kedua: di keadaan milik $Q'$, pakai instruksi $M'$. Baris ketiga: bila mesin di keadaan $q \\in Q$ dan $\\delta(q, \\sigma)$ tak terdefinisi, yaitu ketika $M$ akan berhenti, maka $\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$.\nSyarat baris pertama dan baris ketiga saling meniadakan: untuk $q \\in Q$, $\\delta(q, \\sigma)$ terdefinisi atau tidak, tak mungkin keduanya. Jadi setiap pasangan dengan $q \\in Q$ masuk tepat satu baris, dan $\\delta''$ adalah fungsi yang terdefinisi untuk setiap pasangan dengan $q \\in Q$.",
+        "formula": "\\delta''(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ terdefinisi} \\\\ \\delta'(q, \\sigma) & \\text{bila } q \\in Q' \\\\ \\langle q_0', \\sigma, N \\rangle & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi} \\end{cases}",
+        "formulaCaption": "Fungsi transisi M ⌢ M′ menurut naskah.",
+        "image": "/images/menggabungkan-mesin-turing/section-gandeng.webp",
+        "imageCaption": "Mesin gandengan Si Rangkai-Kembar di sepanjang rel: satu kereta kepala, satu cincin berisi sepuluh lempeng, dan satu rak kartu panjang dengan sebuah kartu serah terima bertepi emas."
+      },
+      {
+        "id": "sec-handover",
+        "badge": "Penjelasan · Diam di Tempat",
+        "title": "Mengganti Lempeng Tanpa Menyentuh Acuan",
+        "analogy": "Ratna menjelaskan kartu serah terima kepada Ujang, keponakannya. \"Lihat, kereta kepala tidak bergerak. Acuan di bawahnya tidak diangkat, karena kartu menyuruh menaruh benda yang sama. Yang berubah cuma lempengnya. Bagi Si Kembar, rel ini kelihatan persis seperti saat Si Rangkai selesai.\"",
+        "explanation": "Naskah menjelaskan perilaku mesin gandengan dalam satu kalimat: ia memakai instruksi $M$ ketika berada di keadaan $q \\in Q$, memakai instruksi $M'$ ketika berada di keadaan $q \\in Q'$, dan ketika berada di keadaan $q \\in Q$ sambil membaca simbol $\\sigma$ yang tak punya transisi di $M$ (artinya $M$ akan berhenti), ia masuk keadaan awal $M'$ dan membiarkan isi pita serta posisi kepala seperti apa adanya.\nPerhatikan dua rincian dalam $\\langle q_0', \\sigma, N \\rangle$. Simbol yang ditulis adalah $\\sigma$ sendiri, jadi petak itu tidak berubah. Arahnya $N$, jadi kepala tidak bergeser. Satu-satunya perubahan adalah keadaan.",
+        "formula": "\\langle C, m, q \\rangle \\;\\leadsto\\; \\langle C, m, q_0' \\rangle \\qquad \\text{bila } q \\in Q \\text{ dan } \\delta(q, C(m)) \\text{ tak terdefinisi}",
+        "formulaCaption": "Serah terima hanya mengganti keadaan; pita C dan posisi m tetap."
+      },
+      {
+        "id": "sec-flow",
+        "badge": "Penjelasan · Dua Babak",
+        "title": "Babak Si Rangkai, Babak Si Kembar",
+        "analogy": "Abah Odin memandangi mesin gandengan itu bekerja dan berkata bahwa ia melihat dua babak, seperti pertunjukan. Babak pertama, lempeng-lempeng Si Rangkai bergantian di depan mesin. Lalu satu kartu serah terima. Babak kedua, hanya lempeng-lempeng Si Kembar yang muncul, dan lempeng Si Rangkai tak pernah kembali.",
+        "explanation": "Jalannya $M \\frown M'$ terbagi menjadi dua babak. Selama keadaannya di $Q$, setiap langkah sama dengan langkah $M$, karena $\\delta''$ memakai $\\delta$. Bila $M$ tak pernah berhenti, babak pertama tak pernah berakhir, dan $M \\frown M'$ juga tak berhenti.\nBila $M$ berhenti, ada satu langkah serah terima ke $q_0'$. Sesudah itu keadaannya selalu di $Q'$, karena instruksi $\\delta'$ hanya membawa ke keadaan di $Q'$. Babak kedua adalah jalannya $M'$ yang dimulai dari pita dan posisi kepala yang ditinggalkan $M$. Mesin gandengan berhenti tepat ketika $M'$ berhenti.",
+        "formula": "\\underbrace{q_0 \\leadsto \\cdots \\leadsto q}_{\\text{babak } M} \\;\\leadsto\\; \\underbrace{q_0' \\leadsto \\cdots \\leadsto q'}_{\\text{babak } M'}",
+        "formulaCaption": "Sekali masuk Q′, mesin tak kembali ke Q."
+      },
+      {
+        "id": "sec-warning",
+        "badge": "Peringatan · Posisi Kepala",
+        "title": "Di Mana Kereta Kepala Berhenti?",
+        "analogy": "Si Kembar dirancang untuk mulai bekerja dengan kereta kepala di petak pertama, tepat di kanan ganjal ujung. Begitulah cara Ratna selalu menyalakannya dulu. Tetapi Si Rangkai tidak pernah dijanjikan berhenti di sana. Ia berhenti di mana pun kartu terakhirnya membawanya.",
+        "explanation": "Naskah memberi peringatan penting: kecuali mesin $M$ berdisiplin, kita tidak tahu di mana kepala berada ketika $M$ berhenti. Jadi konfigurasi berhenti $M$ tidak harus membuat kepala membaca petak $1$.\nIni masalah, karena mesin $M'$ biasanya dirancang dengan anggapan bahwa ia dimulai dari konfigurasi awal $\\langle \\triangleright \\frown I \\frown 0, 1, q_0' \\rangle$, dengan kepala di petak $1$. Serah terima di $\\delta''$ tidak memindahkan kepala. Bila kepala tidak di petak $1$, $M'$ mulai dari tempat yang salah. Saat menggabungkan mesin, hal ini harus selalu diingat.",
+        "formula": "\\text{berhenti di } \\langle C, m, q \\rangle \\text{ dengan } m \\neq 1 \\;\\Longrightarrow\\; M' \\text{ mulai di petak } m",
+        "formulaCaption": "Serah terima tidak membetulkan posisi kepala.",
+        "image": "/images/menggabungkan-mesin-turing/section-pulang.webp",
+        "imageCaption": "Kereta kepala kuningan-rotan berjalan pulang di atas rel berpetak menuju ganjal ujung berukir, melewati deretan acuan kayu, dengan bayangan nila di bawahnya."
+      },
+      {
+        "id": "sec-disc",
+        "badge": "Ingatan · Mesin Berdisiplin",
+        "title": "Adab Serah Terima",
+        "analogy": "Abah Odin punya istilah sendiri untuk mesin berdisiplin: tukang yang tahu adab. Ia selesai di satu meja yang sudah disepakati, ia menyerahkan pekerjaan di pangkal, ia tidak mencabut ganjal ujung, dan ia tidak menabrakkan kereta ke ganjal.",
+        "explanation": "Dari bagian sebelumnya: mesin Turing $M$ berdisiplin bila dan hanya bila\n1. ia punya satu keadaan berhenti khusus $h$,\n2. ia berhenti, kalau berhenti, sambil membaca petak $1$,\n3. ia tak pernah menghapus simbol $\\triangleright$ di petak $0$, dan\n4. ia tak pernah mencoba bergeser ke kiri dari petak $0$.\nSyarat kedua inilah yang menjawab peringatan tadi. Bila $M$ berdisiplin dan berhenti dengan keluaran $1^m$, pita berisi $\\triangleright 1^m$ diikuti petak kosong, dan kepala membaca petak $1$. Itu berperilaku persis seperti konfigurasi awal $M'$ untuk masukan $1^m$, yaitu $\\langle \\triangleright 1^m 0, 1, q_0' \\rangle$.",
+        "formula": "\\langle \\triangleright 1^m 0^j, 1, h \\rangle \\;\\leadsto\\; \\langle \\triangleright 1^m 0^j, 1, q_0' \\rangle",
+        "formulaCaption": "Mesin berdisiplin menyerahkan pekerjaan di pangkal rel."
+      },
+      {
+        "id": "sec-ex-goal",
+        "badge": "Contoh · Pesanan Dua Regu",
+        "title": "Dari n dan m ke 2(m + n)",
+        "analogy": "Bu Imas, pelatih drumben dua sekolah dasar, datang membawa daftar: regu pianika sekian anak, regu perkusi sekian anak, dan setiap anak butuh sepasang sepatu putih. Ratna menaruh satu acuan untuk setiap anak di rel: deret regu pertama, satu petak kosong, deret regu kedua. Yang ia inginkan di akhir: satu deret acuan, satu untuk setiap sepatu, kiri dan kanan.",
+        "explanation": "Naskah merancang sebuah mesin yang, bila dimulai pada masukan berupa dua blok coretan sepanjang $n$ dan $m$, berhenti dengan satu blok berisi $2(m+n)$ coretan di pita.\nUntuk membangunnya, naskah menggabungkan dua mesin yang sudah kita kenal: mesin penjumlah, yang mengubah dua blok menjadi satu blok $n + m$, dan mesin pengganda, yang mengubah blok $k$ coretan menjadi blok $2k$ coretan. Penjumlah dulu, lalu pengganda.",
+        "formula": "1^n\\,0\\,1^m \\;\\xrightarrow{\\text{penjumlah}}\\; 1^{n+m} \\;\\xrightarrow{\\text{pengganda}}\\; 1^{2(n+m)}",
+        "formulaCaption": "Rencana kerja mesin gandengan."
+      },
+      {
+        "id": "sec-adder",
+        "badge": "Contoh · Mesin Penjumlah",
+        "title": "Si Rangkai Menambal Celah",
+        "analogy": "Si Rangkai bekerja dengan akal yang sederhana. Ia berjalan ke kanan melewati regu pertama sampai menemukan petak kosong di antara dua regu, menaruh satu acuan di sana, lalu terus berjalan ke ujung regu kedua. Di sana ia mundur satu petak dan mengangkat acuan terakhir, karena tadi ia menambah satu yang tidak dipesan.",
+        "explanation": "Naskah mulai dengan menggambar diagram keadaan mesin penjumlah. Ia punya tiga keadaan dan lima instruksi:\n$\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$: lewati blok pertama.\n$\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$: isi petak pemisah dengan $1$.\n$\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$: lewati blok kedua.\n$\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$: sampai di ujung, mundur satu petak.\n$\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$: hapus coretan terakhir.\nSesudah itu $q_2$ membaca $0$ dan tak punya instruksi, jadi mesin berhenti. Pita berisi $1^{n+m}$, tetapi kepala berada di ujung kanannya, di petak $n + m + 1$.",
+        "formula": "\\langle \\triangleright 1^n 0 1^m 0, 1, q_0 \\rangle \\;\\leadsto\\; \\cdots \\;\\leadsto\\; \\langle \\triangleright 1^{n+m} 0\\,0, \\; n+m+1, \\; q_2 \\rangle",
+        "formulaCaption": "Penjumlah berhenti di ujung kanan, bukan di petak 1."
+      },
+      {
+        "id": "sec-naive",
+        "badge": "Pengayaan · Disambung Begitu Saja",
+        "title": "Lampu yang Menyala Terlalu Cepat",
+        "analogy": "Malam kedua, Ratna mencoba gandengan dengan Si Rangkai apa adanya. Kereta kepala bergerak tujuh langkah, lalu lampu menara di atap menyala. Di rel hanya ada dua acuan, padahal mestinya empat. Si Kembar sudah mendapat giliran, tetapi ia membuka mata di petak kosong, tak menemukan satu kartu pun untuk petak kosong di lempeng awalnya, dan berhenti sebelum bekerja.",
+        "explanation": "Bagian ini pengayaan, bukan isi naskah, tetapi menunjukkan dengan jelas mengapa peringatan tadi penting. Gabungkan mesin penjumlah asli dengan pengganda memakai $\\delta''$ apa adanya, dan jalankan pada masukan $\\langle 1, 1 \\rangle$, yaitu masukan $101$ dengan pita awal $\\triangleright 1010$.\nPenjumlah bekerja enam langkah dan tiba di $\\langle \\triangleright 1100, 3, q_2 \\rangle$. Di sana $\\delta(q_2, 0)$ tak terdefinisi, jadi langkah ketujuh adalah serah terima ke keadaan awal pengganda, dengan kepala tetap di petak $3$ yang kosong. Pengganda dimulai dengan instruksi untuk $1$ di keadaan awalnya; untuk $0$ ia tak punya instruksi. Maka mesin gandengan berhenti dengan keluaran $11$, bukan $1111$.",
+        "formula": "\\langle \\triangleright 1100, 3, q_2 \\rangle \\;\\leadsto\\; \\langle \\triangleright 1100, 3, q_0' \\rangle \\qquad \\delta'(q_0', 0) \\text{ tak terdefinisi}",
+        "formulaCaption": "Serah terima di tempat yang salah: mesin kedua langsung berhenti."
+      },
+      {
+        "id": "sec-return",
+        "badge": "Contoh · Mengantar Pulang",
+        "title": "Jalan Pulang ke Ganjal Ujung",
+        "analogy": "Abah Odin mendengar cerita Ratna dan mengangguk. \"Lamun nitip pagawéan, simpen di hareupeun nu narima.\" Kalau menitipkan pekerjaan, taruh di depan orang yang menerimanya. Ratna mengganti kartu terakhir Si Rangkai. Kini, sesudah mengangkat acuan terakhir, kereta kepala berjalan ke kiri melewati semua acuan, menyentuh ganjal ujung, lalu maju satu petak.",
+        "explanation": "Naskah tidak membiarkan penjumlah berhenti di $q_2$. Ia menambah instruksi agar kepala membaca coretan pertama hasil penjumlahan:\n$\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$: hapus coretan terakhir, lalu bergeser ke kiri.\n$\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$: terus ke kiri melewati semua coretan.\n$\\delta(q_3, \\triangleright) = \\langle q_4, \\triangleright, R \\rangle$: sampai di ujung pita, maju satu petak dan masuk $q_4$.\nKetika mesin masuk $q_4$, pita berisi $\\triangleright 1^{n+m}$ dan kepala membaca petak $1$. Bandingkan dengan penjumlah berdisiplin di bagian sebelumnya: strukturnya sama, hanya keadaan berhenti $h$ di sana kini bernama $q_4$, dan di sinilah pengganda akan disambung.",
+        "formula": "\\delta(q_2,1) = \\langle q_3,0,L\\rangle, \\quad \\delta(q_3,1) = \\langle q_3,1,L\\rangle, \\quad \\delta(q_3,\\triangleright) = \\langle q_4,\\triangleright,R\\rangle",
+        "formulaCaption": "Tiga instruksi yang mengantar kepala pulang."
+      },
+      {
+        "id": "sec-doubler",
+        "badge": "Contoh · Pengganda Dinomori Ulang",
+        "title": "Lempeng Si Kembar Mulai dari Empat",
+        "analogy": "Si Kembar bekerja dengan cara yang Ratna sebut menukar satu dengan dua. Ia mengangkat acuan pertama, berjalan ke kanan melewati sisa acuan dan satu petak kosong, menaruh dua acuan, kiri dan kanan, di ujung deret hasil, lalu kembali untuk acuan berikutnya. Karena acuan masukan diangkat satu per satu, tak ada yang terlewat dan tak ada yang tergandakan dua kali.",
+        "explanation": "Sekarang mudah: sambungkan mesin pengganda pada keadaan $q_4$. Untuk itu keadaan pengganda dinomori ulang mulai dari $q_4$, bukan $q_0$, supaya tidak ada dua keadaan awal. Pengganda semula punya keadaan $q_0, \\dots, q_5$; kini menjadi $q_4, \\dots, q_9$:\n$\\delta(q_4, 1) = \\langle q_5, 0, R \\rangle$, $\\delta(q_5, 1) = \\langle q_5, 1, R \\rangle$, $\\delta(q_5, 0) = \\langle q_6, 0, R \\rangle$,\n$\\delta(q_6, 1) = \\langle q_6, 1, R \\rangle$, $\\delta(q_6, 0) = \\langle q_7, 1, R \\rangle$, $\\delta(q_7, 0) = \\langle q_7, 1, L \\rangle$,\n$\\delta(q_7, 1) = \\langle q_8, 1, L \\rangle$, $\\delta(q_8, 1) = \\langle q_8, 1, L \\rangle$, $\\delta(q_8, 0) = \\langle q_9, 0, L \\rangle$,\n$\\delta(q_9, 1) = \\langle q_9, 1, L \\rangle$, $\\delta(q_9, 0) = \\langle q_4, 0, R \\rangle$.",
+        "formula": "q_i \\;\\longmapsto\\; q_{i+4} \\qquad (i = 0, 1, \\dots, 5)",
+        "formulaCaption": "Penomoran ulang yang dipakai naskah."
+      },
+      {
+        "id": "sec-figure",
+        "badge": "Contoh · Diagram Akhir",
+        "title": "Sepuluh Lempeng, Delapan Belas Kartu",
+        "analogy": "Ketika semuanya terpasang, Ratna menggambar diagram mesin gandengan di papan tulis bengkel: empat lingkaran Si Rangkai di atas, enam lingkaran Si Kembar di bawah, dan satu panah dari lingkaran tiga ke lingkaran empat yang ia beri warna emas. Abah Odin menyebutnya sambungan yang paling penting di seluruh bengkel.",
+        "explanation": "Diagram akhir dalam naskah, berjudul gabungan mesin penjumlah dan pengganda, punya sepuluh keadaan. Keadaan $q_0$ sampai $q_3$ berasal dari penjumlah yang diubah, keadaan $q_4$ sampai $q_9$ dari pengganda yang dinomori ulang. Keadaan $q_4$ memainkan dua peran: ia tujuan akhir babak penjumlah sekaligus keadaan awal babak pengganda.\nMesin ini berhenti ketika $q_4$ membaca $0$: setiap putaran pengganda kembali ke $q_4$ sesudah menulis dua coretan, dan ketika semua coretan masukannya sudah dihapus, $q_4$ menemukan petak kosong pemisah dan tak punya instruksi untuknya.",
+        "formula": "\\underbrace{q_0, q_1, q_2, q_3}_{\\text{penjumlah, diubah}} \\;\\xrightarrow{\\;\\triangleright, \\triangleright, R\\;}\\; \\underbrace{q_4, q_5, \\dots, q_9}_{\\text{pengganda, dinomori ulang}}",
+        "formulaCaption": "Dua mesin, satu sambungan."
+      },
+      {
+        "id": "sec-trace",
+        "badge": "Pengayaan · Menelusuri ⟨1, 1⟩",
+        "title": "Dua Anak, Empat Sepatu",
+        "analogy": "Sebelum mengerjakan pesanan sungguhan, Ratna menguji dengan regu kecil: satu anak di regu pertama, satu anak di regu kedua. Ujang menghitung langkah dengan menggores kapur di lantai. Dua puluh sembilan goresan kemudian, lampu menara menyala, dan di ujung kanan rel berjajar empat acuan.",
+        "explanation": "Penelusuran ini pengayaan yang bisa kamu periksa sendiri. Mulai dari $\\langle \\triangleright 1010, 1, q_0 \\rangle$.\nBabak penjumlah: $q_0$ melewati coretan pertama, mengisi pemisah ($\\triangleright 1110$, masuk $q_1$), $q_1$ berjalan ke petak kosong di petak $4$, mundur ke $q_2$, menghapus coretan terakhir ($\\triangleright 1100$, masuk $q_3$), lalu $q_3$ berjalan ke kiri sampai $\\triangleright$ dan masuk $q_4$ di petak $1$. Itu sembilan langkah.\nBabak pengganda pada $\\triangleright 11$: coretan pertama dihapus dan dua coretan ditulis di petak $4$ dan $5$; coretan kedua dihapus dan dua coretan ditulis di petak $6$ dan $7$. Pada langkah ke-29, $q_4$ membaca $0$ di petak $3$ dan mesin berhenti dengan pita $\\triangleright 0001111$: empat coretan, yaitu $2(1 + 1)$.",
+        "formula": "\\langle \\triangleright 1010, 1, q_0 \\rangle \\;\\leadsto^{9}\\; \\langle \\triangleright 1100, 1, q_4 \\rangle \\;\\leadsto^{20}\\; \\langle \\triangleright 0001111, 3, q_4 \\rangle",
+        "formulaCaption": "Sembilan langkah penjumlah, dua puluh langkah pengganda."
+      },
+      {
+        "id": "sec-output",
+        "badge": "Catatan · Keluaran Tidak Rapat Kiri",
+        "title": "Tiga Petak Kosong di Pangkal Rel",
+        "analogy": "Bu Imas senang: empat acuan untuk dua anak, persis. Tetapi Ratna memperhatikan pangkal rel. Tiga petak pertama kosong, dan deret acuan baru dimulai di petak keempat. Untuk pesanan ini tidak apa-apa. Untuk mesin ketiga yang mungkin kelak disambung, itu akan menjadi masalah yang sama seperti malam kedua.",
+        "explanation": "Catatan ini ditarik dari bagian bilangan unar. Naskah berkata mesin gabungan berhenti dengan satu blok $2(m+n)$ coretan di pita, dan itu benar. Tetapi blok itu didahului petak-petak kosong, warisan mesin pengganda, yang memang menghapus masukannya.\nMenurut definisi, keluaran adalah untaian $O$ dengan pita $\\triangleright O 0^j$ dan $O$ tidak berakhir dengan $0$. Untuk $n + m \\geq 1$, keluaran mesin gabungan adalah $0^{n+m+1} 1^{2(n+m)}$. Jadi, dalam arti ketat, mesin ini belum menghitung fungsi $2(n+m)$, sama seperti pengganda belum menghitung $2x$. Dan karena kepala berhenti di petak $n + m + 1$, bukan di petak $1$, mesin ini juga tidak berdisiplin.",
+        "formula": "\\triangleright\\, \\underbrace{0 \\cdots 0}_{n+m+1}\\, \\underbrace{1 \\cdots 1}_{2(n+m)}",
+        "formulaCaption": "Satu blok 2(m + n), tetapi tidak dimulai di petak 1."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Inti Bagian Ini",
+        "title": "Gandengan Dua Mesin yang Tahu Adab",
+        "analogy": "Malam itu Abah Odin merumuskan pelajaran bengkel dengan kata-katanya sendiri. \"Kalau dua tukang sama-sama tahu adab, gabungan mereka juga tahu adab. Dan sepatu yang keluar adalah pekerjaan tukang kedua atas hasil tukang pertama.\"",
+        "explanation": "Naskah lalu menyatakan proposisi utama bagian ini. Bila $M$ dan $M'$ berdisiplin dan masing-masing menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, maka $M \\frown M'$ menghitung $f' \\circ f$. Bila $M$ dan $M'$ punya abjad pita yang sama, $M \\frown M'$ juga berdisiplin.\nArtinya: dimulai pada masukan $1^{n_1} 0 1^{n_2} 0 \\cdots 0 1^{n_k}$, mesin gandengan berhenti dengan keluaran $1^{f'(f(n_1, \\dots, n_k))}$ sambil membaca petak $1$. Bila abjadnya sama, ia juga hanya berhenti dalam satu keadaan berhenti, dan tak pernah menghapus $\\triangleright$ atau bergeser ke kiri dari petak $0$.",
+        "formula": "M, M' \\text{ berdisiplin}, \\; M \\text{ menghitung } f, \\; M' \\text{ menghitung } f' \\;\\Longrightarrow\\; M \\frown M' \\text{ menghitung } f' \\circ f \\text{, dan berdisiplin bila } \\Sigma = \\Sigma'",
+        "formulaCaption": "Gandengan mesin berdisiplin menghitung komposisi."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Mengikuti Naskah",
+        "title": "Pagi Biasa bagi Mesin Kedua",
+        "analogy": "Ratna menjelaskannya kepada Ujang dengan cara paling sederhana. Bila Si Rangkai tahu adab, saat ia selesai rel berisi satu deret acuan mulai dari petak satu, dan kereta kepala menunggu di petak satu. Bagi Si Kembar, keadaan itu sama dengan pagi biasa ketika Ratna menyalakannya sendiri. Jadi Si Kembar akan bekerja seperti biasa.",
+        "explanation": "Bukti naskah: karena $M$ berdisiplin, ketika ia berhenti dengan keluaran $f(n_1, \\dots, n_k) = m$, kepala membaca petak $1$. Bila sekarang mesin masuk keadaan awal $M'$, ia akan berhenti dengan keluaran $f'(m)$, lagi-lagi membaca petak $1$. Bila abjad pita keduanya sama, syarat-syarat lain dalam definisi mesin berdisiplin juga terpenuhi.\nRinciannya bisa kita isi. Saat $M$ berhenti, pita berisi $\\triangleright 1^m$ diikuti petak kosong; serah terima menghasilkan $\\langle \\triangleright 1^m 0^j, 1, q_0' \\rangle$, yang berperilaku seperti konfigurasi awal $M'$ untuk masukan $1^m$ (petak kosong di kanan tak mengubah apa pun). Keadaan berhenti $h$ milik $M$ kini punya instruksi serah terima, jadi satu-satunya keadaan berhenti gandengan adalah keadaan berhenti $M'$. Kedua babak tak pernah menghapus $\\triangleright$ atau bergeser ke kiri dari petak $0$, dan langkah serah terima menulis ulang simbol yang sama tanpa bergeser.\nMengapa abjadnya harus sama? Ini penjelasan tambahan, bukan dari naskah. Gandengan memakai abjad $\\Sigma \\cup \\Sigma'$, jadi ia boleh dijalankan pada pita yang memuat simbol yang tak dikenal salah satu mesin, padahal disiplin $M$ dan $M'$ hanya berbicara tentang abjad masing-masing. Bila $M$ di keadaan $q$ membaca simbol $B \\in \\Sigma' \\setminus \\Sigma$, $\\delta(q, B)$ tak terdefinisi, sehingga baris ketiga $\\delta''$ menyerahkan pekerjaan ke $M'$ di tengah jalan, dengan kepala yang belum tentu di petak $1$. Sebaliknya, $M'$ yang menemukan simbol dari $\\Sigma \\setminus \\Sigma'$ bisa berhenti di keadaan yang bukan keadaan berhentinya. Bila $\\Sigma = \\Sigma'$, celah seperti itu tidak ada.",
+        "formula": "\\langle \\triangleright 1^{m} 0^j, 1, q_0' \\rangle \\;\\leadsto\\; \\cdots \\;\\leadsto\\; \\langle \\triangleright 1^{f'(m)} 0^{j'}, 1, h' \\rangle",
+        "formulaCaption": "Babak kedua: jalannya M′ pada masukan m = f(n₁, …, nₖ)."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Jebakan · Urutan Komposisi",
+        "title": "Si Rangkai Dulu, Si Kembar Kemudian",
+        "analogy": "Ujang bertanya apakah urutannya boleh dibalik. Ratna mencoba di kepala: kalau Si Kembar dulu, ia hanya menggandakan regu pertama, lalu Si Rangkai menyatukan hasilnya dengan regu kedua yang tidak digandakan. Anak-anak regu kedua masing-masing hanya dapat sebelah sepatu.",
+        "explanation": "Dalam $f' \\circ f$, fungsi yang dikerjakan lebih dulu adalah $f$, fungsi milik mesin yang berjalan lebih dulu. Jadi $(f' \\circ f)(n_1, \\dots, n_k) = f'(f(n_1, \\dots, n_k))$. Naskah menulisnya dengan makro komposisi yang mencantumkan $f$ dulu lalu $f'$; maknanya tetap $f'$ sesudah $f$.\nUrutan itu penting. Untuk contoh kita, penjumlah lalu pengganda menghitung $2(n + m)$. Dalam urutan terbalik, pengganda menerima dua blok $1^n 0 1^m$, padahal ia dirancang untuk satu blok, sehingga proposisi tidak menjamin apa pun. Bila kamu menelusurinya (pengayaan), pengganda pada $1^n 0 1^m$ meninggalkan blok $2n + m$ coretan: blok pertama digandakan, blok kedua hanya ikut terbawa. Proposisi juga menuntut $f'$ berargumen satu, sebab mesin berdisiplin yang menghitung $f$ menyerahkan tepat satu blok $1^m$.",
+        "formula": "(f' \\circ f)(\\vec n) = f'(f(\\vec n)) \\;\\neq\\; f(f'(\\cdots)) \\text{ pada umumnya}",
+        "formulaCaption": "Yang berjalan lebih dulu ditulis paling kanan."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Latihan · x + 2",
+        "title": "Si Tambah Satu Digandeng Dirinya Sendiri",
+        "analogy": "Bu Imas menelepon lagi: setiap regu minta dua acuan cadangan untuk anak yang mungkin bergabung belakangan. Ujang menunjuk mesin kecil di pojok, Si Tambah Satu, yang menaruh satu acuan di ujung deret lalu pulang ke pangkal rel. \"Gandeng saja dia dengan kembarannya, Teh.\" Ratna tersenyum dan mengambil satu set lempeng kosong untuk diukir.",
+        "explanation": "Naskah menutup dengan latihan: berikan mesin Turing berdisiplin yang menghitung $f(x) = x + 2$, dengan mengambil mesin berdisiplin $M$ untuk $x + 1$ dari bagian sebelumnya lalu membangun $M \\frown M$.\nSatu kemungkinan $M$: $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Untuk $M \\frown M$, salinan kedua dinomori ulang lebih dulu, misalnya $q_2, q_3, h'$, sebab $Q \\cap Q' = \\emptyset$ tak mungkin dipenuhi oleh dua salinan yang bernama sama. Keadaan $h$ salinan pertama mendapat instruksi serah terima $\\langle q_2, \\sigma, N \\rangle$, dan $h'$ menjadi satu-satunya keadaan berhenti. Kedua salinan memakai abjad yang sama, jadi menurut proposisi gandengan ini berdisiplin dan menghitung $(x + 1) + 1 = x + 2$.",
+        "formula": "M \\frown M \\text{ menghitung } (s \\circ s)(x) = x + 2, \\qquad s(x) = x + 1",
+        "formulaCaption": "Latihan naskah, dengan satu kemungkinan jawaban."
+      },
+      {
+        "id": "sec-more",
+        "badge": "Lanjutan · Lebih dari Dua Mesin",
+        "title": "Rel yang Bisa Terus Disambung",
+        "analogy": "Di dinding bengkel kini tergantung rak-rak kartu bertanda: Si Rangkai, Si Kembar, Si Tambah Satu, dan beberapa yang belum bernama. Ratna tidak lagi membuat mesin besar dari nol. Ia mengambil rak yang ada, mengukir ulang lempengnya, dan menambah kartu serah terima.",
+        "explanation": "Karena $M \\frown M'$ sendiri sebuah mesin Turing, ia bisa digandeng lagi: $(M \\frown M') \\frown M''$. Bila ketiganya berdisiplin, memakai abjad pita yang sama, dan $M'$, $M''$ menghitung fungsi berargumen satu, proposisi yang diterapkan dua kali memberi mesin berdisiplin yang menghitung $f'' \\circ f' \\circ f$.\nDi Bab 29 kamu sudah bertemu komposisi sebagai salah satu cara membentuk fungsi rekursif primitif. Bagian ini menunjukkan apa artinya dari sudut mesin pita: komposisi dijalankan dengan menyerahkan pita dari satu mesin ke mesin berikutnya, dan syarat berdisiplin memastikan serah terima itu bersih.",
+        "formula": "(M \\frown M') \\frown M'' \\;\\text{ menghitung }\\; f'' \\circ f' \\circ f",
+        "formulaCaption": "Gandengan bisa diulang sepanjang syaratnya dipenuhi."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Tabel Kerangka",
+        "title": "Subrutin Setua Mesin Turing",
+        "analogy": "Abah Odin punya map lusuh berisi pola-pola dasar: pola pantofel, pola sepatu sekolah, pola sandal. Hampir setiap model baru di bengkelnya dimulai dari salah satu pola itu. Ia tidak pernah menyebutnya subrutin, tetapi begitulah cara kerjanya.",
+        "explanation": "Catatan sejarah ini di luar naskah. Dalam makalahnya tahun 1936 tentang bilangan terhitung, Alan Turing sudah merasa perlu menyingkat mesin-mesin yang panjang. Ia memakai tabel kerangka (skeleton tables), yaitu potongan tabel mesin yang dipakai berulang di dalam mesin yang lebih besar, termasuk dalam rancangan mesin universalnya.\nGagasan di bagian ini, menyusun mesin besar dari mesin kecil dengan serah terima yang rapi, adalah bentuk paling dasar dari apa yang kini disebut subrutin atau fungsi dalam pemrograman.",
+        "formula": "\\text{mesin besar} = \\text{mesin kecil} \\frown \\text{mesin kecil} \\frown \\cdots",
+        "formulaCaption": "Merakit dari bagian yang sudah teruji."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Varian dan Penghentian",
+        "title": "Bekal untuk Mesin yang Memeriksa Mesin",
+        "analogy": "Ratna menyimpan papan tulis diagram gandengan itu. Ia tahu pertanyaan berikutnya akan lebih berat: bisakah sebuah mesin di bengkel ini membaca rak kartu mesin lain dan meramalkan apakah lampu menaranya kelak menyala?",
+        "explanation": "Bagian berikutnya membahas varian mesin Turing: pita dua arah, banyak pita, mesin nondeterministik, dan mengapa semuanya tidak menambah kekuatan hitung. Sesudah itu datang tesis Church–Turing.\nDi Bab 32, menggabungkan mesin menjadi alat kerja utama. Mesin-mesin dalam bukti ketakterputusan masalah penghentian dibangun dari mesin lain: menyalin masukan, menjalankan mesin hipotetis, lalu berbuat sebaliknya. Kamu sudah bertemu masalah penghentian versi fungsi rekursif di Bab 30; di sana kamu akan melihat versi mesin pitanya, dan gandengan yang kamu pelajari di sini adalah cara merakitnya.",
+        "formula": "M_{\\text{salin}} \\frown M_{\\text{periksa}} \\frown M_{\\text{balik}}",
+        "formulaCaption": "Rakitan khas di bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Sepatu Sapasang untuk Dua Regu",
+    "subtitle": "Sebuah cerpen tentang tukang sepatu tua di gang Cibaduyut, cucunya yang merakit mesin pita di ruang belakang, pelatih drumben yang memesan sepatu untuk dua regu, dan seorang bocah yang menggandeng mesin dengan kembarannya sendiri",
+    "setting": "Cibaduyut, Bojongloa Kidul, Kota Bandung, pada pekan-pekan menjelang lomba drumben antarsekolah: Jalan Cibaduyut dengan deretan toko sepatu dan etalase berlampu, gang-gang sempit di belakangnya tempat bengkel-bengkel sepatu rumahan bekerja dari pagi sampai malam, bau lem dan kulit samak, tumpukan sol karet, angkot hijau yang lewat di mulut gang, gerobak cuanki dan batagor pada sore hari, gunung-gunung yang melingkari cekungan Bandung samar di kejauhan, dan sebuah rumah dua lantai milik Abah Odin: ruang depan berisi rak acuan kayu dan meja pola, ruang tengah berisi mesin jahit tua, dan ruang belakang yang diubah Ratna menjadi Bengkel Pita, dengan rel kayu berpetak sepanjang dinding, kereta kepala dari kuningan dan rotan, cincin lempeng keadaan, rak kartu instruksi, dan menara lampu kecil di atap yang menyala setiap kali mesin berhenti",
+    "backgroundImage": "/images/menggabungkan-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi di gang belakang Jalan Cibaduyut dimulai dengan bunyi yang sama: ketuk palu kecil pada kulit, dengung mesin jahit, dan desis kompor kecil yang menghangatkan lem. Abah Odin sudah membuat sepatu di rumah ini selama empat puluh lima tahun. Ruang depannya dipenuhi acuan kayu, cetakan berbentuk kaki yang berjajar di rak menurut ukuran, dari kaki anak taman kanak-kanak sampai kaki satpam yang paling besar. Setiap acuan menyimpan bekas tangannya: goresan pensil, tambalan dempul, tanda ukuran yang ditulis ulang berkali-kali. Ia jarang bicara panjang, tetapi ada satu kalimat yang ia ulang kepada setiap murid yang pernah bekerja padanya. \"Sapatu mah kudu sapasang.\" Sepatu itu harus sepasang. Satu sepatu, seindah apa pun, belum pekerjaan.",
+      "Cucunya, Ratna, pulang dua tahun lalu sesudah lulus teknik manufaktur dan bekerja sebentar di pabrik suku cadang di Cikarang. Ia tidak pulang untuk berhenti bekerja. Ruang belakang rumah, bekas gudang kulit, ia ubah menjadi Bengkel Pita. Sepanjang dinding ia pasang rel kayu nangka yang dibagi menjadi petak-petak sama besar. Ujung kirinya ditutup ganjal kayu berukir yang tak boleh dicabut. Di atas rel berjalan kereta kepala: rangka kuningan dengan roda kecil dan sepasang penjepit rotan yang bisa mengangkat acuan dari petak atau menaruhnya. Di depan mesin tergantung cincin berisi lempeng-lempeng kuningan bernomor, dan di sampingnya rak kartu instruksi. Satu kartu berbunyi kira-kira begini: kalau lempeng ini tergantung dan petak di bawah kepala berisi benda ini, taruh benda itu, geser ke kiri, ke kanan, atau diam, lalu gantung lempeng itu. Bila tak ada kartu yang cocok, mesin berhenti, dan menara lampu kecil di atap menyala.",
+      "Dalam dua tahun, Ratna merakit beberapa mesin. Yang paling sering dipakai ada dua. Si Rangkai menerima dua deret acuan yang dipisahkan satu petak kosong dan menyatukannya menjadi satu deret. Caranya sederhana dan sedikit lucu: ia menaruh satu acuan di petak kosong di antara keduanya, berjalan ke ujung deret kedua, lalu mengangkat acuan terakhir karena tadi ia menambah satu yang tidak dipesan. Si Kembar menerima satu deret acuan dan menggandakannya. Ia mengangkat acuan pertama, berjalan ke kanan melewati sisa acuan dan satu petak kosong, menaruh dua acuan, kiri dan kanan, di ujung deret hasil, lalu kembali untuk acuan berikutnya. Dua mesin itu masing-masing bekerja baik. Selama ini Ratna menjalankannya bergantian: Si Rangkai dulu, menunggu lampu menyala, memindahkan rel, lalu menyalakan Si Kembar dari awal.",
+      "Suatu sore Bu Imas datang membawa map biru. Ia melatih drumben di dua sekolah dasar di Bojongloa, dan lomba antarsekolah tinggal sebulan lagi. Regu pianika empat belas anak, regu perkusi sembilan anak, dan semuanya butuh sepatu putih yang sama. \"Sapasang-sapasang, nya, Teh,\" katanya. Ratna menaruh satu acuan untuk setiap anak di rel: empat belas acuan, satu petak kosong, sembilan acuan. Yang ia butuhkan di akhir adalah satu deret acuan untuk setiap sepatu yang akan dipotong, dua kali dua puluh tiga, empat puluh enam. Si Rangkai lalu Si Kembar. Tetapi kali ini ia ingin keduanya menjadi satu mesin, satu kali jalan, tanpa rel yang diangkat. Bu Imas akan memesan lagi tahun depan, dan sekolah-sekolah lain akan menyusul.",
+      "Malam pertama, Ratna menggantung semua lempeng kedua mesin di satu cincin dan menaruh semua kartu di satu rak. Mesin itu berjalan beberapa langkah lalu mulai melakukan hal-hal yang tak masuk akal: mengangkat acuan yang mestinya ditinggal, berbalik di tengah deret. Ratna memeriksa cincin dan menemukan sebabnya. Kedua mesin punya lempeng nol, lempeng satu, dan lempeng dua. Ketika lempeng satu tergantung, rak menyimpan kartu Si Rangkai dan kartu Si Kembar untuk lempeng yang sama, dan mesin mengambil kartu mana saja yang lebih dulu terjangkau. Abah Odin, yang turun membawa dua gelas kopi, tertawa kecil melihat cincin itu. \"Dina hiji imah, budak teu meunang ngaran sarua,\" katanya. Dalam satu rumah, anak tak boleh bernama sama.",
+      "Maka malam itu Ratna mengukir ulang lempeng-lempeng Si Kembar. Nol menjadi empat, satu menjadi lima, dan seterusnya sampai lima menjadi sembilan. Pekerjaannya lambat; kikir kecil dan tatah harus menghapus angka lama tanpa melubangi lempeng. Kartu-kartu Si Kembar ia tulis ulang dengan nomor baru, satu per satu, sementara Abah Odin membacakan kartu lama dari kursinya. Lalu Ratna menambah satu jenis kartu yang belum pernah ada di bengkelnya. Kartu itu berlaku untuk setiap lempeng Si Rangkai dan setiap benda yang tidak punya kartu Si Rangkai, artinya setiap saat Si Rangkai mestinya berhenti. Bunyinya: jangan berhenti; taruh kembali benda yang sama di petak itu, jangan bergeser, dan gantung lempeng empat, lempeng awal Si Kembar yang baru. Ratna menamainya kartu serah terima dan memberinya tepi emas.",
+      "Malam kedua, Ratna menguji dengan regu kecil: satu acuan, satu petak kosong, satu acuan. Mestinya hasilnya empat. Ujang, keponakannya yang berumur sepuluh tahun, menghitung langkah dengan menggores kapur di lantai. Satu, dua, tiga, sampai tujuh. Lalu lampu menara di atap menyala. Ujang berhenti menggores. Di rel hanya ada dua acuan, rapat di petak satu dan dua, dan kereta kepala diam di petak tiga yang kosong. Ratna memandangi lempeng yang tergantung: lempeng empat. Kartu serah terima sudah bekerja. Si Kembar sudah mendapat gilirannya, tetapi ia membuka mata di petak kosong, mencari kartu untuk lempeng empat dan petak kosong, tidak menemukan satu pun, dan berhenti sebelum sempat bekerja.",
+      "\"Si Kembar teh biasana mimitian di mana?\" tanya Abah Odin. Si Kembar biasanya mulai di mana? Ratna menjawab tanpa berpikir: di petak satu, tepat di kanan ganjal ujung, di acuan pertama. Begitulah ia selalu menyalakannya. Lalu ia sadar. Si Rangkai tidak pernah dijanjikan berhenti di petak satu. Ia berhenti di mana pun kartu terakhirnya membawanya, dan kartu terakhirnya, yang mengangkat acuan berlebih di ujung deret, meninggalkan kereta kepala di ujung kanan. Kartu serah terima, seperti yang ia rancang sendiri, tidak memindahkan kepala. Abah Odin mengangguk pelan. \"Lamun nitip pagawéan, simpen di hareupeun nu narima.\" Kalau menitipkan pekerjaan, taruh di depan orang yang menerimanya.",
+      "Ratna mengganti kartu terakhir Si Rangkai. Kini, sesudah mengangkat acuan berlebih, kereta kepala bergeser ke kiri dan menggantung lempeng tiga yang baru. Lempeng tiga hanya punya dua kartu: selama ada acuan, terus ke kiri; begitu menyentuh ganjal ujung, maju satu petak ke kanan dan gantung lempeng empat. Dengan begitu, saat lempeng empat tergantung, kereta kepala selalu berada di petak satu, di depan acuan pertama. Ratna menyadari bahwa kartu serah terima tidak lagi pernah dipakai untuk pesanan seperti ini, karena Si Rangkai yang baru tak pernah berhenti sendiri; jalan pulangnya langsung berakhir di lempeng awal Si Kembar. Tetapi ia membiarkan kartu bertepi emas itu di rak. Aturannya tetap benar untuk mesin mana pun.",
+      "Uji ulang dengan regu kecil berjalan jauh lebih lama. Ujang menggores sembilan garis kapur untuk babak Si Rangkai: maju, menambal celah, ke ujung, mengangkat acuan, pulang ke ganjal. Lalu dua puluh garis lagi untuk babak Si Kembar, yang mengangkat, menyeberang, menaruh dua, kembali, dua kali. Pada goresan kedua puluh sembilan, lampu menara menyala. Di rel ada empat acuan, berjajar dari petak empat sampai petak tujuh. Ujang bersorak. Ratna tersenyum, tetapi matanya tertahan di pangkal rel. Tiga petak pertama kosong. Si Kembar memang selalu begitu: ia menghabiskan masukannya dan membangun hasilnya agak ke kanan.",
+      "Pesanan sungguhan berjalan esok paginya: empat belas acuan, satu petak kosong, sembilan acuan. Mesin itu bekerja hampir satu jam, kereta kepala bolak-balik di atas rel seperti tukang yang tak pernah lelah. Ketika lampu menyala, empat puluh enam acuan berjajar rapi di sisi kanan rel, dan dua puluh empat petak di pangkal rel kosong. Bu Imas, yang datang menjelang siang, menghitung sendiri dengan telunjuknya dan puas. Abah Odin dan dua tukangnya mulai memotong pola. Ratna menulis di buku catatannya: hasil ini benar, tetapi tidak rapat kiri. Kalau kelak ada mesin ketiga yang disambung sesudah Si Kembar, malam kedua akan terulang. Si Kembar harus dibuat tahu adab dulu: berhenti di pangkal rel, dengan hasil dimulai dari petak satu.",
+      "Abah Odin membaca catatan itu dari balik bahunya. \"Tukang nu nyaho adab,\" katanya, tukang yang tahu adab, dan ia menghitung adab itu dengan jarinya. Selesai di satu meja yang sudah disepakati. Menyerahkan pekerjaan di pangkal. Tidak mencabut ganjal ujung. Tidak menabrakkan kereta ke ganjal. \"Lamun dua tukang sarua nyahoeun adab, dihijikeun ogé tetep nyaho adab.\" Kalau dua tukang sama-sama tahu adab, digabungkan pun tetap tahu adab. Dan apa yang keluar, kata Abah, adalah pekerjaan tukang kedua atas hasil tukang pertama, bukan sebaliknya. Ratna menuliskannya di papan tulis dalam bahasa yang dipelajarinya di kampus, dengan satu syarat yang tak diucapkan Abah: bila M dan M′ berdisiplin dan menghitung f dan f′, maka M ⌢ M′ menghitung f′ ∘ f, dan bila abjad pita keduanya sama, M ⌢ M′ juga berdisiplin. Di rel Abah syarat itu selalu terpenuhi, sebab kedua mesin hanya mengenal acuan, petak kosong, dan ganjal ujung.",
+      "Dua minggu kemudian Bu Imas menelepon. Setiap regu minta dua acuan cadangan, untuk anak yang mungkin bergabung belakangan. Ratna sedang membongkar Si Kembar untuk dijadikan tahu adab, jadi Ujanglah yang menunjuk mesin kecil di pojok. Namanya Si Tambah Satu: ia berjalan ke ujung deret, menaruh satu acuan, lalu pulang ke ganjal ujung dan maju satu petak, persis tukang yang tahu adab. \"Teh, gandeng wé jeung kembaranana,\" kata Ujang. Gandeng saja dengan kembarannya. Ratna bertanya, lalu lempengnya bagaimana? Ujang berpikir sebentar. \"Diukir deui, atuh. Nu kadua dimimitian ti nomer anyar.\" Diukir lagi, dong. Yang kedua mulai dari nomor baru.",
+      "Jadi malam itu Ujang yang memegang kikir, di bawah pengawasan Ratna, mengukir satu set lempeng baru untuk salinan Si Tambah Satu. Lempeng berhenti salinan pertama mendapat kartu serah terima bertepi emas, dan lempeng berhenti salinan kedua menjadi satu-satunya lempeng yang membuat lampu menara menyala. Ketika mereka mengujinya dengan deret tiga acuan, kereta kepala pergi ke ujung, menaruh satu, pulang ke pangkal, pergi lagi, menaruh satu lagi, dan pulang lagi. Lima acuan, mulai dari petak satu. Ujang memandangi rel itu lama sekali, lalu bertanya apakah mesin yang dibuat dari dua mesin bisa digandeng lagi dengan mesin ketiga. Ratna menjawab bisa, asal semuanya tahu adab. Ujang bertanya lagi apakah mesin bisa digandeng dengan mesin yang memeriksa mesin lain. Ratna tidak langsung menjawab.",
+      "Malam itu, sesudah Ujang pulang, Abah Odin naik ke loteng untuk melihat menara lampu kecil di atap. Dari sana gang-gang Cibaduyut tampak seperti jaring cahaya, dan setiap jendela yang masih terang adalah bengkel yang belum selesai. Di bawah, rel kayu nangka itu terdiam dengan lima acuan di pangkalnya. Abah Odin teringat sepatu pertama yang ia buat, puluhan tahun lalu, yang hanya sebelah karena kulitnya habis. Ia menyimpannya lama sebagai pengingat. Sekarang ia tahu cara lain mengatakan hal yang sama. Pekerjaan tidak selesai di tangan satu tukang; ia selesai ketika diserahkan dengan benar kepada tukang berikutnya. Lampu menara berkedip sekali, lalu padam. \"Sapasang,\" gumamnya, entah kepada siapa."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/menggabungkan-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Malam pertama di Bengkel Pita: Ratna mengukir ulang lempeng-lempeng kuningan Si Kembar di meja kerja, sementara Abah Odin duduk dengan segelas kopi dan membacakan kartu-kartu lama.",
+        "quote": "Dina hiji imah, budak teu meunang ngaran sarua."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/menggabungkan-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Ujang menunjuk Si Tambah Satu, mesin kecil di pojok bengkel, sementara Ratna memegang satu set lempeng kosong yang belum diukir.",
+        "quote": "Teh, gandeng wé jeung kembaranana."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rel kayu berpetak dengan ganjal ujung di kiri",
+        "texConcept": "Pita mesin Turing dengan simbol awal $\\triangleright$ di petak $0$",
+        "formula": "\\triangleright\\, \\sigma_1\\, \\sigma_2\\, \\sigma_3 \\cdots",
+        "explanation": "Pita terbagi menjadi petak-petak bernomor; petak 0 berisi penanda ujung yang tak boleh dihapus oleh mesin berdisiplin."
+      },
+      {
+        "storyElement": "Acuan kayu di sebuah petak, dan petak kosong",
+        "texConcept": "Coretan $1$ dan simbol kosong $0$",
+        "formula": "1^n = \\underbrace{1 \\cdots 1}_{n}",
+        "explanation": "Bilangan disandikan secara unar: deret $n$ acuan adalah blok $1^n$, dan dua masukan dipisahkan satu petak kosong."
+      },
+      {
+        "storyElement": "Kereta kepala kuningan-rotan",
+        "texConcept": "Kepala baca-tulis",
+        "formula": "m \\in \\mathbb{N}",
+        "explanation": "Posisi kepala adalah komponen $m$ dalam konfigurasi $\\langle C, m, q \\rangle$; ia membaca satu petak, menulis, lalu bergeser $L$, $R$, atau diam $N$."
+      },
+      {
+        "storyElement": "Cincin lempeng kuningan bernomor",
+        "texConcept": "Himpunan keadaan $Q$",
+        "formula": "Q = \\{q_0, q_1, \\dots\\}",
+        "explanation": "Lempeng yang tergantung di depan mesin adalah keadaan saat ini."
+      },
+      {
+        "storyElement": "Rak kartu instruksi",
+        "texConcept": "Fungsi transisi $\\delta$",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle",
+        "explanation": "Satu kartu untuk satu pasangan lempeng dan benda; bila tak ada kartu, mesin berhenti."
+      },
+      {
+        "storyElement": "Menara lampu di atap yang menyala",
+        "texConcept": "Mesin berhenti",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Mesin berhenti tepat ketika tak ada instruksi untuk keadaan dan simbol yang sedang dibaca."
+      },
+      {
+        "storyElement": "Si Rangkai",
+        "texConcept": "Mesin penjumlah",
+        "formula": "1^n\\,0\\,1^m \\mapsto 1^{n+m}",
+        "explanation": "Ia mengisi pemisah dengan 1 lalu menghapus coretan terakhir."
+      },
+      {
+        "storyElement": "Si Kembar",
+        "texConcept": "Mesin pengganda",
+        "formula": "1^k \\mapsto 0^{k+1} 1^{2k}",
+        "explanation": "Untuk setiap coretan masukan yang dihapus, ia menulis dua coretan di sebelah kanan; hasilnya didahului petak kosong, jadi untuk $k \\geq 1$ ia belum menghitung $2x$ dalam arti ketat."
+      },
+      {
+        "storyElement": "Pesanan Bu Imas: dua regu, sepasang untuk setiap anak",
+        "texConcept": "Contoh naskah: dua blok menjadi satu blok 2(m + n)",
+        "formula": "1^n\\,0\\,1^m \\;\\longmapsto\\; 1^{2(m+n)}",
+        "explanation": "Penjumlah lalu pengganda, digabung menjadi satu mesin."
+      },
+      {
+        "storyElement": "Lempeng kembar bernomor nol, satu, dua di satu cincin",
+        "texConcept": "Keadaan yang dimiliki kedua mesin",
+        "formula": "Q \\cap Q' \\neq \\emptyset",
+        "explanation": "Bila keadaan bertabrakan, satu pasangan keadaan-simbol bisa punya dua instruksi, dan gabungannya bukan fungsi."
+      },
+      {
+        "storyElement": "Mengukir ulang lempeng Si Kembar menjadi empat sampai sembilan",
+        "texConcept": "Langkah 1: menamai ulang keadaan M′",
+        "formula": "Q \\cap Q' = \\emptyset",
+        "explanation": "Naskah menomori ulang keadaan pengganda mulai dari q₄ supaya tidak ada dua keadaan awal."
+      },
+      {
+        "storyElement": "Satu cincin, satu rak simbol, mulai dari lempeng awal Si Rangkai",
+        "texConcept": "Langkah 2 sampai 4",
+        "formula": "Q \\cup Q', \\quad \\Sigma \\cup \\Sigma', \\quad q_0",
+        "explanation": "Keadaan, abjad, dan keadaan awal mesin gandengan."
+      },
+      {
+        "storyElement": "Kartu serah terima bertepi emas",
+        "texConcept": "Baris ketiga $\\delta''$",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle",
+        "explanation": "Bila $q \\in Q$ dan $\\delta(q, \\sigma)$ tak terdefinisi, mesin masuk keadaan awal $M'$ tanpa mengubah pita atau posisi kepala."
+      },
+      {
+        "storyElement": "Lampu menyala sesudah tujuh langkah, hanya dua acuan",
+        "texConcept": "Pengayaan: penjumlah asli digabung begitu saja",
+        "formula": "\\langle \\triangleright 1100, 3, q_0' \\rangle",
+        "explanation": "Kepala tidak di petak 1, keadaan awal pengganda membaca 0 dan langsung berhenti."
+      },
+      {
+        "storyElement": "Pertanyaan Abah: Si Kembar biasanya mulai di mana?",
+        "texConcept": "Peringatan naskah tentang posisi kepala",
+        "formula": "m \\neq 1",
+        "explanation": "Kecuali M berdisiplin, konfigurasi berhentinya tak harus membuat kepala membaca petak 1."
+      },
+      {
+        "storyElement": "Jalan pulang ke ganjal ujung lalu maju satu petak",
+        "texConcept": "Instruksi baru $q_2 \\to q_3 \\to q_4$",
+        "formula": "\\delta(q_3, \\triangleright) = \\langle q_4, \\triangleright, R \\rangle",
+        "explanation": "Kepala diantar ke coretan pertama hasil penjumlahan sebelum pengganda mulai."
+      },
+      {
+        "storyElement": "Lempeng empat yang menunggu di petak satu",
+        "texConcept": "Keadaan $q_4$ dengan dua peran",
+        "formula": "q_4",
+        "explanation": "Tujuan akhir babak penjumlah sekaligus keadaan awal babak pengganda."
+      },
+      {
+        "storyElement": "Dua puluh sembilan goresan kapur",
+        "texConcept": "Pengayaan: penelusuran pada masukan ⟨1, 1⟩",
+        "formula": "\\langle \\triangleright 1010, 1, q_0 \\rangle \\leadsto^{29} \\langle \\triangleright 0001111, 3, q_4 \\rangle",
+        "explanation": "Sembilan langkah penjumlah dan dua puluh langkah pengganda."
+      },
+      {
+        "storyElement": "Petak-petak kosong di pangkal rel",
+        "texConcept": "Keluaran yang tidak rapat kiri",
+        "formula": "0^{n+m+1} 1^{2(n+m)}",
+        "explanation": "Mesin gabungan meninggalkan satu blok 2(m + n), tetapi tidak dimulai di petak 1, jadi tidak berdisiplin."
+      },
+      {
+        "storyElement": "Tukang yang tahu adab",
+        "texConcept": "Mesin berdisiplin",
+        "formula": "h \\text{ tunggal}, \\; \\text{berhenti di petak } 1",
+        "explanation": "Empat syarat: satu keadaan berhenti, berhenti di petak 1, tak menghapus ▷, tak bergeser ke kiri dari petak 0."
+      },
+      {
+        "storyElement": "Kalimat Abah: dua tukang yang tahu adab, digabungkan tetap tahu adab",
+        "texConcept": "Proposisi gandengan mesin berdisiplin",
+        "formula": "M \\frown M' \\text{ menghitung } f' \\circ f",
+        "explanation": "Hasil mesin pertama, yang dimulai di petak 1, adalah masukan biasa bagi mesin kedua. Gandengannya juga berdisiplin bila abjad pita keduanya sama, seperti di rel Abah."
+      },
+      {
+        "storyElement": "Si Tambah Satu digandeng dengan kembarannya",
+        "texConcept": "Latihan: $M \\frown M$ untuk $x + 2$",
+        "formula": "(s \\circ s)(x) = x + 2",
+        "explanation": "Salinan kedua dinomori ulang lebih dulu; keadaan berhenti salinan pertama menjadi tempat serah terima."
+      },
+      {
+        "storyElement": "Pertanyaan Ujang tentang mesin yang memeriksa mesin",
+        "texConcept": "Masalah penghentian di bab berikutnya",
+        "explanation": "Naskah menyebut bahwa menggabungkan mesin sangat penting ketika menghadapi masalah penghentian."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kuya, Si Peucang, dan Sandal Daun",
+    "subtitle": "Dongeng ceria tentang kura-kura yang menyusun daun dan kancil yang membuat sandal, dua teriakan yang sama, dan pekerjaan yang diserahkan di ujung yang salah",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Menjelang Pesta Purnama",
+        "text": "Di hutan kecil di kaki gunung, binatang-binatang bersiap untuk Pesta Purnama. Semua ingin menari dengan sandal daun yang baru! Si Kuya, kura-kura yang sabar, bertugas mengumpulkan daun lebar. Si Peucang, kancil yang lincah, bertugas memotong daun menjadi sandal. \"Setiap kaki perlu sandal,\" kata Si Peucang. \"Jadi satu daun untuk satu teman, dan aku membuat sepasang dari setiap daun!\"",
+        "image": "/images/menggabungkan-mesin-turing/fabel-1.webp",
+        "parentTip": "Ada dua pekerjaan di sini: mengumpulkan dan membuat. Tanyakan kepada anak, pekerjaan mana yang harus dikerjakan lebih dulu, dan mengapa."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Dua Teriakan yang Sama",
+        "text": "Si Kuya bekerja sambil menghitung keras-keras. \"Satu! Dua! Tiga!\" Si Peucang juga bekerja sambil menghitung. \"Satu! Dua! Tiga!\" Wah, kacau! Setiap kali Si Kuya berteriak \"Dua!\", Si Peucang ikut melompat. Setiap kali Si Peucang berteriak \"Tiga!\", Si Kuya ikut berbalik. Mereka tertawa sampai terguling. \"Kita pakai hitungan yang berbeda,\" kata Si Kuya. \"Aku pakai angka, kamu pakai kicau burung!\"",
+        "image": "/images/menggabungkan-mesin-turing/fabel-2.webp",
+        "parentTip": "Kalau dua pekerja memakai nama yang sama untuk langkah yang berbeda, mereka bisa salah dengar. Mesin juga begitu, jadi langkah-langkah mesin kedua diberi nama baru."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Peucang Mulai di Ujung",
+        "text": "Si Kuya menyusun daun dalam satu baris panjang. Ia berjalan pelan sampai ke ujung baris, lalu berseru, \"Giliranmu, Peucang!\" Si Peucang melompat ke tempat Si Kuya berdiri dan melihat ke bawah. Tidak ada daun di situ. \"Oh, sudah tidak ada daun. Berarti aku sudah selesai!\" katanya riang. Malam pun tiba, dan tidak ada satu sandal pun.",
+        "image": "/images/menggabungkan-mesin-turing/fabel-3.webp",
+        "parentTip": "Si Peucang mulai bekerja di ujung baris, bukan di awalnya. Ajak anak menyusun beberapa benda dalam satu baris, lalu tanyakan: dari mana sebaiknya teman kita mulai?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kembali ke Pangkal",
+        "text": "Si Kuya berpikir lama sekali. \"Salahku,\" katanya. \"Aku menyerahkan pekerjaan di ujung, padahal kamu mulai dari depan.\" Maka Si Kuya berjalan pelan-pelan kembali ke daun pertama, lalu duduk di sampingnya. \"Sekarang giliranmu, Peucang!\" Si Peucang mulai dari daun pertama. Kres, kres! Sepasang sandal. Daun kedua, kres, kres! Sepasang lagi. Tidak ada daun yang terlewat.",
+        "image": "/images/menggabungkan-mesin-turing/fabel-4.webp",
+        "parentTip": "Inilah inti dongeng: pekerjaan diserahkan di tempat penerimanya biasa mulai. Mesin yang menyerahkan pekerjaannya dengan rapi disebut mesin berdisiplin."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Menari Bersandal Daun",
+        "text": "Bulan purnama naik di atas hutan. Semua binatang menari dengan sandal daun, satu di kaki kiri, satu di kaki kanan. Si Kuya dan Si Peucang menari paling akhir, pelan dan lincah bergantian. \"Kita berdua jadi satu tim,\" kata Si Peucang. \"Asal kita pakai hitungan yang berbeda,\" kata Si Kuya, \"dan menyerahkan pekerjaan di depan, bukan di ujung!\"",
+        "image": "/images/menggabungkan-mesin-turing/fabel-5.webp",
+        "parentTip": "Dua pekerja kecil bisa menjadi satu tim besar. Ajak anak mengingat dua aturannya: nama yang berbeda, dan serah terima di tempat yang benar."
+      }
+    ],
+    "moral": "Dua pekerja bisa menjadi satu tim bila tidak saling salah dengar dan bila yang selesai menyerahkan pekerjaannya di tempat temannya akan mulai. Pekerjaan yang diserahkan di ujung yang salah bisa membuat teman kita berhenti sebelum sempat bekerja."
+  },
+  "poem": {
+    "title": "Sisindiran Rel Sepatu",
+    "subtitle": "Sepuluh bait paparikan tentang dua mesin pita di gang Cibaduyut, lempeng yang diukir ulang, kartu serah terima, kereta kepala yang diantar pulang, dan sepasang sepatu untuk setiap anak",
+    "image": "/images/menggabungkan-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Gang Cibaduyut pagi berkabut,",
+          "palu mengetuk kulit di meja,",
+          "dua mesin bekerja tak berebut,",
+          "satu menyatu, satu mengganda."
+        ]
+      },
+      {
+        "lines": [
+          "Acuan kayu berjajar di rak,",
+          "dempul dan pensil menandai kaki,",
+          "rel berpetak di ruang belakang,",
+          "kepala bergeser ke kiri dan kanan."
+        ]
+      },
+      {
+        "lines": [
+          "Angkot hijau lewat di mulut gang,",
+          "cuanki dipikul menjelang petang,",
+          "hasil yang satu jadi masukan,",
+          "pita tak diangkat, rel tak dipindah."
+        ]
+      },
+      {
+        "lines": [
+          "Lempeng kuningan digantung di cincin,",
+          "nomornya kembar, nol satu dua,",
+          "dalam satu rumah tak boleh sama,",
+          "Q dan Q′ tak berbagi nama."
+        ]
+      },
+      {
+        "lines": [
+          "Kikir kecil menghapus angka,",
+          "nol jadi empat, lima jadi sembilan,",
+          "keadaan disatukan, abjad digabung,",
+          "mulai di lempeng yang pertama."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu bertepi emas di rak,",
+          "ditulis sesudah malam pertama,",
+          "bila yang dulu tak punya perintah,",
+          "gantung lempeng awal, kepala diam."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu menara menyala cepat,",
+          "dua acuan, mestinya empat,",
+          "kepala menunggu di petak kosong,",
+          "yang kedua berhenti sebelum bekerja."
+        ]
+      },
+      {
+        "lines": [
+          "Titip pekerjaan di depan penerima,",
+          "begitu pesan Abah di kursinya,",
+          "kepala diantar pulang ke ganjal,",
+          "lalu maju satu, di petak pertama."
+        ]
+      },
+      {
+        "lines": [
+          "Empat belas dan sembilan anak,",
+          "masing-masing sepasang sepatu,",
+          "dua kali dua puluh tiga,",
+          "empat puluh enam berjajar rapi."
+        ]
+      },
+      {
+        "lines": [
+          "Dua tukang yang tahu adab,",
+          "digabung pun tetap beradab,",
+          "yang keluar kerja yang kedua,",
+          "atas hasil yang pertama."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk sisindiran Sunda, khususnya paparikan: bait empat baris yang dua baris pertamanya sampiran dan dua baris terakhirnya isi, biasa dilantunkan dalam percakapan sehari-hari dan dalam tembang. Rima dan pembagian sampiran-isi dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: dua mesin, penjumlah dan pengganda; pita, kepala, dan petak; konfigurasi berhenti $M$ sebagai masukan $M'$; syarat $Q \\cap Q' = \\emptyset$; penamaan ulang $q_0, \\dots, q_5$ menjadi $q_4, \\dots, q_9$ beserta $Q \\cup Q'$, $\\Sigma \\cup \\Sigma'$, dan keadaan awal $q_0$; instruksi serah terima $\\langle q_0', \\sigma, N \\rangle$; kegagalan bila kepala tidak di petak $1$; instruksi $q_2 \\to q_3 \\to q_4$ yang mengantar kepala pulang; contoh $2(m+n)$ dengan $n = 14$ dan $m = 9$; dan proposisi bahwa gandengan mesin berdisiplin menghitung $f' \\circ f$ dan, bila abjadnya sama, tetap berdisiplin."
+  },
+  "verse": {
+    "surahTitle": "Yang Selesai Menyerahkan, Yang Mulai Menerima",
+    "subtitle": "Sembilan ayat alegoris tentang dua mesin yang menjadi satu, nama yang tak boleh kembar, serah terima tanpa mengusik, dan adab tukang yang menyerahkan pekerjaan di pangkal",
+    "invocation": "Dengan ketelitian tukang yang menyerahkan pekerjaannya di depan penerima, dan kerendahan hati untuk mengakui bahwa pekerjaan besar selalu dirangkai dari pekerjaan kecil.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pekerjaan yang besar. Ia tidak lahir dari satu gerakan, melainkan dari banyak tangan yang bekerja bergantian, masing-masing mengerjakan bagian yang sederhana.",
+        "gloss": "Masalah rumit dipecah menjadi tahap-tahap, tiap tahap dikerjakan mesin Turing sederhana, lalu mesin-mesin itu digabungkan."
+      },
+      {
+        "number": 2,
+        "text": "Apa yang ditinggalkan oleh yang pertama, itulah yang diterima oleh yang kedua. Tidak diangkat, tidak disalin, tidak ditata ulang.",
+        "gloss": "Konfigurasi pita sesudah $M$ berhenti dipakai sebagai konfigurasi masukan bagi $M'$."
+      },
+      {
+        "number": 3,
+        "text": "Dalam satu rumah, janganlah dua anak diberi nama yang sama, supaya tak ada panggilan yang dijawab oleh dua orang.",
+        "gloss": "Keadaan $M'$ dinomori ulang sehingga $Q \\cap Q' = \\emptyset$; tanpa itu, satu pasangan keadaan-simbol bisa punya dua instruksi."
+      },
+      {
+        "number": 4,
+        "text": "Rumah yang satu menampung semua anak dan semua perkakas, dan pagi dimulai dari pintu yang pertama.",
+        "gloss": "Keadaan gandengan $Q \\cup Q'$, abjadnya $\\Sigma \\cup \\Sigma'$, keadaan awalnya $q_0$."
+      },
+      {
+        "number": 5,
+        "text": "Ketika yang pertama tak lagi punya perintah, janganlah ia berhenti. Biarlah ia memanggil yang kedua, tanpa menyentuh apa yang ada dan tanpa melangkah ke mana pun.",
+        "gloss": "$\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$ bila $q \\in Q$ dan $\\delta(q, \\sigma)$ tak terdefinisi."
+      },
+      {
+        "number": 6,
+        "text": "Namun ingatlah di mana tanganmu berhenti. Pekerjaan yang diserahkan di ujung yang salah membuat penerimanya berhenti sebelum sempat bekerja.",
+        "gloss": "Kecuali $M$ berdisiplin, kepala belum tentu membaca petak $1$ ketika $M$ berhenti; penjumlah asli yang disambung begitu saja berhenti dengan $1^{n+m}$ saja."
+      },
+      {
+        "number": 7,
+        "text": "Maka berjalanlah pulang ke pangkal, sentuhlah batas yang tak boleh dicabut, lalu majulah satu langkah. Di sanalah yang kedua biasa membuka mata.",
+        "gloss": "$\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$, $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, \\triangleright) = \\langle q_4, \\triangleright, R \\rangle$."
+      },
+      {
+        "number": 8,
+        "text": "Dua yang tahu adab dan mengenal benda yang sama, bila digabungkan, tetap tahu adab. Dan yang keluar dari keduanya adalah kerja yang kedua atas hasil yang pertama.",
+        "gloss": "Bila $M$ dan $M'$ berdisiplin dan menghitung $f$ dan $f'$, maka $M \\frown M'$ menghitung $f' \\circ f$, dan berdisiplin bila abjad pita keduanya sama."
+      },
+      {
+        "number": 9,
+        "text": "Bahkan yang satu boleh bergandeng dengan kembarannya sendiri, asal kembarannya diberi nama baru. Satu langkah ditambah satu langkah menjadi dua langkah.",
+        "gloss": "Mesin berdisiplin $M$ untuk $x + 1$, dengan salinan kedua dinomori ulang, memberi $M \\frown M$ yang menghitung $x + 2$."
+      }
+    ],
+    "closingReflection": "Ada pelajaran sederhana yang tersembunyi di balik rumus fungsi transisi gandengan. Bekerja sama bukan hanya soal bekerja keras di bagian masing-masing. Ia juga soal tidak memakai nama yang sama untuk hal yang berbeda, dan soal menyerahkan pekerjaan di tempat yang benar. Dua mesin yang masing-masing sempurna bisa gagal bersama bila yang pertama berhenti di ujung yang salah. Sebaliknya, dua mesin yang tahu adab bisa dirangkai, dan rangkaian itu bisa dirangkai lagi, sampai pekerjaan sebesar apa pun bisa dikerjakan dengan langkah-langkah kecil yang rapi."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Dua Mesin Menjadi Satu?",
+    "setting": "Di ruang belakang sebuah rumah di gang Cibaduyut pada malam hari, di depan rel kayu berpetak yang membentang sepanjang dinding, dengan cincin lempeng kuningan yang tergantung, rak kartu instruksi, bau lem dan kulit dari ruang depan, dan menara lampu kecil di atap yang sesekali menyala",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau punya dua mesin Turing yang masing-masing bekerja baik: $M$ menjumlahkan dua blok, $M'$ menggandakan satu blok. Engkau ingin satu mesin yang mengerjakan keduanya berturut-turut. Apa yang mestinya diterima $M'$?",
+        "choices": [
+          {
+            "label": "Pita yang ditinggalkan $M$ ketika ia berhenti, persis seperti adanya.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah memakai konfigurasi pita sesudah $M$ berhenti sebagai konfigurasi masukan bagi $M'$. Tak ada yang disalin atau ditata ulang."
+          },
+          {
+            "label": "Masukan aslinya, supaya $M'$ bekerja dari awal.",
+            "nextId": "t2",
+            "insight": "Bila begitu, $M'$ tak memakai hasil $M$ sama sekali. Gagasannya justru sebaliknya: hasil $M$ menjadi masukan $M'$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagus. Sekarang bayangkan kita sekadar menumpuk semua instruksi kedua mesin, padahal keduanya sama-sama punya keadaan bernama $q_0$, $q_1$, dan $q_2$. Apa yang bisa terjadi ketika mesin gabungan berada di $q_1$ dan membaca $1$?",
+        "choices": [
+          {
+            "label": "Mungkin ada dua instruksi untuk pasangan $\\langle q_1, 1 \\rangle$, satu dari tiap mesin, sehingga mesin tak tahu harus memakai yang mana.",
+            "nextId": "t3",
+            "insight": "Benar. Gabungan seperti itu bukan lagi fungsi. Karena itu naskah mulai dengan menamai ulang keadaan $M'$ sampai $Q \\cap Q' = \\emptyset$."
+          },
+          {
+            "label": "Tidak ada masalah, karena kedua mesin tak pernah berjalan bersamaan.",
+            "nextId": "t3",
+            "insight": "Keduanya memang bergiliran, tetapi mesin hanya melihat nama keadaannya. Bila $q_1$ milik kedua mesin, ia tak bisa tahu sedang di babak siapa. Penamaan ulang memisahkan keduanya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sesudah keadaan $M'$ dinamai ulang, apa saja keadaan, abjad, dan keadaan awal mesin gabungan $M \\frown M'$?",
+        "choices": [
+          {
+            "label": "Keadaannya $Q \\cup Q'$, abjadnya $\\Sigma \\cup \\Sigma'$, dan keadaan awalnya $q_0$ milik $M$.",
+            "nextId": "t4",
+            "insight": "Tepat, sesuai langkah 2 sampai 4 naskah. Keadaan $q_0'$ tetap ada, tetapi bukan lagi tempat mesin dimulai."
+          },
+          {
+            "label": "Keadaannya $Q \\cup Q'$, abjadnya $\\Sigma \\cap \\Sigma'$, dan keadaan awalnya $q_0'$.",
+            "nextId": "t4",
+            "insight": "Dua hal perlu dibetulkan. Abjadnya gabungan $\\Sigma \\cup \\Sigma'$, supaya setiap simbol yang dipakai salah satu mesin tersedia. Keadaan awalnya $q_0$, karena $M$ yang berjalan lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang fungsi transisinya. Selama mesin di keadaan milik $Q$, instruksi siapa yang dipakai? Dan di keadaan milik $Q'$?",
+        "choices": [
+          {
+            "label": "Di $Q$ pakai $\\delta$, di $Q'$ pakai $\\delta'$.",
+            "nextId": "t5",
+            "insight": "Benar, itu dua baris pertama $\\delta''$. Yang tersisa adalah saat ketika $M$ mestinya berhenti."
+          },
+          {
+            "label": "Di mana pun pakai $\\delta'$, karena $M'$ yang menghasilkan keluaran akhir.",
+            "nextId": "t5",
+            "insight": "Bila begitu, babak $M$ tak pernah terjadi. Mesin gabungan memakai $\\delta$ selama di $Q$ dan $\\delta'$ selama di $Q'$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kapan $M$ mestinya berhenti, dan apa yang dilakukan mesin gabungan pada saat itu?",
+        "choices": [
+          {
+            "label": "Ketika di keadaan $q \\in Q$ ia membaca $\\sigma$ dan $\\delta(q, \\sigma)$ tak terdefinisi. Pada saat itu $\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$.",
+            "nextId": "t6",
+            "insight": "Tepat. Mesin gabungan tidak berhenti; ia masuk keadaan awal $M'$, menulis ulang $\\sigma$, dan tidak bergeser."
+          },
+          {
+            "label": "Ketika $M$ masuk keadaan $q_0'$, dan saat itu mesin gabungan berhenti sejenak.",
+            "nextId": "t6",
+            "insight": "$M$ tak mengenal $q_0'$. Ia berhenti ketika $\\delta(q, \\sigma)$ tak terdefinisi. Di saat itulah $\\delta''$ memberinya satu instruksi tambahan: $\\langle q_0', \\sigma, N \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mengapa instruksi tambahan itu menulis $\\sigma$ dan memakai arah $N$, bukan menulis $0$ dan bergeser ke kiri?",
+        "choices": [
+          {
+            "label": "Supaya isi pita dan posisi kepala tetap persis seperti saat $M$ akan berhenti. Hanya keadaannya yang berganti.",
+            "nextId": "t7",
+            "insight": "Benar. Serah terima tidak boleh mengusik hasil $M$; $M'$ menerima pita dan posisi kepala apa adanya."
+          },
+          {
+            "label": "Karena arah $N$ lebih cepat.",
+            "nextId": "t7",
+            "insight": "Bukan soal cepat. Menulis $\\sigma$ dan diam memastikan konfigurasinya tak berubah selain keadaannya, sehingga $M'$ benar-benar mulai dari apa yang ditinggalkan $M$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang pertanyaan yang sulit. $M'$ biasanya dirancang untuk mulai dengan kepala di petak $1$. Di mana kepala berada ketika $M$ berhenti?",
+        "choices": [
+          {
+            "label": "Kita tak tahu, kecuali $M$ berdisiplin. Mesin berdisiplin berhenti sambil membaca petak $1$.",
+            "nextId": "t8",
+            "insight": "Tepat, dan itulah peringatan naskah. Serah terima tidak memindahkan kepala, jadi posisi berhenti $M$ menentukan dari mana $M'$ mulai."
+          },
+          {
+            "label": "Selalu di petak $1$, karena di situlah mesin dimulai.",
+            "nextId": "t8",
+            "insight": "Mesin dimulai di petak $1$, tetapi bisa berhenti di mana saja. Mesin penjumlah, misalnya, berhenti di ujung kanan hasilnya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mari uji. Mesin penjumlah asli berhenti di $q_2$, membaca $0$ di ujung kanan hasilnya. Bila disambung begitu saja dengan pengganda, apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Pengganda masuk keadaan awalnya sambil membaca $0$; ia tak punya instruksi untuk itu, jadi mesin langsung berhenti tanpa menggandakan apa pun.",
+            "nextId": "t9",
+            "insight": "Benar. Untuk masukan $\\langle 1, 1 \\rangle$ mesin itu berhenti dengan $11$, bukan $1111$. Ini penelusuran pengayaan, tetapi menunjukkan mengapa peringatan naskah penting."
+          },
+          {
+            "label": "Pengganda akan berjalan ke kiri mencari coretan pertama.",
+            "nextId": "t9",
+            "insight": "Pengganda tak dirancang mencari ke kiri. Di keadaan awalnya ia hanya punya instruksi untuk $1$. Membaca $0$, ia berhenti seketika."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana naskah membetulkannya dalam contoh mesin $2(m+n)$?",
+        "choices": [
+          {
+            "label": "Penjumlah diubah: sesudah menghapus coretan terakhir, ia bergeser ke kiri sampai $\\triangleright$, lalu maju satu petak dan masuk $q_4$. Pengganda dinomori ulang mulai dari $q_4$.",
+            "nextId": "t10",
+            "insight": "Tepat. $\\delta(q_2,1) = \\langle q_3,0,L \\rangle$, $\\delta(q_3,1) = \\langle q_3,1,L \\rangle$, $\\delta(q_3,\\triangleright) = \\langle q_4,\\triangleright,R \\rangle$, lalu pengganda $q_4$ sampai $q_9$."
+          },
+          {
+            "label": "Pengganda diubah supaya mencari coretan pertama dari mana pun ia mulai.",
+            "nextId": "t10",
+            "insight": "Itu juga mungkin berhasil, tetapi naskah memilih jalan lain: penjumlahlah yang mengantar kepala pulang ke coretan pertama sebelum pengganda mulai."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang proposisinya. Bila $M$ dan $M'$ berdisiplin dan menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, apa yang dihitung $M \\frown M'$?",
+        "choices": [
+          {
+            "label": "$f' \\circ f$, yaitu $f'(f(n_1, \\dots, n_k))$, dan bila abjad pita keduanya sama, gandengannya juga berdisiplin.",
+            "nextId": "t11",
+            "insight": "Benar. Karena $M$ berhenti dengan keluaran $m = f(\\vec n)$ dan kepala di petak $1$, masuk ke $q_0'$ sama dengan memulai $M'$ pada masukan $m$, yang berhenti dengan $f'(m)$ di petak $1$."
+          },
+          {
+            "label": "$f \\circ f'$, karena $f$ ditulis lebih dulu.",
+            "nextId": "t11",
+            "insight": "Hati-hati dengan urutan. $M$ berjalan lebih dulu, jadi $f$ dikerjakan lebih dulu: $(f' \\circ f)(\\vec n) = f'(f(\\vec n))$. Dalam komposisi, yang dikerjakan lebih dulu ditulis paling kanan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir, naskah meminta mesin berdisiplin untuk $x + 2$ dari mesin berdisiplin $M$ untuk $x + 1$, dengan membangun $M \\frown M$. Langkah pertama apa yang tak boleh dilupakan?",
+        "choices": [
+          {
+            "label": "Menamai ulang keadaan salinan kedua, karena dua salinan yang sama pasti punya keadaan bernama sama.",
+            "nextId": "t12",
+            "insight": "Tepat. Sesudah itu, karena kedua salinan memakai abjad yang sama, proposisi menjamin $M \\frown M$ berdisiplin dan menghitung $(x + 1) + 1 = x + 2$."
+          },
+          {
+            "label": "Tidak perlu apa-apa, cukup jalankan $M$ dua kali.",
+            "nextId": "t12",
+            "insight": "Menjalankan dua kali dengan tangan memang memberi $x + 2$, tetapi yang diminta satu mesin. Untuk itu salinan kedua harus dinamai ulang dulu."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu cara menggabungkan dua mesin Turing: namai ulang keadaan $M'$ sampai $Q \\cap Q' = \\emptyset$, satukan keadaan dan abjad, mulai di $q_0$, dan serahkan pekerjaan dengan $\\langle q_0', \\sigma, N \\rangle$ tepat ketika $M$ akan berhenti. Engkau juga tahu mengapa posisi kepala penting, dan bahwa gandengan dua mesin berdisiplin menghitung $f' \\circ f$. Di bab berikutnya, mesin-mesin yang memeriksa mesin lain akan dirakit dengan cara ini."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ratna · Bengkel Pita Cibaduyut",
+    "authorHandle": "@ratna_relsepatu",
+    "authorBio": "Lulusan teknik manufaktur, pulang ke gang Cibaduyut. Merakit mesin pita kayu-kuningan di belakang bengkel sepatu Abah. Sepatu mah kudu sapasang.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Aku punya dua mesin pita yang masing-masing jalan mulus: Si Rangkai (menyatukan dua deret acuan) dan Si Kembar (menggandakan deret). Pesanan sepatu drumben dua regu butuh keduanya sebagai SATU mesin. Dua malam gagal, malam ketiga jalan. Utas tentang MENGGABUNGKAN MESIN TURING:",
+        "likes": "1,2 rb",
+        "reposts": "318"
+      },
+      {
+        "index": 2,
+        "text": "1/ Gagasannya: pita yang ditinggalkan mesin pertama saat berhenti = pita masukan mesin kedua. Rel nggak diangkat, acuan nggak disusun ulang. Mesin gabungannya ditulis M ⌢ M′.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\quad M' = \\langle Q', \\Sigma', q_0', \\delta' \\rangle \\;\\leadsto\\; M \\frown M'",
+        "likes": "487",
+        "reposts": "92"
+      },
+      {
+        "index": 3,
+        "text": "2/ Malam pertama: kugantung semua lempeng keadaan di satu cincin. Ternyata dua mesin sama-sama punya lempeng 0, 1, 2. Mesin bingung kartu siapa yang berlaku. Pelajaran: namai ulang keadaan mesin kedua dulu, sampai Q ∩ Q′ = ∅. Si Kembar kuukir ulang jadi 4 sampai 9.",
+        "formula": "Q \\cap Q' = \\emptyset",
+        "likes": "612",
+        "reposts": "130",
+        "reply": {
+          "handle": "@abah_odin_sapatu",
+          "displayName": "Abah Odin (akun dibuatkan cucu)",
+          "time": "4 jam lalu",
+          "text": "Dina hiji imah, budak teu meunang ngaran sarua. Dalam satu rumah anak tak boleh bernama sama."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Sisanya gampang: keadaan gabungan Q ∪ Q′, abjad Σ ∪ Σ′, mulai di q₀. Lalu fungsi transisinya. Di Q pakai δ, di Q′ pakai δ′, dan setiap kali mesin pertama nggak punya instruksi (mestinya berhenti), masuk q₀′ TANPA mengubah petak dan TANPA bergeser. Kusebut kartu serah terima.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle \\quad \\text{bila } q \\in Q,\\; \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "likes": "703",
+        "reposts": "171"
+      },
+      {
+        "index": 5,
+        "text": "4/ Malam kedua, uji 1 anak + 1 anak. Tujuh langkah, lampu menara nyala, rel cuma 2 acuan. Si Kembar dapat giliran tapi kepala lagi di petak KOSONG di ujung kanan. Keadaan awalnya cuma punya kartu buat acuan. Langsung berhenti. Kalau mesin pertama nggak berdisiplin, kepala belum tentu di petak 1.",
+        "formula": "\\langle \\triangleright 1100, 3, q_2 \\rangle \\leadsto \\langle \\triangleright 1100, 3, q_0' \\rangle",
+        "likes": "1,0 rb",
+        "reposts": "244",
+        "reply": {
+          "handle": "@imas_drumben",
+          "displayName": "Bu Imas · Pelatih Drumben",
+          "time": "3 jam lalu",
+          "text": "Jadi waktu itu sepatunya cuma sebelah-sebelah, Teh?",
+          "nestedReply": {
+            "handle": "@ratna_relsepatu",
+            "displayName": "Ratna · Bengkel Pita Cibaduyut",
+            "time": "3 jam lalu",
+            "text": "Belum sempat dipotong, Bu, tenang Itu baru uji."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Perbaikannya persis seperti di naskah: Si Rangkai habis mengangkat acuan terakhir nggak berhenti, tapi jalan ke kiri sampai ganjal ujung (▷), maju satu petak, lalu gantung lempeng 4 = lempeng awal Si Kembar. Uji ulang: 29 langkah, 4 acuan. Pesanan asli 14 + 9 anak → 46 acuan.",
+        "formula": "\\delta(q_2,1) = \\langle q_3,0,L\\rangle,\\; \\delta(q_3,1) = \\langle q_3,1,L\\rangle,\\; \\delta(q_3,\\triangleright) = \\langle q_4,\\triangleright,R\\rangle",
+        "likes": "856",
+        "reposts": "203"
+      },
+      {
+        "index": 7,
+        "text": "6/ Teoremanya (proposisi di naskah): kalau M dan M′ sama-sama berdisiplin dan menghitung f dan f′, maka M ⌢ M′ menghitung f′ ∘ f, dan kalau abjad pitanya sama, M ⌢ M′ juga berdisiplin. Hasil mesin pertama mulai di petak 1 = pagi biasa buat mesin kedua. Catatan jujur: hasil gandenganku belum rapat kiri, karena Si Kembar sendiri belum berdisiplin.",
+        "formula": "M \\frown M' \\text{ menghitung } f' \\circ f",
+        "likes": "934",
+        "reposts": "226"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus dari keponakanku (10 th): Si Tambah Satu digandeng sama kembarannya = tambah dua. Lempeng salinan kedua diukir ulang dulu, tentu. Itu juga latihan di naskah: M ⌢ M untuk x + 2. Bagian berikutnya: varian mesin Turing, lalu di bab depan, mesin yang memeriksa mesin lain. Rak kartuku siap.",
+        "formula": "M \\frown M \\text{ menghitung } x + 2",
+        "likes": "1,1 rb",
+        "reposts": "287"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Bengkel Pita di gang Cibaduyut.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang ditinggalkan mesin pertama adalah yang diterima mesin kedua.",
+        "resonance": "Konfigurasi pita sesudah $M$ berhenti menjadi konfigurasi masukan $M'$ dalam $M \\frown M'$."
+      },
+      {
+        "number": "02",
+        "text": "Dalam satu rumah, dua anak tak boleh bernama sama.",
+        "resonance": "Keadaan $M'$ dinamai ulang sampai $Q \\cap Q' = \\emptyset$."
+      },
+      {
+        "number": "03",
+        "text": "Serah terima yang baik tidak menyentuh apa-apa selain giliran.",
+        "resonance": "$\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$: simbol ditulis ulang, kepala diam, hanya keadaan yang berganti."
+      },
+      {
+        "number": "04",
+        "text": "Pekerjaan yang diserahkan di ujung yang salah membuat penerimanya berhenti sebelum bekerja.",
+        "resonance": "Kecuali $M$ berdisiplin, kepala belum tentu di petak $1$; penjumlah asli yang disambung begitu saja menghentikan pengganda seketika."
+      },
+      {
+        "number": "05",
+        "text": "Antar pulang dulu, baru serahkan.",
+        "resonance": "$q_2 \\to q_3 \\to q_4$: kepala bergeser ke kiri sampai $\\triangleright$, lalu maju satu petak."
+      },
+      {
+        "number": "06",
+        "text": "Satu keadaan bisa menjadi akhir yang satu dan awal yang lain.",
+        "resonance": "Dalam contoh naskah, $q_4$ adalah tujuan akhir babak penjumlah dan keadaan awal babak pengganda."
+      },
+      {
+        "number": "07",
+        "text": "Dua yang tahu adab, digabungkan, tetap tahu adab.",
+        "resonance": "Bila $M$ dan $M'$ berdisiplin, $M \\frown M'$ menghitung $f' \\circ f$, dan berdisiplin bila abjad pita keduanya sama."
+      },
+      {
+        "number": "08",
+        "text": "Yang dikerjakan lebih dulu ditulis paling akhir.",
+        "resonance": "$(f' \\circ f)(\\vec n) = f'(f(\\vec n))$: $f$ milik mesin pertama, tetapi ditulis di kanan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Lima Tahun Sepasang-sepasang",
+    "subtitle": "Catatan batin seorang tukang sepatu tua pada malam ketika cucunya menggabungkan dua mesin pita di ruang belakang rumah, di gang Cibaduyut",
+    "paragraphs": [
+      "Lem ini sudah terlalu kental, mesti diencerkan sedikit besok pagi, dan acuan nomor tiga puluh dua itu dempulnya retak lagi, sudah tiga kali kutambal, dan di belakang sana Ratna masih bekerja dengan cincin kuningannya, tadi lempengnya bertabrakan katanya, dua lempeng bernomor sama, aku tertawa karena teringat dulu waktu Mang Ujeng dan Mang Ujang kerja bersamaku, nama mereka hampir sama, setiap kupanggil dua-duanya menoleh, akhirnya kupanggil yang satu Ujeng Pola dan yang satu Ujang Sol, sama saja dengan yang dikerjakan Ratna, menggosok angka lama dan mengukir angka baru, supaya setiap panggilan hanya dijawab satu orang.",
+      "Mesin itu menyala tujuh langkah lalu berhenti, lampunya menyala di atap, kulihat dari tangga, dan aku tahu sebelum Ratna bilang, karena aku juga pernah begitu, menitipkan sepatu setengah jadi kepada tukang jahit dengan menaruhnya di ujung meja, bukan di depannya, lalu ia mengira tak ada pekerjaan dan pulang, Bapak dulu memarahiku, katanya titip pekerjaan itu di depan yang menerima, jangan di pojok, jangan di belakang punggungnya, dan sekarang mesin cucuku belajar hal yang sama, kereta kepalanya harus pulang dulu ke ganjal ujung lalu maju satu petak, baru Si Kembar boleh membuka mata.",
+      "Empat puluh enam acuan berjajar di rel itu, dan dua puluh empat petak di depannya kosong, Ratna menulis sesuatu di bukunya, katanya hasilnya belum rapat kiri, aku tak sepenuhnya mengerti tapi aku mengerti tukang yang belum tahu adab, sepatunya jadi tapi mejanya berantakan, tukang berikutnya harus mencari-cari dulu, sedangkan tukang yang tahu adab menyerahkan pekerjaan di tempat yang sudah disepakati, dan kalau dua-duanya tahu adab, gabungannya juga tahu adab, itu saja sebenarnya ilmunya, sepatu pertama yang kubuat dulu cuma sebelah karena kulitnya habis, masih kusimpan di lemari, mungkin besok kuperlihatkan pada Ujang, supaya ia tahu, sepatu mah kudu sapasang, dan pekerjaan baru selesai kalau diserahkan dengan benar."
+    ]
+  },
+  "song": {
+    "title": "Sapasang",
+    "artist": "Grup Kacapi Gang Cibaduyut",
+    "album": "Almanak Mesin Turing · Lagu Kedelapan",
+    "tempo": "92 BPM · Pop Sunda dengan kacapi dan suling",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/menggabungkan-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di gang sempit Cibaduyut pagi,",
+          "palu mengetuk, lem menghangat lagi,",
+          "dua mesin di ruang belakang,",
+          "satu merangkai, satu mengganda pasang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lempeng kuningan nomornya kembar,",
+          "kartu tertukar, mesin pun nanar,",
+          "kikir kecil mengukir yang baru,",
+          "empat sampai sembilan, tak lagi ragu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Sapasang, sapasang, kiri dan kanan,",
+          "yang satu selesai, yang lain mulai,",
+          "serahkan di pangkal, jangan di ujung jalan,",
+          "biar pekerjaan sampai ke tepi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tujuh langkah, lampu menyala,",
+          "dua acuan, mestinya empat semua,",
+          "kepala menunggu di petak kosong,",
+          "yang kedua berhenti, tangannya lowong."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pulanglah dulu ke ganjal kayu,",
+          "majulah satu, di situ menunggu,",
+          "dua yang tahu adab bergandeng tangan,",
+          "tetap beradab dalam gandengan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Empat puluh enam berjajar di rel,", "sapasang, sapasang, lampu pun padam pelan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai pop Sunda yang hangat: kacapi siter memetik pola berulang seperti kereta kepala yang bolak-balik di atas rel, suling bambu memimpin melodi, dan kendang kecil menandai setiap akhir baris. Bait 1 dan 2 dinyanyikan ringan seperti orang bercerita di teras. Reff naik setengah oktaf, dan pada kata \"sapasang\" dua suara bernyanyi bersahutan, satu di kiri, satu di kanan, seperti sepasang sepatu. Bait 3 memperlambat kendang pada baris \"tujuh langkah, lampu menyala\" dan berhenti sejenak sesudahnya. Bridge hampir tanpa iringan, hanya kacapi yang memetik turun lalu naik satu nada, seperti kepala yang pulang ke ganjal lalu maju satu petak. Outro ditutup suling panjang yang perlahan memudar, seperti lampu menara yang padam."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rel Bengkel Pita dan Serah Terima di Pangkalnya",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari gang sempit di Cibaduyut ke ruang belakang sebuah bengkel sepatu, lalu merasakan bagaimana dua mesin pita menjadi satu tanpa saling mengganggu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Gang yang Berbau Lem dan Kulit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan pelan di gang sempit pada sore hari. Dari jendela-jendela terdengar ketuk palu kecil dan dengung mesin jahit. Udara berbau kulit dan lem hangat. Di ujung gang, sebuah pintu terbuka ke ruangan penuh acuan kayu yang berjajar di rak. Tariklah napas, dan sadari bahwa setiap sepatu di sini lahir dari banyak tangan yang bekerja bergantian.",
+        "sensoryCue": "Rasakan bau lem hangat dan dengar ketuk palu yang berirama.",
+        "image": "/images/menggabungkan-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Masalah rumit dikerjakan dalam tahap-tahap oleh mesin-mesin sederhana yang lalu digabungkan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Rel Berpetak di Ruang Belakang",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke ruang belakang. Sepanjang dinding membentang rel kayu yang dibagi menjadi petak-petak sama besar. Di ujung kirinya ada ganjal kayu berukir. Di atas rel, sebuah kereta kecil dari kuningan dan rotan diam menunggu. Bayangkan deret acuan di rel itu: beberapa acuan, satu petak kosong, beberapa acuan lagi.",
+        "sensoryCue": "Usaplah permukaan rel yang halus dan rasakan alur di antara petak-petaknya.",
+        "conceptAnchor": "Pita dengan $\\triangleright$ di petak $0$ dan masukan $1^n\\,0\\,1^m$ mulai di petak $1$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lempeng yang Diukir Ulang",
+        "durationSeconds": 40,
+        "prompt": "Di depan mesin tergantung cincin berisi lempeng-lempeng kuningan bernomor. Bayangkan kau memegang lempeng-lempeng mesin kedua, yang nomornya sama dengan lempeng mesin pertama. Dengan kikir kecil, kau menghapus angka lama dan mengukir angka baru, satu per satu, sampai tak ada dua lempeng yang bernomor sama di cincin itu.",
+        "sensoryCue": "Rasakan dinginnya kuningan dan getar halus kikir di jarimu.",
+        "conceptAnchor": "Keadaan $M'$ dinamai ulang sehingga $Q \\cap Q' = \\emptyset$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kereta yang Pulang ke Pangkal",
+        "durationSeconds": 45,
+        "prompt": "Kereta kepala mulai bergerak. Ia mengisi petak kosong, berjalan ke ujung, mengangkat satu acuan. Lalu, alih-alih berhenti, ia berjalan pulang, pelan, melewati semua acuan, sampai menyentuh ganjal ujung. Ia maju satu petak dan berhenti di depan acuan pertama. Di depan mesin, seseorang mengganti lempeng yang tergantung. Tak ada yang lain berubah.",
+        "sensoryCue": "Dengarkan derit roda kecil yang menjauh lalu mendekat, dan bunyi klik lempeng yang diganti.",
+        "conceptAnchor": "Kepala diantar ke petak $1$; pergantian keadaan ke awal mesin kedua tidak mengubah pita maupun posisi kepala, seperti $\\langle q_0', \\sigma, N \\rangle$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu di Atap",
+        "durationSeconds": 45,
+        "prompt": "Mesin kedua kini bekerja dari acuan pertama, mengangkat satu dan menaruh dua, berulang-ulang. Kau tak perlu menghitung. Ketika pekerjaan selesai, lampu kecil di atap menyala, memantul di genting-genting gang. Di rel berjajar acuan untuk setiap sepatu, kiri dan kanan. Hembuskan napas pelan, dan rasakan tenangnya pekerjaan yang diserahkan dengan benar.",
+        "sensoryCue": "Lihat cahaya lampu kekuningan di atap dan rasakan hangatnya di wajahmu.",
+        "conceptAnchor": "Gandengan dua mesin berdisiplin berhenti dengan keluaran $f'(f(\\vec n))$, sambil membaca petak $1$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang menggabungkan mesin Turing: apa arti $M \\frown M'$, mengapa keadaan harus dinamai ulang, cara membaca fungsi transisi $\\delta''$, peringatan tentang posisi kepala, contoh penjumlah dan pengganda, proposisi tentang gandengan mesin berdisiplin, jebakan-jebakan yang lazim, dan hubungannya dengan bab-bab lain.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan menggabungkan dua mesin Turing?",
+        "answer": "Membuat satu mesin Turing $M \\frown M'$ yang menjalankan $M$, lalu menjalankan $M'$ pada pita yang ditinggalkan $M$. Konfigurasi pita sesudah $M$ berhenti menjadi konfigurasi masukan bagi $M'$.",
+        "formula": "M \\frown M'"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita perlu menggabungkan mesin?",
+        "answer": "Untuk membangun mesin yang rumit dari bagian-bagian sederhana. Naskah mencatat bahwa setiap masalah yang bisa dipecahkan dengan bahasa pemrograman modern juga bisa dipecahkan dengan mesin Turing, dan cara wajarnya adalah memecah masalah menjadi tahap-tahap. Gagasan ini juga penting untuk masalah penghentian di bab berikutnya."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa saja lima langkah membangun M ⌢ M′?",
+        "answer": "(1) Namai ulang keadaan $M'$ sampai $Q \\cap Q' = \\emptyset$. (2) Keadaannya $Q \\cup Q'$. (3) Abjadnya $\\Sigma \\cup \\Sigma'$. (4) Keadaan awalnya $q_0$. (5) Fungsi transisinya $\\delta''$, yang memakai $\\delta$ di $Q$, $\\delta'$ di $Q'$, dan $\\langle q_0', \\sigma, N \\rangle$ ketika $M$ akan berhenti.",
+        "formula": "\\langle Q \\cup Q', \\Sigma \\cup \\Sigma', q_0, \\delta'' \\rangle"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa isi proposisi di bagian ini?",
+        "answer": "Bila $M$ dan $M'$ berdisiplin dan menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, maka $M \\frown M'$ menghitung $f' \\circ f$, dan berdisiplin bila abjad pita keduanya sama.",
+        "formula": "M \\frown M' \\text{ menghitung } f' \\circ f"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca δ″?",
+        "answer": "Tiga baris: bila $q \\in Q$ dan $\\delta(q, \\sigma)$ terdefinisi, $\\delta''(q, \\sigma) = \\delta(q, \\sigma)$; bila $q \\in Q'$, $\\delta''(q, \\sigma) = \\delta'(q, \\sigma)$; bila $q \\in Q$ dan $\\delta(q, \\sigma)$ tak terdefinisi, $\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle$. Baris pertama dan ketiga sama-sama untuk $q \\in Q$, dibedakan oleh terdefinisi atau tidaknya $\\delta(q, \\sigma)$.",
+        "formula": "\\delta''(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ terdefinisi} \\\\ \\delta'(q, \\sigma) & \\text{bila } q \\in Q' \\\\ \\langle q_0', \\sigma, N \\rangle & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi} \\end{cases}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang ⌢ di sini?",
+        "answer": "Dalam bagian ini, $M \\frown M'$ adalah nama mesin gandengan. Lambang yang sama dipakai di tempat lain untuk penyambungan untaian, misalnya $\\triangleright \\frown I \\frown 0$ dalam konfigurasi awal. Keduanya mirip gagasannya, yaitu menaruh sesuatu sesudah sesuatu, tetapi yang satu tentang mesin, yang lain tentang untaian simbol.",
+        "formula": "M \\frown M' \\quad\\text{vs}\\quad \\triangleright \\frown I \\frown 0"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa instruksi serah terima ditulis ⟨q₀′, σ, N⟩?",
+        "answer": "Karena ia tidak boleh mengubah apa pun selain keadaan. Menulis $\\sigma$ berarti petak itu tetap berisi simbol yang sama, dan arah $N$ berarti kepala tidak bergeser. Jadi isi pita dan posisi kepala tepat seperti saat $M$ akan berhenti.",
+        "formula": "\\langle q_0', \\sigma, N \\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana urutan dalam f′ ∘ f?",
+        "answer": "$(f' \\circ f)(\\vec n) = f'(f(\\vec n))$: $f$ dikerjakan lebih dulu, lalu $f'$. Itu sesuai urutan mesin: $M$ yang menghitung $f$ berjalan lebih dulu dalam $M \\frown M'$. Di naskah, makro komposisi mencantumkan $f$ dulu lalu $f'$, tetapi artinya tetap $f' \\circ f$.",
+        "formula": "(f' \\circ f)(\\vec n) = f'(f(\\vec n))"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa f′ harus berargumen satu sedangkan f boleh berargumen k?",
+        "answer": "Mesin berdisiplin yang menghitung $f$ berhenti dengan satu blok $1^m$ yang dimulai di petak $1$. Itu adalah masukan untuk fungsi berargumen satu. Sebaliknya, $M$ sendiri menerima masukan biasa $1^{n_1} 0 \\cdots 0 1^{n_k}$, jadi $f$ boleh berargumen $k$.",
+        "formula": "f\\colon \\mathbb{N}^k \\to \\mathbb{N}, \\quad f'\\colon \\mathbb{N} \\to \\mathbb{N}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah langkah penamaan ulang dilewati bila kedua mesin kebetulan tidak punya keadaan bernama sama?",
+        "answer": "Boleh; yang dituntut hanya $Q \\cap Q' = \\emptyset$. Bila itu sudah benar, penamaan ulang tak perlu. Tetapi untuk $M \\frown M$, dua salinan mesin yang sama, keadaannya pasti bernama sama, jadi salinan kedua wajib dinamai ulang.",
+        "formula": "Q \\cap Q' = \\emptyset"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah serah terima memindahkan kepala ke petak 1?",
+        "answer": "Tidak. Serah terima memakai arah $N$, jadi kepala tetap di tempat $M$ berhenti. Karena itu naskah memperingatkan: kecuali $M$ berdisiplin, kepala belum tentu membaca petak $1$, padahal $M'$ biasanya dirancang untuk mulai di sana."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila mesin penjumlah asli digabung begitu saja dengan pengganda?",
+        "answer": "Ini pengayaan. Penjumlah asli berhenti di $q_2$ sambil membaca $0$ di ujung kanan hasilnya. Serah terima memasukkan mesin ke keadaan awal pengganda di petak kosong itu. Keadaan awal pengganda tak punya instruksi untuk $0$, jadi mesin langsung berhenti. Untuk masukan $\\langle 1, 1 \\rangle$ keluarannya $11$, bukan $1111$.",
+        "formula": "\\langle \\triangleright 1100, 3, q_0' \\rangle"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah mesin gabungan pada contoh naskah menghitung fungsi 2(m + n)?",
+        "answer": "Ia berhenti dengan satu blok $2(m+n)$ coretan, seperti kata naskah. Tetapi blok itu didahului petak kosong, warisan pengganda, dan kepala berhenti di petak $n + m + 1$. Menurut definisi keluaran, untuk $n + m \\geq 1$ keluarannya $0^{n+m+1} 1^{2(n+m)}$. Jadi dalam arti ketat, seperti pengganda yang belum menghitung $2x$, mesin ini belum menghitung $2(m+n)$ dan tidak berdisiplin.",
+        "formula": "0^{n+m+1} 1^{2(n+m)}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan langkah-langkah ini dalam cerita Cibaduyut?",
+        "answer": "Rel berpetak adalah pita, acuan kayu adalah coretan $1$, kereta kepala adalah kepala baca-tulis, lempeng kuningan adalah keadaan, dan rak kartu adalah $\\delta$. Mengukir ulang lempeng Si Kembar adalah penamaan ulang; kartu serah terima bertepi emas adalah baris ketiga $\\delta''$; jalan pulang ke ganjal ujung adalah instruksi $q_2 \\to q_3 \\to q_4$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa analogi tukang yang tahu adab cocok untuk mesin berdisiplin?",
+        "answer": "Keempat syarat mesin berdisiplin adalah adab serah terima: satu keadaan berhenti yang disepakati, menyerahkan pekerjaan di petak $1$, tidak menghapus $\\triangleright$, dan tidak bergeser ke kiri dari petak $0$. Tukang yang mematuhinya bisa digandeng dengan tukang lain tanpa kejutan, persis isi proposisi."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti proposisi berjalan?",
+        "answer": "Karena $M$ berdisiplin, saat ia berhenti dengan keluaran $m = f(n_1, \\dots, n_k)$, kepala membaca petak $1$. Serah terima menghasilkan konfigurasi yang berperilaku seperti konfigurasi awal $M'$ untuk masukan $1^m$. Maka mesin berhenti dengan keluaran $f'(m)$, lagi-lagi di petak $1$. Bila abjad pita keduanya sama, syarat berdisiplin lainnya juga terpenuhi: satu-satunya keadaan berhenti adalah milik $M'$, dan tak ada babak yang menghapus $\\triangleright$ atau bergeser ke kiri dari petak $0$.",
+        "formula": "\\langle \\triangleright 1^m 0^j, 1, q_0' \\rangle \\leadsto \\cdots \\leadsto \\langle \\triangleright 1^{f'(m)} 0^{j'}, 1, h' \\rangle"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana menjawab latihan x + 2?",
+        "answer": "Ambil mesin berdisiplin $M$ untuk $x + 1$, misalnya $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, L \\rangle$, $\\delta(q_1, \\triangleright) = \\langle h, \\triangleright, R \\rangle$. Namai ulang salinan kedua menjadi $q_2, q_3, h'$, lalu bentuk $M \\frown M$. Kedua salinan memakai abjad yang sama, jadi menurut proposisi hasilnya berdisiplin dan menghitung $x + 2$.",
+        "formula": "(s \\circ s)(x) = x + 2"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bisakah lebih dari dua mesin digabungkan?",
+        "answer": "Bisa. $M \\frown M'$ sendiri mesin Turing, jadi bisa digandeng lagi: $(M \\frown M') \\frown M''$. Bila semuanya berdisiplin, memakai abjad pita yang sama, dan fungsi-fungsi sesudah yang pertama berargumen satu, proposisi yang diterapkan berulang memberi mesin berdisiplin yang menghitung komposisi semuanya.",
+        "formula": "(M \\frown M') \\frown M''"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan komposisi di bab Fungsi Rekursif?",
+        "answer": "Di Bab 29 komposisi adalah salah satu cara membentuk fungsi rekursif primitif. Proposisi di sini menunjukkan bahwa fungsi terhitung-Turing juga tertutup di bawah satu bentuk komposisi, yaitu $f' \\circ f$ dengan $f'$ berargumen satu, dan cara mesin pita mewujudkannya adalah dengan menyerahkan pita dari satu mesin ke mesin berikutnya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah berkata gagasan ini penting untuk masalah penghentian?",
+        "answer": "Bukti ketakterputusan masalah penghentian untuk mesin Turing di bab berikutnya membangun mesin dari mesin lain, misalnya mesin yang menjalankan mesin hipotetis lalu berbuat sebaliknya. Kamu sudah bertemu masalah penghentian versi fungsi rekursif di Bab 30; di Bab 32 rakitan mesin seperti itu memerlukan cara menggabungkan mesin yang dipelajari di sini."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang menggabungkan mesin Turing, bagian dari bab Turing Machine Computations di Open Logic: penjelasan mengapa mesin perlu digabungkan, lima langkah membangun $M \\frown M'$ beserta fungsi transisi $\\delta''$, peringatan tentang posisi kepala, contoh gabungan mesin penjumlah dan pengganda, proposisi tentang gandengan mesin berdisiplin beserta buktinya, dan latihan $x + 2$. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, mengapa penamaan ulang perlu, mengapa serah terima diam di tempat, penjumlah asli yang disambung begitu saja, penelusuran lengkap, keluaran yang tidak rapat kiri, tautan ke bab Fungsi Rekursif, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Menggabungkan Mesin Turing",
+        "body": "Contoh-contoh mesin Turing yang sudah kita lihat sejauh ini cukup sederhana sifatnya. Tetapi sebenarnya, setiap masalah yang bisa dipecahkan dengan bahasa pemrograman modern apa pun juga bisa dipecahkan dengan mesin Turing. Untuk membangun mesin Turing yang lebih rumit, penting untuk meyakinkan diri bahwa kita bisa menggabungkannya, sehingga kita bisa membangun mesin untuk memecahkan masalah yang lebih rumit dengan memecah prosedurnya menjadi bagian-bagian yang lebih sederhana. Bila kita bisa menemukan cara alami untuk memecah sebuah masalah rumit menjadi bagian-bagian penyusunnya, kita bisa menangani masalah itu dalam beberapa tahap, membuat beberapa mesin Turing sederhana lalu menggabungkannya menjadi satu mesin yang bisa memecahkan masalah itu. Hal ini terutama penting ketika menangani masalah penghentian di bab berikutnya."
+      },
+      {
+        "kind": "defn",
+        "title": "Konstruksi M ⌢ M′ (terjemahan naskah)",
+        "body": "Bagaimana kita menggabungkan mesin Turing $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ dan $M' = \\langle Q', \\Sigma', q_0', \\delta' \\rangle$? Sekarang kita memakai konfigurasi pita sesudah $M$ berhenti sebagai konfigurasi masukan bagi satu jalannya mesin $M'$. Untuk mendapat satu mesin Turing tunggal $M \\frown M'$ yang melakukan ini, lakukan yang berikut:\n1. Nomori ulang (atau beri label ulang) semua keadaan $Q'$ milik $M'$ sehingga $M$ dan $M'$ tidak punya keadaan bersama ($Q \\cap Q' = \\emptyset$).\n2. Keadaan $M \\frown M'$ adalah $Q \\cup Q'$.\n3. Abjad pitanya adalah $\\Sigma \\cup \\Sigma'$.\n4. Keadaan awalnya adalah $q_0$.\n5. Fungsi transisinya adalah fungsi $\\delta''$ yang diberikan oleh rumus di bawah.",
+        "formula": "\\delta''(q, \\sigma) = \\begin{cases} \\delta(q, \\sigma) & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ terdefinisi} \\\\ \\delta'(q, \\sigma) & \\text{bila } q \\in Q' \\\\ \\langle q_0', \\sigma, N \\rangle & \\text{bila } q \\in Q \\text{ dan } \\delta(q, \\sigma) \\text{ tak terdefinisi} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Cara Kerja Mesin Gandengan (terjemahan naskah)",
+        "body": "Mesin yang dihasilkan memakai instruksi $M$ ketika berada di keadaan $q \\in Q$, dan instruksi $M'$ ketika berada di keadaan $q \\in Q'$. Ketika ia berada di keadaan $q \\in Q$ dan membaca simbol $\\sigma$ yang tidak punya transisi di $M$ (yaitu, $M$ akan berhenti), ia masuk keadaan awal $M'$ (dan membiarkan isi pita serta posisi kepala seperti adanya).\nPerhatikan bahwa kecuali mesin $M$ berdisiplin, kita tidak tahu di mana kepala pita berada ketika $M$ berhenti, sehingga konfigurasi berhenti $M$ tidak harus membuat kepala membaca petak $1$. Saat menggabungkan mesin, penting untuk mengingat hal ini."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Menggabungkan Mesin (terjemahan naskah)",
+        "body": "Kita akan merancang sebuah mesin yang, bila dimulai pada masukan berupa dua blok $1$ sepanjang $n$ dan $m$, berhenti dengan satu blok $2(m+n)$ buah $1$ di pita. Untuk membangun mesin ini, kita bisa menggabungkan dua mesin yang sudah kita kenal: mesin penjumlah dan mesin pengganda. Kita mulai dengan menggambar diagram keadaan mesin penjumlah:\n$\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$, $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$, $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$.\nAlih-alih berhenti di keadaan $q_2$, kita ingin melanjutkan kerja untuk menggandakan keluarannya. Ingat bahwa mesin pengganda menghapus coretan pertama masukan dan menulis dua coretan di keluaran yang terpisah. Mari tambahkan instruksi untuk memastikan kepala pita membaca coretan pertama keluaran mesin penjumlah:\n$\\delta(q_2, 1) = \\langle q_3, 0, L \\rangle$, $\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, \\triangleright) = \\langle q_4, \\triangleright, R \\rangle$.\nSekarang mudah menggandakan masukan: yang perlu kita lakukan hanyalah menyambungkan mesin pengganda ke keadaan $q_4$. Ini menuntut penamaan ulang keadaan mesin pengganda sehingga dimulai di $q_4$, bukan $q_0$; dengan begitu kita tidak berakhir dengan dua keadaan awal. Diagram akhirnya (gabungan mesin penjumlah dan pengganda) memuat juga:\n$\\delta(q_4, 1) = \\langle q_5, 0, R \\rangle$, $\\delta(q_5, 1) = \\langle q_5, 1, R \\rangle$, $\\delta(q_5, 0) = \\langle q_6, 0, R \\rangle$, $\\delta(q_6, 1) = \\langle q_6, 1, R \\rangle$, $\\delta(q_6, 0) = \\langle q_7, 1, R \\rangle$, $\\delta(q_7, 0) = \\langle q_7, 1, L \\rangle$, $\\delta(q_7, 1) = \\langle q_8, 1, L \\rangle$, $\\delta(q_8, 1) = \\langle q_8, 1, L \\rangle$, $\\delta(q_8, 0) = \\langle q_9, 0, L \\rangle$, $\\delta(q_9, 1) = \\langle q_9, 1, L \\rangle$, $\\delta(q_9, 0) = \\langle q_4, 0, R \\rangle$.",
+        "formula": "1^n\\,0\\,1^m \\;\\longmapsto\\; \\text{satu blok } 1^{2(m+n)}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (terjemahan naskah)",
+        "body": "Bila $M$ dan $M'$ berdisiplin dan masing-masing menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ dan $f'\\colon \\mathbb{N} \\to \\mathbb{N}$, maka $M \\frown M'$ menghitung $f' \\circ f$, dan berdisiplin bila abjad pita keduanya sama.",
+        "formula": "M \\frown M' \\text{ menghitung } f' \\circ f; \\quad \\Sigma = \\Sigma' \\Rightarrow M \\frown M' \\text{ berdisiplin}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Karena $M$ berdisiplin, ketika ia berhenti dengan keluaran $f(n_1, \\dots, n_k) = m$, kepala membaca petak $1$. Bila sekarang kita masuk keadaan awal $M'$, mesin akan berhenti dengan keluaran $f'(m)$, lagi-lagi membaca petak $1$. Bila abjad pitanya sama, syarat-syarat lain definisi mesin berdisiplin juga terpenuhi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan (terjemahan naskah)",
+        "body": "Berikan mesin Turing berdisiplin yang menghitung $f(x) = x + 2$ dengan mengambil mesin $M$ dari latihan mesin berdisiplin untuk $f(x) = x + 1$ lalu membangun $M \\frown M$.",
+        "formula": "M \\frown M"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$: mesin dengan keadaan $Q$, abjad $\\Sigma$, keadaan awal $q_0$, fungsi transisi parsial $\\delta$. Tanda aksen menandai mesin kedua: $Q'$, $\\Sigma'$, $q_0'$, $\\delta'$. Dua aksen pada $\\delta''$ menandai fungsi transisi mesin gandengan.\n$\\triangleright$ adalah simbol awal di petak $0$, $0$ simbol kosong, $1$ coretan. Arah $L$, $R$, $N$ berarti kiri, kanan, dan diam. $1^n$ adalah blok $n$ coretan.\n$f' \\circ f$ adalah komposisi: kerjakan $f$ dulu, lalu $f'$. Tanda $\\leadsto$ kita pakai untuk satu atau beberapa langkah komputasi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Penamaan Ulang Perlu",
+        "body": "Fungsi transisi memetakan setiap pasangan keadaan-simbol ke paling banyak satu instruksi. Bila sebuah keadaan $q$ ada di $Q$ dan di $Q'$, pasangan $\\langle q, \\sigma \\rangle$ bisa mendapat instruksi dari $\\delta$ dan dari $\\delta'$ sekaligus, dan rumus $\\delta''$ tidak lagi mendefinisikan sebuah fungsi. Lebih buruk lagi, mesin yang sedang di babak $M'$ bisa tiba-tiba memakai instruksi $M$.\nPenamaan ulang tidak mengubah apa yang dikerjakan $M'$: mengganti nama keadaan secara satu-satu tidak mengubah konfigurasi lain mana pun selain nama keadaannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Serah Terima Diam di Tempat",
+        "body": "Instruksi $\\langle q_0', \\sigma, N \\rangle$ menulis ulang simbol yang sedang dibaca dan tidak menggeser kepala. Dalam bahasa konfigurasi: bila $M$ akan berhenti di $\\langle C, m, q \\rangle$, mesin gandengan melangkah ke $\\langle C, m, q_0' \\rangle$. Isi pita $C$ dan posisi $m$ sama persis.\nInilah yang membuat kalimat naskah tepat: konfigurasi pita sesudah $M$ berhenti adalah konfigurasi masukan bagi $M'$. Ada satu langkah tambahan dalam hitungan langkah, tetapi tidak ada perubahan pada pita.",
+        "formula": "\\langle C, m, q \\rangle \\leadsto \\langle C, m, q_0' \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Penjumlah Asli yang Disambung Begitu Saja",
+        "body": "Penelusuran ini pengayaan. Gabungkan penjumlah asli (keadaan $q_0, q_1, q_2$) dengan pengganda yang dinomori ulang, memakai $\\delta''$ apa adanya, dan jalankan pada masukan $101$, yaitu pita awal $\\triangleright 1010$.\nLangkah 1 sampai 6 adalah penjumlah: sampai di $\\langle \\triangleright 1100, 3, q_2 \\rangle$. Langkah 7: $\\delta(q_2, 0)$ tak terdefinisi, jadi mesin masuk keadaan awal pengganda di petak $3$ yang berisi $0$. Keadaan awal pengganda hanya punya instruksi untuk $1$, jadi mesin gandengan berhenti dengan keluaran $11$.\nMasalahnya bukan pada $\\delta''$, melainkan pada posisi kepala. Inilah isi peringatan naskah.",
+        "formula": "\\langle \\triangleright 1010, 1, q_0 \\rangle \\leadsto^{6} \\langle \\triangleright 1100, 3, q_2 \\rangle \\leadsto \\langle \\triangleright 1100, 3, q_0' \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Penelusuran Lengkap pada ⟨1, 1⟩",
+        "body": "Mesin gandengan dari contoh naskah, dimulai pada $\\langle \\triangleright 1010, 1, q_0 \\rangle$. Kita tulis konfigurasi sebagai pita, posisi kepala, keadaan.\nBabak penjumlah: $(\\triangleright 1010, 1, q_0)$, $(\\triangleright 1010, 2, q_0)$, $(\\triangleright 1110, 2, q_1)$, $(\\triangleright 1110, 3, q_1)$, $(\\triangleright 1110, 4, q_1)$, $(\\triangleright 1110, 3, q_2)$, $(\\triangleright 1100, 2, q_3)$, $(\\triangleright 1100, 1, q_3)$, $(\\triangleright 1100, 0, q_3)$, $(\\triangleright 1100, 1, q_4)$.\nBabak pengganda, putaran pertama: coretan di petak $1$ dihapus, $q_5$ melewati petak $2$ dan pemisah di petak $3$, $q_6$ menulis $1$ di petak $4$, $q_7$ menulis $1$ di petak $5$, lalu $q_7$, $q_8$, $q_9$ kembali dan masuk $q_4$ di petak $2$ pada langkah ke-18.\nPutaran kedua: coretan di petak $2$ dihapus, dua coretan ditulis di petak $6$ dan $7$, dan mesin kembali ke $q_4$ di petak $3$ pada langkah ke-29. Di sana $q_4$ membaca $0$; tak ada instruksi, mesin berhenti dengan pita $\\triangleright 0001111$.",
+        "formula": "\\langle \\triangleright 1010, 1, q_0 \\rangle \\leadsto^{29} \\langle \\triangleright 0001111, 3, q_4 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Keluaran yang Tidak Rapat Kiri",
+        "body": "Menurut definisi di bagian konfigurasi, keluaran mesin yang berhenti adalah untaian $O$ yang tidak berakhir dengan $0$, dengan pita berbentuk $\\triangleright O 0^j$. Untuk mesin gabungan contoh dan $n + m \\geq 1$, pita akhirnya $\\triangleright 0^{n+m+1} 1^{2(n+m)}$, jadi keluarannya $0^{n+m+1} 1^{2(n+m)}$.\nKalimat naskah, bahwa mesin berhenti dengan satu blok $2(m+n)$ coretan di pita, tetap benar. Hanya saja, seperti bagian bilangan unar mencatat untuk pengganda, keluaran semacam ini belum berarti mesin menghitung fungsi $2(m+n)$. Untuk itu pengganda bisa diganti dengan mesin berdisiplin untuk $f(x) = 2x$, lalu proposisi menjamin gandengannya menghitung $2(m+n)$, dan juga berdisiplin bila kedua mesin memakai abjad yang sama.",
+        "formula": "\\triangleright\\, 0^{n+m+1}\\, 1^{2(n+m)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Peran Keadaan q₄",
+        "body": "Bandingkan bagian awal mesin gabungan dengan penjumlah berdisiplin di bagian mesin berdisiplin. Strukturnya sama: $q_0, q_1, q_2, q_3$ dengan instruksi yang sama, lalu $\\delta(q_3, \\triangleright) = \\langle \\cdot, \\triangleright, R \\rangle$. Di sana tujuan terakhirnya keadaan berhenti $h$; di sini tujuan itu bernama $q_4$, keadaan awal pengganda yang dinomori ulang.\nDengan kata lain, contoh naskah melebur keadaan berhenti penjumlah berdisiplin dengan keadaan awal pengganda. Konstruksi umum $\\delta''$ akan memberi satu langkah tambahan, $\\delta''(h, 1) = \\langle q_4, 1, N \\rangle$; hasil akhirnya sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bab Fungsi Rekursif",
+        "body": "Di Bab 29 kamu bertemu komposisi sebagai cara membentuk fungsi rekursif primitif dari fungsi-fungsi yang lebih sederhana. Proposisi di bagian ini adalah padanannya untuk mesin pita, dalam bentuk khusus $f' \\circ f$ dengan $f'$ berargumen satu.\nYang baru dari sudut mesin pita adalah syarat serah terimanya. Di dunia fungsi, $f'(f(\\vec n))$ langsung bermakna. Di dunia mesin, hasil $f$ adalah pita dan posisi kepala, dan syarat berdisiplin memastikan pita itu berbentuk masukan yang sah bagi mesin berikutnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan ini di luar naskah. Dalam makalahnya tahun 1936 tentang bilangan terhitung, Alan Turing memakai tabel kerangka (skeleton tables), potongan tabel mesin yang dipakai berulang di dalam mesin yang lebih besar, untuk menyingkat rancangannya, termasuk rancangan mesin universal. Gagasan menyusun mesin dari mesin yang lebih kecil, yang kini dikenal sebagai subrutin, sudah ada sejak awal."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Urutan Terbalik",
+        "body": "Telusuri mesin pengganda pada masukan $1^n 0 1^m$ untuk $n = 1, m = 2$. Tunjukkan bahwa ia meninggalkan blok $2n + m$ coretan. Jelaskan mengapa proposisi tidak berlaku untuk gandengan pengganda lalu penjumlah."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Abjad Gabungan",
+        "body": "Misalkan $M$ memakai abjad $\\{\\triangleright, 0, 1, A\\}$ dan $M'$ memakai $\\{\\triangleright, 0, 1, B\\}$. Apa abjad $M \\frown M'$? Berikan contoh yang menunjukkan bahwa $\\delta''$ harus terdefinisi untuk pasangan $\\langle q, B \\rangle$ dengan $q \\in Q$, dan jelaskan apa yang dikerjakan baris ketiga $\\delta''$ pada pasangan itu. Apakah $M \\frown M'$ pasti berdisiplin bila $M$ dan $M'$ berdisiplin? Hubungkan jawabanmu dengan syarat abjad yang sama dalam proposisi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Gandengan Tiga Mesin",
+        "body": "Dengan mesin berdisiplin untuk $x + 1$ dan mesin berdisiplin untuk $2x$, rancang gandengan yang menghitung $2(x + 1)$, lalu gandengan yang menghitung $2x + 1$. Jelaskan dengan proposisi mengapa keduanya berdisiplin (perhatikan syarat abjad), dan tunjukkan di mana penamaan ulang diperlukan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Pita di Cibaduyut",
+        "body": "Di cerita bagian ini, Ratna punya dua mesin pita: Si Rangkai, penjumlah, dan Si Kembar, pengganda. Pesanan Bu Imas, $14$ anak dan $9$ anak dengan sepasang sepatu untuk setiap anak, adalah contoh naskah dengan $n = 14$ dan $m = 9$: mesin gandengan berhenti dengan $2(14 + 9) = 46$ coretan.\nMalam pertama memperlihatkan mengapa $Q \\cap Q' = \\emptyset$ perlu; malam kedua memperlihatkan peringatan tentang posisi kepala; jalan pulang ke ganjal ujung adalah instruksi $q_2 \\to q_3 \\to q_4$; dan Si Tambah Satu yang digandeng dengan kembarannya adalah latihan $M \\frown M$ untuk $x + 2$.",
+        "formula": "2(14 + 9) = 46"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Combining Turing Machines}\n\n\\begin{explain}\nThe examples of Turing machines we have seen so far have been fairly\nsimple in nature. But in fact, any problem that can be solved with any\nmodern programming language can also be solved with Turing machines.\nTo build more complex Turing machines, it is important to convince\nourselves that we can combine them, so we can build machines to solve\nmore complex problems by breaking the procedure into simpler parts.\nIf we can find a natural way to break a complex problem down into\nconstituent parts, we can tackle the problem in several stages,\ncreating several simple Turing machines and combining them into one\nmachine that can solve the problem. This point is especially important\nwhen tackling the Halting Problem in the next chapter.\n\nHow do we combine Turing machines $M = \\tuple{Q, \\Sigma, q_0, \\delta}$\nand~$M' = \\tuple{Q', \\Sigma', q_0', \\delta'}$?  We now use the\nconfiguration of the tape after $M$~has halted as the input\nconfiguration of a run of machine~$M'$.  To get a single Turing\nmachine $M \\frown M'$ that does this, do the following:\n\\begin{enumerate}\n    \\item Renumber (or relabel) all the states~$Q'$ of~$M'$ so that $M$\n    and~$M'$ have no states in common ($Q \\cap Q' = \\emptyset$).\n    \\item The states of $M \\frown M'$ are $Q \\cup Q'$.\n    \\item The tape alphabet is $\\Sigma \\cup \\Sigma'$.\n    \\item The start state is~$q_0$.\n    \\item The transition function is the function $\\delta''$ given by:\n    \\[\\delta''(q,\\sigma) =\n    \\begin{cases}\n      \\delta(q,\\sigma) & \\text{if $q \\in Q$ and $\\delta(q,\\sigma)$ is defined}\\\\\n      \\delta'(q,\\sigma) & \\text{if $q \\in Q'$}\\\\\n      \\tuple{q_0', \\sigma, \\TMstay} & \\text{if $q \\in Q$ and\n      $\\delta(q,\\sigma)$ is undefined}\n    \\end{cases}\\]\n\\end{enumerate}\nThe resulting machine uses the instructions of~$M$ when it is in a\nstate $q \\in Q$, the instructions of~$M'$ when it is in a state~$q \\in\nQ'$. When it is in a state $q \\in Q$ and is scanning a symbol~$\\sigma$\nfor which $M$ has no transition (i.e., $M$ would have halted), it\nenters the start state of~$M'$ (and leaves the tape contents and head\nposition as they are).\n\nNote that unless the machine~$M$ is disciplined, we don't know where\nthe tape head is when $M$~halts, so the halting configuration of~$M$\nneed not have the head scanning square~$1$. When combining machines,\nit's important to keep this in mind.\n\\end{explain}\n\n\\begin{prop}\n    If $M$ and $M'$ are disciplined and compute the functions $f\\colon\n    \\Nat^k \\to \\Nat$ and $f'\\colon \\Nat \\to \\Nat$, respectively, then\n    $M \\frown M'$ computes~$\\comp{f}{f'}$. If $M$ and $M'$ have the\n    same tape alphabet, $M \\frown M'$ is also disciplined.\n\\end{prop}\n\n\\begin{proof}\n    Since $M$ is disciplined, when it halts with\n    output~$f(n_1,\\dots,n_k) = m$, the head is scanning square~$1$. If\n    we now enter the start state of~$M'$, the machine will halt with\n    output $f'(m)$, again scanning square~$1$. If the tape alphabets agree, the other conditions of\n    \\olref[dis]{defn:disciplined} are also satisfied.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Combining Turing Machines",
+        "text": "Complex machines are built by breaking a problem into stages, solving each with a simple Turing machine, and combining the machines into one. This matters especially for the Halting Problem."
+      },
+      {
+        "heading": "The Construction",
+        "text": "To combine M and M′, the tape configuration after M halts serves as the input configuration of M′. Relabel the states of M′ so the state sets are disjoint, take the union of states and alphabets, start in q₀, and send every halting pair of M to the start state of M′ without changing the tape or moving the head.",
+        "formula": "\\delta''(q, \\sigma) = \\langle q_0', \\sigma, N \\rangle"
+      },
+      {
+        "heading": "Example: Adder and Doubler",
+        "text": "The addition machine is modified to return its head to the first stroke and then enter q₄; the doubler, renumbered to start at q₄, is attached there. The result turns blocks of length n and m into a single block of 2(m + n) strokes."
+      },
+      {
+        "heading": "Proposition",
+        "text": "If M and M′ are disciplined and compute f and f′, then M ⌢ M′ computes the composition, f′ applied after f. If M and M′ have the same tape alphabet, M ⌢ M′ is also disciplined.",
+        "formula": "f' \\circ f"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1697 @@
+{
+  "sectionId": "tur-mac-rep",
+  "slug": "menggambarkan-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Satu Mesin, Tiga Pola",
+  "originalTitle": "Representing Turing Machines",
+  "texPath": "content/turing-machines/machines-computations/representing-tms.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/representing-tms.tex",
+  "concepts": [
+    {
+      "id": "rep-three-ways",
+      "kind": "Penjelasan",
+      "label": "Satu Mesin, Tiga Cara Menggambarkannya",
+      "formula": "\\text{diagram keadaan} \\;\\leftrightarrow\\; \\text{himpunan instruksi } \\delta \\;\\leftrightarrow\\; \\text{tabel mesin}",
+      "summary": "Bagian ini memperkenalkan cara-cara menuliskan sebuah mesin Turing: diagram keadaan yang tersusun dari sel keadaan dan panah, himpunan instruksi berupa nilai-nilai fungsi transisi $\\delta$, dan tabel mesin dengan simbol pita di satu sumbu dan keadaan di sumbu lain. Ketiganya memuat informasi yang sama. Bedanya ada pada apa yang mudah terlihat: diagram memperlihatkan alur perpindahan keadaan, daftar $\\delta$ mudah dibaca langkah demi langkah, dan tabel memperlihatkan dengan cepat di mana mesin bisa berhenti.",
+      "connectionNote": "Di sanggar ukir Desa Senenan, Laras menulis Mesin Keping-nya sebagai daftar di buku catatan, lalu menggambarnya dengan kapur tukang sebagai bulatan dan panah, dan akhirnya Mbah Ruslan memahatnya sebagai papan relief berpanel."
+    },
+    {
+      "id": "rep-state-diagram",
+      "kind": "Penjelasan",
+      "label": "Diagram Keadaan",
+      "formula": "\\xrightarrow{\\text{mulai}} q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1",
+      "summary": "Diagram keadaan tersusun dari sel keadaan yang dihubungkan oleh panah. Setiap sel mewakili satu keadaan mesin. Setiap panah mewakili satu instruksi yang dapat dijalankan dari keadaan di pangkal panah, dan rincian instruksinya ditulis di atas atau di bawah panah itu. Mesin contoh dalam naskah hanya punya dua keadaan internal, $q_0$ dan $q_1$, dan satu instruksi. Panah pendek yang masuk ke $q_0$ tanpa pangkal menandai keadaan awal.",
+      "connectionNote": "Mbah Ruslan langsung mengenali gambar kapur Laras: \"Bulatan itu bunga, panah itu sulurnya. Ini pola.\""
+    },
+    {
+      "id": "rep-reading-arrow",
+      "kind": "Penjelasan",
+      "label": "Membaca Label Panah: Baca, Tulis, Gerak",
+      "formula": "q \\xrightarrow{\\;\\sigma,\\,\\sigma',\\,D\\;} q' \\quad\\text{dibaca}\\quad \\text{di } q \\text{ membaca } \\sigma\\text{: tulis } \\sigma'\\text{, gerak } D\\text{, pindah ke } q'",
+      "summary": "Label pada panah dibaca dari kiri ke kanan: simbol yang dibaca, simbol yang ditulis, arah gerak kepala. Panah dari $q_0$ ke $q_1$ berlabel $0, 1, R$ dibaca: \"bila membaca $0$ di keadaan $q_0$, tulis $1$, bergerak ke kanan, dan pindah ke keadaan $q_1$\". Di sini $0$ adalah simbol kosong, $1$ adalah coretan, $R$ berarti bergeser satu petak ke kanan dan $L$ satu petak ke kiri.",
+      "connectionNote": "Di Mesin Keping, $0$ adalah petak rel yang kosong, $1$ adalah keping berukir daun, dan kereta kepala bergeser satu petak ke kanan atau ke kiri."
+    },
+    {
+      "id": "rep-arrow-delta",
+      "kind": "Penjelasan",
+      "label": "Panah yang Sama, Ditulis sebagai δ",
+      "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R \\rangle",
+      "summary": "Instruksi pada panah itu setara dengan mengatakan bahwa fungsi transisi $\\delta$ memetakan pasangan $\\langle q_0, 0\\rangle$ ke $\\langle q_1, 1, R\\rangle$. Perhatikan urutannya. Di label panah, simbol yang dibaca ada di depan; di daftar $\\delta$, pasangan (keadaan, simbol yang dibaca) adalah masukan, sedangkan keluarannya adalah (keadaan baru, simbol yang ditulis, arah gerak).",
+      "connectionNote": "Kalimat di buku catatan Laras dan panah kapur di papan tulis menyampaikan perintah yang sama kepada kereta kepala."
+    },
+    {
+      "id": "rep-even",
+      "kind": "Contoh",
+      "label": "Mesin Genap",
+      "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+      "summary": "Mesin genap berhenti jika dan hanya jika banyaknya coretan $1$ di pita genap, dengan andaian bahwa semua coretan terletak sebelum simbol $0$ yang pertama. Diagramnya punya dua keadaan: panah $1, 1, R$ dari $q_0$ ke $q_1$, panah $1, 1, R$ dari $q_1$ kembali ke $q_0$, dan panah melingkar $0, 0, R$ pada $q_1$. Fungsi transisinya: $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$.",
+      "connectionNote": "Pak Hendro memesan panel untuk pintu kupu tarung yang daunnya selalu berpasangan. Mesin Genap memeriksa apakah keping pesanan di rel bisa dipasang-pasangkan."
+    },
+    {
+      "id": "rep-even-assumption",
+      "kind": "Penjelasan",
+      "label": "Andaian: Semua Coretan Ada di Depan",
+      "formula": "\\triangleright\\, \\underbrace{1\\,1\\,\\cdots\\,1}_{\\text{semua coretan}}\\, 0\\, 0\\, \\ldots",
+      "summary": "Klaim tentang mesin genap memakai andaian bahwa semua $1$ terletak sebelum $0$ yang pertama. Andaian ini penting. Mesin itu hanya menghitung coretan sampai bertemu $0$ pertama dalam keadaan $q_0$, lalu berhenti tanpa melihat sisa pita. Sebagai pengayaan: pada pita $\\triangleright\\,1\\,1\\,0\\,1\\,0\\ldots$ mesin berhenti di $0$ pertama, padahal seluruhnya ada tiga coretan.",
+      "connectionNote": "Laras selalu menyusun keping pesanan rapat dari petak pertama. Ilham pernah menyisipkan satu petak kosong di tengah, dan lampu atap menyala terlalu cepat."
+    },
+    {
+      "id": "rep-config-informal",
+      "kind": "Penjelasan",
+      "label": "Konfigurasi, Secara Intuitif",
+      "formula": "\\text{konfigurasi} = \\text{isi pita} + \\text{keadaan} + \\text{posisi kepala}",
+      "summary": "Untuk setiap mesin dan masukan, kita dapat menelusuri konfigurasi-konfigurasi mesin untuk menentukan keluarannya. Definisi formal konfigurasi datang belakangan. Untuk sekarang, bayangkan konfigurasi sebagai rangkaian gambar yang memperlihatkan keadaan mesin pada setiap saat selama ia bekerja: isi pita, keadaan mesin, dan letak kepala baca-tulis.",
+      "connectionNote": "Setiap kali kereta kepala bergeser, Laras menyalin satu baris petak kecil di papan, lengkap dengan angka keadaan di bawah petak yang sedang dibaca."
+    },
+    {
+      "id": "rep-subscript",
+      "kind": "Penjelasan",
+      "label": "Notasi Subskrip pada Konfigurasi",
+      "formula": "\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots",
+      "summary": "Naskah menulis konfigurasi sebagai isi pita dari ujung kiri, dengan nomor keadaan ditulis sebagai subskrip pada simbol yang sedang dibaca. Konfigurasi awal mesin genap dengan empat coretan adalah $\\triangleright\\, 1_0\\, 1\\, 1\\, 1\\, 0 \\ldots$: mesin berada di keadaan $q_0$ dan membaca coretan paling kiri. Tanda $\\triangleright$ menandai ujung kiri pita, dan titik-titik di kanan berarti petak kosong yang terus berlanjut.",
+      "connectionNote": "Keping gapura yang terpaku di ujung kiri rel adalah $\\triangleright$; angka kecil di bawah petak adalah takik roda keadaan saat itu."
+    },
+    {
+      "id": "rep-trace-four",
+      "kind": "Contoh",
+      "label": "Mesin Genap dengan Empat Coretan",
+      "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1_1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1\\,0_0\\,\\ldots \\end{gathered}",
+      "summary": "Mesin mulai di $q_0$ membaca coretan paling kiri. Instruksi $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$ membuatnya bergeser ke kanan dan pindah ke $q_1$. Lalu $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$ membawanya kembali ke $q_0$ satu petak lebih ke kanan. Aturan yang sama berulang dua kali lagi, sampai mesin berada di $q_0$ dan membaca $0$: $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$. Tidak ada instruksi untuk pasangan $\\langle q_0, 0\\rangle$, jadi mesin berhenti. Artinya masukan itu diterima.",
+      "connectionNote": "Empat keping pesanan: kereta kepala melompat q₀, q₁, q₀, q₁, q₀, lalu diam di petak kosong, dan lampu teplok di atap sanggar menyala."
+    },
+    {
+      "id": "rep-trace-three",
+      "kind": "Contoh",
+      "label": "Mesin Genap dengan Tiga Coretan",
+      "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,0_1\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,0\\,0_1\\,\\ldots \\end{gathered}",
+      "summary": "Dengan tiga coretan, beberapa konfigurasi pertama serupa: $\\triangleright\\,1_0\\,1\\,1\\,0\\ldots$, $\\triangleright\\,1\\,1_1\\,1\\,0\\ldots$, $\\triangleright\\,1\\,1\\,1_0\\,0\\ldots$, $\\triangleright\\,1\\,1\\,1\\,0_1\\ldots$. Kini mesin melewati semua coretan dan membaca $0$ di keadaan $q_1$. Ada instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$. Karena pita berisi $0$ tanpa batas ke kanan, mesin menjalankan instruksi ini selamanya: tetap di $q_1$, bergeser makin jauh ke kanan. Mesin tidak pernah berhenti dan tidak menerima masukan itu.",
+      "connectionNote": "Tiga keping: kereta kepala terus meluncur di rel sambungan sampai keluar pintu belakang sanggar, dan Laras harus menarik tuas rem dengan tangan."
+    },
+    {
+      "id": "rep-halting-meaning",
+      "kind": "Penjelasan",
+      "label": "Berhenti Berarti Kehabisan Instruksi",
+      "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\;\\Rightarrow\\; \\text{mesin berhenti di } q \\text{ saat membaca } \\sigma",
+      "summary": "Penting untuk dicatat bahwa tidak semua mesin berhenti. Dalam bagian ini, mesin berhenti ketika tidak ada lagi instruksi yang bisa dijalankan untuk keadaan dan simbol yang sedang dihadapinya. Mesin genap berhenti hanya bila masukannya berupa coretan yang banyaknya genap; selain itu, secara teoretis, ia terus bekerja tanpa akhir.",
+      "connectionNote": "Lampu berhenti di atap sanggar dipasang Laras justru untuk saat ketika kereta kepala tidak menemukan perintah apa pun."
+    },
+    {
+      "id": "rep-never-halt",
+      "kind": "Contoh",
+      "label": "Mesin Genap yang Tak Pernah Berhenti",
+      "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_0} \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+      "summary": "Bila berhenti berarti kehabisan instruksi, kita dapat membuat mesin yang tak pernah berhenti cukup dengan memastikan ada panah keluar untuk setiap simbol di setiap keadaan. Mesin genap diubah agar berjalan tanpa akhir dengan menambahkan instruksi untuk membaca $0$ di $q_0$, yaitu panah melingkar $0, 0, R$ pada $q_0$, atau $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$. Kini bahkan empat coretan tidak membuatnya berhenti.",
+      "connectionNote": "Ilham diam-diam menambah satu pasak di roda keadaan. Malam itu lampu atap tak pernah menyala, berapa pun keping yang dipasang."
+    },
+    {
+      "id": "rep-machine-table",
+      "kind": "Penjelasan",
+      "label": "Tabel Mesin",
+      "formula": "\\begin{array}{c|c} & \\sigma \\\\ \\hline q & \\sigma', q', D \\end{array}",
+      "summary": "Tabel mesin adalah cara lain menggambarkan mesin Turing. Abjad pita ditulis di sumbu $x$ dan himpunan keadaan di sumbu $y$. Di dalam tabel, pada perpotongan setiap keadaan dan simbol, ditulis sisa instruksinya: keadaan baru, simbol baru, dan arah gerak. Dalam tabel contoh naskah, isi sel ditulis dengan urutan simbol yang ditulis, keadaan baru, arah gerak.",
+      "connectionNote": "Mbah Ruslan memahat papan relief berbaris dua dan berlajur tiga: satu baris untuk tiap takik roda keadaan, satu lajur untuk tiap jenis isi petak."
+    },
+    {
+      "id": "rep-gaps",
+      "kind": "Penjelasan",
+      "label": "Celah di Tabel adalah Titik Berhenti",
+      "formula": "\\text{sel kosong di baris } q \\text{, lajur } \\sigma \\;\\Longleftrightarrow\\; \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+      "summary": "Tabel mesin memudahkan kita menentukan di keadaan apa, dan untuk simbol apa, mesin berhenti. Di mana pun ada celah dalam tabel, di situ ada kemungkinan mesin berhenti. Berbeda dengan diagram keadaan dan himpunan instruksi, yang titik berhentinya tidak selalu langsung kelihatan, setiap titik berhenti dapat segera dikenali dengan mencari celah dalam tabel mesin.",
+      "connectionNote": "\"Panel yang polos itulah tempat mesinmu berhenti,\" kata Mbah Ruslan kepada Ilham."
+    },
+    {
+      "id": "rep-even-table",
+      "kind": "Contoh",
+      "label": "Tabel Mesin Genap",
+      "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}",
+      "summary": "Tabel mesin genap punya baris $q_0$ dan $q_1$, dan lajur $0$, $1$, $\\triangleright$. Sel $\\langle q_0, 1\\rangle$ berisi $1, q_1, R$; sel $\\langle q_1, 0\\rangle$ berisi $0, q_1, R$; sel $\\langle q_1, 1\\rangle$ berisi $1, q_0, R$. Sel $\\langle q_0, 0\\rangle$ kosong, jadi, seperti terlihat, mesin berhenti ketika membaca $0$ di keadaan $q_0$. Lajur $\\triangleright$ juga kosong; itu titik berhenti yang mungkin, tetapi mesin genap yang dimulai dengan benar tidak pernah kembali ke ujung kiri pita (catatan pengayaan).",
+      "connectionNote": "Papan relief Mbah Ruslan: empat panel berukir, satu panel polos di baris q₀ lajur kosong, dan dua panel polos di lajur gapura yang tak pernah disinggahi kereta."
+    },
+    {
+      "id": "rep-read-write",
+      "kind": "Penjelasan",
+      "label": "Mesin yang Menulis: Pengganda",
+      "formula": "\\triangleright\\, \\underbrace{1\\cdots1}_{n} \\quad\\leadsto\\quad \\text{sebuah blok berisi } 2n \\text{ coretan}",
+      "summary": "Sejauh ini kita hanya melihat mesin yang membaca dan menerima masukan. Namun mesin Turing mampu membaca sekaligus menulis. Salah satu contohnya, dari sekian banyak, adalah pengganda (doubler): bila dimulai dengan sebuah blok berisi $n$ coretan di pita, ia mengeluarkan sebuah blok berisi $2n$ coretan.",
+      "connectionNote": "Pesanan kedua Pak Hendro: setiap panel dibuat kembar. Mesin Keping harus mengubah n keping pesanan menjadi 2n keping kerja."
+    },
+    {
+      "id": "rep-strategy",
+      "kind": "Penjelasan",
+      "label": "Strategi Dulu, Diagram Kemudian",
+      "formula": "\\text{hapus satu} \\to \\text{lewati masukan} \\to \\text{lewati } 0 \\text{ pemisah} \\to \\text{tulis dua} \\to \\text{kembali}",
+      "summary": "Sebelum membangun mesin pengganda, penting untuk menyusun strategi. Mesin, sebagaimana kita rumuskan, tidak dapat mengingat berapa banyak coretan yang sudah dibacanya. Maka kita butuh cara melacak semua coretan di pita. Salah satu caranya: pisahkan keluaran dari masukan dengan sebuah $0$. Mesin menghapus coretan pertama masukan, melintasi sisa masukan, melewati $0$ pemisah, lalu menulis dua coretan baru. Kemudian ia kembali mencari coretan kedua masukan dan menggandakannya juga. Untuk setiap satu coretan masukan, ia menulis dua coretan keluaran.",
+      "connectionNote": "Roda keadaan Mesin Keping hanya punya enam takik, jadi ia tak bisa \"menghafal\" dua puluh pesanan. Ia harus mencatat kemajuannya di rel itu sendiri."
+    },
+    {
+      "id": "rep-why-erase",
+      "kind": "Penjelasan",
+      "label": "Mengapa Masukan Dihapus",
+      "formula": "\\text{setiap } 1 \\text{ masukan dihapus tepat sekali} \\;\\Rightarrow\\; \\text{tepat dua } 1 \\text{ keluaran per coretan}",
+      "summary": "Dengan menghapus masukan sambil berjalan, kita dapat menjamin bahwa tak ada coretan yang terlewat dan tak ada yang digandakan dua kali. Ketika seluruh masukan sudah terhapus, yang tersisa di pita adalah $2n$ coretan. Coretan yang sudah dihapus menjadi $0$, sehingga mesin selalu tahu coretan masukan mana yang berikutnya: yang paling kiri di antara yang tersisa.",
+      "connectionNote": "Setiap keping pesanan yang sudah dikerjakan diangkat dari rel oleh jari kuningan kereta. Yang masih terpasang adalah yang belum."
+    },
+    {
+      "id": "rep-doubler",
+      "kind": "Contoh",
+      "label": "Diagram Mesin Pengganda",
+      "formula": "\\begin{array}{ccccc} q_0 & \\xrightarrow{1,\\,0,\\,R} & q_1 & \\xrightarrow{0,\\,0,\\,R} & q_2 \\\\ {\\scriptstyle 0,\\,0,\\,R}\\,\\big\\uparrow & & & & \\big\\downarrow\\,{\\scriptstyle 0,\\,1,\\,R} \\\\ q_5 & \\xleftarrow{0,\\,0,\\,L} & q_4 & \\xleftarrow{1,\\,1,\\,L} & q_3 \\end{array}",
+      "summary": "Diagram keadaan mesin pengganda punya enam keadaan, $q_0$ sampai $q_5$. Panah antarkeadaan: $q_0 \\to q_1$ berlabel $1, 0, R$; $q_1 \\to q_2$ berlabel $0, 0, R$; $q_2 \\to q_3$ berlabel $0, 1, R$; $q_3 \\to q_4$ berlabel $1, 1, L$; $q_4 \\to q_5$ berlabel $0, 0, L$; $q_5 \\to q_0$ berlabel $0, 0, R$. Panah melingkar: $1, 1, R$ pada $q_1$ dan $q_2$; $0, 1, L$ pada $q_3$; $1, 1, L$ pada $q_4$ dan $q_5$.",
+      "connectionNote": "Laras menggambar enam bulatan dalam dua baris di papan. Mbah Ruslan menyebutnya \"sulur yang pulang\": berangkat di baris atas, kembali di baris bawah."
+    },
+    {
+      "id": "rep-doubler-states",
+      "kind": "Penjelasan",
+      "label": "Tugas Setiap Keadaan Pengganda",
+      "formula": "\\begin{aligned} \\delta(q_0, 1) &= \\langle q_1, 0, R\\rangle & \\delta(q_1, 1) &= \\langle q_1, 1, R\\rangle & \\delta(q_1, 0) &= \\langle q_2, 0, R\\rangle \\\\ \\delta(q_2, 1) &= \\langle q_2, 1, R\\rangle & \\delta(q_2, 0) &= \\langle q_3, 1, R\\rangle & \\delta(q_3, 0) &= \\langle q_3, 1, L\\rangle \\\\ \\delta(q_3, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 0) &= \\langle q_5, 0, L\\rangle \\\\ \\delta(q_5, 1) &= \\langle q_5, 1, L\\rangle & \\delta(q_5, 0) &= \\langle q_0, 0, R\\rangle & & \\end{aligned}",
+      "summary": "Membaca diagram sebagai daftar instruksi (transkripsi kita atas gambar naskah) memperlihatkan peran tiap keadaan. $q_0$: menghapus coretan masukan paling kiri; bila membaca $0$, tak ada instruksi dan mesin berhenti. $q_1$: berjalan ke kanan melewati sisa masukan sampai $0$ pemisah. $q_2$: berjalan ke kanan melewati keluaran yang sudah ada, lalu menulis coretan pertama di $0$ berikutnya. $q_3$: menulis coretan kedua, lalu mulai kembali ke kiri. $q_4$: berjalan ke kiri melewati keluaran sampai $0$ pemisah. $q_5$: berjalan ke kiri melewati sisa masukan sampai $0$ bekas hapusan, lalu melangkah ke kanan ke coretan masukan berikutnya dan kembali ke $q_0$.",
+      "connectionNote": "Enam takik roda keadaan, enam tugas: angkat, lewati, cari, pasang dua, pulang, pulang lagi."
+    },
+    {
+      "id": "rep-doubler-trace",
+      "kind": "Contoh",
+      "label": "Pengganda dengan Satu Coretan",
+      "formula": "\\begin{gathered} \\triangleright\\,1_0\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_1\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0_2\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_4\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0_5\\,0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_0\\,1\\,1\\,0\\,\\ldots \\end{gathered}",
+      "summary": "Sebagai pengayaan, inilah jejak lengkap pengganda untuk $n = 1$: $\\triangleright\\,1_0\\,0\\ldots$, lalu $\\triangleright\\,0\\,0_1\\ldots$, $\\triangleright\\,0\\,0\\,0_2\\ldots$, $\\triangleright\\,0\\,0\\,1\\,0_3\\ldots$, $\\triangleright\\,0\\,0\\,1_3\\,1\\ldots$, $\\triangleright\\,0\\,0_4\\,1\\,1\\ldots$, $\\triangleright\\,0_5\\,0\\,1\\,1\\ldots$, dan $\\triangleright\\,0\\,0_0\\,1\\,1\\ldots$. Di konfigurasi terakhir mesin berada di $q_0$ membaca $0$, tak ada instruksi, dan ia berhenti dengan dua coretan di pita.",
+      "connectionNote": "Satu keping pesanan, delapan potret di papan, dua keping kerja di ujung rel, dan lampu atap menyala."
+    },
+    {
+      "id": "rep-doubler-table",
+      "kind": "Penjelasan",
+      "label": "Tabel Mesin Pengganda",
+      "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_5, L} & 0, q_1, R & \\phantom{0} \\\\ \\hline q_1 & 0, q_2, R & 1, q_1, R & \\\\ \\hline q_2 & 1, q_3, R & 1, q_2, R & \\\\ \\hline q_3 & 1, q_3, L & 1, q_4, L & \\\\ \\hline q_4 & 0, q_5, L & 1, q_4, L & \\\\ \\hline q_5 & 0, q_0, R & 1, q_5, L & \\end{array}",
+      "summary": "Sebagai pengayaan, kita bisa menyusun tabel mesin pengganda dari diagramnya. Di lajur $0$ dan $1$ hanya ada satu celah, yaitu sel $\\langle q_0, 0\\rangle$. Itulah satu-satunya titik berhenti yang bisa dicapai: mesin berhenti tepat ketika, di awal sebuah putaran, tak ada lagi coretan masukan yang tersisa. Lajur $\\triangleright$ seluruhnya kosong, tetapi pengganda yang dimulai dengan benar tidak pernah menyentuh ujung kiri pita.",
+      "connectionNote": "Papan relief kedua Mbah Ruslan berbaris enam. Di lajur daun dan lajur kosong, hanya satu panel yang polos."
+    },
+    {
+      "id": "rep-exercises",
+      "kind": "Latihan",
+      "label": "Lima Soal dari Naskah",
+      "summary": "Naskah memberi lima soal: (1) pilih masukan sembarang dan telusuri konfigurasi mesin pengganda; (2) rancang mesin dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang berhenti pada untai $A$ dan $B$ yang banyaknya sama dan semua $A$-nya mendahului semua $B$-nya, dan tidak berhenti pada untai lain (menerima $AABB$, $AAABBB$; menolak $AAB$, $AABBAABB$); (3) rancang mesin yang mengubah untai $\\alpha$ menjadi $\\alpha\\alpha$; (4) mesin \"Alfabetis?\" yang berhenti bila semua $A$ di kiri semua $B$ dan berputar selamanya bila tidak, dengan masukan tetap utuh di pita; (5) mesin \"Pengurut Abjad\" yang menyusun ulang untai sehingga semua $A$ di kiri semua $B$.",
+      "connectionNote": "Ilham menemukan keping berukir bunga di laci Mbah dan langsung bertanya: bisakah mesin memeriksa apakah daun dan bunga sama banyak?"
+    },
+    {
+      "id": "rep-next",
+      "kind": "Penjelasan",
+      "label": "Berikutnya: Definisi Formal",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+      "summary": "Gambar, daftar, dan tabel di bagian ini masih bersifat informal. Bagian berikutnya mengemas semua informasi itu ke dalam satu struktur matematis: himpunan keadaan $Q$, abjad $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0$, dan fungsi transisi parsial $\\delta$. Sesudah itu, konfigurasi yang kini kita gambar dengan subskrip akan diberi definisi formal.",
+      "connectionNote": "Mbah Ruslan menempelkan pola baru di papan jati: pola bukan ukiran, tetapi dari pola, ukiran tak bisa salah jalan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 02",
+    "headline": "Menggambar Mesin dengan Bulatan, Panah, dan Panel Polos",
+    "subheadline": "Di sanggar ukir Desa Senenan, Jepara, Laras merakit Mesin Keping: kereta kayu berjari kuningan yang memasang dan mengangkat keping berukir daun di sepanjang rel berpetak. Kakeknya, pengukir relief, tak bisa membaca daftar δ di buku catatannya. Maka mesin yang sama digambar tiga kali: sebagai pola kapur bulatan-dan-panah, sebagai daftar instruksi, dan sebagai papan relief yang panel polosnya menunjukkan di mana mesin berhenti.",
+    "heroImage": "/images/menggambarkan-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Membaca diagram keadaan",
+        "detail": "Sekarang kamu bisa membaca panah dari $q_0$ ke $q_1$ berlabel $0, 1, R$ sebagai satu instruksi: \"di $q_0$, bila membaca $0$, tulis $1$, bergeser ke kanan, pindah ke $q_1$\", yaitu $\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle$."
+      },
+      {
+        "title": "Menelusuri jalannya mesin",
+        "detail": "Sekarang kamu bisa menulis konfigurasi demi konfigurasi, seperti $\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\ldots$, dan menentukan apakah mesin berhenti atau berjalan selamanya. Mesin genap berhenti pada empat coretan dan berjalan tanpa akhir pada tiga."
+      },
+      {
+        "title": "Melihat titik berhenti di tabel",
+        "detail": "Sekarang kamu bisa menyusun tabel mesin, keadaan di satu sumbu dan simbol di sumbu lain, lalu menemukan semua titik berhenti yang mungkin dengan mencari sel yang kosong."
+      },
+      {
+        "title": "Membuat mesin yang tak pernah berhenti",
+        "detail": "Sekarang kamu bisa mengubah mesin agar tak pernah berhenti, cukup dengan memberi setiap keadaan sebuah instruksi untuk setiap simbol yang mungkin ditemuinya, misalnya menambah $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$ pada mesin genap."
+      },
+      {
+        "title": "Merancang dengan strategi",
+        "detail": "Sekarang kamu bisa merancang mesin yang menulis, seperti pengganda yang mengubah $n$ coretan menjadi $2n$: susun strateginya dulu (hapus satu, lewati, tulis dua, kembali), baru gambar diagramnya."
+      },
+      {
+        "title": "Berpindah antarcara",
+        "detail": "Sekarang kamu bisa menerjemahkan mesin yang sama dari diagram ke daftar $\\delta$ ke tabel dan sebaliknya, dan memilih cara yang paling membantu untuk pertanyaanmu."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pola yang Ditempel di Papan",
+      "body": "Di Desa Senenan, Kecamatan Tahunan, Jepara, hampir setiap rumah berbunyi tok-tok-tok sejak pagi. Desa ini dikenal sebagai sentra ukir relief: panel kayu jati berisi pemandangan, sulur, dan daun yang dipahat bertingkat-tingkat. Para pengukir jarang memahat langsung dari kepala. Mereka bekerja dari pola, gambar di atas kertas yang ditempel pada papan, lalu dipahat mengikuti garisnya. Pola bukan ukiran, tetapi dari pola, ukiran tahu ke mana harus pergi.\nMesin Turing juga butuh pola. Bagian sebelumnya memperkenalkan mesin pita: kepala baca-tulis, petak-petak, keadaan, dan instruksi. Bagian ini bertanya: bagaimana menuliskan sebuah mesin supaya orang lain bisa membacanya? Naskah memberi beberapa jawaban, yaitu diagram keadaan, himpunan instruksi, dan tabel mesin, lalu memakainya untuk menelusuri mesin genap dan merancang mesin pengganda.\nDi akhir bagian ini kamu bisa membaca dan menggambar mesin dengan ketiga cara itu, menelusuri jalannya mesin langkah demi langkah, dan menunjuk di mana ia berhenti."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pola kapur bulatan-dan-panah ↔ papan relief tabel mesin",
+      "initialTex": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+      "swappedTex": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Desa Senenan, Jepara",
+        "title": "Mesin Keping di Belakang Sanggar",
+        "analogy": "Sanggar ukir Mbah Ruslan berdiri di tepi jalan desa Senenan. Di beranda, panel-panel relief jati bersandar menunggu diamplas, tatal bertumpuk di bawah meja, dan bunyi tatah yang dipukul ganden kayu tak pernah putus. Di bagian belakang, cucunya, Laras, yang baru pulang setelah kuliah teknik mesin di Semarang, merakit sesuatu yang aneh: sebatang rel jati panjang berpetak, tiap petak bisa diisi sebuah keping berukir daun atau dibiarkan kosong. Di atas rel, sebuah kereta kecil dari jati berjari kuningan bisa mengangkat keping, memasang keping, dan bergeser satu petak ke kiri atau ke kanan. Di atap sanggar, Laras memasang lampu teplok kuningan yang menyala begitu kereta berhenti. Ia menamainya Mesin Keping.",
+        "explanation": "Mesin Keping adalah mesin Turing dalam kayu dan kuningan. Rel berpetak adalah pita, keping daun adalah coretan $1$, petak kosong adalah simbol kosong $0$, dan keping gapura yang terpaku di ujung kiri adalah penanda ujung pita $\\triangleright$. Kereta kecil adalah kepala baca-tulis, dan roda bertakik di sampingnya menunjukkan keadaan mesin: $q_0$, $q_1$, dan seterusnya.\nBagian ini tidak menambah kemampuan baru pada mesin. Yang ditambah adalah cara menuliskannya. Kita akan belajar tiga cara: diagram keadaan, himpunan instruksi, dan tabel mesin.",
+        "formula": "\\text{pita: } \\triangleright\\, 1\\, 1\\, 1\\, 1\\, 0\\, 0 \\ldots \\qquad \\text{kepala di satu petak} \\qquad \\text{keadaan } q_0",
+        "formulaCaption": "Keping gapura, empat keping daun, lalu petak kosong yang terus berlanjut.",
+        "image": "/images/menggambarkan-mesin-turing/hero.webp",
+        "imageCaption": "Pagi di sanggar ukir Desa Senenan: Mbah Ruslan memahat panel relief di beranda, sementara di belakang Laras menyetel kereta jati berjari kuningan di atas rel keping yang memanjang keluar pintu, dan lampu teplok kuningan bertengger di menara kecil di atap."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Mesin Pita",
+        "title": "Apa yang Sudah Kita Punya",
+        "analogy": "Laras pernah menjelaskan mesinnya kepada Ilham, keponakannya yang berumur sembilan tahun, dengan kalimat yang sangat pendek: \"Kereta ini cuma bisa tiga hal. Melihat isi petak di bawahnya. Mengganti isinya. Bergeser satu petak. Yang menentukan apa yang dikerjakannya cuma dua: takik roda keadaan sekarang dan isi petak di bawahnya.\"",
+        "explanation": "Bagian sebelumnya memperkenalkan mesin Turing secara informal: pita yang terbagi menjadi petak, kepala baca-tulis yang membaca satu petak, sejumlah berhingga keadaan, dan instruksi yang berbunyi \"bila di keadaan $q$ membaca $\\sigma$, tulis $\\sigma'$, bergerak ke arah $D$, dan pindah ke keadaan $q'$\". Kumpulan instruksi itu adalah fungsi transisi $\\delta$, yang boleh tak terdefinisi untuk sebagian pasangan.\nKamu sudah bertemu fungsi terhitung lewat fungsi rekursif di Bab 29 dan Bab 30. Tahap ini membangun keterhitungan dari mesin pita. Untuk itu kita perlu cara yang rapi untuk menuliskan mesin.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\qquad D \\in \\{L, R, N\\}",
+        "formulaCaption": "Satu instruksi: keadaan dan simbol masuk; keadaan baru, simbol tulis, dan arah keluar."
+      },
+      {
+        "id": "sec-three-ways",
+        "badge": "Gagasan · Tiga Cara",
+        "title": "Daftar, Pola, dan Papan Relief",
+        "analogy": "Laras menulis mesin pertamanya di buku catatan sebagai daftar: delta q nol koma nol sama dengan q satu koma satu koma R. Mbah Ruslan mengernyit. \"Aku tak bisa membaca huruf-huruf itu, Nduk. Gambar saja.\" Laras mengambil kapur tukang dan menggambar dua bulatan dan satu panah di papan. Mbah mengangguk. Seminggu kemudian, Mbah sendiri yang memahat mesin itu sebagai papan relief berpanel, dan dari papan itulah Ilham pertama kali paham di mana mesin berhenti.",
+        "explanation": "Mesin yang sama bisa digambarkan dengan beberapa cara. Naskah membahas diagram keadaan dan tabel mesin, dan menyebut himpunan instruksi, yaitu daftar nilai $\\delta$, sebagai cara ketiga.\nKetiganya memuat informasi yang persis sama, jadi kita bisa menerjemahkan dari satu cara ke cara lain tanpa kehilangan apa pun. Bedanya ada pada apa yang mudah dilihat. Diagram memperlihatkan alur perpindahan keadaan, daftar enak dipakai saat menelusuri langkah demi langkah, dan tabel membuat titik berhenti langsung kelihatan.",
+        "formula": "\\text{diagram keadaan} \\;\\leftrightarrow\\; \\{\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle\\} \\;\\leftrightarrow\\; \\text{tabel mesin}",
+        "formulaCaption": "Tiga pola untuk satu mesin."
+      },
+      {
+        "id": "sec-diagram",
+        "badge": "Diagram Keadaan · Sel dan Panah",
+        "title": "Bulatan Itu Bunga, Panah Itu Sulurnya",
+        "analogy": "Di papan tulis hitam yang biasa dipakai untuk menghitung ukuran panel, Laras menggambar dua bulatan berdampingan. Di dalam bulatan kiri ia menulis q₀, di kanan q₁. Sebuah panah menghubungkan keduanya, dan di atas panah ia menulis 0, 1, R. Sebuah panah pendek tanpa pangkal menunjuk ke q₀. Mbah Ruslan, yang empat puluh tahun membaca pola ukir, berkata pelan: \"Bulatan itu bunga, panah itu sulurnya. Sulur menunjukkan ke mana pahat harus pergi.\"",
+        "explanation": "Mesin Turing dapat digambarkan secara visual dengan diagram keadaan. Diagram ini tersusun dari sel keadaan yang dihubungkan oleh panah. Setiap sel keadaan mewakili satu keadaan mesin. Setiap panah mewakili satu instruksi yang dapat dijalankan dari keadaan itu, dengan rincian instruksi ditulis di atas atau di bawah panah yang bersangkutan.\nMesin contoh di naskah hanya punya dua keadaan internal, $q_0$ dan $q_1$, dan satu instruksi. Panah pendek yang masuk ke $q_0$ dari luar menandai keadaan awal.",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1",
+        "formulaCaption": "Dua keadaan, satu instruksi.",
+        "image": "/images/menggambarkan-mesin-turing/section-pola.webp",
+        "imageCaption": "Pola kapur di papan tulis sanggar: dua bulatan yang dihubungkan sebuah panah melengkung seperti sulur, di samping selembar pola ukir daun yang ditempel di papan jati."
+      },
+      {
+        "id": "sec-label",
+        "badge": "Diagram Keadaan · Membaca Label",
+        "title": "Baca, Tulis, Gerak",
+        "analogy": "Ilham membaca label di atas panah keras-keras: \"Nol, satu, R.\" Laras menunjuk satu per satu. \"Nol: kereta melihat petak kosong. Satu: jari kuningan memasang sebuah keping daun di situ. R: kereta bergeser satu petak ke kanan. Lalu jarum roda keadaan pindah ke takik yang ditunjuk ujung panah.\"",
+        "explanation": "Ingat bahwa mesin Turing punya kepala baca-tulis dan pita yang memuat masukan. Instruksi pada panah itu dibaca: bila membaca $0$ di keadaan $q_0$, tulis $1$, bergerak ke kanan, dan pindah ke keadaan $q_1$.\nJadi label panah selalu dibaca dalam urutan yang sama: simbol yang dibaca, simbol yang ditulis, arah gerak. Keadaan asal adalah sel di pangkal panah, keadaan tujuan adalah sel di ujung panah. Bila simbol yang ditulis sama dengan yang dibaca, mesin hanya lewat tanpa mengubah pita.",
+        "formula": "q \\xrightarrow{\\;\\sigma,\\,\\sigma',\\,D\\;} q'",
+        "formulaCaption": "Dibaca, ditulis, arah; dari pangkal ke ujung panah."
+      },
+      {
+        "id": "sec-delta",
+        "badge": "Diagram Keadaan · Dari Panah ke δ",
+        "title": "Kalimat di Buku, Panah di Papan",
+        "analogy": "Laras membuka buku catatannya dan meletakkannya di samping papan. Di buku tertulis satu baris. Di papan tergambar satu panah. \"Dua-duanya bilang hal yang sama, Mbah. Yang satu untuk mata saya, yang satu untuk mata Mbah.\"",
+        "explanation": "Instruksi pada panah itu setara dengan mengatakan bahwa fungsi transisi memetakan $\\langle q_0, 0\\rangle$ ke $\\langle q_1, 1, R\\rangle$. Setiap panah di diagram menjadi satu baris di himpunan instruksi, dan setiap baris di himpunan instruksi menjadi satu panah.\nPerhatikan bahwa urutannya bergeser. Di label panah, simbol yang dibaca ditulis lebih dulu. Di $\\delta$, pasangan (keadaan, simbol yang dibaca) masuk sebagai argumen, dan keluarannya berurutan: keadaan baru, simbol yang ditulis, arah gerak.",
+        "formula": "q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1 \\quad\\Longleftrightarrow\\quad \\delta(q_0, 0) = \\langle q_1, 1, R\\rangle",
+        "formulaCaption": "Panah dan baris instruksi saling menerjemahkan."
+      },
+      {
+        "id": "sec-even",
+        "badge": "Contoh · Mesin Genap",
+        "title": "Panel untuk Pintu Kupu Tarung",
+        "analogy": "Pak Hendro, pemilik galeri pintu ukir di Semarang, memesan panel untuk pintu kupu tarung, pintu ganda yang dua daunnya membuka dari tengah. Panel selalu dipasang berpasangan, satu di tiap daun pintu. \"Kalau pesanan panelnya ganjil, jangan dikerjakan dulu, tanya saya,\" pesannya. Laras menyusun keping pesanan di rel, satu keping daun untuk satu panel, lalu menggambar mesin yang memeriksa apakah banyaknya genap.",
+        "explanation": "Mesin genap berhenti jika dan hanya jika banyaknya coretan $1$ di pita genap, dengan andaian bahwa semua coretan terletak sebelum $0$ yang pertama.\nDiagramnya punya dua keadaan. Dari $q_0$, membaca $1$: biarkan $1$, geser kanan, pindah ke $q_1$. Dari $q_1$, membaca $1$: biarkan, geser kanan, kembali ke $q_0$. Di $q_1$ ada juga panah melingkar: membaca $0$, biarkan $0$, geser kanan, tetap di $q_1$. Keadaan $q_0$ berarti \"sejauh ini genap\", $q_1$ berarti \"sejauh ini ganjil\".",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+        "formulaCaption": "Dua panah bolak-balik dan satu panah melingkar pada q₁."
+      },
+      {
+        "id": "sec-even-delta",
+        "badge": "Mesin Genap · Daftar Instruksi",
+        "title": "Tiga Baris di Buku Laras",
+        "analogy": "Untuk Pak Hendro, yang lebih suka angka daripada gambar, Laras menyalin diagram itu menjadi tiga baris dan mengirimkannya lewat pesan singkat. Pak Hendro membalas: \"Hanya tiga baris? Saya kira mesin itu rumit.\"",
+        "explanation": "Diagram keadaan mesin genap sama dengan fungsi transisi berikut. Ada tiga panah, maka ada tiga baris.\nPerhatikan apa yang tidak ada: tidak ada baris untuk $\\delta(q_0, 0)$, dan tidak ada baris untuk simbol $\\triangleright$ di keadaan mana pun. Fungsi transisi boleh tak terdefinisi untuk sebagian pasangan, dan justru di situlah mesin bisa berhenti.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle,\\quad \\delta(q_1, 1) = \\langle q_0, 1, R\\rangle,\\quad \\delta(q_1, 0) = \\langle q_1, 0, R\\rangle",
+        "formulaCaption": "Mesin genap sebagai himpunan instruksi."
+      },
+      {
+        "id": "sec-assumption",
+        "badge": "Mesin Genap · Andaian",
+        "title": "Keping Harus Rapat dari Ujung",
+        "analogy": "Suatu sore Ilham iseng menyisipkan satu petak kosong di antara keping pesanan: dua keping, petak kosong, satu keping. Kereta berjalan dua petak, tiba di petak kosong dalam keadaan q₀, lalu diam. Lampu atap menyala, padahal di rel ada tiga keping. \"Curang!\" seru Ilham. \"Bukan curang,\" jawab Laras. \"Mesinnya cuma berjanji untuk keping yang rapat dari ujung.\"",
+        "explanation": "Klaim tentang mesin genap memakai andaian: semua $1$ datang sebelum $0$ yang pertama. Mesin hanya menghitung coretan sampai bertemu $0$ pertama. Bila ia tiba di sana dalam keadaan $q_0$, ia berhenti tanpa melihat sisa pita.\nContoh pengayaan berikut menunjukkan mengapa andaian itu perlu. Pada pita $\\triangleright\\,1\\,1\\,0\\,1\\,0\\ldots$, mesin berhenti di petak ketiga, padahal seluruh pita memuat tiga coretan.",
+        "formula": "\\triangleright\\, 1_0\\, 1\\, 0\\, 1\\, 0 \\ldots \\;\\to\\; \\triangleright\\, 1\\, 1_1\\, 0\\, 1\\, 0 \\ldots \\;\\to\\; \\triangleright\\, 1\\, 1\\, 0_0\\, 1\\, 0 \\ldots \\;\\;(\\text{berhenti})",
+        "formulaCaption": "Bila andaian dilanggar, mesin berhenti terlalu cepat."
+      },
+      {
+        "id": "sec-config",
+        "badge": "Konfigurasi · Secara Intuitif",
+        "title": "Potret Rel pada Setiap Saat",
+        "analogy": "Laras tak mau mengandalkan ingatan. Setiap kali kereta bergeser, ia menggambar satu baris kotak kecil di papan: isi tiap petak rel, lalu angka takik roda keadaan di bawah petak tempat kereta berada. Baris demi baris, papan itu menjadi semacam komik tentang perjalanan kereta.",
+        "explanation": "Untuk mesin dan masukan apa pun, kita dapat menelusuri konfigurasi-konfigurasi mesin untuk menentukan keluarannya. Definisi formal konfigurasi diberikan belakangan.\nUntuk sekarang, kita bisa membayangkan konfigurasi secara intuitif sebagai rangkaian gambar yang memperlihatkan keadaan mesin pada setiap saat selama bekerja. Sebuah konfigurasi memperlihatkan isi pita, keadaan mesin, dan letak kepala baca-tulis.",
+        "formula": "\\text{konfigurasi} = \\langle \\text{isi pita},\\; \\text{keadaan},\\; \\text{letak kepala} \\rangle",
+        "formulaCaption": "Tiga hal yang cukup untuk melanjutkan dari titik mana pun."
+      },
+      {
+        "id": "sec-subscript",
+        "badge": "Konfigurasi · Notasi Subskrip",
+        "title": "Angka Kecil di Bawah Petak",
+        "analogy": "Baris pertama di papan Laras: keping gapura, empat keping daun, satu petak kosong, lalu titik-titik. Di bawah keping daun pertama ada angka kecil 0. \"Angka itu takik roda keadaan,\" kata Laras, \"dan letaknya menunjukkan di mana kereta berada.\"",
+        "explanation": "Mesin mulai di keadaan $q_0$, membaca $1$ paling kiri. Konfigurasi awal ini ditulis dengan subskrip nama keadaan pada simbol yang sedang dibaca. Dalam satu notasi pendek kita melihat isi pita, keadaan, dan posisi kepala sekaligus.\nSubskrip $0$ pada coretan pertama adalah nama keadaan $q_0$, bukan isi petak: petak itu tetap berisi $1$.",
+        "formula": "\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots",
+        "formulaCaption": "Keadaan q₀, kepala di coretan paling kiri."
+      },
+      {
+        "id": "sec-trace4",
+        "badge": "Jejak · Empat Coretan",
+        "title": "Lampu Atap Menyala",
+        "analogy": "Ilham berdiri di samping rel dan menghitung keras-keras setiap kali jarum roda keadaan berpindah: \"Nol! Satu! Nol! Satu! Nol!\" Kereta tiba di petak kosong dengan jarum di takik nol. Jari kuningannya meraba, mencari perintah, dan tidak menemukan apa-apa. Kereta diam. Di atap sanggar, lampu teplok kuningan menyala. \"Genap,\" kata Laras. \"Pesanan Pak Hendro bisa dikerjakan.\"",
+        "explanation": "Instruksi yang berlaku di awal adalah $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, jadi mesin bergeser ke kanan dan pindah ke $q_1$. Di $q_1$ ia membaca $1$, jadi ia mengikuti $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$. Aturan yang sama diterapkan lagi dengan urutan yang sama, menghasilkan dua konfigurasi berikutnya.\nKini mesin berada di $q_0$ membaca $0$. Dari diagram mudah dilihat bahwa tak ada instruksi yang bisa dijalankan, jadi mesin berhenti. Ini berarti masukan diterima.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1_1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1\\,0_0\\,\\ldots \\end{gathered}",
+        "formulaCaption": "Lima konfigurasi; yang terakhir tak punya instruksi."
+      },
+      {
+        "id": "sec-trace3",
+        "badge": "Jejak · Tiga Coretan",
+        "title": "Kereta yang Keluar Pintu Belakang",
+        "analogy": "Esoknya pesanan berubah menjadi tiga panel. Kereta melompat nol, satu, nol, lalu tiba di petak kosong dengan jarum di takik satu. Kali ini ada perintah: biarkan kosong, geser kanan, tetap di takik satu. Kereta terus meluncur di rel sambungan, melewati tumpukan tatal, keluar pintu belakang, menuju kebun pisang. Ilham berlari mengikutinya. Laras akhirnya menarik tuas rem dengan tangan. \"Di atas kertas, dia tak akan pernah berhenti,\" katanya.",
+        "explanation": "Dengan tiga coretan, konfigurasi-konfigurasi pertama serupa, karena instruksi yang sama dijalankan; bedanya hanya pada isi pita. Lalu mesin melewati semua coretan dan membaca $0$ di keadaan $q_1$.\nSeperti terlihat di diagram, ada instruksi $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$. Karena pita berisi $0$ tanpa batas ke kanan, mesin akan menjalankan instruksi ini selamanya: tetap di $q_1$, bergerak makin jauh ke kanan. Mesin tak pernah berhenti dan tidak menerima masukan itu.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,0_1\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,0\\,0_1\\,\\ldots \\end{gathered}",
+        "formulaCaption": "Sesudah baris keempat, setiap langkah hanya menggeser kepala ke kanan."
+      },
+      {
+        "id": "sec-accept",
+        "badge": "Gagasan · Menerima",
+        "title": "Lampu Menyala atau Kereta Tak Pernah Pulang",
+        "analogy": "Pak Hendro bertanya lewat telepon: \"Jadi mesinmu menjawab ya atau tidak?\" Laras menjelaskan: \"Jawaban ya-nya jelas: lampu atap menyala. Jawaban tidaknya bukan lampu lain, Pak. Jawaban tidaknya adalah keretanya tak pernah berhenti.\"",
+        "explanation": "Dalam bagian ini, mesin menerima masukan dengan cara berhenti. Mesin genap berhenti hanya bila masukannya berupa coretan yang banyaknya genap. Bila tidak, mesin secara teoretis terus bekerja tanpa batas.\nPerhatikan ketimpangannya: berhenti adalah peristiwa yang bisa disaksikan, sedangkan tidak berhenti hanya bisa disimpulkan dari bentuk instruksinya, di sini dari panah melingkar $0, 0, R$ pada $q_1$. Kita akan bertemu ketimpangan ini lagi di Bab 32.",
+        "formula": "\\text{masukan diterima} \\iff \\text{mesin berhenti pada masukan itu}",
+        "formulaCaption": "Cara menerima yang dipakai dalam bagian ini."
+      },
+      {
+        "id": "sec-not-all-halt",
+        "badge": "Penjelasan · Tak Semua Mesin Berhenti",
+        "title": "Berhenti Berarti Kehabisan Perintah",
+        "analogy": "Mbah Ruslan bertanya, \"Bagaimana kereta tahu bahwa ia harus berhenti? Apakah ada perintah 'berhenti'?\" Laras menggeleng. \"Tidak ada, Mbah. Kereta berhenti kalau tidak menemukan perintah untuk takik dan isi petak yang sedang dihadapinya. Diamnya itu sendiri yang menyalakan lampu.\"",
+        "explanation": "Penting dicatat bahwa tidak semua mesin berhenti. Dalam cara kita merumuskan mesin, berhenti berarti mesin kehabisan instruksi untuk dijalankan: untuk keadaan dan simbol yang sedang dihadapinya, $\\delta$ tidak terdefinisi.\nTidak ada instruksi khusus bernama \"berhenti\". Berhenti adalah akibat dari ketiadaan instruksi. Pada bagian-bagian berikutnya, naskah akan membahas cara lain menandai berhenti, yaitu dengan keadaan berhenti khusus.",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\;\\Longrightarrow\\; \\text{mesin berhenti}",
+        "formulaCaption": "Berhenti adalah ketiadaan instruksi."
+      },
+      {
+        "id": "sec-never",
+        "badge": "Contoh · Tanpa Henti",
+        "title": "Pasak Tambahan dari Ilham",
+        "analogy": "Malam itu Ilham diam-diam menambah satu pasak di roda keadaan, tepat di takik nol, dan mengikatkan perintah baru: kalau melihat petak kosong, biarkan, geser kanan, tetap di takik nol. Paginya, Laras memasang empat keping pesanan. Kereta melompat nol, satu, nol, satu, nol, lalu terus meluncur. Lampu atap tak pernah menyala. Ilham tertawa sampai terbatuk-batuk.",
+        "explanation": "Bila berhenti berarti kehabisan instruksi, kita bisa membuat mesin yang tak pernah berhenti dengan memastikan ada panah keluar untuk setiap simbol di setiap keadaan.\nMesin genap dapat diubah agar berjalan tanpa akhir dengan menambahkan sebuah instruksi untuk membaca $0$ di $q_0$: panah melingkar $0, 0, R$ pada $q_0$. Sekarang pada masukan empat coretan pun mesin tidak berhenti, karena sesampainya di $0$ dalam keadaan $q_0$, ada instruksi yang membawanya terus ke kanan.",
+        "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_0} \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+        "formulaCaption": "Panah melingkar baru pada q₀ menutup satu-satunya jalan keluar."
+      },
+      {
+        "id": "sec-table",
+        "badge": "Tabel Mesin · Sumbu dan Sel",
+        "title": "Papan Relief Berpanel",
+        "analogy": "Mbah Ruslan tak puas dengan bulatan dan panah. \"Kalau sulurnya banyak, aku harus menelusuri satu per satu untuk tahu di mana kereta diam.\" Maka ia mengambil papan jati, membaginya menjadi panel-panel: dua baris, satu untuk tiap takik roda keadaan, dan tiga lajur, satu untuk tiap kemungkinan isi petak: kosong, keping daun, keping gapura. Di tiap panel ia memahat perintahnya: keping yang dipasang, takik berikutnya, arah. Panel yang tak punya perintah dibiarkannya polos.",
+        "explanation": "Tabel mesin adalah cara lain menggambarkan mesin Turing. Abjad pita ditulis di sumbu $x$, himpunan keadaan di sumbu $y$. Di dalam tabel, pada perpotongan setiap keadaan dan simbol, ditulis sisa instruksinya: keadaan baru, simbol baru, dan arah gerak.\nDengan kata lain, sel di baris $q$ dan lajur $\\sigma$ menjawab pertanyaan \"apa yang dilakukan mesin di keadaan $q$ ketika membaca $\\sigma$?\" Dalam tabel contoh naskah, isi sel ditulis dengan urutan: simbol yang ditulis, keadaan baru, arah gerak.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\cdots & \\cdots & \\cdots \\\\ \\hline q_1 & \\cdots & \\cdots & \\cdots \\end{array}",
+        "formulaCaption": "Keadaan di sumbu tegak, simbol di sumbu mendatar.",
+        "image": "/images/menggambarkan-mesin-turing/section-panel.webp",
+        "imageCaption": "Papan relief tabel mesin karya Mbah Ruslan: panel-panel jati berukir dalam dua baris dan tiga lajur, dengan beberapa panel yang sengaja dibiarkan polos dan halus."
+      },
+      {
+        "id": "sec-gaps",
+        "badge": "Tabel Mesin · Celah",
+        "title": "Panel Polos Tempat Mesin Berhenti",
+        "analogy": "Ilham mengusap panel-panel relief itu dengan jarinya, lalu berhenti di satu panel yang licin tanpa ukiran. \"Mbah lupa yang ini?\" Mbah Ruslan tertawa. \"Tidak lupa. Panel polos itulah tempat mesinmu berhenti. Kalau kereta sampai di sini, tak ada yang bisa dipahat, jadi ia diam.\"",
+        "explanation": "Tabel mesin memudahkan kita menentukan di keadaan apa, dan untuk simbol apa, mesin berhenti. Di mana pun ada celah dalam tabel, di situ ada titik yang mungkin menjadi tempat mesin berhenti.\nBerbeda dengan diagram keadaan dan himpunan instruksi, yang titik berhentinya tidak selalu langsung kelihatan, setiap titik berhenti dapat dikenali dengan cepat dengan mencari celah di tabel mesin. Di diagram, kita harus memeriksa tiap bulatan dan menghitung panah keluarnya untuk setiap simbol; di tabel, kita cukup melihat sel kosong.",
+        "formula": "\\text{sel } (q, \\sigma) \\text{ kosong} \\iff \\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "formulaCaption": "Celah di tabel sama dengan pasangan tanpa instruksi."
+      },
+      {
+        "id": "sec-even-table",
+        "badge": "Contoh · Tabel Mesin Genap",
+        "title": "Satu Panel Polos yang Benar-Benar Disinggahi",
+        "analogy": "Papan relief pertama Mbah Ruslan punya enam panel. Tiga berukir, tiga polos. Laras menunjuk satu per satu. \"Panel polos di baris nol, lajur kosong: di situ lampu menyala untuk pesanan genap. Dua panel polos di lajur gapura: kereta mesin ini tak pernah kembali ke gapura, jadi panel itu tak pernah disinggahi.\"",
+        "explanation": "Tabel mesin untuk mesin genap ditunjukkan di bawah. Seperti terlihat, mesin berhenti ketika membaca $0$ di keadaan $q_0$.\nLajur $\\triangleright$ juga kosong di kedua baris. Itu titik berhenti yang mungkin, tetapi catatan pengayaan: mesin genap yang dimulai di petak pertama tak pernah bergerak ke kiri, jadi ia tak pernah membaca $\\triangleright$. Celah di tabel adalah tempat mesin bisa berhenti, bukan tempat yang pasti dicapai.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}",
+        "formulaCaption": "Isi sel: simbol yang ditulis, keadaan baru, arah gerak."
+      },
+      {
+        "id": "sec-entry-order",
+        "badge": "Jebakan · Urutan Isi Sel",
+        "title": "Tiga Urutan untuk Tiga Benda yang Sama",
+        "analogy": "Laras sempat salah membaca papan relief Mbah. Ia mengira panel pertama berarti \"pindah ke takik satu, pasang keping daun\", padahal Mbah memahat keping daunnya di kiri dan takiknya di tengah. \"Urutannya ikut kebiasaan tanganku,\" kata Mbah. \"Yang penting, setiap panel diukir dengan urutan yang sama.\"",
+        "explanation": "Hati-hati dengan urutan. Label panah: simbol dibaca, simbol ditulis, arah. Nilai $\\delta$: keadaan baru, simbol ditulis, arah. Isi sel tabel di naskah: simbol ditulis, keadaan baru, arah. Kalimat penjelasan naskah tentang tabel menyebut \"keadaan baru, simbol baru, dan arah\", tetapi tabel contohnya menulis simbol lebih dulu.\nIsinya tetap sama: tiga hal yang harus dilakukan mesin. Saat membaca atau menulis representasi, periksa dulu urutan mana yang dipakai.",
+        "formula": "\\underbrace{0,\\, 1,\\, R}_{\\text{label panah}} \\qquad \\underbrace{\\langle q_1, 1, R\\rangle}_{\\text{nilai } \\delta} \\qquad \\underbrace{1,\\, q_1,\\, R}_{\\text{sel tabel}}",
+        "formulaCaption": "Instruksi δ(q₀, 0) = ⟨q₁, 1, R⟩ dalam tiga pakaian."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Perbandingan · Kapan Memakai yang Mana",
+        "title": "Mata Pengukir, Mata Insinyur, Mata Pemesan",
+        "analogy": "Akhirnya ketiganya punya pola favorit masing-masing. Mbah Ruslan membaca papan relief, karena dengan sekali lihat ia tahu di mana mesin diam. Laras menelusuri dengan daftar di buku, karena tiap langkah tinggal dicari barisnya. Ilham menyukai bulatan dan panah, karena ia bisa \"berjalan\" di atasnya dengan jari, dari bunga ke bunga.",
+        "explanation": "Diagram keadaan paling baik untuk melihat alur: dari keadaan mana mesin bisa pindah ke keadaan mana, dan putaran apa yang ada. Himpunan instruksi paling ringkas dan paling dekat dengan definisi formal $\\delta$ yang akan datang. Tabel mesin paling baik untuk melihat kelengkapan: sel mana yang terisi, dan sel mana yang menjadi titik berhenti.\nKetika kamu merancang mesin, biasanya kamu mulai dari strategi dan diagram, lalu memeriksa titik berhentinya di tabel.",
+        "formula": "\\text{alur} \\to \\text{diagram}, \\qquad \\text{langkah} \\to \\delta, \\qquad \\text{titik berhenti} \\to \\text{tabel}",
+        "formulaCaption": "Pilih pola menurut pertanyaanmu."
+      },
+      {
+        "id": "sec-write",
+        "badge": "Mesin yang Menulis · Pengganda",
+        "title": "Pesanan Kedua: Setiap Panel Dibuat Kembar",
+        "analogy": "Pesanan berikutnya dari Pak Hendro lebih besar: \"Setiap desain panel saya mau kembar, untuk pintu kupu tarung di dua rumah.\" Laras menatap rel. Selama ini Mesin Keping hanya membaca dan memeriksa. Sekarang ia harus menulis: dari n keping pesanan, ia harus menghasilkan 2n keping kerja.",
+        "explanation": "Sejauh ini kita hanya membahas mesin yang membaca dan menerima masukan. Namun mesin Turing mampu membaca dan juga menulis.\nSalah satu contohnya, dan ada banyak sekali contoh lain, adalah pengganda (doubler). Bila dimulai dengan sebuah blok berisi $n$ coretan di pita, pengganda mengeluarkan sebuah blok berisi $2n$ coretan.",
+        "formula": "\\triangleright\\, \\underbrace{1 \\cdots 1}_{n}\\, 0 \\ldots \\quad\\leadsto\\quad \\text{blok } \\underbrace{1 \\cdots 1}_{2n}",
+        "formulaCaption": "Masukan n coretan, keluaran 2n coretan."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Pengganda · Strategi",
+        "title": "Roda dengan Enam Takik Tak Bisa Menghafal",
+        "analogy": "Ilham mengusulkan cara cepat: \"Suruh keretanya menghitung kepingnya dulu, terus pasang dua kali lipat.\" Laras menunjuk roda keadaan. \"Roda ini cuma punya beberapa takik. Kalau pesanannya dua puluh, atau dua ratus, di mana dia menyimpan angkanya? Dia harus mencatatnya di rel.\"",
+        "explanation": "Sebelum membangun mesin pengganda, penting untuk menyusun strategi. Karena mesin, sebagaimana kita rumuskan, tidak dapat mengingat berapa banyak coretan yang sudah dibacanya, kita perlu cara untuk melacak semua coretan di pita.\nSalah satu caranya: pisahkan keluaran dari masukan dengan sebuah $0$. Mesin menghapus coretan pertama masukan, melintasi sisa masukan, membiarkan sebuah $0$, lalu menulis dua coretan baru. Kemudian ia kembali mencari coretan kedua masukan, dan menggandakannya juga. Untuk setiap satu coretan masukan, ia menulis dua coretan keluaran.",
+        "formula": "\\triangleright\\, \\underbrace{0 \\cdots 0}_{\\text{sudah dihapus}}\\, \\underbrace{1 \\cdots 1}_{\\text{sisa masukan}}\\, 0\\, \\underbrace{1 \\cdots 1}_{\\text{keluaran}}\\, 0 \\ldots",
+        "formulaCaption": "Bentuk pita di tengah pekerjaan."
+      },
+      {
+        "id": "sec-erase",
+        "badge": "Pengganda · Mengapa Menghapus",
+        "title": "Keping yang Diangkat Tak Akan Digandakan Lagi",
+        "analogy": "Setiap kali kereta mulai menggandakan satu pesanan, jari kuningannya lebih dulu mengangkat keping itu dari rel. \"Jadi yang masih terpasang adalah yang belum dikerjakan,\" kata Laras. \"Kereta tak perlu ingat apa-apa. Relnya yang ingat.\"",
+        "explanation": "Dengan menghapus masukan sambil berjalan, kita bisa menjamin bahwa tidak ada coretan yang terlewat atau digandakan dua kali. Setiap coretan masukan dihapus tepat sekali, dan setiap penghapusan diikuti penulisan tepat dua coretan keluaran.\nKetika seluruh masukan sudah terhapus, yang tersisa di pita adalah $2n$ coretan. Pita berfungsi sebagai ingatan mesin: keadaan yang berhingga cukup karena kemajuan pekerjaan tercatat di pita.",
+        "formula": "n \\text{ penghapusan} \\times 2 \\text{ tulisan} = 2n \\text{ coretan}",
+        "formulaCaption": "Hitungannya sederhana karena pencatatannya di pita."
+      },
+      {
+        "id": "sec-doubler",
+        "badge": "Pengganda · Diagram",
+        "title": "Sulur yang Pulang",
+        "analogy": "Laras menggambar enam bulatan di papan, tiga di baris atas dan tiga di baris bawah. Panah-panah di baris atas menuju ke kanan, panah di baris bawah kembali ke kiri, dan satu panah naik dari pojok kiri bawah ke pojok kiri atas. Lima bulatan punya panah melingkar sendiri. Mbah Ruslan memandanginya lama. \"Ini sulur yang pulang. Berangkat lewat atas, kembali lewat bawah, lalu berangkat lagi.\"",
+        "explanation": "Diagram keadaan mesin pengganda punya enam keadaan, $q_0$ sampai $q_5$. Panah antarkeadaan ditunjukkan di bawah. Panah melingkar tidak bisa digambar rapi dengan notasi ini, jadi dicantumkan di baris kedua.\nSatu-satunya keadaan tanpa panah melingkar adalah $q_0$. Ia punya satu panah keluar saja, yaitu untuk $1$. Bila $q_0$ membaca $0$, mesin berhenti.",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD} \\qquad \\text{putaran: } q_1\\!: 1,1,R \\quad q_2\\!: 1,1,R \\quad q_3\\!: 0,1,L \\quad q_4\\!: 1,1,L \\quad q_5\\!: 1,1,L",
+        "formulaCaption": "Mesin pengganda: baris atas berangkat, baris bawah pulang.",
+        "image": "/images/menggambarkan-mesin-turing/section-kembar.webp",
+        "imageCaption": "Rel Mesin Keping di tengah pekerjaan: deretan petak kosong bekas angkatan, sisa keping pesanan, satu petak pemisah, lalu keping-keping kerja yang berpasangan, dengan kereta jati yang sedang memasang keping kedua."
+      },
+      {
+        "id": "sec-doubler-roles",
+        "badge": "Pengganda · Tugas Tiap Keadaan",
+        "title": "Angkat, Lewati, Cari, Pasang Dua, Pulang",
+        "analogy": "Ilham menempelkan kertas kecil di tiap takik roda keadaan dengan gambar yang ia buat sendiri: tangan mengangkat, kaki berjalan, mata mencari, dua daun, panah pulang, panah pulang lagi. \"Biar Mbah tahu keretanya lagi ngapain.\"",
+        "explanation": "Bila diagram dibaca sebagai himpunan instruksi (transkripsi kita atas gambar naskah), peran tiap keadaan menjadi jelas. $q_0$ menghapus coretan masukan paling kiri dan pindah ke $q_1$; bila membaca $0$, mesin berhenti. $q_1$ berjalan ke kanan melewati sisa masukan sampai $0$ pemisah. $q_2$ berjalan ke kanan melewati keluaran yang sudah ada, lalu menulis $1$ di $0$ berikutnya.\n$q_3$ menulis $1$ kedua lalu mundur; begitu membaca $1$ yang baru ditulis, ia pindah ke $q_4$. $q_4$ berjalan ke kiri melewati keluaran sampai $0$ pemisah. $q_5$ berjalan ke kiri melewati sisa masukan sampai $0$ bekas hapusan, lalu melangkah ke kanan dan kembali ke $q_0$.",
+        "formula": "\\begin{aligned} \\delta(q_0, 1) &= \\langle q_1, 0, R\\rangle & \\delta(q_1, 1) &= \\langle q_1, 1, R\\rangle & \\delta(q_1, 0) &= \\langle q_2, 0, R\\rangle \\\\ \\delta(q_2, 1) &= \\langle q_2, 1, R\\rangle & \\delta(q_2, 0) &= \\langle q_3, 1, R\\rangle & \\delta(q_3, 0) &= \\langle q_3, 1, L\\rangle \\\\ \\delta(q_3, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 0) &= \\langle q_5, 0, L\\rangle \\\\ \\delta(q_5, 1) &= \\langle q_5, 1, L\\rangle & \\delta(q_5, 0) &= \\langle q_0, 0, R\\rangle & & \\end{aligned}",
+        "formulaCaption": "Sebelas instruksi pengganda."
+      },
+      {
+        "id": "sec-doubler-trace",
+        "badge": "Pengganda · Jejak untuk Dua",
+        "title": "Dua Keping Pesanan, Empat Keping Kerja",
+        "analogy": "Untuk percobaan pertama Laras memasang dua keping pesanan. Ilham menyalin setiap potret di papan sampai tangannya pegal: dua puluh satu baris. Pada baris terakhir, kereta berdiri di petak pemisah dengan jarum di takik nol, empat keping kerja berjajar di kanannya, dan lampu atap menyala.",
+        "explanation": "Sebagai pengayaan, berikut beberapa konfigurasi pengganda pada masukan dua coretan. Putaran pertama menghapus coretan pertama dan menulis dua coretan di kanan pemisah; putaran kedua menghapus coretan kedua dan menambah dua lagi.\nPada konfigurasi terakhir, $\\triangleright\\,0\\,0\\,0_0\\,1\\,1\\,1\\,1\\,0\\ldots$, mesin berada di $q_0$ membaca $0$ pemisah. Tidak ada instruksi, jadi mesin berhenti dengan empat coretan di pita. Seluruh jejaknya ada dua puluh langkah.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,1_1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,1\\,0\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,1\\,0\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,1_0\\,0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0\\,1\\,1\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0\\,1\\,1\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0_0\\,1\\,1\\,1\\,1\\,0\\,\\ldots \\end{gathered}",
+        "formulaCaption": "Konfigurasi ke-1, 2, 5, 6, 10, 15, 16, dan 21 dari dua puluh satu konfigurasi."
+      },
+      {
+        "id": "sec-doubler-table",
+        "badge": "Pengganda · Tabel",
+        "title": "Enam Baris, Satu Panel Polos yang Berarti",
+        "analogy": "Mbah Ruslan memahat papan relief kedua untuk mesin pengganda: enam baris, tiga lajur. Di lajur gapura semua panel polos. Di lajur kosong dan lajur daun, hanya satu panel yang polos: baris nol, lajur kosong. \"Jadi kereta ini hanya bisa diam di satu tempat,\" kata Mbah. \"Bagus. Pekerjaan yang baik selesai di tempat yang jelas.\"",
+        "explanation": "Sebagai pengayaan, kita bisa memindahkan diagram pengganda ke tabel mesin. Di lajur $0$ dan $1$ hanya ada satu celah: sel $\\langle q_0, 0\\rangle$. Inilah satu-satunya titik berhenti yang bisa dicapai.\nMesin sampai di sana tepat ketika, di awal sebuah putaran, kepala melangkah ke kanan dari $0$ bekas hapusan dan menemukan $0$ pemisah, bukan coretan masukan. Artinya seluruh masukan sudah dihapus.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_5, L} & 0, q_1, R & \\phantom{0} \\\\ \\hline q_1 & 0, q_2, R & 1, q_1, R & \\\\ \\hline q_2 & 1, q_3, R & 1, q_2, R & \\\\ \\hline q_3 & 1, q_3, L & 1, q_4, L & \\\\ \\hline q_4 & 0, q_5, L & 1, q_4, L & \\\\ \\hline q_5 & 0, q_0, R & 1, q_5, L & \\end{array}",
+        "formulaCaption": "Isi sel: simbol yang ditulis, keadaan baru, arah gerak."
+      },
+      {
+        "id": "sec-trap-diagram",
+        "badge": "Jebakan · Titik Berhenti di Diagram",
+        "title": "Yang Tidak Digambar Juga Berbicara",
+        "analogy": "Ilham pernah bertanya, \"Di mana tombol berhentinya di gambar bulatan Mbak Laras?\" Laras tersenyum. \"Tidak ada. Kamu harus mencari yang tidak digambar: bulatan yang tak punya panah untuk suatu isi petak.\"",
+        "explanation": "Di diagram keadaan, titik berhenti ditandai oleh panah yang tidak ada. Untuk menemukannya, periksa setiap keadaan dan setiap simbol abjad, termasuk $\\triangleright$, lalu catat pasangan yang tak punya panah keluar. Inilah alasan naskah berkata bahwa titik berhenti di diagram dan himpunan instruksi tidak selalu langsung kelihatan.\nJebakan sebaliknya: panah melingkar tidak berarti mesin diam. Panah melingkar $0, 0, R$ pada $q_1$ membuat mesin tetap di $q_1$ tetapi terus bergerak ke kanan.",
+        "formula": "\\text{titik berhenti} = \\{\\langle q, \\sigma\\rangle : \\text{tidak ada panah dari } q \\text{ berlabel } \\sigma, \\ldots\\}",
+        "formulaCaption": "Cari panah yang tak ada, bukan panah yang ada."
+      },
+      {
+        "id": "sec-problems",
+        "badge": "Latihan · Lima Tantangan",
+        "title": "Keping Daun dan Keping Bunga",
+        "analogy": "Di laci Mbah Ruslan, Ilham menemukan sekotak keping lain, berukir bunga, bukan daun. Ia menyusun daun, daun, bunga, bunga di rel. \"Mbak, bisa nggak keretanya ngecek daun dan bunganya sama banyak, dan semua daun di depan?\" Laras menyerahkan kapur. \"Bisa. Itu PR-mu. Gambar dulu strateginya.\"",
+        "explanation": "Naskah menutup bagian ini dengan lima soal. Telusuri konfigurasi pengganda pada masukan pilihanmu. Lalu, dengan abjad $\\{\\triangleright, 0, A, B\\}$: rancang mesin yang menerima tepat untai berbentuk $A^n B^n$, yaitu banyak $A$ sama dengan banyak $B$ dan semua $A$ mendahului semua $B$; mesin yang mengubah untai $\\alpha$ menjadi $\\alpha\\alpha$; mesin \"Alfabetis?\" yang berhenti bila semua $A$ di kiri semua $B$ dan berputar selamanya bila tidak, dengan masukan tetap utuh di pita; dan mesin \"Pengurut Abjad\" yang menyusun ulang untai sehingga semua $A$ di kiri.\nUntuk soal-soal ini, \"menolak\" berarti tidak berhenti. Mulailah dari strategi, seperti pada pengganda.",
+        "formula": "AABB,\\ AAABBB \\;\\text{diterima}; \\qquad AAB,\\ AABBAABB \\;\\text{ditolak}",
+        "formulaCaption": "Contoh dari soal kedua."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Definisi Formal",
+        "title": "Dari Pola ke Struktur",
+        "analogy": "Mbah Ruslan menempelkan pola baru di sebatang papan jati, lalu mengambil tatahnya. \"Pola itu bukan ukiran,\" katanya, \"tapi dari pola, ukiran tak bisa salah jalan.\" Laras mencatat kalimat itu di halaman terakhir buku catatannya, di bawah tiga baris instruksi mesin genap.",
+        "explanation": "Diagram, daftar, dan tabel di bagian ini masih informal. Bagian berikutnya mengemas semua informasi yang dibutuhkan untuk menentukan cara kerja mesin Turing ke dalam satu struktur matematis: keadaan yang mungkin, simbol yang boleh muncul di pita, keadaan awal, dan himpunan instruksi.\nMesin genap akan muncul lagi di sana, kali ini sebagai empat komponen. Sesudah itu, konfigurasi yang sekarang kita tulis dengan subskrip akan diberi definisi formal.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "formulaCaption": "Bagian berikutnya: definisi mesin Turing."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Panel Polos untuk Pintu Kupu Tarung",
+    "subtitle": "Sebuah cerpen tentang pengukir relief tua yang hanya bisa membaca pola, cucunya yang merakit mesin keping dari sisa jati, seorang bocah yang suka menambah pasak diam-diam, dan pesanan pintu yang selalu berpasangan, di Desa Senenan, Jepara",
+    "setting": "Desa Senenan, Kecamatan Tahunan, Jepara, Jawa Tengah, pada musim kemarau: jalan desa yang diapit sanggar-sanggar ukir relief, bunyi tatah dan ganden kayu dari pagi sampai magrib, panel jati yang bersandar di beranda menunggu diamplas, tumpukan tatal di bawah meja kerja, pola gambar di atas kertas yang ditempel pada papan sebelum dipahat, angin kering dari arah pantai, dan sanggar Mbah Ruslan yang bagian belakangnya kini berisi Mesin Keping: rel jati panjang berpetak yang menembus pintu belakang ke arah kebun pisang, kereta kecil dari jati berjari kuningan, roda keadaan bertakik, papan tulis hitam penuh bulatan kapur, dan lampu teplok kuningan di menara kecil di atap.",
+    "backgroundImage": "/images/menggambarkan-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Bunyi pertama di Desa Senenan setiap pagi bukan kokok ayam, melainkan tok-tok-tok tatah yang dipukul ganden kayu. Mbah Ruslan sudah memahat relief sejak sebelum Jepara punya jalan aspal ke desa ini. Panel-panelnya berisi sawah bertingkat, perahu, dan sulur daun yang melilit sampai ke pinggir papan. Ia tidak pernah memahat dari kepala. Setiap pagi ia menempelkan selembar pola, gambar garis di atas kertas, ke papan jati, lalu memahat mengikuti garisnya. \"Pola itu bukan ukiran,\" katanya kepada setiap murid, \"tapi dari pola, ukiran tak bisa salah jalan.\"",
+      "Cucunya, Laras, pulang dari Semarang dengan ijazah teknik mesin dan sebuah gagasan yang tak bisa ia jelaskan kepada siapa pun di desa. Di bagian belakang sanggar, di antara tumpukan papan sisa, ia membangun Mesin Keping. Rel jati sepanjang lima meter dibagi menjadi petak-petak sebesar telapak tangan. Tiap petak bisa diisi sebuah keping kecil berukir daun atau dibiarkan kosong. Di ujung kiri rel terpaku sebuah keping berukir gapura, penanda bahwa rel tak boleh dilewati ke kiri. Ke kanan, rel bisa disambung sepanjang apa pun; sambungannya sudah menembus pintu belakang menuju kebun pisang.",
+      "Di atas rel berjalan sebuah kereta kecil dari jati, dengan jari kuningan yang bisa meraba isi petak di bawahnya, mengangkat keping, atau memasang keping dari kantong di punggungnya. Di sisinya ada roda keadaan, sebuah roda kayu bertakik dengan jarum penunjuk. Kereta hanya bisa melakukan satu hal setiap kali: melihat petak, mengganti isinya, bergeser satu petak ke kiri atau ke kanan, lalu memindahkan jarum ke takik lain. Di atap, di sebuah menara kecil yang dibuatkan tukang kayu tetangga, Laras memasang lampu teplok kuningan yang menyala begitu kereta berhenti.",
+      "Masalah pertama Laras bukan mesinnya, melainkan kakeknya. Ia menulis perintah pertama di buku catatan: δ(q₀, 0) = ⟨q₁, 1, R⟩. Mbah Ruslan memandangi baris itu lama, lalu mengembalikan buku itu. \"Aku tak bisa membaca huruf-huruf ini, Nduk. Gambar saja.\" Laras mengambil kapur tukang, kapur pipih yang biasa dipakai untuk menandai papan, dan menggambar dua bulatan di papan tulis. Di dalamnya ia menulis q₀ dan q₁. Ia menarik sebuah panah dari bulatan kiri ke kanan dan menulis di atasnya: 0, 1, R. Sebuah panah pendek menunjuk q₀ dari luar. Mbah Ruslan mengangguk pelan. \"Bulatan itu bunga, panah itu sulurnya. Ini pola.\"",
+      "Pesanan pertama datang dari Pak Hendro, pemilik galeri pintu ukir di Semarang. Ia memesan panel untuk pintu kupu tarung, pintu ganda yang dua daunnya membuka dari tengah, sehingga panel selalu dipasang berpasangan. \"Kalau jumlah panelnya ganjil, jangan dikerjakan dulu,\" pesannya. Laras menyusun pesanan sebagai keping daun di rel, satu keping untuk satu panel, rapat dari gapura, lalu menggambar Mesin Genap: dua bulatan, panah 1, 1, R dari q₀ ke q₁, panah 1, 1, R dari q₁ kembali ke q₀, dan sebuah panah melingkar 0, 0, R di atas q₁. \"Takik nol artinya sejauh ini genap,\" katanya kepada Ilham, keponakannya yang sembilan tahun. \"Takik satu artinya sejauh ini ganjil.\"",
+      "Ilham berdiri di samping rel dan menghitung keras-keras setiap kali jarum berpindah. Laras menyalin setiap langkah sebagai satu baris kotak kecil di papan: gapura, empat daun, petak kosong, dan sebuah angka kecil di bawah petak tempat kereta berada. Nol, satu, nol, satu, nol. Kereta tiba di petak kosong dengan jarum di takik nol. Jari kuningannya meraba, menunggu perintah, dan tidak menemukan apa-apa. Kereta diam. Di menara kecil di atap, lampu teplok menyala kuning. Ilham bersorak. \"Genap!\" Laras menulis di bawah baris terakhir: diterima.",
+      "Esoknya Pak Hendro menelepon: satu panel batal, pesanan menjadi tiga. Laras melepas satu keping dan menjalankan mesin lagi. Nol, satu, nol, lalu kereta tiba di petak kosong dengan jarum di takik satu. Kali ini ada perintah, panah melingkar itu: biarkan kosong, geser kanan, tetap di takik satu. Kereta meluncur ke petak berikutnya, dan berikutnya, melewati tumpukan tatal, keluar pintu belakang, menuju kebun pisang. Ilham berlari mengikutinya sambil tertawa. Laras akhirnya menarik tuas rem dengan tangan. \"Di atas kertas, ia tak akan pernah berhenti,\" katanya. \"Relnya kosong sampai tak terhingga, dan di takik satu ia selalu punya perintah untuk petak kosong.\"",
+      "Mbah Ruslan, yang menonton dari beranda, bertanya hal yang paling sederhana. \"Bagaimana kereta tahu kapan ia harus berhenti? Apa ada perintah 'berhenti'?\" Laras menggeleng. \"Tidak ada, Mbah. Kereta berhenti kalau tidak menemukan perintah untuk takik dan isi petak yang sedang dihadapinya. Diamnya itulah yang menyalakan lampu.\" Malam itu Ilham diam-diam menambah satu pasak di takik nol roda keadaan dan mengikatkan perintah baru: kalau petaknya kosong, biarkan, geser kanan, tetap di takik nol. Paginya, empat keping pun membuat kereta meluncur ke kebun pisang. Lampu atap tak pernah menyala. Laras tidak marah. Ia menggambar panah melingkar baru di atas q₀ dan berkata, \"Sekarang setiap bulatan punya panah untuk setiap isi petak. Mesin begini tak akan pernah berhenti.\"",
+      "Yang membuat Mbah Ruslan gelisah adalah bulatan-bulatan itu sendiri. \"Kalau sulurnya banyak, aku harus menelusuri satu per satu untuk tahu di mana kereta diam,\" katanya. Ia mengambil sebilah papan jati, menggaris dua baris dan tiga lajur, dan mulai memahat. Satu baris untuk tiap takik roda keadaan. Satu lajur untuk tiap kemungkinan isi petak: kosong, keping daun, keping gapura. Di tiap panel ia memahat perintahnya dengan lambang yang ia karang sendiri: keping yang dipasang, takik berikutnya, arah kereta. Panel yang tidak punya perintah ia biarkan polos, diamplas halus, tanpa satu goresan pun.",
+      "Ilham mengusap papan relief itu dengan jarinya dan berhenti di panel licin di baris nol, lajur kosong. \"Mbah lupa yang ini?\" Mbah Ruslan tertawa sampai kacamatanya melorot. \"Tidak lupa. Panel polos itulah tempat mesinmu berhenti. Kalau kereta sampai di sini, tak ada yang bisa dipahat, jadi ia diam.\" Laras membandingkan papan itu dengan papan tulisnya. Di bulatan dan panah, ia harus memeriksa setiap bulatan untuk tahu isi petak mana yang tak punya panah. Di papan relief, ia cukup mencari panel polos. Ada tiga: satu di baris nol lajur kosong, dua di lajur gapura. \"Yang di lajur gapura tak pernah disinggahi,\" katanya. \"Mesin ini tak pernah mundur ke gapura.\"",
+      "Pesanan kedua Pak Hendro lebih besar. \"Setiap desain panel saya mau kembar, untuk pintu kupu tarung di dua rumah.\" Ilham langsung punya usul: suruh kereta menghitung keping, lalu pasang dua kali lipat. Laras menunjuk roda keadaan. \"Roda ini cuma punya beberapa takik. Kalau pesanannya dua puluh, atau dua ratus, di mana ia menyimpan angkanya?\" Ia duduk lama di depan papan tulis, lalu menulis strategi dalam lima kata: angkat, lewati, pasang dua, pulang. Biarkan satu petak kosong sebagai pemisah antara pesanan dan hasil. Angkat keping pesanan paling kiri, berjalan ke kanan melewati sisa pesanan, melewati pemisah, melewati hasil yang sudah ada, pasang dua keping baru, lalu pulang mencari keping pesanan berikutnya.",
+      "\"Kenapa harus diangkat?\" tanya Ilham. \"Supaya tak ada pesanan yang terlewat atau digandakan dua kali,\" jawab Laras. \"Yang masih terpasang adalah yang belum dikerjakan. Kereta tak perlu ingat apa-apa. Relnya yang ingat.\" Malam itu ia menggambar enam bulatan di papan, tiga di atas dan tiga di bawah. Panah-panah di baris atas menuju kanan, panah di baris bawah kembali ke kiri, dan satu panah naik dari pojok kiri bawah ke q₀. Lima bulatan punya panah melingkar sendiri. Mbah Ruslan memandanginya lama. \"Ini sulur yang pulang,\" katanya. \"Berangkat lewat atas, kembali lewat bawah, lalu berangkat lagi.\"",
+      "Percobaan pertama memakai dua keping pesanan. Ilham menyalin setiap potret rel di papan sampai tangannya pegal: dua puluh satu baris. Kereta mengangkat keping pertama, meluncur melewati keping kedua dan petak pemisah, memasang satu keping, memasang satu lagi, mundur, menyeberangi pemisah, menyeberangi sisa pesanan, berbalik di petak bekas angkatan. Putaran kedua sama, hanya lebih jauh. Pada baris terakhir, kereta berdiri di petak pemisah dengan jarum di takik nol. Di kanannya berjajar empat keping kerja. Jari kuningan meraba dan tidak menemukan perintah. Lampu atap menyala. Mbah Ruslan, yang sudah memahat papan relief kedua berbaris enam, menunjuk satu-satunya panel polos di lajur kosong dan daun: baris nol, lajur kosong. \"Di situ,\" katanya. \"Pekerjaan yang baik selesai di tempat yang jelas.\"",
+      "Sore itu Ilham menemukan sekotak keping lain di laci Mbah, berukir bunga, bukan daun. Ia menyusun daun, daun, bunga, bunga di rel dan bertanya, \"Mbak, bisa nggak keretanya ngecek daun dan bunganya sama banyak, dan semua daun di depan?\" Laras menyerahkan kapur. \"Bisa. Itu PR-mu. Gambar strateginya dulu, baru bulatannya, baru papan reliefnya. Terus cek: di mana panel polosnya?\" Ilham memandangi papan tulis yang penuh bulatan, papan relief yang penuh panel, dan buku catatan yang penuh δ. \"Tiga-tiganya mesin yang sama?\" \"Tiga-tiganya mesin yang sama,\" kata Laras. \"Cuma dilihat dengan mata yang beda.\"",
+      "Ketika azan magrib terdengar dari masjid di ujung jalan, bunyi tatah di Senenan berhenti satu per satu. Mbah Ruslan menempelkan pola baru di papan jati untuk dikerjakan besok, sementara Laras memadamkan lampu teplok di menara atap. Di papan tulis, bulatan-bulatan kapur masih terlihat samar dalam gelap, dan di beranda papan relief tabel mesin bersandar di antara panel-panel pesanan, seolah-olah ia juga salah satu pesanan. Ilham tertidur di bangku dengan kapur di tangan, di sampingnya selembar kertas berisi empat bulatan yang belum selesai."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/menggambarkan-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Ilham berdiri di samping rel Mesin Keping menghitung lompatan jarum roda keadaan, sementara Laras menyalin satu baris kotak kecil di papan tulis dan Mbah Ruslan menonton dari ambang pintu sambil memegang tatah.",
+        "quote": "Nol, satu, nol, satu, nol. Lampunya menyala!"
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/menggambarkan-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Ilham mengusap panel polos di papan relief tabel mesin buatan Mbah Ruslan, sementara sang kakek tertawa dengan kacamata melorot dan Laras membandingkannya dengan bulatan kapur di papan tulis.",
+        "quote": "Panel polos itulah tempat mesinmu berhenti."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rel jati berpetak yang bisa disambung ke kanan sepanjang apa pun",
+        "texConcept": "Pita mesin Turing yang tak berujung ke kanan",
+        "formula": "\\triangleright\\, \\sigma_1\\, \\sigma_2\\, \\sigma_3 \\ldots",
+        "explanation": "Pita terbagi menjadi petak dan hanya berujung di kiri; ke kanan, petak kosong tak pernah habis."
+      },
+      {
+        "storyElement": "Keping berukir daun dan petak kosong",
+        "texConcept": "Simbol coretan 1 dan simbol kosong 0",
+        "formula": "1, \\quad 0",
+        "explanation": "Dua simbol utama di bagian ini: coretan untuk mencatat masukan dan keluaran, kosong untuk petak yang belum diisi."
+      },
+      {
+        "storyElement": "Keping gapura yang terpaku di ujung kiri rel",
+        "texConcept": "Penanda ujung kiri pita",
+        "formula": "\\triangleright",
+        "explanation": "Simbol khusus di petak paling kiri, supaya mesin bisa tahu bahwa ia berada di ujung pita."
+      },
+      {
+        "storyElement": "Kereta jati berjari kuningan",
+        "texConcept": "Kepala baca-tulis",
+        "explanation": "Kepala membaca satu petak, boleh menimpanya dengan simbol lain, lalu bergeser satu petak ke kiri atau ke kanan."
+      },
+      {
+        "storyElement": "Roda keadaan bertakik dengan jarum penunjuk",
+        "texConcept": "Keadaan mesin",
+        "formula": "q_0, q_1, \\ldots",
+        "explanation": "Mesin selalu berada di salah satu dari sejumlah berhingga keadaan, dan keadaan itulah satu-satunya 'ingatan' di luar pita."
+      },
+      {
+        "storyElement": "Baris δ(q₀, 0) = ⟨q₁, 1, R⟩ di buku catatan Laras",
+        "texConcept": "Himpunan instruksi, yaitu nilai-nilai fungsi transisi",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle",
+        "explanation": "Setiap instruksi memetakan pasangan keadaan dan simbol yang dibaca ke keadaan baru, simbol yang ditulis, dan arah gerak."
+      },
+      {
+        "storyElement": "Dua bulatan kapur dan sebuah panah berlabel 0, 1, R",
+        "texConcept": "Diagram keadaan",
+        "formula": "q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1",
+        "explanation": "Sel keadaan dihubungkan panah; setiap panah adalah satu instruksi, dan labelnya dibaca: simbol dibaca, simbol ditulis, arah."
+      },
+      {
+        "storyElement": "\"Bulatan itu bunga, panah itu sulurnya\"",
+        "texConcept": "Diagram dan daftar memuat informasi yang sama",
+        "explanation": "Panah di diagram dan baris di himpunan instruksi saling menerjemahkan satu lawan satu."
+      },
+      {
+        "storyElement": "Panah pendek yang menunjuk q₀ dari luar",
+        "texConcept": "Penanda keadaan awal pada diagram",
+        "explanation": "Mesin selalu mulai di keadaan awal q₀; diagram menandainya dengan panah tanpa pangkal."
+      },
+      {
+        "storyElement": "Pintu kupu tarung yang panelnya selalu berpasangan",
+        "texConcept": "Mesin genap",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+        "explanation": "Mesin yang berhenti jika dan hanya jika banyak coretan di pita genap, dengan andaian semua coretan ada sebelum 0 pertama."
+      },
+      {
+        "storyElement": "Takik nol 'sejauh ini genap', takik satu 'sejauh ini ganjil'",
+        "texConcept": "Makna keadaan q₀ dan q₁ pada mesin genap",
+        "explanation": "Keadaan bergantian setiap kali mesin melewati satu coretan, sehingga keadaan mencatat paritas coretan yang sudah dilewati."
+      },
+      {
+        "storyElement": "Baris-baris kotak kecil dengan angka di bawah satu petak",
+        "texConcept": "Konfigurasi dalam notasi subskrip",
+        "formula": "\\triangleright\\, 1_0\\, 1\\, 1\\, 1\\, 0 \\ldots",
+        "explanation": "Konfigurasi memperlihatkan isi pita, keadaan, dan letak kepala; subskrip pada simbol yang dibaca menyatakan keadaan."
+      },
+      {
+        "storyElement": "Empat keping: kereta diam dan lampu atap menyala",
+        "texConcept": "Mesin berhenti dan menerima masukan",
+        "formula": "\\triangleright\\, 1\\, 1\\, 1\\, 1\\, 0_0 \\ldots",
+        "explanation": "Di q₀ membaca 0 tak ada instruksi, jadi mesin berhenti; masukan diterima."
+      },
+      {
+        "storyElement": "Tiga keping: kereta meluncur ke kebun pisang",
+        "texConcept": "Mesin yang tak pernah berhenti",
+        "formula": "\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle",
+        "explanation": "Di q₁ membaca 0 ada instruksi yang terus menggeser kepala ke kanan; mesin berjalan selamanya dan tidak menerima."
+      },
+      {
+        "storyElement": "\"Apa ada perintah 'berhenti'?\" \"Tidak ada.\"",
+        "texConcept": "Berhenti berarti kehabisan instruksi",
+        "explanation": "Mesin berhenti ketika δ tak terdefinisi untuk keadaan dan simbol yang sedang dihadapi."
+      },
+      {
+        "storyElement": "Pasak tambahan dari Ilham di takik nol",
+        "texConcept": "Mesin genap yang dimodifikasi agar tak pernah berhenti",
+        "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_0} \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+        "explanation": "Dengan panah keluar untuk setiap simbol di setiap keadaan yang dicapai, mesin tak pernah kehabisan instruksi."
+      },
+      {
+        "storyElement": "Papan relief dua baris tiga lajur karya Mbah Ruslan",
+        "texConcept": "Tabel mesin",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}",
+        "explanation": "Keadaan di satu sumbu, simbol di sumbu lain; sel berisi sisa instruksi."
+      },
+      {
+        "storyElement": "Panel polos yang diamplas halus",
+        "texConcept": "Celah di tabel mesin sebagai titik berhenti",
+        "explanation": "Setiap sel kosong adalah pasangan tanpa instruksi, jadi tempat mesin mungkin berhenti; tabel membuatnya langsung terlihat."
+      },
+      {
+        "storyElement": "Panel polos di lajur gapura yang tak pernah disinggahi",
+        "texConcept": "Titik berhenti yang mungkin tetapi tak tercapai",
+        "explanation": "Celah menandai kemungkinan berhenti; apakah mesin benar-benar sampai di sana bergantung pada jalannya komputasi."
+      },
+      {
+        "storyElement": "Pesanan kembar dari Pak Hendro",
+        "texConcept": "Mesin pengganda",
+        "formula": "n \\text{ coretan} \\leadsto 2n \\text{ coretan}",
+        "explanation": "Contoh mesin yang tidak hanya membaca, tetapi juga menulis."
+      },
+      {
+        "storyElement": "\"Di mana ia menyimpan angkanya?\"",
+        "texConcept": "Mesin tak dapat mengingat banyaknya coretan",
+        "explanation": "Keadaan berhingga tak cukup untuk menyimpan bilangan sembarang besar; kemajuan harus dicatat di pita."
+      },
+      {
+        "storyElement": "Angkat, lewati, pasang dua, pulang; petak kosong sebagai pemisah",
+        "texConcept": "Strategi pengganda",
+        "explanation": "Hapus satu coretan masukan, lewati sisa masukan dan 0 pemisah, tulis dua coretan, kembali; ulangi sampai masukan habis."
+      },
+      {
+        "storyElement": "Enam bulatan, \"sulur yang pulang\"",
+        "texConcept": "Diagram keadaan mesin pengganda",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD}",
+        "explanation": "Baris atas berjalan ke kanan dan menulis, baris bawah kembali ke kiri; q₅ mengantar mesin kembali ke q₀."
+      },
+      {
+        "storyElement": "Satu-satunya panel polos di lajur kosong dan daun pada papan kedua",
+        "texConcept": "Titik berhenti pengganda",
+        "formula": "\\langle q_0, 0\\rangle",
+        "explanation": "Pengganda berhenti di q₀ membaca 0, yaitu ketika seluruh masukan sudah dihapus."
+      },
+      {
+        "storyElement": "Keping daun dan keping bunga di laci Mbah",
+        "texConcept": "Soal latihan dengan abjad {▷, 0, A, B}",
+        "formula": "A^n B^n",
+        "explanation": "Naskah menantang pembaca merancang mesin-mesin baru dengan dua jenis simbol."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cici si Cicak dan Peta Bulatan",
+    "subtitle": "Dongeng ceria tentang cicak kecil yang berjalan di atas balok berukir daun, tokek tua yang menggambar peta bulatan dan panah, dan papan berkotak yang punya satu kotak kosong tempat beristirahat",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Balok Berukir Daun",
+        "text": "Di langit-langit sebuah sanggar ukir di Jepara, ada sebatang balok kayu yang panjang sekali. Di atasnya terukir daun-daun kecil, berjajar satu, satu, satu. Cici, si cicak kecil berekor lincah, suka berjalan di atas balok itu setiap malam. Tap, tap, tap! Kadang ada daun, kadang ada tempat kosong. \"Aku mau tahu,\" kata Cici, \"kapan aku boleh berhenti dan tidur?\"",
+        "image": "/images/menggambarkan-mesin-turing/fabel-1.webp",
+        "parentTip": "Ajak anak berjalan di atas ubin lantai satu per satu, seperti Cici. Setiap ubin adalah satu kotak. Tanyakan: di kotak mana kita akan berhenti?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Peta dari Tok Tokek",
+        "text": "Tok Tokek yang sudah tua menggambar peta dengan ujung ekornya di debu kayu. Ada dua bulatan: bulatan Pasangan dan bulatan Sendirian. Ada panah-panah di antaranya. \"Kalau kau di bulatan Pasangan dan melihat daun, melangkahlah ke kanan dan pindah ke Sendirian,\" kata Tok Tokek. \"Kalau kau di Sendirian dan melihat daun, melangkahlah dan pindah ke Pasangan.\"",
+        "image": "/images/menggambarkan-mesin-turing/fabel-2.webp",
+        "parentTip": "Gambar dua lingkaran di kertas dan beri nama. Biarkan anak menggerakkan jarinya dari satu lingkaran ke lingkaran lain mengikuti panah. Peta bulatan adalah cara menulis aturan dengan gambar."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Empat Daun, Lalu Tidur",
+        "text": "Malam itu ada empat daun di balok. Cici mulai di bulatan Pasangan. Daun! Sendirian. Daun! Pasangan. Daun! Sendirian. Daun! Pasangan. Lalu tempat kosong. Cici melihat peta. Dari bulatan Pasangan, tak ada panah untuk tempat kosong. \"Tak ada panah, berarti aku berhenti!\" Cici meringkuk dan tertidur. Kunang-kunang menyalakan lampunya di atas kepala Cici.",
+        "image": "/images/menggambarkan-mesin-turing/fabel-3.webp",
+        "parentTip": "Hitung bersama dengan menyebut \"pasangan, sendirian\" bergantian. Empat benda selalu berakhir di \"pasangan\". Cici berhenti karena tidak ada lagi aturan yang bisa diikuti."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tiga Daun, Jalan Terus",
+        "text": "Malam berikutnya hanya ada tiga daun. Pasangan, Sendirian, Pasangan, Sendirian, lalu tempat kosong. Cici melihat peta. Dari bulatan Sendirian ada panah melingkar untuk tempat kosong: \"Melangkahlah ke kanan, tetaplah Sendirian.\" Maka Cici melangkah, dan melangkah, dan melangkah lagi, di balok yang ternyata panjang sekali. Teman-temannya memanggil-manggil dari jauh. \"Cici, kapan kau pulang?\"",
+        "image": "/images/menggambarkan-mesin-turing/fabel-4.webp",
+        "parentTip": "Ada aturan yang membuat kita berjalan terus tanpa henti. Tanyakan kepada anak: kalau aturannya selalu bilang \"melangkah lagi\", kapan Cici akan tidur?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Papan Berkotak",
+        "text": "Tok Tokek menjemput Cici dan menggambar aturan yang sama dengan cara lain: papan berkotak. Satu baris untuk Pasangan, satu baris untuk Sendirian. Satu kolom untuk daun, satu kolom untuk tempat kosong. Di setiap kotak ada aturannya, kecuali satu kotak yang kosong. \"Kotak kosong itu tempat tidurmu,\" kata Tok Tokek. Cici tersenyum. Sekarang ia tahu: peta bulatan dan papan berkotak bercerita hal yang sama.",
+        "image": "/images/menggambarkan-mesin-turing/fabel-5.webp",
+        "parentTip": "Buat tabel kecil dua baris dua kolom bersama anak dan biarkan satu kotak kosong. Tunjukkan bahwa aturan yang sama bisa digambar sebagai bulatan dan panah, atau sebagai kotak-kotak."
+      }
+    ],
+    "moral": "Satu aturan bisa digambar dengan banyak cara: bulatan dan panah, atau papan berkotak. Kalau tidak ada lagi aturan yang bisa diikuti, kita berhenti. Kalau aturannya selalu bilang \"melangkah lagi\", kita berjalan tanpa akhir. Jadi, carilah kotak yang kosong, karena di situlah tempat beristirahat."
+  },
+  "poem": {
+    "title": "Geguritan Pola dan Panel",
+    "subtitle": "Sepuluh bait geguritan tentang rel keping yang tak berujung, pola kapur bulatan-dan-panah, papan relief yang panelnya ada yang polos, kereta yang berhenti atau meluncur selamanya, dan pesanan yang dibuat kembar, dari Desa Senenan, Jepara",
+    "image": "/images/menggambarkan-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Senenan tatah berbunyi sejak pagi,",
+          "pola ditempel, garisnya diikuti,",
+          "pola bukan ukiran, kata Mbah berkali-kali,",
+          "tapi tanpa pola, pahat tersesat sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Rel jati berpetak menembus pintu belakang,",
+          "daun dan kosong bergantian berjajar,",
+          "gapura terpaku di ujung yang terang,",
+          "ke kanan tak berujung, tak pernah pudar."
+        ]
+      },
+      {
+        "lines": [
+          "Kereta kecil berjari kuningan,",
+          "meraba satu petak, mengganti isinya,",
+          "bergeser selangkah, kanan atau kiri jalan,",
+          "jarum di roda menunjuk takiknya."
+        ]
+      },
+      {
+        "lines": [
+          "Bulatan itu bunga, panah itu sulurnya,",
+          "nol, satu, R ditulis di atas lengkung,",
+          "dibaca, ditulis, lalu ke mana arahnya,",
+          "dari pangkal ke ujung, perintah tergantung."
+        ]
+      },
+      {
+        "lines": [
+          "Empat daun: nol, satu, nol, satu, nol,",
+          "petak kosong di takik genap menanti,",
+          "tak ada sulur, jari meraba tanpa hasil,",
+          "lampu atap menyala: pesanan jadi."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga daun, kereta tiba di takik ganjil,",
+          "sulur melingkar menyuruh jalan lagi,",
+          "lewat tatal, kebun pisang, makin kecil,",
+          "di atas kertas, tak pernah berhenti."
+        ]
+      },
+      {
+        "lines": [
+          "Mbah memahat papan berbaris dan berlajur,",
+          "takik ke bawah, isi petak ke samping,",
+          "tiap panel perintah yang diatur,",
+          "yang tak berperintah dibiarkan bening."
+        ]
+      },
+      {
+        "lines": [
+          "Panel polos itulah tempat berhenti,",
+          "di bulatan tersembunyi, di papan nyata,",
+          "cari yang kosong, bukan yang terisi,",
+          "di situ kereta diam tanpa kata."
+        ]
+      },
+      {
+        "lines": [
+          "Pesanan kembar datang dari kota,",
+          "roda bertakik tak sanggup menghitung,",
+          "angkat satu, lewati pemisah yang rata,",
+          "pasang dua, pulang, rel yang menanggung."
+        ]
+      },
+      {
+        "lines": [
+          "Daftar di buku, pola di papan tulis,",
+          "relief di beranda bersandar tenang,",
+          "tiga wajah satu mesin yang manis,",
+          "dari pola, ukiran tak salah jalan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam semangat geguritan, puisi Jawa modern yang berbentuk bebas, tetapi ditulis dalam bahasa Indonesia dengan bait empat baris dan rima yang dijaga longgar, supaya isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: kebiasaan pengukir Senenan bekerja dari pola; pita berpetak dengan $\\triangleright$ di ujung kiri dan $0$ tanpa batas ke kanan; kepala baca-tulis dan keadaan; diagram keadaan dan cara membaca label $0, 1, R$; jejak mesin genap pada empat coretan yang berhenti di $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$; jejak pada tiga coretan yang menjalankan $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$ selamanya; tabel mesin dengan keadaan di satu sumbu dan simbol di sumbu lain; celah di tabel sebagai titik berhenti; strategi mesin pengganda yang mengubah $n$ coretan menjadi $2n$; dan penutup tentang tiga representasi untuk satu mesin."
+  },
+  "verse": {
+    "surahTitle": "Pola dan Panel",
+    "subtitle": "Sembilan ayat alegoris tentang rel yang tak berujung, sulur yang menunjuk jalan, kereta yang diam ketika perintah habis, panel yang sengaja dibiarkan polos, dan pekerjaan yang dicatat pada rel itu sendiri",
+    "invocation": "Dengan kesabaran pengukir yang mengikuti garis pola, dan kejujuran tangan yang membiarkan polos apa yang memang tak berperintah.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah rel yang berujung di sebelah kiri dan tak berujung di sebelah kanan. Pada setiap petaknya ada daun atau ada kosong, dan tak ada yang ketiga selain gapura di pangkalnya.",
+        "gloss": "Pita berawal dari $\\triangleright$ dan berisi simbol dari abjad berhingga, di sini $0$ dan $1$; ke kanan selalu ada petak berisi $0$."
+      },
+      {
+        "number": 2,
+        "text": "Dan kereta itu tidak mengetahui apa pun selain takiknya sendiri dan petak di bawah jarinya. Dari dua hal itu saja ia menentukan apa yang ditulis, ke mana melangkah, dan takik mana yang ia tuju.",
+        "gloss": "Instruksi bergantung hanya pada keadaan dan simbol yang dibaca: $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$."
+      },
+      {
+        "number": 3,
+        "text": "Digambarlah bulatan sebagai bunga dan panah sebagai sulur, dan di atas setiap sulur dituliskan apa yang dibaca, apa yang ditulis, dan ke mana arahnya. Bagi yang membaca dengan mata pengukir, itulah perintah.",
+        "gloss": "Diagram keadaan: panah $q \\xrightarrow{\\sigma,\\,\\sigma',\\,D} q'$ adalah satu instruksi."
+      },
+      {
+        "number": 4,
+        "text": "Kereta yang diberi empat daun bergantian di antara dua takik, lalu tiba di petak kosong pada takik genap. Tak ada sulur yang keluar dari sana, maka ia diam, dan lampu di menara pun menyala.",
+        "gloss": "Mesin genap pada empat coretan berhenti di $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$, karena $\\delta(q_0, 0)$ tak terdefinisi; masukan diterima."
+      },
+      {
+        "number": 5,
+        "text": "Tetapi kereta yang diberi tiga daun tiba pada takik ganjil, dan di sana ada sulur yang melingkar kembali kepadanya. Maka ia berjalan terus, dan sesungguhnya relnya tak pernah habis.",
+        "gloss": "Pada tiga coretan mesin sampai di $q_1$ membaca $0$ dan menjalankan $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$ selamanya."
+      },
+      {
+        "number": 6,
+        "text": "Tidak ada perintah yang bernama berhenti. Berhenti adalah ketiadaan perintah. Dan barang siapa memberi setiap takik perintah untuk setiap isi petak, keretanya tak akan pernah beristirahat.",
+        "gloss": "Mesin berhenti bila $\\delta$ tak terdefinisi pada pasangan yang dihadapi; menambah $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$ membuat mesin genap tak pernah berhenti."
+      },
+      {
+        "number": 7,
+        "text": "Lalu dipahatlah papan berbaris dan berlajur: takik ke bawah, isi petak ke samping. Setiap panel memuat perintahnya, dan panel yang tak berperintah dibiarkan polos, supaya mata tak perlu menelusuri sulur satu per satu.",
+        "gloss": "Tabel mesin: keadaan di satu sumbu, simbol di sumbu lain; celah menandai titik berhenti yang mungkin, dan mudah ditemukan."
+      },
+      {
+        "number": 8,
+        "text": "Dan ketika pekerjaan melampaui apa yang sanggup dihafal roda, catatlah ia pada rel. Angkatlah satu keping sebelum membuat dua, supaya tak ada yang terlewat dan tak ada yang terulang.",
+        "gloss": "Mesin tak dapat mengingat banyaknya coretan; pengganda menghapus satu coretan masukan dan menulis dua di kanan $0$ pemisah, sampai $2n$ coretan tersisa."
+      },
+      {
+        "number": 9,
+        "text": "Maka satu mesin dapat dituliskan sebagai daftar, digambar sebagai pola, dan dipahat sebagai panel. Ketiganya tidak berselisih, sebab yang mereka tunjukkan adalah satu jalan yang sama.",
+        "gloss": "Himpunan instruksi, diagram keadaan, dan tabel mesin memuat informasi yang sama tentang mesin."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati dalam memilih cara melihat. Sebuah mesin tidak berubah ketika kita menggambarnya ulang, tetapi apa yang tampak bagi kita berubah. Daftar membantu kita melangkah, pola membantu kita melihat jalan, dan panel membantu kita melihat di mana jalan itu berakhir. Pengukir yang baik tidak berdebat tentang pola mana yang paling benar; ia memakai pola yang membuat tangannya tak salah jalan. Begitu pula kita: bila pertanyaannya tentang alur, gambarlah sulur; bila tentang langkah, bacalah daftar; bila tentang berhenti, carilah panel yang polos."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Menuliskan Sebuah Mesin?",
+    "setting": "Di beranda sanggar ukir Desa Senenan, Jepara, menjelang senja, di antara panel-panel relief yang bersandar menunggu diamplas, dengan papan tulis penuh bulatan kapur di dinding, sebatang rel keping yang menembus pintu belakang, dan sebuah papan relief berpanel yang beberapa panelnya sengaja dibiarkan polos.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kereta di atas rel itu hanya tahu dua hal: takik roda keadaannya dan isi petak di bawahnya. Bila engkau ingin menyerahkan mesin itu kepada orang lain, apa yang harus engkau tuliskan?",
+        "choices": [
+          {
+            "label": "Untuk setiap pasangan keadaan dan simbol yang dibaca: apa yang ditulis, ke mana bergerak, dan keadaan berikutnya.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah himpunan instruksi, yaitu nilai-nilai fungsi transisi $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$. Semua cara menggambarkan mesin di bagian ini menuliskan informasi yang sama."
+          },
+          {
+            "label": "Seluruh jalannya mesin, langkah demi langkah, untuk setiap masukan.",
+            "nextId": "t2",
+            "insight": "Itu terlalu banyak, dan untuk mesin yang tak berhenti bahkan tak pernah selesai. Cukup tuliskan instruksinya; jalannya mesin pada masukan apa pun bisa diturunkan dari situ."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lihat gambar kapur ini: dua bulatan $q_0$ dan $q_1$, dan sebuah panah dari $q_0$ ke $q_1$ berlabel $0, 1, R$. Bagaimana engkau membacanya?",
+        "choices": [
+          {
+            "label": "Bila di keadaan q₀ membaca 0, tulis 1, bergerak ke kanan, dan pindah ke keadaan q₁.",
+            "nextId": "t3",
+            "insight": "Benar. Label dibaca: simbol dibaca, simbol ditulis, arah. Pangkal panah adalah keadaan asal, ujungnya keadaan tujuan. Ini setara dengan $\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle$."
+          },
+          {
+            "label": "Bila di q₀ membaca 1, tulis 0, lalu ke kanan.",
+            "nextId": "t3",
+            "insight": "Urutannya terbalik. Simbol pertama pada label adalah yang dibaca, yang kedua adalah yang ditulis. Jadi mesin membaca $0$ dan menulis $1$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang mesin genap: panah $1, 1, R$ dari $q_0$ ke $q_1$, panah $1, 1, R$ dari $q_1$ ke $q_0$, dan panah melingkar $0, 0, R$ pada $q_1$. Mesin dimulai di $q_0$ pada coretan paling kiri dari empat coretan. Di mana ia berakhir?",
+        "choices": [
+          {
+            "label": "Di q₀, membaca 0 sesudah coretan keempat, lalu berhenti karena tak ada instruksi.",
+            "nextId": "t4",
+            "insight": "Tepat. Keadaannya bergantian $q_0, q_1, q_0, q_1, q_0$, dan konfigurasi terakhir adalah $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$. Tidak ada panah dari $q_0$ untuk $0$, jadi mesin berhenti; masukan diterima."
+          },
+          {
+            "label": "Di q₁, lalu bergerak ke kanan selamanya.",
+            "nextId": "t4",
+            "insight": "Hitung lagi: setiap coretan menukar keadaan. Empat penukaran membawa $q_0$ kembali ke $q_0$. Yang berakhir di $q_1$ adalah masukan dengan banyak coretan ganjil."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Dan bila coretannya tiga?",
+        "choices": [
+          {
+            "label": "Ia tiba di 0 dalam keadaan q₁, lalu menjalankan δ(q₁, 0) = ⟨q₁, 0, R⟩ selamanya, karena pita berisi 0 tanpa batas ke kanan.",
+            "nextId": "t5",
+            "insight": "Benar. Mesin tak pernah berhenti dan tidak menerima masukan itu. Perhatikan bahwa \"tidak menerima\" di sini bukan jawaban yang diucapkan mesin, melainkan ketiadaan berhenti."
+          },
+          {
+            "label": "Ia berhenti di q₁ dan menyatakan bahwa masukannya ganjil.",
+            "nextId": "t5",
+            "insight": "Mesin ini tidak punya cara menyatakan \"ganjil\". Di $q_1$ membaca $0$ ada instruksi, jadi ia tidak berhenti; ia bergerak ke kanan selamanya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apakah ada instruksi khusus yang membuat mesin berhenti?",
+        "choices": [
+          {
+            "label": "Tidak. Mesin berhenti ketika tak ada instruksi untuk keadaan dan simbol yang sedang dihadapinya.",
+            "nextId": "t6",
+            "insight": "Tepat. Dalam cara kita merumuskan mesin, berhenti berarti kehabisan instruksi: $\\delta$ tak terdefinisi pada pasangan itu."
+          },
+          {
+            "label": "Ya, ada instruksi berhenti yang ditulis di diagram.",
+            "nextId": "t6",
+            "insight": "Di bagian ini tidak ada. Berhenti terjadi karena tidak ada panah yang bisa diikuti. Bagian-bagian berikutnya akan membahas cara lain, dengan keadaan berhenti khusus."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila demikian, bagaimana engkau membuat mesin genap tak pernah berhenti, apa pun masukannya?",
+        "choices": [
+          {
+            "label": "Tambahkan instruksi untuk membaca 0 di q₀, misalnya panah melingkar 0, 0, R pada q₀.",
+            "nextId": "t7",
+            "insight": "Benar, itulah perubahan dalam naskah: $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$. Umumnya, mesin tak pernah berhenti bila setiap keadaan punya panah keluar untuk setiap simbol yang bisa ditemuinya."
+          },
+          {
+            "label": "Hapus panah melingkar pada q₁.",
+            "nextId": "t7",
+            "insight": "Itu justru menambah titik berhenti: mesin akan berhenti juga pada masukan ganjil. Untuk mencegah berhenti, kita menambah instruksi, bukan menghapusnya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Pengukir tua di sanggar ini memahat mesin genap sebagai papan berbaris dan berlajur. Baris untuk apa, lajur untuk apa, dan apa yang dipahat di setiap panel?",
+        "choices": [
+          {
+            "label": "Baris untuk keadaan, lajur untuk simbol pita, dan di setiap panel sisa instruksinya: simbol yang ditulis, keadaan baru, arah.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah tabel mesin. Naskah menaruh abjad pita di sumbu $x$ dan keadaan di sumbu $y$; isi sel dalam tabel contohnya ditulis dengan urutan simbol, keadaan, arah."
+          },
+          {
+            "label": "Baris untuk langkah ke-1, ke-2, ke-3, dan lajur untuk petak pita.",
+            "nextId": "t8",
+            "insight": "Itu lebih mirip daftar konfigurasi dari satu jalannya mesin. Tabel mesin tidak bergantung pada masukan: barisnya keadaan, lajurnya simbol, isinya instruksi."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Di papan itu ada panel yang polos. Apa artinya?",
+        "choices": [
+          {
+            "label": "Pasangan keadaan dan simbol itu tak punya instruksi, jadi di situ mesin mungkin berhenti.",
+            "nextId": "t9",
+            "insight": "Benar. Celah di tabel adalah titik berhenti yang mungkin, dan inilah keunggulan tabel: semua titik berhenti terlihat sekaligus. Pada mesin genap, celah $\\langle q_0, 0\\rangle$ adalah tempat ia berhenti."
+          },
+          {
+            "label": "Pengukirnya belum selesai memahat.",
+            "nextId": "t9",
+            "insight": "Panel polos itu disengaja. Ia mencatat bahwa $\\delta$ tak terdefinisi di sana, dan karena itu mesin berhenti bila sampai di pasangan tersebut."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Lajur $\\triangleright$ pada tabel mesin genap juga kosong di kedua baris. Apakah mesin genap pernah berhenti di sana?",
+        "choices": [
+          {
+            "label": "Tidak, karena bila dimulai di petak pertama ia hanya bergerak ke kanan dan tak pernah membaca ▷.",
+            "nextId": "t10",
+            "insight": "Tepat. Celah menunjukkan di mana mesin bisa berhenti; apakah ia benar-benar sampai di sana bergantung pada jalannya. Ini catatan pengayaan, tetapi penting saat membaca tabel."
+          },
+          {
+            "label": "Ya, setiap celah pasti disinggahi suatu saat.",
+            "nextId": "t10",
+            "insight": "Tidak harus. Mesin genap tak pernah bergerak ke kiri, jadi ia tak pernah kembali ke $\\triangleright$. Celah adalah kemungkinan, bukan kepastian."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang mesin yang menulis. Kita ingin mengubah $n$ coretan menjadi $2n$ coretan. Mengapa mesin tidak bisa saja menghitung coretan lalu menulis dua kali lipatnya?",
+        "choices": [
+          {
+            "label": "Karena keadaannya berhingga, ia tak bisa mengingat bilangan yang bisa sebesar apa pun; kemajuannya harus dicatat di pita.",
+            "nextId": "t11",
+            "insight": "Benar. Naskah berkata mesin, sebagaimana dirumuskan, tak bisa mengingat berapa coretan yang sudah dibacanya. Maka strateginya: hapus satu coretan masukan, lewati sisa masukan dan $0$ pemisah, tulis dua coretan, kembali."
+          },
+          {
+            "label": "Karena mesin Turing tidak bisa menulis.",
+            "nextId": "t11",
+            "insight": "Mesin Turing bisa membaca dan menulis; pengganda justru contoh mesin yang menulis. Hambatannya adalah ingatan yang berhingga, bukan kemampuan menulis."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dalam strategi itu, mengapa coretan masukan dihapus satu per satu?",
+        "choices": [
+          {
+            "label": "Supaya tak ada coretan yang terlewat atau digandakan dua kali; yang tersisa selalu yang belum dikerjakan.",
+            "nextId": "t12",
+            "insight": "Tepat. Ketika seluruh masukan terhapus, tersisa $2n$ coretan, dan mesin berhenti di $q_0$ membaca $0$, satu-satunya celah yang bisa dicapai di tabelnya."
+          },
+          {
+            "label": "Supaya pita tidak penuh.",
+            "nextId": "t12",
+            "insight": "Pita tak pernah penuh; ia tak berujung ke kanan. Penghapusan adalah cara mencatat kemajuan: coretan yang sudah dihapus tak akan digandakan lagi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini punya tiga pola untuk satu mesin. Diagram keadaan memperlihatkan alur: dari keadaan mana ke keadaan mana, dengan instruksi pada setiap panah. Himpunan instruksi adalah daftar nilai $\\delta$, yang paling dekat dengan definisi formal. Tabel mesin menaruh keadaan dan simbol di dua sumbu, dan celahnya menunjukkan semua titik berhenti sekaligus. Dengan ketiganya engkau sudah menelusuri mesin genap yang berhenti pada empat coretan dan berjalan selamanya pada tiga, dan merancang pengganda dari strategi. Di bagian berikutnya, semua ini dikemas menjadi satu struktur: $M = \\langle Q, \\Sigma, q_0, \\delta\\rangle$."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laras · Sanggar Ukir Senenan",
+    "authorHandle": "@laras_kepingsenenan",
+    "authorBio": "Cucu pengukir relief di Senenan, Jepara. Lulusan teknik mesin. Merakit Mesin Keping dari sisa jati di belakang sanggar. Belajar membaca pola dari Mbah.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Aku merakit mesin di belakang sanggar ukir: rel jati berpetak, keping berukir daun, kereta berjari kuningan. Masalahnya: Mbah-ku nggak bisa baca catatanku. Jadi mesin yang SAMA aku tulis TIGA kali. Utas tentang cara MENGGAMBARKAN MESIN TURING:",
+        "likes": "1,4 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 2,
+        "text": "1/ Cara pertama: DAFTAR. Tiap baris satu instruksi: kalau di keadaan q₀ baca 0, tulis 1, geser kanan, pindah ke q₁. Di buku namanya fungsi transisi δ. Mbah lihat ini dan bilang: \"Huruf-huruf ini nggak bisa kubaca, Nduk.\"",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle",
+        "likes": "512",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Cara kedua: DIAGRAM KEADAAN. Bulatan = keadaan, panah = instruksi, label di atas panah: dibaca, ditulis, arah. Mbah langsung paham: \"Bulatan itu bunga, panah itu sulurnya.\" Pengukir memang hidup dari pola 😄",
+        "formula": "q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1",
+        "likes": "803",
+        "reposts": "164",
+        "reply": {
+          "handle": "@ilham_9th",
+          "displayName": "Ilham",
+          "time": "4 jam lalu",
+          "text": "aku suka yang bulatan soalnya bisa jalan pake jari"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Contoh nyata: MESIN GENAP. Pesanan panel pintu kupu tarung harus berpasangan. Dua bulatan, q₀ = \"sejauh ini genap\", q₁ = \"sejauh ini ganjil\". Tiap keping daun menukar keadaan. Di q₁ ada panah melingkar: baca kosong → geser kanan, tetap q₁.",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}",
+        "likes": "671",
+        "reposts": "143"
+      },
+      {
+        "index": 5,
+        "text": "4/ 4 keping: q₀ q₁ q₀ q₁ q₀, sampai di petak kosong dalam q₀. Nggak ada panah untuk itu → kereta DIAM → lampu atap nyala. Diterima. 3 keping: sampai di kosong dalam q₁ → panah melingkar → kereta jalan ke kanan SELAMANYA. Aku harus narik rem pakai tangan di kebun pisang.",
+        "formula": "\\triangleright\\,1\\,1\\,1\\,1\\,0_0 \\ldots \\qquad \\triangleright\\,1\\,1\\,1\\,0_1 \\ldots",
+        "likes": "1,1 rb",
+        "reposts": "254"
+      },
+      {
+        "index": 6,
+        "text": "5/ Cara ketiga, dan ini karya Mbah: TABEL MESIN, dipahat jadi papan relief. Baris = keadaan, lajur = isi petak, tiap panel = sisa instruksi. Panel yang nggak punya instruksi dibiarkan POLOS. Dan di situlah mesin berhenti. Di diagram kamu harus nyari panah yang NGGAK ADA; di tabel kamu tinggal lihat panel kosong.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}",
+        "likes": "1,9 rb",
+        "reposts": "521",
+        "reply": {
+          "handle": "@hendro_pintuukir",
+          "displayName": "Pak Hendro",
+          "time": "3 jam lalu",
+          "text": "Saya pesan papan relief tabelnya juga, Mbak. Untuk dipajang di galeri.",
+          "nestedReply": {
+            "handle": "@laras_kepingsenenan",
+            "displayName": "Laras",
+            "time": "3 jam lalu",
+            "text": "Mbah bilang boleh, Pak, asal panel polosnya jangan diukir 🙏"
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Pesanan kedua: tiap panel dibuat KEMBAR. Mesin harus ubah n keping jadi 2n. Tapi roda keadaannya cuma punya 6 takik, nggak bisa \"menghafal\" angka. Strategi: angkat 1 keping pesanan, lewati sisa pesanan + 1 petak kosong pemisah, pasang 2 keping, pulang. Ulangi. Relnya yang mengingat.",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD}",
+        "likes": "1,3 rb",
+        "reposts": "309"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa harus diangkat dulu? Biar nggak ada yang terlewat atau digandakan 2×. Pas semua pesanan terangkat, kereta berhenti di q₀ baca kosong, panel polos satu-satunya, dengan 2n keping di kanan. Daftar, diagram, tabel: satu mesin, tiga pola. Bagian berikutnya: definisi formalnya, M = ⟨Q, Σ, q₀, δ⟩.",
+        "likes": "987",
+        "reposts": "226"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sanggar ukir di Desa Senenan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pola bukan ukiran, tetapi dari pola, ukiran tak bisa salah jalan.",
+        "resonance": "Diagram, daftar $\\delta$, dan tabel bukan mesinnya sendiri, tetapi masing-masing menentukan jalannya mesin sepenuhnya."
+      },
+      {
+        "number": "02",
+        "text": "Bulatan itu bunga, panah itu sulurnya; di atas sulur tertulis apa yang dibaca, ditulis, dan ke mana melangkah.",
+        "resonance": "Panah $q \\xrightarrow{\\sigma,\\,\\sigma',\\,D} q'$ adalah instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$."
+      },
+      {
+        "number": "03",
+        "text": "Tak ada perintah bernama berhenti; berhenti adalah habisnya perintah.",
+        "resonance": "Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan dan simbol yang sedang dihadapi."
+      },
+      {
+        "number": "04",
+        "text": "Lampu yang menyala bisa disaksikan; kereta yang tak pernah pulang hanya bisa disimpulkan.",
+        "resonance": "Mesin genap menerima dengan berhenti di $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$; pada tiga coretan ia menjalankan $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$ selamanya."
+      },
+      {
+        "number": "05",
+        "text": "Beri setiap takik perintah untuk setiap petak, dan keretamu tak akan pernah beristirahat.",
+        "resonance": "Menambah $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$ membuat mesin genap tak pernah berhenti."
+      },
+      {
+        "number": "06",
+        "text": "Cari yang polos, bukan yang berukir, bila ingin tahu di mana jalan berakhir.",
+        "resonance": "Celah di tabel mesin adalah titik berhenti yang mungkin; di mesin genap, sel $\\langle q_0, 0\\rangle$."
+      },
+      {
+        "number": "07",
+        "text": "Apa yang tak sanggup dihafal roda, biarlah dicatat oleh rel.",
+        "resonance": "Keadaan berhingga tak bisa menyimpan $n$ sembarang; pengganda mencatat kemajuannya dengan menghapus coretan masukan di pita."
+      },
+      {
+        "number": "08",
+        "text": "Angkat satu sebelum membuat dua, supaya tak ada yang terlewat dan tak ada yang terulang.",
+        "resonance": "Setiap coretan masukan dihapus tepat sekali dan diganti dua coretan keluaran, sehingga $n$ coretan menjadi $2n$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Mengikuti Garis Pola",
+    "subtitle": "Catatan batin seorang pengukir relief tua pada sore ketika cucunya menggambar mesinnya dengan bulatan kapur dan ia sendiri memahatnya menjadi papan berpanel, di sanggar ukir Desa Senenan, Jepara",
+    "paragraphs": [
+      "Tatah ini sudah tumpul di sudut kirinya, besok harus diasah di batu yang di bawah kendi itu, dan pola sawah bertingkat untuk Pak Hendro belum kutempel, lem kanjinya masih di panci, dan di belakang Laras masih di depan papan tulis menggambar bulatan-bulatan, katanya mesinnya bisa ditulis sebagai huruf-huruf yang tak kubaca, tapi waktu ia menggambar dua bulatan dan satu panah aku langsung tahu, itu bunga dan sulurnya, empat puluh tahun aku memahat sulur, sulur selalu menunjuk ke mana pahat harus pergi, dan di atas sulur itu ia menulis nol, satu, R, baca kosong, pasang daun, geser kanan, gampang, kalau pola sudah benar, tangan tinggal ikut.",
+      "Tapi bulatan-bulatan itu menyusahkan mataku kalau banyak, aku harus menelusuri satu per satu, dari bunga mana ada sulur untuk daun, dari bunga mana ada sulur untuk kosong, dan yang paling susah justru yang tak digambar, sulur yang tak ada, padahal di situlah keretanya diam, jadi kupahat saja papan berpanel, dua baris untuk dua takik, tiga lajur untuk kosong, daun, gapura, dan setiap panel kuisi perintahnya dengan tanda yang kukarang sendiri, daun dulu, lalu takik, lalu arah, dan yang tak punya perintah kubiarkan polos, kuamplas halus, dan cucu Nining, si Ilham, mengusap panel polos itu dan bertanya apa aku lupa, aku tertawa, tidak, Le, di situ mesinmu berhenti, dan aku senang melihat matanya terbuka.",
+      "Dulu waktu aku muda aku pernah memahat tanpa pola, sekali saja, karena kupikir tanganku sudah hafal, dan sulurnya tersesat ke pinggir papan dan tak bisa kembali, panel itu kubakar di tungku, sejak itu aku tak pernah lagi memahat dari kepala, dan sekarang cucuku bilang keretanya juga tak bisa menghafal, rodanya cuma punya beberapa takik, jadi ia mencatat pekerjaannya di rel, mengangkat satu keping sebelum memasang dua, persis seperti aku menandai panel yang sudah selesai dengan kapur, supaya tak ada yang terlewat dan tak ada yang terulang, orang tak tahu, mencatat itu juga pekerjaan, dan lampu di atap menyala lagi, kuning, berarti keretanya sudah sampai di panel polos, berarti pesanan Pak Hendro jadi kembar semua, besok kuasah tatah ini, besok kutempel pola sawahnya."
+    ]
+  },
+  "song": {
+    "title": "Panel Polos",
+    "artist": "Grup Campursari Tatal Senenan",
+    "album": "Almanak Mesin Turing · Lagu Kedua",
+    "tempo": "96 BPM · Irama campursari pesisiran",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/menggambarkan-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tok-tok tatah di Senenan pagi,",
+          "pola ditempel, garis diikuti,",
+          "di belakang sanggar rel terbentang,",
+          "keping daun dan petak yang lowong."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cucu menulis delta di buku,",
+          "Mbah menggeleng, \"Gambar saja, Cu,\"",
+          "dua bulatan, satu panah melengkung,",
+          "nol, satu, R di atas sulur tergantung."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Panel polos, panel polos,",
+          "di situ kereta berhenti lurus,",
+          "yang berukir menyuruh jalan,",
+          "yang polos menyalakan lampu di tiang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Empat daun, lampu pun menyala,",
+          "tiga daun, kereta tak kembali pula,",
+          "melingkar di takik yang ganjil,",
+          "ke kanan terus, makin lama makin kecil."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Roda bertakik tak sanggup menghitung,", "angkat satu, pasang dua, rel yang menanggung."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Daftar di buku, pola di papan,",
+          "relief di beranda bersandar pelan,",
+          "tiga wajah satu mesin yang sama,",
+          "cari yang polos, di situ ia lega."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama campursari pesisiran, perpaduan gamelan Jawa dan alat musik modern yang akrab di hajatan-hajatan pantai utara: kendang memimpin ketukan, siter dan bonang mengisi melodi, bas dan kibor memberi alas. Bait 1 dibuka dengan bunyi tatah yang ditirukan kendang tipis, tok-tok-tok. Bait 2 dinyanyikan seperti obrolan antara cucu dan kakek. Pada Reff, siter memainkan pola dua nada yang bergantian, meniru jarum roda keadaan yang melompat antara takik nol dan satu, lalu berhenti mendadak pada kata \"polos\", seperti kereta yang tak menemukan perintah. Bait 3 memperlambat kendang pada baris \"ke kanan terus\", dan bonang memainkan satu nada yang diulang-ulang tanpa penyelesaian. Bridge hampir tanpa iringan, hanya kendang yang mengetuk dua kali untuk setiap satu kali. Outro ditutup dengan satu pukulan gong dan siter yang berhenti tepat di nada dasar, seperti lampu yang menyala di menara atap."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rel Keping, Pola Kapur, dan Panel Polos",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari beranda sanggar ukir di Desa Senenan ke rel keping di bagian belakang, lalu merasakan bagaimana satu mesin yang sama bisa dibaca sebagai daftar, sebagai pola bulatan dan panah, dan sebagai papan relief yang panelnya ada yang polos.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Rel di Belakang Sanggar",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bagian belakang sebuah sanggar ukir pada sore hari. Bau serbuk jati memenuhi udara. Di depanmu terbentang sebatang rel kayu panjang yang dibagi menjadi petak-petak sebesar telapak tangan. Di ujung kiri terpaku sebuah keping berukir gapura. Di beberapa petak ada keping kecil berukir daun; selebihnya kosong, terus sampai keluar pintu. Tariklah napas, dan sadari: rel ini tak berujung ke kanan.",
+        "sensoryCue": "Hirup bau serbuk jati dan dengarkan tok-tok tatah dari beranda.",
+        "image": "/images/menggambarkan-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Pita berawal dari $\\triangleright$, berisi $1$ dan $0$, dan berlanjut dengan petak kosong tanpa batas ke kanan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kereta yang Hanya Tahu Dua Hal",
+        "durationSeconds": 40,
+        "prompt": "Letakkan perhatianmu pada kereta kecil di atas rel. Jari kuningannya menyentuh satu petak. Di sampingnya, jarum roda keadaan menunjuk satu takik. Kereta tidak tahu apa pun selain dua hal itu. Bayangkan ia meraba keping daun, membiarkannya, bergeser satu petak ke kanan, dan jarumnya pindah takik. Rasakan betapa sederhananya setiap langkah.",
+        "sensoryCue": "Rasakan dinginnya kuningan dan halusnya keping jati di ujung jarimu.",
+        "conceptAnchor": "Setiap langkah ditentukan oleh keadaan dan simbol yang dibaca: $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Bulatan dan Sulur",
+        "durationSeconds": 45,
+        "prompt": "Sekarang lihat papan tulis di dinding. Dua bulatan kapur, dan panah-panah melengkung di antaranya seperti sulur. Di atas setiap panah tertulis tiga hal: yang dibaca, yang ditulis, ke mana melangkah. Telusuri dengan jari bayanganmu: dari bulatan genap ke bulatan ganjil, dari ganjil kembali ke genap, dan satu sulur yang melingkar kembali ke bulatan ganjil. Biarkan pola itu terasa seperti jalan setapak.",
+        "sensoryCue": "Rasakan debu kapur yang halus di ujung jari bayanganmu.",
+        "conceptAnchor": "Diagram keadaan mesin genap: $q_0 \\rightleftarrows q_1$ dengan label $1, 1, R$, dan putaran $0, 0, R$ pada $q_1$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Diam atau Terus",
+        "durationSeconds": 50,
+        "prompt": "Bayangkan empat keping daun di rel. Kereta melompat genap, ganjil, genap, ganjil, genap, lalu tiba di petak kosong. Ia mencari sulur dan tak menemukan apa-apa. Ia diam, dan di atap sebuah lampu kuning menyala. Tarik napas lega. Sekarang bayangkan tiga keping. Kereta tiba di petak kosong dalam keadaan ganjil, menemukan sulur yang melingkar, dan terus meluncur ke kanan, makin jauh, makin kecil, tanpa pernah berhenti. Lepaskan napasmu perlahan.",
+        "sensoryCue": "Lihat cahaya kuning lampu teplok, lalu lihat kereta yang mengecil di kejauhan.",
+        "conceptAnchor": "Empat coretan: berhenti di $\\langle q_0, 0\\rangle$, masukan diterima. Tiga coretan: $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$ dijalankan selamanya."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Panel yang Polos",
+        "durationSeconds": 45,
+        "prompt": "Terakhir, berjalanlah ke beranda. Sebuah papan relief bersandar di dinding, terbagi menjadi panel-panel: satu baris untuk setiap takik, satu lajur untuk setiap isi petak. Hampir semua panel berukir. Usaplah dengan tanganmu sampai kau menemukan satu panel yang licin, tanpa ukiran. Di situlah kereta berhenti. Biarkan rasa tenang itu tinggal: kau tahu di mana jalan berakhir hanya dengan melihat mana yang kosong.",
+        "sensoryCue": "Rasakan perbedaan ukiran yang bertekstur dan panel yang licin di telapak tanganmu.",
+        "conceptAnchor": "Tabel mesin: celah di sel $\\langle q, \\sigma\\rangle$ berarti $\\delta(q, \\sigma)$ tak terdefinisi, jadi titik berhenti terlihat sekaligus."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang cara menggambarkan mesin Turing: apa itu diagram keadaan dan bagaimana membaca labelnya, hubungannya dengan $\\delta$, notasi konfigurasi bersubskrip, jejak mesin genap, arti berhenti dan menerima, tabel mesin dan celahnya, strategi mesin pengganda, jebakan urutan, dan soal-soal latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dipelajari di bagian ini?",
+        "answer": "Cara menuliskan mesin Turing supaya bisa dibaca dan dijalankan orang lain: diagram keadaan, himpunan instruksi (daftar nilai $\\delta$), dan tabel mesin. Ketiganya dipakai untuk menelusuri mesin genap, membuat mesin yang tak pernah berhenti, dan merancang mesin pengganda."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu diagram keadaan?",
+        "answer": "Gambar yang tersusun dari sel keadaan, biasanya bulatan, yang dihubungkan panah. Setiap sel mewakili satu keadaan mesin, setiap panah mewakili satu instruksi yang bisa dijalankan dari keadaan di pangkal panah, dan rincian instruksinya ditulis di atas atau di bawah panah.",
+        "formula": "q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu tabel mesin?",
+        "answer": "Tabel dengan abjad pita di sumbu $x$ dan keadaan di sumbu $y$. Di perpotongan keadaan $q$ dan simbol $\\sigma$ ditulis sisa instruksi untuk pasangan itu: simbol yang ditulis, keadaan baru, dan arah gerak. Sel yang kosong menandai pasangan tanpa instruksi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu mesin genap?",
+        "answer": "Mesin dengan dua keadaan yang berhenti jika dan hanya jika banyak coretan di pita genap, dengan andaian semua coretan ada sebelum $0$ pertama. Instruksinya: $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$.",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca label 0, 1, R pada panah?",
+        "answer": "Dalam urutan: simbol yang dibaca, simbol yang ditulis, arah gerak. Panah $0, 1, R$ dari $q_0$ ke $q_1$ berarti: bila membaca $0$ di keadaan $q_0$, tulis $1$, bergeser satu petak ke kanan, lalu pindah ke $q_1$. Arah $L$ berarti satu petak ke kiri."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana panah diterjemahkan menjadi δ?",
+        "answer": "Panah dari $q$ ke $q'$ berlabel $\\sigma, \\sigma', D$ menjadi $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$. Setiap panah memberi satu nilai $\\delta$, dan setiap nilai $\\delta$ memberi satu panah.",
+        "formula": "q \\xrightarrow{\\;\\sigma,\\,\\sigma',\\,D\\;} q' \\iff \\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti 1₀ pada konfigurasi ▷ 1₀ 1 1 1 0 …?",
+        "answer": "Subskrip pada sebuah simbol menyatakan dua hal sekaligus: kepala sedang membaca petak itu, dan mesin berada di keadaan bernomor subskrip. Jadi $\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\ldots$ berarti mesin di keadaan $q_0$ membaca coretan paling kiri dari empat coretan.",
+        "formula": "\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti simbol ▷, 0, dan 1?",
+        "answer": "$\\triangleright$ menandai ujung kiri pita. $0$ adalah simbol kosong; pita berisi $0$ tanpa batas ke kanan. $1$ adalah coretan, simbol yang dipakai untuk mencatat masukan dan keluaran."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa diagram mesin pengganda di halaman ini memakai panah ke atas dan ke bawah?",
+        "answer": "Naskah menggambar enam keadaan dalam dua baris: $q_0, q_1, q_2$ di atas dan $q_5, q_4, q_3$ di bawah. Kita menirunya dengan notasi diagram komutatif, sehingga panah $q_2 \\to q_3$ turun dan panah $q_5 \\to q_0$ naik. Panah melingkar dicantumkan terpisah karena notasi ini tak bisa menggambarnya.",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah ada instruksi berhenti?",
+        "answer": "Tidak di bagian ini. Mesin berhenti ketika tidak ada instruksi untuk keadaan dan simbol yang sedang dihadapinya, yaitu ketika $\\delta$ tak terdefinisi pada pasangan itu. Berhenti adalah ketiadaan instruksi."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah panah melingkar berarti mesin diam di tempat?",
+        "answer": "Tidak. Panah melingkar berarti mesin tetap di keadaan yang sama, tetapi ia tetap menulis dan bergerak. Panah $0, 0, R$ pada $q_1$ membuat mesin genap terus bergeser ke kanan, dan karena itulah ia tak pernah berhenti pada masukan ganjil."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Urutan isi sel tabel sama dengan urutan label panah?",
+        "answer": "Tidak. Label panah: dibaca, ditulis, arah. Nilai $\\delta$: keadaan baru, ditulis, arah. Sel tabel dalam contoh naskah: ditulis, keadaan baru, arah (simbol yang dibaca sudah ada di judul lajur). Kalimat penjelasan naskah menyebut \"keadaan baru, simbol baru, arah\", tetapi tabel contohnya menaruh simbol lebih dulu. Periksa urutan sebelum membaca.",
+        "formula": "0, 1, R \\quad\\big|\\quad \\langle q_1, 1, R\\rangle \\quad\\big|\\quad 1, q_1, R"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap celah di tabel pasti menjadi tempat mesin berhenti?",
+        "answer": "Tidak harus. Celah adalah tempat mesin mungkin berhenti. Pada mesin genap, lajur $\\triangleright$ kosong, tetapi mesin yang dimulai di petak pertama tak pernah bergerak ke kiri, jadi tak pernah membaca $\\triangleright$. Yang benar-benar tercapai adalah sel $\\langle q_0, 0\\rangle$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa latarnya sanggar ukir relief?",
+        "answer": "Pengukir relief di Senenan, Jepara, bekerja dari pola yang ditempel pada papan. Pola bukan ukiran, tetapi menentukan jalannya pahat, persis seperti diagram, daftar, dan tabel menentukan jalannya mesin. Papan relief berpanel dengan panel polos menjadi gambaran tabel mesin dan celahnya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa padanan bagian-bagian Mesin Keping?",
+        "answer": "Rel jati berpetak adalah pita, keping daun adalah $1$, petak kosong adalah $0$, keping gapura adalah $\\triangleright$, kereta berjari kuningan adalah kepala baca-tulis, roda bertakik adalah keadaan, dan lampu di atap menyala ketika mesin berhenti."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa pengganda tidak menghitung coretan lalu menulis dua kali lipatnya?",
+        "answer": "Karena mesin punya keadaan yang berhingga, sedangkan $n$ bisa sebesar apa pun. Naskah berkata mesin, sebagaimana dirumuskan, tak bisa mengingat berapa coretan yang sudah dibaca. Maka kemajuan dicatat di pita: coretan masukan dihapus satu per satu, dan setiap penghapusan diikuti penulisan dua coretan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Di mana mesin pengganda berhenti?",
+        "answer": "Di keadaan $q_0$ membaca $0$, satu-satunya celah yang bisa dicapai di tabelnya. Itu terjadi ketika, di awal sebuah putaran, kepala melangkah ke kanan dari $0$ bekas hapusan dan menemukan $0$ pemisah, bukan coretan masukan. Contoh: masukan dua coretan berhenti di $\\triangleright\\,0\\,0\\,0_0\\,1\\,1\\,1\\,1\\,0\\ldots$.",
+        "formula": "\\triangleright\\,0\\,0\\,0_0\\,1\\,1\\,1\\,1\\,0\\,\\ldots"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuat sebuah mesin tak pernah berhenti?",
+        "answer": "Pastikan ada panah keluar untuk setiap simbol di setiap keadaan, setidaknya untuk semua pasangan yang bisa dicapai. Naskah mengubah mesin genap dengan menambah $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$; sekarang masukan apa pun membuatnya bergerak ke kanan tanpa akhir.",
+        "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_0} \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan Bab 29 dan Bab 30?",
+        "answer": "Di Bab 29 dan Bab 30 kamu bertemu fungsi terhitung lewat fungsi rekursif, dan masalah penghentian dalam bahasa fungsi. Di sini kita melihat dari dekat apa arti \"berhenti\" bagi mesin pita: kehabisan instruksi. Ketimpangan antara berhenti yang bisa disaksikan dan tidak berhenti yang hanya bisa disimpulkan akan muncul lagi di Bab 32."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Soal latihan apa saja yang diberikan naskah?",
+        "answer": "Lima: menelusuri pengganda pada masukan pilihanmu; mesin dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang berhenti tepat pada untai $A^n B^n$; mesin penyalin yang mengubah $\\alpha$ menjadi $\\alpha\\alpha$; mesin \"Alfabetis?\" yang berhenti bila semua $A$ di kiri semua $B$ dan berputar selamanya bila tidak; dan mesin \"Pengurut Abjad\" yang menyusun ulang untai sehingga semua $A$ di kiri."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang cara menggambarkan mesin Turing, bagian dari bab Turing Machine Computations di Open Logic: diagram keadaan dan cara membaca labelnya, mesin genap beserta fungsi transisinya, penelusuran konfigurasi pada empat dan tiga coretan, mesin yang tak pernah berhenti, tabel mesin dan celahnya, mesin pengganda, dan lima soal latihan. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, tiga urutan penulisan instruksi, celah yang tak tercapai, transkripsi diagram pengganda, jejak lengkap pengganda, andaian mesin genap, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Menggambarkan Mesin Turing",
+        "body": "Mesin Turing dapat digambarkan secara visual dengan diagram keadaan. Diagram ini tersusun dari sel keadaan yang dihubungkan oleh panah. Tak mengherankan, setiap sel keadaan mewakili satu keadaan mesin. Setiap panah mewakili sebuah instruksi yang dapat dijalankan dari keadaan itu, dengan rincian instruksi ditulis di atas atau di bawah panah yang bersangkutan. Perhatikan mesin berikut, yang hanya punya dua keadaan internal, $q_0$ dan $q_1$, dan satu instruksi.",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\xrightarrow{\\;0,\\,1,\\,R\\;} q_1"
+      },
+      {
+        "kind": "explain",
+        "title": "Membaca Instruksi (terjemahan naskah)",
+        "body": "Ingat bahwa mesin Turing punya kepala baca-tulis dan pita yang memuat masukan. Instruksi tadi dapat dibaca sebagai: bila membaca $0$ di keadaan $q_0$, tulis $1$, bergerak ke kanan, dan pindah ke keadaan $q_1$. Ini setara dengan fungsi transisi yang memetakan $\\langle q_0, 0\\rangle$ ke $\\langle q_1, 1, R\\rangle$.",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin Genap",
+        "body": "Mesin Turing berikut berhenti jika, dan hanya jika, banyaknya $1$ di pita genap (dengan andaian bahwa semua $1$ datang sebelum $0$ pertama di pita). Diagram keadaannya: panah $1, 1, R$ dari $q_0$ ke $q_1$, panah $1, 1, R$ dari $q_1$ ke $q_0$, dan panah melingkar $0, 0, R$ pada $q_1$.\nDiagram keadaan itu bersesuaian dengan fungsi transisi berikut:\n$\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$,\n$\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$,\n$\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$.",
+        "formula": "\\xrightarrow{\\text{mulai}} q_0 \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}"
+      },
+      {
+        "kind": "explain",
+        "title": "Menelusuri Konfigurasi (terjemahan naskah)",
+        "body": "Mesin di atas berhenti hanya bila masukannya berupa coretan yang banyaknya genap. Bila tidak, mesin (secara teoretis) terus bekerja tanpa batas. Untuk mesin dan masukan apa pun, kita dapat menelusuri konfigurasi-konfigurasi mesin untuk menentukan keluarannya. Kami akan memberikan definisi formal konfigurasi belakangan. Untuk sekarang, kita dapat memikirkan konfigurasi secara intuitif sebagai rangkaian gambar yang memperlihatkan keadaan mesin pada setiap saat selama ia bekerja. Konfigurasi memperlihatkan isi pita, keadaan mesin, dan letak kepala baca-tulis.\nMari kita telusuri konfigurasi mesin genap bila dimulai dengan masukan empat $1$. Dalam hal ini kita berharap mesin akan berhenti. Kemudian kita jalankan mesin pada masukan tiga $1$, dan mesin akan berjalan selamanya."
+      },
+      {
+        "kind": "explain",
+        "title": "Empat Coretan (terjemahan naskah)",
+        "body": "Mesin mulai di keadaan $q_0$, membaca $1$ paling kiri. Keadaan awal mesin dapat kita tuliskan sebagai $\\triangleright\\,1_0\\,1\\,1\\,1\\,0\\ldots$. Konfigurasi di atas cukup jelas. Seperti terlihat, mesin mulai di keadaan $q_0$, membaca $1$ paling kiri. Hal ini dinyatakan dengan subskrip nama keadaan pada $1$ pertama. Instruksi yang berlaku pada titik ini adalah $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, sehingga mesin bergerak ke kanan pada pita dan berganti ke keadaan $q_1$: $\\triangleright\\,1\\,1_1\\,1\\,1\\,0\\ldots$.\nKarena mesin kini berada di keadaan $q_1$ membaca $1$, kita harus \"mengikuti\" instruksi $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$. Hasilnya konfigurasi $\\triangleright\\,1\\,1\\,1_0\\,1\\,0\\ldots$. Saat mesin berlanjut, aturan-aturan itu diterapkan lagi dengan urutan yang sama, menghasilkan dua konfigurasi berikut: $\\triangleright\\,1\\,1\\,1\\,1_1\\,0\\ldots$ dan $\\triangleright\\,1\\,1\\,1\\,1\\,0_0\\ldots$.\nMesin kini berada di keadaan $q_0$ membaca $0$. Berdasarkan diagram transisi, kita dengan mudah melihat bahwa tidak ada instruksi yang dapat dijalankan, sehingga mesin telah berhenti. Ini berarti masukan telah diterima.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1_1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,1\\,0_0\\,\\ldots \\end{gathered}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tiga Coretan (terjemahan naskah)",
+        "body": "Andaikan selanjutnya kita memulai mesin dengan masukan tiga $1$. Beberapa konfigurasi pertama serupa, karena instruksi yang sama dijalankan, hanya dengan sedikit perbedaan pada masukan di pita: $\\triangleright\\,1_0\\,1\\,1\\,0\\ldots$, $\\triangleright\\,1\\,1_1\\,1\\,0\\ldots$, $\\triangleright\\,1\\,1\\,1_0\\,0\\ldots$, $\\triangleright\\,1\\,1\\,1\\,0_1\\ldots$.\nMesin kini sudah melewati semua $1$, dan membaca $0$ di keadaan $q_1$. Seperti terlihat di diagram, ada instruksi berbentuk $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$. Karena pita berisi $0$ tanpa batas ke kanan, mesin akan terus menjalankan instruksi ini selamanya, tetap di keadaan $q_1$ dan bergerak makin jauh ke kanan. Mesin tidak akan pernah berhenti, dan tidak menerima masukan itu.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1_1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1_0\\,0\\,\\ldots \\\\ \\triangleright\\,1\\,1\\,1\\,0_1\\,\\ldots \\end{gathered}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tidak Semua Mesin Berhenti (terjemahan naskah)",
+        "body": "Penting dicatat bahwa tidak semua mesin akan berhenti. Bila berhenti berarti mesin kehabisan instruksi untuk dijalankan, kita dapat membuat mesin yang tak pernah berhenti cukup dengan memastikan ada panah keluar untuk setiap simbol di setiap keadaan. Mesin genap dapat diubah agar berjalan tanpa batas dengan menambahkan sebuah instruksi untuk membaca $0$ di $q_0$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin Genap yang Diubah",
+        "body": "Diagram keadaannya sama dengan mesin genap, ditambah panah melingkar $0, 0, R$ pada $q_0$. Sebagai daftar: $\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle$, $\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle$, $\\delta(q_1, 1) = \\langle q_0, 1, R\\rangle$, $\\delta(q_1, 0) = \\langle q_1, 0, R\\rangle$.",
+        "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_0} \\;\\underset{1,\\,1,\\,R}{\\overset{1,\\,1,\\,R}{\\rightleftarrows}}\\; \\overset{\\circlearrowleft\\;0,\\,0,\\,R}{q_1}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tabel Mesin (terjemahan naskah)",
+        "body": "Tabel mesin adalah cara lain untuk menggambarkan mesin Turing. Tabel mesin menampilkan abjad pita di sumbu $x$, dan himpunan keadaan mesin di sumbu $y$. Di dalam tabel, pada perpotongan setiap keadaan dan simbol, ditulis sisa instruksinya: keadaan baru, simbol baru, dan arah gerak. Tabel mesin memudahkan kita menentukan di keadaan apa, dan untuk simbol apa, mesin berhenti. Di mana pun ada celah dalam tabel, di situ ada titik yang mungkin menjadi tempat mesin berhenti. Berbeda dengan diagram keadaan dan himpunan instruksi, yang titik berhentinya tidak selalu langsung kelihatan, setiap titik berhenti dapat dikenali dengan cepat dengan mencari celah di tabel mesin."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Tabel Mesin Genap",
+        "body": "Tabel mesin untuk mesin genap ditunjukkan di bawah. Seperti terlihat, mesin berhenti ketika membaca $0$ di keadaan $q_0$.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Mesin yang Menulis (terjemahan naskah)",
+        "body": "Sejauh ini kita hanya membahas mesin yang membaca dan menerima masukan. Namun, mesin Turing mampu membaca sekaligus menulis. Salah satu contoh mesin seperti itu (walaupun ada sangat, sangat banyak contoh) adalah pengganda (doubler). Pengganda, bila dimulai dengan sebuah blok berisi $n$ coretan $1$ di pita, mengeluarkan sebuah blok berisi $2n$ coretan $1$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin Pengganda",
+        "body": "Sebelum membangun mesin pengganda, penting untuk menyusun strategi penyelesaian masalah. Karena mesin (sebagaimana telah kita rumuskan) tidak dapat mengingat berapa banyak $1$ yang telah dibacanya, kita perlu menemukan cara untuk melacak semua $1$ di pita. Salah satu caranya adalah memisahkan keluaran dari masukan dengan sebuah $0$. Mesin kemudian dapat menghapus $1$ pertama dari masukan, melintasi sisa masukan, meninggalkan sebuah $0$, dan menulis dua $1$ baru. Mesin lalu kembali dan mencari $1$ kedua dalam masukan, dan menggandakannya juga. Untuk setiap satu $1$ masukan, ia menulis dua $1$ keluaran. Dengan menghapus masukan sambil berjalan, kita dapat menjamin bahwa tidak ada $1$ yang terlewat atau digandakan dua kali. Ketika seluruh masukan telah terhapus, akan tersisa $2n$ coretan $1$ di pita. Diagram keadaan mesin Turing yang dihasilkan digambarkan di bawah (Gambar: Mesin pengganda).",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD} \\qquad \\text{putaran: } q_1\\!: 1,1,R \\quad q_2\\!: 1,1,R \\quad q_3\\!: 0,1,L \\quad q_4\\!: 1,1,L \\quad q_5\\!: 1,1,L"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 1",
+        "body": "Pilih sebuah masukan sembarang dan telusuri konfigurasi-konfigurasi mesin pengganda pada contoh di atas."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 2",
+        "body": "Rancang sebuah mesin Turing dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang menerima, yaitu berhenti pada, setiap untai $A$ dan $B$ yang banyak $A$-nya sama dengan banyak $B$-nya dan semua $A$-nya mendahului semua $B$-nya, serta menolak, yaitu tidak berhenti pada, setiap untai yang banyak $A$-nya tidak sama dengan banyak $B$-nya atau yang $A$-nya tidak mendahului semua $B$-nya. (Misalnya, mesin harus menerima $AABB$ dan $AAABBB$, tetapi menolak $AAB$ dan $AABBAABB$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 3",
+        "body": "Rancang sebuah mesin Turing dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang menerima sebagai masukan sembarang untai $\\alpha$ berisi $A$ dan $B$ dan menggandakannya untuk menghasilkan keluaran berbentuk $\\alpha\\alpha$. (Misalnya, masukan $ABBA$ harus menghasilkan keluaran $ABBAABBA$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 4: Alfabetis?",
+        "body": "Rancang sebuah mesin Turing dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang, bila diberi masukan barisan berhingga $A$ dan $B$, memeriksa apakah semua $A$ muncul di kiri semua $B$ atau tidak. Mesin harus membiarkan untai masukan tetap di pita, dan berhenti bila untai itu \"alfabetis\", atau berputar selamanya bila tidak."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 5: Pengurut Abjad",
+        "body": "Rancang sebuah mesin Turing dengan abjad $\\{\\triangleright, 0, A, B\\}$ yang menerima sebagai masukan barisan berhingga $A$ dan $B$ dan menyusunnya ulang sehingga semua $A$ berada di kiri semua $B$. (Misalnya, barisan $BABAA$ harus menjadi $AAABB$, dan barisan $ABBABB$ harus menjadi $AABBBB$.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$q_0, q_1, \\ldots$ adalah nama keadaan; $q_0$ selalu keadaan awal. $\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle$ dibaca \"delta dari $q$ dan $\\sigma$ adalah $q'$, $\\sigma'$, $D$\". $\\triangleright$ menandai ujung kiri pita, $0$ adalah simbol kosong, $1$ adalah coretan. $R$ dan $L$ berarti bergeser satu petak ke kanan dan ke kiri. Pada konfigurasi seperti $\\triangleright\\,1\\,1_1\\,1\\,1\\,0\\ldots$, subskrip menandai petak yang dibaca dan nomor keadaan. Tanda $\\ldots$ berarti petak kosong yang berlanjut tanpa batas.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D\\rangle, \\quad D \\in \\{L, R, N\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Urutan untuk Satu Instruksi",
+        "body": "Instruksi yang sama ditulis dengan urutan berbeda di tiga tempat. Label panah: simbol dibaca, simbol ditulis, arah. Nilai $\\delta$: keadaan baru, simbol ditulis, arah. Sel tabel dalam contoh naskah: simbol ditulis, keadaan baru, arah; simbol yang dibaca dan keadaan asal ada di judul lajur dan baris. Perhatikan bahwa kalimat penjelasan naskah menyebut isi sel sebagai \"keadaan baru, simbol baru, dan arah\", sedangkan tabel contohnya menulis simbol lebih dulu. Isinya sama; urutannya yang perlu diperhatikan.",
+        "formula": "\\underbrace{0, 1, R}_{\\text{panah}} \\qquad \\underbrace{\\langle q_1, 1, R\\rangle}_{\\delta} \\qquad \\underbrace{1, q_1, R}_{\\text{tabel}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Celah yang Tak Pernah Dicapai",
+        "body": "Lajur $\\triangleright$ pada tabel mesin genap kosong di kedua baris. Itu titik berhenti yang mungkin, tetapi mesin genap yang dimulai di petak pertama hanya bergerak ke kanan, jadi ia tak pernah membaca $\\triangleright$. Naskah berkata celah adalah titik yang mungkin menjadi tempat mesin berhenti; apakah ia benar-benar tercapai bergantung pada jalannya komputasi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Andaian Mesin Genap",
+        "body": "Mesin genap dijamin benar hanya bila semua coretan datang sebelum $0$ pertama. Bila andaian itu dilanggar, misalnya pada $\\triangleright\\,1\\,1\\,0\\,1\\,0\\ldots$, mesin tiba di petak ketiga, sebuah $0$, dalam keadaan $q_0$ dan berhenti, padahal ada tiga coretan. Mesin hanya \"melihat\" sampai $0$ pertama.",
+        "formula": "\\triangleright\\,1\\,1\\,0_0\\,1\\,0\\ldots \\;(\\text{berhenti})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Diagram Pengganda sebagai Daftar dan Tabel",
+        "body": "Naskah memberi mesin pengganda hanya sebagai diagram. Bila dipindahkan ke himpunan instruksi, diagram itu memberi sebelas nilai $\\delta$. Bila dipindahkan ke tabel mesin, lajur $0$ dan $1$ hanya punya satu celah, yaitu $\\langle q_0, 0\\rangle$, dan lajur $\\triangleright$ kosong seluruhnya. Transkripsi ini milik kita, bukan bagian naskah, tetapi setia pada gambarnya.",
+        "formula": "\\begin{aligned} \\delta(q_0, 1) &= \\langle q_1, 0, R\\rangle & \\delta(q_1, 1) &= \\langle q_1, 1, R\\rangle & \\delta(q_1, 0) &= \\langle q_2, 0, R\\rangle \\\\ \\delta(q_2, 1) &= \\langle q_2, 1, R\\rangle & \\delta(q_2, 0) &= \\langle q_3, 1, R\\rangle & \\delta(q_3, 0) &= \\langle q_3, 1, L\\rangle \\\\ \\delta(q_3, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 1) &= \\langle q_4, 1, L\\rangle & \\delta(q_4, 0) &= \\langle q_5, 0, L\\rangle \\\\ \\delta(q_5, 1) &= \\langle q_5, 1, L\\rangle & \\delta(q_5, 0) &= \\langle q_0, 0, R\\rangle & & \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Tabel Mesin Pengganda",
+        "body": "Tabel berikut adalah transkripsi diagram pengganda. Dengan sekali lihat, satu-satunya titik berhenti yang dapat dicapai adalah sel $\\langle q_0, 0\\rangle$: mesin berhenti ketika, di awal putaran, tak ada lagi coretan masukan yang tersisa.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_5, L} & 0, q_1, R & \\phantom{0} \\\\ \\hline q_1 & 0, q_2, R & 1, q_1, R & \\\\ \\hline q_2 & 1, q_3, R & 1, q_2, R & \\\\ \\hline q_3 & 1, q_3, L & 1, q_4, L & \\\\ \\hline q_4 & 0, q_5, L & 1, q_4, L & \\\\ \\hline q_5 & 0, q_0, R & 1, q_5, L & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Jejak Lengkap Pengganda untuk Satu Coretan",
+        "body": "Untuk $n = 1$, pengganda melewati tujuh langkah dan delapan konfigurasi. Ia menghapus satu-satunya coretan, melangkahi $0$ pemisah, menulis dua coretan, kembali ke $0$ bekas hapusan, lalu melangkah ke kanan dan berhenti di $q_0$ membaca $0$ pemisah.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_1\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0_2\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_4\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0_5\\,0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0_0\\,1\\,1\\,0\\,\\ldots \\end{gathered}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Jejak Pengganda untuk Dua Coretan",
+        "body": "Untuk $n = 2$, seluruh jejak terdiri atas dua puluh langkah. Putaran pertama berakhir di konfigurasi ke-10, ketika mesin kembali ke $q_0$ di depan coretan masukan kedua; putaran kedua berakhir di konfigurasi ke-21, ketika mesin di $q_0$ membaca $0$ pemisah dan berhenti dengan empat coretan.",
+        "formula": "\\begin{gathered} \\triangleright\\,1_0\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,1\\,0\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,1\\,0\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,1_0\\,0\\,1\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0\\,1\\,1\\,1\\,0_3\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0\\,1\\,1\\,1_3\\,1\\,0\\,\\ldots \\\\ \\triangleright\\,0\\,0\\,0_0\\,1\\,1\\,1\\,1\\,0\\,\\ldots \\end{gathered}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Strategi Dulu",
+        "body": "Diagram enam keadaan pengganda sulit ditebak bila kita mulai dari bulatan. Bila strateginya sudah jelas (hapus, lewati, tulis dua, kembali), setiap keadaan mendapat satu tugas, dan panah-panahnya hampir menulis dirinya sendiri: keadaan yang \"berjalan melewati coretan\" mendapat panah melingkar $1, 1, R$ atau $1, 1, L$, dan keadaan yang \"berhenti melewati\" berpindah saat bertemu $0$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bab 29 dan Bab 30",
+        "body": "Di Bab 29 dan Bab 30, fungsi terhitung dibangun dari fungsi rekursif, dan masalah penghentian dibahas sebagai pertanyaan tentang $\\mathrm{Un}(e, x)$. Di sini kita melihat dari dekat apa arti berhenti bagi mesin pita: kehabisan instruksi. Mesin genap memperlihatkan ketimpangan yang sama: berhenti bisa disaksikan, sedangkan tidak berhenti harus disimpulkan dari bentuk instruksinya."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Mesin Penghapus",
+        "body": "Sebagai pengayaan, mesin dengan satu keadaan dan satu instruksi $\\delta(q_0, 1) = \\langle q_0, 0, R\\rangle$ menghapus blok coretan dan berhenti di $0$ pertama sesudahnya. Pada masukan $\\triangleright\\,1_0\\,1\\,1\\,0\\ldots$, ia berhenti di $\\triangleright\\,0\\,0\\,0\\,0_0\\ldots$. Tabelnya punya celah di $\\langle q_0, 0\\rangle$ dan $\\langle q_0, \\triangleright\\rangle$.",
+        "formula": "\\xrightarrow{\\text{mulai}} \\overset{\\circlearrowleft\\;1,\\,0,\\,R}{q_0}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Dari Tabel ke Diagram",
+        "body": "Gambar diagram keadaan dari tabel berikut, lalu tentukan pada masukan $\\triangleright\\,1\\,1\\,0\\ldots$ di konfigurasi mana mesin berhenti: $\\langle q_0, 1\\rangle \\mapsto 1, q_0, R$; $\\langle q_0, 0\\rangle \\mapsto 1, q_1, L$; sel lain kosong."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Mesin Ganjil",
+        "body": "Ubah mesin genap menjadi mesin yang berhenti jika dan hanya jika banyak coretan ganjil (dengan andaian yang sama). Tuliskan hasilnya sebagai diagram, sebagai daftar $\\delta$, dan sebagai tabel, lalu tandai celahnya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Strategi Soal 2",
+        "body": "Untuk soal $A^n B^n$, susun strategi sebelum menggambar: misalnya, hapus $A$ paling kiri, berjalan ke ujung kanan untai, periksa bahwa simbol terakhir adalah $B$ dan hapus, lalu kembali. Kapan mesin harus berhenti, dan pada kasus apa ia harus berputar selamanya?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Mesin Keping di Desa Senenan",
+        "body": "Di sanggar ukir Desa Senenan, Jepara, Laras merakit Mesin Keping: rel jati berpetak (pita), keping berukir daun ($1$), petak kosong ($0$), keping gapura ($\\triangleright$), kereta berjari kuningan (kepala baca-tulis), roda bertakik (keadaan), dan lampu di menara atap yang menyala saat mesin berhenti. Ia menulis mesinnya sebagai daftar $\\delta$, menggambarnya sebagai bulatan dan panah kapur untuk kakeknya, dan kakeknya, Mbah Ruslan, memahatnya sebagai papan relief berpanel yang panel polosnya adalah celah tabel mesin. Mesin Genap memeriksa pesanan panel pintu kupu tarung yang harus berpasangan; mesin pengganda membuat setiap pesanan menjadi kembar dengan mengangkat satu keping dan memasang dua."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Representing Turing Machines}\n\n\\begin{explain}\nTuring machines can be represented visually by \\emph{state diagrams}. \nThe diagrams are composed of\nstate cells connected by arrows. Unsurprisingly, each state cell represents\na state of the machine. Each arrow represents an instruction that can be\ncarried out from that state, with the specifics of the instruction written above\nor below the appropriate arrow. Consider the following machine, which has \nonly two internal states, $q_0$ and $q_1$, and one instruction:\n\\[\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial,state]   (A)              {$q_0$};\n  \\node[state]   (B) [right of=A] {$q_1$};\n\n  \\path (A) edge  node {\\TMtrans{\\TMblank}{\\TMstroke}{\\TMright}} (B);\n\\end{tikzpicture}\n\\]\nRecall that the Turing machine has a read/write head and a tape with\nthe input written on it. The instruction can be read as \\emph{if\nreading a~$\\TMblank$ in state $q_0$, write a~$\\TMstroke$, move right,\nand move to state $q_1$}. This is equivalent to the transition\nfunction mapping $\\tuple{q_0, \\TMblank}$ to $\\tuple{q_1, \\TMstroke,\n\\TMright}$.\n\\end{explain}\n\n\\begin{ex}\n\\emph{Even Machine}: The following Turing machine halts if, and only\nif, there are an even number of $\\TMstroke$'s on the tape (under the\nassumption that all $\\TMstroke$'s come before the first $\\TMblank$ on\nthe tape).\n\\[\n\\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2.8cm,\n                    semithick]\n  \\tikzstyle{every state}=[fill=none,draw=black,text=black]\n\n  \\node[initial,state]         (A)              {$q_0$};\n  \\node[state]         (B) [right of=A] {$q_1$};\n\n  \\path (A) edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (B)\n        (B) edge [loop above] node {\\TMtrans{\\TMblank}{\\TMblank}{\\TMright}} (B)\n            edge [bend left] node {\\TMtrans{\\TMstroke}{\\TMstroke}{\\TMright}} (A);\n\\end{tikzpicture}\n\\]\n\nThe state diagram corresponds to the following transition function:\n\\begin{align*}\n\\delta(q_0, \\TMstroke) & = \\tuple{q_1, \\TMstroke, \\TMright},\\\\\n\\delta(q_1, \\TMstroke) & = \\tuple{q_0, \\TMstroke, \\TMright},\\\\\n\\delta(q_1, \\TMblank)  & = \\tuple{q_1, \\TMblank, \\TMright}\n\\end{align*}\n\\end{ex}\n\n\\begin{explain}\nThe above machine halts only when the input is an even number of strokes.\nOtherwise, the machine (theoretically) continues to operate indefinitely. \nFor any machine and input, it is possible to trace through the \n\\emph{configurations} of the machine in order to determine the output. \nWe will give a formal definition of configurations later. For now,\nwe can intuitively think of configurations as a series of diagrams showing the \nstate of the machine at any point in time during operation.\nConfigurations show the content of the tape, the state of the machine and the\nlocation of the read/write head.\n\nLet us trace through the configurations of the even machine if it is\nstarted with an input of four $\\TMstroke$'s. In this case, we expect that the\nmachine will halt.  We will then run the machine on an input of three\n$\\TMstroke$'s, where the machine will run forever.",
+    "sourceExcerpts": [
+      {
+        "heading": "State Diagrams",
+        "text": "Turing machines can be represented by state diagrams: state cells connected by arrows, each arrow an instruction with its details written on it. The arrow from q0 to q1 labelled 0, 1, R means: reading 0 in q0, write 1, move right, go to q1.",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, R\\rangle"
+      },
+      {
+        "heading": "The Even Machine",
+        "text": "A two-state machine that halts if and only if there is an even number of strokes on the tape, assuming all strokes come before the first blank. Traced on four strokes it halts and accepts; on three strokes it moves right forever in q1.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 1, R\\rangle,\\quad \\delta(q_1, 1) = \\langle q_0, 1, R\\rangle,\\quad \\delta(q_1, 0) = \\langle q_1, 0, R\\rangle"
+      },
+      {
+        "heading": "Not All Machines Halt",
+        "text": "If halting means running out of instructions, a machine with an outgoing arrow for each symbol at each state never halts; adding an instruction for reading 0 in q0 makes the even machine run forever.",
+        "formula": "\\delta(q_0, 0) = \\langle q_0, 0, R\\rangle"
+      },
+      {
+        "heading": "Machine Tables",
+        "text": "Machine tables list the tape alphabet on one axis and the states on the other, with the rest of each instruction in the cells. Gaps are possible halting points and are found quickly.",
+        "formula": "\\begin{array}{c|c|c|c} & 0 & 1 & \\triangleright \\\\ \\hline q_0 & \\phantom{0, q_1, R} & 1, q_1, R & \\phantom{0, q_1, R} \\\\ \\hline q_1 & 0, q_1, R & 1, q_0, R & \\end{array}"
+      },
+      {
+        "heading": "The Doubler",
+        "text": "Started on a block of n strokes, the doubler outputs a block of 2n strokes. Since the machine cannot remember how many strokes it has read, it separates output from input with a blank, erases one input stroke at a time, and writes two output strokes for each.",
+        "formula": "\\begin{CD} q_0 @>{1,\\,0,\\,R}>> q_1 @>{0,\\,0,\\,R}>> q_2 \\\\ @A{0,\\,0,\\,R}AA @. @VV{0,\\,1,\\,R}V \\\\ q_5 @<{0,\\,0,\\,L}<< q_4 @<{1,\\,1,\\,L}<< q_3 \\end{CD}"
+      }
+    ]
+  }
+}

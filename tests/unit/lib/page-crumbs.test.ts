@@ -20,8 +20,8 @@ const formatPagesOf = (section: SectionNode): FormatPage[] => {
 const FORMAT_PAGES = flatMap(getLiveSections(), formatPagesOf);
 
 describe("jejak halaman", () => {
-  it("mencakup ke-3550 halaman bentuk materi", () => {
-    expect(FORMAT_PAGES).toHaveLength(3550);
+  it("mencakup ke-3797 halaman bentuk materi", () => {
+    expect(FORMAT_PAGES).toHaveLength(3797);
   });
 
   it("berakhir dengan judul asli halaman, bukan nama bentuk materinya", () => {

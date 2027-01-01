@@ -1,0 +1,1620 @@
+{
+  "sectionId": "tur-mac-una",
+  "slug": "bilangan-unar",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Lajur yang Rapat di Pinggir Kain",
+  "originalTitle": "Unary Representation of Numbers",
+  "texPath": "content/turing-machines/machines-computations/unary-numbers.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/unary-numbers.tex",
+  "concepts": [
+    {
+      "id": "una-symbols",
+      "kind": "Penjelasan",
+      "label": "Pita Hanya Berisi Simbol",
+      "formula": "\\triangleright\\, 1\\,1\\,1\\,0\\,1\\,1\\,0\\,0\\,\\cdots",
+      "summary": "Mesin Turing bekerja pada deretan simbol yang tertulis di pitanya. Bergantung pada abjad yang dipakai, deretan itu bisa mewakili bermacam masukan dan keluaran. Yang paling menarik bagi kita adalah mesin yang menghitung fungsi aritmetika, yaitu fungsi pada bilangan asli. Untuk itu kita perlu kesepakatan: deretan simbol mana yang mewakili bilangan mana.",
+      "connectionNote": "Di Pedan, pita Si Teropong adalah selembar lurik panjang yang petaknya hanya dua macam: berlajur nila atau polos. Sebelum Si Teropong bisa menghitung pesanan, Laras harus sepakat dengan neneknya tentang cara membaca lajur sebagai bilangan."
+    },
+    {
+      "id": "una-stroke",
+      "kind": "Definisi",
+      "label": "Representasi Unar",
+      "formula": "1^n = \\underbrace{1\\,1 \\cdots 1}_{n \\text{ kali}}, \\qquad 1^0 = \\text{deret kosong}",
+      "summary": "Cara sederhana menyandikan bilangan adalah menuliskannya sebagai deretan satu simbol saja, yaitu coretan $1$. Untuk $n \\in \\mathbb{N}$, $1^n$ adalah deret kosong bila $n = 0$, dan deret yang terdiri atas tepat $n$ buah $1$ bila $n > 0$. Jadi $3$ ditulis $111$, dan $0$ tidak ditulis sama sekali. Cara ini disebut representasi unar (bahasa Inggris: unary), karena hanya memakai satu lambang.",
+      "connectionNote": "Bu Warsini menghitung meter kain dengan turus kapur di tiang alat tenunnya, satu garis untuk satu meter, tanpa diikat per lima. Pada pita Si Teropong, satu petak berlajur nila berarti satu, dan tiga petak berlajur berderet berarti tiga."
+    },
+    {
+      "id": "una-input",
+      "kind": "Penjelasan",
+      "label": "Beberapa Bilangan dalam Satu Pita",
+      "formula": "1^{n_1}\\, 0\\, 1^{n_2}\\, 0 \\cdots 0\\, 1^{n_k}",
+      "summary": "Fungsi dengan $k$ argumen menerima $k$ bilangan sekaligus. Bilangan-bilangan itu ditulis sebagai blok-blok coretan yang dipisahkan oleh tepat satu petak kosong $0$. Misalnya pasangan $\\langle 3, 2 \\rangle$ ditulis $111011$. Karena $1^0$ kosong, pasangan $\\langle 0, 2 \\rangle$ ditulis $011$, dan $\\langle 0, 0 \\rangle$ hanya berupa satu petak kosong $0$.",
+      "connectionNote": "Pak Mulyono, pengepul lurik, memesan untuk dua toko sekaligus. Laras menenun pesanan Toko Solo sebagai satu blok lajur, membiarkan satu petak polos, lalu menenun pesanan Toko Jogja sebagai blok berikutnya."
+    },
+    {
+      "id": "una-output-recall",
+      "kind": "Penjelasan",
+      "label": "Keluaran Dibaca dari Ujung Kiri",
+      "formula": "C = \\triangleright \\frown O \\frown 0^j",
+      "summary": "Dari bagian Konfigurasi dan Komputasi: bila mesin berhenti dalam konfigurasi $\\langle C, m, q \\rangle$, keluarannya adalah deret $O$ yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. Keluaran dibaca mulai tepat sesudah penanda ujung $\\triangleright$ sampai simbol bukan-kosong terakhir. Petak kosong di kiri ikut terbaca; petak kosong di kanan tidak.",
+      "connectionNote": "Alat ukur Pak Mulyono selalu dipasang mulai dari simpul pinggiran kain dan membaca sampai lajur terakhir. Petak polos di tengah jalan ikut terbaca sebagai bagian kain."
+    },
+    {
+      "id": "una-defn",
+      "kind": "Definisi",
+      "label": "Mesin yang Menghitung Fungsi",
+      "formula": "M \\text{ berhenti pada } 1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k} \\text{ dengan keluaran } 1^{f(n_1, \\dots, n_k)}",
+      "summary": "Mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ jika dan hanya jika $M$ berhenti pada masukan $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$. Syarat ini berlaku untuk setiap pilihan $n_1, \\dots, n_k$. Karena keluaran dibaca dari ujung kiri, pita akhir harus berupa $\\triangleright$, lalu tepat $f(n_1, \\dots, n_k)$ coretan, lalu hanya petak kosong.",
+      "connectionNote": "Si Teropong dianggap lulus mengerjakan pesanan hanya bila untuk setiap pasangan pesanan ia berhenti, dan kainnya berisi satu blok lajur yang menempel pada simpul pinggiran dengan jumlah lajur yang tepat."
+    },
+    {
+      "id": "una-flush",
+      "kind": "Penjelasan",
+      "label": "Rapat di Pinggir",
+      "formula": "\\triangleright\\,0\\,0\\,1\\,1 \\;\\Rightarrow\\; O = 0011 \\neq 1^2",
+      "summary": "Satu akibat penting dari cara membaca keluaran: blok coretan yang benar jumlahnya tetapi tidak menempel pada $\\triangleright$ bukan keluaran yang benar. Pita $\\triangleright 0011$ memberi keluaran $0011$, bukan $11$. Sebaliknya, posisi kepala baca-tulis dan petak kosong di sebelah kanan blok tidak berpengaruh apa pun.",
+      "connectionNote": "\"Lurik dimulai dari pinggiran,\" kata Bu Warsini. Kain dengan dua petak polos di depan lalu dua lajur tetap dibaca alat ukur sebagai kain empat petak yang dua petak pertamanya polos."
+    },
+    {
+      "id": "una-multi",
+      "kind": "Penjelasan",
+      "label": "Fungsi dengan Beberapa Keluaran",
+      "formula": "f\\colon \\mathbb{N}^k \\to \\mathbb{N}^m",
+      "summary": "Naskah meninggalkan soal: berikan definisi kapan mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}^m$. Jawabannya tidak diberikan di naskah. Satu jawaban yang wajar (pengayaan): keluarannya ditulis dengan cara yang sama seperti masukan, yaitu $m$ blok coretan yang dipisahkan satu petak kosong.",
+      "connectionNote": "Kadang Pak Mulyono minta dua angka kembali sekaligus, misalnya jatah untuk dua penenun. Laras memakai kesepakatan yang sama dengan masukan: dua blok lajur dengan satu petak polos di antaranya."
+    },
+    {
+      "id": "una-adder",
+      "kind": "Contoh",
+      "label": "Mesin Penjumlah",
+      "formula": "\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle,\\; \\delta(q_0, 0) = \\langle q_1, 1, N \\rangle,\\; \\delta(q_1, 1) = \\langle q_1, 1, R \\rangle,\\; \\delta(q_1, 0) = \\langle q_2, 0, L \\rangle,\\; \\delta(q_2, 1) = \\langle q_2, 0, N \\rangle",
+      "summary": "Mesin ini menghitung $f(n, m) = n + m$. Ia mulai dengan dua blok coretan sepanjang $n$ dan $m$ yang dipisahkan satu $0$, dan harus berhenti dengan satu blok sepanjang $n + m$. Caranya: tulis $1$ pada petak pemisah, lalu hapus coretan terakhir. Keadaan $q_0$ berjalan ke kanan melewati blok pertama, $q_1$ berjalan ke kanan sampai ujung blok gabungan lalu mundur satu petak, dan $q_2$ menghapus coretan terakhir. Karena $\\delta(q_2, 0)$ tidak terdefinisi, mesin lalu berhenti.",
+      "connectionNote": "Pesanan Toko Solo dan Toko Jogja disatukan dengan menenun satu lajur di petak polos di antara keduanya, lalu mencabut satu lajur dari ujung kanan supaya jumlahnya kembali pas."
+    },
+    {
+      "id": "una-adder-trace",
+      "kind": "Contoh",
+      "label": "Menelusuri 3 + 2",
+      "formula": "\\langle \\triangleright 1110110, 1, q_0 \\rangle \\;\\to\\; \\cdots \\;\\to\\; \\langle \\triangleright 11111 00, 6, q_2 \\rangle",
+      "summary": "Untuk masukan $\\langle 3, 2 \\rangle$, mesin penjumlah berjalan sembilan langkah. Tiga langkah pertama melewati $111$, langkah keempat mengubah pemisah $0$ menjadi $1$ tanpa bergerak, tiga langkah berikutnya berjalan ke kanan sampai petak kosong di posisi $7$, langkah kedelapan mundur ke posisi $6$, dan langkah kesembilan menghapus coretan di sana. Konfigurasi akhirnya $\\langle \\triangleright 1111100, 6, q_2 \\rangle$, dan keluarannya $11111 = 1^5$.",
+      "connectionNote": "Laras menulis kesembilan langkah itu di buku catatannya, satu baris per derak kereta Si Teropong, sementara Bu Warsini membuat turus kapur untuk setiap langkah."
+    },
+    {
+      "id": "una-adder-zero",
+      "kind": "Contoh",
+      "label": "Bagaimana dengan 0 + 0?",
+      "formula": "\\langle \\triangleright 00, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 1, q_1 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 10, 1, q_2 \\rangle \\to \\langle \\triangleright 00, 1, q_2 \\rangle",
+      "summary": "Untuk $\\langle 0, 0 \\rangle$ masukannya hanya pemisah $0$. Mesin menulis $1$ di sana, berjalan ke kanan, menemukan petak kosong, mundur, lalu menghapus satu-satunya coretan. Pita akhirnya $\\triangleright 00$, keluarannya deret kosong $= 1^0$. Jadi mesin penjumlah juga benar untuk $0 + 0 = 0$. Naskah menjadikan penelusuran ini soal latihan.",
+      "connectionNote": "Pada hari kedua toko itu sama-sama tidak memesan, Si Teropong menenun satu lajur lalu mencabutnya lagi, dan lampu menara berhenti menyala di atas kain yang polos."
+    },
+    {
+      "id": "una-doubler-fail",
+      "kind": "Penjelasan",
+      "label": "Pengganda yang Belum Menghitung 2x",
+      "formula": "\\triangleright 1^x \\;\\leadsto\\; \\triangleright\\, 0^{x+1}\\, 1^{2x}",
+      "summary": "Mesin pengganda dari bagian Menggambarkan Mesin Turing menerima blok $x$ coretan dan berhenti dengan blok $2x$ coretan. Tetapi karena ia menghapus masukan dan menulis hasil di sebelah kanannya, di kiri blok hasil tersisa petak-petak kosong. Untuk $x \\ge 1$ pita akhirnya $\\triangleright\\, 0^{x+1} 1^{2x}$, jadi keluarannya $0^{x+1} 1^{2x}$, bukan $1^{2x}$. Mesin itu tidak menghitung $f(x) = 2x$, walaupun mungkin kita mengira begitu.",
+      "connectionNote": "Pesanan pertama yang digandakan Si Teropong kembali dari Pak Mulyono dengan catatan: \"Lajurnya pas, tapi kok mulainya jauh dari pinggir?\""
+    },
+    {
+      "id": "una-doubler-new",
+      "kind": "Contoh",
+      "label": "Mesin 2x: Satu Coretan Baru untuk Setiap Coretan",
+      "formula": "\\triangleright 1^x \\;\\leadsto\\; \\triangleright 1^{x-1}\\, 0\\, 0\\, 1^x \\;\\leadsto\\; \\triangleright 1^{2x+1} \\;\\leadsto\\; \\triangleright 1^{2x} \\quad (x \\ge 1)",
+      "summary": "Cara perbaikan pertama: jangan hapus masukan. Mesin dengan keadaan $q_0$ sampai $q_8$ menambahkan satu coretan di kanan untuk setiap coretan masukan. Ia membiarkan satu $0$ di antara masukan dan coretan tambahan supaya tahu di mana masukan berakhir, dan untuk mengingat posisinya di dalam masukan ia sementara mengganti satu coretan masukan dengan $0$. Di akhir, celah itu diisi $1$ dan, menurut diagramnya, satu coretan paling kanan dihapus, sehingga tersisa $2x$ coretan yang rapat di kiri.",
+      "connectionNote": "Laras berhenti mencabut lajur pesanan asli. Ia hanya menandai lajur yang sedang dikerjakan dengan mencabutnya sementara, lalu menenunnya kembali begitu satu lajur salinan selesai."
+    },
+    {
+      "id": "una-marker",
+      "kind": "Penjelasan",
+      "label": "Mengingat Lewat Pita",
+      "formula": "\\triangleright\\, 1\\, 1\\, \\underset{\\uparrow}{0}\\, 1\\, 1\\, 0\\, 1\\, 1",
+      "summary": "Mesin Turing tidak punya ingatan selain keadaannya, dan banyaknya keadaan berhingga. Untuk mengingat sampai di mana ia bekerja dalam blok yang panjangnya sembarang, mesin menulis tanda di pita. Mesin $2x$ memakai coretan yang sementara diganti $0$ sebagai tanda, dan pemisah $0$ antara masukan dan hasil sebagai batas.",
+      "connectionNote": "Si Teropong tidak bisa menghafal sudah berapa lajur ia salin. Karena itu lajur yang sedang disalin dicabut sementara, dan petak polos itu menjadi bekas jari yang menunjukkan tempat kerja."
+    },
+    {
+      "id": "una-mover",
+      "kind": "Contoh",
+      "label": "Mesin Pemindah",
+      "formula": "\\triangleright\\, 0^a\\, 1^b \\;\\leadsto\\; \\triangleright\\, 1^b",
+      "summary": "Cara perbaikan kedua: pakai mesin pengganda yang lama, lalu tambahkan keadaan dan instruksi yang memindahkan blok hasil ke ujung kiri pita. Mesin pemindah, dengan keadaan $q_6$ sampai $q_{14}$, dijalankan pada pita berisi blok petak kosong lalu blok coretan, dengan kepala di suatu petak dalam blok kosong. Ia menghapus coretan satu per satu dan menuliskannya di awal pita.",
+      "connectionNote": "Sore itu Laras menambahkan gerakan baru pada Si Teropong: mencabut lajur paling kiri dari blok hasil, membawanya ke dekat simpul pinggiran, menenunnya di sana, dan mengulanginya sampai blok hasil pindah semua."
+    },
+    {
+      "id": "una-endmark",
+      "kind": "Penjelasan",
+      "label": "Penanda Ujung di Tengah Pita",
+      "formula": "\\delta(q_8, 0) = \\langle q_9, \\triangleright, L \\rangle, \\qquad \\delta(q_{13}, \\triangleright) = \\langle q_{14}, 0, N \\rangle",
+      "summary": "Supaya tahu kapan pekerjaannya selesai, mesin pemindah lebih dulu menandai ujung kanan blok coretan dengan simbol $\\triangleright$. Ketika semua coretan sudah dipindahkan, mesin berjalan ke kanan, menemukan tanda itu, menghapusnya dengan $0$, lalu berhenti. Ini mungkin karena naskah tidak melarang mesin menulis atau menimpa $\\triangleright$.",
+      "connectionNote": "Laras mengikatkan simpul pinggiran kedua, persis seperti simpul di ujung kiri kain, tepat sesudah lajur terakhir. Begitu Si Teropong menemukan simpul itu lagi dalam keadaan pulang, ia tahu semua lajur sudah pindah dan melepas simpulnya."
+    },
+    {
+      "id": "una-combine",
+      "kind": "Penjelasan",
+      "label": "Menyambung Dua Mesin",
+      "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle",
+      "summary": "Keadaan mesin pemindah sengaja dinomori mulai $q_6$ supaya tidak bertabrakan dengan $q_0$ sampai $q_5$ milik mesin pengganda. Untuk menyambungnya cukup satu instruksi tambahan $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$, yaitu panah dari $q_0$ ke $q_6$ berlabel $0, 0, N$. Mesin pengganda berhenti tepat dalam keadaan $q_0$ sambil membaca $0$, jadi di situlah pemindah mengambil alih.",
+      "connectionNote": "Laras tidak membongkar gerakan lama Si Teropong. Ia hanya menambah satu tuas: kalau kereta tiba di posisi berhenti yang lama sambil membaca petak polos, jangan berhenti, langsung mulai memindah."
+    },
+    {
+      "id": "una-zero-trap",
+      "kind": "Penjelasan",
+      "label": "Jebakan Masukan Nol",
+      "formula": "x = 0:\\; \\langle \\triangleright 0, 1, q_0 \\rangle \\to \\langle \\triangleright 0, 1, q_6 \\rangle \\to \\langle \\triangleright 00, 2, q_7 \\rangle \\to \\cdots",
+      "summary": "Mesin gabungan itu punya satu masalah halus: ia tidak bekerja untuk masukan $x = 0$. Pada pita kosong, $q_0$ langsung membaca $0$ dan masuk ke $q_6$, lalu $q_7$ terus berjalan ke kanan mencari coretan yang tidak pernah ada. Mesin tidak pernah berhenti, padahal $2 \\cdot 0 = 0$ terdefinisi. Naskah meninggalkan perbaikannya sebagai latihan: cukup satu keadaan dan satu transisi tambahan.",
+      "connectionNote": "Pada hari tak ada pesanan untuk digandakan, Si Teropong berangkat mencari lajur pertama dan terus berderak ke arah kabut di ujung rel. Lampu menara berhenti tidak pernah menyala."
+    },
+    {
+      "id": "una-problems",
+      "kind": "Penjelasan",
+      "label": "Tiga Rancangan untuk Dicoba",
+      "formula": "n - m \\;(n > m), \\qquad \\mathrm{equality}(n, m), \\qquad \\min(x, y)",
+      "summary": "Naskah memberi tiga soal rancangan. Pengurangan: untuk dua blok tak kosong sepanjang $n$ dan $m$ dengan $n > m$, hitung $n - m$. Kesamaan: hitung fungsi yang bernilai $1$ bila $n = m$ dan $0$ bila $n \\neq m$, untuk $n, m \\in \\mathbb{Z}^+$. Minimum: hitung $\\min(x, y)$ untuk bilangan bulat positif, boleh dengan simbol tambahan di abjad. Misalnya $\\min(3, 5) = 3$, $\\min(20, 16) = 16$, dan $\\min(4, 4) = 4$.",
+      "connectionNote": "Pak Mulyono menitipkan tiga pertanyaan lagi: berapa sisa stok sesudah dikirim, apakah dua pesanan sama besar, dan pesanan mana yang lebih kecil."
+    },
+    {
+      "id": "una-partial",
+      "kind": "Definisi",
+      "label": "Mesin yang Menghitung Fungsi Parsial",
+      "formula": "f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}",
+      "summary": "Mesin Turing $M$ menghitung fungsi parsial $f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}$ jika dan hanya jika (1) $M$ berhenti pada masukan $1^{n_1} \\frown 0 \\frown \\cdots \\frown 0 \\frown 1^{n_k}$ dengan keluaran $1^m$ bila $f(n_1, \\dots, n_k) = m$, dan (2) bila $f(n_1, \\dots, n_k)$ tidak terdefinisi, $M$ sama sekali tidak berhenti, atau berhenti tanpa keluaran berupa satu blok coretan.",
+      "connectionNote": "Ada pesanan yang memang tak punya jawaban. Untuk pesanan seperti itu, Si Teropong boleh terus berjalan selamanya, atau berhenti dengan kain yang jelas bukan satu blok lajur rapi, asalkan tidak pernah menyerahkan blok lajur yang tampak seperti jawaban."
+    },
+    {
+      "id": "una-partial-two",
+      "kind": "Penjelasan",
+      "label": "Dua Cara Tidak Menjawab",
+      "formula": "f(\\vec n)\\uparrow \\;\\Longrightarrow\\; M \\text{ tak berhenti, atau keluarannya bukan } 1^m",
+      "summary": "Definisi fungsi parsial memberi dua cara yang sah untuk tidak menjawab: berjalan selamanya, atau berhenti dengan pita yang tidak berbentuk satu blok $1^m$. Yang dilarang hanya satu: berhenti dengan satu blok coretan untuk masukan yang nilainya tidak terdefinisi, karena blok itu akan terbaca sebagai nilai.",
+      "connectionNote": "Bu Warsini menyebutnya dengan bahasanya sendiri: lebih baik tidak menyerahkan kain daripada menyerahkan kain yang terlihat jadi padahal salah hitung."
+    },
+    {
+      "id": "una-why-unary",
+      "kind": "Penjelasan",
+      "label": "Mengapa Unar, Bukan Biner?",
+      "formula": "|1^n| = n \\quad \\text{versus} \\quad |\\text{biner}(n)| \\approx \\log_2 n",
+      "summary": "Pengayaan: representasi unar boros tempat, karena panjang tulisan bilangan $n$ adalah $n$ petak, sedangkan tulisan biner hanya sekitar $\\log_2 n$ petak. Tetapi untuk menanyakan apa yang bisa dihitung, bukan seberapa cepat, keborosan itu tidak penting, dan unar jauh lebih mudah diprogram: menambah satu hanya berarti menambah satu coretan.",
+      "connectionNote": "Lurik telupat ditenun dengan menghitung garis satu per satu, bukan dengan angka. Lambat, tetapi tak ada yang perlu diterjemahkan."
+    },
+    {
+      "id": "una-link",
+      "kind": "Penjelasan",
+      "label": "Kaitan dengan Fungsi Rekursif",
+      "formula": "f(n, m) = n + m",
+      "summary": "Di bab Fungsi Rekursif kamu sudah menghitung penjumlahan lewat rekursi primitif. Di sini penjumlahan yang sama dihitung oleh mesin pita. Definisi di bagian ini memberi arti tepat bagi ungkapan \"fungsi yang dihitung oleh mesin Turing\", sehingga dua cara itu kelak bisa dibandingkan. Pembandingannya, termasuk tesis Church–Turing, dibahas di bagian akhir bab ini.",
+      "connectionNote": "Bu Warsini menghitung dengan turus kapur, Laras dengan rumus di buku sekolah. Si Teropong memberi cara ketiga yang hasilnya sama: lajur di atas kain."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 05",
+    "headline": "Bilangan sebagai Deretan Lajur",
+    "subheadline": "Di Pedan, Klaten, penenun lurik menghitung garis satu per satu, dan Bu Warsini mencatat meter kain dengan turus kapur di tiang alat tenunnya. Bagian ini memakai cara hitung yang sama untuk mesin Turing: bilangan n ditulis sebagai n coretan 1 berderet, nol ditulis sebagai deret kosong, dan beberapa bilangan dipisahkan satu petak kosong. Dengan kesepakatan itu kita bisa berkata dengan tepat kapan sebuah mesin menghitung fungsi seperti n + m atau 2x. Sesudahnya kamu bisa merancang mesin penjumlah, menelusurinya langkah demi langkah, memastikan hasilnya rapat di ujung kiri pita, dan tahu apa artinya mesin menghitung fungsi parsial.",
+    "heroImage": "/images/bilangan-unar/hero.webp",
+    "takeaways": [
+      {
+        "title": "Satu lambang, satu bilangan",
+        "detail": "Bilangan $n$ ditulis $1^n$: deret kosong bila $n = 0$, dan tepat $n$ buah coretan $1$ bila $n > 0$. Beberapa bilangan ditulis sebagai blok-blok yang dipisahkan satu $0$, misalnya $\\langle 3, 2 \\rangle$ menjadi $111011$."
+      },
+      {
+        "title": "Apa arti menghitung fungsi",
+        "detail": "Mesin $M$ menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila untuk setiap $n_1, \\dots, n_k$ ia berhenti pada masukan $1^{n_1} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$."
+      },
+      {
+        "title": "Keluaran harus rapat di kiri",
+        "detail": "Keluaran dibaca dari tepat sesudah $\\triangleright$ sampai simbol bukan-kosong terakhir. Pita $\\triangleright 0011$ memberi keluaran $0011$, bukan $11$. Karena itu mesin pengganda yang lama belum menghitung $2x$."
+      },
+      {
+        "title": "Mesin penjumlah",
+        "detail": "Untuk $n + m$: tulis $1$ pada pemisah, berjalan ke ujung, mundur satu petak, hapus coretan terakhir. Lima instruksi dan tiga keadaan cukup, dan mesin itu benar juga untuk $0 + 0$."
+      },
+      {
+        "title": "Dua cara memperbaiki 2x",
+        "detail": "Rancang mesin baru yang menambah satu coretan untuk setiap coretan masukan, atau sambungkan mesin pengganda lama dengan mesin pemindah lewat $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$. Cara kedua masih gagal pada $x = 0$."
+      },
+      {
+        "title": "Fungsi parsial",
+        "detail": "Bila $f(n_1, \\dots, n_k)$ tidak terdefinisi, mesin boleh tidak berhenti, atau berhenti tanpa keluaran berupa satu blok coretan. Yang tidak boleh adalah menyerahkan blok $1^m$ seolah-olah itu nilainya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Turus Kapur di Tiang Alat Tenun",
+      "body": "Di Pedan, Klaten, bunyi alat tenun bukan mesin masih terdengar dari kampung ke kampung: derak injakan, ketuk sisir yang merapatkan benang, dan desis teropong yang meluncur membawa benang pakan. Kain yang ditenun di sana adalah lurik, kain bergaris. Nama motifnya sering berupa hitungan. Telupat, misalnya, dibaca dari tiga dan empat garis yang berselang-seling.\nBu Warsini sudah empat puluh tahun menenun lurik. Ia tidak mencatat meter kain dengan angka. Setiap kali satu meter selesai, ia menggoreskan satu garis kapur di tiang alat tenunnya. Tujuh meter berarti tujuh garis berderet. Ia bahkan tidak mengikatnya per lima seperti turus di warung. \"Garis ya garis,\" katanya. \"Dihitung satu-satu.\"\nCara mencatat seperti itu ternyata cara paling sederhana untuk memberi mesin Turing sebuah bilangan. Bagian ini menetapkan kesepakatannya, lalu memakai kesepakatan itu untuk mendefinisikan dengan tepat apa artinya mesin Turing menghitung sebuah fungsi."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pita dari mesin pengganda lama ↔ pita sesudah blok hasilnya dipindah ke pinggir",
+      "initialTex": "\\triangleright\\, 0\\, 0\\, 1\\, 1 \\qquad O = 0011 \\neq 1^{2 \\cdot 1}",
+      "swappedTex": "\\triangleright\\, 1\\, 1\\, 0\\, 0\\, 0 \\qquad O = 11 = 1^{2 \\cdot 1}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pedan, Klaten",
+        "title": "Kampung yang Menghitung Garis",
+        "analogy": "Rumah Bu Warsini di Pedan berdinding separuh bata, separuh papan. Di ruang depannya berdiri dua alat tenun kayu yang sudah hitam dimakan usia, dan di halaman belakang benang-benang lusi direntang di bawah atap seng sebelum digulung ke bum. Di ujung halaman, koperasi tenun kampung memasang sesuatu yang baru: rel kayu jati sepanjang empat puluh meter di bawah atap memanjang, dan di atasnya selembar lurik yang sangat panjang. Kereta kecil bernama Si Teropong berjalan di rel itu, petak demi petak. Di ujung rel berdiri menara bambu dengan satu lampu minyak. Lampu itu menyala setiap kali Si Teropong berhenti. Cucu Bu Warsini, Laras, siswi SMK di Klaten, yang merakit dan memprogram kereta itu.",
+        "explanation": "Di bagian-bagian sebelumnya kita sudah menggambarkan mesin Turing dengan diagram keadaan, mendefinisikannya secara formal sebagai $\\langle Q, \\Sigma, q_0, \\delta \\rangle$, dan menelusuri komputasinya sebagai barisan konfigurasi. Mesin-mesin itu memanipulasi simbol: mengenali deret, menggandakan blok coretan.\nBagian ini menjawab pertanyaan berikutnya: bagaimana mesin yang hanya memindah-mindah simbol bisa dikatakan menghitung fungsi pada bilangan? Kita perlu cara menulis bilangan di pita, dan cara membaca bilangan dari pita sesudah mesin berhenti.",
+        "formula": "\\text{bilangan} \\;\\xrightarrow{\\;\\text{tulis}\\;}\\; \\text{pita} \\;\\xrightarrow{\\;M\\;}\\; \\text{pita} \\;\\xrightarrow{\\;\\text{baca}\\;}\\; \\text{bilangan}",
+        "formulaCaption": "Kesepakatan menulis dan membaca membuat mesin pita menjadi penghitung fungsi.",
+        "image": "/images/bilangan-unar/hero.webp",
+        "imageCaption": "Pagi di Pedan: alat tenun kayu di ruang depan, benang lusi direntang di halaman, dan rel jati panjang tempat Si Teropong berjalan di atas pita lurik menuju menara bambu berlampu."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingatan · Konfigurasi dan Keluaran",
+        "title": "Apa yang Sudah Kita Punya",
+        "analogy": "Laras menempelkan ringkasan di dinding los: Si Teropong punya beberapa keadaan, satu tabel instruksi, dan satu aturan berhenti. Ia selalu mulai dari petak pertama sesudah simpul pinggiran kain. Ia berhenti bila tabelnya tidak punya instruksi untuk keadaan dan petak yang sedang dibacanya. Lalu alat ukur Pak Mulyono membaca kain dari simpul pinggiran sampai lajur terakhir.",
+        "explanation": "Ingat lagi tiga hal dari bagian Konfigurasi dan Komputasi. Konfigurasi awal mesin $M$ untuk masukan $I$ adalah $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$: pita berisi penanda ujung, lalu masukan, lalu satu petak kosong (supaya petak $1$ ada walaupun masukannya kosong), dan kepala membaca petak $1$, petak pertama masukan. $M$ berhenti sesudah $k$ langkah bila pada konfigurasi $C_k = \\langle C, m, q \\rangle$ simbol ke-$m$ dari $C$ adalah $\\sigma$ dan $\\delta(q, \\sigma)$ tidak terdefinisi.\nDalam keadaan itu, keluaran $M$ untuk masukan $I$ adalah deret $O$ yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$ untuk suatu $j \\in \\mathbb{N}$. Bila seluruh pita kosong kecuali $\\triangleright$, keluarannya deret kosong.",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "formulaCaption": "Keluaran: semua isi pita sesudah penanda ujung, tanpa ekor petak kosong."
+      },
+      {
+        "id": "sec-symbols",
+        "badge": "Gagasan · Simbol Mewakili Sesuatu",
+        "title": "Pita Tak Tahu Apa Itu Bilangan",
+        "analogy": "Petak di pita Si Teropong hanya dua macam: berlajur nila atau polos. Lurik itu sendiri tidak tahu apa-apa tentang pesanan, toko, atau meter. Yang memberi arti adalah kesepakatan antara Laras, neneknya, dan Pak Mulyono tentang cara membacanya.",
+        "explanation": "Mesin Turing bekerja pada deretan simbol yang tertulis di pitanya. Bergantung pada abjad yang dipakai mesin, deretan itu bisa mewakili bermacam-macam masukan dan keluaran: kata, pasangan huruf $A$ dan $B$, atau bilangan.\nYang paling menarik tentu mesin yang menghitung fungsi aritmetika, yaitu fungsi pada bilangan asli. Supaya pertanyaan \"apakah mesin ini menghitung $f$?\" punya arti, kita harus menetapkan lebih dulu bagaimana bilangan ditulis di pita.",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\}",
+        "formulaCaption": "Abjad terkecil yang cukup: penanda ujung, petak kosong, dan coretan."
+      },
+      {
+        "id": "sec-unary",
+        "badge": "Definisi · Representasi Unar",
+        "title": "Satu Coretan untuk Satu",
+        "analogy": "Laras menyalin cara neneknya. Tiga meter adalah tiga garis kapur; pada pita, tiga adalah tiga petak berlajur nila yang berderet. Tidak ada angka, tidak ada nilai tempat, tidak ada lambang lain. Satu lajur selalu berarti satu.",
+        "explanation": "Cara sederhana menyandikan bilangan adalah menuliskannya sebagai deretan satu simbol, yaitu coretan $1$. Bila $n \\in \\mathbb{N}$, misalkan $1^n$ adalah deret kosong bila $n = 0$, dan deret yang terdiri atas tepat $n$ buah $1$ bila $n > 0$.\nJadi $1^1 = 1$, $1^3 = 111$, dan $1^5 = 11111$. Representasi ini disebut unar (bahasa Inggris: unary) karena hanya memakai satu lambang. Ia adalah cara tertua manusia mencatat bilangan: takik di kayu, simpul di tali, garis kapur di tiang.",
+        "formula": "1^n = \\begin{cases} \\text{deret kosong} & n = 0 \\\\ \\underbrace{1\\,1 \\cdots 1}_{n \\text{ kali}} & n > 0 \\end{cases}",
+        "formulaCaption": "Bilangan n ditulis sebagai n coretan berderet.",
+        "image": "/images/bilangan-unar/section-turus.webp",
+        "imageCaption": "Tiang alat tenun Bu Warsini dengan deretan garis kapur yang tidak diikat per lima, di samping pita lurik yang petak berlajur nilanya berderet dengan jumlah yang sama."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Penjelasan · Nol Itu Kosong",
+        "title": "Kain Tanpa Lajur Juga Sebuah Jawaban",
+        "analogy": "Suatu pagi Toko Jogja tidak memesan apa-apa. Laras bertanya kepada neneknya bagaimana menulis nol di pita. Bu Warsini menunjuk tiang yang belum ada garisnya. \"Hari pertama bulan juga tiangnya bersih. Itu nol.\"",
+        "explanation": "Menurut definisi, $1^0$ adalah deret kosong. Nol tidak ditulis dengan coretan khusus; ia ditandai oleh tidak adanya coretan. Pada pita, $1^0$ di posisi masukan berarti petak itu langsung kosong.\nNaskah membuka bagian ini dengan menyebut bilangan bulat positif, tetapi definisinya berlaku untuk setiap $n \\in \\mathbb{N}$, termasuk $0$. Kasus nol mudah dilupakan saat merancang mesin, dan beberapa mesin di bagian ini justru gagal di sana. Biasakan menguji setiap rancangan dengan masukan kosong.",
+        "formula": "1^0 = \\varepsilon, \\qquad \\triangleright \\frown 1^0 = \\triangleright",
+        "formulaCaption": "Nol adalah deret kosong; pita masukannya hanya penanda ujung."
+      },
+      {
+        "id": "sec-input",
+        "badge": "Kesepakatan · Masukan Berganda",
+        "title": "Satu Petak Polos di Antara Pesanan",
+        "analogy": "Pesanan Pak Mulyono biasanya untuk dua toko. Laras menenun lajur pesanan Toko Solo sebagai satu blok, membiarkan tepat satu petak polos, lalu menenun lajur pesanan Toko Jogja. Satu petak polos sebagai pembatas; tidak lebih, tidak kurang.",
+        "explanation": "Fungsi dengan $k$ argumen menerima $k$ bilangan $n_1, \\dots, n_k$. Masukannya adalah blok-blok coretan $1^{n_1}, \\dots, 1^{n_k}$ yang dipisahkan oleh satu simbol kosong $0$: $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$.\nContoh: $\\langle 3, 2 \\rangle$ ditulis $111011$, $\\langle 0, 2 \\rangle$ ditulis $011$, $\\langle 2, 0 \\rangle$ ditulis $110$, dan $\\langle 0, 0 \\rangle$ ditulis $0$. Perhatikan bahwa pemisah sama dengan simbol kosong. Karena itu mesin tidak bisa membedakan \"pemisah\" dari \"petak kosong sesudah masukan\" hanya dengan melihat satu petak; ia harus tahu di mana ia berada.",
+        "formula": "\\langle 3, 2 \\rangle \\mapsto 111\\,0\\,11, \\qquad \\langle 0, 2 \\rangle \\mapsto 0\\,11, \\qquad \\langle 0, 0 \\rangle \\mapsto 0",
+        "formulaCaption": "Blok-blok coretan dengan satu petak kosong sebagai pemisah."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Menghitung Fungsi",
+        "title": "Kapan Si Teropong Dianggap Bisa Menghitung",
+        "analogy": "Pak Mulyono tidak puas dengan satu pesanan yang benar. \"Kalau keretamu mau kupakai,\" katanya, \"ia harus benar untuk setiap pasang pesanan. Berhenti, dan kainnya menunjukkan jumlah yang tepat.\"",
+        "explanation": "Inilah definisi utama bagian ini. Mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ jika dan hanya jika $M$ berhenti pada masukan $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$.\nSyarat ini dibaca untuk setiap pilihan $n_1, \\dots, n_k \\in \\mathbb{N}$. Satu kali benar tidak cukup. Dan karena $f$ di sini fungsi total, mesin harus berhenti pada setiap masukan seperti itu.",
+        "formula": "M \\text{ menghitung } f \\iff \\forall n_1, \\dots, n_k\\colon\\; M \\text{ berhenti pada } 1^{n_1} 0 \\cdots 0\\, 1^{n_k} \\text{ dengan keluaran } 1^{f(n_1, \\dots, n_k)}",
+        "formulaCaption": "Untuk setiap masukan: berhenti, dan keluarannya tepat."
+      },
+      {
+        "id": "sec-flush",
+        "badge": "Penjelasan · Rapat di Kiri",
+        "title": "Lurik Dimulai dari Pinggiran",
+        "analogy": "Alat ukur Pak Mulyono dipasang dari simpul pinggiran dan membaca sampai lajur terakhir. Kain dengan dua petak polos di depan lalu dua lajur nila terbaca sebagai polos, polos, nila, nila. Itu bukan kain dua lajur. Itu kain yang salah tenun.",
+        "explanation": "Gabungkan definisi menghitung dengan definisi keluaran. Keluaran $1^{f(\\vec n)}$ berarti pita akhir harus persis $\\triangleright\\, 1^{f(\\vec n)}\\, 0^j$: penanda ujung, langsung disusul blok coretan, lalu hanya petak kosong.\nDari sini ada tiga akibat. Pertama, petak kosong di kiri blok hasil dilarang, karena ikut terbaca. Kedua, petak kosong di kanan blok tidak masalah, berapa pun banyaknya. Ketiga, posisi kepala baca-tulis dan nama keadaan tempat mesin berhenti tidak berpengaruh pada keluaran.",
+        "formula": "\\triangleright\\, 1\\,1\\,0\\,0\\,0 \\;\\Rightarrow\\; O = 11, \\qquad \\triangleright\\, 0\\,0\\,1\\,1 \\;\\Rightarrow\\; O = 0011",
+        "formulaCaption": "Ekor kosong dibuang; kepala kosong tidak."
+      },
+      {
+        "id": "sec-multi",
+        "badge": "Soal · Beberapa Keluaran",
+        "title": "Bila Jawabannya Lebih dari Satu Bilangan",
+        "analogy": "Kadang Pak Mulyono minta dua jawaban sekaligus, misalnya jatah untuk dua penenun. Laras bertanya kepada dirinya sendiri: bagaimana kain menyerahkan dua bilangan?",
+        "explanation": "Naskah menjadikannya soal: berikan definisi kapan mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}^m$. Naskah tidak memberi jawabannya.\nPengayaan, satu jawaban yang wajar: pakai kesepakatan yang sama seperti masukan. $M$ menghitung $f$ bila untuk setiap $n_1, \\dots, n_k$, dengan $f(n_1, \\dots, n_k) = \\langle p_1, \\dots, p_m \\rangle$, $M$ berhenti pada masukan $1^{n_1} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{p_1} 0\\, 1^{p_2} 0 \\cdots 0\\, 1^{p_m}$. Hati-hati bila $p_m = 0$: keluaran menurut definisi tidak pernah berakhir dengan $0$, jadi rancangan definisimu perlu menangani kasus itu.",
+        "formula": "1^{n_1} 0 \\cdots 0\\, 1^{n_k} \\;\\leadsto\\; 1^{p_1} 0\\, 1^{p_2} 0 \\cdots 0\\, 1^{p_m}",
+        "formulaCaption": "Usulan pengayaan: keluaran berganda ditulis seperti masukan berganda."
+      },
+      {
+        "id": "sec-adder-idea",
+        "badge": "Contoh · Mesin Penjumlah",
+        "title": "Tenun Celahnya, Cabut Ujungnya",
+        "analogy": "Pesanan pertama yang serius: Toko Solo tiga lajur, Toko Jogja dua lajur, dan Pak Mulyono mau satu blok lima lajur. Bu Warsini menjawab sebelum Laras sempat menghitung. \"Tenun satu lajur di petak polos yang di tengah. Sekarang lajurnya enam. Cabut satu dari ujung kanan. Lima.\"",
+        "explanation": "Kita akan membangun mesin yang menghitung $f(n, m) = n + m$. Mesin itu mulai dengan dua blok coretan sepanjang $n$ dan $m$ di pita, dan harus berhenti dengan satu blok sepanjang $n + m$.\nKedua blok masukan dipisahkan oleh satu $0$. Jadi satu cara adalah menulis coretan pada petak yang berisi $0$ itu, lalu menghapus coretan terakhir. Blok gabungan $n + 1 + m$ coretan dikurangi satu menjadi $n + m$, dan blok itu sudah rapat di kiri sejak awal.",
+        "formula": "1^n\\, 0\\, 1^m \\;\\leadsto\\; 1^n\\, 1\\, 1^m = 1^{n+m+1} \\;\\leadsto\\; 1^{n+m}\\, 0",
+        "formulaCaption": "Isi pemisah, lalu hapus coretan terakhir.",
+        "image": "/images/bilangan-unar/section-penambah.webp",
+        "imageCaption": "Si Teropong berhenti di atas satu-satunya petak polos di antara dua blok lajur nila, jarum tenunnya turun, sementara Bu Warsini menunjuk ujung kanan kain."
+      },
+      {
+        "id": "sec-adder-table",
+        "badge": "Contoh · Tabel Instruksi",
+        "title": "Lima Instruksi, Tiga Keadaan",
+        "analogy": "Laras menulis tabel instruksi Si Teropong di papan kayu yang digantung di los. Hanya lima baris. Pak Mulyono tak percaya. \"Segitu saja?\" Laras mengangguk. \"Pekerjaannya juga cuma tiga: lewati, isi, cabut.\"",
+        "explanation": "Diagram keadaan di naskah berisi tiga keadaan. Dalam bentuk fungsi transisi:\n$q_0$ berjalan ke kanan melewati blok pertama: $\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$. Saat bertemu pemisah, ia menulis $1$ tanpa bergerak dan pindah ke $q_1$: $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$.\n$q_1$ berjalan ke kanan melewati semua coretan: $\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$. Saat bertemu petak kosong pertama, ia mundur satu petak dan pindah ke $q_2$: $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$.\n$q_2$ menghapus coretan yang sedang dibacanya tanpa bergerak: $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$. Sesudah itu ia membaca $0$, dan $\\delta(q_2, 0)$ tidak terdefinisi, jadi mesin berhenti.",
+        "formula": "\\begin{array}{lll} \\delta(q_0, 1) = \\langle q_0, 1, R \\rangle & \\delta(q_0, 0) = \\langle q_1, 1, N \\rangle & \\\\ \\delta(q_1, 1) = \\langle q_1, 1, R \\rangle & \\delta(q_1, 0) = \\langle q_2, 0, L \\rangle & \\\\ \\delta(q_2, 1) = \\langle q_2, 0, N \\rangle & & \\end{array}",
+        "formulaCaption": "Mesin yang menghitung f(x, y) = x + y."
+      },
+      {
+        "id": "sec-adder-trace",
+        "badge": "Telusur · 3 + 2",
+        "title": "Sembilan Derak Kereta",
+        "analogy": "Laras menjalankan Si Teropong pelan-pelan untuk pesanan tiga dan dua. Setiap derak, Bu Warsini menggores satu turus kapur. Sembilan turus, lalu lampu menara menyala.",
+        "explanation": "Masukan $\\langle 3, 2 \\rangle$ adalah $111011$. Kita tulis konfigurasi sebagai $\\langle C, m, q \\rangle$, dengan petak $\\triangleright$ bernomor $0$.\nTiga langkah pertama, $q_0$ berjalan dari petak $1$ ke petak $4$. Langkah keempat, $q_0$ membaca $0$ di petak $4$, menulis $1$, dan pindah ke $q_1$ tanpa bergerak. Langkah kelima sampai ketujuh, $q_1$ berjalan ke kanan. Pada langkah ketujuh kepala masuk ke petak $7$, petak kosong yang sudah disediakan konfigurasi awal sesudah masukan. Langkah kedelapan, $q_1$ membaca $0$ dan mundur ke petak $6$ dalam keadaan $q_2$. Langkah kesembilan, $q_2$ menghapus coretan di petak $6$.\nSekarang $q_2$ membaca $0$ dan tidak ada instruksi. Mesin berhenti dengan pita $\\triangleright 1111100$, dan keluarannya $11111 = 1^5$.",
+        "formula": "\\begin{array}{ll} C_0 = \\langle \\triangleright 1110110, 1, q_0 \\rangle & C_5 = \\langle \\triangleright 1111110, 5, q_1 \\rangle \\\\ C_1 = \\langle \\triangleright 1110110, 2, q_0 \\rangle & C_6 = \\langle \\triangleright 1111110, 6, q_1 \\rangle \\\\ C_2 = \\langle \\triangleright 1110110, 3, q_0 \\rangle & C_7 = \\langle \\triangleright 1111110, 7, q_1 \\rangle \\\\ C_3 = \\langle \\triangleright 1110110, 4, q_0 \\rangle & C_8 = \\langle \\triangleright 1111110, 6, q_2 \\rangle \\\\ C_4 = \\langle \\triangleright 1111110, 4, q_1 \\rangle & C_9 = \\langle \\triangleright 1111100, 6, q_2 \\rangle \\end{array}",
+        "formulaCaption": "Penelusuran mesin penjumlah untuk masukan ⟨3, 2⟩; mesin berhenti di C₉."
+      },
+      {
+        "id": "sec-adder-why",
+        "badge": "Penjelasan · Benar untuk Semua",
+        "title": "Mengapa Selalu Lima, Bukan Kebetulan",
+        "analogy": "Pak Mulyono mencoba pesanan lain: empat dan nol, nol dan tiga, satu dan satu. Si Teropong selalu berhenti, dan kainnya selalu satu blok yang menempel di pinggir. Laras tidak heran. Ia tahu sebabnya sebelum mencoba.",
+        "explanation": "Kita bisa memeriksa mesin penjumlah untuk sembarang $n$ dan $m$, bukan hanya $\\langle 3, 2 \\rangle$. Pada masukan $1^n 0\\, 1^m$, keadaan $q_0$ melewati tepat $n$ coretan lalu tiba di pemisah, berapa pun $n$, termasuk $n = 0$. Pemisah diganti $1$, sehingga petak $1$ sampai $n + m + 1$ berisi coretan semua.\nKeadaan $q_1$ lalu berjalan sampai petak kosong pertama, yaitu petak $n + m + 2$, mundur ke petak $n + m + 1$, dan $q_2$ menghapusnya. Pita akhirnya $\\triangleright\\, 1^{n+m}\\, 00$: satu blok yang rapat di kiri. Jadi mesin ini menghitung $f(n, m) = n + m$ menurut definisi. Penjelasan ini adalah pengayaan; naskah hanya memberi diagram dan strateginya.",
+        "formula": "\\triangleright\\, 1^n\\, 0\\, 1^m \\;\\leadsto\\; \\triangleright\\, 1^{n+m+1} \\;\\leadsto\\; \\triangleright\\, 1^{n+m}\\, 0\\, 0",
+        "formulaCaption": "Argumen umum: untuk setiap n dan m."
+      },
+      {
+        "id": "sec-adder-zero",
+        "badge": "Soal · Nol Ditambah Nol",
+        "title": "Satu Lajur yang Ditenun lalu Dicabut",
+        "analogy": "Hari kedua, kedua toko tidak memesan. Pita masukannya hanya satu petak polos. Si Teropong menenun satu lajur di sana, berjalan satu petak, mundur, lalu mencabut lajur yang baru saja ditenunnya. Lampu menyala di atas kain yang polos.",
+        "explanation": "Naskah bertanya: telusuri mesin penjumlah untuk $\\langle 3, 2 \\rangle$, dan apa yang terjadi bila mesin menghitung $0 + 0$? Masukan $\\langle 0, 0 \\rangle$ adalah $1^0\\, 0\\, 1^0 = 0$.\nMesin mulai di $\\langle \\triangleright 00, 1, q_0 \\rangle$: pemisah di petak $1$, lalu petak kosong yang ditambahkan konfigurasi awal. $q_0$ membaca $0$, menulis $1$, pindah ke $q_1$. $q_1$ membaca $1$ dan bergerak ke petak $2$. $q_1$ membaca $0$ dan mundur ke petak $1$ dalam keadaan $q_2$. $q_2$ menghapus coretan itu. Pita akhirnya $\\triangleright 00$, keluarannya deret kosong, yaitu $1^0$. Jadi $0 + 0 = 0$ dihitung dengan benar dalam empat langkah.",
+        "formula": "\\langle \\triangleright 00, 1, q_0 \\rangle \\to \\langle \\triangleright 10, 1, q_1 \\rangle \\to \\langle \\triangleright 10, 2, q_1 \\rangle \\to \\langle \\triangleright 10, 1, q_2 \\rangle \\to \\langle \\triangleright 00, 1, q_2 \\rangle",
+        "formulaCaption": "Mesin penjumlah pada 0 + 0 berhenti dengan keluaran kosong."
+      },
+      {
+        "id": "sec-doubler-recall",
+        "badge": "Ingatan · Mesin Pengganda",
+        "title": "Kereta yang Mencabut Lajur Asli",
+        "analogy": "Minggu lalu Laras sudah membuat Si Teropong menggandakan pesanan. Caranya: cabut lajur pertama pesanan, berjalan melewati sisa pesanan dan satu petak polos, tenun dua lajur baru di ujung kanan, kembali, cabut lajur berikutnya, dan seterusnya. Setiap lajur pesanan dicabut tepat sekali, jadi tak ada yang terlewat atau tergandakan dua kali.",
+        "explanation": "Di bagian Menggambarkan Mesin Turing kita membuat mesin pengganda: diberi blok $n$ coretan, ia berhenti dengan blok $2n$ coretan. Strateginya memisahkan keluaran dari masukan dengan satu $0$. Mesin menghapus coretan pertama masukan, melewati sisa masukan, melewati pemisah, dan menulis dua coretan baru. Lalu ia kembali mencari coretan masukan berikutnya.\nKarena masukan dihapus selama bekerja, tidak ada coretan yang terlewat atau digandakan dua kali. Ketika seluruh masukan terhapus, tersisa $2n$ coretan di pita. Mesin itu memakai keadaan $q_0$ sampai $q_5$ dan berhenti dalam keadaan $q_0$ sambil membaca $0$.",
+        "formula": "\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle, \\;\\ldots,\\; \\delta(q_5, 0) = \\langle q_0, 0, R \\rangle",
+        "formulaCaption": "Mesin pengganda dari bagian Menggambarkan Mesin Turing."
+      },
+      {
+        "id": "sec-doubler-gap",
+        "badge": "Jebakan · Kosong di Kiri",
+        "title": "Lajurnya Pas, Pinggirnya Bolong",
+        "analogy": "Kain gandaan pertama kembali dari Pak Mulyono. Jumlah lajurnya pas, dua kali pesanan. Tetapi di depannya ada deretan petak polos bekas lajur pesanan yang sudah dicabut. Alat ukur membaca semuanya. \"Ini kain empat petak yang dua petak pertamanya kosong,\" kata Pak Mulyono. \"Bukan kain dua lajur.\"",
+        "explanation": "Karena mesin pengganda menghapus masukan dan menulis hasil di sebelah kanannya, keluarannya berisi $0$ di kiri blok hasil. Untuk masukan $1$ (yaitu $x = 1$), mesin berhenti dengan pita $\\triangleright 0011$. Secara umum, untuk $x \\ge 1$ pita akhirnya $\\triangleright\\, 0^{x+1}\\, 1^{2x}$: $x$ petak bekas masukan ditambah satu pemisah.\nMenurut definisi keluaran, $O = 0^{x+1} 1^{2x}$, bukan $1^{2x}$. Jadi mesin itu tidak menghitung fungsi $f(x) = 2x$, seperti yang mungkin kamu kira. Ia menghasilkan jumlah coretan yang benar di tempat yang salah.",
+        "formula": "x = 1:\\quad \\triangleright\\, 1 \\;\\leadsto\\; \\triangleright\\, 0\\, 0\\, 1\\, 1, \\qquad O = 0011 \\neq 1^2",
+        "formulaCaption": "Jumlah coretan benar, keluaran salah."
+      },
+      {
+        "id": "sec-two-fixes",
+        "badge": "Gagasan · Dua Jalan",
+        "title": "Jangan Bolongi, atau Geser Sesudahnya",
+        "analogy": "Malam itu Bu Warsini dan Laras berdebat sambil makan nasi liwet. Bu Warsini: \"Jangan cabut lajur aslinya. Tambahi saja di belakang.\" Laras: \"Biarkan kereta yang lama. Sesudah selesai, geser hasilnya ke pinggir.\" Keduanya benar, dan naskah memberi keduanya.",
+        "explanation": "Naskah menjelaskan dua cara memperbaiki masalah itu.\nCara pertama: rancang mesin baru yang tidak menghapus masukan. Untuk setiap coretan masukan, mesin menambahkan satu coretan di kanan, sehingga blok akhir dimulai tepat sesudah $\\triangleright$.\nCara kedua: biarkan mesin pengganda yang lama, lalu tambahkan keadaan dan instruksi di akhir yang memindahkan blok hasil ke ujung kiri pita.",
+        "formula": "\\text{(1) } \\triangleright 1^x \\leadsto \\triangleright 1^{2x} \\qquad \\text{(2) } \\triangleright 1^x \\leadsto \\triangleright\\, 0^{x+1} 1^{2x} \\leadsto \\triangleright 1^{2x}",
+        "formulaCaption": "Cara baru, atau cara lama ditambah pemindahan."
+      },
+      {
+        "id": "sec-fix1-idea",
+        "badge": "Contoh · Mesin 2x",
+        "title": "Satu Lajur Salinan untuk Setiap Lajur",
+        "analogy": "Cara Bu Warsini: biarkan lajur pesanan di tempatnya. Untuk mengingat lajur mana yang sedang disalin, cabut lajur itu sementara. Berjalan ke ujung kanan, tenun satu lajur salinan, kembali, tenun lagi lajur yang tadi dicabut, lalu pindah ke lajur berikutnya. Di antara pesanan dan salinan biarkan satu petak polos sebagai batas.",
+        "explanation": "Mesin di naskah dengan keadaan $q_0$ sampai $q_8$ menghitung $f(x) = 2x$. Alih-alih menghapus masukan lalu menulis dua coretan di ujung kanan untuk setiap coretan masukan, mesin ini menambahkan satu coretan di kanan untuk setiap coretan masukan.\nIa harus tahu di mana masukan berakhir, jadi ia membiarkan satu $0$ di antara masukan dan coretan tambahan. Celah itu diisi $1$ di akhir. Ia juga harus mengingat sampai mana ia bekerja di dalam masukan, jadi ia sementara mengganti satu coretan masukan dengan $0$.",
+        "formula": "\\triangleright\\, \\underbrace{1 \\cdots 1}_{\\text{selesai}}\\; \\underset{\\uparrow}{0}\\; \\underbrace{1 \\cdots 1}_{\\text{belum}}\\; 0\\; \\underbrace{1 \\cdots 1}_{\\text{salinan}}",
+        "formulaCaption": "Tanda sementara di masukan, pemisah sebelum salinan."
+      },
+      {
+        "id": "sec-fix1-table",
+        "badge": "Contoh · Tabel Mesin 2x",
+        "title": "Sembilan Keadaan dan Satu Tanda",
+        "analogy": "Papan instruksi kedua di los lebih panjang dari yang pertama. Laras menandai setiap baris dengan warna benang: nila untuk berjalan, soga untuk menenun, kuning untuk mencabut.",
+        "explanation": "Instruksi mesin $2x$ menurut diagram naskah:\n$q_0$ menghapus coretan masukan sebagai tanda lalu masuk $q_1$. $q_1$ melewati sisa masukan sampai pemisah, lalu masuk $q_2$. $q_2$ melewati coretan tambahan dan menulis satu coretan baru di petak kosong pertama, lalu mundur dalam $q_3$. $q_3$ berjalan ke kiri sampai pemisah, lalu masuk $q_4$ satu petak di kirinya.\nBila $q_4$ membaca $1$, masih ada coretan masukan di kanan tanda; $q_5$ berjalan ke kiri sampai tanda, menulis kembali $1$, dan $q_0$ mulai lagi di coretan berikutnya. Bila $q_4$ membaca $0$, itulah tanda untuk coretan masukan terakhir. Mesin menulis kembali $1$, lalu $q_6$ mengisi pemisah dengan $1$, $q_7$ berjalan ke ujung kanan, dan $q_8$ menghapus satu coretan paling kanan, sehingga jumlahnya tepat $2x$.",
+        "formula": "\\begin{array}{ll} \\delta(q_0, 1) = \\langle q_1, 0, R \\rangle & \\delta(q_4, 1) = \\langle q_5, 1, L \\rangle \\\\ \\delta(q_1, 1) = \\langle q_1, 1, R \\rangle & \\delta(q_4, 0) = \\langle q_6, 1, R \\rangle \\\\ \\delta(q_1, 0) = \\langle q_2, 0, R \\rangle & \\delta(q_5, 1) = \\langle q_5, 1, L \\rangle \\\\ \\delta(q_2, 1) = \\langle q_2, 1, R \\rangle & \\delta(q_5, 0) = \\langle q_0, 1, R \\rangle \\\\ \\delta(q_2, 0) = \\langle q_3, 1, L \\rangle & \\delta(q_6, 0) = \\langle q_7, 1, R \\rangle \\\\ \\delta(q_3, 1) = \\langle q_3, 1, L \\rangle & \\delta(q_7, 1) = \\langle q_7, 1, R \\rangle \\\\ \\delta(q_3, 0) = \\langle q_4, 0, L \\rangle & \\delta(q_7, 0) = \\langle q_8, 0, L \\rangle \\\\ & \\delta(q_8, 1) = \\langle q_8, 0, N \\rangle \\end{array}",
+        "formulaCaption": "Mesin yang menghitung f(x) = 2x tanpa menghapus masukan."
+      },
+      {
+        "id": "sec-fix1-trace",
+        "badge": "Telusur · 2 · 1",
+        "title": "Menggandakan Satu Lajur",
+        "analogy": "Laras menguji dengan pesanan terkecil: satu lajur. Si Teropong mencabut lajur itu, berjalan, menenun salinan, kembali, menemukan petak polos tanda, menenunnya kembali, mengisi celah, berjalan ke ujung, dan mencabut satu lajur. Dua lajur rapat di pinggir.",
+        "explanation": "Untuk $x = 1$ mesin berhenti sesudah sembilan langkah. $q_0$ menghapus coretan di petak $1$. $q_1$ melewati pemisah di petak $2$. $q_2$ menulis coretan salinan di petak $3$ dan mundur. $q_3$ membaca pemisah dan mundur ke petak $1$. $q_4$ membaca $0$, yaitu tanda coretan terakhir, menulisnya kembali menjadi $1$, dan $q_6$ mengisi pemisah. Sekarang pita $\\triangleright 111$. $q_7$ berjalan ke petak kosong $4$ dan mundur, dan $q_8$ menghapus coretan di petak $3$.\nPita akhirnya $\\triangleright 1100$, keluarannya $11 = 1^{2}$. Secara umum, untuk $x \\ge 1$ masukan dikembalikan utuh ($x$ coretan), pemisah diisi (satu coretan), dan ada $x$ coretan salinan. Satu coretan dihapus di akhir, jadi tersisa $x + 1 + x - 1 = 2x$, rapat di kiri. Untuk $x = 0$, $q_0$ langsung membaca $0$ dan mesin berhenti dengan keluaran kosong, yaitu $2 \\cdot 0 = 0$.",
+        "formula": "\\langle \\triangleright 10, 1, q_0 \\rangle \\to \\langle \\triangleright 00, 2, q_1 \\rangle \\to \\langle \\triangleright 000, 3, q_2 \\rangle \\to \\langle \\triangleright 001, 2, q_3 \\rangle \\to \\langle \\triangleright 001, 1, q_4 \\rangle \\to \\langle \\triangleright 101, 2, q_6 \\rangle \\to \\langle \\triangleright 111, 3, q_7 \\rangle \\to \\langle \\triangleright 1110, 4, q_7 \\rangle \\to \\langle \\triangleright 1110, 3, q_8 \\rangle \\to \\langle \\triangleright 1100, 3, q_8 \\rangle",
+        "formulaCaption": "Penelusuran mesin 2x untuk x = 1 (pengayaan)."
+      },
+      {
+        "id": "sec-mover-idea",
+        "badge": "Contoh · Mesin Pemindah",
+        "title": "Memindah Blok ke Pinggir, Satu Lajur Sekali Jalan",
+        "analogy": "Cara Laras: biarkan kereta lama bekerja. Sesudah ia berhenti, Si Teropong berjalan ke ujung kanan blok hasil dan mengikat simpul pinggiran kedua di sana. Lalu ia mencabut lajur paling kiri dari blok hasil, berjalan ke kiri sampai pinggiran kain, menenun lajur itu di petak pertama yang polos, kembali ke kanan mencari lajur berikutnya, dan begitu seterusnya. Saat yang ditemukannya di kanan adalah simpul kedua, pekerjaan selesai.",
+        "explanation": "Mesin pemindah dijalankan pada pita berisi blok $0$ lalu blok $1$, dengan kepala di suatu petak dalam blok $0$. Ia menghapus coretan satu per satu dan menuliskannya di awal pita.\nUntuk tahu kapan selesai, mesin lebih dulu menandai ujung kanan blok coretan dengan simbol $\\triangleright$, yang dihapus lagi di akhir. Keadaannya dinomori mulai $q_6$ supaya bisa ditambahkan pada mesin pengganda yang memakai $q_0$ sampai $q_5$.",
+        "formula": "\\triangleright\\, 0^a\\, 1^b \\;\\leadsto\\; \\triangleright\\, 0^a\\, 1^b\\, \\triangleright \\;\\leadsto\\; \\cdots \\;\\leadsto\\; \\triangleright\\, 1^b\\, 0^{a+1}",
+        "formulaCaption": "Tandai ujung, pindahkan satu per satu, hapus tanda.",
+        "image": "/images/bilangan-unar/section-rapat.webp",
+        "imageCaption": "Si Teropong membawa satu lajur nila yang baru dicabut dari blok di kanan menuju pinggiran kain di kiri, sementara simpul pinggiran kedua menunggu di ujung blok."
+      },
+      {
+        "id": "sec-mover-table",
+        "badge": "Contoh · Tabel Pemindah",
+        "title": "Simpul Kedua dan Jalan Pulang",
+        "analogy": "Laras menggambar diagram pemindah di papan dengan kapur, sembilan lingkaran dari $q_6$ sampai $q_{14}$. Bu Warsini memandanginya lama. \"Bolak-balik terus, ya,\" katanya. \"Seperti teropong.\"",
+        "explanation": "$q_6$ melangkah ke kanan dan $q_7$ melewati petak kosong sampai coretan pertama. $q_8$ melewati blok coretan dan menulis $\\triangleright$ di petak kosong sesudahnya, lalu mundur. $q_9$ berjalan ke kiri melewati blok sampai petak kosong, lalu kembali satu petak ke kanan. $q_{10}$ menghapus coretan paling kiri blok.\n$q_{11}$ berjalan ke kiri melewati petak kosong sampai bertemu $\\triangleright$ di ujung kiri atau coretan yang sudah dipindah, lalu melangkah ke kanan. $q_{12}$ menulis $1$ di petak kosong itu. $q_{13}$ berjalan ke kanan melewati petak kosong: bila bertemu $1$, ia menghapusnya dan kembali ke $q_{11}$; bila bertemu tanda $\\triangleright$, ia menghapus tanda itu dan berhenti di $q_{14}$.",
+        "formula": "\\begin{array}{ll} \\delta(q_6, 0) = \\langle q_7, 0, R \\rangle & \\delta(q_{11}, 0) = \\langle q_{11}, 0, L \\rangle \\\\ \\delta(q_7, 0) = \\langle q_7, 0, R \\rangle & \\delta(q_{11}, \\triangleright) = \\langle q_{12}, \\triangleright, R \\rangle \\\\ \\delta(q_7, 1) = \\langle q_8, 1, R \\rangle & \\delta(q_{11}, 1) = \\langle q_{12}, 1, R \\rangle \\\\ \\delta(q_8, 1) = \\langle q_8, 1, R \\rangle & \\delta(q_{12}, 0) = \\langle q_{13}, 1, R \\rangle \\\\ \\delta(q_8, 0) = \\langle q_9, \\triangleright, L \\rangle & \\delta(q_{13}, 0) = \\langle q_{13}, 0, R \\rangle \\\\ \\delta(q_9, 1) = \\langle q_9, 1, L \\rangle & \\delta(q_{13}, 1) = \\langle q_{11}, 0, L \\rangle \\\\ \\delta(q_9, 0) = \\langle q_{10}, 0, R \\rangle & \\delta(q_{13}, \\triangleright) = \\langle q_{14}, 0, N \\rangle \\\\ \\delta(q_{10}, 1) = \\langle q_{11}, 0, L \\rangle & \\end{array}",
+        "formulaCaption": "Memindahkan blok coretan ke kiri (gambar \"mover\" di naskah)."
+      },
+      {
+        "id": "sec-mover-trace",
+        "badge": "Telusur · Dari 0011 ke 11",
+        "title": "Dua Lajur Pindah ke Pinggir",
+        "analogy": "Laras menyambungkan pemindah pada kain gandaan yang dikembalikan Pak Mulyono: dua petak polos, dua lajur. Si Teropong berderak dua puluh tiga kali. Ketika lampu menara menyala, dua lajur nila sudah menempel pada simpul pinggiran.",
+        "explanation": "Mulai dari tempat mesin pengganda berhenti: $\\langle \\triangleright 0011, 2, q_0 \\rangle$, dengan instruksi sambungan $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$. Pemindah berjalan ke kanan, menulis tanda $\\triangleright$ di petak $5$, dan kembali ke awal blok di petak $3$. $q_{10}$ menghapus coretan di petak $3$, $q_{11}$ berjalan ke kiri sampai $\\triangleright$ di petak $0$, dan $q_{12}$ menulis $1$ di petak $1$.\n$q_{13}$ berjalan ke kanan dan menemukan coretan di petak $4$, menghapusnya, dan $q_{11}$ kembali ke kiri sampai coretan di petak $1$. $q_{12}$ menulis $1$ di petak $2$. $q_{13}$ berjalan ke kanan, kali ini menemukan tanda $\\triangleright$ di petak $5$, menghapusnya, dan mesin berhenti di $q_{14}$. Pita akhir $\\triangleright 11000$, keluarannya $11 = 1^2$. Penelusuran ini adalah pengayaan.",
+        "formula": "\\langle \\triangleright 0011, 2, q_0 \\rangle \\to \\cdots \\to \\langle \\triangleright 0011\\triangleright, 3, q_{10} \\rangle \\to \\cdots \\to \\langle \\triangleright 1001\\triangleright, 2, q_{13} \\rangle \\to \\cdots \\to \\langle \\triangleright 11000, 5, q_{14} \\rangle",
+        "formulaCaption": "Dua puluh tiga langkah dari pita gandaan ke keluaran 11."
+      },
+      {
+        "id": "sec-combine",
+        "badge": "Penjelasan · Menyambung",
+        "title": "Satu Tuas Tambahan",
+        "analogy": "Laras tidak membongkar gerakan lama Si Teropong. Ia hanya memasang satu tuas: kalau kereta tiba di posisi berhentinya yang lama, dalam keadaan pertama sambil membaca petak polos, jangan berhenti. Pindah ke gerakan pemindah.",
+        "explanation": "Mesin pengganda berhenti dalam keadaan $q_0$ sambil membaca $0$, karena $\\delta(q_0, 0)$ tidak terdefinisi di sana. Karena keadaan pemindah dimulai dari $q_6$, kedua mesin tidak berbagi nama keadaan. Yang perlu ditambahkan hanyalah instruksi $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$, yaitu panah dari $q_0$ ke $q_6$ berlabel $0, 0, N$.\nSaat penggandaan selesai, kepala berada di petak kosong tepat sebelum blok hasil, jadi syarat awal pemindah terpenuhi: blok kosong lalu blok coretan, kepala di dalam blok kosong. Cara menyambung mesin seperti ini dibahas lebih umum di bagian Menggabungkan Mesin Turing.",
+        "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle",
+        "formulaCaption": "Satu panah menyambung penggandaan dengan pemindahan."
+      },
+      {
+        "id": "sec-zero-trap",
+        "badge": "Jebakan · x = 0",
+        "title": "Kereta yang Mencari Lajur ke Dalam Kabut",
+        "analogy": "Suatu hari pesanan yang harus digandakan adalah nol. Pita masukan polos. Si Teropong langsung masuk ke gerakan pemindah, berangkat ke kanan mencari lajur pertama, dan terus berderak melewati ujung rel yang dikenal Laras, ke arah kabut. Lampu menara tidak pernah menyala.",
+        "explanation": "Ada satu masalah halus: mesin gabungan tidak bekerja untuk masukan $x = 0$. Pada pita kosong, $q_0$ langsung membaca $0$, dan instruksi sambungan membawanya ke $q_6$. Lalu $q_7$ berjalan ke kanan melewati petak kosong mencari coretan pertama. Tidak ada coretan, jadi $q_7$ berjalan selamanya.\nPadahal $2 \\cdot 0 = 0$ terdefinisi, jadi menurut definisi mesin harus berhenti dengan keluaran $1^0$. Naskah meninggalkannya sebagai latihan: apa yang terjadi pada masukan $x = 0$, dan bagaimana memperbaikinya supaya mesin berhenti dengan keluaran $2x = 0$? Menurut naskah, satu keadaan dan satu transisi tambahan sudah cukup.",
+        "formula": "\\langle \\triangleright 0, 1, q_0 \\rangle \\to \\langle \\triangleright 0, 1, q_6 \\rangle \\to \\langle \\triangleright 00, 2, q_7 \\rangle \\to \\langle \\triangleright 000, 3, q_7 \\rangle \\to \\cdots",
+        "formulaCaption": "Masukan kosong: q₇ tak pernah menemukan coretan."
+      },
+      {
+        "id": "sec-exercises",
+        "badge": "Soal · Tiga Rancangan",
+        "title": "Sisa Stok, Pesanan Kembar, Pesanan Terkecil",
+        "analogy": "Pak Mulyono puas, lalu menitipkan tiga pertanyaan. Berapa sisa stok sesudah sebagian dikirim? Apakah dua pesanan sama besar? Pesanan mana yang lebih kecil? Laras menulis ketiganya di papan dan menyebutnya pekerjaan rumah.",
+        "explanation": "Naskah memberi tiga soal rancangan.\nPengurangan: rancang mesin Turing yang, diberi dua deret coretan tak kosong sepanjang $n$ dan $m$ dengan $n > m$, menghitung $f(n, m) = n - m$.\nKesamaan: rancang mesin yang menghitung $\\mathrm{equality}(n, m)$, yang bernilai $1$ bila $n = m$ dan $0$ bila $n \\neq m$, untuk $n, m \\in \\mathbb{Z}^+$.\nMinimum: rancang mesin yang menghitung $\\min(x, y)$ untuk bilangan bulat positif $x$ dan $y$ yang ditulis sebagai deret coretan dipisahkan satu $0$. Kamu boleh memakai simbol tambahan di abjad mesin. Fungsi $\\min$ memilih nilai terkecil dari argumennya: $\\min(3, 5) = 3$, $\\min(20, 16) = 16$, $\\min(4, 4) = 4$.",
+        "formula": "\\mathrm{equality}(n, m) = \\begin{cases} 1 & n = m \\\\ 0 & n \\neq m \\end{cases}",
+        "formulaCaption": "Keluaran 1 ditulis sebagai satu coretan, keluaran 0 sebagai pita kosong."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Definisi · Fungsi Parsial",
+        "title": "Pesanan yang Tak Punya Jawaban",
+        "analogy": "Pak Mulyono pernah minta Si Teropong membagi pesanan sama rata untuk dua penenun. Untuk pesanan ganjil tak ada pembagian yang adil. Laras bertanya kepada dirinya sendiri: apa yang boleh dilakukan kereta itu bila tidak ada jawaban?",
+        "explanation": "Di bab Fungsi Rekursif kamu sudah bertemu fungsi parsial, yang mungkin tak terdefinisi untuk sebagian argumen. Naskah menutup bagian ini dengan definisi untuk fungsi seperti itu.\nMesin Turing $M$ menghitung fungsi parsial $f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}$ jika dan hanya jika:\n(1) $M$ berhenti pada masukan $1^{n_1} \\frown 0 \\frown \\cdots \\frown 0 \\frown 1^{n_k}$ dengan keluaran $1^m$ bila $f(n_1, \\dots, n_k) = m$;\n(2) $M$ sama sekali tidak berhenti, atau berhenti tanpa keluaran berupa satu blok coretan, bila $f(n_1, \\dots, n_k)$ tidak terdefinisi.",
+        "formula": "f(\\vec n) = m \\Rightarrow M \\text{ berhenti dengan } 1^m; \\qquad f(\\vec n)\\uparrow \\Rightarrow M \\text{ tak berhenti, atau berhenti tanpa keluaran satu blok } 1",
+        "formulaCaption": "Dua syarat untuk menghitung fungsi parsial."
+      },
+      {
+        "id": "sec-partial-example",
+        "badge": "Pengayaan · Mesin Lama Itu Menghitung Apa?",
+        "title": "Pengganda Lama sebagai Fungsi Parsial",
+        "analogy": "Laras membaca ulang definisi itu dan tertawa. Kereta pengganda yang lama, yang kainnya bolong di pinggir, ternyata menghitung sesuatu juga: pesanan nol dijawab dengan kain polos, dan pesanan lain dijawab dengan kain yang jelas bukan satu blok lajur.",
+        "explanation": "Contoh tambahan di luar naskah. Mesin pengganda yang lama, pada masukan kosong, langsung berhenti karena $\\delta(q_0, 0)$ tidak terdefinisi; keluarannya deret kosong, yaitu $1^0$. Pada masukan $1^x$ dengan $x \\ge 1$, ia berhenti dengan keluaran $0^{x+1} 1^{2x}$, yang bukan satu blok coretan karena diawali $0$.\nJadi menurut definisi fungsi parsial, mesin itu menghitung fungsi $g$ dengan $g(0) = 0$ dan $g(x)$ tidak terdefinisi untuk setiap $x \\ge 1$. Ia tidak menghitung $2x$; ia menghitung fungsi parsial yang hampir di mana-mana tak terdefinisi. Pelajarannya: definisi menentukan apa yang dihitung sebuah mesin, bukan niat perancangnya.",
+        "formula": "g(x) \\simeq \\begin{cases} 0 & x = 0 \\\\ \\text{tak terdefinisi} & x \\ge 1 \\end{cases}",
+        "formulaCaption": "Fungsi parsial yang dihitung mesin pengganda lama, satu argumen."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Selanjutnya · Keadaan Berhenti",
+        "title": "Menara yang Lampunya Menyala",
+        "analogy": "Lampu di menara bambu menyala setiap kali Si Teropong berhenti, apa pun keadaannya saat itu. Laras mulai bertanya: bagaimana kalau ada satu keadaan khusus yang artinya \"selesai\", dan kereta hanya berhenti di sana? Lebih rapi, dan lebih mudah disambung-sambungkan.",
+        "explanation": "Sejauh ini mesin berhenti di keadaan mana pun yang tidak punya instruksi untuk simbol yang sedang dibaca. Mesin penjumlah berhenti di $q_2$, mesin $2x$ di $q_8$, pemindah di $q_{14}$. Bagian berikutnya, Keadaan Berhenti, memperkenalkan keadaan berhenti khusus $h$.\nSesudah itu bagian Mesin Berdisiplin menuntut mesin berhenti hanya di $h$ sambil membaca petak $1$, tak pernah menghapus $\\triangleright$ di petak $0$, dan tak pernah mencoba bergerak ke kiri dari petak $0$; mesin penjumlah dari bagian ini diubah menjadi mesin berdisiplin di sana. Bagian Menggabungkan Mesin Turing merumuskan cara menyambung mesin seperti yang kita lakukan pada pengganda dan pemindah. Representasi unar dari bagian ini dipakai di semua bagian itu.",
+        "formula": "\\text{unar} \\;\\to\\; \\text{keadaan berhenti } h \\;\\to\\; \\text{mesin berdisiplin} \\;\\to\\; \\text{penggabungan}",
+        "formulaCaption": "Langkah berikutnya di bab Komputasi Mesin Turing."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pesanan Dua Toko untuk Si Teropong",
+    "subtitle": "Sebuah cerpen tentang penenun lurik yang mencatat meter dengan turus kapur, cucunya yang memprogram kereta pembaca lajur di atas rel jati, pengepul yang hanya percaya pada alat ukurnya, dan pesanan nol yang membuat kereta berjalan ke dalam kabut",
+    "setting": "Pedan, Kabupaten Klaten, Jawa Tengah, pada musim kemarau: kampung-kampung penenun lurik dengan alat tenun bukan mesin di ruang depan rumah, benang lusi yang direntang di halaman sebelum digulung ke bum, deru kereta jalur Solo–Yogyakarta di kejauhan, dan sawah yang mulai menguning. Di ujung kampung, koperasi tenun memasang rel kayu jati sepanjang empat puluh meter di bawah atap memanjang, dengan selembar lurik yang sangat panjang di atasnya dan menara bambu berlampu minyak di ujung rel. Orang kampung bilang ujung pita itu tak pernah kelihatan, karena selalu tertutup kabut sawah pada pagi hari.",
+    "backgroundImage": "/images/bilangan-unar/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul enam pagi, Pedan sudah berbunyi. Dari rumah ke rumah terdengar derak injakan alat tenun, ketuk sisir yang merapatkan benang, dan desis teropong yang meluncur dari kiri ke kanan membawa benang pakan. Di ruang depan rumahnya, Bu Warsini menenun lurik telupat: tiga garis, empat garis, tiga garis, empat garis, berselang-seling sepanjang kain. Di tiang alat tenunnya ada deretan garis kapur. Satu garis untuk satu meter. Ia tidak pernah mengikatnya per lima seperti turus di warung kopi. \"Garis ya garis,\" katanya setiap kali cucunya bertanya. \"Dihitung satu-satu.\"",
+      "Cucunya, Laras, kelas sebelas di sebuah SMK di Klaten, punya garis-garis sendiri. Tahun lalu koperasi tenun kampung mendapat hibah dan membangun sesuatu yang membuat orang dari kecamatan lain datang menonton: rel kayu jati sepanjang empat puluh meter di bawah atap seng memanjang, dan di atasnya selembar lurik yang sangat panjang, terbagi menjadi petak-petak selebar telapak tangan. Setiap petak hanya dua macam, berlajur nila atau polos. Petak pertama diikat dengan simpul pinggiran. Di atas rel berjalan kereta kecil dari kayu jati beroda kuningan, dengan satu mata baca dari bilah bambu, satu jarum tenun, dan satu kait pencabut. Laras menamainya Si Teropong. Di ujung rel berdiri menara bambu dengan lampu minyak yang menyala setiap kali Si Teropong berhenti. Anak-anak bilang pita itu tak berujung. Pagi hari ujungnya memang selalu hilang di kabut sawah.",
+      "Pak Mulyono, pengepul lurik yang mengirim kain ke toko-toko di Solo dan Yogyakarta, datang pada suatu Senin dengan buku pesanan dan sebuah alat ukur kayu. Ia sudah lama ingin Si Teropong ikut menghitung. \"Alat ukurku membaca kain dari simpul pinggiran sampai lajur terakhir,\" katanya. \"Kalau keretamu bisa menyerahkan jawaban di atas kain, aku tak perlu kalkulator lagi.\" Mereka bertiga duduk di los dan membuat kesepakatan. Satu lajur nila berarti satu. Tiga berarti tiga lajur berderet. Nol berarti tak ada lajur sama sekali. Bila pesanan datang dari dua toko, lajur pesanan pertama ditenun sebagai satu blok, lalu satu petak polos, lalu blok pesanan kedua. Bu Warsini mengangguk. \"Sama dengan tiangku.\"",
+      "Pesanan pertama: Toko Solo tiga lajur, Toko Jogja dua lajur, dan Pak Mulyono mau satu blok berisi jumlahnya. Laras mulai menghitung berapa keadaan yang dibutuhkan, tetapi neneknya sudah menjawab dari balik alat tenun. \"Tenun satu lajur di petak polos yang di tengah. Lajurnya jadi enam. Cabut satu dari ujung kanan. Lima.\" Laras tertegun, lalu tertawa. Ia menulis lima baris di papan kayu yang digantung di los. Dalam keadaan pertama, lewati lajur ke kanan; bila bertemu petak polos, tenun lajur di sana tanpa bergeser dan pindah ke keadaan kedua. Dalam keadaan kedua, lewati lajur ke kanan; bila bertemu petak polos, mundur satu petak dan pindah ke keadaan ketiga. Dalam keadaan ketiga, cabut lajur di tempat. Sesudah itu tak ada baris lagi untuk dikerjakan, jadi Si Teropong berhenti.",
+      "Mereka menjalankannya pelan-pelan. Laras membacakan setiap konfigurasi, Bu Warsini menggores satu turus kapur untuk setiap derak kereta. Tiga derak melewati blok pertama. Derak keempat, jarum turun di petak polos. Tiga derak lagi ke kanan, sampai Si Teropong masuk ke petak yang belum pernah diinjaknya. Derak kedelapan, mundur. Derak kesembilan, kait mencabut lajur terakhir. Lampu di menara bambu menyala. Pak Mulyono memasang alat ukurnya pada simpul pinggiran dan menggesernya sepanjang kain. Lima lajur, lalu polos. \"Lima,\" katanya, seperti orang yang baru melihat sulap.",
+      "Bimo, adik Laras yang kelas lima SD, sejak tadi jongkok di dekat rel. \"Mbak, kalau dua-duanya nol?\" Laras sudah mau menjawab bahwa itu tak perlu diuji, tetapi neneknya meliriknya. Mereka mencoba. Pita masukannya hanya satu petak polos, pemisah di antara dua pesanan kosong. Si Teropong menenun satu lajur di sana, maju satu petak, mundur, lalu mencabut lajur yang baru saja ditenunnya. Lampu menyala di atas kain yang polos. Alat ukur Pak Mulyono tidak menemukan lajur apa pun. \"Nol,\" kata Bimo puas. \"Kain polos juga jawaban,\" kata Pak Mulyono.",
+      "Minggu berikutnya Pak Mulyono minta pesanan digandakan. Laras tidak perlu berpikir lama, karena minggu lalu ia sudah membuat Si Teropong menggandakan blok lajur: cabut lajur pertama pesanan, berjalan melewati sisa pesanan dan satu petak polos, tenun dua lajur di ujung kanan, kembali, cabut lajur berikutnya, dan seterusnya. Tak ada lajur yang terlewat atau digandakan dua kali, karena setiap lajur pesanan dicabut tepat sekali. Untuk pesanan satu lajur, Si Teropong berhenti dengan dua lajur nila di kain. Laras mengirimkannya dengan bangga.",
+      "Kain itu kembali sore harinya. Pak Mulyono menunjuk bagian depan kain. \"Lajurnya pas, dua. Tapi kok mulainya jauh dari pinggir?\" Di depan dua lajur nila itu ada dua petak polos, bekas lajur pesanan yang dicabut dan petak pemisah. Alat ukurnya membaca dari simpul pinggiran: polos, polos, nila, nila. \"Ini kain empat petak yang dua petak pertamanya kosong,\" katanya. \"Bukan kain dua lajur.\" Laras ingin membantah bahwa jumlah lajurnya benar, tetapi ia sendiri yang menyetujui cara membaca kain itu. Kesepakatan ya kesepakatan. Bu Warsini hanya berkata pendek, \"Lurik dimulai dari pinggiran.\"",
+      "Malam itu mereka berdebat sambil makan nasi liwet. Bu Warsini punya cara sendiri. \"Jangan cabut lajur aslinya. Tambahi saja di belakang, satu lajur baru untuk satu lajur pesanan. Kalau takut lupa sampai mana, cabut lajur yang sedang disalin sebentar, lalu tenun lagi kalau salinannya sudah jadi. Biarkan satu petak polos di antara pesanan dan salinan, supaya kereta tahu batasnya.\" Laras mengerjakannya di papan. Sembilan keadaan. Saat lajur pesanan terakhir selesai disalin, kereta menenun kembali tanda sementara, mengisi petak pemisah, berjalan ke ujung kanan, dan mencabut satu lajur supaya jumlahnya tepat dua kali pesanan. Hasilnya rapat di pinggir sejak awal, karena lajur pesanan tak pernah pergi dari tempatnya.",
+      "Laras juga punya cara lain, dan ia tak mau membuang kereta pengganda yang sudah jadi. \"Biarkan saja ia bekerja seperti biasa. Sesudah ia berhenti, geser hasilnya ke pinggir.\" Ia merancang gerakan pemindah: berjalan ke ujung kanan blok hasil dan mengikat simpul pinggiran kedua di sana, lalu mencabut lajur paling kiri blok, membawanya ke kiri sampai pinggiran kain, menenunnya di petak polos pertama, kembali ke kanan mencari lajur berikutnya, dan seterusnya. Bila yang ditemukannya di kanan adalah simpul kedua, ia melepas simpul itu dan berhenti. Ia menomori keadaan pemindah mulai dari nomor enam, supaya tak bertabrakan dengan keadaan nomor nol sampai lima milik kereta lama. Lalu ia memasang satu tuas saja: bila kereta lama tiba di tempat berhentinya, dalam keadaan pertama sambil membaca petak polos, jangan berhenti, mulailah memindah.",
+      "Untuk kain gandaan yang dikembalikan Pak Mulyono, Si Teropong berderak dua puluh tiga kali. Bimo menghitungnya dengan jari dan kehabisan jari. Ketika lampu menara menyala, dua lajur nila menempel pada simpul pinggiran, dan simpul kedua sudah lepas. Pak Mulyono memasang alat ukurnya dan mengangguk. Seminggu penuh kereta gabungan itu menggandakan pesanan tanpa salah. Sampai hari Jumat, ketika pesanan yang harus digandakan adalah nol.",
+      "Pita masukannya polos. Si Teropong membaca petak polos dalam keadaan pertama, dan tuas baru membawanya langsung ke gerakan pemindah. Ia berangkat ke kanan mencari lajur pertama blok hasil. Tidak ada blok hasil. Ia melewati sepuluh petak, dua puluh, tiga puluh, melewati batas rel yang biasa dipakai, ke arah kabut sawah yang menutupi ujung pita. Lampu menara tidak menyala. Bimo berlari di samping rel sampai napasnya habis, lalu berdiri memandangi kereta yang makin kecil. Laras menarik tali rem darurat. \"Dua kali nol itu nol,\" kata Bu Warsini pelan. \"Mestinya ia berhenti di depan, dengan kain polos.\" Laras menulis di bukunya dengan huruf besar: uji dengan nol. Di pinggir halaman ia menambahkan catatan dari gurunya: untuk memperbaikinya, satu keadaan dan satu transisi tambahan sudah cukup.",
+      "Bulan berikutnya Pak Mulyono datang dengan permintaan yang aneh. Ia ingin setiap pesanan dibagi sama rata untuk dua penenun. \"Kalau pesanannya ganjil?\" tanya Laras. Pak Mulyono menggaruk kepala. Tak ada pembagian yang adil. Laras menjelaskan apa yang boleh dilakukan Si Teropong untuk pesanan seperti itu. Ia boleh terus berjalan tanpa pernah berhenti. Ia juga boleh berhenti dengan kain yang jelas bukan satu blok lajur rapi, misalnya ada petak polos di depan atau di tengah. Yang tidak boleh hanya satu: berhenti dengan satu blok lajur yang rapat di pinggir, karena alat ukur akan membacanya sebagai jawaban padahal tidak ada jawaban.",
+      "Bu Warsini mendengarkan dari balik alat tenunnya. \"Itu sama dengan kain,\" katanya. \"Lebih baik tak menyerahkan kain daripada menyerahkan kain yang kelihatannya jadi padahal hitungannya salah.\" Pak Mulyono tertawa, lalu menitipkan tiga pertanyaan lagi untuk kereta itu. Berapa sisa stok sesudah sebagian dikirim, asalkan stoknya lebih banyak dari kiriman? Apakah dua pesanan sama besar? Pesanan mana yang lebih kecil? Laras menulis ketiganya di papan dan menyebutnya pekerjaan rumah. Bimo minta yang paling mudah. Laras memberinya pertanyaan kedua dan sepotong kapur.",
+      "Malam itu los koperasi sepi. Di ruang depan rumah, tiang alat tenun Bu Warsini sudah penuh garis kapur, dua puluh tiga garis untuk dua puluh tiga meter bulan ini. Di buku Laras, garis-garis yang sama tertulis sebagai deretan angka satu. Di ujung rel, lampu menara menyala lembut di atas kain yang baru saja selesai dihitung, dan di baliknya pita lurik menghilang ke dalam kabut yang naik dari sawah. Bimo tertidur di bangku los dengan kapur di tangan, setelah menggoreskan dua blok garis di lantai dengan satu celah di antaranya. Laras memandanginya lama, lalu tersenyum. Ia tahu adiknya sedang mencoba menjawab pertanyaan kedua."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/bilangan-unar/cerpen-intermezzo-1.webp",
+        "caption": "Di los koperasi, Bimo berjongkok di samping rel jati sambil menunjuk pita polos, Laras memegang buku catatan, dan Bu Warsini berdiri dengan sepotong kapur di depan tiang penuh garis, sementara Si Teropong menunggu di atas petak pemisah.",
+        "quote": "Mbak, kalau dua-duanya nol?"
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/bilangan-unar/cerpen-intermezzo-2.webp",
+        "caption": "Si Teropong mengecil di atas rel yang memanjang ke kabut sawah, menara bambu di belakang dengan lampu yang belum menyala, dan Bimo berdiri terengah-engah di samping rel.",
+        "quote": "Dua kali nol itu nol. Mestinya ia berhenti di depan."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Petak berlajur nila dan petak polos",
+        "texConcept": "Simbol $1$ dan simbol kosong $0$ di pita",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1\\}",
+        "explanation": "Pita hanya berisi simbol; artinya datang dari kesepakatan cara membaca."
+      },
+      {
+        "storyElement": "Simpul pinggiran di petak pertama kain",
+        "texConcept": "Penanda ujung $\\triangleright$ di petak $0$",
+        "formula": "\\triangleright",
+        "explanation": "Penanda ujung kiri pita; keluaran dibaca mulai sesudahnya."
+      },
+      {
+        "storyElement": "Turus kapur Bu Warsini, satu garis satu meter",
+        "texConcept": "Representasi unar $1^n$",
+        "formula": "1^n = \\underbrace{1 \\cdots 1}_{n}",
+        "explanation": "Bilangan $n$ ditulis sebagai $n$ coretan berderet, tanpa nilai tempat."
+      },
+      {
+        "storyElement": "Nol berarti tak ada lajur sama sekali",
+        "texConcept": "$1^0$ adalah deret kosong",
+        "formula": "1^0 = \\varepsilon",
+        "explanation": "Nol tidak punya lambang sendiri; ia ditandai oleh ketiadaan coretan."
+      },
+      {
+        "storyElement": "Satu petak polos di antara pesanan dua toko",
+        "texConcept": "Masukan berganda dipisah satu $0$",
+        "formula": "1^{n_1} 0\\, 1^{n_2}",
+        "explanation": "Argumen-argumen fungsi ditulis sebagai blok-blok yang dipisahkan tepat satu petak kosong."
+      },
+      {
+        "storyElement": "Alat ukur Pak Mulyono yang membaca dari simpul pinggiran",
+        "texConcept": "Definisi keluaran",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "explanation": "Keluaran adalah isi pita sesudah $\\triangleright$ sampai simbol bukan-kosong terakhir."
+      },
+      {
+        "storyElement": "\"Ia harus benar untuk setiap pasang pesanan\"",
+        "texConcept": "$M$ menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$",
+        "formula": "M \\text{ berhenti pada } 1^{n_1} 0 \\cdots 0\\, 1^{n_k} \\text{ dengan keluaran } 1^{f(\\vec n)}",
+        "explanation": "Syarat berlaku untuk setiap masukan, bukan hanya satu contoh."
+      },
+      {
+        "storyElement": "\"Tenun satu lajur di petak polos yang di tengah, cabut satu dari ujung kanan\"",
+        "texConcept": "Strategi mesin penjumlah",
+        "formula": "1^n 0\\, 1^m \\leadsto 1^{n+m+1} \\leadsto 1^{n+m}",
+        "explanation": "Isi pemisah dengan $1$, lalu hapus coretan terakhir."
+      },
+      {
+        "storyElement": "Lima baris di papan kayu los",
+        "texConcept": "Fungsi transisi mesin penjumlah",
+        "formula": "\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle,\\; \\delta(q_1, 0) = \\langle q_2, 0, L \\rangle,\\; \\delta(q_2, 1) = \\langle q_2, 0, N \\rangle",
+        "explanation": "Lima instruksi dan tiga keadaan cukup untuk menghitung $n + m$."
+      },
+      {
+        "storyElement": "Tak ada baris lagi, maka Si Teropong berhenti; lampu menara menyala",
+        "texConcept": "Berhenti karena $\\delta(q, \\sigma)$ tidak terdefinisi",
+        "formula": "\\delta(q_2, 0) \\text{ tak terdefinisi}",
+        "explanation": "Mesin berhenti ketika tak ada instruksi untuk keadaan dan simbol yang sedang dibaca."
+      },
+      {
+        "storyElement": "Sembilan derak, sembilan turus",
+        "texConcept": "Penelusuran untuk $\\langle 3, 2 \\rangle$",
+        "formula": "C_0 \\to C_1 \\to \\cdots \\to C_9 = \\langle \\triangleright 1111100, 6, q_2 \\rangle",
+        "explanation": "Mesin penjumlah berhenti sesudah sembilan langkah dengan keluaran $1^5$."
+      },
+      {
+        "storyElement": "Pertanyaan Bimo: kalau dua-duanya nol?",
+        "texConcept": "Mesin penjumlah pada $0 + 0$",
+        "formula": "\\langle \\triangleright 00, 1, q_0 \\rangle \\to \\cdots \\to \\langle \\triangleright 00, 1, q_2 \\rangle",
+        "explanation": "Soal latihan dari naskah; mesin berhenti dengan keluaran kosong $1^0$."
+      },
+      {
+        "storyElement": "\"Lajurnya pas, tapi kok mulainya jauh dari pinggir?\"",
+        "texConcept": "Mesin pengganda tidak menghitung $2x$",
+        "formula": "\\triangleright\\, 0^{x+1} 1^{2x},\\quad O \\neq 1^{2x}",
+        "explanation": "Petak kosong di kiri blok hasil ikut terbaca sebagai keluaran."
+      },
+      {
+        "storyElement": "Cara Bu Warsini: tambahi di belakang, cabut sebentar sebagai tanda",
+        "texConcept": "Mesin $2x$ yang menambah satu coretan per coretan",
+        "formula": "\\triangleright 1^x \\leadsto \\triangleright 1^{2x+1} \\leadsto \\triangleright 1^{2x}",
+        "explanation": "Coretan masukan diganti $0$ sementara sebagai tanda; pemisah diisi di akhir."
+      },
+      {
+        "storyElement": "Simpul pinggiran kedua di ujung blok hasil",
+        "texConcept": "Mesin pemindah menandai ujung dengan $\\triangleright$",
+        "formula": "\\delta(q_8, 0) = \\langle q_9, \\triangleright, L \\rangle",
+        "explanation": "Tanda itu memberi tahu mesin kapan semua coretan sudah dipindah, lalu dihapus."
+      },
+      {
+        "storyElement": "Keadaan pemindah dinomori mulai dari enam",
+        "texConcept": "Penomoran $q_6$ sampai $q_{14}$",
+        "formula": "q_6, \\dots, q_{14}",
+        "explanation": "Supaya tak bertabrakan dengan keadaan $q_0$ sampai $q_5$ milik mesin pengganda."
+      },
+      {
+        "storyElement": "Satu tuas tambahan pada kereta lama",
+        "texConcept": "Instruksi penyambung",
+        "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle",
+        "explanation": "Satu panah dari $q_0$ ke $q_6$ menyambung penggandaan dengan pemindahan."
+      },
+      {
+        "storyElement": "Kereta yang berjalan ke kabut pada pesanan nol",
+        "texConcept": "Mesin gabungan gagal pada $x = 0$",
+        "formula": "\\langle \\triangleright 0, 1, q_0 \\rangle \\to \\langle \\triangleright 0, 1, q_6 \\rangle \\to \\langle \\triangleright 00, 2, q_7 \\rangle \\to \\cdots",
+        "explanation": "Soal latihan dari naskah; perbaikannya cukup satu keadaan dan satu transisi."
+      },
+      {
+        "storyElement": "Pesanan ganjil yang tak bisa dibagi adil",
+        "texConcept": "Fungsi parsial yang tak terdefinisi di sebagian masukan",
+        "formula": "f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}",
+        "explanation": "Pengayaan: contoh fungsi separuh, yang hanya terdefinisi untuk bilangan genap."
+      },
+      {
+        "storyElement": "\"Lebih baik tak menyerahkan kain daripada kain yang tampak jadi padahal salah\"",
+        "texConcept": "Syarat kedua fungsi parsial",
+        "formula": "f(\\vec n)\\uparrow \\Rightarrow M \\text{ tak berhenti, atau berhenti tanpa keluaran satu blok } 1",
+        "explanation": "Mesin tidak boleh menyerahkan satu blok coretan untuk masukan yang nilainya tak terdefinisi."
+      },
+      {
+        "storyElement": "Tiga pertanyaan titipan Pak Mulyono",
+        "texConcept": "Soal pengurangan, kesamaan, dan minimum",
+        "formula": "n - m\\; (n > m), \\quad \\mathrm{equality}(n, m), \\quad \\min(x, y)",
+        "explanation": "Tiga soal rancangan mesin dari naskah."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Titik si Semut dan Butir-Butir di Atas Daun",
+    "subtitle": "Dongeng ceria tentang semut kecil yang menghitung dengan menjajarkan butir beras, burung emprit yang tergesa-gesa, dan kura-kura tua dari umbul yang tahu bahwa barisan selalu dimulai dari tangkai daun",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Satu Butir untuk Satu",
+        "text": "Di pinggir sawah dekat kampung penenun, tinggal seekor semut kecil bernama Titik. Titik belum bisa membaca angka. Tapi Titik pandai menghitung! Setiap kali menemukan satu remah roti, ia meletakkan satu butir beras di atas daun jati. Tiga remah, tiga butir berbaris rapi. \"Satu butir untuk satu,\" kata Titik bangga. \"Kalau tak ada remah, daunnya kosong saja.\"",
+        "image": "/images/bilangan-unar/fabel-1.webp",
+        "parentTip": "Menghitung dengan menjajarkan benda adalah cara menghitung yang paling tua. Ajak anak menghitung mainan dengan meletakkan satu kancing untuk setiap mainan, lalu bandingkan barisan kancingnya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Dua Barisan di Satu Daun",
+        "text": "Datanglah Emprit, burung kecil yang suka terburu-buru. \"Titik, aku juga menemukan remah! Dua!\" Emprit meletakkan dua butir di daun yang sama, di belakang butir-butir Titik. Tapi ia menyisakan satu celah kosong di antara barisan Titik dan barisannya. \"Supaya tahu mana punyaku,\" katanya. Sekarang di daun ada tiga butir, satu celah, dua butir. \"Berapa semuanya?\" tanya Titik.",
+        "image": "/images/bilangan-unar/fabel-2.webp",
+        "parentTip": "Celah kosong di antara dua barisan memisahkan dua bilangan. Jajarkan dua kelompok benda dengan satu ruang kosong di antaranya, lalu tanyakan kepada anak: bagaimana membuatnya menjadi satu barisan?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Isi Celahnya, Ambil Ujungnya",
+        "text": "Mbah Kura, kura-kura tua dari umbul di ujung desa, merangkak pelan mendekat. \"Gampang, Cu,\" katanya. \"Taruh satu butir di celah itu. Sekarang barisannya menyambung, tapi kelebihan satu. Ambil satu butir dari ujung paling belakang.\" Titik melakukannya. Satu barisan panjang, tanpa celah. Titik menghitung dengan kakinya: lima butir! \"Tiga dan dua jadi lima,\" seru Emprit.",
+        "image": "/images/bilangan-unar/fabel-3.webp",
+        "parentTip": "Inilah cara mesin penjumlah bekerja: mengisi celah lalu membuang satu dari ujung. Biarkan anak mencobanya sendiri dengan kancing atau butir jagung, lalu hitung bersama hasilnya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Barisan yang Jauh dari Tangkai",
+        "text": "Esoknya Emprit ingin menggandakan butirnya. Ia mengambil butir dari depan, lalu menaruh dua butir jauh di belakang. Hasilnya dua butir di ujung daun, dan di depannya ada tempat-tempat kosong. \"Lihat, dua kali satu!\" kata Emprit. Mbah Kura menggeleng pelan. \"Kita selalu mulai membaca dari tangkai daun, Cu. Kalau di depan kosong, yang membaca bisa bingung.\" Emprit pun menggeser butirnya satu per satu ke dekat tangkai.",
+        "image": "/images/bilangan-unar/fabel-4.webp",
+        "parentTip": "Jawaban yang benar jumlahnya tetapi salah tempatnya bisa membingungkan. Ajak anak menyepakati satu titik awal, misalnya tepi meja, dan selalu memulai barisan dari situ."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Daun yang Kosong",
+        "text": "Sore harinya Titik tidak menemukan remah sama sekali. Ia sedih memandangi daunnya yang kosong. \"Aku tak punya bilangan hari ini.\" Mbah Kura tersenyum. \"Daun kosong juga bilangan, Cu. Namanya nol.\" Emprit melompat-lompat. \"Kalau nol digandakan?\" Titik berpikir, lalu tertawa. \"Tetap daun kosong!\" Malam itu mereka tidur di bawah daun jati, dan Titik bermimpi tentang barisan butir yang panjang sekali.",
+        "image": "/images/bilangan-unar/fabel-5.webp",
+        "parentTip": "Nol adalah bilangan yang sah, walaupun tidak ada yang dijajarkan. Tanyakan kepada anak: berapa kancing di tangan yang kosong? Lalu: kalau tangan kosong digandakan, berapa?"
+      }
+    ],
+    "moral": "Kita bisa menghitung tanpa angka, cukup dengan satu benda untuk satu. Barisan yang baik selalu dimulai dari tempat yang disepakati, dan daun yang kosong pun punya bilangannya sendiri. Jangan lupa memeriksa yang kosong, karena di sanalah kita paling sering keliru."
+  },
+  "poem": {
+    "title": "Parikan Lajur dari Pedan",
+    "subtitle": "Sepuluh bait berirama parikan tentang garis kapur yang dihitung satu-satu, petak polos di antara pesanan, kereta yang menenun celah dan mencabut ujung, kain yang harus rapat di pinggir, dan pesanan nol yang membuat kereta berjalan ke kabut",
+    "image": "/images/bilangan-unar/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Benang lusi direntang pagi,",
+          "teropong meluncur kiri dan kanan,",
+          "garis kapur di tiang berdiri,",
+          "satu meter satu goresan."
+        ]
+      },
+      {
+        "lines": [
+          "Tak diikat lima-lima,",
+          "garis ya garis, dihitung satu,",
+          "tiga lajur bilangan tiga,",
+          "tak ada lajur, nol namanya itu."
+        ]
+      },
+      {
+        "lines": [
+          "Pesanan Solo, pesanan Jogja,",
+          "dua blok lajur di satu kain,",
+          "satu petak polos penjaga,",
+          "pemisah tipis, tak lebih lain."
+        ]
+      },
+      {
+        "lines": [
+          "Celah di tengah ditenun nila,",
+          "lajur menyambung jadi satu,",
+          "ujung kanan dicabut pula,",
+          "tiga dan dua lima begitu."
+        ]
+      },
+      {
+        "lines": [
+          "Sembilan derak, sembilan turus,",
+          "lampu menara menyala terang,",
+          "kalau tak ada baris yang terus,",
+          "kereta berhenti, hati pun senang."
+        ]
+      },
+      {
+        "lines": [
+          "Lajur digandakan, jumlahnya pas,",
+          "tapi di depan petak menganga,",
+          "alat ukur membaca lepas,",
+          "dari pinggir, polos pun dihitungnya."
+        ]
+      },
+      {
+        "lines": [
+          "Lurik dimulai dari pinggiran,",
+          "kata nenek di balik tenun,",
+          "jawaban harus rapat sebarisan,",
+          "ekor polos boleh berhimpun."
+        ]
+      },
+      {
+        "lines": [
+          "Simpul kedua diikat di ujung,",
+          "lajur dipindah satu-satu,",
+          "bolak-balik kereta tak murung,",
+          "sampai simpul dilepas waktu."
+        ]
+      },
+      {
+        "lines": [
+          "Pesanan nol, kain polos,",
+          "kereta berangkat mencari lajur,",
+          "ke kabut sawah ia menerobos,",
+          "lampu tak nyala, rel tak berujung."
+        ]
+      },
+      {
+        "lines": [
+          "Ada pesanan tanpa jawaban,",
+          "biar kereta berjalan saja,",
+          "asal tak serahkan kain tipuan,",
+          "satu blok rapi yang pura-pura."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam irama parikan, pantun Jawa yang hidup dalam tembang dolanan, ludruk, dan campursari: kalimat pendek, rima akhir yang bersilang, dan nada bercanda yang tetap menyimpan nasihat. Rimanya sengaja dijaga longgar agar isi matematikanya tetap tepat. Bait satu dan dua memperkenalkan representasi unar $1^n$, termasuk $1^0$ sebagai deret kosong. Bait tiga adalah masukan $1^{n} 0\\, 1^{m}$ dengan satu petak kosong sebagai pemisah. Bait empat dan lima adalah mesin penjumlah dan penelusurannya untuk $\\langle 3, 2 \\rangle$: mesin berhenti karena tak ada instruksi lagi. Bait enam dan tujuh adalah pelajaran utama bagian ini: keluaran dibaca dari $\\triangleright$, jadi $\\triangleright\\, 0^{x+1} 1^{2x}$ bukan keluaran $1^{2x}$, sedangkan petak kosong di kanan boleh. Bait delapan adalah mesin pemindah dengan tanda $\\triangleright$ di ujung blok. Bait sembilan adalah jebakan $x = 0$ pada mesin gabungan. Bait terakhir adalah definisi fungsi parsial: tak berhenti atau berhenti tanpa keluaran berupa satu blok coretan."
+  },
+  "verse": {
+    "surahTitle": "Garis yang Dihitung Satu-Satu",
+    "subtitle": "Sembilan ayat alegoris tentang lambang tunggal, petak yang kosong, kesepakatan membaca, celah yang diisi, pinggiran tempat segala jawaban bermula, dan jawaban yang lebih baik tidak diberikan daripada diberikan palsu",
+    "invocation": "Dengan kesabaran penenun yang menghitung garis satu demi satu, dan kejujuran alat ukur yang membaca dari pinggiran tanpa melewatkan petak yang kosong.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah garis kapur di tiang alat tenun. Ia tidak mengenal angka, tidak mengenal nilai tempat, namun tak pernah keliru, karena setiap garis berdiri untuk satu.",
+        "gloss": "Representasi unar: $n$ ditulis $1^n$, deretan $n$ coretan dari satu lambang saja."
+      },
+      {
+        "number": 2,
+        "text": "Dan tiang yang bersih pada awal bulan pun bercerita. Ketiadaan garis adalah sebuah bilangan, dan barang siapa melupakannya akan tersesat pada hari yang kosong.",
+        "gloss": "$1^0$ adalah deret kosong; kasus $0$ wajib diuji pada setiap rancangan mesin."
+      },
+      {
+        "number": 3,
+        "text": "Kain tidak tahu apa yang dikandungnya. Kesepakatan di antara penenun, pengepul, dan perakit kereta itulah yang mengubah lajur menjadi bilangan.",
+        "gloss": "Mesin hanya memanipulasi simbol; makna aritmetika datang dari cara menulis masukan dan membaca keluaran."
+      },
+      {
+        "number": 4,
+        "text": "Di antara dua pesanan dibiarkan satu petak polos, tidak lebih dan tidak kurang, agar yang satu tidak bercampur dengan yang lain.",
+        "gloss": "Masukan $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$: blok-blok dipisahkan tepat satu $0$."
+      },
+      {
+        "number": 5,
+        "text": "Isilah celah itu dengan satu lajur, lalu cabutlah satu dari ujungnya. Maka dua menjadi satu, dan jumlahnya tidak bertambah dan tidak berkurang.",
+        "gloss": "Mesin penjumlah: $1^n 0\\, 1^m \\leadsto 1^{n+m+1} \\leadsto 1^{n+m}$."
+      },
+      {
+        "number": 6,
+        "text": "Kereta berhenti bukan karena ia lelah, melainkan karena tak ada lagi perintah untuk tempat ia berdiri. Dan pada saat itulah lampu di menara menyala.",
+        "gloss": "Mesin berhenti bila $\\delta(q, \\sigma)$ tidak terdefinisi, seperti $\\delta(q_2, 0)$ pada mesin penjumlah."
+      },
+      {
+        "number": 7,
+        "text": "Celakalah jawaban yang benar jumlahnya tetapi jauh dari pinggiran. Alat ukur membaca dari simpul pertama, dan petak kosong di depan ikut menjadi bagian dari kata-katanya.",
+        "gloss": "Keluaran $O$ memenuhi $C = \\triangleright \\frown O \\frown 0^j$; pita $\\triangleright\\, 0^{x+1} 1^{2x}$ tidak memberi keluaran $1^{2x}$."
+      },
+      {
+        "number": 8,
+        "text": "Ikatlah simpul kedua di ujung yang jauh, lalu pindahkan lajur satu demi satu ke pinggiran. Ketika simpul itu ditemukan kembali, lepaskanlah, sebab pekerjaan telah selesai.",
+        "gloss": "Mesin pemindah menandai ujung blok dengan $\\triangleright$, memindahkan coretan ke kiri, lalu menghapus tanda itu dan berhenti."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila sebuah pesanan tak punya jawaban, biarlah kereta berjalan atau berhenti dengan kain yang tak berbentuk. Hanya jangan ia menyerahkan barisan rapi yang berpura-pura menjadi jawaban.",
+        "gloss": "Fungsi parsial: bila $f(\\vec n)$ tak terdefinisi, $M$ tidak berhenti atau berhenti tanpa keluaran berupa satu blok $1^m$."
+      }
+    ],
+    "closingReflection": "Representasi unar terasa terlalu sederhana untuk dibahas panjang. Tetapi di balik kesederhanaannya ada pelajaran yang berlaku untuk semua komputasi: mesin tidak pernah menghitung bilangan secara langsung. Ia hanya menulis dan menghapus simbol, dan bilangan muncul dari kesepakatan kita tentang cara membaca simbol itu. Karena itu kesepakatan harus dibuat dengan tepat, sampai hal-hal kecil seperti petak kosong di depan jawaban atau pita yang sama sekali kosong. Di Pedan, kesepakatan itu sudah lama ada di tiang alat tenun: satu garis untuk satu, dan tiang yang bersih untuk nol."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Mesin Pita Menghitung Bilangan?",
+    "setting": "Di los koperasi tenun Pedan pada sore hari, di samping rel kayu jati tempat Si Teropong beristirahat, dengan derak alat tenun dari rumah-rumah sekitar dan deru kereta Solo–Yogyakarta di kejauhan. Sokrates duduk di bangku kayu; seorang murid baru saja membaca bagian Konfigurasi dan Komputasi.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mesin Turing hanya membaca, menulis, dan menggeser kepala di atas pita berisi simbol. Bila kita ingin berkata bahwa sebuah mesin menghitung $n + m$, apa yang pertama-tama kita butuhkan?",
+        "choices": [
+          {
+            "label": "Kesepakatan cara menulis bilangan di pita dan cara membaca bilangan dari pita.",
+            "nextId": "t2",
+            "insight": "Tepat. Tanpa kesepakatan itu, pita hanya deretan simbol. Bagian ini menetapkan cara menulis lewat representasi unar, dan cara membaca lewat definisi keluaran."
+          },
+          {
+            "label": "Mesin yang punya tombol tambah.",
+            "nextId": "t2",
+            "insight": "Mesin Turing tidak punya operasi aritmetika bawaan. Yang ia punya hanya fungsi transisi pada simbol. Penjumlahan harus muncul dari manipulasi simbol, dan untuk itu kita perlu kesepakatan cara menulis bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagaimana naskah menuliskan bilangan $n$ di pita?",
+        "choices": [
+          {
+            "label": "Sebagai $1^n$: deret kosong bila $n = 0$, dan tepat $n$ coretan $1$ bila $n > 0$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah representasi unar. $3$ ditulis $111$, dan $0$ tidak ditulis sama sekali."
+          },
+          {
+            "label": "Dalam biner, seperti komputer.",
+            "nextId": "t3",
+            "insight": "Biner juga mungkin, tetapi naskah memilih yang paling sederhana: satu lambang $1$ saja, diulang $n$ kali. Tulisan $1^n$ panjangnya $n$, dan $1^0$ adalah deret kosong."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila fungsinya punya dua argumen, misalnya $\\langle 3, 2 \\rangle$, seperti apa pita masukannya?",
+        "choices": [
+          {
+            "label": "$111011$: dua blok coretan dipisahkan satu $0$.",
+            "nextId": "t4",
+            "insight": "Tepat. Secara umum $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$. Untuk $\\langle 0, 0 \\rangle$ pitanya hanya berisi pemisah $0$."
+          },
+          {
+            "label": "$11111$, karena yang penting jumlahnya.",
+            "nextId": "t4",
+            "insight": "Bila keduanya digabung tanpa pemisah, mesin tidak tahu di mana bilangan pertama berakhir, dan $\\langle 3, 2 \\rangle$ tak bisa dibedakan dari $\\langle 1, 4 \\rangle$. Masukannya $111011$, dengan satu $0$ sebagai pemisah."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang cara membaca. Bila mesin berhenti dengan pita $\\triangleright 0011$, apa keluarannya?",
+        "choices": [
+          {
+            "label": "$0011$, karena keluaran dibaca dari sesudah $\\triangleright$ sampai simbol bukan-kosong terakhir.",
+            "nextId": "t5",
+            "insight": "Benar. $C = \\triangleright \\frown O \\frown 0^j$ dengan $O$ tidak berakhir dengan $0$. Petak kosong di kiri ikut terbaca; yang dibuang hanya ekor kosong di kanan."
+          },
+          {
+            "label": "$11$, karena petak kosong tidak dihitung.",
+            "nextId": "t5",
+            "insight": "Hanya petak kosong di kanan yang dibuang. Petak kosong di kiri adalah bagian dari $O$. Jadi keluarannya $0011$, dan ini bukan $1^2$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa artinya mesin $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$?",
+        "choices": [
+          {
+            "label": "Untuk setiap $n_1, \\dots, n_k$, $M$ berhenti pada $1^{n_1} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$.",
+            "nextId": "t6",
+            "insight": "Tepat. Berhenti, dan keluarannya tepat satu blok coretan yang panjangnya nilai fungsi, rapat sesudah $\\triangleright$."
+          },
+          {
+            "label": "Pada suatu masukan, pita akhirnya memuat $f(n_1, \\dots, n_k)$ coretan.",
+            "nextId": "t6",
+            "insight": "Dua hal kurang. Syaratnya berlaku untuk setiap masukan, bukan suatu masukan. Dan memuat coretan sebanyak itu belum cukup: keluarannya harus persis $1^{f(\\vec n)}$, tanpa $0$ di kiri."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mari menghitung $n + m$. Masukannya dua blok yang dipisahkan satu $0$. Apa cara paling hemat untuk mendapatkan satu blok sepanjang $n + m$?",
+        "choices": [
+          {
+            "label": "Tulis $1$ di pemisah, lalu hapus coretan terakhir.",
+            "nextId": "t7",
+            "insight": "Benar, itulah strategi naskah. Blok gabungan berisi $n + m + 1$ coretan, dan menghapus satu memberi $n + m$, rapat di kiri sejak awal."
+          },
+          {
+            "label": "Pindahkan setiap coretan blok kedua satu petak ke kiri.",
+            "nextId": "t7",
+            "insight": "Itu juga berhasil, tetapi butuh bolak-balik untuk setiap coretan. Naskah memakai cara yang jauh lebih hemat: isi pemisah dengan $1$ lalu hapus coretan terakhir."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mesin penjumlah punya instruksi $\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$ dan tak punya instruksi untuk $\\langle q_2, 0 \\rangle$. Apa yang terjadi sesudah $q_2$ menghapus coretan?",
+        "choices": [
+          {
+            "label": "Kepala tetap di tempat, kini membaca $0$, dan karena $\\delta(q_2, 0)$ tak terdefinisi, mesin berhenti.",
+            "nextId": "t8",
+            "insight": "Tepat. Dalam definisi kita, mesin berhenti tepat ketika tak ada instruksi untuk keadaan dan simbol yang sedang dibaca. Keadaan berhenti khusus $h$ baru diperkenalkan di bagian berikutnya."
+          },
+          {
+            "label": "Mesin macet dan komputasinya gagal.",
+            "nextId": "t8",
+            "insight": "Bukan gagal. Tak adanya instruksi adalah cara mesin berhenti. Pita saat itu $\\triangleright\\, 1^{n+m}\\, 00$, dan keluarannya tepat $1^{n+m}$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $0 + 0$? Masukannya hanya satu petak $0$.",
+        "choices": [
+          {
+            "label": "Mesin menulis $1$, maju, mundur, menghapusnya, dan berhenti dengan pita $\\triangleright 00$, keluaran kosong.",
+            "nextId": "t9",
+            "insight": "Benar. Keluaran kosong adalah $1^0$, jadi $0 + 0 = 0$ dihitung dengan benar dalam empat langkah."
+          },
+          {
+            "label": "Mesin tidak bisa mulai karena tak ada coretan.",
+            "nextId": "t9",
+            "insight": "Mesin selalu mulai dari petak $1$. Di sana ia membaca pemisah $0$, dan $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$ berlaku. Sesudah empat langkah ia berhenti dengan keluaran kosong, yaitu $1^0$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mesin pengganda dari bagian sebelumnya, pada masukan $1$, berhenti dengan pita $\\triangleright 0011$. Apakah ia menghitung $f(x) = 2x$?",
+        "choices": [
+          {
+            "label": "Tidak, karena keluarannya $0011$, bukan $11$.",
+            "nextId": "t10",
+            "insight": "Tepat. Secara umum ia meninggalkan $0^{x+1}$ di kiri blok $1^{2x}$. Jumlah coretannya benar, tetapi keluarannya salah menurut definisi."
+          },
+          {
+            "label": "Ya, karena ada dua coretan di pita.",
+            "nextId": "t10",
+            "insight": "Ingat cara membaca keluaran: petak kosong di kiri ikut terbaca. Keluarannya $0011$, jadi mesin itu tidak menghitung $2x$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah memperbaikinya dengan mesin pemindah yang disambung lewat $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$. Apa yang terjadi pada mesin gabungan bila masukannya kosong?",
+        "choices": [
+          {
+            "label": "$q_0$ langsung membaca $0$, masuk ke pemindah, dan $q_7$ berjalan ke kanan selamanya mencari coretan.",
+            "nextId": "t11",
+            "insight": "Benar. Mesin tidak berhenti, padahal $2 \\cdot 0 = 0$ terdefinisi. Naskah meninggalkan perbaikannya sebagai latihan: satu keadaan dan satu transisi tambahan sudah cukup."
+          },
+          {
+            "label": "Mesin langsung berhenti dengan keluaran kosong.",
+            "nextId": "t11",
+            "insight": "Itu yang dilakukan mesin pengganda sendirian. Tetapi instruksi sambungan $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$ membawa mesin gabungan ke pemindah, dan $q_7$ mencari coretan yang tak pernah ada."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir, fungsi parsial. Bila $f(n_1, \\dots, n_k)$ tak terdefinisi, apa yang boleh dilakukan mesin yang menghitung $f$?",
+        "choices": [
+          {
+            "label": "Tidak berhenti sama sekali, atau berhenti tanpa keluaran berupa satu blok coretan.",
+            "nextId": "t12",
+            "insight": "Tepat. Yang dilarang hanya berhenti dengan satu blok $1^m$, karena blok itu akan terbaca sebagai nilai."
+          },
+          {
+            "label": "Ia wajib tidak berhenti.",
+            "nextId": "t12",
+            "insight": "Definisi naskah lebih longgar: mesin boleh tidak berhenti, atau boleh berhenti tanpa keluaran berupa satu blok coretan, misalnya $0011$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka engkau sudah melihat bahwa mesin pita tak pernah menghitung bilangan secara langsung. Ia menulis dan menghapus coretan, dan kitalah yang sepakat membaca coretan itu sebagai bilangan: dari pinggir, tanpa celah, satu coretan untuk satu. Dengan kesepakatan itu, $n + m$ cukup dihitung dengan lima instruksi, dan $2x$ dengan sedikit lebih banyak. Sesudah ini kita akan memberi mesin sebuah keadaan berhenti yang khusus, lalu belajar menyambungkan mesin-mesin kecil seperti ini menjadi mesin yang besar."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laras · Rel Pita Koperasi Pedan",
+    "authorHandle": "@laras_lurikpita",
+    "authorBio": "Kelas XI SMK di Klaten. Memprogram Si Teropong, kereta pembaca lajur di atas rel jati koperasi tenun Pedan. Cucu penenun lurik. Masih kalah cepat menghitung dari nenek.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Utas: gimana caranya kereta yang cuma bisa baca, tenun, dan cabut lajur bisa dibilang \"menghitung penjumlahan\"? Jawabannya ternyata bukan di keretanya, tapi di KESEPAKATAN cara nulis dan baca bilangan. Pelajaran dari pesanan Pak Mulyono minggu ini.",
+        "likes": "1,2 rb",
+        "reposts": "318"
+      },
+      {
+        "index": 2,
+        "text": "1/ Cara nulis: bilangan n = n lajur nila berderet. Tiga = 111. Nol = nggak ada lajur sama sekali. Kayak turus kapur nenekku di tiang alat tenun, satu garis satu meter, nggak diikat per lima. Namanya representasi unar.",
+        "formula": "1^n = \\underbrace{1\\,1 \\cdots 1}_{n}, \\qquad 1^0 = \\text{deret kosong}",
+        "likes": "540",
+        "reposts": "96",
+        "reply": {
+          "handle": "@bu_warsini_lurik",
+          "displayName": "Bu Warsini (akun dibuatkan cucu)",
+          "time": "3 jam lalu",
+          "text": "Garis ya garis. Dihitung satu-satu. Dari dulu."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Dua pesanan sekaligus? Blok pertama, SATU petak polos, blok kedua. Toko Solo 3 + Toko Jogja 2 jadi 111011. Kalau dua-duanya nol, pitanya cuma satu petak polos.",
+        "formula": "\\langle 3, 2 \\rangle \\mapsto 111\\,0\\,11",
+        "likes": "412",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Cara baca: alat ukur Pak Mulyono baca dari simpul pinggiran sampai lajur terakhir. Petak polos di KANAN dibuang. Petak polos di KIRI ikut kebaca. Ini yang bikin aku malu minggu lalu (lihat 6/).",
+        "formula": "C = \\triangleright \\frown O \\frown 0^j",
+        "likes": "388",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ Mesin penjumlah cuma 5 baris, ide dari nenek: tenun lajur di petak polos yang di tengah, jalan ke ujung, mundur satu, cabut lajur terakhir. 3+2: sembilan derak, nenek gores sembilan turus, lampu menara nyala, alat ukur baca 5.",
+        "formula": "1^n\\, 0\\, 1^m \\;\\leadsto\\; 1^{n+m+1} \\;\\leadsto\\; 1^{n+m}",
+        "likes": "903",
+        "reposts": "205",
+        "reply": {
+          "handle": "@bimo_kelas5",
+          "displayName": "Bimo",
+          "time": "3 jam lalu",
+          "text": "aku yang nanya kalau dua-duanya nol. ternyata bisa. kain polos juga jawaban kata pak mul",
+          "nestedReply": {
+            "handle": "@laras_lurikpita",
+            "displayName": "Laras · Rel Pita Koperasi Pedan",
+            "time": "2 jam lalu",
+            "text": "Iya, 0 + 0 cuma empat derak. Tenun satu, maju, mundur, cabut. Makasih ya, Dik."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Nah, malunya: kereta pengganda buatanku nyabut lajur pesanan dan nenun hasil di kanan. Lajurnya pas, tapi di depannya ada petak polos bekas pesanan + pemisah. Alat ukur baca 0011, bukan 11. Secara definisi mesin itu NGGAK menghitung 2x.",
+        "formula": "\\triangleright\\, 1^x \\;\\leadsto\\; \\triangleright\\, 0^{x+1}\\, 1^{2x}",
+        "likes": "1,1 rb",
+        "reposts": "287"
+      },
+      {
+        "index": 7,
+        "text": "6/ Dua perbaikan: (a) cara nenek, jangan cabut pesanan asli, tambahi satu lajur salinan per lajur, pakai lajur yang dicabut sementara sebagai tanda. (b) caraku, biarin kereta lama, terus sambung mesin pemindah yang geser hasil ke pinggir. Sambungannya cuma satu tuas: dari q₀ baca polos, pindah ke q₆.",
+        "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle",
+        "likes": "677",
+        "reposts": "133"
+      },
+      {
+        "index": 8,
+        "text": "7/ Pelajaran terakhir: UJI DENGAN NOL. Hari Jumat pesanan yang harus digandakan nol, kereta gabunganku langsung masuk mode pindah, nyari lajur pertama, terus jalan ke kabut sawah. Lampu menara nggak nyala-nyala. Mesin yang menghitung fungsi parsial boleh jalan terus kalau jawabannya nggak ada. Tapi 2 × 0 = 0 itu ADA. Jadi ini kesalahan, bukan fitur.",
+        "formula": "f(\\vec n)\\uparrow \\Rightarrow M \\text{ boleh tak berhenti}; \\qquad 2 \\cdot 0 = 0 \\Rightarrow M \\text{ wajib berhenti dengan } 1^0",
+        "likes": "1,5 rb",
+        "reposts": "402",
+        "reply": {
+          "handle": "@mulyono_pengepul",
+          "displayName": "Mulyono Lurik Pedan",
+          "time": "1 jam lalu",
+          "text": "Yang penting jangan serahkan kain yang kelihatan jadi padahal salah hitung. Itu kata ibumu, eh, nenekmu."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari los tenun di Pedan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Garis ya garis, dihitung satu-satu.",
+        "resonance": "Representasi unar: bilangan $n$ ditulis $1^n$, $n$ coretan dari satu lambang saja."
+      },
+      {
+        "number": "02",
+        "text": "Tiang yang bersih pun menyimpan bilangan.",
+        "resonance": "$1^0$ adalah deret kosong; nol ditandai oleh ketiadaan coretan."
+      },
+      {
+        "number": "03",
+        "text": "Kain tak tahu apa yang dikandungnya; kesepakatan yang memberinya arti.",
+        "resonance": "Mesin memanipulasi simbol; bilangan muncul dari cara menulis masukan dan membaca keluaran."
+      },
+      {
+        "number": "04",
+        "text": "Isi celahnya, cabut ujungnya, maka dua menjadi satu.",
+        "resonance": "Mesin penjumlah: $1^n 0\\, 1^m \\leadsto 1^{n+m+1} \\leadsto 1^{n+m}$."
+      },
+      {
+        "number": "05",
+        "text": "Jumlah yang benar di tempat yang salah tetaplah jawaban yang salah.",
+        "resonance": "Pita $\\triangleright\\, 0^{x+1} 1^{2x}$ memberi keluaran $0^{x+1} 1^{2x}$, bukan $1^{2x}$."
+      },
+      {
+        "number": "06",
+        "text": "Yang kosong di belakang boleh dibuang; yang kosong di depan ikut dibaca.",
+        "resonance": "$C = \\triangleright \\frown O \\frown 0^j$: hanya ekor $0^j$ yang tidak termasuk keluaran."
+      },
+      {
+        "number": "07",
+        "text": "Uji dengan nol sebelum menyerahkan kereta.",
+        "resonance": "Mesin gabungan pengganda dan pemindah tidak berhenti pada $x = 0$, padahal $2 \\cdot 0 = 0$."
+      },
+      {
+        "number": "08",
+        "text": "Lebih baik tak menyerahkan kain daripada menyerahkan kain yang pura-pura jadi.",
+        "resonance": "Bila $f(\\vec n)$ tak terdefinisi, mesin tidak berhenti atau berhenti tanpa keluaran berupa satu blok $1^m$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Menghitung Garis",
+    "subtitle": "Catatan batin seorang penenun lurik tua pada malam ketika kereta cucunya berjalan ke dalam kabut, di ruang depan rumah di Pedan",
+    "paragraphs": [
+      "Kapur tinggal sepotong, nanti beli lagi di warung Yu Sri, garis kedua puluh tiga bulan ini, tanganku masih ingat rasanya sejak umur lima belas waktu Simbok mengajari, satu meter satu garis, jangan diikat lima-lima, nanti kau lupa mana yang sudah, begitu kata Simbok, padahal turus di warung kopi diikat semua, tapi Simbok keras kepala dan aku jadi ikut keras kepala, dan sekarang cucuku bilang itu namanya unar, ada di buku sekolahnya, bahasa Inggrisnya unary, aku tertawa, bahasa Inggris untuk garis kapur.",
+      "Tadi siang keretanya jalan terus ke kabut, Bimo lari di sampingnya sampai ngos-ngosan, lampu menara tak mau nyala, dan Laras pucat sekali seperti waktu kecil menjatuhkan palet benang ke sumur, padahal salahnya cuma satu, ia lupa bahwa nol juga pesanan, nol itu tiang bersih di awal bulan, nol itu hari Bapak meninggal dan aku tak menenun sama sekali, tiang tetap bersih, dan itu juga sebuah hitungan, berapa meter hari itu, nol, dan nol tetap harus dicatat, kalau tidak, bulannya jadi bohong.",
+      "Pak Mulyono bilang alat ukurnya membaca dari pinggir, bagus, memang begitu seharusnya, kain yang bolong di depan itu kain yang memalukan, sekarang anak-anak bisa membuat kereta yang bolak-balik memindahkan lajur satu-satu ke pinggir, sabar sekali kereta itu, lebih sabar dari aku dulu, besok aku mau minta Laras menulis tabel penjumlah di tiang sebelah turusku, lima baris saja, biar orang yang lewat tahu bahwa yang dikerjakan kereta itu tak lebih pintar dari yang dikerjakan tanganku, hanya tak pernah capek."
+    ]
+  },
+  "song": {
+    "title": "Lajur Siji-Siji",
+    "artist": "Orkes Campursari Rel Pita Pedan",
+    "album": "Almanak Komputasi Mesin Turing · Lagu Kelima",
+    "tempo": "92 BPM · Irama campursari",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/bilangan-unar/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi di Pedan benang direntang,",
+          "teropong melaju, sisir pun datang,",
+          "garis kapur di tiang berdiri,",
+          "satu meter satu, tak pernah lari."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tiga pesanan, tiga lajur nila,",
+          "petak polos pemisah di antara,",
+          "dua pesanan menyusul di belakang,",
+          "di rel jati kereta pun datang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lajur siji-siji, dihitung satu-satu,",
+          "isi celah di tengah, cabut ujung yang itu,",
+          "rapat di pinggir, jangan bolong di depan,",
+          "lampu menara nyala, jawaban diserahkan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Digandakan pas tapi jauh dari pinggir,",
+          "alat ukur membaca, hati pun getir,",
+          "simpul kedua diikat di ujung kain,",
+          "lajur dipindah, tak boleh ada yang lain."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Pesanan nol, kereta ke kabut berlari,", "uji dengan nol sebelum kau pergi."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau tak ada jawaban, jalan saja terus,",
+          "asal tak serahkan kain yang tak tulus,",
+          "garis ya garis, dihitung satu-satu,",
+          "lajur siji-siji, dari dulu begitu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama campursari yang akrab di Klaten dan Surakarta: gamelan berlaras pelog dan slendro bertemu keyboard, gitar bas, dan kendang ciblon yang lincah. Judulnya memakai kata Jawa siji, satu, karena representasi unar memang menghitung satu demi satu. Reff merangkum mesin penjumlah, $1^n 0\\, 1^m \\leadsto 1^{n+m+1} \\leadsto 1^{n+m}$, dan syarat bahwa keluaran harus rapat sesudah $\\triangleright$. Bait tiga adalah mesin pengganda yang meninggalkan $0^{x+1}$ di kiri hasilnya, lalu mesin pemindah dengan tanda di ujung blok. Bridge adalah jebakan $x = 0$ pada mesin gabungan. Outro adalah definisi fungsi parsial: bila nilainya tak terdefinisi, mesin boleh tidak berhenti, tetapi tak boleh menyerahkan satu blok coretan yang tampak seperti jawaban. Suara kenong menandai setiap akhir baris, seperti derak Si Teropong berpindah satu petak."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Los Tenun, Rel Jati, dan Kabut di Ujung Pita",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari ruang depan rumah penenun di Pedan, menyusuri rel kayu jati tempat kereta kecil membaca lajur, dan berdiri di ujung pita yang hilang dalam kabut sawah. Bernapaslah perlahan. Tak ada yang perlu dihitung dengan tergesa-gesa.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Garis Kapur di Tiang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ruang depan sebuah rumah di Pedan pada pagi hari. Alat tenun kayu berderak pelan. Di tiangnya ada deretan garis kapur putih, satu garis untuk satu meter kain. Sentuhlah garis-garis itu satu per satu dengan ujung jarimu. Tidak ada angka di sana. Hanya garis, dan setiap garis berarti satu. Lalu sentuhlah bagian tiang yang masih bersih. Di sana pun ada bilangan: nol.",
+        "sensoryCue": "Rasakan debu kapur di ujung jarimu dan dengarkan ketuk sisir yang merapatkan benang.",
+        "image": "/images/bilangan-unar/guided-1.webp",
+        "conceptAnchor": "Representasi unar: $n$ ditulis $1^n$, dan $1^0$ adalah deret kosong."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pita dengan Satu Petak Polos",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke los panjang di ujung kampung. Di bawah atap seng terbentang rel kayu jati, dan di atasnya selembar lurik panjang yang terbagi menjadi petak-petak. Lihatlah tiga petak berlajur nila, lalu satu petak polos, lalu dua petak berlajur nila. Dua bilangan dalam satu pita, dipisahkan satu petak saja. Bernapaslah, dan biarkan matamu membaca: tiga, kosong, dua.",
+        "sensoryCue": "Hirup bau benang yang baru dicelup dan kayu jati yang hangat oleh matahari.",
+        "conceptAnchor": "Masukan $1^{n_1} 0\\, 1^{n_2}$: blok-blok coretan dipisahkan tepat satu $0$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Celah yang Diisi, Ujung yang Dicabut",
+        "durationSeconds": 45,
+        "prompt": "Kereta kecil beroda kuningan berderak di atas rel. Ia melewati tiga lajur, berhenti di atas petak polos, dan jarum tenunnya turun. Sekarang lajurnya menyambung. Kereta berjalan lagi ke kanan sampai menemukan petak kosong, mundur satu petak, dan kaitnya mencabut satu lajur. Hitunglah dalam hati: lima lajur, rapat dari pinggir. Di ujung rel, lampu menara menyala lembut.",
+        "sensoryCue": "Dengarkan derak roda kuningan, satu derak untuk satu petak, dan desis lampu minyak yang menyala.",
+        "conceptAnchor": "Mesin penjumlah: $1^n 0\\, 1^m \\leadsto 1^{n+m+1} \\leadsto 1^{n+m}$, lalu berhenti karena $\\delta(q_2, 0)$ tak terdefinisi."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Membaca dari Pinggiran",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan selembar kain lain: dua petak polos di depan, lalu dua lajur nila. Letakkan alat ukur kayu pada simpul pinggiran dan geserlah perlahan. Polos, polos, nila, nila. Rasakan bagaimana petak kosong di depan ikut terbaca. Lalu bayangkan kereta yang dengan sabar memindahkan lajur satu per satu ke pinggiran, bolak-balik, sampai kain itu rapat.",
+        "sensoryCue": "Rasakan kayu alat ukur yang halus meluncur di atas kain, dan tekstur lajur nila yang sedikit timbul.",
+        "conceptAnchor": "Keluaran $O$ memenuhi $C = \\triangleright \\frown O \\frown 0^j$; hasil harus rapat sesudah $\\triangleright$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kabut di Ujung Pita",
+        "durationSeconds": 45,
+        "prompt": "Berjalanlah ke ujung rel yang biasa. Di depanmu pita lurik terus memanjang, masuk ke dalam kabut yang naik dari sawah. Bayangkan kereta yang mencari lajur yang tak pernah ada, berjalan terus tanpa berhenti, lampu menara tetap gelap. Tak apa. Ada pertanyaan yang memang tak punya jawaban, dan mesin boleh berjalan selamanya untuk pertanyaan seperti itu. Tarik napas dalam-dalam, hembuskan, dan kembalilah perlahan ke ruang depan, ke tiang dengan garis-garis kapurnya.",
+        "sensoryCue": "Rasakan kabut yang dingin dan lembap di wajahmu, dan dengarkan derak kereta yang makin lama makin jauh.",
+        "conceptAnchor": "Fungsi parsial: bila $f(\\vec n)$ tak terdefinisi, mesin tidak berhenti atau berhenti tanpa keluaran berupa satu blok coretan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang representasi unar di bab Komputasi Mesin Turing: mengapa bilangan ditulis sebagai coretan, bagaimana nol dan masukan berganda ditulis, apa tepatnya arti mesin menghitung fungsi, mengapa mesin pengganda yang lama belum menghitung $2x$, jebakan masukan kosong, dan apa artinya menghitung fungsi parsial.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu representasi unar?",
+        "answer": "Cara menulis bilangan asli dengan satu lambang saja. Bilangan $n$ ditulis $1^n$: deret kosong bila $n = 0$, dan tepat $n$ buah coretan $1$ bila $n > 0$. Jadi $4$ ditulis $1111$. Tidak ada nilai tempat seperti dalam desimal atau biner; setiap coretan bernilai satu.",
+        "formula": "1^4 = 1111"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita perlu cara menulis bilangan di pita?",
+        "answer": "Mesin Turing hanya membaca, menulis, dan menggeser kepala di atas simbol. Supaya pertanyaan \"apakah mesin ini menghitung $f$?\" punya arti, kita harus menetapkan deret simbol mana yang mewakili bilangan mana, baik untuk masukan maupun keluaran. Representasi unar adalah kesepakatan paling sederhana untuk itu.",
+        "formula": "\\text{bilangan} \\to \\text{pita} \\to M \\to \\text{pita} \\to \\text{bilangan}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa definisi mesin Turing menghitung sebuah fungsi?",
+        "answer": "Mesin Turing $M$ menghitung $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ jika dan hanya jika $M$ berhenti pada masukan $1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$. Syarat ini berlaku untuk setiap $n_1, \\dots, n_k$.",
+        "formula": "1^{n_1} 0 \\cdots 0\\, 1^{n_k} \\;\\leadsto\\; 1^{f(n_1, \\dots, n_k)}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mesin apa saja yang dibangun di bagian ini?",
+        "answer": "Tiga mesin dari naskah: mesin penjumlah untuk $n + m$, mesin untuk $f(x) = 2x$ yang menambahkan satu coretan di kanan untuk setiap coretan masukan, dan mesin pemindah yang menggeser blok coretan ke ujung kiri pita. Mesin pemindah disambungkan dengan mesin pengganda dari bagian Menggambarkan Mesin Turing sebagai cara kedua menghitung $2x$.",
+        "formula": "n + m, \\qquad 2x, \\qquad \\triangleright\\, 0^a 1^b \\leadsto \\triangleright\\, 1^b"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $1^n$? Apakah itu pangkat?",
+        "answer": "Bukan pangkat bilangan. $1^n$ berarti deret simbol $1$ yang diulang $n$ kali, sama seperti $0^j$ berarti $j$ buah simbol kosong. Dalam aritmetika $1^n = 1$ untuk setiap $n$, tetapi di sini $1$ adalah simbol pita, bukan bilangan satu, dan pangkatnya berarti pengulangan.",
+        "formula": "1^3 = 111, \\qquad 0^2 = 00"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang $\\frown$ dalam definisi fungsi parsial?",
+        "answer": "$\\frown$ adalah penyambungan (concatenation) deret: $u \\frown v$ adalah deret $u$ langsung disusul deret $v$. Jadi $1^{n_1} \\frown 0 \\frown 1^{n_2}$ sama dengan $1^{n_1} 0\\, 1^{n_2}$. Lambang yang sama dipakai di definisi konfigurasi awal $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$.",
+        "formula": "111 \\frown 0 \\frown 11 = 111011"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca label $1, 0, N$ pada panah diagram?",
+        "answer": "Label $\\sigma, \\sigma', D$ pada panah dari $q$ ke $q'$ berarti $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$: bila dalam keadaan $q$ membaca $\\sigma$, tulis $\\sigma'$, gerakkan kepala ke arah $D$, dan pindah ke $q'$. $R$ berarti kanan, $L$ kiri, dan $N$ tidak bergerak.",
+        "formula": "q_2 \\xrightarrow{\\;1,\\, 0,\\, N\\;} q_2 \\quad\\text{berarti}\\quad \\delta(q_2, 1) = \\langle q_2, 0, N \\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\rightharpoonup$ dalam $f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}$?",
+        "answer": "Panah setengah itu menandai fungsi parsial: $f$ mungkin tidak terdefinisi untuk sebagian argumen. Bandingkan dengan $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$, yang terdefinisi untuk setiap argumen. Fungsi parsial sudah kamu kenal dari bab Fungsi Rekursif.",
+        "formula": "f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathbb{Z}^+$ pada soal kesamaan?",
+        "answer": "Himpunan bilangan bulat positif $\\{1, 2, 3, \\dots\\}$. Soal kesamaan dan soal $\\min$ membatasi masukan pada bilangan positif, jadi setiap blok masukan tak kosong. Itu memudahkan rancangan, karena kamu tak perlu menangani blok kosong.",
+        "formula": "\\mathbb{Z}^+ = \\{1, 2, 3, \\dots\\}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mesin pengganda yang lama menghasilkan $2x$ coretan. Mengapa ia tidak menghitung $f(x) = 2x$?",
+        "answer": "Karena keluaran dibaca dari tepat sesudah $\\triangleright$. Mesin itu menghapus masukan dan menulis hasilnya di kanan, sehingga untuk $x \\ge 1$ pitanya berakhir sebagai $\\triangleright\\, 0^{x+1} 1^{2x}$. Keluarannya $0^{x+1} 1^{2x}$, bukan $1^{2x}$. Jumlah coretannya benar, tempatnya salah.",
+        "formula": "x = 1:\\quad O = 0011 \\neq 11"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah petak kosong di kanan blok hasil juga merusak keluaran?",
+        "answer": "Tidak. Keluaran $O$ adalah deret yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$. Ekor kosong $0^j$ di kanan dibuang, berapa pun panjangnya. Itu sebabnya mesin penjumlah boleh berhenti dengan pita $\\triangleright\\, 1^{n+m}\\, 00$.",
+        "formula": "\\triangleright\\, 11111\\, 00 \\;\\Rightarrow\\; O = 11111"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa mesin gabungan pengganda dan pemindah gagal pada $x = 0$?",
+        "answer": "Pada pita kosong, $q_0$ langsung membaca $0$, dan instruksi sambungan $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$ membawanya ke pemindah. Keadaan $q_7$ lalu berjalan ke kanan mencari coretan pertama, yang tidak ada, sehingga mesin tak pernah berhenti. Padahal $2 \\cdot 0 = 0$ terdefinisi. Naskah meminta kamu memperbaikinya dengan satu keadaan dan satu transisi tambahan.",
+        "formula": "\\langle \\triangleright 0, 1, q_0 \\rangle \\to \\langle \\triangleright 0, 1, q_6 \\rangle \\to \\langle \\triangleright 00, 2, q_7 \\rangle \\to \\cdots"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah satu penelusuran yang benar membuktikan bahwa mesin menghitung fungsi itu?",
+        "answer": "Tidak. Definisi menuntut mesin berhenti dengan keluaran yang benar untuk setiap masukan. Penelusuran $\\langle 3, 2 \\rangle$ hanya memeriksa satu kasus. Untuk mesin penjumlah kita bisa berargumen umum: $q_0$ melewati tepat $n$ coretan, pemisah diisi, $q_1$ berhenti di ujung blok gabungan, dan $q_2$ menghapus satu, sehingga untuk setiap $n$ dan $m$ hasilnya $1^{n+m}$.",
+        "formula": "\\forall n, m\\colon\\; \\triangleright\\, 1^n 0\\, 1^m \\leadsto \\triangleright\\, 1^{n+m}\\, 00"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan konsep-konsep ini di los tenun Pedan?",
+        "answer": "Petak berlajur nila adalah coretan $1$, petak polos adalah simbol kosong $0$, simpul pinggiran adalah $\\triangleright$, dan turus kapur Bu Warsini adalah representasi unar. Alat ukur Pak Mulyono yang membaca dari simpul pinggiran adalah definisi keluaran. Simpul kedua di ujung blok adalah tanda $\\triangleright$ yang dipakai mesin pemindah, dan kereta yang berjalan ke kabut adalah mesin yang tidak berhenti.",
+        "formula": "\\text{lajur} = 1, \\quad \\text{polos} = 0, \\quad \\text{simpul} = \\triangleright"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Di mana batas analogi lurik itu?",
+        "answer": "Pita mesin Turing tak berhingga ke kanan dan mesin bisa menulis simbol apa pun dari abjadnya, termasuk $\\triangleright$ di tengah pita. Kain lurik sungguhan berhingga, dan lajur tidak bisa ditenun atau dicabut sesukanya. Rel yang hilang dalam kabut di cerita hanya khayalan untuk membayangkan pita yang tak berujung.",
+        "formula": "\\triangleright\\, \\sigma_1 \\sigma_2 \\sigma_3 \\cdots"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana definisi menghitung fungsi parsial?",
+        "answer": "$M$ menghitung $f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}$ jika dan hanya jika (1) $M$ berhenti pada masukan $1^{n_1} \\frown 0 \\frown \\cdots \\frown 0 \\frown 1^{n_k}$ dengan keluaran $1^m$ bila $f(n_1, \\dots, n_k) = m$, dan (2) $M$ sama sekali tidak berhenti, atau berhenti tanpa keluaran berupa satu blok coretan, bila $f(n_1, \\dots, n_k)$ tidak terdefinisi.",
+        "formula": "f(\\vec n)\\uparrow \\Rightarrow M \\text{ tak berhenti, atau keluarannya bukan } 1^m"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Kalau begitu, mesin pengganda yang lama menghitung fungsi apa?",
+        "answer": "Pengayaan di luar naskah. Pada masukan kosong ia langsung berhenti dengan keluaran kosong $1^0$. Pada masukan $1^x$ dengan $x \\ge 1$ ia berhenti dengan keluaran $0^{x+1} 1^{2x}$, yang bukan satu blok coretan. Menurut definisi fungsi parsial, ia menghitung fungsi $g$ dengan $g(0) = 0$ dan $g(x)$ tak terdefinisi untuk $x \\ge 1$.",
+        "formula": "g(0) = 0, \\qquad g(x)\\uparrow \\text{ untuk } x \\ge 1"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana menghitung fungsi dengan beberapa nilai, $f\\colon \\mathbb{N}^k \\to \\mathbb{N}^m$?",
+        "answer": "Naskah menjadikannya soal tanpa jawaban. Usulan yang wajar (pengayaan): tulis keluaran dengan cara yang sama seperti masukan, $1^{p_1} 0 \\cdots 0\\, 1^{p_m}$ untuk $f(\\vec n) = \\langle p_1, \\dots, p_m \\rangle$. Perhatikan kasus $p_m = 0$: keluaran menurut definisi tak pernah berakhir dengan $0$, jadi definisimu harus menentukan bagaimana nilai terakhir yang nol dibaca.",
+        "formula": "\\langle p_1, \\dots, p_m \\rangle \\mapsto 1^{p_1} 0 \\cdots 0\\, 1^{p_m}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Adakah petunjuk untuk soal pengurangan, kesamaan, dan $\\min$?",
+        "answer": "Satu strategi yang mungkin (pengayaan): pasangkan coretan kedua blok satu lawan satu, misalnya dengan menghapus satu coretan dari blok kedua dan satu dari blok pertama secara bergantian, atau dengan menandainya memakai simbol tambahan. Untuk $n - m$, sisa coretan blok pertama adalah jawabannya, tetapi jangan lupa merapatkannya ke kiri. Untuk kesamaan dan $\\min$, perhatikan blok mana yang habis lebih dulu. Keluaran $1$ adalah satu coretan; keluaran $0$ adalah pita yang kosong.",
+        "formula": "\\mathrm{equality}(n, m) = \\begin{cases} 1 & n = m \\\\ 0 & n \\neq m \\end{cases}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan fungsi rekursif di Bab 29?",
+        "answer": "Di bab Fungsi Rekursif, penjumlahan didefinisikan lewat rekursi primitif. Di sini penjumlahan yang sama dihitung oleh mesin pita. Definisi di bagian ini memberi arti tepat bagi \"fungsi terhitung-Turing\", sehingga kelak bisa dibandingkan dengan kelas fungsi rekursif. Tesis Church–Turing, yang dibahas di akhir bab ini, menyatakan bahwa keduanya menangkap gagasan intuitif tentang fungsi yang bisa dihitung.",
+        "formula": "\\text{terhitung-Turing} \\quad\\text{vs}\\quad \\text{rekursif}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang representasi unar bilangan, bagian dari bab Turing Machine Computations di Open Logic: kesepakatan menulis bilangan sebagai deretan coretan, definisi mesin Turing yang menghitung fungsi, mesin penjumlah, dua cara menghitung $f(x) = 2x$ (mesin baru dan mesin pemindah), soal-soal rancangan, dan definisi menghitung fungsi parsial. Diagram keadaan di naskah dituliskan ulang sebagai daftar instruksi $\\delta$. Sesudah terjemahan ada catatan pemula berisi penelusuran langkah demi langkah dan beberapa latihan tambahan; bagian yang tidak ada di naskah ditandai sebagai pengayaan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Representasi Unar Bilangan",
+        "body": "Mesin Turing bekerja pada deretan simbol yang tertulis di pitanya. Bergantung pada abjad yang dipakai sebuah mesin Turing, deretan simbol ini dapat mewakili bermacam-macam masukan dan keluaran. Yang khususnya menarik, tentu saja, adalah mesin Turing yang menghitung fungsi aritmetika, yaitu fungsi pada bilangan asli. Cara sederhana untuk mewakili bilangan bulat positif adalah menyandikannya sebagai deretan satu simbol $1$. Bila $n \\in \\mathbb{N}$, misalkan $1^n$ adalah deret kosong bila $n = 0$, dan bila tidak, deret yang terdiri atas tepat $n$ buah $1$.",
+        "formula": "1^n = \\begin{cases} \\text{deret kosong} & n = 0 \\\\ \\underbrace{1 \\cdots 1}_{n} & n > 0 \\end{cases}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Komputasi",
+        "body": "Mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ jika dan hanya jika $M$ berhenti pada masukan\n$1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k}$\ndengan keluaran $1^{f(n_1, \\dots, n_k)}$.",
+        "formula": "1^{n_1} 0\\, 1^{n_2} 0 \\cdots 0\\, 1^{n_k} \\;\\leadsto\\; 1^{f(n_1, \\dots, n_k)}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 1",
+        "body": "Berikan definisi kapan mesin Turing $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}^m$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penjumlahan",
+        "body": "Mari kita bangun mesin yang menghitung fungsi $f(n, m) = n + m$. Ini memerlukan mesin yang mulai dengan dua blok $1$ sepanjang $n$ dan $m$ di pita, dan berhenti dengan satu blok yang terdiri atas $n + m$ buah $1$. Kedua blok masukan $1$ dipisahkan oleh satu $0$, jadi satu cara adalah menulis coretan pada petak yang berisi $0$ itu, lalu menghapus $1$ yang terakhir.\nGambar di naskah (mesin yang menghitung $f(x, y) = x + y$) memiliki keadaan awal $q_0$, keadaan $q_1$, dan $q_2$, dengan instruksi:\n$\\delta(q_0, 1) = \\langle q_0, 1, R \\rangle$, $\\delta(q_0, 0) = \\langle q_1, 1, N \\rangle$,\n$\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, L \\rangle$,\n$\\delta(q_2, 1) = \\langle q_2, 0, N \\rangle$.",
+        "formula": "q_0 \\xrightarrow{0,\\,1,\\,N} q_1 \\xrightarrow{0,\\,0,\\,L} q_2, \\qquad q_0 \\circlearrowleft 1,1,R, \\quad q_1 \\circlearrowleft 1,1,R, \\quad q_2 \\circlearrowleft 1,0,N"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 2",
+        "body": "Telusuri konfigurasi-konfigurasi mesin dari contoh penjumlahan untuk masukan $\\langle 3, 2 \\rangle$. Apa yang terjadi bila mesin menghitung $0 + 0$?"
+      },
+      {
+        "kind": "explain",
+        "title": "Mesin Pengganda Belum Menghitung 2x",
+        "body": "Di bagian Menggambarkan Mesin Turing kita memberi contoh mesin Turing yang menerima masukan berupa deretan $1$ dan berhenti dengan deretan $1$ yang dua kali lebih banyak di pita, yaitu mesin pengganda. Namun, karena keluarannya memuat $0$ di sebelah kiri blok $1$ yang digandakan, mesin itu sebenarnya tidak menghitung fungsi $f(x) = 2x$, seperti yang mungkin kamu duga. Kita akan menjelaskan dua cara untuk memperbaikinya.",
+        "formula": "\\triangleright\\, 1^x \\;\\leadsto\\; \\triangleright\\, 0^{x+1}\\, 1^{2x} \\quad (x \\ge 1)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin untuk 2x",
+        "body": "Mesin pada gambar di naskah (mesin yang menghitung $f(x) = 2x$) menghitung fungsi $f(x) = 2x$. Alih-alih menghapus masukan dan menulis dua $1$ di ujung kanan untuk setiap $1$ di masukan seperti mesin dari bagian Menggambarkan Mesin Turing, mesin ini menambahkan satu $1$ di kanan untuk setiap $1$ di masukan. Ia harus melacak di mana masukan berakhir, jadi ia membiarkan satu $0$ di antara masukan dan coretan tambahan, yang diisinya dengan $1$ di paling akhir. Dan kita harus \"mengingat\" di mana kita berada di dalam masukan, jadi kita sementara mengganti satu $1$ di blok masukan dengan $0$.\nInstruksinya menurut gambar:\n$\\delta(q_0, 1) = \\langle q_1, 0, R \\rangle$;\n$\\delta(q_1, 1) = \\langle q_1, 1, R \\rangle$, $\\delta(q_1, 0) = \\langle q_2, 0, R \\rangle$;\n$\\delta(q_2, 1) = \\langle q_2, 1, R \\rangle$, $\\delta(q_2, 0) = \\langle q_3, 1, L \\rangle$;\n$\\delta(q_3, 1) = \\langle q_3, 1, L \\rangle$, $\\delta(q_3, 0) = \\langle q_4, 0, L \\rangle$;\n$\\delta(q_4, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_4, 0) = \\langle q_6, 1, R \\rangle$;\n$\\delta(q_5, 1) = \\langle q_5, 1, L \\rangle$, $\\delta(q_5, 0) = \\langle q_0, 1, R \\rangle$;\n$\\delta(q_6, 0) = \\langle q_7, 1, R \\rangle$;\n$\\delta(q_7, 1) = \\langle q_7, 1, R \\rangle$, $\\delta(q_7, 0) = \\langle q_8, 0, L \\rangle$;\n$\\delta(q_8, 1) = \\langle q_8, 0, N \\rangle$.",
+        "formula": "\\triangleright\\, 1^x \\;\\leadsto\\; \\triangleright\\, 1^{2x}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mesin Pemindah",
+        "body": "Kemungkinan kedua untuk menghitung $f(x) = 2x$ adalah mempertahankan mesin pengganda yang asli, tetapi menambahkan keadaan dan instruksi di akhir yang memindahkan blok coretan hasil penggandaan ke ujung paling kiri pita. Mesin pada gambar di naskah (memindahkan blok $1$ ke kiri) mengerjakan bagian terakhir ini saja: dimulai pada pita berisi satu blok $0$ yang disusul satu blok $1$ (dan kepala diletakkan di mana saja dalam blok $0$), ia menghapus $1$ satu per satu dan menuliskannya di awal pita. Supaya bisa tahu kapan selesai, ia lebih dulu menandai ujung blok $1$ dengan simbol $\\triangleright$, yang dihapus di akhir. Kita mulai menomori keadaannya dari $q_6$, supaya bisa ditambahkan pada mesin pengganda. Yang kamu perlukan hanyalah satu instruksi tambahan $\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle$, yaitu panah dari $q_0$ ke $q_6$ berlabel $0, 0, N$. (Ada satu masalah halus: mesin hasilnya tidak bekerja untuk masukan $x = 0$. Kita tinggalkan ini sebagai latihan.)\nInstruksinya menurut gambar:\n$\\delta(q_6, 0) = \\langle q_7, 0, R \\rangle$;\n$\\delta(q_7, 0) = \\langle q_7, 0, R \\rangle$, $\\delta(q_7, 1) = \\langle q_8, 1, R \\rangle$;\n$\\delta(q_8, 1) = \\langle q_8, 1, R \\rangle$, $\\delta(q_8, 0) = \\langle q_9, \\triangleright, L \\rangle$;\n$\\delta(q_9, 1) = \\langle q_9, 1, L \\rangle$, $\\delta(q_9, 0) = \\langle q_{10}, 0, R \\rangle$;\n$\\delta(q_{10}, 1) = \\langle q_{11}, 0, L \\rangle$;\n$\\delta(q_{11}, 0) = \\langle q_{11}, 0, L \\rangle$, $\\delta(q_{11}, \\triangleright) = \\langle q_{12}, \\triangleright, R \\rangle$, $\\delta(q_{11}, 1) = \\langle q_{12}, 1, R \\rangle$;\n$\\delta(q_{12}, 0) = \\langle q_{13}, 1, R \\rangle$;\n$\\delta(q_{13}, 0) = \\langle q_{13}, 0, R \\rangle$, $\\delta(q_{13}, 1) = \\langle q_{11}, 0, L \\rangle$, $\\delta(q_{13}, \\triangleright) = \\langle q_{14}, 0, N \\rangle$.",
+        "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 3",
+        "body": "Dalam contoh mesin pemindah kita menggambarkan mesin yang merupakan gabungan mesin pengganda dari bagian Menggambarkan Mesin Turing dan mesin pemindah. Apa yang terjadi bila mesin gabungan ini dijalankan pada masukan $x = 0$, yaitu pada pita kosong? Bagaimana kamu memperbaiki mesin itu supaya dalam kasus ini mesin berhenti dengan keluaran $2x = 0$? (Kamu seharusnya bisa melakukannya dengan menambahkan satu keadaan dan satu transisi.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 4: Pengurangan",
+        "body": "Rancang mesin Turing yang, bila diberi masukan berupa dua deret coretan tak kosong sepanjang $n$ dan $m$ dengan $n > m$, menghitung fungsi $f(n, m) = n - m$."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 5: Kesamaan",
+        "body": "Rancang mesin Turing yang menghitung fungsi berikut, dengan $n$ dan $m \\in \\mathbb{Z}^+$:\n$\\mathrm{equality}(n, m) = 1$ bila $n = m$, dan $\\mathrm{equality}(n, m) = 0$ bila $n \\neq m$.",
+        "formula": "\\mathrm{equality}(n, m) = \\begin{cases} 1 & \\text{bila } n = m \\\\ 0 & \\text{bila } n \\neq m \\end{cases}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 6: Minimum",
+        "body": "Rancang mesin Turing yang menghitung fungsi $\\min(x, y)$, dengan $x$ dan $y$ bilangan bulat positif yang ditulis di pita sebagai deret $1$ yang dipisahkan oleh satu $0$. Kamu boleh memakai simbol tambahan di abjad mesin.\nFungsi $\\min$ memilih nilai terkecil dari argumen-argumennya, jadi $\\min(3, 5) = 3$, $\\min(20, 16) = 16$, $\\min(4, 4) = 4$, dan seterusnya."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Menghitung Fungsi Parsial",
+        "body": "Mesin Turing $M$ menghitung fungsi parsial $f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}$ jika dan hanya jika\n1. $M$ berhenti pada masukan $1^{n_1} \\frown 0 \\frown \\cdots \\frown 0 \\frown 1^{n_k}$ dengan keluaran $1^m$ bila $f(n_1, \\dots, n_k) = m$.\n2. $M$ sama sekali tidak berhenti, atau berhenti tanpa keluaran berupa satu blok $1$, bila $f(n_1, \\dots, n_k)$ tidak terdefinisi.",
+        "formula": "f(\\vec n) = m \\Rightarrow M \\text{ berhenti dengan } 1^m; \\qquad f(\\vec n)\\uparrow \\Rightarrow M \\text{ tak berhenti, atau berhenti tanpa keluaran satu blok } 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: 1ⁿ Bukan Pangkat",
+        "body": "Dalam bagian ini $1^n$ adalah deret simbol, bukan bilangan $1$ dipangkatkan $n$. Pangkatnya berarti pengulangan: $1^3 = 111$, $0^2 = 00$. Begitu juga $0^{x+1} 1^{2x}$ berarti $x + 1$ petak kosong disusul $2x$ coretan. Representasi ini disebut unar karena hanya memakai satu lambang, berbeda dengan desimal (sepuluh lambang) atau biner (dua lambang).",
+        "formula": "0^{2}\\, 1^{2} = 0011"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Keluaran Harus Rapat di Kiri",
+        "body": "Definisi komputasi berbicara tentang keluaran, dan keluaran didefinisikan di bagian Konfigurasi dan Komputasi: bila mesin berhenti dengan isi pita $C$, keluarannya adalah deret $O$ yang tidak berakhir dengan $0$ sehingga $C = \\triangleright \\frown O \\frown 0^j$. Jadi keluaran $1^{f(\\vec n)}$ berarti pita akhir harus persis $\\triangleright\\, 1^{f(\\vec n)}\\, 0^j$.\nPetak kosong di kanan blok tidak masalah. Petak kosong di kiri blok ikut menjadi bagian keluaran, dan karena itulah mesin pengganda yang lama gagal. Posisi kepala dan keadaan terakhir mesin tidak berpengaruh.",
+        "formula": "C = \\triangleright \\frown 1^{f(\\vec n)} \\frown 0^j"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penelusuran 3 + 2",
+        "body": "Masukan $\\langle 3, 2 \\rangle$ adalah $111011$. Konfigurasi ditulis $\\langle C, m, q \\rangle$ dengan petak $\\triangleright$ bernomor $0$.\n$C_0 = \\langle \\triangleright 1110110, 1, q_0 \\rangle$, $C_1 = \\langle \\triangleright 1110110, 2, q_0 \\rangle$, $C_2 = \\langle \\triangleright 1110110, 3, q_0 \\rangle$, $C_3 = \\langle \\triangleright 1110110, 4, q_0 \\rangle$.\n$C_4 = \\langle \\triangleright 1111110, 4, q_1 \\rangle$ (pemisah diganti $1$, kepala tidak bergerak).\n$C_5 = \\langle \\triangleright 1111110, 5, q_1 \\rangle$, $C_6 = \\langle \\triangleright 1111110, 6, q_1 \\rangle$, $C_7 = \\langle \\triangleright 1111110, 7, q_1 \\rangle$ (kepala masuk ke petak $7$, petak kosong yang disediakan konfigurasi awal sesudah masukan).\n$C_8 = \\langle \\triangleright 1111110, 6, q_2 \\rangle$, $C_9 = \\langle \\triangleright 1111100, 6, q_2 \\rangle$.\nDi $C_9$, $q_2$ membaca $0$ dan $\\delta(q_2, 0)$ tidak terdefinisi, jadi mesin berhenti sesudah sembilan langkah. Keluarannya $11111 = 1^5$.",
+        "formula": "C_9 = \\langle \\triangleright 1111100, 6, q_2 \\rangle, \\qquad O = 1^5"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Mesin Penjumlah Benar untuk Semua n dan m",
+        "body": "Pengayaan. Pada masukan $1^n 0\\, 1^m$, keadaan $q_0$ melewati tepat $n$ coretan dan tiba di pemisah di petak $n + 1$, juga bila $n = 0$. Ia menulis $1$ di sana, sehingga petak $1$ sampai $n + m + 1$ berisi $1$ semua. Keadaan $q_1$ berjalan ke kanan sampai petak kosong pertama di $n + m + 2$, lalu mundur ke $n + m + 1$ dalam keadaan $q_2$, yang menghapus coretan di sana. Mesin berhenti dengan pita $\\triangleright\\, 1^{n+m}\\, 00$, jadi keluarannya $1^{n+m}$. Karena ini berlaku untuk setiap $n$ dan $m$, mesin itu menghitung $f(n, m) = n + m$.",
+        "formula": "\\triangleright\\, 1^n 0\\, 1^m \\leadsto \\triangleright\\, 1^{n+m}\\, 00"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menghitung Coretan Mesin 2x",
+        "body": "Pengayaan. Untuk masukan $1^x$ dengan $x \\ge 1$, setiap putaran $q_0$ sampai $q_5$ mengganti satu coretan masukan dengan $0$ sebagai tanda, menambah satu coretan di ujung kanan, lalu mengembalikan tanda itu menjadi $1$ sebelum pindah ke coretan berikutnya. Untuk coretan masukan terakhir, $q_4$ membaca tandanya sendiri ($0$), menulis kembali $1$, dan $q_6$ mengisi pemisah. Saat itu pita berisi $x$ coretan masukan, $1$ coretan di bekas pemisah, dan $x$ coretan salinan, jadi $2x + 1$ coretan berderet tanpa celah. $q_7$ berjalan ke ujung dan $q_8$ menghapus satu, sehingga tersisa $2x$. Untuk $x = 0$, $q_0$ langsung membaca $0$ dan mesin berhenti dengan keluaran kosong.",
+        "formula": "x + 1 + x - 1 = 2x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penelusuran Mesin Pemindah",
+        "body": "Pengayaan. Mesin pengganda pada masukan $1$ berhenti di $\\langle \\triangleright 0011, 2, q_0 \\rangle$. Dengan instruksi sambungan, mesin masuk ke $q_6$ dan berjalan ke kanan; $q_8$ menulis $\\triangleright$ di petak $5$, dan $q_9$ kembali ke awal blok. $q_{10}$ menghapus coretan di petak $3$; $q_{11}$ berjalan ke kiri sampai $\\triangleright$ di petak $0$; $q_{12}$ menulis $1$ di petak $1$. $q_{13}$ berjalan ke kanan, menemukan coretan di petak $4$, menghapusnya, dan $q_{11}$ kembali ke kiri sampai coretan di petak $1$; $q_{12}$ menulis $1$ di petak $2$. $q_{13}$ berjalan ke kanan sampai tanda di petak $5$, menghapusnya, dan mesin berhenti dalam $q_{14}$ dengan pita $\\triangleright 11000$. Seluruhnya dua puluh tiga langkah, dan keluarannya $11$.",
+        "formula": "\\langle \\triangleright 0011, 2, q_0 \\rangle \\leadsto \\langle \\triangleright 11000, 5, q_{14} \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Masukan Kosong dan Konfigurasi Awal",
+        "body": "Masukan kosong mewakili satu argumen $x = 0$. Menurut definisi, konfigurasi awalnya $\\langle \\triangleright \\frown I \\frown 0, 1, q_0 \\rangle$ dengan $I$ kosong, yaitu $\\langle \\triangleright 0, 1, q_0 \\rangle$: naskah selalu menambahkan satu $0$ sesudah masukan justru supaya petak $1$ ada walaupun masukannya kosong. Masukan $\\langle 0, 0 \\rangle$ bagi mesin dua argumen berbeda: untainya pemisah $0$ saja, jadi konfigurasi awalnya $\\langle \\triangleright 00, 1, q_0 \\rangle$. Untuk keluaran, keduanya sama: pita yang hanya berisi $\\triangleright$ dan petak kosong memberi keluaran kosong, yaitu $1^0$.",
+        "formula": "I \\text{ kosong}:\\; \\langle \\triangleright 0, 1, q_0 \\rangle, \\qquad I = 0:\\; \\langle \\triangleright 00, 1, q_0 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mesin Pengganda Lama sebagai Fungsi Parsial",
+        "body": "Pengayaan. Definisi fungsi parsial memungkinkan kita bertanya: kalau mesin pengganda yang lama tidak menghitung $2x$, ia menghitung fungsi parsial apa? Pada masukan kosong ia langsung berhenti dengan keluaran kosong $1^0$. Pada masukan $1^x$ dengan $x \\ge 1$, ia berhenti dengan keluaran $0^{x+1} 1^{2x}$, yang bukan satu blok coretan. Jadi ia menghitung fungsi $g$ dengan $g(0) = 0$ dan $g(x)$ tak terdefinisi untuk setiap $x \\ge 1$. Apa yang dihitung sebuah mesin ditentukan oleh definisi, bukan oleh niat perancangnya.",
+        "formula": "g(x) \\simeq \\begin{cases} 0 & x = 0 \\\\ \\text{tak terdefinisi} & x \\ge 1 \\end{cases}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Menelusuri Mesin 2x",
+        "body": "Telusuri konfigurasi-konfigurasi mesin $2x$ untuk masukan $11$. Berapa langkah sampai mesin berhenti, dan berapa kali keadaan $q_5$ dimasuki? Periksa bahwa pita akhirnya $\\triangleright\\, 1111\\, 0^j$ untuk suatu $j$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Penerus",
+        "body": "Rancang mesin Turing dengan abjad $\\{\\triangleright, 0, 1\\}$ yang menghitung fungsi penerus $f(x) = x + 1$. Ujilah rancanganmu pada $x = 0$, $x = 1$, dan $x = 3$. Berapa keadaan paling sedikit yang kamu perlukan?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Fungsi Parsial",
+        "body": "Rancang mesin Turing yang menghitung fungsi parsial $h(x) = 0$ bila $x$ genap dan $h(x)$ tak terdefinisi bila $x$ ganjil. Rancang dua versi: satu yang tidak berhenti pada masukan ganjil, dan satu yang berhenti tanpa keluaran berupa satu blok coretan. Mengapa keduanya sah menurut definisi?"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Unary Representation of Numbers}\n\n\\begin{explain}\nTuring machines work on sequences of symbols written on their tape.\nDepending on the alphabet a Turing machine uses, these sequences of\nsymbols can represent various inputs and outputs.  Of particular\ninterest, of course, are Turing machines which compute\n\\emph{arithmetical} functions, i.e., functions of natural numbers.  A\nsimple way to represent positive integers is by coding them as\nsequences of a single symbol~$\\TMstroke$.  If $n \\in \\Nat$, let\n$\\TMstroke^n$ be the empty sequence if $n = 0$, and otherwise the\nsequence consisting of exactly $n$ $\\TMstroke$'s.\n\\end{explain}\n\n\\begin{defn}[Computation]\nA Turing machine~$M$ \\emph{computes} the function $f\\colon \\Nat^k \\to \\Nat$ iff\n$M$~halts on input\n\\[\n\\TMstroke^{n_1} \\TMblank \\TMstroke^{n_2} \\TMblank \\dots \\TMblank \\TMstroke^{n_k}\n\\]\nwith output $\\TMstroke^{f(n_1, \\dots, n_k)}$.\n\\end{defn}\n\n\\begin{prob}\n  Give a definition for when a Turing machine~$M$ computes the\n  function $f\\colon \\Nat^k \\to \\Nat^m$.\n\\end{prob}\n\n\\begin{ex}\\ollabel{ex:adder}\n\\emph{Addition:}\nLet's build a machine that computes the function $f(n,m) = n + m$.\nThis requires a machine that starts with two blocks of $\\TMstroke$'s\nof length $n$ and~$m$ on the tape, and halts with one block consisting\nof $n+m$~$\\TMstroke$'s. The two input blocks of~$\\TMstroke$'s are\nseparated by a~$\\TMblank$, so one method would be to write a stroke on\nthe square containing the $\\TMblank$, and erase the last~$\\TMstroke$.\n\\begin{figure}\\[\n% (diagram keadaan tikz dihilangkan; lihat daftar instruksi di terjemahan)\n\\]\\caption{A machine computing $f(x,y) = x+y$}\n\\ollabel{fig:adder}\n\\end{figure}\n\\end{ex}\n\n\\begin{prob}\nTrace through the configurations of the machine from\n\\olref[tur][mac][una]{ex:adder} for input~$\\tuple{3,2}$. What happens\nif the machine computes $0+0$?\n\\end{prob}\n\n\\begin{explain}\nIn \\olref[rep]{ex:doubler}, we gave an example of a Turing machine\nthat takes as input a sequence of~$\\TMstroke$'s and halts with a sequence\nof twice as many~$\\TMstroke$'s on the tape---the doubler machine.\nHowever, because the output contains $\\TMblank$'s to the left of the\ndoubled block of~$\\TMstroke$'s, it does not actually compute the\nfunction $f(x) = 2x$, as you might have assumed. We'll describe two\nways of fixing that.\n\\end{explain}\n\n\\begin{ex}\nThe machine in \\olref{fig:doubler-disc} computes the function $f(x) =\n2x$. Instead of erasing the input and writing two $\\TMstroke$'s at the\nfar right for every $\\TMstroke$ in the input as the machine from\n\\olref[rep]{ex:doubler} does, this machine adds a single~$\\TMstroke$\nto the right for every~$\\TMstroke$ in the input. It has to keep track\nof where the input ends, so it leaves a~$\\TMblank$ between the input\nand the added strokes, which it fills with a~$\\TMstroke$ at the very\nend. And we have to ``remember'' where we are in the input, so we\ntemporarily replace a~$\\TMstroke$ in the input block by a~$\\TMblank$.\n  \\begin{figure}\n\\[\n% (diagram keadaan tikz dihilangkan; lihat daftar instruksi di terjemahan)\n\\]\n\\caption{A machine computing $f(x) = 2x$}\n\\ollabel{fig:doubler-disc}\n\\end{figure}\n\\end{ex}\n\n\\begin{ex}\\ollabel{ex:mover}\nA second possibility for computing $f(x) = 2x$ is to keep the original\ndoubler machine, but add states and instructions at the end which move\nthe doubled block of strokes to the far left of the tape.  The machine\nin \\olref{fig:mover} does just this last part: started on a tape\nconsisting of a block of~$\\TMblank$'s followed by a block\nof~$\\TMstroke$'s (and the head positioned anywhere in the block\nof~$\\TMblank$'s), it erases the $\\TMstroke$'s one at a time and writes\nthem at the beginning of the tape. In order to be able to tell when it\nis done, it first marks the end of the block of $\\TMstroke$'s with\na~$\\TMendtape$ symbol, which gets deleted at the end. We've started\nnumbering the states at~$q_6$, so they can be added to the doubler\nmachine. All you'll need is an additional instruction $\\delta(q_0,\n\\TMblank) = \\tuple{q_6,\\TMblank,\\TMstay}$, i.e., an arrow from~$q_0$\nto~$q_6$ labelled~$\\TMtrans{\\TMblank}{\\TMblank}{\\TMstay}$. (There is\none subtle problem: the resulting machine does not work for\ninput~$x=0$. We'll leave this as an exercise.)\n\\begin{figure}\n  \\[\n  % (diagram keadaan tikz dihilangkan; lihat daftar instruksi di terjemahan)\n  \\]\n  \\caption{Moving a block of $\\TMstroke$'s to the left}\n  \\ollabel{fig:mover}\n\\end{figure}\n\\end{ex}\n\n\\begin{prob}\nIn \\olref[tur][mac][una]{ex:mover} we described a machine consisting\nof a combination of the doubler machine from\n\\olref[tur][mac][rep]{ex:doubler} and the mover machine from\n\\olref[tur][mac][una]{fig:mover}. What happens if you start this\ncombined machine on input~$x=0$, i.e., on an empty tape?  How would\nyou fix the machine so that in this case the machine halts with\noutput~$2x=0$? (You should be able to do this by adding one state and\none transition.)\n\\end{prob}\n\n\\begin{prob}\n\\emph{Subtraction:} Design a Turing machine that when given an input\nof two non-empty strings of strokes of length $n$ and~$m$, where $n >\nm$, computes the function $f(n,m) = n - m$.\n\\end{prob}\n\n\\begin{prob}\n\\emph{Equality:} Design a Turing machine to compute the following function:\n\\[\n\\fn{equality}(n,m) = \n\\begin{cases}\n  \\text{1} & \\text{if~$n = m$} \\\\\n  \\text{0} & \\text{if~$n \\neq m$}\n\\end{cases}\n\\]\nwhere~$n$ and~$m \\in \\PosInt$.\n\\end{prob}\n\n\\begin{prob}\nDesign a Turing machine to compute the function $\\min(x,y)$ where $x$\nand $y$ are positive integers represented on the tape by strings of\n$\\TMstroke$'s separated by a $\\TMblank$. You may use additional\nsymbols in the alphabet of the machine.\n\nThe function $\\min$ selects the smallest value from its arguments, so\n$\\min(3,5)=3$, $\\min(20,16)=16$, and $\\min(4,4)=4$, and so on.\n\\end{prob}\n\n\\begin{defn}\n  A Turing machine~$M$ computes the partial function $f\\colon \\Nat^k\n  \\pto \\Nat$ iff, \n  \\begin{enumerate}\n    \\item $M$ halts on input $\\TMstroke^{n_1}\\concat\\TMblank\\concat\n    \\dots \\concat\\TMblank\\concat\\TMstroke^{n_k}$ with output $\\TMstroke^{m}$ if $f(n_1, \\dots, n_k) = m$.\n    \\item $M$ does not halt at all, or halts without an output that is a\n    single block of~$\\TMstroke$'s if $f(n_1, \\dots, n_k)$ is undefined.\n  \\end{enumerate}\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "Unary Representation",
+        "text": "Turing machines computing arithmetical functions need a way to represent numbers on the tape. A simple way is to code n as a sequence of n strokes, with the empty sequence for n = 0.",
+        "formula": "1^n"
+      },
+      {
+        "heading": "Computation",
+        "text": "A Turing machine M computes f: ℕᵏ → ℕ iff M halts on input consisting of the blocks for n₁, …, nₖ separated by single blanks, with output the block of f(n₁, …, nₖ) strokes.",
+        "formula": "1^{n_1} 0 \\cdots 0\\, 1^{n_k} \\leadsto 1^{f(\\vec n)}"
+      },
+      {
+        "heading": "Addition, Doubling, Moving",
+        "text": "An adder writes a stroke on the separating blank and erases the last stroke. The doubler from before leaves blanks to the left of its output, so it does not compute 2x; it is fixed either by a machine that adds one stroke per input stroke, or by appending a mover that shifts the block to the left end (which fails for x = 0).",
+        "formula": "\\delta(q_0, 0) = \\langle q_6, 0, N \\rangle"
+      },
+      {
+        "heading": "Partial Functions",
+        "text": "M computes a partial function f iff it halts with output 1ᵐ when f(n₁, …, nₖ) = m, and either does not halt at all or halts without an output that is a single block of strokes when f is undefined there.",
+        "formula": "f\\colon \\mathbb{N}^k \\rightharpoonup \\mathbb{N}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1694 @@
+{
+  "sectionId": "tur-mac-var",
+  "slug": "varian-mesin-turing",
+  "partSlug": "mesin-turing",
+  "chapterSlug": "komputasi-mesin-turing",
+  "title": "Lintasan Boleh Beda, Permainannya Sama",
+  "originalTitle": "Variants of Turing Machines",
+  "texPath": "content/turing-machines/machines-computations/variants.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/turing-machines/machines-computations/variants.tex",
+  "concepts": [
+    {
+      "id": "var-recall-defn",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Definisi Mesin Turing Kita",
+      "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+      "summary": "Di bagian Mesin Turing, sebuah mesin $M$ adalah rangkap empat $\\langle Q, \\Sigma, q_0, \\delta \\rangle$: himpunan keadaan $Q$ yang berhingga, abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0$, dan fungsi transisi parsial $\\delta$. Pitanya tak berujung hanya ke kanan, petak paling kiri ditandai $\\triangleright$, dan mesin berhenti tepat ketika $\\delta(q, \\sigma)$ tak terdefinisi untuk keadaan dan simbol yang sedang dihadapinya.",
+      "connectionNote": "Si Gacuk, kereta engklek rakitan Laras di Pandes, persis seperti ini: satu lintasan berpetak yang dimulai dari sebuah pathok kayu, satu kepala yang meletakkan atau mengangkat kerikil, dan papan aturan yang kadang tak punya aturan untuk keadaan tertentu."
+    },
+    {
+      "id": "var-many-definitions",
+      "kind": "Penjelasan",
+      "label": "Banyak Cara Mendefinisikan Mesin Turing",
+      "summary": "Naskah membuka bagian ini dengan pengakuan: sebenarnya ada banyak cara yang mungkin untuk mendefinisikan mesin Turing, dan definisi kita hanyalah salah satunya. Dalam beberapa hal definisi kita lebih longgar daripada definisi lain, dalam hal lain lebih ketat. Bagian ini mendaftar perbedaan-perbedaan itu, lalu menyatakan fakta yang mengejutkan: tak satu pun perbedaan itu mengubah fungsi mana yang terhitung-Turing.",
+      "connectionNote": "Pola engklek berbeda dari kampung ke kampung, tetapi semua anak tahu bahwa yang dimainkan tetap engklek. Mbah Harjo menyebut mesin-mesin itu saudara."
+    },
+    {
+      "id": "var-liberal-alphabet",
+      "kind": "Penjelasan",
+      "label": "Lebih Longgar: Abjad Berhingga Sembarang",
+      "formula": "\\Sigma \\text{ berhingga sembarang} \\quad \\text{vs} \\quad \\Sigma = \\{1, 0\\}",
+      "summary": "Definisi kita mengizinkan abjad pita berhingga apa pun, asal memuat $\\triangleright$ dan $0$. Naskah mencatat bahwa definisi yang lebih ketat mungkin hanya mengizinkan dua simbol pita, yaitu $1$ dan $0$. Mesin kita boleh punya simbol penanda tambahan sebanyak yang ia perlukan; mesin versi ketat harus menyampaikan segalanya dengan coretan dan kosong saja.",
+      "connectionNote": "Si Gacuk boleh memakai kerikil, manik, biji sawo kecik, dan pathok kecil. Versi paling hemat hanya boleh memakai kerikil dan petak kosong."
+    },
+    {
+      "id": "var-liberal-write-move",
+      "kind": "Penjelasan",
+      "label": "Lebih Longgar: Menulis Sambil Bergerak",
+      "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle",
+      "summary": "Dalam definisi kita satu instruksi melakukan dua hal sekaligus: menulis simbol $\\sigma'$ ke petak yang sedang dibaca dan menggeser kepala ke arah $D$. Naskah mencatat bahwa definisi lain hanya mengizinkan salah satunya dalam satu langkah, menulis atau bergerak. Kita juga mengizinkan menulis tanpa bergerak, lewat instruksi $N$; definisi lain meniadakan instruksi $N$ itu.",
+      "connectionNote": "Lengan Si Gacuk meletakkan kerikil sambil keretanya melompat. Si Dakon milik Sekar hanya bisa meletakkan atau melompat, bergantian."
+    },
+    {
+      "id": "var-restrictive-tape",
+      "kind": "Penjelasan",
+      "label": "Lebih Ketat: Pita Satu Arah dan Satu Pita",
+      "summary": "Dalam hal lain definisi kita lebih ketat. Kita menganggap pita tak berujung hanya ke satu arah; definisi lain mengizinkan pita yang tak berujung ke kiri maupun ke kanan. Orang bahkan bisa mengizinkan sembarang banyak pita yang terpisah, atau kisi petak yang tak berhingga. Mesin kita hanya punya satu pita, satu kepala, dan satu ujung kiri.",
+      "connectionNote": "Lintasan Si Gacuk mulai di pathok dekat gapura dan memanjang ke arah sawah. Si Dakon punya dua lajur seperti papan dakon, dan keduanya memanjang ke dua arah dari lumbung tengah."
+    },
+    {
+      "id": "var-nondeterministic",
+      "kind": "Definisi",
+      "label": "Mesin Turing Non-deterministik",
+      "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle \\quad \\text{dan} \\quad \\langle q, \\sigma, q'', \\sigma'', D' \\rangle",
+      "summary": "Kita menyatakan himpunan instruksi dengan fungsi transisi $\\delta$, sehingga $\\delta(q, \\sigma)$ menentukan simbol baru, keadaan baru, dan posisi kepala yang baru secara tunggal. Bila himpunan instruksi dibolehkan berupa relasi antara pasangan $\\langle q, \\sigma \\rangle$ dan rangkap tiga $\\langle q', \\sigma', D \\rangle$, tindakan mesin mungkin tidak ditentukan secara tunggal: relasi itu bisa memuat $\\langle q, \\sigma, q', \\sigma', D \\rangle$ sekaligus $\\langle q, \\sigma, q'', \\sigma'', D' \\rangle$. Mesin seperti itu disebut mesin Turing non-deterministik.",
+      "connectionNote": "Dalam engklek boleh pilih karangan Bagus, di petak tertentu pemain boleh melompat ke salah satu dari dua petak. Aturannya tak lagi menunjuk satu langkah saja."
+    },
+    {
+      "id": "var-complexity",
+      "kind": "Penjelasan",
+      "label": "Peran Mesin Non-deterministik dalam Teori Kompleksitas",
+      "summary": "Naskah mencatat bahwa mesin non-deterministik memainkan peran penting dalam teori kompleksitas komputasi, cabang ilmu yang bertanya bukan hanya apakah sesuatu bisa dihitung, tetapi berapa banyak langkah atau ruang yang diperlukan. Pengayaan: kelas NP, misalnya, adalah himpunan masalah yang bisa diputuskan mesin non-deterministik dalam banyak langkah yang dibatasi polinomial, dan pertanyaan apakah P sama dengan NP masih terbuka.",
+      "connectionNote": "Sekar berkata engklek boleh pilih tidak membuat Si Dakon bisa mengerjakan soal baru. Yang mungkin berubah hanya berapa lama soal itu dikerjakan."
+    },
+    {
+      "id": "var-halting-convention",
+      "kind": "Penjelasan",
+      "label": "Konvensi Berhenti: Tak Terdefinisi atau Keadaan Khusus",
+      "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\quad \\text{vs} \\quad q = h",
+      "summary": "Kita berkata mesin berhenti bila fungsi transisinya tak terdefinisi untuk keadaan dan simbol saat itu. Definisi lain mengharuskan mesin berada di keadaan berhenti khusus yang ditetapkan, misalnya $h$. Di bagian Keadaan Berhenti sudah dijelaskan mengapa mengharuskan keadaan berhenti khusus bukanlah batasan yang memengaruhi apa yang dapat dihitung mesin Turing.",
+      "connectionNote": "Lampu kitiran di Menara Berhenti menyala begitu mesin tak punya aturan lagi. Si Dakon menyalakannya dengan cara lain: ia harus masuk ke satu kitiran khusus."
+    },
+    {
+      "id": "var-fall-off",
+      "kind": "Penjelasan",
+      "label": "Jatuh dari Ujung Kiri: Diam atau Berhenti",
+      "formula": "D = L,\\ m = 0 \\implies m' = 0",
+      "summary": "Karena pita kita tak berujung hanya ke satu arah, ada kasus ketika mesin tidak dapat melaksanakan instruksi dengan semestinya: ia membaca petak paling kiri dan seharusnya bergerak ke kiri. Menurut definisi kita, ia sekadar diam di tempat alih-alih jatuh, sesuai aturan konfigurasi bahwa $D = L$ dengan $m = 0$ memberi $m' = 0$. Kita bisa saja mendefinisikannya sehingga mesin berhenti bila itu terjadi. Naskah menyatakan definisi itu juga setara.",
+      "connectionNote": "Si Gacuk yang diperintah melompat ke kiri dari pathok hanya mentok dan tetap di petak nol. Dalam engklek sungguhan, keluar garis berarti giliranmu berhenti."
+    },
+    {
+      "id": "var-fall-sim",
+      "kind": "Proposisi",
+      "label": "Menyimulasikan Mesin yang Berhenti Saat Jatuh",
+      "formula": "\\text{hapus setiap } \\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle",
+      "summary": "Kita dapat menyimulasikan perilaku mesin Turing yang berhenti ketika mencoba bergerak ke kiri dari petak $0$: hapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$. Maka alih-alih mencoba bergerak ke kiri di $\\triangleright$, mesin berhenti, karena untuk pasangan itu tak ada lagi instruksi.",
+      "connectionNote": "Laras mencabut setiap kartu aturan yang berbunyi 'di pathok, lompat ke kiri'. Begitu Si Gacuk tiba di pathok dengan keadaan itu, papan aturannya kosong dan lampu menara menyala."
+    },
+    {
+      "id": "var-fall-footnote",
+      "kind": "Penjelasan",
+      "label": "Catatan Kaki: Penanda Ujung di Tengah Pita",
+      "formula": "\\triangleright' \\in \\Sigma",
+      "summary": "Naskah mengakui dalam catatan kaki bahwa cara tadi tidak sepenuhnya berhasil: tak ada yang melarang kita menulis dan membaca $\\triangleright$ di petak selain petak $0$, seperti mesin pemindah di bagian Bilangan Unar yang menandai ujung blok coretan dengan $\\triangleright$. Menghapus transisi tadi akan membuat mesin berhenti di tengah pita, padahal di sana bergerak ke kiri sah. Jalan keluarnya: tambahkan simbol kedua $\\triangleright'$ yang dipakai untuk keperluan semacam itu.",
+      "connectionNote": "Program pemindah Laras menancapkan pathok kecil di tengah lintasan sebagai tanda. Bagus yang melihatnya, dan Laras mengganti pathok tengah itu dengan pathok bercat nila."
+    },
+    {
+      "id": "var-binary",
+      "kind": "Penjelasan",
+      "label": "Representasi Unar atau Biner",
+      "formula": "6: \\quad 111111 \\ (\\text{unar}) \\quad \\text{vs} \\quad 110 \\ (\\text{biner})",
+      "summary": "Ada juga cara berbeda untuk menyatakan bilangan, dan karena itu fungsi masukan-keluaran yang dihitung mesin Turing. Kita memakai representasi unar: $n$ dinyatakan dengan $n$ buah $1$. Kita juga bisa memakai representasi biner. Naskah mencatat bahwa ini memerlukan dua simbol selain $0$ dan $\\triangleright$. Alasannya (penjelasan kita): $0$ sudah menjadi simbol kosong dan $\\triangleright$ penanda ujung, sedangkan angka biner $0$ dan $1$ perlu dua tanda yang tak kosong.",
+      "connectionNote": "Mbah Harjo menghitung dengan kerikil, satu kerikil satu biji. Sekar memakai manik dua warna, merah soga dan biru nila, di samping petak kosong dan pathok."
+    },
+    {
+      "id": "var-main-fact",
+      "kind": "Proposisi",
+      "label": "Fakta Inti: Semua Varian Sama Kuat",
+      "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff f \\text{ terhitung-Turing menurut semuanya}",
+      "summary": "Inilah fakta yang menarik: tak satu pun variasi tadi berpengaruh terhadap fungsi mana yang terhitung-Turing. Bila sebuah fungsi terhitung-Turing menurut satu definisi, ia terhitung-Turing menurut semua definisi itu. Naskah sengaja tidak memeriksa rinciannya untuk setiap variasi, dan hanya memberi satu contoh garis besar.",
+      "connectionNote": "Papan Soal di festival dolanan bisa dikerjakan seluruhnya oleh Si Gacuk dan seluruhnya oleh Si Dakon. Tak ada satu soal pun yang hanya bisa dikerjakan salah satunya."
+    },
+    {
+      "id": "var-simulation",
+      "kind": "Penjelasan",
+      "label": "Simulasi: Menerjemahkan Program",
+      "summary": "Alasan kesetaraan, secara kasar, adalah simulasi: mesin Turing dengan satu pita yang tak berujung ke satu arah dapat menyimulasikan banyak pita atau pita yang tak berujung ke dua arah. Dengan keadaan dan instruksi tambahan, program untuk mesin berpita banyak atau berpita dua arah dapat diterjemahkan menjadi program untuk mesin berpita tunggal satu arah. Jadi mengizinkan pita dua arah atau banyak pita tidak menambah daya komputasi.",
+      "connectionNote": "Laras tidak membeli lajur kedua untuk Si Gacuk. Ia menambah kitiran dan aturan sampai Si Gacuk menirukan setiap langkah Si Dakon."
+    },
+    {
+      "id": "var-interleave",
+      "kind": "Definisi",
+      "label": "Petak Genap dan Petak Ganjil",
+      "formula": "\\text{pita 1, petak } j \\ \\mapsto\\ 2j, \\qquad \\text{pita 2, petak } j \\ \\mapsto\\ 2j + 1",
+      "summary": "Mesin hasil terjemahan dapat memakai petak genap untuk petak-petak pita $1$ dan petak ganjil untuk petak-petak pita $2$. Rumus pemetaan di atas adalah cara eksplisit menuliskan gagasan naskah itu (pengayaan): isi petak $j$ pita pertama disimpan di petak $2j$, isi petak $j$ pita kedua di petak $2j + 1$. Kedua pita tersimpan utuh, berselang-seling, di satu pita saja.",
+      "connectionNote": "Bagus membagi satu baris lubang dakon dengan kakaknya: satu lubang untukku, satu untuk Mbak, begitu seterusnya. Dua baris papan dakon muat di satu baris."
+    },
+    {
+      "id": "var-fold",
+      "kind": "Definisi",
+      "label": "Melipat Pita Dua Arah",
+      "formula": "i \\mapsto \\begin{cases} 2i & \\text{bila } i \\ge 0 \\\\ -2i - 1 & \\text{bila } i < 0 \\end{cases}",
+      "summary": "Untuk pita yang tak berujung ke dua arah, petak-petaknya bisa diberi nomor bilangan bulat $\\dots, -2, -1, 0, 1, 2, \\dots$. Naskah menyimpan petak positif di petak genap dan petak negatif di petak ganjil. Rumus di atas (pengayaan) adalah salah satu cara eksplisit: petak $i \\ge 0$ ke petak $2i$, petak $i < 0$ ke petak $-2i - 1$. Setiap petak pita dua arah mendapat tepat satu petak di pita satu arah.",
+      "connectionNote": "Lintasan Si Dakon yang memanjang ke dua arah dari lumbung tengah dilipat Laras seperti tikar: sisi kanan jatuh ke petak genap, sisi kiri ke petak ganjil."
+    },
+    {
+      "id": "var-interleave-example",
+      "kind": "Contoh",
+      "label": "Dua Pita Dirajut Menjadi Satu",
+      "formula": "1\\,1\\,0 \\ \\text{dan} \\ 1\\,0\\,1 \\ \\leadsto\\ 1\\,1\\,1\\,0\\,0\\,1",
+      "summary": "Pengayaan. Misalkan petak $0, 1, 2$ pita pertama berisi $1, 1, 0$ dan petak $0, 1, 2$ pita kedua berisi $1, 0, 1$. Menurut aturan genap-ganjil, petak $0$ sampai $5$ pita tunggal berisi $1, 1, 1, 0, 0, 1$: petak genap $0, 2, 4$ membawa $1, 1, 0$ dari pita pertama, petak ganjil $1, 3, 5$ membawa $1, 0, 1$ dari pita kedua. Membaca petak genap saja mengembalikan pita pertama.",
+      "connectionNote": "Di papan bambu bengkel, Laras menyusun kerikil di lajur atas dan bawah papan dakon, lalu memindahkannya satu per satu ke lintasan tunggal Si Gacuk."
+    },
+    {
+      "id": "var-heads",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengingat Posisi Dua Kepala",
+      "summary": "Pengayaan, di luar rincian naskah. Mesin dua pita punya dua kepala yang bisa berada di tempat berbeda. Mesin tunggal yang menirunya bisa memperluas abjad dengan versi bertanda setiap simbol, misalnya $\\hat{1}$ dan $\\hat{0}$, untuk menandai petak tempat kepala tiruan berada. Satu langkah mesin dua pita lalu ditiru dengan menyapu pita untuk membaca kedua tanda, menentukan instruksinya, lalu menyapu lagi untuk menulis dan memindahkan tanda. Bergerak satu petak di pita tiruan berarti bergeser dua petak di pita tunggal.",
+      "connectionNote": "Si Gacuk menaruh gacuk kecil berwarna emas di samping kerikil yang sedang dibaca kepala tiruan, satu di lajur genap dan satu di lajur ganjil."
+    },
+    {
+      "id": "var-cost",
+      "kind": "Penjelasan",
+      "label": "Sama Kuat Tidak Berarti Sama Cepat",
+      "summary": "Kesetaraan dalam naskah menyangkut fungsi mana yang terhitung, bukan berapa langkah yang diperlukan. Pengayaan: simulasi bisa memerlukan jauh lebih banyak langkah, karena satu langkah mesin dua pita ditiru dengan menyapu pita bolak-balik. Pertanyaan tentang langkah dan ruang adalah wilayah teori kompleksitas, tempat mesin non-deterministik juga berperan penting.",
+      "connectionNote": "Pada demonstrasi pagi, Si Dakon selesai lebih dulu dan Si Gacuk menyusul jauh kemudian. Lampu menara keduanya menyala, dan hasil di lintasan sama."
+    },
+    {
+      "id": "var-grid",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Kisi Petak yang Tak Berhingga",
+      "formula": "\\langle i, j \\rangle \\mapsto \\frac{(i + j)(i + j + 1)}{2} + j",
+      "summary": "Naskah menyebut kemungkinan kisi petak tak berhingga tanpa merincinya. Pengayaan: petak-petak kisi $\\mathbb{N} \\times \\mathbb{N}$ bisa dibariskan di satu pita satu arah dengan fungsi pasangan Cantor di atas, yang sudah kamu kenal dari Teori Himpunan Naif sebagai bukti bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang. Bergerak ke atas atau ke bawah di kisi lalu berarti menghitung nomor petak baru, pekerjaan yang lambat tetapi mekanis.",
+      "connectionNote": "Sekar ingin membuat Si Gobak, mesin di atas petak gobak sodor yang tak berujung ke segala arah. Laras sudah tahu akhir ceritanya: Si Gacuk bisa menirunya juga."
+    },
+    {
+      "id": "var-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menyandingkan Varian",
+      "summary": "Untuk setiap varian berikut, tentukan apakah definisi kita lebih longgar atau lebih ketat dibandingkan varian itu, dan sebutkan apa kata naskah tentang daya komputasinya: (a) abjad hanya $\\{1, 0\\}$; (b) menulis atau bergerak, tidak keduanya; (c) tanpa instruksi $N$; (d) pita dua arah; (e) tiga pita; (f) relasi transisi; (g) keadaan berhenti khusus; (h) berhenti saat jatuh dari petak $0$; (i) bilangan biner.",
+      "connectionNote": "Bu Ning menempelkan sembilan kartu bergambar di Papan Soal festival, satu untuk setiap varian, dan meminta anak-anak menyusunnya di dua keranjang: lebih longgar dan lebih ketat."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Mesin Turing · Bab 31 · Topik 09",
+    "headline": "Si Gacuk dan Si Dakon Sama Kuat",
+    "subheadline": "Di Kampung Dolanan Pandes, Bantul, pola engklek berbeda dari gang ke gang, tetapi semua anak memainkan permainan yang sama. Bagian ini menyandingkan berbagai cara mendefinisikan mesin Turing, satu pita atau dua, satu arah atau dua arah, fungsi transisi atau relasi, unar atau biner, lalu memperlihatkan mengapa semuanya menghitung fungsi yang sama. Sesudahnya kamu bisa menyimulasikan dua pita dengan petak genap dan ganjil satu pita.",
+    "heroImage": "/images/varian-mesin-turing/hero.webp",
+    "takeaways": [
+      {
+        "title": "Definisi kita hanya salah satu",
+        "detail": "Mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ dengan satu pita satu arah dan fungsi transisi parsial $\\delta$ hanyalah satu dari banyak definisi mesin Turing. Dalam beberapa hal ia lebih longgar, dalam hal lain lebih ketat."
+      },
+      {
+        "title": "Lebih longgar di tiga hal",
+        "detail": "Kita mengizinkan abjad berhingga sembarang (bukan hanya $1$ dan $0$), menulis sambil bergerak dalam satu langkah, dan instruksi $N$ untuk menulis tanpa bergerak."
+      },
+      {
+        "title": "Lebih ketat di tiga hal",
+        "detail": "Pita kita tak berujung hanya ke satu arah, hanya ada satu pita, dan instruksinya berupa fungsi. Definisi lain mengizinkan pita dua arah, banyak pita atau kisi tak berhingga, dan relasi transisi yang melahirkan mesin non-deterministik."
+      },
+      {
+        "title": "Konvensi yang tak mengubah apa pun",
+        "detail": "Berhenti karena $\\delta$ tak terdefinisi atau karena masuk keadaan $h$; diam atau berhenti saat jatuh dari petak $0$; bilangan unar atau biner. Semuanya pilihan, bukan perbedaan daya."
+      },
+      {
+        "title": "Fakta inti",
+        "detail": "Tak satu pun variasi ini berpengaruh terhadap fungsi mana yang terhitung-Turing. Bila $f$ terhitung-Turing menurut satu definisi, $f$ terhitung-Turing menurut semuanya."
+      },
+      {
+        "title": "Petak genap dan ganjil",
+        "detail": "Mesin satu pita satu arah meniru dua pita dengan menyimpan pita $1$ di petak genap dan pita $2$ di petak ganjil. Pita dua arah ditiru dengan cara yang sama: petak positif di petak genap, petak negatif di petak ganjil."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Engklek yang Tak Pernah Sama Polanya",
+      "body": "Di lorong-lorong Kampung Dolanan Pandes, di selatan Kota Yogyakarta, anak-anak menggambar petak engklek di tanah dengan pecahan genting. Di satu gang polanya lurus memanjang, di gang sebelah bercabang seperti sayap, di gang lain lagi ada petak istirahat di ujungnya. Gacuknya pun berbeda: pecahan genting, tutup botol, atau batu pipih dari kali.\nTetapi tak seorang anak pun bingung. Lempar gacuk, lompati petaknya, jangan injak garis, ambil gacuk di jalan pulang. Bentuk lintasannya boleh macam-macam; permainannya sama.\nBagian ini membawa pengamatan itu ke mesin Turing. Ada banyak cara mendefinisikan mesin pita: satu pita atau dua, satu arah atau dua arah, satu instruksi pasti atau beberapa pilihan. Naskah menyatakan fakta yang menenangkan: semua definisi itu menghitung fungsi yang persis sama."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: dua pita terpisah ↔ satu pita dengan petak genap dan ganjil",
+      "initialTex": "\\text{pita 1: } 1\\,1\\,0 \\qquad \\text{pita 2: } 1\\,0\\,1",
+      "swappedTex": "\\text{pita tunggal: } \\underbrace{1}_{0}\\,\\underbrace{1}_{1}\\,\\underbrace{1}_{2}\\,\\underbrace{0}_{3}\\,\\underbrace{0}_{4}\\,\\underbrace{1}_{5} \\qquad (\\text{genap: pita 1, ganjil: pita 2})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Dolanan Pandes, Bantul",
+        "title": "Lorong Engklek di Pandes",
+        "analogy": "Pandes adalah kampung di Panggungharjo, Sewon, Bantul, yang dikenal sebagai kampung dolanan. Simbah-simbahnya masih membuat othok-othok dari bambu dan kayu, kitiran kertas, dan wayang kertas. Mbah Harjo salah satunya. Di lorong depan rumahnya, cucunya, Laras, membangun Benteng Pita: lintasan engklek panjang berpetak yang dimulai dari sebuah pathok kayu dan terus memanjang ke arah sawah, dengan rel kayu di sampingnya tempat sebuah kereta kecil berjalan petak demi petak.",
+        "explanation": "Ini bagian kesembilan bab Komputasi Mesin Turing. Sejauh ini kita sudah mendefinisikan mesin Turing, mengikuti konfigurasi dan komputasinya, menghitung fungsi dengan bilangan unar, membahas keadaan berhenti, mesin berdisiplin, dan cara menggabungkan mesin. Semua itu memakai satu definisi tertentu.\nNaskah kini mengajak kita mundur selangkah. Definisi kita hanyalah salah satu dari banyak definisi yang mungkin. Pertanyaannya: apakah pilihan itu memengaruhi fungsi mana yang bisa dihitung? Jawabannya tidak, dan bagian ini menjelaskan mengapa.",
+        "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff f \\text{ terhitung-Turing menurut semuanya}",
+        "formulaCaption": "Fakta inti bagian ini. Di akhir topik, setiap variannya akan terasa akrab.",
+        "image": "/images/varian-mesin-turing/hero.webp",
+        "imageCaption": "Senja di Kampung Dolanan Pandes: lintasan engklek panjang di lorong kampung, kereta gacuk dari bambu dan kuningan di atas rel kayu, Menara Berhenti dengan lampu kitiran di ujung lorong, dan petak-petak yang terus memanjang ke kabut di atas sawah."
+      },
+      {
+        "id": "sec-recap-def",
+        "badge": "Ingatan · Definisi Kita",
+        "title": "Empat Bekal Si Gacuk",
+        "analogy": "Si Gacuk, kereta rakitan Laras, punya empat bekal. Ada beberapa kitiran kecil berwarna di atapnya; satu yang berputar menandai keadaannya. Ada sekantong benda yang boleh diletakkan di petak: kerikil, pathok kecil, dan tentu saja petak kosong. Ada satu kitiran yang selalu berputar lebih dulu ketika kereta dinyalakan. Dan ada papan aturan bambu: untuk setiap warna kitiran dan setiap benda di petak, paling banyak satu aturan.",
+        "explanation": "Di bagian Mesin Turing, sebuah mesin Turing $M$ adalah rangkap empat $\\langle Q, \\Sigma, q_0, \\delta \\rangle$: himpunan keadaan $Q$ yang berhingga, abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$, keadaan awal $q_0 \\in Q$, dan himpunan instruksi berhingga berupa fungsi parsial $\\delta$.\nKata parsial penting: $\\delta(q, \\sigma)$ boleh tak terdefinisi. Bila terdefinisi, nilainya rangkap tiga $\\langle q', \\sigma', D \\rangle$: keadaan baru, simbol yang ditulis, dan arah gerak $D \\in \\{L, R, N\\}$.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle, \\qquad \\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "formulaCaption": "Definisi yang akan kita bandingkan dengan saudara-saudaranya."
+      },
+      {
+        "id": "sec-recap-tape",
+        "badge": "Ingatan · Pita Satu Arah",
+        "title": "Pathok di Ujung Kiri",
+        "analogy": "Lintasan Si Gacuk tidak punya ujung ke arah sawah, tetapi punya awal yang jelas: sebuah pathok kayu jati yang ditanam di petak pertama dekat gapura. Kalau aturan menyuruh Si Gacuk melompat ke kiri ketika ia sudah di pathok, roda keretanya hanya mentok pada bantalan rel, dan ia tetap di petak itu.",
+        "explanation": "Kita menganggap pita tak berujung hanya ke satu arah. Karena itu petak paling kiri ditandai simbol khusus $\\triangleright$ supaya program bisa tahu kapan ia hampir keluar dari pita. Petak-petak dinomori $0, 1, 2, \\dots$ dari kiri.\nMenurut definisi konfigurasi, bila kepala berada di petak $m$ dan instruksinya $D = L$, maka posisi baru $m' = m - 1$ bila $m > 0$, dan $m' = 0$ bila $m = 0$. Jadi mesin kita tidak pernah jatuh; ia diam di petak $0$.",
+        "formula": "D = L: \\quad m' = \\begin{cases} m - 1 & \\text{bila } m > 0 \\\\ 0 & \\text{bila } m = 0 \\end{cases}",
+        "formulaCaption": "Aturan yang membuat mesin kita mentok, bukan jatuh, di ujung kiri."
+      },
+      {
+        "id": "sec-recap-compute",
+        "badge": "Ingatan · Menghitung Fungsi",
+        "title": "Kerikil Masuk, Kerikil Keluar",
+        "analogy": "Untuk soal menjumlahkan, Bu Ning, pengurus kampung dolanan, menaruh dua tumpukan kerikil di lintasan: tiga kerikil, satu petak kosong, dua kerikil. Si Gacuk bekerja, lalu berhenti. Kalau yang tersisa di lintasan sesudah pathok adalah lima kerikil berderet, soal itu dikerjakan dengan benar.",
+        "explanation": "Di bagian Bilangan Unar, mesin $M$ menghitung fungsi $f\\colon \\mathbb{N}^k \\to \\mathbb{N}$ bila $M$ berhenti pada masukan $1^{n_1} 0 1^{n_2} 0 \\dots 0 1^{n_k}$ dengan keluaran $1^{f(n_1, \\dots, n_k)}$. Bilangan $n$ ditulis sebagai $n$ buah coretan $1$; simbol $0$ adalah kosong.\nFungsi yang dihitung oleh suatu mesin Turing dengan cara ini disebut terhitung-Turing. Inilah gagasan yang akan kita uji: apakah kumpulan fungsi terhitung-Turing berubah bila definisi mesinnya diubah?",
+        "formula": "1^{n_1}\\, 0\\, 1^{n_2}\\, 0 \\cdots 0\\, 1^{n_k} \\quad \\leadsto \\quad 1^{f(n_1, \\dots, n_k)}",
+        "formulaCaption": "Masukan unar di kiri, keluaran unar di kanan."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Gagasan · Banyak Definisi",
+        "title": "Pola Engklek dari Kampung ke Kampung",
+        "analogy": "Mbah Harjo pernah melihat anak-anak bermain engklek di banyak tempat. Di satu kampung petaknya lurus seperti tangga, di kampung lain bercabang seperti pesawat, di tempat lain lagi ada petak bundar di ujungnya. \"Bentuknya macam-macam,\" katanya, \"tapi tak ada anak yang bilang itu bukan engklek.\"",
+        "explanation": "Naskah membuka bagian ini dengan kalimat yang jujur: sebenarnya ada banyak cara yang mungkin untuk mendefinisikan mesin Turing, dan definisi kita hanyalah salah satunya.\nPerbedaannya bisa ke dua arah. Dalam beberapa hal definisi kita lebih longgar: ia mengizinkan hal-hal yang dilarang definisi lain. Dalam hal lain definisi kita lebih ketat: ia melarang hal-hal yang diizinkan definisi lain. Beberapa bagian berikut mendaftarnya satu per satu, sebelum kita sampai pada fakta yang menyatukan semuanya.",
+        "formula": "\\text{lebih longgar} \\quad \\longleftarrow \\quad M = \\langle Q, \\Sigma, q_0, \\delta \\rangle \\quad \\longrightarrow \\quad \\text{lebih ketat}",
+        "formulaCaption": "Definisi kita berada di tengah: longgar di sebagian hal, ketat di hal lain."
+      },
+      {
+        "id": "sec-liberal-alphabet",
+        "badge": "Lebih Longgar · Abjad",
+        "title": "Kerikil, Pathok, Manik, Apa Saja",
+        "analogy": "Kantong Si Gacuk boleh berisi benda apa saja, asal jumlah jenisnya berhingga: kerikil, pathok, manik, biji sawo kecik. Sekar, teman Laras dari sanggar di kota, bercerita tentang mesin di kampung lain yang kantongnya hanya boleh berisi kerikil. Petaknya hanya bisa dua macam: berkerikil atau kosong.",
+        "explanation": "Kita mengizinkan abjad berhingga sembarang. Naskah mencatat bahwa definisi yang lebih ketat mungkin hanya mengizinkan dua simbol pita, $1$ dan $0$.\nPerhatikan arah perbandingannya. Mesin dengan abjad $\\{1, 0\\}$ adalah juga mesin menurut definisi kita, kecuali urusan penanda ujung, jadi definisi kita mencakup lebih banyak mesin. Pertanyaannya bukan apakah definisi kita mengizinkan lebih banyak mesin, tetapi apakah mesin-mesin tambahan itu bisa menghitung fungsi yang tak bisa dihitung mesin berabjad dua simbol. Naskah akan menjawab: tidak.",
+        "formula": "\\Sigma \\text{ berhingga sembarang} \\quad \\text{vs} \\quad \\Sigma = \\{1, 0\\}",
+        "formulaCaption": "Abjad bebas di kiri, abjad dua simbol di kanan."
+      },
+      {
+        "id": "sec-liberal-write-move",
+        "badge": "Lebih Longgar · Menulis Sambil Bergerak",
+        "title": "Meletakkan Kerikil Sambil Melompat",
+        "analogy": "Lengan Si Gacuk meletakkan kerikil dan rodanya bergulir ke petak sebelah dalam satu ayunan. Si Dakon milik Sekar dibuat lebih sederhana: dalam satu langkah ia hanya boleh meletakkan kerikil atau bergulir, tidak keduanya. Untuk melakukan apa yang Si Gacuk lakukan dalam satu ayunan, Si Dakon perlu dua langkah.",
+        "explanation": "Dalam definisi kita satu instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ melakukan dua hal: menulis $\\sigma'$ dan menggeser kepala ke arah $D$. Naskah mencatat bahwa definisi lain hanya mengizinkan menulis atau bergerak.\nPengayaan: mesin yang hanya boleh menulis atau bergerak bisa meniru satu instruksi kita dengan dua langkah dan satu keadaan perantara $p$ yang baru. Langkah pertama menulis $\\sigma'$ dan pindah ke $p$ tanpa bergerak; langkah kedua, dari $p$, bergerak ke arah $D$ dan pindah ke $q'$.",
+        "formula": "\\langle q', \\sigma', D \\rangle \\ \\leadsto\\ (q, \\sigma)\\!: \\text{tulis } \\sigma', \\text{ ke } p; \\quad (p, \\sigma')\\!: \\text{geser } D, \\text{ ke } q'",
+        "formulaCaption": "Satu ayunan Si Gacuk menjadi dua langkah Si Dakon."
+      },
+      {
+        "id": "sec-liberal-stay",
+        "badge": "Lebih Longgar · Instruksi N",
+        "title": "Boleh Diam di Tempat",
+        "analogy": "Kadang aturan Si Gacuk berbunyi: ganti kerikil di petak ini dengan pathok kecil, lalu jangan ke mana-mana. Si Dakon tak punya aturan semacam itu; setiap gerakannya harus ke kiri atau ke kanan. Sekar menirunya dengan akal sederhana: melompat ke kanan, lalu langsung kembali ke kiri.",
+        "explanation": "Kita mengizinkan menulis tanpa menggerakkan kepala lewat arah $N$. Naskah mencatat bahwa definisi lain meniadakan \"instruksi\" $N$.\nPengayaan: instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$ bisa diganti dengan $\\delta(q, \\sigma) = \\langle p, \\sigma', R \\rangle$ dan $\\delta(p, \\tau) = \\langle q', \\tau, L \\rangle$ untuk setiap $\\tau \\in \\Sigma$, dengan $p$ keadaan baru. Bergerak ke kanan selalu mungkin, dan dari petak $m + 1 > 0$ bergerak ke kiri selalu kembali ke petak $m$. Simbol $\\tau$ di petak sebelah ditulis ulang apa adanya.",
+        "formula": "\\langle q', \\sigma', N \\rangle \\ \\leadsto\\ \\langle p, \\sigma', R \\rangle \\ \\text{lalu} \\ \\delta(p, \\tau) = \\langle q', \\tau, L \\rangle",
+        "formulaCaption": "Diam di tempat sama dengan pergi sebentar lalu pulang."
+      },
+      {
+        "id": "sec-restrictive-tape",
+        "badge": "Lebih Ketat · Pita Dua Arah",
+        "title": "Lintasan yang Memanjang ke Dua Arah",
+        "analogy": "Lintasan Si Dakon tidak berawal di pathok. Ia berawal di lumbung tengah, lubang besar seperti lumbung papan dakon, dan memanjang ke dua arah: ke timur menuju sawah dan ke barat menuju kali. Si Dakon tak pernah mentok, karena di kiri setiap petak selalu ada petak lagi.",
+        "explanation": "Dalam hal lain definisi kita lebih ketat. Naskah: kita menganggap pita tak berujung hanya ke satu arah, sedangkan definisi lain mengizinkan pita yang tak berujung ke kiri maupun ke kanan.\nPetak pita dua arah wajar dinomori dengan bilangan bulat $\\dots, -2, -1, 0, 1, 2, \\dots$. Mesin seperti itu tidak memerlukan penanda ujung $\\triangleright$ dan tidak pernah menghadapi masalah bergerak ke kiri dari petak $0$. Sekilas pita dua arah tampak memberi ruang lebih: dua sisi tak berhingga, bukan satu.",
+        "formula": "\\{0, 1, 2, \\dots\\} \\quad \\text{vs} \\quad \\{\\dots, -2, -1, 0, 1, 2, \\dots\\}",
+        "formulaCaption": "Nomor petak pita satu arah dan pita dua arah."
+      },
+      {
+        "id": "sec-restrictive-multi",
+        "badge": "Lebih Ketat · Banyak Pita",
+        "title": "Dua Baris Seperti Papan Dakon",
+        "analogy": "Papan dakon punya dua baris lubang. Si Dakon dibuat meniru papan itu: dua lajur berpetak yang sejajar, masing-masing dengan lengan dan pembacanya sendiri. Dalam satu langkah, Si Dakon membaca petak di lajur atas dan petak di lajur bawah sekaligus, lalu memutuskan apa yang harus dilakukan di keduanya.",
+        "explanation": "Naskah menambahkan: orang bahkan bisa mengizinkan sembarang banyak pita yang terpisah, atau bahkan kisi petak yang tak berhingga.\nMesin berpita banyak punya satu kepala di setiap pita. Instruksinya membaca simbol di bawah setiap kepala, lalu menulis dan menggerakkan setiap kepala secara terpisah. Dengan dua pita, misalnya, satu pita bisa menyimpan masukan sementara pita lain dipakai untuk hitungan antara, sehingga program sering jauh lebih mudah ditulis.",
+        "formula": "(q, \\sigma_1, \\sigma_2) \\ \\mapsto\\ (q', \\sigma_1', D_1, \\sigma_2', D_2)",
+        "formulaCaption": "Gambaran instruksi mesin dua pita (pengayaan; naskah tidak menuliskannya)."
+      },
+      {
+        "id": "sec-restrictive-relation",
+        "badge": "Lebih Ketat · Relasi Transisi",
+        "title": "Engklek Boleh Pilih",
+        "analogy": "Bagus, adik Laras yang berumur sembilan tahun, mengarang engklek baru. Di petak bercabang, pemain boleh melompat ke cabang kiri atau cabang kanan, sesukanya. \"Namanya engklek boleh pilih,\" katanya. Sekar tertawa: papan aturan Si Dakon versi berikutnya akan punya kotak yang berisi dua aturan sekaligus.",
+        "explanation": "Kita menyatakan himpunan instruksi mesin dengan sebuah fungsi transisi. Naskah mencatat bahwa definisi lain memakai relasi transisi, sehingga mesin punya lebih dari satu instruksi yang mungkin dalam situasi tertentu.\nIni perbedaan yang halus tetapi dalam. Fungsi memberi paling banyak satu nilai untuk setiap masukan. Relasi boleh mengaitkan satu masukan dengan beberapa keluaran. Dengan relasi, mesin yang berada di keadaan $q$ sambil membaca $\\sigma$ bisa punya beberapa langkah berikutnya yang sama-sama sah.",
+        "formula": "\\delta \\text{ fungsi parsial} \\quad \\text{vs} \\quad \\Delta \\subseteq (Q \\times \\Sigma) \\times (Q \\times \\Sigma \\times \\{L, R, N\\})",
+        "formulaCaption": "Fungsi di kiri, relasi di kanan. Huruf Δ adalah nama kita sendiri; naskah tidak menamainya.",
+        "image": "/images/varian-mesin-turing/section-cabang.webp",
+        "imageCaption": "Petak engklek yang bercabang dua di lorong Pandes, dengan satu gacuk genting di petak cabang dan dua jejak kaki kecil yang menuju ke dua arah berbeda."
+      },
+      {
+        "id": "sec-nondet-defn",
+        "badge": "Definisi · Mesin Non-deterministik",
+        "title": "Dua Instruksi untuk Satu Keadaan",
+        "analogy": "Di papan aturan Si Gacuk, kotak untuk kitiran merah dan petak berkerikil berisi tepat satu kartu, atau kosong. Di papan engklek boleh pilih, kotak yang sama boleh berisi dua kartu: kartu pertama berkata letakkan pathok dan lompat ke kanan, kartu kedua berkata angkat kerikil dan lompat ke kiri. Keduanya sah.",
+        "explanation": "Naskah menyebut pelonggaran terakhir ini sangat menarik. Dalam definisi kita, ketika mesin di keadaan $q$ membaca $\\sigma$, nilai $\\delta(q, \\sigma)$ menentukan simbol baru, keadaan baru, dan posisi kepala yang baru.\nBila himpunan instruksi dibolehkan berupa relasi antara pasangan keadaan-simbol $\\langle q, \\sigma \\rangle$ dan rangkap tiga keadaan-simbol-arah $\\langle q', \\sigma', D \\rangle$, tindakan mesin mungkin tidak ditentukan secara tunggal: relasi itu bisa memuat $\\langle q, \\sigma, q', \\sigma', D \\rangle$ sekaligus $\\langle q, \\sigma, q'', \\sigma'', D' \\rangle$. Dalam hal ini kita punya mesin Turing non-deterministik.",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle \\in \\Delta \\quad \\text{dan} \\quad \\langle q, \\sigma, q'', \\sigma'', D' \\rangle \\in \\Delta",
+        "formulaCaption": "Dua instruksi untuk pasangan keadaan-simbol yang sama: mesin ini non-deterministik."
+      },
+      {
+        "id": "sec-nondet-runs",
+        "badge": "Penjelasan · Banyak Jalannya",
+        "title": "Satu Masukan, Banyak Kemungkinan Lompatan",
+        "analogy": "Bagus memainkan engklek boleh pilih tiga kali dengan gacuk di petak yang sama. Pertama ia memilih cabang kiri, kedua cabang kanan, ketiga kiri lagi tetapi di cabang berikutnya kanan. Tiga permainan, tiga jalan, satu lintasan. Laras menggambar semua jalan yang mungkin di papan bambu dan mendapat sebuah pohon bercabang.",
+        "explanation": "Pengayaan, untuk memahami definisi naskah. Mesin deterministik punya tepat satu jalannya (run) untuk setiap masukan: barisan konfigurasi $C_0, C_1, C_2, \\dots$ yang masing-masing menghasilkan berikutnya dalam satu langkah. Mesin non-deterministik bisa punya banyak jalannya, satu untuk setiap rangkaian pilihan.\nSemua jalannya itu membentuk pohon: akarnya konfigurasi awal, dan setiap konfigurasi bercabang sebanyak instruksi yang berlaku untuknya. Untuk mengatakan apa yang dihitung atau diterima mesin seperti itu, orang perlu kesepakatan tambahan, misalnya mesin menerima masukan bila setidaknya satu jalannya berakhir di keadaan menerima. Naskah tidak masuk ke rincian ini.",
+        "formula": "C_0 \\to \\begin{cases} C_1' \\to \\cdots \\\\ C_1'' \\to \\cdots \\end{cases}",
+        "formulaCaption": "Satu konfigurasi awal, beberapa jalannya yang bercabang."
+      },
+      {
+        "id": "sec-nondet-complexity",
+        "badge": "Pengayaan · Teori Kompleksitas",
+        "title": "Cepat atau Lambat, Bukan Bisa atau Tidak",
+        "analogy": "Sekar berharap engklek boleh pilih membuat Si Dakon bisa mengerjakan soal yang tak bisa dikerjakan siapa pun. Laras menggeleng. \"Si Gacuk bisa mencoba semua cabang satu per satu, bergiliran, seperti Bagus yang memainkan engklekmu berkali-kali. Lama, tapi sampai.\"",
+        "explanation": "Naskah hanya berkata bahwa mesin non-deterministik memainkan peran penting dalam teori kompleksitas komputasi. Pengayaan: mesin deterministik bisa menyimulasikan mesin non-deterministik dengan menelusuri pohon jalannya secara bergiliran, cabang demi cabang menurut panjangnya, seperti simulasi paralel di Bab 30. Karena itu non-determinisme tidak menambah fungsi atau himpunan yang bisa dihitung.\nYang mungkin berubah adalah banyaknya langkah. Kelas NP berisi masalah yang bisa diputuskan mesin non-deterministik dalam banyak langkah yang dibatasi polinomial; kelas P berisi masalah yang bisa diputuskan mesin deterministik dalam batas serupa. Apakah P sama dengan NP adalah pertanyaan terbuka yang terkenal.",
+        "formula": "\\mathrm{P} \\subseteq \\mathrm{NP}, \\qquad \\mathrm{P} \\overset{?}{=} \\mathrm{NP}",
+        "formulaCaption": "Pertanyaan tentang kecepatan, bukan tentang keterhitungan."
+      },
+      {
+        "id": "sec-halt-convention",
+        "badge": "Konvensi · Kapan Berhenti",
+        "title": "Lampu Menara Berhenti",
+        "analogy": "Di ujung lorong berdiri Menara Berhenti, menara bambu dengan lampu berbentuk kitiran di puncaknya. Lampu Si Gacuk menyala begitu papan aturannya tak punya kartu untuk keadaan dan petak saat itu. Lampu Si Dakon menyala dengan cara lain: ia harus memutar satu kitiran khusus berwarna emas, kitiran berhenti.",
+        "explanation": "Naskah: ada juga konvensi berbeda tentang kapan mesin Turing berhenti. Kita berkata mesin berhenti bila fungsi transisinya tak terdefinisi; definisi lain mengharuskan mesin berada di keadaan berhenti khusus yang ditetapkan.\nDi bagian Keadaan Berhenti sudah dijelaskan mengapa mengharuskan keadaan berhenti khusus bukanlah batasan yang memengaruhi apa yang dapat dihitung mesin Turing. Garis besarnya: tambahkan keadaan $h$ tanpa instruksi, lalu arahkan setiap pasangan $\\langle q, \\sigma \\rangle$ yang tadinya tak terdefinisi ke $h$ dengan instruksi yang tidak mengubah petak, seperti contoh mesin genap di bagian itu yang menambah $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$.",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi} \\quad \\leadsto \\quad \\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle",
+        "formulaCaption": "Dari berhenti karena tak ada aturan ke berhenti di keadaan h."
+      },
+      {
+        "id": "sec-fall",
+        "badge": "Konvensi · Jatuh dari Ujung",
+        "title": "Mentok atau Keluar Garis",
+        "analogy": "Dalam engklek sungguhan, menginjak garis atau melompat keluar lintasan berarti giliranmu habis. Bu Ning bertanya: bagaimana kalau Si Gacuk diperlakukan seperti pemain engklek, sehingga begitu ia mencoba melompat ke kiri dari pathok, ia berhenti, bukannya mentok?",
+        "explanation": "Naskah: karena pita kita tak berujung hanya ke satu arah, ada kasus ketika mesin Turing tidak dapat melaksanakan instruksi dengan semestinya, yaitu bila ia membaca petak paling kiri dan seharusnya bergerak ke kiri. Menurut definisi kita, ia sekadar diam di tempat alih-alih \"jatuh\". Tetapi kita bisa saja mendefinisikannya sehingga mesin berhenti bila itu terjadi.\nDua aturan ini memberi dua definisi mesin yang berbeda. Pada satu masukan yang sama, mesin yang sama bisa terus bekerja menurut definisi kita tetapi berhenti menurut definisi kedua. Naskah menyatakan definisi kedua ini juga setara.",
+        "formula": "m = 0,\\ D = L: \\quad \\text{diam di petak } 0 \\quad \\text{vs} \\quad \\text{berhenti}",
+        "formulaCaption": "Dua cara menanggapi perintah melompat keluar dari ujung kiri."
+      },
+      {
+        "id": "sec-fall-sim",
+        "badge": "Simulasi · Menghapus Instruksi",
+        "title": "Mencabut Kartu Lompat-Kiri di Pathok",
+        "analogy": "Laras menjawab Bu Ning dengan mencabut kartu dari papan aturan. Setiap kartu yang berbunyi \"di pathok, letakkan sesuatu, lalu lompat ke kiri\" ia lepaskan. Kini setiap kali Si Gacuk tiba di pathok dalam keadaan yang dulu memakai kartu itu, papannya kosong, dan lampu menara menyala.",
+        "explanation": "Naskah: kita dapat menyimulasikan perilaku mesin Turing yang berhenti ketika mencoba bergerak ke kiri dari petak $0$ dengan menghapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$. Maka alih-alih mencoba bergerak ke kiri di $\\triangleright$, mesin berhenti.\nAlasannya tepat seperti definisi kita tentang berhenti: begitu transisi itu dihapus, $\\delta(q, \\triangleright)$ tak terdefinisi, jadi mesin berhenti di sana. Dengan asumsi petak $0$ berisi $\\triangleright$, ini persis saat mesin semula akan jatuh.",
+        "formula": "\\delta' = \\delta \\setminus \\{\\, \\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle \\,\\}",
+        "formulaCaption": "Instruksi lompat-kiri di penanda ujung dibuang; sisanya tetap."
+      },
+      {
+        "id": "sec-fall-footnote",
+        "badge": "Catatan Kaki · Penanda di Tengah",
+        "title": "Pathok Kedua Bercat Nila",
+        "analogy": "Esoknya Bagus menemukan masalah. Program pemindah Laras, yang menggeser deretan kerikil ke awal lintasan, menancapkan pathok kecil di tengah lintasan sebagai tanda batas. Sesudah kartu-kartu dicabut, Si Gacuk berhenti di pathok tengah itu, padahal di sana melompat ke kiri sah. Laras mengganti pathok tengah dengan pathok bercat nila yang punya kartu-kartunya sendiri.",
+        "explanation": "Naskah mengakui dalam catatan kaki: cara tadi tidak sepenuhnya berhasil, karena tak ada yang melarang kita menulis dan membaca $\\triangleright$ di petak selain petak $0$. Contohnya mesin pemindah di bagian Bilangan Unar, yang menandai ujung blok coretan dengan $\\triangleright$ dan menghapusnya di akhir.\nMenghapus semua transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$ juga menghapus gerak kiri yang sah di tengah pita. Jalan keluarnya: tambahkan simbol kedua $\\triangleright'$ dan pakai simbol itu, bukan $\\triangleright$, untuk keperluan semacam itu.",
+        "formula": "\\triangleright \\text{ hanya di petak } 0, \\qquad \\triangleright' \\text{ untuk penanda di tengah}",
+        "formulaCaption": "Dua penanda, dua tugas."
+      },
+      {
+        "id": "sec-binary",
+        "badge": "Konvensi · Menyatakan Bilangan",
+        "title": "Kerikil Satu-Satu atau Manik Dua Warna",
+        "analogy": "Mbah Harjo menghitung pesanan othok-othok dengan kerikil: satu kerikil untuk satu othok-othok. Sekar menghitung dengan manik dua warna, merah soga dan biru nila, yang ditaruh berderet seperti angka biner. Enam pesanan bagi Mbah Harjo adalah enam kerikil; bagi Sekar hanya tiga manik.",
+        "explanation": "Naskah: ada juga cara berbeda untuk menyatakan bilangan, dan karena itu fungsi masukan-keluaran yang dihitung mesin Turing. Kita memakai representasi unar, tetapi kamu juga bisa memakai representasi biner. Ini memerlukan dua simbol selain $0$ dan $\\triangleright$.\nMengapa dua simbol baru? Penjelasan kita: $0$ sudah bertugas sebagai simbol kosong, dan keluaran $O$ menurut definisi tidak berakhir dengan $0$. Kalau angka biner nol ditulis dengan simbol kosong, bilangan $6$ yang ditulis $110$ akan terbaca sebagai $11$. Jadi angka biner $0$ dan $1$ memerlukan dua tanda yang bukan kosong, misalnya $1$ dan satu simbol baru.",
+        "formula": "6 = 1 \\cdot 2^2 + 1 \\cdot 2^1 + 0 \\cdot 2^0",
+        "formulaCaption": "Enam dalam biner: tiga angka, bukan enam coretan."
+      },
+      {
+        "id": "sec-binary-example",
+        "badge": "Contoh · Dua Cara Menulis Enam",
+        "title": "Enam Kerikil, Tiga Manik",
+        "analogy": "Laras menulis enam pesanan di lintasan dua kali. Di lintasan Si Gacuk: pathok, lalu enam petak berkerikil. Di lintasan uji Sekar: pathok, lalu manik merah, manik merah, manik biru. Lintasan kedua jauh lebih pendek, tetapi mesin yang membacanya perlu aturan yang lebih rumit untuk menjumlah atau menggandakan.",
+        "explanation": "Pengayaan. Tulis $\\mathsf{b}$ untuk angka biner $1$ dan $\\mathsf{a}$ untuk angka biner $0$; ini dua simbol selain $0$ dan $\\triangleright$. Maka masukan $6$ dalam unar adalah $\\triangleright 111111$, sedangkan dalam biner $\\triangleright \\mathsf{b}\\mathsf{b}\\mathsf{a}$.\nBilangan $n$ dalam unar memerlukan $n$ petak; dalam biner hanya sekitar $\\log_2 n + 1$ petak. Untuk bilangan besar selisihnya sangat jauh. Tetapi naskah menegaskan bahwa pilihan ini tidak mengubah fungsi mana yang terhitung-Turing. Pengayaan: mesin bisa menerjemahkan unar ke biner dan sebaliknya, lalu bekerja dengan representasi mana pun.",
+        "formula": "\\triangleright\\, 1\\,1\\,1\\,1\\,1\\,1 \\quad \\text{vs} \\quad \\triangleright\\, \\mathsf{b}\\,\\mathsf{b}\\,\\mathsf{a}",
+        "formulaCaption": "Enam dalam unar dan dalam biner dengan dua simbol baru."
+      },
+      {
+        "id": "sec-fact",
+        "badge": "Fakta · Inti Bagian Ini",
+        "title": "Tak Satu Soal pun Bertambah",
+        "analogy": "Pada hari festival, Bu Ning memasang Papan Soal: menjumlahkan dua tumpukan, menggandakan, memeriksa genap, mengurangi, membandingkan. Sekar yakin Si Dakon akan menyelesaikan soal yang tak bisa disentuh Si Gacuk. Sampai sore, tak ada soal seperti itu. Setiap soal yang diselesaikan satu mesin bisa diselesaikan juga oleh yang lain.",
+        "explanation": "Naskah: nah, inilah fakta yang menarik. Tak satu pun variasi ini berpengaruh terhadap fungsi mana yang terhitung-Turing. Bila sebuah fungsi terhitung-Turing menurut satu definisi, ia terhitung-Turing menurut semuanya.\nPerhatikan kekuatan klaim ini. Abjad, cara menulis dan bergerak, banyaknya pita, arah pita, fungsi atau relasi, cara berhenti, perlakuan di ujung kiri, dan representasi bilangan semuanya boleh diubah, dan kumpulan fungsi terhitung-Turing tetap sama.",
+        "formula": "\\{f \\mid f \\text{ terhitung-Turing menurut definisi } A\\} = \\{f \\mid f \\text{ terhitung-Turing menurut definisi } B\\}",
+        "formulaCaption": "Untuk sembarang dua definisi A dan B di antara varian-varian dalam naskah."
+      },
+      {
+        "id": "sec-not-proved",
+        "badge": "Catatan · Tak Dibuktikan Rinci",
+        "title": "Naskah Hanya Memberi Satu Contoh",
+        "analogy": "Mbah Harjo tak pernah menulis buku tentang semua pola engklek. Kalau ditanya, ia cukup memperlihatkan satu: pola pesawat bisa dimainkan di lintasan lurus asal petak sayapnya dibariskan bergantian. \"Yang lain caranya mirip,\" katanya.",
+        "explanation": "Naskah berterus terang: kita tidak akan masuk ke rincian pemeriksaannya. Membuktikan kesetaraan setiap varian secara lengkap memerlukan konstruksi yang panjang: menerjemahkan setiap instruksi, menambah keadaan, dan memeriksa bahwa keluarannya sama untuk setiap masukan.\nNaskah memilih satu contoh, yaitu pita dua arah dan banyak pita, dan hanya memberi garis besarnya. Beberapa bagian topik ini menambahkan rincian sebagai pengayaan, misalnya cara menulis-lalu-bergerak, cara menghapus $N$, dan pemetaan genap-ganjil yang eksplisit. Rincian itu ditandai supaya kamu tahu mana isi naskah dan mana tambahan.",
+        "formula": "\\text{satu contoh garis besar} \\ \\neq \\ \\text{bukti lengkap}",
+        "formulaCaption": "Kesetaraan dinyatakan, bukan dibuktikan rinci, di naskah."
+      },
+      {
+        "id": "sec-sim-idea",
+        "badge": "Simulasi · Gagasan",
+        "title": "Si Gacuk Menirukan Si Dakon",
+        "analogy": "Laras tidak menambahkan lajur kedua pada Si Gacuk. Ia hanya menambah kitiran di atapnya dan kartu di papan aturannya, sampai Si Gacuk bisa menirukan setiap langkah Si Dakon. Kitiran-kitiran baru itu mengingat apa yang dibaca Si Dakon di lajur atas sementara Si Gacuk berjalan mencari lajur bawah.",
+        "explanation": "Naskah: kita tidak mendapat tambahan daya komputasi dengan mengizinkan pita yang tak berujung ke dua arah, atau banyak pita. Alasannya, secara kasar, mesin Turing dengan satu pita yang tak berujung ke satu arah dapat menyimulasikan banyak pita atau pita dua arah.\nMenyimulasikan berarti menerjemahkan. Dengan keadaan dan instruksi tambahan, kita dapat \"menerjemahkan\" program untuk mesin berpita banyak atau berpita dua arah menjadi program untuk mesin berpita tunggal satu arah, yang pada setiap masukan memberi keluaran yang sama, dan berhenti tepat ketika mesin semula berhenti.",
+        "formula": "M_{\\text{dua pita}} \\ \\leadsto\\ M'_{\\text{satu pita}}: \\quad M' \\text{ menghitung fungsi yang sama dengan } M",
+        "formulaCaption": "Terjemahan program: keadaan dan instruksi bertambah, fungsi tetap."
+      },
+      {
+        "id": "sec-interleave",
+        "badge": "Simulasi · Petak Genap dan Ganjil",
+        "title": "Dua Baris Dakon di Petak Selang-Seling",
+        "analogy": "Malam itu Bagus bermain dakon sendirian dengan papan pinjaman yang hanya punya satu baris lubang. \"Lubang ini punyaku, lubang sebelahnya punya Mbak Laras, lalu punyaku lagi,\" katanya sambil menunjuk bergantian. Laras berhenti mengunyah. Dua baris dakon memang muat di satu baris, asal diselang-seling.",
+        "explanation": "Inilah resep naskah: mesin hasil terjemahan dapat memakai petak genap untuk petak-petak pita $1$ dan petak ganjil untuk petak-petak pita $2$.\nRumus di bawah menuliskan resep itu secara eksplisit (pengayaan): isi petak $j$ pita pertama disimpan di petak $2j$, isi petak $j$ pita kedua di petak $2j + 1$. Karena setiap bilangan asli genap atau ganjil, dan $2j$ serta $2j + 1$ menentukan $j$ kembali, setiap petak pita tunggal menyimpan tepat satu petak dari tepat satu pita. Tak ada yang hilang dan tak ada yang bertumpuk. Penanda ujung dan nomor awal petak memerlukan sedikit penyesuaian yang tidak dirinci naskah.",
+        "formula": "\\text{pita 1, petak } j \\ \\mapsto\\ 2j, \\qquad \\text{pita 2, petak } j \\ \\mapsto\\ 2j + 1",
+        "formulaCaption": "Petak genap untuk pita pertama, petak ganjil untuk pita kedua.",
+        "image": "/images/varian-mesin-turing/section-selang.webp",
+        "imageCaption": "Papan dakon kayu dengan dua baris lubang berisi biji sawo kecik di atas, dan di bawahnya satu lintasan berpetak tempat biji-biji yang sama berbaris selang-seling, satu dari baris atas, satu dari baris bawah."
+      },
+      {
+        "id": "sec-interleave-example",
+        "badge": "Contoh · Dua Pita Dirajut",
+        "title": "Satu, Satu, Kosong dan Satu, Kosong, Satu",
+        "analogy": "Laras mengujinya di papan bambu bengkel. Lajur atas Si Dakon: kerikil, kerikil, kosong. Lajur bawah: kerikil, kosong, kerikil. Ia memindahkan isinya ke lintasan Si Gacuk bergantian, atas-bawah-atas-bawah, dan mendapat kerikil, kerikil, kerikil, kosong, kosong, kerikil.",
+        "explanation": "Pengayaan. Misalkan petak $0, 1, 2$ pita pertama berisi $1, 1, 0$ dan petak $0, 1, 2$ pita kedua berisi $1, 0, 1$. Menurut aturan genap-ganjil:\npetak $0 = $ pita 1 petak $0$, petak $1 = $ pita 2 petak $0$, petak $2 = $ pita 1 petak $1$, petak $3 = $ pita 2 petak $1$, petak $4 = $ pita 1 petak $2$, petak $5 = $ pita 2 petak $2$.\nJadi pita tunggalnya berisi $1, 1, 1, 0, 0, 1$. Membaca petak genap saja, $0, 2, 4$, mengembalikan $1, 1, 0$; membaca petak ganjil saja, $1, 3, 5$, mengembalikan $1, 0, 1$.",
+        "formula": "1\\,1\\,0 \\ \\ \\& \\ \\ 1\\,0\\,1 \\ \\leadsto\\ 1\\,1\\,1\\,0\\,0\\,1",
+        "formulaCaption": "Dua pita sepanjang tiga petak menjadi satu pita sepanjang enam petak."
+      },
+      {
+        "id": "sec-fold",
+        "badge": "Simulasi · Pita Dua Arah",
+        "title": "Melipat Lintasan di Lumbung Tengah",
+        "analogy": "Untuk lintasan Si Dakon yang memanjang ke dua arah, Bagus punya kata yang tepat: dilipat. Bayangkan tikar pandan panjang yang dilipat di tengah. Sisi timur dan sisi barat kini bertumpuk, dan kalau kamu membacanya bergantian, timur-barat-timur-barat, semuanya terbaca dalam satu arah.",
+        "explanation": "Naskah: mesin hasil terjemahan dapat memakai petak genap untuk petak \"positif\" pita dua arah dan petak ganjil untuk petak \"negatif\".\nRumus eksplisitnya (pengayaan): petak $i \\ge 0$ disimpan di petak $2i$, petak $i < 0$ disimpan di petak $-2i - 1$. Jadi petak $0, 1, 2$ pergi ke $0, 2, 4$, sedangkan petak $-1, -2, -3$ pergi ke $1, 3, 5$. Bila mesin dua arah bergerak ke kanan di sisi positif, mesin tiruan bergeser dua petak ke kanan; di sisi negatif, gerak ke kanan menjadi geser dua petak ke kiri, dan kitiran tambahan mengingat sisi mana yang sedang ditiru.",
+        "formula": "i \\mapsto \\begin{cases} 2i & \\text{bila } i \\ge 0 \\\\ -2i - 1 & \\text{bila } i < 0 \\end{cases}",
+        "formulaCaption": "Melipat bilangan bulat ke dalam bilangan asli.",
+        "image": "/images/varian-mesin-turing/section-lipat.webp",
+        "imageCaption": "Tikar pandan panjang berpetak yang setengah terlipat di atas lantai bambu, dengan manik-manik di petak sisi kiri dan kanan yang kini bertumpuk selang-seling di lipatannya."
+      },
+      {
+        "id": "sec-fold-example",
+        "badge": "Contoh · Melipat Lima Petak",
+        "title": "Dari Barat dan Timur ke Satu Lintasan",
+        "analogy": "Laras menaruh lima benda di lintasan dua arah Si Dakon: di petak $-2$ kerikil, $-1$ kerikil, $0$ kosong, $1$ kerikil, $2$ kosong. Sesudah dilipat, Si Gacuk membawa semuanya di lima petak pertama lintasannya.",
+        "explanation": "Pengayaan. Dengan pemetaan $i \\mapsto 2i$ untuk $i \\ge 0$ dan $i \\mapsto -2i - 1$ untuk $i < 0$:\npetak $0 \\mapsto 0$, petak $-1 \\mapsto 1$, petak $1 \\mapsto 2$, petak $-2 \\mapsto 3$, petak $2 \\mapsto 4$.\nJadi pita satu arah berisi $0, 1, 1, 1, 0$ di petak $0$ sampai $4$: petak $0$ kosong, petak $1$ dan $3$ membawa kerikil dari sisi barat, petak $2$ membawa kerikil dari sisi timur. Urutan membacanya: tengah, satu ke barat, satu ke timur, dua ke barat, dua ke timur, dan seterusnya. Perhatikan bahwa petak tetangga di pita dua arah berjarak dua petak di pita satu arah, kecuali di sekitar lipatan, tempat petak $0$ dan $-1$ bersebelahan.",
+        "formula": "\\underset{-2}{1}\\ \\underset{-1}{1}\\ \\underset{0}{0}\\ \\underset{1}{1}\\ \\underset{2}{0} \\ \\leadsto\\ \\underset{0}{0}\\ \\underset{1}{1}\\ \\underset{2}{1}\\ \\underset{3}{1}\\ \\underset{4}{0}",
+        "formulaCaption": "Lima petak pita dua arah dan letaknya sesudah dilipat."
+      },
+      {
+        "id": "sec-fold-sets",
+        "badge": "Tautan · Teori Himpunan Naif",
+        "title": "Bilangan Bulat Berbaris di Bilangan Asli",
+        "analogy": "Mbah Harjo yang mendengar penjelasan Laras tertawa kecil. \"Itu seperti antre beras di balai desa. Satu dari barisan timur, satu dari barisan barat, bergantian. Dua barisan panjang jadi satu barisan, dan tak ada yang tak kebagian nomor.\"",
+        "explanation": "Pengamatan ini mengaitkan bagian ini dengan Teori Himpunan Naif. Pemetaan lipat $i \\mapsto 2i$ untuk $i \\ge 0$ dan $i \\mapsto -2i - 1$ untuk $i < 0$ adalah bijeksi dari $\\mathbb{Z}$ ke $\\mathbb{N}$, salah satu cara melihat bahwa himpunan bilangan bulat terbilang.\nBegitu pula pemetaan genap-ganjil untuk dua pita: pasangan $\\langle k, j \\rangle$ dengan $k \\in \\{1, 2\\}$ dikirim ke $2j + k - 1$, bijeksi dari $\\{1, 2\\} \\times \\mathbb{N}$ ke $\\mathbb{N}$. Simulasi pita memakai gagasan yang sama dengan bukti keterbilangan: dua barisan tak berhingga bisa dirajut menjadi satu barisan tak berhingga.",
+        "formula": "\\mathbb{Z} \\to \\mathbb{N}, \\qquad \\{1, 2\\} \\times \\mathbb{N} \\to \\mathbb{N}",
+        "formulaCaption": "Dua bijeksi di balik dua simulasi (pengayaan)."
+      },
+      {
+        "id": "sec-heads",
+        "badge": "Pengayaan · Dua Kepala",
+        "title": "Gacuk Emas Penanda Kepala",
+        "analogy": "Si Dakon punya dua lengan pembaca, satu di setiap lajur, dan keduanya bisa berada di petak yang berjauhan. Si Gacuk hanya punya satu. Laras membekalinya dua gacuk kecil berwarna emas. Satu ditaruh di samping petak genap tempat lengan atas Si Dakon berada, satu di samping petak ganjil tempat lengan bawahnya berada.",
+        "explanation": "Pengayaan, di luar rincian naskah. Mesin tiruan perlu tahu di mana setiap kepala mesin dua pita berada. Caranya: perluas abjad dengan versi bertanda setiap simbol, misalnya $\\hat{1}$ dan $\\hat{0}$, yang berarti \"simbol ini, dan kepala tiruan sedang di sini\".\nSatu langkah mesin dua pita ditiru begini. Sapu pita dari kiri untuk menemukan kedua tanda dan mengingat simbol di bawahnya dengan keadaan tambahan. Tentukan instruksi mesin dua pita untuk keadaan dan kedua simbol itu. Sapu lagi untuk menulis simbol baru dan memindahkan setiap tanda dua petak ke kiri atau ke kanan. Semua ini hanya memerlukan banyak keadaan yang berhingga.",
+        "formula": "\\Sigma' = \\Sigma \\cup \\{\\hat{\\sigma} \\mid \\sigma \\in \\Sigma\\}",
+        "formulaCaption": "Abjad diperluas dengan simbol bertanda (pengayaan)."
+      },
+      {
+        "id": "sec-cost",
+        "badge": "Pengayaan · Harga Simulasi",
+        "title": "Lebih Banyak Langkah, Hasil yang Sama",
+        "analogy": "Pada demonstrasi pagi, Si Dakon menggandakan empat kerikil dan lampu menaranya menyala sebelum teh Bu Ning dingin. Si Gacuk menyapu lintasannya bolak-balik, maju-mundur, lama sekali. Lampunya menyala ketika anak-anak sudah dua kali bermain engklek. Hasil di lintasan: delapan kerikil, sama persis.",
+        "explanation": "Kesetaraan dalam naskah menyangkut fungsi mana yang terhitung, bukan berapa langkah yang diperlukan. Pengayaan: simulasi dua pita dengan satu pita bisa memerlukan jauh lebih banyak langkah, karena setiap langkah mesin dua pita ditiru dengan menyapu bagian pita yang sudah terpakai. Bila mesin dua pita memakai $t$ langkah, tiruannya bisa memerlukan sekitar $t^2$ langkah.\nDalam teori komputabilitas, perbedaan seperti ini diabaikan: yang ditanyakan hanya apakah mesin berhenti dengan keluaran yang benar. Dalam teori kompleksitas, perbedaan inilah yang dipelajari.",
+        "formula": "t \\text{ langkah} \\ \\leadsto\\ \\text{sekitar } t^2 \\text{ langkah}",
+        "formulaCaption": "Harga kasar simulasi dua pita dengan satu pita (pengayaan)."
+      },
+      {
+        "id": "sec-grid",
+        "badge": "Pengayaan · Kisi Tak Berhingga",
+        "title": "Gobak Sodor yang Tak Berujung",
+        "analogy": "Sekar sudah punya rencana berikutnya: Si Gobak, mesin yang berjalan di petak-petak gobak sodor yang tak berujung ke segala arah, bisa ke atas, ke bawah, ke kiri, dan ke kanan. Laras tersenyum. \"Petaknya bisa diberi nomor antre, kan? Kalau bisa diberi nomor, Si Gacuk bisa menirunya.\"",
+        "explanation": "Naskah menyebut kemungkinan kisi petak tak berhingga tanpa merincinya. Pengayaan: petak kisi $\\mathbb{N} \\times \\mathbb{N}$ dapat dibariskan di satu pita satu arah dengan fungsi pasangan Cantor di bawah, yang kamu kenal dari Teori Himpunan Naif sebagai bukti bahwa $\\mathbb{N} \\times \\mathbb{N}$ terbilang.\nPetak $\\langle i, j \\rangle$ disimpan di petak bernomor $\\frac{(i + j)(i + j + 1)}{2} + j$. Bergerak ke atas, ke bawah, ke kiri, atau ke kanan di kisi berarti menghitung nomor petak tujuan dan berjalan ke sana. Lambat, tetapi mekanis, dan itulah yang diperlukan.",
+        "formula": "\\langle i, j \\rangle \\mapsto \\frac{(i + j)(i + j + 1)}{2} + j",
+        "formulaCaption": "Fungsi pasangan Cantor membariskan kisi di satu pita (pengayaan)."
+      },
+      {
+        "id": "sec-two-symbols",
+        "badge": "Pengayaan · Abjad Dua Simbol",
+        "title": "Setiap Benda Jadi Sederet Kerikil",
+        "analogy": "Bagaimana mesin yang hanya boleh memakai kerikil dan petak kosong bisa menyimpan pathok, manik merah, dan manik biru? Laras menunjukkan sandi: setiap benda diganti deretan dua petak. Kerikil-kerikil untuk satu benda, kerikil-kosong untuk benda lain, dan seterusnya.",
+        "explanation": "Pengayaan, di luar rincian naskah. Misalkan sebuah mesin memakai abjad $\\Sigma$ dengan $|\\Sigma| \\le 2^k$. Setiap simbol dapat disandikan sebagai blok $k$ petak yang berisi $1$ dan $0$. Mesin berabjad dua simbol lalu membaca satu blok dengan $k$ langkah, mengingat isinya dengan keadaan tambahan, dan menulis blok baru dengan cara yang sama.\nAda rincian yang perlu dijaga, misalnya membedakan blok kosong dari blok yang menyandikan simbol lain, dan menggantikan peran $\\triangleright$. Naskah hanya menyatakan bahwa varian dua simbol ini setara dalam daya.",
+        "formula": "|\\Sigma| \\le 2^k: \\quad \\sigma \\mapsto \\text{blok } k \\text{ petak berisi } 1 \\text{ dan } 0",
+        "formulaCaption": "Sandi blok berpanjang tetap (pengayaan)."
+      },
+      {
+        "id": "sec-trap-power",
+        "badge": "Jebakan · Lebih Banyak Bukan Lebih Kuat",
+        "title": "Dua Lajur Tak Menambah Soal",
+        "analogy": "Sekar mula-mula yakin: dua lajur, dua arah, manik dua warna, aturan boleh pilih, pasti lebih kuat dari satu lajur yang mentok di pathok. Wajar. Tetapi Papan Soal festival tidak berkata begitu. Setiap kemudahan Si Dakon bisa ditiru Si Gacuk dengan kitiran dan kartu tambahan.",
+        "explanation": "Jebakan yang lazim: mengira fitur tambahan berarti daya komputasi tambahan. Fitur tambahan membuat program lebih mudah ditulis dan sering lebih cepat, tetapi menurut naskah tidak menambah satu fungsi pun ke dalam kumpulan fungsi terhitung-Turing.\nUji yang tepat bukan \"mesin mana yang tampak lebih canggih\", tetapi \"adakah fungsi yang dihitung satu mesin dan tidak dihitung oleh mesin mana pun menurut definisi lain\". Untuk varian-varian dalam naskah, jawabannya tidak ada.",
+        "formula": "\\text{lebih banyak fitur} \\ \\not\\Rightarrow\\ \\text{lebih banyak fungsi terhitung}",
+        "formulaCaption": "Kemudahan bukan kekuatan."
+      },
+      {
+        "id": "sec-trap-speed",
+        "badge": "Jebakan · Sama Kuat, Tak Sama Cepat",
+        "title": "Teh Bu Ning Sudah Dingin",
+        "analogy": "Sebaliknya, Bu Ning hampir menyimpulkan bahwa Si Gacuk sama saja dengan Si Dakon dalam segala hal. Laras meluruskannya: sama dalam soal yang bisa dikerjakan, tidak sama dalam lama mengerjakannya. Teh yang sudah dingin adalah buktinya.",
+        "explanation": "Jebakan kebalikannya: mengira \"setara\" berarti setara dalam segala hal. Kesetaraan dalam naskah adalah kesetaraan kumpulan fungsi yang terhitung. Banyaknya langkah, banyaknya keadaan, panjang program, dan banyaknya petak yang terpakai bisa sangat berbeda.\nKarena itu mesin non-deterministik tetap penting walaupun tidak menambah fungsi terhitung: ia penting untuk pertanyaan tentang langkah, yaitu dalam teori kompleksitas komputasi.",
+        "formula": "\\text{fungsi terhitung sama} \\ \\not\\Rightarrow\\ \\text{banyak langkah sama}",
+        "formulaCaption": "Kesetaraan daya bukan kesetaraan kecepatan."
+      },
+      {
+        "id": "sec-trap-nondet",
+        "badge": "Jebakan · Non-deterministik Bukan Acak",
+        "title": "Siapa yang Memilih Cabang?",
+        "analogy": "\"Kalau boleh pilih, siapa yang memilih?\" tanya Mbah Harjo. Bagus menjawab: aku. Sekar menjawab: undian. Laras menjawab: tak seorang pun; yang dibicarakan adalah semua pilihan sekaligus. Ketiganya membayangkan hal yang berbeda.",
+        "explanation": "Jebakan: mengira mesin non-deterministik adalah mesin yang melempar koin. Menurut naskah, mesin non-deterministik hanyalah mesin yang relasi instruksinya bisa memuat dua instruksi untuk pasangan $\\langle q, \\sigma \\rangle$ yang sama. Tak ada koin di dalam definisinya.\nPengayaan: dalam teori kompleksitas, yang dibicarakan biasanya adalah keberadaan suatu jalannya yang berhasil, bukan peluang memilih jalannya itu. Mesin yang memakai peluang adalah varian lain lagi, mesin probabilistik, yang tidak dibahas naskah.",
+        "formula": "\\text{non-deterministik} \\neq \\text{acak}",
+        "formulaCaption": "Relasi transisi, bukan lemparan koin."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Menyandingkan Varian",
+        "title": "Dua Keranjang untuk Sembilan Kartu",
+        "analogy": "Di akhir festival Bu Ning menempelkan sembilan kartu bergambar di Papan Soal, satu untuk setiap varian, dan dua keranjang anyaman di bawahnya. Keranjang kiri untuk varian yang lebih ketat dari Si Gacuk, keranjang kanan untuk yang lebih longgar. Anak-anak berebut menyusunnya.",
+        "explanation": "Golongkan: dibandingkan definisi kita, apakah varian berikut lebih ketat atau lebih longgar? (a) abjad hanya $\\{1, 0\\}$; (b) menulis atau bergerak, tidak keduanya; (c) tanpa instruksi $N$; (d) pita dua arah; (e) tiga pita; (f) relasi transisi; (g) keadaan berhenti khusus.\nPetunjuk: (a), (b), (c) lebih ketat dari definisi kita; (d), (e), (f) lebih longgar; (g) dibahas naskah sebagai konvensi berhenti yang lain. Lalu tanyakan untuk setiap varian: apakah ia mengubah fungsi yang terhitung-Turing? Menurut naskah, tak satu pun.",
+        "formula": "\\text{(a), (b), (c) lebih ketat} \\qquad \\text{(d), (e), (f) lebih longgar}",
+        "formulaCaption": "Kunci untuk enam kartu pertama."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Tesis Church–Turing",
+        "title": "Mengapa Semua Saudara Sepakat",
+        "analogy": "Menjelang magrib, lampu kitiran di Menara Berhenti menyala dua kali, sekali untuk Si Gacuk dan sekali untuk Si Dakon. Mbah Harjo memutar othok-othoknya. \"Kalau semua cara bermain sampai di tempat yang sama, barangkali tempat itu memang ada,\" katanya, entah kepada siapa.",
+        "explanation": "Kenyataan bahwa begitu banyak definisi yang berbeda menghasilkan kumpulan fungsi yang sama memberi kesan bahwa gagasan terhitung-Turing bukan kebetulan dari satu pilihan definisi. Ia tampak menangkap sesuatu yang nyata.\nBagian berikutnya, Tesis Church–Turing, mengambil langkah itu: setiap fungsi yang terhitung secara efektif adalah terhitung-Turing. Kamu sudah bertemu tesis ini sekilas di Bab 29–30 dalam bahasa fungsi rekursif; di sana ia akan dibahas dari sudut mesin pita.",
+        "formula": "\\text{terhitung secara efektif} \\ \\overset{?}{=} \\ \\text{terhitung-Turing}",
+        "formulaCaption": "Pertanyaan yang akan dijawab dengan sebuah tesis, bukan teorema."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Saudara Sekuat di Lorong Pandes",
+    "subtitle": "Sebuah cerpen tentang pembuat othok-othok tua, cucunya yang merakit kereta engklek bertrek satu, temannya dari kota yang membawa mesin bertrek dua, dan seorang bocah yang membagi satu baris lubang dakon dengan kakaknya, di Kampung Dolanan Pandes, Bantul",
+    "setting": "Kampung Dolanan Pandes, Panggungharjo, Sewon, Bantul, di selatan Kota Yogyakarta, pada minggu menjelang festival dolanan: lorong kampung beraspal tipis di antara rumah-rumah berpagar tanaman, teras Mbah Harjo yang penuh bilah bambu, kayu, dan kertas warna untuk othok-othok dan kitiran, anak-anak yang menggambar petak engklek dengan pecahan genting, papan dakon kayu di bale-bale, sawah di ujung lorong, dan Benteng Pita rakitan Laras: lintasan engklek panjang berpetak yang dimulai dari pathok jati dekat gapura dan memanjang ke arah sawah, rel kayu di sampingnya tempat kereta Si Gacuk berjalan, papan aturan bambu bergantung kartu, dan Menara Berhenti dari bambu dengan lampu berbentuk kitiran di puncaknya",
+    "backgroundImage": "/images/varian-mesin-turing/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi di Pandes dimulai dengan bunyi thok-thok-thok. Mbah Harjo duduk di teras rumahnya, memutar othok-othok buatannya sendiri untuk menguji bunyinya, sebelum meraut bilah bambu untuk othok-othok berikutnya. Di lorong depan rumah, anak-anak sudah menggambar petak engklek dengan pecahan genting. Lemparan gacuk, lompatan satu kaki, teriakan kalau ada yang menginjak garis. Lima puluh tahun Mbah Harjo membuat mainan, dan lima puluh tahun ia menonton engklek dimainkan dengan pola yang tak pernah persis sama.",
+      "Laras, cucunya, kuliah teknik mesin di kota dan pulang setiap akhir pekan. Setahun terakhir ia membangun sesuatu di lorong itu yang oleh orang kampung disebut Benteng Pita. Sebuah lintasan engklek panjang, berpetak-petak, dimulai dari pathok jati yang ditanam di dekat gapura dan memanjang lurus ke arah sawah, seolah tak berujung. Di sampingnya ada rel kayu, dan di atas rel itu berjalan Si Gacuk: kereta kecil dari bambu, kayu sawo, dan kuningan, dengan lengan penjepit yang bisa meletakkan atau mengangkat kerikil, dan beberapa kitiran kecil berwarna di atapnya.",
+      "Cara kerjanya sederhana, kata Laras kepada siapa saja yang bertanya. Si Gacuk membaca petak di bawahnya: kosong, berkerikil, atau pathok. Ia melihat kitiran mana yang sedang berputar di atapnya. Lalu ia mencari kartu di papan aturan bambu untuk pasangan itu. Kartu itu menyuruhnya meletakkan sesuatu di petak, melompat ke kiri, ke kanan, atau diam, dan memutar kitiran lain. Kalau tak ada kartu untuk pasangan itu, Si Gacuk berhenti, dan lampu kitiran di Menara Berhenti di ujung lorong menyala. Kalau ia disuruh melompat ke kiri ketika sudah di pathok, rodanya hanya mentok, dan ia tetap di sana.",
+      "Minggu itu kampung bersiap untuk festival dolanan. Bu Ning, pengurus kampung dolanan, membuat Papan Soal: menjumlahkan dua tumpukan kerikil, menggandakan satu tumpukan, memeriksa apakah sebuah tumpukan genap, mengurangi, membandingkan. Lalu Sekar datang. Teman kuliah Laras dari sanggar seni di kota itu membawa mesin rakitannya sendiri di bak mobil pikap: Si Dakon. Mesin itu punya dua lajur berpetak yang sejajar seperti dua baris papan dakon, dua lengan pembaca, dan lintasannya memanjang ke dua arah dari sebuah lumbung tengah. \"Si Dakon bisa mengerjakan soal yang tak bisa dikerjakan Si Gacuk,\" katanya sambil tersenyum. \"Dua lajur, dua arah. Tak pernah mentok.\"",
+      "Laras ingin membantah, tetapi tidak tahu caranya. Sore itu ia duduk di teras bersama Mbah Harjo, memandangi kereta kecilnya yang hanya punya satu lajur dan satu ujung. Mbah Harjo terus meraut bambu. \"Dulu di kampung ibumu, engklek polanya seperti pesawat,\" katanya. \"Di sini lurus. Di Kotagede ada yang petak ujungnya bundar. Tak ada anak yang bilang itu bukan engklek. Bentuknya macam-macam, Nduk. Yang penting, bisa dimainkan atau tidak.\" Laras mengangguk, tetapi belum paham apa hubungannya dengan dua lajur.",
+      "Malamnya Bagus, adik Laras yang berumur sembilan tahun, bermain dakon sendirian di bale-bale dengan papan tua pinjaman tetangga. Papannya rusak; satu barisnya patah dan hilang, tinggal satu baris lubang. Bagus tidak peduli. \"Lubang ini punyaku,\" katanya sambil menaruh biji sawo kecik, \"lubang sebelahnya punya Mbak Laras, lalu punyaku lagi, lalu punya Mbak.\" Laras, yang sedang makan pisang goreng, berhenti mengunyah. Dua baris dakon memang muat di satu baris. Asal diselang-seling.",
+      "Sampai lewat tengah malam Laras bekerja di papan bambu bengkelnya. Lajur atas Si Dakon akan disimpan di petak genap lintasan Si Gacuk: petak nol, dua, empat, dan seterusnya. Lajur bawah di petak ganjil: satu, tiga, lima. Untuk mengingat di mana dua lengan Si Dakon berada, ia menyiapkan dua gacuk kecil berwarna emas yang ditaruh di samping petak yang sedang dibaca. Satu langkah Si Dakon akan menjadi banyak langkah Si Gacuk: menyapu lintasan untuk menemukan kedua gacuk emas, mengingat apa yang dibaca dengan memutar kitiran-kitiran baru, lalu menyapu lagi untuk menulis dan memindahkan gacuk dua petak sekali geser.",
+      "Bagaimana dengan lintasan dua arah? Bagus, yang terbangun karena haus, melihat gambar di papan bambu dan bertanya mengapa lintasan Si Dakon digambar terlipat. \"Karena lintasan Si Dakon memanjang ke timur dan ke barat dari lumbung tengah,\" jawab Laras. \"Kalau dilipat di tengah seperti tikar, sisi timur jatuh ke petak genap, sisi barat ke petak ganjil. Tengah, satu ke barat, satu ke timur, dua ke barat, dua ke timur.\" Bagus menguap. \"Kayak antre beras,\" katanya, lalu kembali tidur.",
+      "Pagi harinya, di depan Papan Soal, kedua mesin diuji dengan soal yang sama: menggandakan empat kerikil. Si Dakon bekerja cepat. Dua lengannya bergerak bersamaan, menyalin kerikil dari lajur atas ke lajur bawah, dan lampu kitiran Menara Berhenti menyala sebelum teh Bu Ning sempat dingin. Si Gacuk menyapu lintasannya maju-mundur, mencari gacuk emas, memutar kitiran, menyapu lagi. Anak-anak sempat bermain engklek dua kali. Lalu lampu menyala lagi. Di lintasan Si Gacuk, sesudah pathok, berderet delapan kerikil. Sama persis.",
+      "Sekar tidak menyerah. \"Tapi Si Gacuk menulis sambil melompat dalam satu ayunan,\" katanya. \"Si Dakon tak bisa begitu; ia meletakkan atau melompat, bergantian. Si Dakon juga tak punya aturan diam di tempat.\" Laras tertawa. \"Jadi Si Dakonmu lebih ketat di situ, dan Si Gacuk lebih ketat di lajur dan arah.\" Sekar memikirkannya, lalu mengambil kapur dan menulis caranya sendiri: satu ayunan Si Gacuk menjadi dua langkah Si Dakon dengan satu kitiran perantara, dan diam di tempat menjadi lompat ke kanan lalu kembali ke kiri. Keduanya saling meniru. Tak ada yang lebih kuat.",
+      "Siangnya Bagus memamerkan permainan karangannya sendiri: engklek boleh pilih. Di petak bercabang, pemain boleh melompat ke cabang kiri atau kanan, sesukanya. \"Si Dakon berikutnya harus bisa begitu,\" kata Sekar bersemangat. \"Satu kotak di papan aturan, dua kartu. Mesin boleh pilih.\" Mbah Harjo, yang ikut menonton, bertanya pelan, \"Kalau boleh pilih, siapa yang memilih?\" Laras menjelaskan bahwa yang dibicarakan adalah semua pilihan sekaligus, semua jalan yang mungkin. Si Gacuk bisa mencoba semua jalan itu bergiliran, satu langkah demi satu langkah. Lama, tapi sampai. Mesin boleh pilih penting untuk soal cepat-lambat, kata Laras, bukan untuk soal bisa-tidak.",
+      "Lalu Bu Ning punya usul. \"Dalam engklek, keluar garis berarti berhenti. Kenapa Si Gacuk tidak begitu juga? Kalau ia disuruh melompat ke kiri dari pathok, berhenti saja.\" Laras mencabut setiap kartu di papan aturan yang berbunyi di pathok, lompat ke kiri. Kini setiap kali Si Gacuk tiba di pathok dalam keadaan itu, papannya kosong dan lampu menara menyala. Tetapi sorenya Bagus menemukan masalah: program pemindah kerikil buatan Laras menancapkan pathok kecil di tengah lintasan sebagai tanda batas, dan Si Gacuk berhenti di situ, padahal ia seharusnya melompat ke kiri dan bekerja terus. Laras mengecat pathok tengah itu dengan warna nila dan membuatkannya kartu-kartu sendiri. Pathok kayu jati untuk ujung, pathok nila untuk tanda.",
+      "Menjelang sore, Sekar memperlihatkan satu hal lagi: manik dua warna. Ia menulis bilangan dengan manik merah soga dan biru nila seperti angka biner, sehingga enam pesanan othok-othok hanya perlu tiga manik, bukan enam kerikil. Mbah Harjo memandangi tiga manik itu lama sekali. \"Bagus juga,\" katanya akhirnya. \"Tapi kerikil tetap kerikil.\" Laras menjelaskan bahwa manik dua warna itu perlu dua jenis benda baru, karena petak kosong sudah berarti kosong dan pathok sudah berarti ujung. Dan seperti yang lain, cara menulis bilangan tidak mengubah soal mana yang bisa dikerjakan.",
+      "Bu Ning harus memutuskan mesin mana yang dipajang sebagai mesin terkuat di festival. Ia bertanya kepada Mbah Harjo. Orang tua itu menaruh othok-othoknya. \"Daftar soal yang bisa dikerjakan Si Gacuk dan daftar soal yang bisa dikerjakan Si Dakon itu sama,\" katanya. \"Yang satu cepat, yang satu sabar. Yang satu enak dipakai, yang satu murah dibuat. Pajang dua-duanya. Mereka bukan lawan. Mereka saudara.\" Maka di depan Menara Berhenti dipasang dua mesin berdampingan, dan anak-anak menamai pameran itu Saudara Sekuat.",
+      "Malam festival, lampu kitiran di puncak menara menyala dan padam bergantian, setiap kali salah satu mesin menyelesaikan soal. Sekar sudah menggambar rencana mesin berikutnya: Si Gobak, yang berjalan di petak-petak gobak sodor tak berujung ke segala arah. Laras hanya tersenyum, karena ia sudah tahu akhir ceritanya. Di teras, Mbah Harjo memutar othok-othok baru. Bambunya dari rumpun yang berbeda, ukurannya sedikit lebih besar, bilahnya dipasang dengan cara lain. Bunyinya tetap thok-thok-thok."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/varian-mesin-turing/cerpen-intermezzo-1.webp",
+        "caption": "Malam di bale-bale bambu: Bagus membungkuk di atas papan dakon tua yang tinggal satu baris lubangnya, membagi biji sawo kecik bergantian, sementara Laras berhenti makan pisang goreng dan menatap papan itu di bawah lampu teplok.",
+        "quote": "Lubang ini punyaku, lubang sebelahnya punya Mbak."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/varian-mesin-turing/cerpen-intermezzo-2.webp",
+        "caption": "Siang di lorong Pandes: Si Gacuk dan Si Dakon berdampingan di depan Papan Soal, delapan kerikil berderet di lintasan masing-masing, Sekar memegang kapur, dan Bagus melompat di petak engklek yang bercabang dua.",
+        "quote": "Mesin boleh pilih penting untuk soal cepat-lambat, bukan soal bisa-tidak."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lintasan engklek panjang berpetak di Benteng Pita",
+        "texConcept": "Pita mesin Turing, tak berujung ke satu arah",
+        "formula": "0, 1, 2, \\dots",
+        "explanation": "Petak-petak lintasan dinomori dari pathok ke arah sawah, tanpa ujung di sisi kanan."
+      },
+      {
+        "storyElement": "Pathok jati di petak pertama dekat gapura",
+        "texConcept": "Penanda ujung kiri $\\triangleright$ di petak $0$",
+        "formula": "\\triangleright",
+        "explanation": "Pathok memberi tahu Si Gacuk bahwa ia berada di ujung kiri, sehingga program bisa menghindari bahaya keluar dari pita."
+      },
+      {
+        "storyElement": "Kerikil, pathok, dan petak kosong di kantong Si Gacuk",
+        "texConcept": "Abjad berhingga $\\Sigma$ yang memuat $\\triangleright$ dan $0$",
+        "formula": "\\Sigma = \\{\\triangleright, 0, 1, \\dots\\}",
+        "explanation": "Benda yang boleh ada di petak adalah simbol-simbol abjad; definisi kita mengizinkan jenis benda sebanyak apa pun asal berhingga."
+      },
+      {
+        "storyElement": "Kitiran berwarna di atap Si Gacuk",
+        "texConcept": "Keadaan mesin, anggota himpunan berhingga $Q$",
+        "formula": "q \\in Q",
+        "explanation": "Kitiran yang sedang berputar menandai keadaan; menambah kitiran berarti menambah keadaan, cara Laras menerjemahkan program."
+      },
+      {
+        "storyElement": "Papan aturan bambu dengan paling banyak satu kartu per kotak",
+        "texConcept": "Fungsi transisi parsial $\\delta$",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "explanation": "Setiap pasangan kitiran dan isi petak punya paling banyak satu kartu: aturan yang ditentukan secara tunggal."
+      },
+      {
+        "storyElement": "Lampu kitiran Menara Berhenti yang menyala ketika tak ada kartu",
+        "texConcept": "Mesin berhenti bila $\\delta(q, \\sigma)$ tak terdefinisi",
+        "formula": "\\delta(q, \\sigma) \\text{ tak terdefinisi}",
+        "explanation": "Konvensi berhenti dalam definisi kita: tak ada instruksi untuk keadaan dan simbol saat itu."
+      },
+      {
+        "storyElement": "Kitiran berhenti berwarna emas milik Si Dakon",
+        "texConcept": "Keadaan berhenti khusus $h$",
+        "formula": "h \\in Q",
+        "explanation": "Konvensi berhenti yang lain; menurut bagian Keadaan Berhenti, ia tidak mengubah apa yang bisa dihitung."
+      },
+      {
+        "storyElement": "Roda Si Gacuk yang mentok di pathok bila disuruh ke kiri",
+        "texConcept": "Bergerak ke kiri dari petak $0$ membuat kepala diam",
+        "formula": "m = 0,\\ D = L \\implies m' = 0",
+        "explanation": "Definisi kita tidak membiarkan mesin jatuh; ia diam di petak paling kiri."
+      },
+      {
+        "storyElement": "Usul Bu Ning: keluar garis berarti berhenti",
+        "texConcept": "Varian yang berhenti saat jatuh dari petak $0$",
+        "explanation": "Definisi lain yang menurut naskah juga setara."
+      },
+      {
+        "storyElement": "Kartu lompat-kiri di pathok yang dicabut Laras",
+        "texConcept": "Menghapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle",
+        "explanation": "Sesudah dicabut, pasangan itu tak punya instruksi, jadi mesin berhenti tepat ketika ia akan jatuh."
+      },
+      {
+        "storyElement": "Pathok kecil di tengah lintasan dari program pemindah",
+        "texConcept": "$\\triangleright$ yang ditulis di petak selain petak $0$",
+        "explanation": "Catatan kaki naskah: penghapusan tadi tak sepenuhnya berhasil bila $\\triangleright$ juga dipakai di tengah pita, seperti mesin pemindah di bagian Bilangan Unar."
+      },
+      {
+        "storyElement": "Pathok bercat nila",
+        "texConcept": "Simbol kedua $\\triangleright'$",
+        "formula": "\\triangleright'",
+        "explanation": "Penanda tengah diganti simbol baru, sehingga $\\triangleright$ hanya ada di ujung kiri."
+      },
+      {
+        "storyElement": "Lengan Si Gacuk yang meletakkan kerikil sambil melompat",
+        "texConcept": "Instruksi yang menulis dan bergerak sekaligus",
+        "formula": "\\langle q', \\sigma', D \\rangle",
+        "explanation": "Definisi kita lebih longgar daripada definisi yang hanya mengizinkan menulis atau bergerak."
+      },
+      {
+        "storyElement": "Aturan diam di tempat yang tak dimiliki Si Dakon",
+        "texConcept": "Instruksi $N$",
+        "formula": "D = N",
+        "explanation": "Definisi lain meniadakan $N$; ia bisa ditiru dengan bergerak ke kanan lalu kembali ke kiri."
+      },
+      {
+        "storyElement": "Dua lajur Si Dakon seperti dua baris papan dakon",
+        "texConcept": "Mesin Turing dengan dua pita",
+        "explanation": "Setiap lajur adalah pita tersendiri dengan kepala tersendiri."
+      },
+      {
+        "storyElement": "Lintasan Si Dakon yang memanjang ke timur dan barat dari lumbung tengah",
+        "texConcept": "Pita yang tak berujung ke dua arah",
+        "formula": "\\dots, -2, -1, 0, 1, 2, \\dots",
+        "explanation": "Petak dinomori bilangan bulat; tak ada ujung kiri, jadi tak ada masalah jatuh."
+      },
+      {
+        "storyElement": "Papan dakon satu baris yang dibagi Bagus bergantian",
+        "texConcept": "Petak genap untuk pita 1, petak ganjil untuk pita 2",
+        "formula": "j \\mapsto 2j, \\quad j \\mapsto 2j + 1",
+        "explanation": "Resep naskah untuk menyimulasikan dua pita dengan satu pita."
+      },
+      {
+        "storyElement": "Lintasan dua arah yang dilipat seperti tikar",
+        "texConcept": "Petak positif ke petak genap, petak negatif ke petak ganjil",
+        "formula": "i \\mapsto 2i \\ (i \\ge 0), \\quad i \\mapsto -2i - 1 \\ (i < 0)",
+        "explanation": "Resep naskah untuk menyimulasikan pita dua arah; rumus eksplisitnya pengayaan."
+      },
+      {
+        "storyElement": "Dua gacuk emas penanda lengan Si Dakon",
+        "texConcept": "Simbol bertanda untuk posisi kepala tiruan (pengayaan)",
+        "formula": "\\hat{\\sigma}",
+        "explanation": "Cara mesin satu pita mengingat di mana setiap kepala mesin dua pita berada."
+      },
+      {
+        "storyElement": "Engklek boleh pilih karangan Bagus",
+        "texConcept": "Relasi transisi dan mesin Turing non-deterministik",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle, \\ \\langle q, \\sigma, q'', \\sigma'', D' \\rangle",
+        "explanation": "Dua instruksi untuk pasangan keadaan-simbol yang sama; tindakan mesin tak lagi ditentukan secara tunggal."
+      },
+      {
+        "storyElement": "Manik dua warna Sekar dan kerikil Mbah Harjo",
+        "texConcept": "Representasi biner dan unar",
+        "explanation": "Biner memerlukan dua simbol selain $0$ dan $\\triangleright$; pilihan ini tidak mengubah fungsi yang terhitung-Turing."
+      },
+      {
+        "storyElement": "Si Dakon yang selesai sebelum teh dingin, Si Gacuk yang menyusul",
+        "texConcept": "Simulasi memerlukan lebih banyak langkah (pengayaan)",
+        "explanation": "Kesetaraan menyangkut fungsi yang dihitung, bukan kecepatan."
+      },
+      {
+        "storyElement": "Pameran Saudara Sekuat",
+        "texConcept": "Semua varian menghitung fungsi yang sama",
+        "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff \\text{menurut semuanya}",
+        "explanation": "Fakta inti bagian ini: tak satu pun variasi mengubah fungsi mana yang terhitung-Turing."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Bebek Dhenok dan Pipit Cilik",
+    "subtitle": "Dongeng ceria tentang bebek yang hanya bisa berjalan satu arah di pematang, burung pipit yang terbang ke mana saja dengan dua keranjang, dan Mbah Kerbau yang memberi mereka permainan biji",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pematang Berbatu Pijakan",
+        "text": "Di sawah dekat kampung Pandes ada pematang yang panjang sekali. Di atasnya berderet batu pijakan, satu, dua, tiga, terus sampai jauh. Batu pertama ada di dekat gubuk. Dhenok, bebek kecil yang ceria, suka berjalan di batu-batu itu. Kwek, kwek! Tapi Dhenok hanya bisa berjalan dari gubuk ke arah sawah, lalu kembali. Di belakang gubuk tak ada batu lagi.",
+        "image": "/images/varian-mesin-turing/fabel-1.webp",
+        "parentTip": "Ajak anak berjalan di garis lurus, misalnya ubin lantai, dan menghitung setiap langkah dari satu titik awal. Ceritakan bahwa Dhenok juga punya titik awal: batu di dekat gubuk."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Pipit yang Suka Pamer",
+        "text": "Cilik, burung pipit yang lincah, hinggap di dekat Dhenok. Ia membawa dua keranjang kecil di kakinya. \"Lihat, aku punya dua keranjang dan bisa terbang ke kiri dan ke kanan, ke mana saja!\" kicaunya. \"Kamu cuma punya satu barisan batu. Aku pasti bisa main lebih banyak permainan daripada kamu.\" Dhenok menunduk. Benarkah begitu?",
+        "image": "/images/varian-mesin-turing/fabel-2.webp",
+        "parentTip": "Tanyakan kepada anak: apakah punya lebih banyak barang selalu berarti bisa melakukan lebih banyak hal? Biarkan ia menebak dulu."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Permainan dari Mbah Kerbau",
+        "text": "Mbah Kerbau yang bijak sedang berendam di lumpur. \"Ayo main,\" katanya. \"Taruh biji merah di barisan pertama dan biji kuning di barisan kedua, seperti papan dakon.\" Cilik langsung terbang. Biji merah di keranjang kiri, biji kuning di keranjang kanan, beres! Dhenok bingung. \"Aku cuma punya satu barisan batu. Bagaimana caranya punya dua barisan?\"",
+        "image": "/images/varian-mesin-turing/fabel-3.webp",
+        "parentTip": "Siapkan beberapa kancing dua warna. Minta anak menaruh warna pertama di satu baris dan warna kedua di baris lain, lalu tanyakan bagaimana caranya kalau hanya ada satu baris."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Merah, Kuning, Merah, Kuning",
+        "text": "Dhenok berpikir keras, lalu tersenyum. \"Aku taruh bergantian saja!\" Batu pertama untuk biji merah, batu kedua untuk biji kuning, batu ketiga merah lagi, batu keempat kuning lagi. Merah, kuning, merah, kuning. Dhenok berjalan bolak-balik, kwek, kwek, sampai napasnya terengah. Lama sekali. Tapi semua biji akhirnya tersusun rapi di satu barisan.",
+        "image": "/images/varian-mesin-turing/fabel-4.webp",
+        "parentTip": "Susun kancing bergantian warna bersama anak. Tunjukkan bahwa kalau kita hanya melihat kancing nomor satu, tiga, lima, kita mendapat barisan merah lagi."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Sahabat Sama Hebat",
+        "text": "Mbah Kerbau mengangguk. \"Kalian berdua bisa memainkan semua permainan yang sama,\" katanya. \"Cilik lebih cepat. Dhenok lebih sabar dan pintar mengatur.\" Cilik malu karena tadi pamer. Ia hinggap di punggung Dhenok. \"Maaf, ya. Ternyata satu barisan juga bisa jadi dua.\" Lalu mereka bermain lagi sampai matahari terbenam di balik sawah.",
+        "image": "/images/varian-mesin-turing/fabel-5.webp",
+        "parentTip": "Ajak anak menyebut satu hal yang ia kerjakan dengan cara berbeda dari temannya tetapi hasilnya sama, misalnya merapikan mainan atau menggambar."
+      }
+    ],
+    "moral": "Punya lebih banyak alat tidak selalu berarti bisa melakukan lebih banyak hal. Dengan cara yang cerdik dan sabar, satu barisan bisa menyimpan dua barisan. Ada yang cepat dan ada yang sabar, dan keduanya bisa sama hebat. Jangan pamer, tetapi saling menghargai."
+  },
+  "poem": {
+    "title": "Syair Lintasan di Lorong Pandes",
+    "subtitle": "Sepuluh bait syair tentang pathok di ujung kiri, dua lajur papan dakon, lipatan tikar, engklek boleh pilih, dan saudara-saudara yang sama kuat",
+    "image": "/images/varian-mesin-turing/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di lorong Pandes engklek digambar,",
+          "petaknya lurus ke sawah terhampar,",
+          "pathok di kiri jadi penanda sabar,",
+          "kereta bambu melangkah tak gentar."
+        ]
+      },
+      {
+        "lines": [
+          "Kitiran di atap tanda keadaan,",
+          "papan aturan memberi tujuan,",
+          "satu kartu untuk satu pasangan,",
+          "tak ada kartu, berhentilah jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Banyak definisi bukan satu saja,",
+          "ada yang longgar, ada yang terjaga,",
+          "abjad dua simbol pun boleh dicoba,",
+          "menulis atau bergerak bergantian pula."
+        ]
+      },
+      {
+        "lines": [
+          "Datang Si Dakon membawa dua lajur,",
+          "ke timur ke barat pitanya terulur,",
+          "tak pernah mentok, katanya bersyukur,",
+          "kuatkah ia melebihi yang jujur?"
+        ]
+      },
+      {
+        "lines": [
+          "Papan dakon tinggal satu baris,",
+          "dibagi adik dengan cara manis,",
+          "genap untukku, ganjil kau tulis,",
+          "dua pita jadi satu yang rapi berbaris."
+        ]
+      },
+      {
+        "lines": [
+          "Lintasan dua arah dilipat di tengah,",
+          "seperti tikar dilipat di rumah,",
+          "timur ke genap, barat ke ganjil pindah,",
+          "tak satu petak pun hilang atau terbelah."
+        ]
+      },
+      {
+        "lines": [
+          "Engklek boleh pilih dikarang adik,",
+          "satu kotak dua kartu yang cantik,",
+          "bukan undian, bukan pula taktik,",
+          "semua jalan ditelusuri satu per satu dengan cerdik."
+        ]
+      },
+      {
+        "lines": [
+          "Keluar garis haruskah berhenti,",
+          "kartu lompat-kiri dicabut pasti,",
+          "pathok di tengah diganti nila sejati,",
+          "agar ujung dan tanda tak tertukar lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kerikil satu-satu atau manik dua warna,",
+          "enam jadi tiga, ringkas dan sempurna,",
+          "tapi soal yang terjawab tetap sama,",
+          "cepat dan lambat bukanlah perkara."
+        ]
+      },
+      {
+        "lines": [
+          "Saudara sekuat berdiri berdua,",
+          "lampu menara menyala bergantian juga,",
+          "bentuk boleh beda, bunyi tetap serupa,",
+          "thok-thok othok-othok di senja yang lega."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk syair, bentuk puisi Melayu lama yang juga dikenal luas di Jawa lewat sekolah dan sanggar: empat baris sebait dengan rima akhir a-a-a-a yang dijaga longgar agar isi matematikanya tetap tepat. Berbeda dari pantun, syair tidak punya sampiran; setiap baris membawa isi dan bait-baitnya bercerita berurutan. Gambarnya diambil dari Kampung Dolanan Pandes: petak engklek, pathok, kitiran, papan dakon, tikar yang dilipat, dan othok-othok. Isinya mengikuti jalan pikiran bagian ini: definisi kita dengan pita satu arah, penanda $\\triangleright$, dan fungsi transisi $\\delta$ yang berhenti bila tak terdefinisi; daftar varian yang lebih ketat dan lebih longgar; dua pita dan pita dua arah; simulasi dengan petak genap dan ganjil; pelipatan pita dua arah; relasi transisi dan mesin non-deterministik; varian yang berhenti saat jatuh dari petak $0$ beserta catatan kaki $\\triangleright'$; representasi unar dan biner; dan fakta inti bahwa semua varian menghitung fungsi yang sama."
+  },
+  "verse": {
+    "surahTitle": "Lintasan yang Bersaudara",
+    "subtitle": "Sembilan ayat alegoris tentang bentuk yang berbeda dan daya yang sama, tentang menirukan dengan sabar, dan tentang kerendahan hati di hadapan cara orang lain",
+    "invocation": "Dengan ketekunan pembuat mainan yang meraut bambu setiap pagi, dan kejujuran akal yang mau mengakui bahwa cara orang lain juga sampai.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah lintasan yang digambar anak-anak di setiap lorong. Polanya berbeda dari kampung ke kampung, tetapi permainannya satu.",
+        "gloss": "Ada banyak definisi mesin Turing; definisi kita hanyalah salah satunya."
+      },
+      {
+        "number": 2,
+        "text": "Ada yang diberi kelonggaran di satu hal dan kesempitan di hal lain. Janganlah menimbang seseorang hanya dari kelonggarannya.",
+        "gloss": "Definisi kita lebih longgar dalam abjad, menulis sambil bergerak, dan instruksi $N$; lebih ketat dalam pita satu arah, satu pita, dan fungsi transisi."
+      },
+      {
+        "number": 3,
+        "text": "Yang memiliki dua jalan tidak lebih jauh perginya daripada yang memiliki satu jalan dan sabar berjalan bolak-balik.",
+        "gloss": "Mesin dua pita tidak menghitung lebih banyak fungsi daripada mesin satu pita."
+      },
+      {
+        "number": 4,
+        "text": "Bagilah satu baris dengan saudaramu: satu untukmu, satu untuknya. Maka dua bagian tersimpan utuh dalam satu wadah.",
+        "gloss": "Petak genap untuk pita $1$, petak ganjil untuk pita $2$."
+      },
+      {
+        "number": 5,
+        "text": "Lipatlah jalan yang memanjang ke timur dan ke barat. Yang dari timur dan yang dari barat akan berbaris bergantian, dan tak satu pun tertinggal.",
+        "gloss": "Pita dua arah ditiru dengan petak positif di petak genap dan petak negatif di petak ganjil."
+      },
+      {
+        "number": 6,
+        "text": "Ada simpang yang menawarkan dua langkah yang sama-sama sah. Yang memandang semua simpang sekaligus tidak sedang berjudi; ia sedang menimbang semua kemungkinan.",
+        "gloss": "Relasi transisi melahirkan mesin non-deterministik; ia tidak sama dengan mesin acak."
+      },
+      {
+        "number": 7,
+        "text": "Bedakan batas yang sejati dari tanda yang ditancapkan di tengah jalan. Bila keduanya diberi rupa yang sama, engkau akan berhenti sebelum waktunya.",
+        "gloss": "Catatan kaki naskah: $\\triangleright$ di tengah pita mengacaukan penghapusan transisi; pakailah $\\triangleright'$."
+      },
+      {
+        "number": 8,
+        "text": "Yang cepat dan yang lambat sampai di tempat yang sama. Janganlah yang cepat menyombongkan sampainya, dan janganlah yang lambat merasa tertinggal.",
+        "gloss": "Kesetaraan menyangkut fungsi yang terhitung, bukan banyaknya langkah."
+      },
+      {
+        "number": 9,
+        "text": "Bila setiap cara yang jujur sampai di tempat yang sama, barangkali tempat itu nyata, dan bukan buatan salah satu cara saja.",
+        "gloss": "Ketangguhan gagasan terhitung-Turing menjadi alasan untuk tesis Church–Turing di bagian berikutnya."
+      }
+    ],
+    "closingReflection": "Mudah sekali mengira bahwa alat yang lebih banyak berarti kemampuan yang lebih besar. Bagian ini mengajarkan sebaliknya dengan tenang: dua lajur, dua arah, pilihan bercabang, dan manik dua warna semuanya dapat ditiru oleh satu lajur yang sabar. Yang berubah hanya kecepatan dan kenyamanan. Barangkali ada pelajaran di luar mesin juga: sebelum meremehkan cara yang tampak sederhana, tanyakan dulu apa yang sebenarnya tak bisa ia lakukan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apakah Dua Lajur Lebih Kuat dari Satu?",
+    "setting": "Di bale-bale bambu di teras Mbah Harjo di Kampung Dolanan Pandes, pada sore menjelang festival dolanan, ketika Si Gacuk dan Si Dakon diparkir berdampingan di lorong dan anak-anak masih bermain engklek di bawah cahaya keemasan.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di lorong ini ada dua mesin. Yang satu berlintasan tunggal yang berawal di pathok; yang lain berlintasan dua lajur yang memanjang ke dua arah. Bila ditanya mesin mana yang lebih kuat, apa yang pertama kali terlintas di benakmu?",
+        "choices": [
+          {
+            "label": "Tentu yang dua lajur. Ia punya lebih banyak tempat dan tak pernah mentok.",
+            "nextId": "t2",
+            "insight": "Wajar sekali, dan banyak orang memulai dari sana. Tetapi kita belum sepakat apa arti lebih kuat. Kalau artinya lebih cepat atau lebih nyaman, mungkin engkau benar. Kalau artinya menghitung lebih banyak fungsi, kita perlu memeriksa."
+          },
+          {
+            "label": "Aku perlu tahu dulu apa arti lebih kuat.",
+            "nextId": "t2",
+            "insight": "Pertanyaan yang tepat. Naskah memakai satu ukuran saja: fungsi mana yang terhitung-Turing menurut definisi itu. Ukuran lain, seperti kecepatan, ditinggalkan untuk teori kompleksitas."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mari pakai ukuran naskah. Mesin $M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ kita punya satu pita yang tak berujung hanya ke kanan, dan $\\delta$ adalah fungsi parsial. Apakah definisi kita lebih longgar atau lebih ketat daripada definisi yang hanya mengizinkan abjad $\\{1, 0\\}$?",
+        "choices": [
+          {
+            "label": "Lebih longgar, karena kita mengizinkan abjad berhingga sembarang.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menyebut abjad bebas sebagai salah satu hal yang membuat definisi kita lebih longgar, bersama menulis sambil bergerak dan instruksi $N$."
+          },
+          {
+            "label": "Lebih ketat, karena abjad $\\{1, 0\\}$ lebih sederhana.",
+            "nextId": "t3",
+            "insight": "Sederhana belum tentu longgar. Definisi yang hanya mengizinkan $1$ dan $0$ melarang simbol lain; definisi kita membolehkannya. Jadi definisi kitalah yang lebih longgar di sini."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang bandingkan dengan mesin yang pitanya tak berujung ke kiri maupun ke kanan, atau mesin yang punya dua pita. Ke arah mana definisi kita kali ini?",
+        "choices": [
+          {
+            "label": "Lebih ketat. Kita hanya mengizinkan satu pita yang berujung di kiri.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah: dalam hal lain definisi kita lebih ketat, yaitu pita satu arah, satu pita, dan fungsi transisi. Definisi kita longgar di sebagian hal dan ketat di sebagian lain."
+          },
+          {
+            "label": "Sama saja, karena pita tetap tak berhingga.",
+            "nextId": "t4",
+            "insight": "Pita satu arah dan pita dua arah memang sama-sama tak berhingga, tetapi bentuknya berbeda: pita kita punya petak paling kiri, pita dua arah tidak. Definisi yang mengizinkan pita dua arah membolehkan lebih banyak mesin, jadi definisi kita lebih ketat di sini."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bayangkan mesin dua pita. Pita pertama menyimpan $1, 1, 0$ di petak $0, 1, 2$; pita kedua menyimpan $1, 0, 1$. Bagaimana engkau menyimpan keduanya di satu pita tanpa kehilangan apa pun?",
+        "choices": [
+          {
+            "label": "Taruh pita pertama di petak genap dan pita kedua di petak ganjil, menjadi $1, 1, 1, 0, 0, 1$.",
+            "nextId": "t5",
+            "insight": "Itulah resep naskah. Petak $j$ pita pertama pergi ke petak $2j$, petak $j$ pita kedua ke petak $2j + 1$. Membaca petak genap saja mengembalikan pita pertama; petak ganjil saja, pita kedua."
+          },
+          {
+            "label": "Taruh pita pertama dulu, lalu pita kedua di belakangnya.",
+            "nextId": "t5",
+            "insight": "Untuk pita sepanjang tiga petak itu bisa. Tetapi pita sungguhan tak berujung, dan isi pita pertama bisa memanjang kapan saja, sehingga menabrak pita kedua. Selang-seling genap-ganjil menghindari masalah itu, karena setiap pita punya tempat tak berhingga sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan pita dua arah, yang petaknya bernomor $\\dots, -2, -1, 0, 1, 2, \\dots$? Pita kita hanya punya petak bernomor bilangan asli.",
+        "choices": [
+          {
+            "label": "Lipat di tengah: petak positif ke petak genap, petak negatif ke petak ganjil.",
+            "nextId": "t6",
+            "insight": "Benar, itu kata naskah. Rumus eksplisitnya, sebagai pengayaan: $i \\mapsto 2i$ bila $i \\ge 0$ dan $i \\mapsto -2i - 1$ bila $i < 0$. Itu bijeksi dari $\\mathbb{Z}$ ke $\\mathbb{N}$, gagasan yang sama dengan bukti bahwa bilangan bulat terbilang."
+          },
+          {
+            "label": "Tak bisa, karena bilangan bulat lebih banyak daripada bilangan asli.",
+            "nextId": "t6",
+            "insight": "Teori Himpunan Naif mengajarkan sebaliknya: $\\mathbb{Z}$ terbilang, sebanyak $\\mathbb{N}$. Bariskan $0, -1, 1, -2, 2, \\dots$ dan setiap bilangan bulat mendapat nomor. Pita dua arah bisa dilipat ke pita satu arah dengan cara itu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Menyimpan isi pita baru separuh pekerjaan. Mesin dua pita punya dua kepala yang bisa berjauhan. Apa lagi yang diperlukan mesin satu pita untuk menirunya?",
+        "choices": [
+          {
+            "label": "Cara mengingat posisi kedua kepala, dan keadaan tambahan untuk mengingat apa yang sudah dibaca.",
+            "nextId": "t7",
+            "insight": "Tepat. Naskah hanya berkata: dengan keadaan dan instruksi tambahan. Pengayaan: posisi kepala bisa ditandai dengan simbol bertanda seperti $\\hat{1}$, dan satu langkah ditiru dengan menyapu pita bolak-balik."
+          },
+          {
+            "label": "Kepala kedua yang dipasang di mesin satu pita.",
+            "nextId": "t7",
+            "insight": "Itu justru mengubah mesinnya menjadi varian lain. Tantangannya adalah meniru dua kepala dengan satu kepala saja. Kuncinya keadaan tambahan, yang berhingga banyaknya, dan tanda di pita."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang hal yang lebih halus. Dalam definisi kita $\\delta(q, \\sigma)$ menentukan secara tunggal langkah berikutnya. Apa yang terjadi bila himpunan instruksi berupa relasi, dan memuat $\\langle q, \\sigma, q', \\sigma', D \\rangle$ sekaligus $\\langle q, \\sigma, q'', \\sigma'', D' \\rangle$?",
+        "choices": [
+          {
+            "label": "Tindakan mesin tak lagi ditentukan secara tunggal; itulah mesin Turing non-deterministik.",
+            "nextId": "t8",
+            "insight": "Benar. Naskah menyebut pelonggaran ini sangat menarik, dan mencatat bahwa mesin non-deterministik memainkan peran penting dalam teori kompleksitas komputasi."
+          },
+          {
+            "label": "Mesin itu rusak, karena tak tahu harus berbuat apa.",
+            "nextId": "t8",
+            "insight": "Bukan rusak; ia jenis mesin yang lain. Ia punya banyak jalannya yang mungkin untuk satu masukan. Untuk mengatakan apa yang ia hitung, orang menyepakati aturan tambahan, misalnya cukup satu jalannya yang berhasil."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apakah mesin non-deterministik bisa menghitung sesuatu yang tak bisa dihitung mesin kita?",
+        "choices": [
+          {
+            "label": "Tidak. Mesin deterministik bisa menelusuri semua jalannya bergiliran; yang berbeda hanya kecepatannya.",
+            "nextId": "t9",
+            "insight": "Itulah pandangan naskah: tak satu pun variasi mengubah fungsi yang terhitung-Turing. Penelusuran bergiliran adalah pengayaan, mirip simulasi paralel di Bab 30. Soal kecepatanlah yang membuat pertanyaan P dan NP masih terbuka."
+          },
+          {
+            "label": "Ya, karena ia bisa memilih jalan yang benar dengan ajaib.",
+            "nextId": "t9",
+            "insight": "Tak ada keajaiban dalam definisinya, hanya relasi yang memuat beberapa instruksi. Semua jalannya bisa ditelusuri satu per satu secara mekanis oleh mesin biasa. Lama, tetapi tak ada fungsi baru yang terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mesin kita yang disuruh bergerak ke kiri di petak $0$ hanya diam di tempat. Bila kita ingin mesin itu berhenti saja, seperti pemain engklek yang keluar garis, apa yang bisa kita lakukan pada programnya?",
+        "choices": [
+          {
+            "label": "Hapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$, sehingga di sana mesin berhenti.",
+            "nextId": "t10",
+            "insight": "Tepat, itu kata naskah. Begitu transisi itu dihapus, $\\delta(q, \\triangleright)$ tak terdefinisi, dan menurut definisi kita mesin berhenti."
+          },
+          {
+            "label": "Tak bisa, karena definisi kita memang tak pernah berhenti di sana.",
+            "nextId": "t10",
+            "insight": "Definisinya memang tidak berubah, tetapi programnya bisa. Hapus instruksi lompat-kiri di $\\triangleright$; maka mesin berhenti karena tak ada instruksi. Itulah simulasi yang diusulkan naskah."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah sendiri mengakui dalam catatan kaki bahwa cara itu tak sepenuhnya berhasil. Mengapa?",
+        "choices": [
+          {
+            "label": "Karena $\\triangleright$ bisa ditulis di tengah pita sebagai penanda, dan di sana bergerak ke kiri sah.",
+            "nextId": "t11",
+            "insight": "Benar. Mesin pemindah di bagian Bilangan Unar memakai $\\triangleright$ sebagai penanda di tengah. Jalan keluar naskah: tambahkan simbol kedua $\\triangleright'$ untuk keperluan semacam itu."
+          },
+          {
+            "label": "Karena menghapus instruksi selalu mengubah fungsi yang dihitung.",
+            "nextId": "t11",
+            "insight": "Tidak selalu; itu justru maksud simulasinya. Masalahnya lebih khusus: $\\triangleright$ bisa muncul di petak selain petak $0$, dan transisi yang dihapus di sana bukan transisi yang jatuh. Solusinya simbol baru $\\triangleright'$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Satu varian terakhir. Kita menulis bilangan dalam unar. Bila ingin menulis dalam biner, naskah berkata kita memerlukan dua simbol selain $0$ dan $\\triangleright$. Mengapa tidak memakai $0$ saja untuk angka biner nol?",
+        "choices": [
+          {
+            "label": "Karena $0$ adalah simbol kosong, dan keluaran tak boleh berakhir dengan kosong; $110$ akan terbaca $11$.",
+            "nextId": "t12",
+            "insight": "Penjelasan yang baik, walau naskah tidak menguraikannya. Angka biner $0$ dan $1$ perlu dua tanda yang bukan kosong. Dengan itu, enam ditulis dengan tiga simbol, bukan enam coretan."
+          },
+          {
+            "label": "Karena biner tak bisa dipakai di mesin Turing.",
+            "nextId": "t12",
+            "insight": "Bisa, asal abjadnya memuat dua simbol untuk angka biner. Naskah menyebut biner sebagai salah satu varian yang, seperti yang lain, tidak mengubah fungsi yang terhitung-Turing."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa fakta yang menyatukan semua varian ini, dan apa yang tidak ia katakan?",
+        "choices": [
+          {
+            "label": "Bila $f$ terhitung-Turing menurut satu definisi, ia terhitung-Turing menurut semuanya. Ia tidak berkata semua varian sama cepat.",
+            "nextId": "t13",
+            "insight": "Tepat. Kesetaraannya menyangkut kumpulan fungsi yang dihitung. Banyak langkah, banyak keadaan, dan panjang program boleh berbeda jauh."
+          },
+          {
+            "label": "Semua varian sama dalam segala hal, termasuk kecepatan.",
+            "nextId": "t13",
+            "insight": "Terlalu jauh. Simulasi dua pita dengan satu pita bisa memerlukan jauh lebih banyak langkah. Yang sama hanya kumpulan fungsi yang terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menyandingkan varian-varian mesin Turing: lebih longgar dalam abjad, menulis sambil bergerak, dan instruksi $N$; lebih ketat dalam pita satu arah, satu pita, dan fungsi transisi; berbeda konvensi dalam cara berhenti, perlakuan di ujung kiri, dan cara menulis bilangan. Dan engkau tahu satu simulasi dengan tanganmu sendiri: petak genap untuk satu pita, petak ganjil untuk yang lain. Bawalah pulang dua kebiasaan: sebelum menyebut sebuah mesin lebih kuat, tanyakan fungsi apa yang tak bisa dihitung saingannya; dan bedakan kekuatan dari kecepatan. Di bagian berikutnya, kenyataan bahwa semua varian sepakat akan menjadi alasan untuk tesis Church–Turing."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laras · Benteng Pita Pandes",
+    "authorHandle": "@laras_sigacuk",
+    "authorBio": "Mahasiswi teknik mesin, cucu pembuat othok-othok di Kampung Dolanan Pandes. Merakit kereta engklek Si Gacuk di lorong depan rumah. Masih kalah cepat dari Si Dakon, tapi tidak kalah kuat.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Temanku bawa Si Dakon ke festival dolanan: mesin pita DUA LAJUR, lintasannya memanjang ke DUA ARAH, pakai manik dua warna. Katanya bisa ngerjain soal yang Si Gacuk-ku nggak bisa. Semalam aku buktikan: NGGAK ADA soal seperti itu. Utas tentang VARIAN MESIN TURING:",
+        "likes": "2,1 rb",
+        "reposts": "604"
+      },
+      {
+        "index": 2,
+        "text": "1/ Definisi kita: satu pita, tak berujung cuma ke kanan, pathok ▷ di ujung kiri, dan fungsi transisi δ. Tapi ini cuma SATU dari banyak definisi. Di beberapa hal kita lebih LONGGAR, di hal lain lebih KETAT.",
+        "formula": "M = \\langle Q, \\Sigma, q_0, \\delta \\rangle",
+        "likes": "812",
+        "reposts": "163"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kita lebih longgar: abjad bebas (bukan cuma 1 dan 0), boleh nulis SAMBIL gerak, boleh diam di tempat (N). Kita lebih ketat: satu pita, satu arah, dan instruksi berupa FUNGSI, bukan relasi.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}",
+        "likes": "690",
+        "reposts": "141"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kuncinya dari adikku yang main dakon pakai papan rusak, tinggal satu baris. \"Lubang ini punyaku, sebelahnya punya Mbak.\" Dua lajur Si Dakon muat di satu lajur: lajur atas di petak GENAP, lajur bawah di petak GANJIL.",
+        "formula": "j \\mapsto 2j, \\qquad j \\mapsto 2j + 1",
+        "likes": "1,4 rb",
+        "reposts": "388",
+        "reply": {
+          "handle": "@bagus_engklek",
+          "displayName": "Bagus · Raja Engklek RT 5",
+          "time": "5 jam lalu",
+          "text": "AKU YANG NEMU. Mbak harus traktir es dawet.",
+          "nestedReply": {
+            "handle": "@laras_sigacuk",
+            "displayName": "Laras · Benteng Pita Pandes",
+            "time": "5 jam lalu",
+            "text": "Iya, iya. Dua gelas, satu buat petak genap, satu buat petak ganjil."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Lintasan dua arah? LIPAT di tengah kayak tikar. Sisi kanan ke petak genap, sisi kiri ke petak ganjil. Itu persis trik bilangan bulat terbilang dari Teori Himpunan Naif.",
+        "formula": "i \\mapsto 2i \\ (i \\ge 0), \\qquad i \\mapsto -2i - 1 \\ (i < 0)",
+        "likes": "977",
+        "reposts": "214"
+      },
+      {
+        "index": 6,
+        "text": "5/ Yang paling seru: mesin BOLEH PILIH. Satu keadaan + satu simbol, DUA instruksi. Namanya mesin Turing non-deterministik. Tapi Si Gacuk bisa nyoba semua cabang bergiliran. Lama, tapi sampai. Bedanya cuma di kecepatan, dan itu urusan teori kompleksitas (P vs NP!).",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle, \\ \\langle q, \\sigma, q'', \\sigma'', D' \\rangle",
+        "likes": "1,1 rb",
+        "reposts": "275",
+        "reply": {
+          "handle": "@sekar_sidakon",
+          "displayName": "Sekar · Sanggar Kota",
+          "time": "4 jam lalu",
+          "text": "Oke, oke, sama kuat. Tapi Si Dakon tetap selesai duluan sebelum teh Bu Ning dingin."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: Bu Ning minta Si Gacuk BERHENTI kalau disuruh lompat kiri dari pathok, kayak keluar garis engklek. Gampang: cabut semua kartu δ(q, ▷) = ⟨q′, σ, L⟩. Tapi hati-hati kalau ▷ juga dipakai jadi tanda di tengah. Pakai ▷′ aja.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle \\ \\text{dihapus}",
+        "likes": "640",
+        "reposts": "120"
+      },
+      {
+        "index": 8,
+        "text": "7/ Intinya: abjad, cara gerak, banyak pita, arah pita, fungsi atau relasi, cara berhenti, unar atau biner. Ganti sesukamu. Kumpulan fungsi yang TERHITUNG-TURING tetap sama. Sama kuat, nggak sama cepat. Si Gacuk dan Si Dakon dipajang berdua. Saudara, bukan lawan.",
+        "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff \\text{menurut semuanya}",
+        "likes": "1,9 rb",
+        "reposts": "502"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah lorong engklek di Kampung Dolanan Pandes.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pola engklek boleh berbeda; permainannya tetap satu.",
+        "resonance": "Ada banyak definisi mesin Turing, dan semuanya menghitung fungsi yang sama."
+      },
+      {
+        "number": "02",
+        "text": "Lebih banyak alat tidak sama dengan lebih banyak kemampuan.",
+        "resonance": "Dua pita, pita dua arah, atau relasi transisi tidak menambah fungsi yang terhitung-Turing."
+      },
+      {
+        "number": "03",
+        "text": "Dua baris muat di satu baris, asal bergantian.",
+        "resonance": "Pita $1$ di petak genap $2j$, pita $2$ di petak ganjil $2j + 1$."
+      },
+      {
+        "number": "04",
+        "text": "Jalan yang memanjang ke dua arah bisa dilipat menjadi satu arah.",
+        "resonance": "Petak $i \\ge 0$ ke $2i$, petak $i < 0$ ke $-2i - 1$: bijeksi $\\mathbb{Z} \\to \\mathbb{N}$."
+      },
+      {
+        "number": "05",
+        "text": "Yang lambat dan yang cepat bisa sampai di tempat yang sama.",
+        "resonance": "Kesetaraan menyangkut fungsi yang terhitung, bukan banyaknya langkah."
+      },
+      {
+        "number": "06",
+        "text": "Boleh pilih bukan berarti untung-untungan.",
+        "resonance": "Mesin non-deterministik punya relasi transisi, bukan koin; semua jalannya bisa ditelusuri bergiliran."
+      },
+      {
+        "number": "07",
+        "text": "Jangan beri batas dan tanda rupa yang sama.",
+        "resonance": "Bila $\\triangleright$ juga dipakai di tengah pita, gunakan $\\triangleright'$ agar penghapusan transisi tak salah sasaran."
+      },
+      {
+        "number": "08",
+        "text": "Bila semua cara yang jujur sampai di satu tempat, tempat itu mungkin nyata.",
+        "resonance": "Ketangguhan gagasan terhitung-Turing mendukung tesis Church–Turing."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lima Puluh Tahun Bunyi Thok-Thok",
+    "subtitle": "Catatan batin seorang pembuat othok-othok tua pada malam ketika cucunya membuktikan bahwa kereta satu lajurnya sama kuat dengan mesin dua lajur temannya, di teras rumah di Kampung Dolanan Pandes",
+    "paragraphs": [
+      "Bambu ini harus dijemur dua hari lagi, kalau dipakai sekarang bunyinya sember, Laras masih di bengkel dengan papan bambunya, kapurnya habis dua batang, tadi siang anak kota itu datang dengan mesin dua lajur, bagus memang, rapi, catnya mengilap, katanya lebih kuat dari kereta cucuku, aku diam saja, lima puluh tahun aku membuat othok-othok dan tak pernah ada dua yang persis sama, bambunya beda rumpun, bilahnya beda tebal, ada yang kuraut terlalu tipis lalu patah, ada yang terlalu tebal lalu bunyinya berat, tapi kalau diputar, semua bunyi thok-thok, anak-anak tak pernah menolak othok-othok karena bilahnya lebih tebal satu ruas jari.",
+      "Dulu waktu muda aku iri pada Darmo yang punya bubut kayu dari kota, cepat sekali ia membuat gasing, sepuluh gasing selama aku membuat satu, aku pikir aku kalah, aku pikir mainanku pasti kalah, lalu suatu sore aku lihat anak-anak memutar gasingku dan gasing Darmo di lantai yang sama, berputar sama lamanya, jatuh di waktu yang hampir sama, bedanya cuma Darmo cepat membuat dan aku lambat membuat, hasilnya sama-sama gasing, sama-sama berputar, Bagus tadi bilang lubang dakon dibagi, satu punyaku satu punya Mbak, anak kecil memang kadang lebih tahu, Laras langsung diam waktu mendengarnya, aku kenal diam seperti itu, itu diam orang yang baru melihat jalan.",
+      "Sekarang lampu kitiran di menara itu menyala lagi, berarti salah satu kereta selesai, mungkin yang satu lajur, mungkin yang dua lajur, dari sini aku tak bisa membedakan dan barangkali memang tak perlu dibedakan, Bu Ning bertanya mana yang harus dipajang, aku bilang dua-duanya, saudara tak usah diadu, besok aku buatkan othok-othok untuk Sekar juga, bambunya dari rumpun yang lain, ukurannya sedikit lebih besar, biar ia tahu, bentuknya boleh lain, bunyinya tetap thok-thok-thok."
+    ]
+  },
+  "song": {
+    "title": "Selang-Seling",
+    "artist": "Bocah Lorong Pandes",
+    "album": "Almanak Komputasi Mesin Turing · Lagu Kesembilan",
+    "tempo": "96 BPM · Irama lagu dolanan Jawa",
+    "keySignature": "Laras slendro (dekat C Mayor pentatonik)",
+    "coverImage": "/images/varian-mesin-turing/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di lorong Pandes ada lintasan,",
+          "pathok di kiri jadi pegangan,",
+          "kereta bambu melompat pelan,",
+          "kitiran berputar jadi pertanda jalan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang Si Dakon dua lajurnya,",
+          "ke timur ke barat panjang pitanya,",
+          "katanya kuat tak ada duanya,",
+          "Si Gacuk tersenyum, sabar menunggunya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Selang-seling, selang-seling,",
+          "genap dan ganjil saling berbanding,",
+          "dua lajur muat di satu jalur,",
+          "sama kuatnya, tak usah diukur."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lipat lintasan seperti tikar,",
+          "timur dan barat berbaris sabar,",
+          "boleh pilih cabang, dua kartunya,",
+          "semua jalan ditempuh bergiliran saja."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Yang cepat dan yang lambat sampai juga,", "di menara berhenti lampunya menyala."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Othok-othok berbunyi di senja,",
+          "bentuknya lain, bunyinya sama,",
+          "saudara sekuat berdiri berdua,",
+          "pulanglah, Nak, besok main lagi kita."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama lagu dolanan Jawa yang biasa dinyanyikan anak-anak sambil bermain di halaman: melodi pentatonik bernuansa laras slendro, siter yang dipetik rapat, kendang yang berbunyi ringan menandai setiap akhir baris, dan kenong kecil yang menjatuhkan satu pukulan di setiap ujung bait. Reff dinyanyikan beramai-ramai dengan tepuk tangan berselang-seling: kelompok kiri bertepuk pada ketukan genap, kelompok kanan pada ketukan ganjil, sehingga dua barisan tepukan menyatu menjadi satu irama, seperti dua pita yang dirajut di satu pita. Bridge melambat dan hanya diiringi siter, lalu outro kembali riang dengan bunyi othok-othok yang diputar sebagai perkusi penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lorong Engklek, Papan Dakon, dan Lintasan yang Dilipat",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari lorong engklek di Kampung Dolanan Pandes ke bale-bale tempat seorang anak membagi papan dakon, lalu ke lintasan yang memanjang tanpa ujung, dan merasakan mengapa satu lajur yang sabar sama kuatnya dengan dua lajur.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pathok di Ujung Lintasan",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dekat gapura sebuah kampung pada sore hari. Di kakimu tertanam pathok kayu jati yang permukaannya halus oleh tangan-tangan yang menyentuhnya. Dari pathok itu, petak-petak engklek memanjang lurus ke arah sawah, satu, dua, tiga, terus sampai hilang di kabut keemasan. Tariklah napas. Rasakan bahwa di belakangmu tak ada petak, dan di depanmu petaknya tak pernah habis.",
+        "sensoryCue": "Dengar bunyi thok-thok othok-othok dari sebuah teras, dan rasakan tanah yang hangat di telapak kaki.",
+        "image": "/images/varian-mesin-turing/guided-1.webp",
+        "conceptAnchor": "Pita mesin Turing kita tak berujung hanya ke satu arah, dengan penanda $\\triangleright$ di petak $0$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Baris Papan Dakon",
+        "durationSeconds": 35,
+        "prompt": "Kini bayangkan sebuah papan dakon kayu di bale-bale bambu. Dua baris lubang sejajar, masing-masing berisi biji sawo kecik. Rasakan bahwa setiap baris punya ceritanya sendiri, dan kedua cerita itu berjalan bersamaan. Hembuskan napas pelan. Biarkan dirimu kagum sejenak pada papan yang memegang dua hal sekaligus.",
+        "sensoryCue": "Rasakan biji sawo kecik yang licin dan dingin di ujung jari, satu demi satu.",
+        "conceptAnchor": "Mesin dua pita membaca dan menulis di dua pita sekaligus, masing-masing dengan kepalanya sendiri."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Baris, Bergantian",
+        "durationSeconds": 40,
+        "prompt": "Sekarang salah satu baris papan itu hilang. Hanya satu baris lubang yang tersisa. Ambil biji dari baris atas yang hilang dan taruh di lubang pertama. Ambil biji dari baris bawah dan taruh di lubang kedua. Lalu atas lagi, bawah lagi. Ulangi perlahan dalam hati: genap, ganjil, genap, ganjil. Rasakan bahwa tak ada satu biji pun yang kehilangan tempatnya.",
+        "sensoryCue": "Dengar ketukan lembut biji jatuh ke lubang kayu, berirama seperti kendang kecil.",
+        "conceptAnchor": "Petak $j$ pita $1$ disimpan di petak $2j$, petak $j$ pita $2$ di petak $2j + 1$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tikar yang Dilipat",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan sehelai tikar pandan panjang yang membentang ke timur dan ke barat dari tempatmu duduk, tanpa ujung di kedua sisinya. Pegang bagian tengahnya, lalu lipat dengan tenang. Sisi barat kini berbaring di atas sisi timur. Telusuri lipatan itu dengan matamu: tengah, satu ke barat, satu ke timur, dua ke barat, dua ke timur. Semua terbaca dalam satu arah.",
+        "sensoryCue": "Hirup bau pandan kering yang samar, dan rasakan serat tikar yang kasar di telapak tangan.",
+        "conceptAnchor": "Pita dua arah dilipat: petak $i \\ge 0$ ke $2i$, petak $i < 0$ ke $-2i - 1$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Lampu di Satu Menara",
+        "durationSeconds": 40,
+        "prompt": "Akhirnya, bayangkan sebuah menara bambu di ujung lorong dengan lampu berbentuk kitiran di puncaknya. Lampu itu menyala sekali untuk kereta yang cepat. Lalu, lama kemudian, menyala lagi untuk kereta yang sabar. Hasil keduanya sama. Biarkan rasa lega mengalir: yang lambat tidak kalah, yang cepat tidak lebih benar. Lalu bukalah mata perlahan.",
+        "sensoryCue": "Rasakan cahaya keemasan yang hangat di wajah, dan dengar anak-anak tertawa di kejauhan.",
+        "conceptAnchor": "Tak satu pun varian mengubah fungsi yang terhitung-Turing; yang berbeda hanya kecepatan."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang varian mesin Turing di bab Komputasi Mesin Turing: apa saja variannya, mengapa definisi kita longgar di sebagian hal dan ketat di hal lain, apa itu mesin non-deterministik, cara menyimulasikan dua pita dan pita dua arah dengan petak genap dan ganjil, konvensi berhenti dan ujung kiri, unar dan biner, jebakan-jebakan yang lazim, dan hubungannya dengan tesis Church–Turing.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa pesan utama bagian ini?",
+        "answer": "Ada banyak cara mendefinisikan mesin Turing, dan definisi kita hanyalah salah satunya. Tetapi tak satu pun variasi yang dibahas berpengaruh terhadap fungsi mana yang terhitung-Turing: bila sebuah fungsi terhitung-Turing menurut satu definisi, ia terhitung-Turing menurut semuanya.",
+        "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff f \\text{ terhitung-Turing menurut semuanya}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Dalam hal apa definisi kita lebih longgar?",
+        "answer": "Naskah menyebut tiga hal. Kita mengizinkan abjad berhingga sembarang, padahal definisi yang lebih ketat mungkin hanya mengizinkan $1$ dan $0$. Kita mengizinkan menulis dan bergerak dalam satu langkah, padahal definisi lain hanya mengizinkan salah satunya. Kita mengizinkan menulis tanpa bergerak lewat $N$, padahal definisi lain meniadakan $N$.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle, \\quad D \\in \\{L, R, N\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Dalam hal apa definisi kita lebih ketat?",
+        "answer": "Pita kita tak berujung hanya ke satu arah, padahal definisi lain mengizinkan pita yang tak berujung ke kiri dan ke kanan. Kita hanya punya satu pita, padahal orang bisa mengizinkan sembarang banyak pita atau kisi petak tak berhingga. Dan instruksi kita berupa fungsi transisi, padahal definisi lain memakai relasi transisi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu mesin Turing non-deterministik?",
+        "answer": "Mesin yang himpunan instruksinya berupa relasi antara pasangan $\\langle q, \\sigma \\rangle$ dan rangkap tiga $\\langle q', \\sigma', D \\rangle$, bukan fungsi. Relasi itu bisa memuat $\\langle q, \\sigma, q', \\sigma', D \\rangle$ sekaligus $\\langle q, \\sigma, q'', \\sigma'', D' \\rangle$, sehingga tindakan mesin tidak ditentukan secara tunggal.",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle, \\ \\langle q, \\sigma, q'', \\sigma'', D' \\rangle"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bagaimana mesin satu pita menyimulasikan dua pita?",
+        "answer": "Menurut naskah, mesin hasil terjemahan memakai petak genap untuk petak-petak pita $1$ dan petak ganjil untuk petak-petak pita $2$. Dengan keadaan dan instruksi tambahan, setiap langkah mesin dua pita ditiru oleh beberapa langkah mesin satu pita.",
+        "formula": "\\text{pita 1: } j \\mapsto 2j, \\qquad \\text{pita 2: } j \\mapsto 2j + 1"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Bagaimana mesin satu arah menyimulasikan pita dua arah?",
+        "answer": "Dengan cara yang serupa: petak \"positif\" pita dua arah disimpan di petak genap, petak \"negatif\" di petak ganjil. Rumus eksplisitnya (pengayaan) adalah $i \\mapsto 2i$ untuk $i \\ge 0$ dan $i \\mapsto -2i - 1$ untuk $i < 0$.",
+        "formula": "i \\mapsto \\begin{cases} 2i & i \\ge 0 \\\\ -2i - 1 & i < 0 \\end{cases}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}$?",
+        "answer": "Untuk setiap pasangan keadaan $q$ dan simbol $\\sigma$, $\\delta$ memberi paling banyak satu rangkap tiga: keadaan baru, simbol yang ditulis, dan arah gerak. Panah berkait $\\rightharpoonup$ menandai fungsi parsial: untuk sebagian pasangan $\\delta$ boleh tak terdefinisi, dan di situlah mesin berhenti.",
+        "formula": "\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle \\ \\text{atau tak terdefinisi}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\triangleright$, $0$, $1$, dan $\\triangleright'$ di bagian ini?",
+        "answer": "$\\triangleright$ menandai ujung kiri pita di petak $0$; $0$ adalah simbol kosong; $1$ adalah coretan untuk bilangan unar. $\\triangleright'$ adalah simbol kedua yang diusulkan catatan kaki naskah untuk dipakai sebagai penanda di tengah pita, supaya $\\triangleright$ hanya muncul di petak $0$.",
+        "formula": "\\triangleright\\, 1^{n_1}\\, 0\\, 1^{n_2} \\cdots"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis \"instruksi\" $N$ dengan tanda kutip?",
+        "answer": "Karena $N$ bukan instruksi tersendiri, melainkan salah satu arah gerak di dalam sebuah instruksi $\\langle q', \\sigma', N \\rangle$: tulis lalu jangan bergerak. Definisi yang meniadakan $N$ hanya mengizinkan arah $L$ dan $R$. Pengayaan: $N$ bisa ditiru dengan bergerak ke kanan lalu kembali ke kiri lewat keadaan perantara.",
+        "formula": "\\langle q', \\sigma', N \\rangle \\leadsto \\langle p, \\sigma', R \\rangle, \\ \\delta(p, \\tau) = \\langle q', \\tau, L \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa representasi biner memerlukan dua simbol selain $0$ dan $\\triangleright$?",
+        "answer": "Naskah hanya menyatakannya. Penjelasan yang wajar: $0$ sudah menjadi simbol kosong, dan keluaran menurut definisi tidak berakhir dengan $0$. Bila angka biner nol ditulis dengan kosong, $110$ terbaca $11$. Maka angka biner $0$ dan $1$ perlu dua simbol yang bukan kosong, misalnya $1$ dan satu simbol baru.",
+        "formula": "6 = 110_2: \\quad \\triangleright\\, \\mathsf{b}\\, \\mathsf{b}\\, \\mathsf{a}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah mesin dua pita jelas lebih kuat karena punya lebih banyak tempat?",
+        "answer": "Tidak, dalam ukuran naskah. Pita kita sudah tak berhingga, jadi tempat tak pernah kurang. Dua pita membuat program lebih mudah ditulis dan sering lebih cepat, tetapi mesin satu pita bisa menirunya dengan petak genap dan ganjil. Tak ada fungsi baru yang menjadi terhitung-Turing."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau semua varian setara, apakah semuanya sama cepat?",
+        "answer": "Tidak. Kesetaraannya menyangkut kumpulan fungsi yang terhitung, bukan banyaknya langkah. Pengayaan: meniru $t$ langkah mesin dua pita dengan satu pita bisa memerlukan sekitar $t^2$ langkah, karena pita harus disapu bolak-balik.",
+        "formula": "t \\ \\leadsto\\ \\text{sekitar } t^2"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah mesin non-deterministik sama dengan mesin yang melempar koin?",
+        "answer": "Bukan. Definisinya hanya berkata relasi instruksinya boleh memuat lebih dari satu instruksi untuk pasangan $\\langle q, \\sigma \\rangle$ yang sama. Tak ada peluang di dalamnya. Pengayaan: yang biasa dibicarakan adalah ada tidaknya suatu jalannya yang berhasil; mesin yang memakai peluang adalah varian lain, mesin probabilistik."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah naskah membuktikan semua kesetaraan itu?",
+        "answer": "Tidak. Naskah berkata terus terang bahwa ia tidak masuk ke rincian pemeriksaannya, dan hanya memberi satu contoh secara garis besar: pita dua arah dan banyak pita ditiru dengan pita tunggal satu arah. Rincian lain di topik ini, seperti meniru $N$ atau simbol bertanda untuk kepala, adalah pengayaan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyimulasikan mesin yang berhenti saat jatuh dari petak $0$?",
+        "answer": "Hapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$. Maka alih-alih mencoba bergerak ke kiri di $\\triangleright$, mesin berhenti karena tak ada instruksi. Catatan kaki naskah: ini tak sepenuhnya berhasil bila $\\triangleright$ juga ditulis di tengah pita; gunakan simbol kedua $\\triangleright'$ untuk keperluan itu.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle \\ \\text{dihapus}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa keadaan berhenti khusus tidak mengubah daya mesin?",
+        "answer": "Ini dijelaskan di bagian Keadaan Berhenti. Garis besarnya: tambahkan keadaan $h$ tanpa instruksi, lalu beri setiap pasangan yang tadinya tak terdefinisi instruksi yang membawa mesin ke $h$ tanpa mengubah petak. Mesin baru berhenti di $h$ tepat ketika mesin lama berhenti, dengan isi pita yang sama.",
+        "formula": "\\delta(q, \\sigma) = \\langle h, \\sigma, N \\rangle"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa hubungan simulasi pita dengan Teori Himpunan Naif?",
+        "answer": "Pemetaan lipat $i \\mapsto 2i$ ($i \\ge 0$), $i \\mapsto -2i - 1$ ($i < 0$) adalah bijeksi dari $\\mathbb{Z}$ ke $\\mathbb{N}$, salah satu bukti bahwa $\\mathbb{Z}$ terbilang. Pemetaan genap-ganjil untuk dua pita adalah bijeksi dari $\\{1, 2\\} \\times \\mathbb{N}$ ke $\\mathbb{N}$. Untuk kisi, fungsi pasangan Cantor membariskan $\\mathbb{N} \\times \\mathbb{N}$ (pengayaan).",
+        "formula": "\\langle i, j \\rangle \\mapsto \\frac{(i + j)(i + j + 1)}{2} + j"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan tesis Church–Turing?",
+        "answer": "Kenyataan bahwa begitu banyak definisi menghasilkan kumpulan fungsi yang sama memberi alasan untuk percaya bahwa terhitung-Turing menangkap gagasan terhitung secara efektif, bukan kebetulan satu definisi. Bagian berikutnya membahas tesis itu dari sudut mesin pita; kamu sudah bertemu versi fungsi rekursifnya di Bab 29–30."
+      },
+      {
+        "id": "faq-19",
+        "category": "Analogi",
+        "question": "Apa peran Si Gacuk, Si Dakon, dan papan dakon satu baris dalam cerita?",
+        "answer": "Si Gacuk adalah mesin menurut definisi kita: satu lintasan yang berawal di pathok $\\triangleright$. Si Dakon adalah varian dengan dua pita yang tak berujung ke dua arah. Papan dakon satu baris yang dibagi Bagus bergantian adalah gagasan simulasi naskah: dua pita disimpan di petak genap dan ganjil satu pita."
+      },
+      {
+        "id": "faq-20",
+        "category": "Analogi",
+        "question": "Mengapa nasihat Mbah Harjo, \"bentuknya macam-macam, bunyinya sama\", cocok dengan bagian ini?",
+        "answer": "Othok-othok Mbah Harjo tak pernah ada yang persis sama bentuknya, tetapi semuanya berbunyi thok-thok. Varian mesin Turing pun berbeda bentuk, abjad, banyak pita, dan aturan berhentinya, tetapi semuanya menghitung fungsi yang sama. Yang berbeda hanya cara dan kecepatan sampai, bukan tempat yang dicapai."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang varian mesin Turing, bagian kesembilan bab Turing Machine Computations di Open Logic: daftar hal yang membuat definisi kita lebih longgar dan lebih ketat, relasi transisi dan mesin non-deterministik, konvensi berhenti dan perlakuan di ujung kiri beserta catatan kakinya, representasi unar dan biner, fakta bahwa semua variasi menghitung fungsi yang sama, dan contoh simulasi dengan petak genap dan ganjil. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, arah perbandingan longgar-ketat, rincian simulasi sebagai pengayaan, non-determinisme dan kompleksitas, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Varian Mesin Turing",
+        "body": "Sebenarnya ada banyak cara yang mungkin untuk mendefinisikan mesin Turing, dan definisi kita hanyalah salah satunya. Dalam beberapa hal definisi kita lebih longgar daripada yang lain. Kita mengizinkan abjad berhingga sembarang; definisi yang lebih ketat mungkin hanya mengizinkan dua simbol pita, $1$ dan $0$. Kita mengizinkan mesin menulis simbol ke pita dan bergerak pada saat yang sama; definisi lain mengizinkan menulis atau bergerak. Kita mengizinkan kemungkinan menulis tanpa menggerakkan kepala baca-tulis; definisi lain meniadakan \"instruksi\" $N$. Dalam hal lain definisi kita lebih ketat. Kita menganggap pita tak berujung hanya ke satu arah; definisi lain mengizinkan pita yang tak berujung ke kiri maupun ke kanan. Bahkan, orang dapat mengizinkan sembarang banyak pita yang terpisah, atau bahkan kisi petak yang tak berhingga. Kita menyatakan himpunan instruksi mesin Turing dengan sebuah fungsi transisi; definisi lain memakai relasi transisi, sehingga mesin punya lebih dari satu instruksi yang mungkin dalam suatu situasi.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Relasi Transisi (terjemahan naskah)",
+        "body": "Pelonggaran terakhir ini sangat menarik. Dalam definisi kita, ketika mesin berada di keadaan $q$ dan membaca simbol $\\sigma$, $\\delta(q, \\sigma)$ menentukan simbol baru, keadaan baru, dan posisi kepala baca-tulis yang baru. Tetapi bila kita mengizinkan himpunan instruksi berupa relasi antara pasangan keadaan-simbol sekarang $\\langle q, \\sigma \\rangle$ dan rangkap tiga keadaan-simbol-arah yang baru $\\langle q', \\sigma', D \\rangle$, tindakan mesin Turing mungkin tidak ditentukan secara tunggal: relasi instruksi itu bisa memuat $\\langle q, \\sigma, q', \\sigma', D \\rangle$ sekaligus $\\langle q, \\sigma, q'', \\sigma'', D' \\rangle$. Dalam hal ini kita punya mesin Turing non-deterministik. Mesin-mesin ini memainkan peran penting dalam teori kompleksitas komputasi.",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle \\quad \\text{dan} \\quad \\langle q, \\sigma, q'', \\sigma'', D' \\rangle"
+      },
+      {
+        "kind": "defn",
+        "title": "Mesin Turing Non-deterministik",
+        "body": "Ringkasan definisi yang tersirat dalam naskah: mesin Turing non-deterministik adalah mesin yang himpunan instruksinya berupa relasi antara pasangan keadaan-simbol $\\langle q, \\sigma \\rangle$ dan rangkap tiga $\\langle q', \\sigma', D \\rangle$, bukan fungsi. Relasi itu boleh memuat lebih dari satu rangkap tiga untuk pasangan yang sama, sehingga tindakan mesin mungkin tidak ditentukan secara tunggal. Lambang $\\Delta$ di bawah adalah nama kita sendiri.",
+        "formula": "\\Delta \\subseteq (Q \\times \\Sigma) \\times (Q \\times \\Sigma \\times \\{L, R, N\\})"
+      },
+      {
+        "kind": "explain",
+        "title": "Konvensi Berhenti dan Ujung Kiri (terjemahan naskah)",
+        "body": "Ada juga konvensi yang berbeda tentang kapan mesin Turing berhenti: kita berkata mesin berhenti bila fungsi transisinya tak terdefinisi; definisi lain mengharuskan mesin berada di keadaan berhenti khusus yang ditetapkan. Di bagian Keadaan Berhenti sudah kita jelaskan mengapa mengharuskan keadaan berhenti khusus bukanlah batasan yang memengaruhi apa yang dapat dihitung mesin Turing. Karena pita mesin Turing kita tak berujung hanya ke satu arah, ada kasus ketika mesin Turing tidak dapat melaksanakan instruksi dengan semestinya: bila ia membaca petak paling kiri dan seharusnya bergerak ke kiri. Menurut definisi kita, ia sekadar diam di tempat alih-alih \"jatuh\", tetapi kita bisa saja mendefinisikannya sehingga mesin berhenti bila itu terjadi. Definisi ini juga setara: kita dapat menyimulasikan perilaku mesin Turing yang berhenti ketika mencoba bergerak ke kiri dari petak $0$ dengan menghapus setiap transisi $\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle$; maka alih-alih mencoba bergerak ke kiri di $\\triangleright$, mesin berhenti.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle \\ \\text{dihapus}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Kaki Naskah",
+        "body": "Ini tidak sepenuhnya berhasil, karena tak ada yang melarang kita menulis dan membaca $\\triangleright$ di petak selain petak $0$ (lihat contoh mesin pemindah di bagian Bilangan Unar). Kita bisa mengatasinya dengan menambahkan simbol kedua $\\triangleright'$ untuk dipakai alih-alih $\\triangleright$ untuk keperluan semacam itu.",
+        "formula": "\\triangleright'"
+      },
+      {
+        "kind": "explain",
+        "title": "Representasi Bilangan (terjemahan naskah)",
+        "body": "Ada juga cara berbeda untuk menyatakan bilangan (dan karena itu fungsi masukan-keluaran yang dihitung mesin Turing): kita memakai representasi unar, tetapi kamu juga bisa memakai representasi biner. Ini memerlukan dua simbol selain $0$ dan $\\triangleright$.",
+        "formula": "\\triangleright\\, 1^{n} \\quad \\text{vs} \\quad \\text{biner}"
+      },
+      {
+        "kind": "prop",
+        "title": "Fakta: Semua Variasi Sama Kuat",
+        "body": "Nah, inilah fakta yang menarik: tak satu pun variasi ini berpengaruh terhadap fungsi mana yang terhitung-Turing. Bila sebuah fungsi terhitung-Turing menurut satu definisi, ia terhitung-Turing menurut semuanya.",
+        "formula": "f \\text{ terhitung-Turing menurut satu definisi} \\iff f \\text{ terhitung-Turing menurut semuanya}"
+      },
+      {
+        "kind": "explain",
+        "title": "Satu Contoh: Banyak Pita dan Pita Dua Arah (terjemahan naskah)",
+        "body": "Kita tidak akan masuk ke rincian pemeriksaannya. Ini satu contoh saja: kita tidak mendapat tambahan daya komputasi dengan mengizinkan pita yang tak berujung ke dua arah, atau banyak pita. Alasannya, secara kasar, mesin Turing dengan satu pita yang tak berujung ke satu arah dapat menyimulasikan banyak pita atau pita yang tak berujung ke dua arah. Misalnya, dengan keadaan dan instruksi tambahan, kita dapat \"menerjemahkan\" program untuk mesin dengan banyak pita atau pita yang tak berujung ke dua arah menjadi program untuk mesin dengan satu pita yang tak berujung ke satu arah. Mesin hasil terjemahan dapat memakai petak genap untuk petak-petak pita $1$ (atau petak \"positif\" pita dua arah) dan petak ganjil untuk petak-petak pita $2$ (atau petak \"negatif\").",
+        "formula": "\\text{pita 1 / positif} \\to \\text{petak genap}, \\qquad \\text{pita 2 / negatif} \\to \\text{petak ganjil}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Lambang",
+        "tag": "novice",
+        "body": "$M = \\langle Q, \\Sigma, q_0, \\delta \\rangle$ adalah mesin dengan keadaan $Q$, abjad $\\Sigma$, keadaan awal $q_0$, dan fungsi transisi parsial $\\delta$; panah $\\rightharpoonup$ menandai fungsi parsial. $L$, $R$, $N$ berarti bergerak ke kiri, ke kanan, atau diam. $\\triangleright$ menandai petak $0$, $0$ adalah kosong, $1$ adalah coretan unar. Rangkap lima $\\langle q, \\sigma, q', \\sigma', D \\rangle$ adalah cara menulis satu instruksi sebagai anggota relasi: di keadaan $q$ membaca $\\sigma$, tulis $\\sigma'$, gerak $D$, masuk keadaan $q'$.",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Longgar dan Ketat Itu Soal Arah Perbandingan",
+        "tag": "novice",
+        "body": "Definisi yang lebih longgar mengizinkan lebih banyak mesin. Karena itu setiap fungsi yang terhitung menurut definisi yang lebih ketat otomatis terhitung menurut definisi yang lebih longgar: mesinnya sudah termasuk. Pekerjaan sesungguhnya selalu ke arah sebaliknya, yaitu menunjukkan bahwa mesin menurut definisi longgar bisa ditiru oleh mesin menurut definisi ketat. Itulah mengapa contoh naskah berbicara tentang meniru banyak pita dan pita dua arah dengan satu pita satu arah, bukan sebaliknya.",
+        "formula": "\\text{ketat} \\subseteq \\text{longgar}, \\qquad \\text{longgar} \\leadsto \\text{ketat lewat simulasi}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Menulis-atau-Bergerak dan Tanpa N",
+        "tag": "novice",
+        "body": "Dua varian yang lebih ketat dari definisi kita bisa ditangani dengan keadaan perantara baru. Untuk mesin yang hanya boleh menulis atau bergerak: instruksi $\\delta(q, \\sigma) = \\langle q', \\sigma', D \\rangle$ dipecah menjadi menulis $\\sigma'$ sambil pindah ke keadaan baru $p$, lalu dari $p$ bergerak $D$ sambil pindah ke $q'$. Untuk mesin tanpa $N$: $\\delta(q, \\sigma) = \\langle q', \\sigma', N \\rangle$ diganti $\\delta(q, \\sigma) = \\langle p, \\sigma', R \\rangle$ ditambah $\\delta(p, \\tau) = \\langle q', \\tau, L \\rangle$ untuk setiap $\\tau \\in \\Sigma$. Konstruksi ini bukan bagian naskah.",
+        "formula": "\\langle q', \\sigma', N \\rangle \\leadsto \\langle p, \\sigma', R \\rangle,\\ \\delta(p, \\tau) = \\langle q', \\tau, L \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Rumus Genap-Ganjil dan Lipatan",
+        "tag": "novice",
+        "body": "Gagasan naskah bisa ditulis sebagai rumus. Dua pita: petak $j$ pita $1$ disimpan di petak $2j$, petak $j$ pita $2$ di petak $2j + 1$. Pita dua arah: petak $i \\ge 0$ disimpan di petak $2i$, petak $i < 0$ di petak $-2i - 1$. Keduanya bijeksi ke $\\mathbb{N}$, jadi setiap petak tiruan menyimpan tepat satu petak asli. Rincian seperti tempat $\\triangleright$ di pita tiruan dan cara kepala tahu di sisi mana ia berada memerlukan sedikit penyesuaian yang tidak dibahas naskah.",
+        "formula": "j \\mapsto 2j,\\ j \\mapsto 2j + 1; \\qquad i \\mapsto 2i\\ (i \\ge 0),\\ i \\mapsto -2i - 1\\ (i < 0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Menandai Kepala dan Harga Simulasi",
+        "tag": "novice",
+        "body": "Mesin satu pita meniru dua kepala dengan memperluas abjad menjadi $\\Sigma \\cup \\{\\hat{\\sigma} \\mid \\sigma \\in \\Sigma\\}$: simbol bertanda $\\hat{\\sigma}$ berarti kepala tiruan sedang di sini. Satu langkah mesin dua pita ditiru dengan menyapu pita untuk membaca kedua tanda, mengingat isinya dengan keadaan tambahan, lalu menyapu lagi untuk menulis dan memindahkan tanda. Harganya kecepatan: $t$ langkah mesin dua pita bisa menjadi sekitar $t^2$ langkah mesin satu pita. Fungsi yang dihitung tetap sama.",
+        "formula": "\\Sigma' = \\Sigma \\cup \\{\\hat{\\sigma} \\mid \\sigma \\in \\Sigma\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Non-determinisme dan Kompleksitas",
+        "tag": "novice",
+        "body": "Mesin non-deterministik punya banyak jalannya untuk satu masukan, yang membentuk pohon. Mesin deterministik bisa menelusuri pohon itu secara bergiliran, misalnya semua jalannya sepanjang satu langkah, lalu dua langkah, dan seterusnya, mirip simulasi paralel di Bab 30. Karena itu non-determinisme tidak menambah apa yang terhitung. Tetapi penelusuran itu bisa sangat lama, dan di sinilah teori kompleksitas masuk: NP adalah kelas masalah yang diputuskan mesin non-deterministik dalam banyak langkah polinomial, P versi deterministiknya, dan apakah $\\mathrm{P} = \\mathrm{NP}$ masih terbuka.",
+        "formula": "\\mathrm{P} \\subseteq \\mathrm{NP}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Kisi dan Abjad Dua Simbol",
+        "tag": "novice",
+        "body": "Kisi petak $\\mathbb{N} \\times \\mathbb{N}$ bisa dibariskan di satu pita dengan fungsi pasangan Cantor $\\langle i, j \\rangle \\mapsto \\frac{(i + j)(i + j + 1)}{2} + j$, sehingga mesin satu pita bisa meniru mesin berkisi dengan menghitung nomor petak tujuan. Abjad yang lebih besar bisa ditiru dengan abjad $\\{1, 0\\}$ bila setiap simbol disandikan sebagai blok berpanjang tetap $k$ dengan $|\\Sigma| \\le 2^k$. Naskah hanya menyebut varian-varian ini; konstruksinya pengayaan dan rinciannya dilewati.",
+        "formula": "\\langle i, j \\rangle \\mapsto \\frac{(i + j)(i + j + 1)}{2} + j"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Biner Perlu Dua Simbol Baru",
+        "tag": "novice",
+        "body": "Naskah tidak menjelaskan alasannya, tetapi definisi keluaran memberi petunjuk. Keluaran $O$ adalah untaian yang tidak berakhir dengan $0$ sehingga isi pita adalah $\\triangleright O 0^j$. Bila angka biner nol ditulis dengan simbol kosong $0$, bilangan $6 = 110_2$ akan terbaca $11$. Maka diperlukan dua simbol tak kosong untuk angka biner $0$ dan $1$; salah satunya boleh $1$ yang sudah ada.",
+        "formula": "\\triangleright\\, O\\, 0^j, \\quad O \\text{ tidak berakhir dengan } 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tautan ke Bagian Lain",
+        "tag": "novice",
+        "body": "Bagian Mesin Turing memberi definisi yang dibandingkan di sini. Bagian Konfigurasi dan Komputasi menetapkan bahwa bergerak ke kiri dari petak $0$ membuat kepala diam. Bagian Bilangan Unar memberi definisi fungsi terhitung-Turing dan mesin pemindah yang memakai $\\triangleright$ di tengah pita. Bagian Keadaan Berhenti menjelaskan keadaan $h$. Bagian berikutnya, Tesis Church–Turing, memakai ketangguhan yang ditunjukkan di sini sebagai salah satu alasan bahwa terhitung-Turing menangkap gagasan terhitung secara efektif.",
+        "formula": "m = 0,\\ D = L \\implies m' = 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sejarah",
+        "tag": "novice",
+        "body": "Pengayaan. Dalam makalahnya tahun 1936, Alan Turing sudah memakai pita yang petaknya diselang-seling: petak-petak untuk angka hasil hitungan dan petak-petak di antaranya untuk catatan sementara yang boleh dihapus. Sesudah itu banyak penulis memberi definisi mesin yang berbeda-beda, dan kesetaraannya menjadi pengetahuan baku. Mesin berpita banyak menjadi model dasar ketika teori kompleksitas komputasi dirintis pada pertengahan 1960-an, dan mesin non-deterministik menjadi pusat pertanyaan P dan NP yang dirumuskan pada awal 1970-an."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Merajut dan Melipat",
+        "body": "Dua pita berisi $1, 1, 0$ dan $1, 0, 1$ di petak $0, 1, 2$ dirajut menjadi satu pita $1, 1, 1, 0, 0, 1$: petak genap membawa pita pertama, petak ganjil pita kedua. Pita dua arah dengan isi $1, 1, 0, 1, 0$ di petak $-2, -1, 0, 1, 2$ dilipat menjadi $0, 1, 1, 1, 0$ di petak $0$ sampai $4$, karena petak $0, -1, 1, -2, 2$ dikirim ke $0, 1, 2, 3, 4$. Periksa bahwa petak $-2$ kini berada di petak $3$, bersebelahan dengan petak tiruan untuk $1$ dan $2$.",
+        "formula": "1\\,1\\,0 \\ \\&\\ 1\\,0\\,1 \\leadsto 1\\,1\\,1\\,0\\,0\\,1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Golongkan Varian",
+        "body": "Untuk setiap varian, katakan apakah definisi kita lebih longgar atau lebih ketat, dan apa kata naskah tentang daya komputasinya: (a) abjad hanya $\\{1, 0\\}$; (b) menulis atau bergerak; (c) tanpa $N$; (d) pita dua arah; (e) tiga pita; (f) kisi tak berhingga; (g) relasi transisi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Hilangkan N",
+        "body": "Mesin genap dengan keadaan berhenti di bagian Keadaan Berhenti memakai instruksi $\\delta(q_0, 0) = \\langle h, 0, N \\rangle$. Tuliskan instruksi pengganti yang hanya memakai arah $L$ dan $R$, dengan satu keadaan baru $p$. Periksa bahwa mesin baru berhenti di $h$ dengan isi pita dan posisi kepala yang sama."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Lipat Pita",
+        "body": "Dengan pemetaan $i \\mapsto 2i$ untuk $i \\ge 0$ dan $i \\mapsto -2i - 1$ untuk $i < 0$, tentukan petak tiruan untuk petak $-5$, $0$, dan $7$ pita dua arah. Lalu tentukan pemetaan baliknya: dari petak $n$ pita satu arah, bagaimana mengetahui petak asal di pita dua arah?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Petak Genap dan Ganjil",
+        "body": "Mesin dua pita sedang membaca petak $3$ di pita pertama dan petak $1$ di pita kedua. Di petak mana saja pita tunggal tiruannya kepala-kepala itu berada? Bila kepala pita pertama lalu bergerak ke kiri, ke petak mana tandanya harus dipindahkan?"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Benteng Pita di Pandes",
+        "tag": "novice",
+        "body": "Si Gacuk adalah mesin menurut definisi kita: lintasan satu arah berawal di pathok $\\triangleright$, kitiran sebagai keadaan, dan papan aturan dengan paling banyak satu kartu per kotak sebagai $\\delta$. Si Dakon adalah varian dua pita yang tak berujung ke dua arah, yang hanya bisa menulis atau bergerak dan tak punya $N$. Papan dakon satu baris yang dibagi Bagus bergantian adalah resep genap-ganjil. Pathok nila adalah $\\triangleright'$. Engklek boleh pilih adalah relasi transisi. Dan dua lampu di Menara Berhenti, yang menyala pada waktu berbeda tetapi untuk hasil yang sama, adalah fakta inti bagian ini.",
+        "formula": "\\text{Si Gacuk} \\equiv \\text{Si Dakon} \\quad (\\text{fungsi terhitung yang sama})"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Variants of Turing Machines}\n\nThere are in fact many possible ways to define Turing machines, of\nwhich ours is only one.  In some ways, our definition is more liberal\nthan others. We allow arbitrary finite alphabets, a more restricted\ndefinition might allow only two tape symbols, $\\TMstroke$\nand~$\\TMblank$.  We allow the machine to write a symbol to the tape\nand move at the same time, other definitions allow either writing or\nmoving.  We allow the possibility of writing without moving the tape\nhead, other definitions leave out the $\\TMstay$ ``instruction.''  In\nother ways, our definition is more restrictive. We assumed that the\ntape is infinite in one direction only, other definitions allow the\ntape to be infinite both to the left and the right. In fact, one can\neven allow any number of separate tapes, or even an infinite grid of\nsquares.  We represent the instruction set of the Turing machine by a\ntransition function; other definitions use a transition relation where\nthe machine has more than one possible instruction in any given\nsituation.\n\nThis last relaxation of the definition is particularly interesting.\nIn our definition, when the machine is in state~$q$ reading\nsymbol~$\\sigma$, $\\delta(q, \\sigma)$ determines what the new symbol,\nstate, and tape head position is.  But if we allow the instruction set\nto be a relation between current state-symbol pairs $\\tuple{q,\n  \\sigma}$ and new state-symbol-direction triples $\\tuple{q', \\sigma',\n  D}$, the action of the Turing machine may not be uniquely\ndetermined---the instruction relation may contain both $\\tuple{q,\n  \\sigma, q', \\sigma', D}$ and $\\tuple{q, \\sigma, q'', \\sigma'', D'}$.\nIn this case we have a \\emph{non-deterministic} Turing machine.  These\nplay an important role in computational complexity theory.\n\nThere are also different conventions for when a Turing machine halts:\nwe say it halts when the transition function is undefined, other\ndefinitions require the machine to be in a special designated halting\nstate. We have explained in \\olref[hal]{sec} why requiring a\ndesignated halting state is not a restriction which impacts what\nTuring machines can compute.  Since the tapes of our Turing machines\nare infinite in one direction only, there are cases where a Turing\nmachine can't properly carry out an instruction: if it reads the\nleftmost square and is supposed to move left. According to our\ndefinition, it just stays put instead of ``falling off'', but we could\nhave defined it so that it halts when that happens. This definition is\nalso equivalent: we could simulate the behavior of a Turing machine\nthat halts when it attempts to move left from square~$0$ by deleting\nevery transition $\\delta(q,\\TMendtape) =\n\\tuple{q',\\sigma,\\TMleft}$---then instead of attempting to move left\non~$\\TMendtape$ the machine halts.\\footnote{This doesn't \\emph{quite}\nwork, since nothing prevents us from writing and reading $\\TMendtape$\non squares other than square~$0$ (see \\olref[una]{ex:mover}). We can\nget around that by adding a second~$\\TMendtape'$ symbol to use instead\nfor such a purpose.}\n\nThere are also different ways of representing numbers (and hence the\ninput-output function computed by a Turing machine): we use unary\nrepresentation, but you can also use binary representation. This\nrequires two symbols in addition to $\\TMblank$ and~$\\TMendtape$.\n\nNow here is an interesting fact: none of these variations matters as\nto which functions are Turing computable. \\emph{If a function is Turing\ncomputable according to one definition, it is Turing computable\naccording to all of them.}\n\nWe won't go into the details of verifying this. Here's just one\nexample: we gain no additional computing power by allowing a tape that\nis infinite in both directions, or multiple tapes. The reason is,\nroughly, that a Turing machine with a single one-way infinite tape can\nsimulate multiple or two-way infinite tapes. E.g., using additional\nstates and instructions, we can ``translate'' a program for a\nmachine with multiple tapes or two-way infinite tape into one with a\nsingle one-way infinite tape.  The translated machine can use the\neven squares for the squares of tape~$1$ (or the ``positive'' squares\nof a two-way infinite tape) and the odd squares for the squares of\ntape~$2$ (or the ``negative'' squares).",
+    "sourceExcerpts": [
+      {
+        "heading": "Variants of Turing Machines",
+        "text": "Our definition of Turing machines is only one of many. It is more liberal than some, allowing arbitrary finite alphabets, writing while moving, and the stay instruction; it is more restrictive than others, which allow two-way infinite tapes, several tapes or a grid, or a transition relation instead of a function.",
+        "formula": "\\delta\\colon Q \\times \\Sigma \\rightharpoonup Q \\times \\Sigma \\times \\{L, R, N\\}"
+      },
+      {
+        "heading": "Non-deterministic Machines",
+        "text": "If the instruction set is a relation, it may contain two instructions for the same state-symbol pair, and the machine's action is no longer uniquely determined. Such non-deterministic machines are important in computational complexity theory.",
+        "formula": "\\langle q, \\sigma, q', \\sigma', D \\rangle, \\ \\langle q, \\sigma, q'', \\sigma'', D' \\rangle"
+      },
+      {
+        "heading": "Halting and Falling Off",
+        "text": "Halting by an undefined transition or in a designated halting state, and staying put or halting when moving left from square 0, are equivalent conventions; the latter is simulated by deleting the left-moving transitions on the end marker, using a second end marker where the original one is used elsewhere.",
+        "formula": "\\delta(q, \\triangleright) = \\langle q', \\sigma, L \\rangle"
+      },
+      {
+        "heading": "Same Computable Functions",
+        "text": "None of these variations, including binary instead of unary representation, changes which functions are Turing computable. A single one-way tape simulates several tapes or a two-way tape by using even squares for one tape and odd squares for the other.",
+        "formula": "j \\mapsto 2j, \\quad j \\mapsto 2j + 1"
+      }
+    ]
+  }
+}
