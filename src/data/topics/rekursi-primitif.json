@@ -1,0 +1,1534 @@
+{
+  "sectionId": "cmp-rec-pre",
+  "slug": "rekursi-primitif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Setiap Lipatan dari Lipatan Sebelumnya",
+  "originalTitle": "Primitive Recursion",
+  "texPath": "content/computability/recursive-functions/primitive-recursion.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/primitive-recursion.tex",
+  "concepts": [
+    {
+      "id": "pr-reach-zero",
+      "kind": "Penjelasan",
+      "label": "Setiap Bilangan Bisa Dicapai dari Nol",
+      "formula": "0, \\; 0 + 1, \\; (0 + 1) + 1, \\; ((0 + 1) + 1) + 1, \\; \\dots",
+      "summary": "Ciri khas bilangan asli: setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan operasi penerus $+1$ sebanyak berhingga kali. Setiap bilangan asli adalah $0$, atau penerus dari penerus dari … penerus dari $0$. Ciri inilah yang dipakai untuk mendefinisikan fungsi secara bertahap.",
+      "connectionNote": "Di besalen Mbah Sarkawi, setiap bilah bermula dari satu lempeng awal, lalu bertambah satu lipatan demi satu lipatan. Tak ada lipatan yang muncul tanpa melewati lipatan sebelumnya."
+    },
+    {
+      "id": "pr-two-instructions",
+      "kind": "Penjelasan",
+      "label": "Dua Petunjuk: Nilai di Nol dan Cara Melangkah",
+      "formula": "\\text{(a) } h(0) \\text{ ditetapkan langsung} \\qquad \\text{(b) } h(x) \\;\\leadsto\\; h(x + 1)",
+      "summary": "Satu cara menetapkan fungsi $h \\colon \\mathbb{N} \\to \\mathbb{N}$: (a) tetapkan nilai $h$ untuk argumen $0$, dan (b) tetapkan cara menghitung $h(x + 1)$ bila nilai $h(x)$ sudah diketahui. Petunjuk (a) memberi $h(0)$. Petunjuk (b) untuk $x = 0$ memberi $h(1)$ dari $h(0)$, untuk $x = 1$ memberi $h(2)$ dari $h(1)$, dan seterusnya. Untuk setiap $x$, kita akhirnya sampai pada langkah yang menetapkan $h(x + 1)$ dari $h(x)$, jadi $h(x)$ terdefinisi untuk semua $x \\in \\mathbb{N}$.",
+      "connectionNote": "Mbah Sarkawi hanya memberi Laila dua pesan: dari mana bilah dimulai, dan apa yang dilakukan pada bilah yang baru keluar dari bara."
+    },
+    {
+      "id": "pr-doubling",
+      "kind": "Contoh",
+      "label": "Lipat Dua Setiap Langkah: $h(x) = 2^x$",
+      "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x) \\qquad \\Longrightarrow \\qquad h(x) = 2^x",
+      "summary": "Bila kita sudah tahu cara mengalikan, dua persamaan $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$ memenuhi petunjuk (a) dan (b). Dengan menerapkan persamaan kedua berulang kali: $h(1) = 2 \\cdot h(0) = 2$, $h(2) = 2 \\cdot h(1) = 2 \\cdot 2$, $h(3) = 2 \\cdot h(2) = 2 \\cdot 2 \\cdot 2$, dan seterusnya. Fungsi yang kita tetapkan ternyata $h(x) = 2^x$.",
+      "connectionNote": "Satu lempeng, dilipat sekali menjadi dua lapis, dilipat lagi menjadi empat, lalu delapan. Laila tak pernah menghafal rumus pangkat; ia hanya menggandakan hitungan terakhirnya."
+    },
+    {
+      "id": "pr-unique",
+      "kind": "Penjelasan",
+      "label": "Hanya Ada Satu Fungsi yang Memenuhi",
+      "formula": "h(0) = h'(0), \\quad h(x) = h'(x) \\Rightarrow h(x + 1) = h'(x + 1) \\quad\\Longrightarrow\\quad h = h'",
+      "summary": "Ciri khas bilangan asli tadi menjamin bahwa hanya ada satu fungsi $h$ yang memenuhi kedua persamaan. Pengayaan di luar naskah: bila $h$ dan $h'$ sama-sama memenuhinya, maka $h(0) = 1 = h'(0)$, dan bila $h(x) = h'(x)$ maka $h(x + 1) = 2 \\cdot h(x) = 2 \\cdot h'(x) = h'(x + 1)$. Dengan induksi, $h(x) = h'(x)$ untuk semua $x$.",
+      "connectionNote": "Dua panjak yang mengikuti dua pesan yang sama, mulai dari lempeng yang sama, pasti menghitung lapisan yang sama pada setiap lipatan."
+    },
+    {
+      "id": "pr-name",
+      "kind": "Definisi",
+      "label": "Definisi dengan Rekursi Primitif",
+      "formula": "\\underbrace{h(x + 1)}_{\\text{ruas kiri}} = \\underbrace{2 \\cdot h(x)}_{\\text{memuat } h \\text{ sendiri, hanya nilai tepat sebelumnya}}",
+      "summary": "Sepasang persamaan seperti ini disebut definisi dengan rekursi primitif bagi fungsi $h$. Disebut rekursif karena definisinya, khususnya persamaan kedua, memuat $h$ sendiri di ruas kanan. Disebut primitif karena untuk menetapkan $h(x + 1)$ kita hanya memakai nilai $h(x)$, yaitu nilai tepat sebelumnya. Inilah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif.",
+      "connectionNote": "Si Pandhe, robot penempa di besalen, hanya bisa memegang bilah yang baru saja keluar dari bara. Ia tidak menyimpan bilah-bilah yang lebih lama."
+    },
+    {
+      "id": "pr-not-circular",
+      "kind": "Penjelasan",
+      "label": "Memakai Dirinya, tetapi Tidak Berputar",
+      "formula": "h(3) \\to h(2) \\to h(1) \\to h(0) = 1 \\qquad (\\text{argumen selalu mengecil, berhenti di } 0)",
+      "summary": "Definisi rekursif memuat $h$ di ruas kanan, tetapi tidak berputar-putar. Persamaan kedua hanya memakai $h$ pada argumen yang lebih kecil satu, dan rantai argumen yang mengecil itu selalu berakhir di $0$, tempat persamaan pertama memberi jawaban tanpa memakai $h$. Definisi yang memakai $h$ pada argumen yang sama atau lebih besar, misalnya $h(x) = h(x) + 1$ atau $h(x) = h(x + 1)$, tidak menetapkan apa pun.",
+      "connectionNote": "Si Pandhe tidak pernah disuruh melipat bilah yang belum ada. Ia selalu melipat bilah yang sudah jadi, yang lebih sedikit satu lipatan."
+    },
+    {
+      "id": "pr-add",
+      "kind": "Contoh",
+      "label": "Penjumlahan dengan Rekursi Primitif",
+      "formula": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+      "summary": "Fungsi yang lebih mendasar, seperti penjumlahan, juga bisa didefinisikan dengan rekursi primitif. Penjumlahan adalah fungsi $2$-tempat, jadi kita menetapkan satu argumen dan memakai argumen lain untuk rekursi. Untuk $\\mathrm{add}(x, y)$ kita tetapkan $x$, lalu definisikan nilainya untuk $y = 0$ dan untuk $y + 1$ berdasarkan $y$. Karena $x$ tetap, ia muncul di ruas kiri dan ruas kanan kedua persamaan. Persamaan ini menetapkan nilai $\\mathrm{add}$ untuk semua $x$ dan $y$.",
+      "connectionNote": "Bu Rofiqoh di pasar malam tidak menjumlahkan dengan hafalan. Bila tiga kotak gantungan kunci keris tiba, ia menambahkan satu kotak, satu kotak, satu kotak lagi ke dua kotak yang sudah ada."
+    },
+    {
+      "id": "pr-add-trace",
+      "kind": "Contoh",
+      "label": "Merunut $\\mathrm{add}(2, 3)$",
+      "formula": "\\mathrm{add}(2, 0) = 2, \\;\\; \\mathrm{add}(2, 1) = 3, \\;\\; \\mathrm{add}(2, 2) = 4, \\;\\; \\mathrm{add}(2, 3) = 5",
+      "summary": "Untuk mencari $\\mathrm{add}(2, 3)$, terapkan persamaannya dengan $x = 2$. Persamaan pertama memberi $\\mathrm{add}(2, 0) = 2$. Persamaan kedua memberi berturut-turut $\\mathrm{add}(2, 1) = 2 + 1 = 3$, $\\mathrm{add}(2, 2) = 3 + 1 = 4$, dan $\\mathrm{add}(2, 3) = 4 + 1 = 5$.",
+      "connectionNote": "“Dua,” kata Bu Rofiqoh sambil menunjuk rak, lalu “tiga, empat, lima” sambil menurunkan tiga kotak yang baru tiba satu per satu."
+    },
+    {
+      "id": "pr-which-arg",
+      "kind": "Penjelasan",
+      "label": "Argumen yang Dipegang dan Argumen yang Berjalan",
+      "formula": "\\mathrm{add}(\\underbrace{x}_{\\text{dipegang}}, \\underbrace{y}_{\\text{berjalan}})",
+      "summary": "Pada fungsi banyak tempat, naskah menetapkan semua argumen kecuali yang terakhir dan menjalankan rekursi pada argumen terakhir $y$. Argumen yang dipegang tetap, $x_0, \\dots, x_{k-1}$, muncul di kedua ruas persamaan tanpa berubah; argumen $y$ turun satu per satu sampai $0$. Untuk setiap pilihan $x$, kita mendapat satu definisi rekursif pada $y$.",
+      "connectionNote": "Bu Rofiqoh memegang isi rak semula sebagai patokan, lalu menghitung kotak yang datang satu per satu. Yang berubah hanya hitungan kedatangan."
+    },
+    {
+      "id": "pr-succ",
+      "kind": "Penjelasan",
+      "label": "Hanya Menambah Satu: Fungsi Penerus",
+      "formula": "\\mathrm{succ}(z) = z + 1, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))",
+      "summary": "Dalam definisi $\\mathrm{add}$, tanda $+$ di ruas kanan persamaan kedua hanya dipakai untuk menambah $1$. Dengan kata lain, kita memakai fungsi penerus $\\mathrm{succ}(z) = z + 1$ dan menerapkannya pada nilai sebelumnya $\\mathrm{add}(x, y)$ untuk mendapat $\\mathrm{add}(x, y + 1)$. Jadi definisi rekursif ini bisa dipandang sebagai satu fungsi yang diterapkan pada nilai sebelumnya.",
+      "connectionNote": "Si Pandhe tidak tahu cara menjumlahkan. Ia hanya tahu satu gerakan: menambah satu ketukan ke hitungan terakhirnya."
+    },
+    {
+      "id": "pr-depend",
+      "kind": "Penjelasan",
+      "label": "Langkah Boleh Melihat $x$ dan $y$",
+      "summary": "Tidak ada salahnya, dan kadang memang perlu, membiarkan fungsi pada langkah rekursi bergantung bukan hanya pada nilai sebelumnya, tetapi juga pada argumen tetap $x$ dan pada $y$. Perkalian adalah contohnya: setiap langkah menambahkan $x$, jadi langkah itu perlu tahu berapa $x$.",
+      "connectionNote": "Pada setiap pembeli, Bu Rofiqoh menambahkan dua kotak, bukan satu. Ia harus ingat bahwa setiap pembeli meminta dua."
+    },
+    {
+      "id": "pr-mult",
+      "kind": "Contoh",
+      "label": "Perkalian dari Penjumlahan",
+      "formula": "\\mathrm{mult}(x, 0) = 0, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+      "summary": "Ini definisi dengan rekursi primitif bagi fungsi $\\mathrm{mult}$: fungsi $\\mathrm{add}$ diterapkan pada nilai sebelumnya $\\mathrm{mult}(x, y)$ dan pada argumen pertama $x$. Definisi ini juga menetapkan $\\mathrm{mult}(x, y)$ untuk semua argumen $x$ dan $y$.",
+      "connectionNote": "Tanpa pembeli, Bu Rofiqoh belum menjual apa pun. Setiap pembeli berikutnya menambahkan dua kotak ke jumlah terjual sebelumnya."
+    },
+    {
+      "id": "pr-mult-trace",
+      "kind": "Contoh",
+      "label": "Merunut $\\mathrm{mult}(2, 3)$",
+      "formula": "\\mathrm{mult}(2, 0) = 0, \\;\\; \\mathrm{mult}(2, 1) = 2, \\;\\; \\mathrm{mult}(2, 2) = 4, \\;\\; \\mathrm{mult}(2, 3) = 6",
+      "summary": "Nilai $\\mathrm{mult}(2, 3)$ didapat dengan menghitung berturut-turut $\\mathrm{mult}(2, 0) = 0$; $\\mathrm{mult}(2, 1) = \\mathrm{add}(\\mathrm{mult}(2, 0), 2) = \\mathrm{add}(0, 2) = 2$; $\\mathrm{mult}(2, 2) = \\mathrm{add}(\\mathrm{mult}(2, 1), 2) = \\mathrm{add}(2, 2) = 4$; dan $\\mathrm{mult}(2, 3) = \\mathrm{add}(\\mathrm{mult}(2, 2), 2) = \\mathrm{add}(4, 2) = 6$.",
+      "connectionNote": "“Nol, dua, empat, enam,” hitung Bu Rofiqoh untuk tiga pembeli yang masing-masing membeli dua gantungan kunci."
+    },
+    {
+      "id": "pr-general",
+      "kind": "Definisi",
+      "label": "Pola Umum Rekursi Primitif",
+      "formula": "\\begin{aligned} h(x_0, \\dots, x_{k-1}, 0) &= f(x_0, \\dots, x_{k-1}) \\\\ h(x_0, \\dots, x_{k-1}, y + 1) &= g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y)) \\end{aligned}",
+      "summary": "Untuk memberi definisi rekursif primitif bagi fungsi $h(x_0, \\dots, x_{k-1}, y)$, kita memberi dua persamaan. Persamaan pertama menetapkan $h(x_0, \\dots, x_{k-1}, 0)$ tanpa merujuk pada $h$. Persamaan kedua menetapkan $h(x_0, \\dots, x_{k-1}, y + 1)$ dari $h(x_0, \\dots, x_{k-1}, y)$, argumen lain $x_0, \\dots, x_{k-1}$, dan $y$. Hanya nilai $h$ tepat sebelumnya yang boleh dipakai di persamaan kedua. Bila operasi di ruas kanan kedua persamaan kita pandang sebagai fungsi $f$ dan $g$, itulah pola umumnya.",
+      "connectionNote": "Laila menulis dua baris di lempeng ingatan Si Pandhe: baris awal (f) dan baris langkah (g). Hanya itu yang dibutuhkan robot untuk menempa bilah apa pun yang dipesan."
+    },
+    {
+      "id": "pr-places",
+      "kind": "Penjelasan",
+      "label": "Banyak Tempat: $f$, $g$, dan $h$",
+      "formula": "f \\colon \\mathbb{N}^k \\to \\mathbb{N}, \\qquad g \\colon \\mathbb{N}^{k+2} \\to \\mathbb{N}, \\qquad h \\colon \\mathbb{N}^{k+1} \\to \\mathbb{N}",
+      "summary": "Dalam pola umum, $f$ menerima $k$ argumen tetap, sedangkan $g$ menerima $k + 2$ argumen: argumen tetap $x_0, \\dots, x_{k-1}$, penghitung langkah $y$, dan nilai sebelumnya $h(x_0, \\dots, x_{k-1}, y)$. Fungsi baru $h$ sendiri menerima $k + 1$ argumen. Ukuran ini dicatat lagi secara resmi di topik Fungsi Rekursif Primitif.",
+      "connectionNote": "Baris langkah Si Pandhe punya tiga lubang masukan: pesanan dari pembeli, nomor lipatan, dan bilah terakhir yang baru keluar dari bara."
+    },
+    {
+      "id": "pr-add-fg",
+      "kind": "Contoh",
+      "label": "$\\mathrm{add}$ dalam Pola Umum",
+      "formula": "k = 1, \\quad f(x_0) = x_0, \\quad g(x_0, y, z) = z + 1 = \\mathrm{succ}(z)",
+      "summary": "Untuk $\\mathrm{add}$, kita punya $k = 1$, $f(x_0) = x_0$ (fungsi identitas), dan $g(x_0, y, z) = z + 1$ (fungsi $3$-tempat yang mengembalikan penerus argumen ketiganya). Jadi $\\mathrm{add}(x_0, 0) = f(x_0) = x_0$ dan $\\mathrm{add}(x_0, y + 1) = g(x_0, y, \\mathrm{add}(x_0, y)) = \\mathrm{succ}(\\mathrm{add}(x_0, y))$.",
+      "connectionNote": "Baris awal untuk penjumlahan Bu Rofiqoh: isi rak semula. Baris langkahnya: tambah satu kotak ke hitungan terakhir, apa pun isi pesanan dan nomor kotaknya."
+    },
+    {
+      "id": "pr-mult-fg",
+      "kind": "Contoh",
+      "label": "$\\mathrm{mult}$ dalam Pola Umum",
+      "formula": "k = 1, \\quad f(x_0) = 0, \\quad g(x_0, y, z) = \\mathrm{add}(z, x_0)",
+      "summary": "Untuk $\\mathrm{mult}$, kita punya $f(x_0) = 0$ (fungsi konstan yang selalu bernilai $0$) dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$ (fungsi $3$-tempat yang mengembalikan jumlah argumen terakhir dan argumen pertamanya). Jadi $\\mathrm{mult}(x_0, 0) = f(x_0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = g(x_0, y, \\mathrm{mult}(x_0, y)) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$.",
+      "connectionNote": "Baris awal untuk perkalian: belum ada yang terjual. Baris langkahnya: tambahkan isi satu pesanan ke jumlah terjual terakhir."
+    },
+    {
+      "id": "pr-doubling-fg",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: $2^x$ Tanpa Argumen Tetap",
+      "formula": "h(0) = 1, \\qquad h(y + 1) = g(y, h(y)) \\;\\text{ dengan }\\; g(y, z) = 2 \\cdot z",
+      "summary": "Fungsi $h(x) = 2^x$ dari contoh pembuka tidak punya argumen tetap, jadi di sana $k = 0$: nilai awalnya cukup bilangan $1$, dan fungsi langkahnya $g(y, z) = 2 \\cdot z$. Definisi resmi di topik Fungsi Rekursif Primitif meminta $k \\ge 1$; di sana ditunjukkan cara menyelipkan argumen semu yang tidak dipakai agar contoh seperti ini tetap pas. Catatan ini pengayaan di luar naskah bagian ini.",
+      "connectionNote": "Lipatan Mbah Sarkawi tidak bergantung pada siapa pemesannya: setiap bilah dimulai dari satu lempeng dan setiap lipatan menggandakan lapisan."
+    },
+    {
+      "id": "pr-uses-y",
+      "kind": "Contoh",
+      "label": "Pengayaan: Langkah yang Perlu Tahu $y$",
+      "formula": "T(0) = 0, \\qquad T(y + 1) = T(y) + (y + 1), \\qquad g(y, z) = z + y + 1",
+      "summary": "Pengayaan di luar naskah. Jumlah $0 + 1 + 2 + \\dots + y$ bisa didefinisikan dengan $T(0) = 0$ dan $T(y + 1) = T(y) + (y + 1)$. Di sini fungsi langkah $g(y, z) = z + y + 1$ benar-benar memakai $y$, bukan hanya nilai sebelumnya. Inilah sebabnya pola umum mengizinkan $g$ melihat $y$.",
+      "connectionNote": "Mbah Sarkawi menyusun arang menjadi tumpukan segitiga: baris ke-(y + 1) berisi y + 1 bongkah. Untuk tahu berapa bongkah ditambahkan, ia harus tahu sedang di baris keberapa."
+    },
+    {
+      "id": "pr-only-previous",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Hanya Nilai Tepat Sebelumnya",
+      "formula": "F(y + 2) = F(y + 1) + F(y) \\qquad \\text{(memakai dua nilai sebelumnya)}",
+      "summary": "Pengayaan di luar naskah. Persamaan kedua pola umum hanya boleh memakai $h(\\dots, y)$, bukan $h(\\dots, y - 1)$ atau nilai lebih awal. Barisan Fibonacci $F(y + 2) = F(y + 1) + F(y)$ memakai dua nilai sebelumnya, jadi tidak langsung berbentuk rekursi primitif. Topik Rekursi Lainnya nanti menunjukkan bahwa definisi seperti itu tetap bisa dikembalikan ke rekursi primitif.",
+      "connectionNote": "Laila menguji Si Pandhe dengan perintah yang meminta dua bilah terakhir sekaligus. Robot itu diam: tangannya hanya bisa memegang satu bilah, yang baru saja keluar dari bara."
+    },
+    {
+      "id": "pr-recipe",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Persamaan sebagai Resep Hitung",
+      "formula": "h(\\vec{x}, 0) \\to h(\\vec{x}, 1) \\to \\cdots \\to h(\\vec{x}, y) \\qquad (\\text{satu } f, \\text{ lalu } y \\text{ kali } g)",
+      "summary": "Pengayaan di luar naskah. Kedua persamaan sekaligus memberi cara menghitung: untuk mendapat $h(\\vec{x}, y)$, hitung $f(\\vec{x})$ sekali, lalu terapkan $g$ sebanyak $y$ kali. Bila $f$ dan $g$ bisa dihitung, $h$ pun bisa. Gagasan ini dibuktikan di topik Fungsi Rekursif Primitif Dapat Dihitung.",
+      "connectionNote": "Si Pandhe tidak pernah melompat ke lipatan kelima. Ia menempa lipatan pertama, kedua, ketiga, dan seterusnya, satu per satu."
+    },
+    {
+      "id": "pr-history",
+      "kind": "Penjelasan",
+      "label": "Pengayaan Sejarah: Resep Lama yang Diberi Nama",
+      "summary": "Pengayaan di luar naskah. Definisi penjumlahan dan perkalian secara rekursif sudah dipakai Hermann Grassmann pada 1861. Richard Dedekind pada 1888 membuktikan bahwa definisi dengan rekursi memang menetapkan fungsi yang tunggal. Thoralf Skolem pada 1923 membangun aritmetika dasar dengan definisi rekursif semacam ini, dan Kurt Gödel pada 1931 memakai kelas fungsi ini dalam bukti ketaklengkapannya. Pada dekade-dekade berikutnya Rózsa Péter mempelajarinya secara sistematis.",
+      "connectionNote": "Seperti teknik melipat pamor yang diwariskan dari empu ke empu, resep awal dan langkah dipakai lama sebelum diberi nama resmi."
+    },
+    {
+      "id": "pr-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Pangkat dan Perkalian Lain",
+      "formula": "\\exp(x, 0) = 1, \\qquad \\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)",
+      "summary": "Runut $\\mathrm{mult}(3, 2)$ dan $h(5)$ untuk $h(x) = 2^x$. Lalu tentukan $f$ dan $g$ untuk fungsi pangkat $\\exp(x, y) = x^y$ di atas. Jawaban: $\\mathrm{mult}(3, 2) = 6$, $h(5) = 32$, $f(x_0) = 1$, dan $g(x_0, y, z) = \\mathrm{mult}(z, x_0)$. Fungsi pangkat dibahas lengkap di topik Contoh Fungsi Rekursif Primitif.",
+      "connectionNote": "Si Pandhe menempa pesanan khusus: setiap lipatan bukan menggandakan, melainkan melipattigakan lapisan."
+    },
+    {
+      "id": "pr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Komposisi",
+      "formula": "g(x, y, z) = \\mathrm{succ}(z) \\quad \\leadsto \\quad \\text{bagaimana membangun } g \\text{ dari fungsi yang lebih sederhana?}",
+      "summary": "Fungsi langkah untuk $\\mathrm{add}$ adalah fungsi $3$-tempat yang hanya memakai argumen ketiganya. Topik berikutnya, Komposisi, menunjukkan cara menyusun fungsi semacam itu dari fungsi yang lebih sederhana, termasuk fungsi proyeksi yang memilih satu argumen. Rekursi primitif dan komposisi bersama-sama menjadi dua alat utama bab ini.",
+      "connectionNote": "Baris langkah Si Pandhe untuk penjumlahan punya tiga lubang masukan, tetapi hanya satu yang benar-benar dipakai. Mbah Sarkawi bilang, yang dua lagi biarlah dilewati saja."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 02",
+    "headline": "Cukup Tahu Awalnya dan Langkah Berikutnya",
+    "subheadline": "Di besalen keris di Desa Aeng Tong-Tong, Sumenep, sebuah bilah bermula dari satu lempeng, dan setiap lipatan menggandakan lapisan lipatan sebelumnya. Tak ada yang menghafal rumus pangkat: cukup tahu dari mana mulai dan apa yang dilakukan pada hasil terakhir. Lewat lipatan pamor, robot penempa yang hanya bisa memegang bilah terbaru, dan kasir pasar malam yang menghitung satu per satu, kita belajar rekursi primitif: cara mendefinisikan fungsi untuk semua bilangan asli dengan dua persamaan saja, h(0) = 1 dan h(x + 1) = 2 · h(x), lalu penjumlahan dari penerus, perkalian dari penjumlahan, dan pola umumnya dengan f dan g.",
+    "heroImage": "/images/rekursi-primitif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua petunjuk cukup untuk semua bilangan",
+        "detail": "Tetapkan $h(0)$, lalu tetapkan cara menghitung $h(x + 1)$ dari $h(x)$. Karena setiap bilangan asli dicapai dari $0$ lewat $+1$ berhingga kali, $h$ terdefinisi untuk setiap $x$."
+      },
+      {
+        "title": "Contoh pembuka: lipat dua",
+        "detail": "$h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$ memberi $1, 2, 4, 8, \\dots$, yaitu $h(x) = 2^x$. Hanya ada satu fungsi yang memenuhi kedua persamaan itu."
+      },
+      {
+        "title": "Rekursif dan primitif",
+        "detail": "Rekursif: $h$ muncul di ruas kanan persamaan kedua. Primitif: untuk $h(x + 1)$ hanya dipakai nilai tepat sebelumnya, $h(x)$."
+      },
+      {
+        "title": "Penjumlahan dari penerus",
+        "detail": "$\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$. Argumen $x$ ditetapkan, rekursi berjalan pada $y$."
+      },
+      {
+        "title": "Perkalian dari penjumlahan",
+        "detail": "$\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Langkahnya perlu tahu $x$, bukan hanya nilai sebelumnya."
+      },
+      {
+        "title": "Pola umum dengan f dan g",
+        "detail": "$h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Untuk $\\mathrm{add}$: $f(x_0) = x_0$, $g(x_0, y, z) = z + 1$. Untuk $\\mathrm{mult}$: $f(x_0) = 0$, $g(x_0, y, z) = \\mathrm{add}(z, x_0)$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Berapa Lapis Kertas Setelah Tiga Lipatan?",
+      "body": "Ambil selembar kertas dan lipat dua. Kini ada dua lapis. Lipat dua lagi, empat lapis. Sekali lagi, delapan. Kalau seseorang bertanya berapa lapis setelah lipatan keempat, kamu tidak perlu membuka kertas dan menghitung lapisannya satu per satu. Kamu cukup tahu dua hal: sebelum dilipat ada satu lapis, dan setiap lipatan menggandakan lapisan yang ada. Dari delapan, lipatan berikutnya memberi enam belas.\nPerhatikan bahwa kamu tidak memakai rumus apa pun. Kamu tidak berpikir “dua pangkat empat”. Kamu hanya menyimpan hitungan terakhir dan tahu apa yang dilakukan sebuah lipatan terhadapnya. Dua petunjuk kecil itu, nilai awal dan aturan langkah, ternyata cukup untuk menjawab pertanyaan untuk lipatan keberapa pun, sejauh kertasnya kuat.\nKertas sungguhan akan menolak dilipat setelah beberapa kali. Bilangan asli tidak pernah menolak. Setiap bilangan asli bisa dicapai dari nol dengan menambah satu berulang kali, jadi dua petunjuk tadi menetapkan sebuah fungsi untuk semua bilangan asli. Cara mendefinisikan fungsi seperti ini disebut rekursi primitif, dan topik ini membahasnya, mulai dari lipat dua sampai penjumlahan dan perkalian."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: lipatan pamor di besalen ↔ definisi dengan rekursi primitif",
+      "initialTex": "\\text{lempeng awal: } 1 \\text{ lapis} \\;\\to\\; 2 \\;\\to\\; 4 \\;\\to\\; 8 \\;\\to\\; 16 \\quad (\\text{setiap lipatan menggandakan})",
+      "swappedTex": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x) \\qquad \\Longrightarrow \\qquad h(x) = 2^x"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Besalen Aeng Tong-Tong",
+        "title": "Bara, Ububan, dan Satu Lempeng Awal",
+        "analogy": "Di Desa Aeng Tong-Tong, Kecamatan Saronggi, sekitar setengah jam dari kota Sumenep, bunyi palu beradu dengan paron sudah terdengar sejak pagi. Desa ini dikenal karena banyak empu keris tinggal dan bekerja di sana. Di besalen Mbah Sarkawi, bara arang menyala merah di tungku, dan Laila, cucunya yang duduk di kelas sebelas SMK jurusan teknik mesin, menggerakkan ububan supaya apinya tetap hidup. Di sudut besalen berdiri Si Pandhe, robot penempa buatan koperasi desa, berlengan kayu jati bersendi kuningan. Robot itu tidak pintar berhitung. Ia hanya bisa mengerjakan dua perintah: siapkan lempeng awal, dan lipat sekali bilah yang baru keluar dari bara.",
+        "explanation": "Bab ini, Fungsi Rekursif, membangun sebuah model matematis tentang apa artinya sebuah fungsi bisa dihitung. Topik sebelumnya menjelaskan mengapa model itu dimulai dari fungsi pada bilangan asli dan dari definisi yang rekursif. Topik ini memperkenalkan pola definisi yang paling sederhana dan paling penting di antara semuanya: rekursi primitif.\nGagasannya akrab bagi siapa pun yang pernah menghitung bertahap. Untuk menetapkan sebuah fungsi pada semua bilangan asli, kita tidak perlu menuliskan tabel nilai yang tak berujung. Cukup dua hal: nilainya di $0$, dan cara mendapatkan nilai berikutnya dari nilai sekarang.\nSepanjang topik ini kita akan menemani Laila di besalen kakeknya, Si Pandhe yang hanya bisa memegang bilah terbaru, dan Bu Rofiqoh, bibi Laila, yang berjualan gantungan kunci keris di pasar malam dekat Masjid Jamik Sumenep.",
+        "formula": "h(0) = \\text{nilai awal}, \\qquad h(x + 1) = \\text{langkah}(h(x))",
+        "formulaCaption": "Dua petunjuk yang akan kita rinci di sepanjang topik: dari mana mulai, dan apa yang dilakukan pada hasil terakhir.",
+        "image": "/images/rekursi-primitif/hero.webp",
+        "imageCaption": "Besalen Mbah Sarkawi di Aeng Tong-Tong pada pagi hari: bara di tungku, seorang gadis menggerakkan ububan, dan robot penempa berlengan kayu jati menunggu di sudut."
+      },
+      {
+        "id": "sec-reach",
+        "badge": "Gagasan · Ciri Khas Bilangan Asli",
+        "title": "Dari Nol, Satu Langkah demi Satu Langkah",
+        "analogy": "Mbah Sarkawi punya kebiasaan menggores dinding besalen dengan kapur setiap kali sebuah bilah selesai dilipat. Laila pernah bertanya mengapa ia tidak menulis angka saja. “Angka itu cuma singkatan,” kata Mbah sambil mengetuk dinding. “Bilah yang dilipat lima kali itu bilah yang dilipat empat kali, lalu dilipat sekali lagi. Yang empat kali itu yang tiga kali ditambah sekali. Turun terus, sampai lempeng yang belum dilipat sama sekali. Tak ada bilah yang langsung jadi lima lipatan.”",
+        "explanation": "Ciri khas bilangan asli adalah ini: setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan operasi penerus $+1$ sebanyak berhingga kali. Setiap bilangan asli adalah $0$, atau penerus dari penerus dari … penerus dari $0$.\nCiri ini mungkin terdengar terlalu jelas untuk disebut, tetapi justru di sinilah kekuatannya. Bila kita ingin menetapkan sebuah fungsi untuk setiap bilangan asli, kita bisa mengikuti jalan yang sama: tetapkan dulu apa yang terjadi di $0$, lalu tetapkan apa yang terjadi setiap kali kita melangkah $+1$. Karena setiap bilangan dicapai lewat langkah-langkah itu, setiap bilangan akan mendapat nilai.\nPembaca yang masih ingat bab-bab teori himpunan akan mengenali gagasan ini dari aljabar Dedekind dan induksi: ada titik awal, ada fungsi penerus, dan tidak ada bilangan yang tidak bisa dicapai dari titik awal itu.",
+        "formula": "5 = (((((0 + 1) + 1) + 1) + 1) + 1)",
+        "formulaCaption": "Setiap bilangan asli adalah 0 yang dikenai operasi penerus sebanyak berhingga kali."
+      },
+      {
+        "id": "sec-two-rules",
+        "badge": "Gagasan · Dua Petunjuk",
+        "title": "Dua Pesan Mbah Sarkawi",
+        "analogy": "Pada hari pertama Laila boleh ikut menempa, Mbah Sarkawi tidak memberinya buku. Ia hanya berpesan dua hal. “Pertama, bilah selalu dimulai dari satu lempeng, disiapkan dengan benar. Kedua, setiap kali bilah keluar dari bara, lipat dan tempa dia sekali, rapat dan rata.” Laila menunggu pesan ketiga. Tidak ada. “Sudah,” kata Mbah. “Dengan dua pesan itu kau bisa sampai ke lipatan keberapa pun. Yang ketiga cuma sabar.”",
+        "explanation": "Satu cara menetapkan fungsi $h \\colon \\mathbb{N} \\to \\mathbb{N}$ yang memanfaatkan ciri khas bilangan asli adalah:\n(a) tetapkan nilai $h$ untuk argumen $0$, dan\n(b) tetapkan cara menghitung nilai $h(x + 1)$ bila nilai $h(x)$ sudah diketahui.\nPetunjuk (a) langsung memberi tahu kita $h(0)$, jadi $h$ terdefinisi untuk $0$. Sekarang, dengan memakai petunjuk (b) untuk $x = 0$, kita bisa menghitung $h(1) = h(0 + 1)$ dari $h(0)$. Dengan petunjuk yang sama untuk $x = 1$, kita menghitung $h(2) = h(1 + 1)$ dari $h(1)$, dan seterusnya.\nUntuk setiap bilangan asli $x$, kita pada akhirnya akan sampai pada langkah yang menetapkan $h(x + 1)$ dari $h(x)$. Jadi $h(x)$ terdefinisi untuk semua $x \\in \\mathbb{N}$.",
+        "formula": "h(0) \\xrightarrow{\\text{(b)}} h(1) \\xrightarrow{\\text{(b)}} h(2) \\xrightarrow{\\text{(b)}} h(3) \\xrightarrow{\\text{(b)}} \\cdots",
+        "formulaCaption": "Petunjuk (a) memberi titik awal; petunjuk (b), dipakai berulang, membawa kita ke setiap bilangan."
+      },
+      {
+        "id": "sec-doubling",
+        "badge": "Contoh · Lipat Dua",
+        "title": "Lipatan yang Menggandakan",
+        "analogy": "Pamor, pola keperakan pada bilah keris, lahir dari bahan yang disusun berlapis lalu dilipat dan ditempa berulang kali. Setiap lipatan menggandakan banyaknya lapisan. Untuk mengajari Laila, Mbah Sarkawi menyederhanakan hitungannya: anggap lempeng awal satu lapis. “Satu lipatan, dua lapis. Lipatan kedua, empat. Lipatan ketiga?” Laila menjawab cepat, “Delapan.” “Kau menghitung dari mana?” “Dari empat tadi, Mbah. Digandakan.”",
+        "explanation": "Misalkan kita menetapkan $h \\colon \\mathbb{N} \\to \\mathbb{N}$ dengan dua persamaan berikut:\n$h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$.\nBila kita sudah tahu cara mengalikan, kedua persamaan ini memberi informasi yang dibutuhkan untuk petunjuk (a) dan (b). Dengan menerapkan persamaan kedua berturut-turut, kita mendapat $h(1) = 2 \\cdot h(0) = 2$, lalu $h(2) = 2 \\cdot h(1) = 2 \\cdot 2$, lalu $h(3) = 2 \\cdot h(2) = 2 \\cdot 2 \\cdot 2$, dan seterusnya.\nKita melihat bahwa fungsi $h$ yang kita tetapkan adalah $h(x) = 2^x$. Perhatikan urutannya: kita tidak memulai dari rumus $2^x$ lalu memeriksanya. Kita memulai dari dua persamaan, dan rumus itu baru tampak setelah kita merunutnya.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x) \\qquad \\Longrightarrow \\qquad h(x) = 2^x",
+        "formulaCaption": "Satu lempeng, lalu setiap lipatan menggandakan: banyaknya lapisan setelah x lipatan adalah 2 pangkat x.",
+        "image": "/images/rekursi-primitif/section-lipat.webp",
+        "imageCaption": "Di atas paron, sebuah bilah membara dilipat dua; di belakangnya, deretan bilah yang makin berlapis tersusun dari kiri ke kanan, setiap bilah dua kali lebih berlapis daripada tetangganya."
+      },
+      {
+        "id": "sec-doubling-trace",
+        "badge": "Penjelasan · Merunut Nilai",
+        "title": "Dari Lempeng Awal ke Lipatan Kelima",
+        "analogy": "Si Pandhe menempa pesanan pertama hari itu. Laila mencatat di papan tulis kecil di dinding besalen: sebelum dilipat, satu. Setelah lipatan pertama, dua. Lalu empat, delapan, enam belas, tiga puluh dua. Di setiap baris, ia tidak melihat baris paling atas. Ia hanya melihat baris tepat di atasnya dan menggandakannya. Mbah Sarkawi lewat di belakangnya dan mengangguk. “Begitulah robot itu bekerja. Begitu juga kita.”",
+        "explanation": "Merunut nilai fungsi dari $0$ berarti menghitung satu per satu, setiap kali memakai hasil sebelumnya. Untuk $h(x) = 2^x$:\n$h(0) = 1$ menurut persamaan pertama.\n$h(1) = 2 \\cdot h(0) = 2 \\cdot 1 = 2$.\n$h(2) = 2 \\cdot h(1) = 2 \\cdot 2 = 4$.\n$h(3) = 2 \\cdot h(2) = 2 \\cdot 4 = 8$.\n$h(4) = 2 \\cdot h(3) = 16$, dan $h(5) = 2 \\cdot h(4) = 32$.\nSetiap baris hanya memakai persamaan kedua dan satu nilai yang baru saja dihitung. Untuk mendapat $h(5)$ kita melewati lima langkah, satu untuk setiap $+1$ dari $0$ sampai $5$. Tidak ada jalan pintas di dalam definisinya, dan memang tidak perlu ada: definisi ini menjamin bahwa setiap langkah selalu bisa dikerjakan.",
+        "formula": "\\begin{array}{c|cccccc} x & 0 & 1 & 2 & 3 & 4 & 5 \\\\ \\hline h(x) & 1 & 2 & 4 & 8 & 16 & 32 \\end{array}",
+        "formulaCaption": "Setiap kolom diperoleh dari kolom tepat di kirinya dengan mengalikan 2."
+      },
+      {
+        "id": "sec-unique",
+        "badge": "Pengayaan · Satu-Satunya",
+        "title": "Hanya Satu Fungsi yang Pas",
+        "analogy": "Laila pernah khawatir. “Mbah, bagaimana kalau Si Pandhe menghitung lain dari aku? Dia kan robot.” Mbah Sarkawi tertawa. “Kalian mulai dari lempeng yang sama, dan kalian melipat dengan cara yang sama. Di lipatan pertama kalian pasti sama. Kalau di satu lipatan kalian sama, di lipatan berikutnya kalian pasti sama juga. Di mana kalian bisa berbeda?” Laila berpikir lama, lalu menggeleng.",
+        "explanation": "Naskah menyatakan bahwa ciri khas bilangan asli menjamin hanya ada satu fungsi $h$ yang memenuhi kedua kriteria (a) dan (b). Penjelasan berikut adalah pengayaan di luar naskah.\nMisalkan $h$ dan $h'$ sama-sama memenuhi $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$. Kita tunjukkan $h(x) = h'(x)$ untuk setiap $x$ dengan induksi.\nDasar: $h(0) = 1 = h'(0)$.\nLangkah: bila $h(x) = h'(x)$, maka $h(x + 1) = 2 \\cdot h(x) = 2 \\cdot h'(x) = h'(x + 1)$.\nKarena setiap bilangan asli dicapai dari $0$ lewat langkah $+1$, kesamaan itu berlaku untuk semua $x$. Pola bukti yang sama berlaku untuk definisi rekursif primitif apa pun. Bahwa fungsi seperti itu memang ada, bukan hanya tunggal, adalah teorema rekursi, kerabat dekat definisi rekursif yang pernah kita temui pada aljabar Dedekind.",
+        "formula": "h(0) = h'(0) \\;\\;\\wedge\\;\\; \\bigl(h(x) = h'(x) \\Rightarrow h(x + 1) = h'(x + 1)\\bigr) \\;\\;\\Longrightarrow\\;\\; h = h'",
+        "formulaCaption": "Induksi pada x: dua fungsi yang memenuhi persamaan yang sama tidak punya tempat untuk berbeda."
+      },
+      {
+        "id": "sec-name",
+        "badge": "Definisi · Rekursi Primitif",
+        "title": "Mengapa “Rekursif”, Mengapa “Primitif”",
+        "analogy": "Laila mencoba menjelaskan cara kerja Si Pandhe kepada Faiz, sepupunya yang masih kelas tiga SD. “Robot ini disuruh melipat bilah yang tadi dia lipat sendiri. Jadi kerjanya memakai hasil kerjanya sendiri.” Faiz mengernyit. “Terus yang tadi-tadinya lagi?” “Tidak,” kata Laila. “Dia cuma pegang yang terakhir. Tangannya cuma satu.” Faiz menatap lengan jati Si Pandhe dan setuju bahwa satu tangan memang sedikit.",
+        "explanation": "Sepasang persamaan seperti $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$ disebut definisi dengan rekursi primitif bagi fungsi $h$.\nDisebut rekursif karena definisinya, khususnya persamaan kedua, melibatkan $h$ sendiri di ruas kanan. Nilai $h$ di $x + 1$ ditetapkan lewat nilai $h$ di tempat lain.\nDisebut primitif karena ketika menetapkan $h(x + 1)$ kita hanya memakai nilai $h(x)$, yaitu nilai tepat sebelumnya. Kita tidak memakai $h(x - 1)$, tidak juga nilai yang lebih awal.\nInilah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif. Bukan berarti definisinya berputar-putar: ruas kanan memakai $h$ hanya pada argumen yang lebih kecil, dan rantai argumen yang mengecil itu selalu berakhir di $0$, tempat persamaan pertama menjawab tanpa memakai $h$.",
+        "formula": "h(x + 1) = 2 \\cdot \\underbrace{h(x)}_{\\text{hanya nilai tepat sebelumnya}}",
+        "formulaCaption": "Rekursif: h muncul di ruas kanan. Primitif: yang muncul hanya h(x), bukan nilai-nilai yang lebih awal."
+      },
+      {
+        "id": "sec-not-circular",
+        "badge": "Jebakan · Bukan Lingkaran",
+        "title": "Memakai Dirinya, tetapi Tidak Berputar",
+        "analogy": "Faiz mendengar Laila menjelaskan bahwa Si Pandhe melipat bilah yang tadi ia lipat sendiri. Anak itu langsung punya ide. “Kalau gitu, suruh robotnya bikin bilah dari bilah yang besok dia bikin!” Laila tertawa, lalu berhenti. Bilah besok belum ada. Kalau robot itu menunggu bilah besok untuk membuat bilah hari ini, ia akan menunggu selamanya. “Tidak bisa, Iz. Robot ini cuma boleh pakai bilah yang sudah jadi, yang lebih sedikit satu lipatan.”",
+        "explanation": "Orang yang pertama kali melihat definisi rekursif sering curiga: bagaimana sebuah fungsi didefinisikan dengan memakai fungsi itu sendiri? Bukankah itu berputar-putar?\nKuncinya ada pada argumen. Persamaan kedua memakai $h$ hanya pada argumen yang lebih kecil satu: $h(x + 1)$ ditetapkan dari $h(x)$. Untuk menghitung $h(3)$ kita perlu $h(2)$, untuk itu $h(1)$, untuk itu $h(0)$, dan di sana persamaan pertama menjawab langsung tanpa memakai $h$. Rantai ini selalu berhenti karena tidak ada barisan bilangan asli yang turun tanpa akhir.\nBandingkan dengan persamaan seperti $h(x) = h(x) + 1$, yang tidak dipenuhi fungsi apa pun, atau $h(x) = h(x + 1)$, yang dipenuhi oleh banyak sekali fungsi, misalnya setiap fungsi konstan. Keduanya tidak menetapkan satu fungsi. Pola rekursi primitif menghindari masalah ini dengan dua aturan: persamaan pertama tidak memakai $h$, dan persamaan kedua hanya memakai nilai tepat sebelumnya. Catatan ini pengayaan yang menjelaskan kalimat naskah tentang arti rekursif.",
+        "formula": "h(3) = 2 \\cdot h(2) = 2 \\cdot 2 \\cdot h(1) = 2 \\cdot 2 \\cdot 2 \\cdot h(0) = 8",
+        "formulaCaption": "Setiap pemakaian h turun satu argumen, sampai persamaan pertama menjawab tanpa h."
+      },
+      {
+        "id": "sec-add",
+        "badge": "Contoh · Penjumlahan",
+        "title": "Menambah Satu demi Satu",
+        "analogy": "Malam harinya Laila menemani Bu Rofiqoh berjualan di pasar malam dekat Masjid Jamik Sumenep. Lapak kecilnya menjual gantungan kunci berbentuk keris mini, dikemas per kotak. Di rak sudah ada dua kotak. Sebuah motor berhenti mengantar tiga kotak lagi. Bu Rofiqoh menurunkannya satu per satu sambil menghitung, “Tiga, empat, lima.” Ia tidak berkata “dua tambah tiga”. Ia berkata “dua”, lalu menambah satu, tiga kali.",
+        "explanation": "Fungsi yang lebih mendasar seperti penjumlahan dan perkalian juga bisa didefinisikan dengan rekursi primitif. Bedanya, fungsi-fungsi ini $2$-tempat: menerima dua argumen. Caranya, kita tetapkan salah satu tempat argumen, dan pakai tempat yang lain untuk rekursi.\nUntuk mendefinisikan $\\mathrm{add}(x, y)$, kita tetapkan $x$, lalu definisikan nilainya lebih dulu untuk $y = 0$, kemudian untuk $y + 1$ berdasarkan $y$. Karena $x$ tetap, ia muncul di ruas kiri dan ruas kanan persamaan-persamaan yang mendefinisikan:\n$\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$.\nKedua persamaan ini menetapkan nilai $\\mathrm{add}$ untuk semua $x$ dan semua $y$. Argumen $x$ berperan seperti parameter: untuk setiap pilihan $x$, kita punya satu definisi rekursif pada $y$.",
+        "formula": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+        "formulaCaption": "Menambah y berarti menambah satu sebanyak y kali, mulai dari x.",
+        "image": "/images/rekursi-primitif/section-tambah.webp",
+        "imageCaption": "Lapak gantungan kunci keris di pasar malam Sumenep: seorang ibu berkerudung menurunkan kotak satu per satu ke rak, sementara kubah dan menara Masjid Jamik tampak di kejauhan."
+      },
+      {
+        "id": "sec-add-trace",
+        "badge": "Contoh · Merunut Penjumlahan",
+        "title": "Dua Kotak, Lalu Tiga Lagi",
+        "analogy": "Laila menulis hitungan bibinya di belakang nota. “Bi, tadi Bibi mulai dari dua, ya? Lalu tiga kali tambah satu.” Bu Rofiqoh mengangguk sambil melayani pembeli. “Kalau yang datang nol kotak?” “Ya tetap dua, Nak. Apa yang mau ditambah?” Laila tersenyum. Bibinya baru saja mengucapkan persamaan pertama tanpa menyadarinya.",
+        "explanation": "Untuk mencari $\\mathrm{add}(2, 3)$, kita menerapkan persamaan-persamaan pendefinisinya dengan $x = 2$.\nPersamaan pertama memberi $\\mathrm{add}(2, 0) = 2$.\nPersamaan kedua lalu dipakai berturut-turut:\n$\\mathrm{add}(2, 1) = \\mathrm{add}(2, 0) + 1 = 2 + 1 = 3$,\n$\\mathrm{add}(2, 2) = \\mathrm{add}(2, 1) + 1 = 3 + 1 = 4$,\n$\\mathrm{add}(2, 3) = \\mathrm{add}(2, 2) + 1 = 4 + 1 = 5$.\nPerhatikan bahwa $x = 2$ tidak pernah berubah sepanjang perhitungan. Yang berjalan hanya $y$: $0, 1, 2, 3$. Karena itulah $y$ disebut argumen tempat rekursi berlangsung, sedangkan $x$ hanya dibawa dari baris ke baris.",
+        "formula": "\\mathrm{add}(2, 0) = 2 \\;\\to\\; \\mathrm{add}(2, 1) = 3 \\;\\to\\; \\mathrm{add}(2, 2) = 4 \\;\\to\\; \\mathrm{add}(2, 3) = 5",
+        "formulaCaption": "x = 2 dibawa tetap; y naik satu per satu dari 0 sampai 3."
+      },
+      {
+        "id": "sec-which-arg",
+        "badge": "Penjelasan · Argumen yang Berjalan",
+        "title": "Yang Dipegang dan yang Dihitung",
+        "analogy": "Laila bertanya kepada bibinya mengapa ia selalu mulai dari isi rak, bukan dari kotak yang baru datang. Bu Rofiqoh mengangkat bahu. “Isi rak itu sudah ada, Nak. Bibi pegang saja. Yang Bibi hitung itu yang datang, satu-satu.” Lalu ia menambahkan, “Kalau dibalik juga bisa, mulai dari yang datang, lalu hitung isi rak satu-satu. Hasilnya sama. Tapi Bibi biasa begini.” Laila mencatat dua cara itu di nota, lalu bertanya-tanya: kalau hasilnya sama, mengapa harus memilih?",
+        "explanation": "Pada fungsi dengan lebih dari satu argumen, naskah selalu menjalankan rekursi pada argumen terakhir, $y$, dan memegang argumen-argumen lain, $x_0, \\dots, x_{k-1}$, tetap. Argumen yang dipegang muncul di kedua ruas persamaan tanpa berubah, seperti $x$ pada $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$. Argumen yang berjalan turun satu per satu sampai $0$.\nPilihan ini adalah kesepakatan bentuk, supaya semua definisi rekursif primitif bisa ditulis dalam satu pola. Untuk setiap nilai $x$ yang dipegang, kita mendapat satu definisi rekursif biasa pada $y$; bersama-sama, semua definisi itu menetapkan $\\mathrm{add}$ untuk semua pasangan $(x, y)$.\nPengayaan di luar naskah: kita juga bisa memegang $y$ dan menjalankan rekursi pada $x$. Definisi yang dihasilkan ternyata memberi fungsi yang sama, tetapi membuktikannya memerlukan induksi; itulah sifat komutatif penjumlahan, $x + y = y + x$. Seperti kata Bu Rofiqoh, hasilnya sama, tetapi kesamaan itu perlu ditunjukkan, bukan diandaikan.",
+        "formula": "\\mathrm{add}(\\underbrace{x}_{\\text{dipegang}}, \\underbrace{y + 1}_{\\text{berjalan}}) = \\mathrm{add}(x, y) + 1",
+        "formulaCaption": "x dibawa utuh dari baris ke baris; hanya y yang turun sampai 0."
+      },
+      {
+        "id": "sec-succ",
+        "badge": "Penjelasan · Fungsi Penerus",
+        "title": "Hanya Menambah Satu",
+        "analogy": "Laila memprogram Si Pandhe untuk menghitung ketukan palu. Ternyata robot itu tidak punya perintah “tambah”. Yang ia punya hanya satu tombol kuningan bertanda satu goresan: tambah satu ke hitungan terakhir. Laila sempat kecewa, lalu teringat bibinya di pasar malam. “Bi Rofiqoh juga cuma menambah satu,” pikirnya. “Cuma, dia mengulanginya sebanyak yang perlu.”",
+        "explanation": "Dalam definisi $\\mathrm{add}$, kita memakai $+$ di ruas kanan persamaan kedua, tetapi hanya untuk menambah $1$. Dengan kata lain, kita memakai fungsi penerus\n$\\mathrm{succ}(z) = z + 1$\ndan menerapkannya pada nilai sebelumnya $\\mathrm{add}(x, y)$ untuk mendefinisikan $\\mathrm{add}(x, y + 1)$.\nJadi definisi rekursif ini bisa kita pandang sebagai diberikan lewat satu fungsi tunggal yang kita terapkan pada nilai sebelumnya. Penjumlahan, yang biasanya dianggap operasi dasar, ternyata bisa dibangun dari sesuatu yang lebih dasar lagi: menambah satu, diulang.\nIni penting bagi tujuan bab ini. Bila kita ingin tahu fungsi mana yang bisa dihitung, ada baiknya mulai dari bahan yang sesederhana mungkin dan melihat apa saja yang bisa dirakit darinya.",
+        "formula": "\\mathrm{succ}(z) = z + 1, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))",
+        "formulaCaption": "Penjumlahan dirakit dari fungsi penerus yang diterapkan pada nilai sebelumnya."
+      },
+      {
+        "id": "sec-mult",
+        "badge": "Contoh · Perkalian",
+        "title": "Perkalian dari Penjumlahan",
+        "analogy": "Tiga pembeli datang berurutan. Masing-masing minta dua gantungan kunci. Bu Rofiqoh mencatat jumlah terjual di buku kecilnya: belum ada pembeli, nol. Pembeli pertama, dua. Pembeli kedua, empat. Pembeli ketiga, enam. Kali ini ia menambahkan dua, bukan satu. “Bibi harus ingat tiap orang minta berapa,” katanya, “kalau tidak, hitungannya kacau.”",
+        "explanation": "Fungsi langkah boleh bergantung bukan hanya pada nilai sebelumnya. Naskah menyatakan bahwa tidak ada salahnya, dan kadang perlu, membiarkan fungsi itu bergantung juga pada $x$ dan $y$. Perhatikan:\n$\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$.\nIni definisi rekursif primitif bagi fungsi $\\mathrm{mult}$, dengan menerapkan fungsi $\\mathrm{add}$ pada nilai sebelumnya $\\mathrm{mult}(x, y)$ dan pada argumen pertama $x$. Definisi ini juga menetapkan $\\mathrm{mult}(x, y)$ untuk semua argumen $x$ dan $y$.\nDi sini langkahnya memang perlu melihat $x$: menambah satu saja tidak cukup, kita harus menambah sebanyak $x$. Dan perkalian kini dibangun dari penjumlahan, yang sebelumnya dibangun dari penerus. Satu definisi rekursif primitif menjadi bahan bagi definisi berikutnya.",
+        "formula": "\\mathrm{mult}(x, 0) = 0, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "formulaCaption": "Mengalikan dengan y berarti menambahkan x sebanyak y kali, mulai dari 0."
+      },
+      {
+        "id": "sec-mult-trace",
+        "badge": "Contoh · Merunut Perkalian",
+        "title": "Nol, Dua, Empat, Enam",
+        "analogy": "Laila menunjukkan catatan bibinya kepada Mbah Sarkawi keesokan paginya. “Lihat, Mbah, Bibi menghitung perkalian tanpa perkalian.” Mbah memicingkan mata ke angka-angka itu. “Nol di atas. Kenapa nol?” “Karena sebelum ada pembeli, belum ada yang terjual.” “Kalau dia tulis dua di atas?” Laila berpikir. “Berarti Bibi menghitung satu pembeli yang tidak ada. Hasilnya kelebihan dua.”",
+        "explanation": "Nilai $\\mathrm{mult}(2, 3)$ ditentukan dengan menghitung berturut-turut $\\mathrm{mult}(2, 0)$, $\\mathrm{mult}(2, 1)$, $\\mathrm{mult}(2, 2)$, dan $\\mathrm{mult}(2, 3)$:\n$\\mathrm{mult}(2, 0) = 0$,\n$\\mathrm{mult}(2, 1) = \\mathrm{mult}(2, 0 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 0), 2) = \\mathrm{add}(0, 2) = 2$,\n$\\mathrm{mult}(2, 2) = \\mathrm{mult}(2, 1 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 1), 2) = \\mathrm{add}(2, 2) = 4$,\n$\\mathrm{mult}(2, 3) = \\mathrm{mult}(2, 2 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 2), 2) = \\mathrm{add}(4, 2) = 6$.\nSetiap pemanggilan $\\mathrm{add}$ di sini sendiri bisa dirunut dengan definisi $\\mathrm{add}$. Misalnya $\\mathrm{add}(4, 2)$ berarti mulai dari $4$ dan menambah satu dua kali. Jadi pada akhirnya semua perhitungan ini tersusun dari satu gerakan saja: menambah satu.",
+        "formula": "\\begin{array}{c|cccc} y & 0 & 1 & 2 & 3 \\\\ \\hline \\mathrm{mult}(2, y) & 0 & 2 & 4 & 6 \\end{array}",
+        "formulaCaption": "Setiap kolom adalah kolom sebelumnya ditambah x = 2."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Definisi · Pola Umum",
+        "title": "Baris Awal dan Baris Langkah",
+        "analogy": "Koperasi desa ingin Si Pandhe bisa dipakai untuk pesanan apa pun, bukan hanya lipat dua. Laila membuka panel di dada robot itu. Di dalamnya ada lempeng ingatan dari kuningan dengan dua alur ukiran kosong. Mbah Sarkawi menyebutnya baris awal dan baris langkah. Baris awal menerima pesanan pembeli dan memberi bilah pertama. Baris langkah menerima pesanan, nomor lipatan, dan bilah yang baru keluar dari bara, lalu memberi bilah berikutnya. Tak ada alur ketiga.",
+        "explanation": "Pola umumnya begini. Untuk memberi definisi rekursif primitif bagi fungsi $h(x_0, \\dots, x_{k-1}, y)$, kita memberi dua persamaan.\nPersamaan pertama menetapkan nilai $h(x_0, \\dots, x_{k-1}, 0)$ tanpa merujuk pada $h$.\nPersamaan kedua menetapkan nilai $h(x_0, \\dots, x_{k-1}, y + 1)$ berdasarkan $h(x_0, \\dots, x_{k-1}, y)$, argumen-argumen lain $x_0, \\dots, x_{k-1}$, dan $y$. Hanya nilai $h$ tepat sebelumnya yang boleh dipakai di persamaan kedua.\nBila operasi yang diberikan oleh ruas kanan kedua persamaan itu kita pandang sebagai fungsi tersendiri, $f$ dan $g$, maka pola umum untuk mendefinisikan fungsi baru $h$ dengan rekursi primitif adalah seperti rumus di bawah. Di sini $f$ menerima $k$ argumen dan $g$ menerima $k + 2$ argumen.",
+        "formula": "\\begin{aligned} h(x_0, \\dots, x_{k-1}, 0) &= f(x_0, \\dots, x_{k-1}) \\\\ h(x_0, \\dots, x_{k-1}, y + 1) &= g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y)) \\end{aligned}",
+        "formulaCaption": "f memberi nilai awal dari argumen tetap; g memberi nilai berikutnya dari argumen tetap, penghitung y, dan nilai sebelumnya.",
+        "image": "/images/rekursi-primitif/section-pola.webp",
+        "imageCaption": "Panel dada Si Pandhe terbuka: sebuah lempeng kuningan dengan dua alur ukiran, satu pendek untuk awal dan satu panjang untuk langkah, diterangi cahaya bara dari tungku."
+      },
+      {
+        "id": "sec-fg-add",
+        "badge": "Penjelasan · Membaca Pola",
+        "title": "Penjumlahan dalam Baris Awal dan Baris Langkah",
+        "analogy": "Laila mengukir baris untuk penjumlahan lebih dulu. Baris awal: kembalikan pesanan apa adanya. Baris langkah: dari tiga masukan, ambil yang ketiga, yaitu hitungan terakhir, lalu tekan tombol tambah satu. Dua masukan lainnya, pesanan dan nomor langkah, masuk ke alur tetapi tidak disentuh. “Mubazir,” gumam Laila. “Tidak,” kata Mbah. “Alurnya memang begitu bentuknya. Kau tak wajib memakai semua yang lewat.”",
+        "explanation": "Pada kasus $\\mathrm{add}$, kita punya $k = 1$ dan\n$f(x_0) = x_0$, yaitu fungsi identitas, serta\n$g(x_0, y, z) = z + 1$, yaitu fungsi $3$-tempat yang mengembalikan penerus argumen ketiganya.\nDengan pilihan itu, pola umum menjadi:\n$\\mathrm{add}(x_0, 0) = f(x_0) = x_0$,\n$\\mathrm{add}(x_0, y + 1) = g(x_0, y, \\mathrm{add}(x_0, y)) = \\mathrm{succ}(\\mathrm{add}(x_0, y))$.\nPerhatikan bahwa $g$ secara resmi menerima tiga argumen, walaupun hanya argumen ketiga yang dipakai. Pola umum selalu menyediakan tempat bagi $x_0, \\dots, x_{k-1}$, $y$, dan nilai sebelumnya; sebuah definisi boleh mengabaikan sebagian di antaranya. Cara membangun fungsi $3$-tempat seperti ini secara resmi akan dibahas di topik Komposisi.",
+        "formula": "k = 1, \\qquad f(x_0) = x_0, \\qquad g(x_0, y, z) = z + 1",
+        "formulaCaption": "Untuk penjumlahan, f adalah identitas dan g mengambil penerus nilai sebelumnya."
+      },
+      {
+        "id": "sec-fg-mult",
+        "badge": "Penjelasan · Membaca Pola",
+        "title": "Perkalian dalam Baris Awal dan Baris Langkah",
+        "analogy": "Untuk perkalian, baris awal Si Pandhe tidak perlu melihat pesanan sama sekali: hasilnya selalu nol. Baris langkahnya sekarang memakai dua dari tiga masukan: hitungan terakhir, dan pesanan pembeli, yaitu berapa banyak yang ditambahkan setiap kali. Laila mengukirnya sambil membayangkan bibinya menambahkan dua kotak untuk setiap pembeli. Nomor pembeli tetap tak tersentuh.",
+        "explanation": "Pada kasus $\\mathrm{mult}$, kita punya\n$f(x_0) = 0$, yaitu fungsi konstan yang selalu mengembalikan $0$, serta\n$g(x_0, y, z) = \\mathrm{add}(z, x_0)$, yaitu fungsi $3$-tempat yang mengembalikan jumlah argumen terakhir dan argumen pertamanya.\nDengan pilihan itu:\n$\\mathrm{mult}(x_0, 0) = f(x_0) = 0$,\n$\\mathrm{mult}(x_0, y + 1) = g(x_0, y, \\mathrm{mult}(x_0, y)) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$.\nBandingkan dengan penjumlahan. Kedua fungsi punya bentuk yang sama, dua persamaan dengan $f$ dan $g$. Yang berbeda hanya isi $f$ dan $g$. Itulah kekuatan pola umum: satu bentuk definisi, banyak fungsi.",
+        "formula": "k = 1, \\qquad f(x_0) = 0, \\qquad g(x_0, y, z) = \\mathrm{add}(z, x_0)",
+        "formulaCaption": "Untuk perkalian, f konstan nol dan g menambahkan argumen pertama ke nilai sebelumnya."
+      },
+      {
+        "id": "sec-doubling-fg",
+        "badge": "Pengayaan · Tanpa Argumen Tetap",
+        "title": "Di Mana Pesanan pada Lipat Dua?",
+        "analogy": "Laila kembali ke lipat dua dan mencoba mengukirnya dengan pola yang sama. Baris langkahnya mudah: gandakan hitungan terakhir. Tapi baris awalnya aneh. Lipat dua tidak bergantung pada pesanan siapa pun; setiap bilah dimulai dari satu lempeng. Alur pesanan di lempeng ingatan jadi kosong melompong. “Isi saja dengan apa pun,” kata Mbah. “Toh tidak dipakai.”",
+        "explanation": "Catatan ini pengayaan di luar naskah bagian ini. Contoh pembuka $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$ tidak punya argumen tetap. Dalam bahasa pola umum, di sana $k = 0$: nilai awalnya cukup bilangan $1$, dan fungsi langkahnya $g(y, z) = 2 \\cdot z$, yang hanya memakai nilai sebelumnya $z$.\nDefinisi resmi rekursi primitif di topik Fungsi Rekursif Primitif meminta $k \\ge 1$. Di sana ditunjukkan bahwa contoh seperti ini tetap tercakup: kita menyelipkan argumen semu $x_0$ yang tidak dipakai, misalnya $h'(x_0, 0) = 1$ dan $h'(x_0, y + 1) = 2 \\cdot h'(x_0, y)$. Nilai $h'(x_0, y)$ sama dengan $2^y$ untuk setiap $x_0$.\nUntuk saat ini, cukup dipahami bahwa “argumen tetap” boleh tidak ada, boleh satu, boleh banyak. Yang selalu ada adalah argumen tempat rekursi berlangsung dan nilai sebelumnya.",
+        "formula": "h(0) = 1, \\quad h(y + 1) = g(y, h(y)), \\quad g(y, z) = 2 \\cdot z",
+        "formulaCaption": "Lipat dua dalam pola umum dengan k = 0: nilai awal 1, dan langkah yang menggandakan nilai sebelumnya."
+      },
+      {
+        "id": "sec-uses-y",
+        "badge": "Pengayaan · Langkah yang Tahu Hitungannya",
+        "title": "Tumpukan Arang Segitiga",
+        "analogy": "Mbah Sarkawi menyusun bongkah arang di samping tungku menjadi segitiga: baris pertama satu bongkah, baris kedua dua, baris ketiga tiga. Laila ingin tahu jumlah bongkah setelah sekian baris. Ia mencoba aturan langkah “tambah satu”, lalu “gandakan”, tetapi keduanya salah. Akhirnya ia sadar: berapa bongkah yang ditambahkan bergantung pada baris keberapa yang sedang disusun. Langkahnya harus tahu nomornya sendiri.",
+        "explanation": "Naskah menyebut bahwa fungsi langkah kadang perlu bergantung pada $y$, bukan hanya pada nilai sebelumnya. Contoh berikut adalah pengayaan di luar naskah.\nMisalkan $T(y)$ adalah $0 + 1 + 2 + \\dots + y$. Maka\n$T(0) = 0$ dan $T(y + 1) = T(y) + (y + 1)$.\nDalam bahasa pola umum, fungsi langkahnya $g(y, z) = z + y + 1$. Fungsi ini benar-benar memakai $y$: banyaknya yang ditambahkan berubah dari langkah ke langkah. Merunutnya: $T(1) = 0 + 1 = 1$, $T(2) = 1 + 2 = 3$, $T(3) = 3 + 3 = 6$, $T(4) = 6 + 4 = 10$.\nTanpa izin untuk melihat $y$, kita tidak bisa menuliskan langkah ini dengan nilai sebelumnya saja, sebab dari nilai $T(y)$ saja kita tidak langsung tahu sedang di baris keberapa. Itulah sebabnya pola umum menyediakan $y$ sebagai salah satu masukan $g$.",
+        "formula": "T(0) = 0, \\qquad T(y + 1) = T(y) + (y + 1), \\qquad g(y, z) = z + y + 1",
+        "formulaCaption": "Fungsi langkah di sini memakai y, penghitung langkahnya sendiri."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Hanya Nilai Tepat Sebelumnya",
+        "title": "Tangan yang Hanya Bisa Memegang Satu Bilah",
+        "analogy": "Laila iseng memberi Si Pandhe perintah dari pelajaran matematikanya: bilah berikutnya adalah gabungan dua bilah terakhir. Robot itu mengangkat lengan, berhenti, menurunkannya, lalu diam. Lampu matanya berkedip kuning. Mbah Sarkawi tertawa. “Tangannya satu, Nak. Dia cuma memegang bilah yang baru keluar dari bara. Bilah sebelumnya sudah ditaruh di rak. Dia tidak menoleh ke rak.”",
+        "explanation": "Kata primitif dalam rekursi primitif punya arti tegas: persamaan kedua hanya boleh memakai nilai $h$ tepat sebelumnya, $h(x_0, \\dots, x_{k-1}, y)$. Bentuk lain tidak termasuk pola ini, walaupun tetap rekursif.\nContoh berikut adalah pengayaan di luar naskah. Barisan Fibonacci didefinisikan dengan $F(0) = 0$, $F(1) = 1$, dan $F(y + 2) = F(y + 1) + F(y)$. Persamaan terakhir memakai dua nilai sebelumnya sekaligus, jadi tidak langsung berbentuk rekursi primitif.\nApakah Fibonacci berada di luar jangkauan? Tidak. Topik Rekursi Lainnya di bab ini akan menunjukkan bahwa dengan mengemas beberapa nilai sebelumnya menjadi satu bilangan, definisi semacam ini bisa dikembalikan ke rekursi primitif biasa. Tetapi itu memerlukan alat yang belum kita punya. Untuk sekarang, periksa selalu: di ruas kanan persamaan kedua, apakah $h$ hanya muncul sebagai nilai di $y$?",
+        "formula": "\\underbrace{h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))}_{\\text{rekursi primitif}} \\qquad \\underbrace{F(y + 2) = F(y + 1) + F(y)}_{\\text{bukan bentuk ini secara langsung}}",
+        "formulaCaption": "Satu nilai sebelumnya: rekursi primitif. Dua nilai sebelumnya: perlu kemasan tambahan yang dibahas belakangan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan Sejarah · Resep Lama",
+        "title": "Dari Grassmann sampai Gödel",
+        "analogy": "Mbah Sarkawi tidak pernah membaca buku tentang pamor. Ia belajar dari bapaknya, yang belajar dari kakeknya. Teknik melipat itu sudah ada jauh sebelum ada orang yang menuliskannya. Ketika Laila menunjukkan kepadanya kalimat di buku logika tentang rekursi primitif, Mbah tertawa. “Jadi orang pintar di sana baru memberi nama pada yang kami kerjakan sejak dulu?” Laila menggeleng. “Mereka memberi nama, Mbah, lalu bertanya: apa saja yang bisa dibuat dengan cara ini?”",
+        "explanation": "Catatan ini pengayaan sejarah di luar naskah.\nGagasan mendefinisikan penjumlahan dan perkalian lewat nilai di nol dan langkah penerus sudah dipakai Hermann Grassmann dalam buku aritmetikanya tahun 1861. Richard Dedekind, dalam esainya tahun 1888 tentang hakikat bilangan, membuktikan bahwa definisi dengan rekursi memang menetapkan satu fungsi yang tunggal. Pembaca sudah bertemu gagasan ini di bab Ketakhinggaan.\nPada 1923 Thoralf Skolem membangun aritmetika dasar hanya dengan definisi rekursif semacam ini. Pada 1931 Kurt Gödel memakai kelas fungsi yang sama dalam bukti teorema ketaklengkapannya, untuk menyatakan sifat-sifat formula dan bukti sebagai sifat bilangan. Pada dekade-dekade berikutnya Rózsa Péter mempelajari fungsi-fungsi ini secara sistematis.\nPertanyaan yang kemudian muncul justru menjadi inti bab ini: apakah setiap fungsi yang bisa dihitung dapat dibangun dengan rekursi primitif? Jawabannya tidak, dan topik-topik akhir bab ini menunjukkan mengapa.",
+        "formula": "\\text{1861 Grassmann} \\;\\to\\; \\text{1888 Dedekind} \\;\\to\\; \\text{1923 Skolem} \\;\\to\\; \\text{1931 Gödel}",
+        "formulaCaption": "Resep awal-dan-langkah dipakai, dibuktikan sah, lalu dijadikan bahan untuk bertanya tentang batas keterhitungan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Pesanan Lipat Tiga dan Fungsi Pangkat",
+        "analogy": "Seorang kolektor dari Surabaya memesan bilah khusus: setiap lipatan tidak menggandakan, melainkan melipattigakan lapisan. Mbah Sarkawi menyerahkan hitungannya kepada Laila, dan Laila menyerahkannya kepada Si Pandhe. Ia hanya perlu mengganti isi baris langkah. Lalu ia bertanya-tanya: bagaimana kalau angka tiga itu sendiri diambil dari pesanan, supaya robot bisa melipat berapa pun yang diminta?",
+        "explanation": "Coba kerjakan sebelum membaca jawabannya.\n1. Runut $\\mathrm{mult}(3, 2)$ dengan definisi $\\mathrm{mult}$, menuliskan setiap baris.\n2. Hitung $h(5)$ untuk $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$ tanpa memakai rumus $2^x$.\n3. Fungsi pangkat bisa didefinisikan dengan $\\exp(x, 0) = 1$ dan $\\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)$. Tentukan $k$, $f$, dan $g$ dalam pola umum.\nJawaban. (1) $\\mathrm{mult}(3, 0) = 0$, $\\mathrm{mult}(3, 1) = \\mathrm{add}(0, 3) = 3$, $\\mathrm{mult}(3, 2) = \\mathrm{add}(3, 3) = 6$. (2) $1, 2, 4, 8, 16, 32$, jadi $h(5) = 32$. (3) $k = 1$, $f(x_0) = 1$, dan $g(x_0, y, z) = \\mathrm{mult}(z, x_0)$. Fungsi pangkat dan kerabatnya dibahas lengkap di topik Contoh Fungsi Rekursif Primitif.",
+        "formula": "\\exp(x, 0) = 1, \\qquad \\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)",
+        "formulaCaption": "Latihan: pangkat dari perkalian, seperti perkalian dari penjumlahan dan penjumlahan dari penerus."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Alur yang Dilewati Begitu Saja",
+        "analogy": "Malam itu Laila memandangi lempeng ingatan Si Pandhe. Di baris langkah penjumlahan, dua dari tiga alur masukan dilewati begitu saja. Ia ingin tahu: bagaimana robot tahu alur mana yang harus diambil? Mbah Sarkawi menunjuk kotak perkakas di pojok besalen, berisi pengait-pengait kecil yang masing-masing hanya bisa menjepit satu alur. “Besok,” katanya. “Besok kita belajar menyambung.”",
+        "explanation": "Rekursi primitif memberi kita cara membuat fungsi baru dari dua fungsi lama, $f$ dan $g$. Tetapi fungsi $g$ yang kita pakai, seperti $g(x_0, y, z) = z + 1$ untuk penjumlahan, sendiri harus dibuat dari sesuatu. Ia adalah fungsi $3$-tempat yang hanya memakai argumen ketiga.\nTopik berikutnya, Komposisi, menjawab pertanyaan itu. Ia memperkenalkan cara menyusun fungsi dengan memasukkan hasil beberapa fungsi ke fungsi lain, dan memperkenalkan fungsi proyeksi yang hanya memilih satu argumen. Dengan keduanya, $g(x, y, z) = \\mathrm{succ}(z)$ bisa ditulis sebagai penerus dari proyeksi ketiga.\nSetelah itu, rekursi primitif dan komposisi akan dicatat bersama sebagai dua cara resmi untuk membangun fungsi rekursif primitif dari tiga fungsi pangkal: nol, penerus, dan proyeksi.",
+        "formula": "g(x, y, z) = \\mathrm{succ}(z) \\quad\\leadsto\\quad \\text{penerus dari argumen ketiga}",
+        "formulaCaption": "Pertanyaan untuk topik berikutnya: bagaimana memilih satu argumen dan menyusun fungsi dari fungsi?"
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lempeng Ingatan Si Pandhe",
+    "subtitle": "Sebuah cerpen tentang seorang empu keris yang hanya memberi dua pesan, robot penempa koperasi desa yang hanya bisa memegang bilah terbaru, seorang bibi yang menghitung dagangannya satu per satu di pasar malam, dan seorang siswi SMK yang menemukan bahwa awal dan langkah sudah cukup untuk semua bilangan, di Aeng Tong-Tong, Sumenep",
+    "setting": "Desa Aeng Tong-Tong, Kecamatan Saronggi, Kabupaten Sumenep, Madura, pada musim kemarau: besalen beratap seng dengan tungku arang dan ububan kulit, paron besi yang permukaannya mengilap karena ribuan ketukan, deretan bilah setengah jadi di rak kayu, robot penempa koperasi desa berlengan kayu jati bersendi kuningan, jalan desa di antara pohon siwalan, dan pada malam hari pasar malam di dekat Masjid Jamik Sumenep dengan lapak gantungan kunci keris, uap kaldu kokot, dan lampu-lampu gerobak",
+    "backgroundImage": "/images/rekursi-primitif/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Aeng Tong-Tong, hari dimulai dengan bunyi besi. Sebelum matahari benar-benar naik di atas pohon-pohon siwalan, palu sudah beradu dengan paron di beberapa besalen sekaligus, dan bunyinya bersahut-sahutan dari halaman ke halaman seperti orang bercakap. Desa di Kecamatan Saronggi ini dikenal karena banyak empu keris tinggal di sana, dan Mbah Sarkawi salah satunya. Besalennya kecil, beratap seng yang menghitam oleh asap, dengan tungku arang di tengah dan ububan kulit di sampingnya. Laila, cucunya, kelas sebelas SMK jurusan teknik mesin, sudah dua tahun membantu di sana setiap libur. Tugasnya dulu hanya menggerakkan ububan. Sekarang ia juga yang merawat Si Pandhe.",
+      "Si Pandhe adalah robot penempa yang dirakit koperasi desa dari sisa mesin bubut, rantai sepeda motor, dan lengan kayu jati yang diukir oleh tetangga sebelah. Sendinya kuningan, matanya dua lampu kecil, dan di dadanya ada panel yang bisa dibuka. Mbah Sarkawi sering bercanda bahwa robot itu adalah keris paling besar yang pernah dibuat desa ini, sebab palunya ditempa di besalen ini juga, oleh tangan-tangan yang sekarang ia bantu. Si Pandhe tidak bisa berhitung seperti kalkulator. Ia hanya bisa mengerjakan dua perintah. Pertama, siapkan lempeng awal. Kedua, ambil bilah yang baru keluar dari bara, lipat sekali, tempa rata.",
+      "Pagi itu datang pesanan dari seorang kolektor: sebilah keris berpamor, dengan lapisan yang rapat. Mbah Sarkawi menyiapkan lempeng awal di atas paron. Pamor, katanya, lahir dari bahan yang disusun berlapis lalu dilipat dan ditempa berulang kali. Setiap lipatan menggandakan banyaknya lapisan. Untuk hitungan, anggap saja lempeng awal itu satu lapis. Laila memompa ububan, bara memerah, dan bilah pertama dilipat. “Dua,” kata Laila. Bilah kembali ke bara, keluar lagi, dilipat lagi. “Empat.” Lalu, “Delapan.”",
+      "“Lipatan kesepuluh berapa?” tanya Mbah Sarkawi tanpa menoleh. Laila membuka mulut untuk menjawab dengan rumus dari kelas matematika, dua pangkat sepuluh, lalu menutupnya lagi. Ia sadar ia tidak perlu rumus itu. “Delapan tadi lipatan ketiga. Keempat enam belas, kelima tiga puluh dua, keenam enam puluh empat …” Ia terus menggandakan sampai seribu dua puluh empat. Mbah mengangguk. “Kau tidak perlu tahu ujungnya. Kau cuma perlu tahu awalnya, dan apa yang terjadi pada setiap lipatan.”",
+      "Siang harinya Laila mencoba membuat Si Pandhe bekerja lebih cepat. Ia memasukkan perintah langsung: kerjakan lipatan kelima. Robot itu mengangkat lengan jatinya, berhenti di udara, lalu menurunkannya lagi. Lampu matanya berkedip kuning. Laila membuka panel dada dan menemukan masalahnya. Lempeng ingatan robot itu hanya punya dua alur ukiran: satu untuk awal, satu untuk langkah. Tidak ada alur untuk melompat. Untuk sampai ke lipatan kelima, Si Pandhe harus melewati lipatan pertama sampai keempat, satu per satu, dan ia hanya bisa memegang bilah yang baru saja ia lipat.",
+      "Malamnya Laila menemani Bu Rofiqoh, adik ibunya, berjualan di pasar malam dekat Masjid Jamik Sumenep. Lapak kecil itu menjual gantungan kunci berbentuk keris mini, dikemas per kotak, berjajar di antara gerobak kaldu kokot dan penjual campur lorjuk. Di rak sudah ada dua kotak. Seorang kurir datang membawa tiga kotak lagi. Bu Rofiqoh menurunkannya satu per satu sambil menghitung, “Tiga, empat, lima.” Laila tertawa kecil. Bibinya tidak menjumlahkan. Bibinya mulai dari dua, lalu menambah satu, tiga kali.",
+      "Tak lama kemudian tiga pembeli datang berurutan, masing-masing minta dua gantungan kunci. Bu Rofiqoh mencatat di buku kecil bersampul plastik: nol, lalu dua, lalu empat, lalu enam. “Kenapa mulai dari nol, Bi?” tanya Laila. “Lha, sebelum ada pembeli, Bibi belum jual apa-apa.” “Dan tiap pembeli Bibi tambah dua?” “Ya, karena tiap orang minta dua. Kalau Bibi lupa mereka minta berapa, hitungannya kacau.” Laila menuliskan kedua hitungan itu di belakang nota, satu di bawah yang lain, dan memandanginya lama.",
+      "Kedua hitungan itu punya bentuk yang sama dengan lipatan Mbah. Ada nilai awal: dua kotak di rak, atau nol barang terjual, atau satu lapis lempeng. Ada langkah yang mengubah hitungan terakhir menjadi hitungan berikutnya: tambah satu, tambah dua, atau gandakan. Bedanya hanya pada isi awal dan isi langkahnya. Pada penjumlahan, awalnya adalah bilangan pertama itu sendiri, dan langkahnya hanya menambah satu. Pada perkalian, awalnya nol, dan langkahnya menambahkan bilangan pertama, sehingga langkah itu perlu ingat bilangan pertama, persis seperti bibinya yang harus ingat setiap pembeli minta berapa.",
+      "Faiz, anak Bu Rofiqoh yang baru kelas tiga SD, menarik ujung kerudung Laila. “Kak, kalau Ibu lupa tadi sudah jual berapa, gimana?” Laila berpikir. “Ibu harus mulai dari awal lagi. Dari nol, lalu tambah dua untuk tiap pembeli.” “Kalau Ibu lupa awalnya juga?” “Kalau awalnya tidak tahu, tidak ada yang bisa dihitung, Iz.” Faiz mengangguk serius, seolah baru diberi tahu rahasia besar. Laila menulis satu catatan lagi: baris awal tidak boleh bergantung pada hitungan itu sendiri. Ia harus bisa dijawab langsung.",
+      "Keesokan harinya, koperasi desa meminta Laila menyiapkan Si Pandhe untuk pesanan apa pun, bukan hanya lipat dua. Laila membuka panel dada robot itu lagi dan memandangi dua alur kosong di lempeng ingatan kuningan. Alur awal menerima pesanan pembeli dan memberi bilah pertama. Alur langkah menerima tiga hal: pesanan pembeli, nomor lipatan, dan bilah yang baru keluar dari bara. Dengan dua alur itu saja, ia bisa mengukir penjumlahan, perkalian, lipat dua, lipat tiga. Ia mulai dengan penjumlahan: alur awal mengembalikan pesanan apa adanya, alur langkah mengambil masukan ketiga dan menekan tombol kuningan tambah satu.",
+      "Untuk menguji, Laila memberi Si Pandhe perintah dari pelajaran matematikanya: bilah berikutnya adalah gabungan dua bilah terakhir. Robot itu diam. Mbah Sarkawi, yang sedang mengasah pahat di bangku, tertawa sampai terbatuk. “Tangannya satu, Nak. Dia cuma pegang bilah yang baru keluar dari bara. Yang sebelumnya sudah di rak.” Laila mengangguk pelan. Jadi itulah arti kata yang ditulis gurunya di papan minggu lalu, primitif: setiap langkah hanya boleh melihat hasil tepat sebelumnya, bukan yang lebih lama.",
+      "Sorenya Mbah Sarkawi menyusun bongkah arang di samping tungku menjadi segitiga, satu di baris pertama, dua di baris kedua, tiga di baris ketiga. Laila bertanya berapa jumlah bongkah setelah empat baris. Ia mencoba alur langkah “tambah satu”, lalu “gandakan”, dan keduanya salah. Akhirnya ia sadar bahwa banyaknya bongkah yang ditambahkan bergantung pada nomor baris yang sedang disusun. Langkahnya harus tahu nomornya sendiri. Itulah gunanya masukan kedua di alur langkah, yang sejak kemarin ia kira mubazir: nol, satu, tiga, enam, sepuluh.",
+      "Malam berikutnya Laila mengukir perkalian. Alur awalnya mudah: selalu nol. Untuk alur langkah, ia tidak mengukir tombol baru. Ia menyambungkan alur itu ke lempeng kecil yang kemarin sudah berisi penjumlahan, sehingga setiap langkah perkalian memanggil penjumlahan, dan setiap penjumlahan menekan tombol kuningan tambah satu berkali-kali. Faiz diberi tugas menghitung bunyi klik tombol itu ketika Si Pandhe mengerjakan dua kali tiga. Anak itu menghitung dengan jari, lalu dengan jari kakinya juga. “Enam klik, Kak!” Laila tersenyum. Perkalian di dalam robot itu ternyata hanyalah tambah satu, enam kali, tersusun rapi dalam dua lapis alur.",
+      "Hari Minggu, Bu Rofiqoh datang ke besalen membawa rantang berisi nasi jagung dan ikan asin. Laila memamerkan Si Pandhe yang menghitung kotak dagangan bibinya. Bu Rofiqoh menonton robot itu menurunkan lengan satu kali untuk setiap kotak, lalu tertawa sampai rantangnya bergoyang. “Lha, robot ini jualan seperti Bibi.” Laila membandingkan catatan bibinya dari malam pasar dengan hitungan robot. Semuanya sama, baris demi baris. Tidak mungkin berbeda, pikirnya: keduanya mulai dari tempat yang sama, dan melangkah dengan cara yang sama. Di lipatan pertama mereka pasti sama, dan bila sama di satu baris, mereka pasti sama di baris berikutnya.",
+      "Beberapa hari kemudian, bilah pesanan kolektor itu selesai ditempa dan dibentuk. Mbah Sarkawi mengoleskan warangan dan membiarkan pamornya muncul. Di bawah cahaya sore yang masuk lewat celah dinding, garis-garis keperakan merayap di permukaan bilah yang menggelap, berlapis-lapis seperti tepi lembaran kertas yang ditumpuk. Laila tidak mencoba menghitung lapisannya satu per satu. Ia tahu setiap lapisan di sana lahir dari lipatan sebelumnya, dan lipatan sebelumnya lahir dari lipatan sebelumnya lagi, turun terus sampai satu lempeng awal di atas paron.",
+      "Malam itu Laila menulis utas panjang di ponselnya, sementara di luar suara tong-tong dari latihan anak-anak desa terdengar samar. Si Pandhe berdiri di sudut besalen, lampu matanya meredup. Mbah Sarkawi duduk di bangku, memandangi robot itu dengan wajah yang sulit ditebak. “Kau tahu,” katanya, “palu di tangan robot itu kutempa di sini. Robot itu menempa bilah, bilah jadi palu, palu dipasang di robot berikutnya. Besalen ini menempa penempanya sendiri.” Dalam kantuknya Laila membayangkan lapisan-lapisan pamor itu terangkat dari bilah, menjadi tangga cahaya yang tiap anak tangganya dibangun dari anak tangga di bawahnya, naik ke langit di atas pohon-pohon siwalan.",
+      "Ia menulis satu kalimat terakhir di bawah utasnya sebelum tidur. Untuk menetapkan sesuatu bagi setiap bilangan, aku tidak perlu menulis jawabannya satu per satu sampai tak berujung. Aku hanya perlu dua hal: di mana memulai, dan bagaimana melangkah dari hasil terakhir ke hasil berikutnya. Selebihnya cukup sabar, seperti kata Mbah."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/rekursi-primitif/cerpen-intermezzo-1.webp",
+        "caption": "Laila membuka panel dada Si Pandhe di besalen yang berasap: sebuah lempeng kuningan dengan dua alur ukiran, sementara Mbah Sarkawi mengamati dari samping tungku.",
+        "quote": "Tidak ada alur untuk melompat. Hanya awal, dan langkah."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/rekursi-primitif/cerpen-intermezzo-2.webp",
+        "caption": "Pasar malam di dekat Masjid Jamik Sumenep: Bu Rofiqoh mencatat di buku kecilnya, Faiz menarik ujung kerudung Laila, dan lampu-lampu gerobak kaldu kokot menyala di belakang mereka.",
+        "quote": "Nol, lalu dua, lalu empat, lalu enam. Setiap baris dari baris di atasnya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lipatan kelima harus melewati lipatan pertama sampai keempat",
+        "texConcept": "Setiap bilangan asli dicapai dari 0 lewat penerus berhingga kali",
+        "formula": "5 = 0 + 1 + 1 + 1 + 1 + 1",
+        "explanation": "Ciri khas bilangan asli yang menjadi dasar definisi bertahap."
+      },
+      {
+        "storyElement": "Dua pesan Mbah Sarkawi: lempeng awal, dan lipat sekali bilah yang baru keluar dari bara",
+        "texConcept": "Petunjuk (a) nilai di 0 dan petunjuk (b) cara menghitung h(x + 1) dari h(x)",
+        "formula": "h(0), \\quad h(x) \\leadsto h(x + 1)",
+        "explanation": "Dua petunjuk ini cukup untuk menetapkan h di setiap bilangan asli."
+      },
+      {
+        "storyElement": "Satu lapis, dua, empat, delapan, sampai seribu dua puluh empat",
+        "texConcept": "Definisi lipat dua dan hasilnya",
+        "formula": "h(0) = 1, \\; h(x + 1) = 2 \\cdot h(x) \\Rightarrow h(x) = 2^x",
+        "explanation": "Contoh pembuka naskah: rumus pangkat baru tampak setelah dirunut."
+      },
+      {
+        "storyElement": "Laila dan Si Pandhe pasti menghitung lapisan yang sama",
+        "texConcept": "Hanya satu fungsi yang memenuhi kedua persamaan",
+        "formula": "h(0) = h'(0), \\; h(x) = h'(x) \\Rightarrow h(x + 1) = h'(x + 1)",
+        "explanation": "Ketunggalan dijamin oleh ciri khas bilangan asli; buktinya induksi (pengayaan)."
+      },
+      {
+        "storyElement": "Si Pandhe melipat bilah yang tadi ia lipat sendiri",
+        "texConcept": "Rekursif: h muncul di ruas kanan persamaan kedua",
+        "formula": "h(x + 1) = 2 \\cdot h(x)",
+        "explanation": "Nilai h di x + 1 ditetapkan lewat nilai h di x."
+      },
+      {
+        "storyElement": "Tangan Si Pandhe hanya bisa memegang bilah terbaru",
+        "texConcept": "Primitif: hanya nilai tepat sebelumnya yang dipakai",
+        "formula": "h(x + 1) \\text{ hanya dari } h(x)",
+        "explanation": "Inilah cara paling sederhana mendefinisikan fungsi pada ℕ secara rekursif."
+      },
+      {
+        "storyElement": "Bu Rofiqoh menurunkan tiga kotak satu per satu: tiga, empat, lima",
+        "texConcept": "Penjumlahan dengan rekursi primitif",
+        "formula": "\\mathrm{add}(x, 0) = x, \\; \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+        "explanation": "Argumen x ditetapkan, rekursi berjalan pada y."
+      },
+      {
+        "storyElement": "Dua kotak di rak, lalu tiga kotak datang",
+        "texConcept": "Merunut add(2, 3)",
+        "formula": "\\mathrm{add}(2, 3) = 5",
+        "explanation": "add(2, 0) = 2, add(2, 1) = 3, add(2, 2) = 4, add(2, 3) = 5."
+      },
+      {
+        "storyElement": "Tombol kuningan tambah satu pada Si Pandhe",
+        "texConcept": "Fungsi penerus",
+        "formula": "\\mathrm{succ}(z) = z + 1",
+        "explanation": "Tanda + di definisi add hanya dipakai untuk menambah satu pada nilai sebelumnya."
+      },
+      {
+        "storyElement": "Nol, dua, empat, enam: tiga pembeli masing-masing dua",
+        "texConcept": "Perkalian dari penjumlahan",
+        "formula": "\\mathrm{mult}(x, 0) = 0, \\; \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "explanation": "Merunut mult(2, 3) memberi 0, 2, 4, 6."
+      },
+      {
+        "storyElement": "Enam klik tombol tambah satu ketika Si Pandhe mengerjakan dua kali tiga",
+        "texConcept": "Perkalian memanggil penjumlahan, penjumlahan memanggil penerus",
+        "formula": "\\mathrm{mult}(2, 3) = 6 \\text{ lewat } 2 \\cdot 3 \\text{ penerapan } \\mathrm{succ}",
+        "explanation": "Setiap definisi rekursif primitif menjadi bahan bagi definisi berikutnya; pada akhirnya semuanya tersusun dari menambah satu."
+      },
+      {
+        "storyElement": "Bu Rofiqoh harus ingat setiap pembeli minta berapa",
+        "texConcept": "Fungsi langkah boleh, dan kadang perlu, bergantung pada x",
+        "formula": "g(x_0, y, z) = \\mathrm{add}(z, x_0)",
+        "explanation": "Pada perkalian, langkahnya menambahkan argumen pertama."
+      },
+      {
+        "storyElement": "Kalau awalnya tidak tahu, tidak ada yang bisa dihitung",
+        "texConcept": "Persamaan pertama menetapkan h(x, 0) tanpa merujuk pada h",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x})",
+        "explanation": "Nilai awal harus bisa dijawab langsung, tanpa memakai fungsi yang sedang didefinisikan."
+      },
+      {
+        "storyElement": "Dua alur di lempeng ingatan: awal dan langkah",
+        "texConcept": "Pola umum rekursi primitif dengan f dan g",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "explanation": "f menerima k argumen, g menerima k + 2 argumen."
+      },
+      {
+        "storyElement": "Alur langkah penjumlahan hanya mengambil masukan ketiga",
+        "texConcept": "add dalam pola umum",
+        "formula": "f(x_0) = x_0, \\; g(x_0, y, z) = z + 1",
+        "explanation": "g adalah fungsi 3-tempat yang mengembalikan penerus argumen ketiganya."
+      },
+      {
+        "storyElement": "Alur awal perkalian selalu nol",
+        "texConcept": "mult dalam pola umum",
+        "formula": "f(x_0) = 0, \\; g(x_0, y, z) = \\mathrm{add}(z, x_0)",
+        "explanation": "f fungsi konstan nol; g menjumlahkan argumen terakhir dan argumen pertama."
+      },
+      {
+        "storyElement": "Tumpukan arang segitiga: nol, satu, tiga, enam, sepuluh",
+        "texConcept": "Pengayaan: langkah yang memakai y",
+        "formula": "T(y + 1) = T(y) + (y + 1)",
+        "explanation": "Banyaknya yang ditambahkan bergantung pada nomor langkah."
+      },
+      {
+        "storyElement": "Perintah gabungan dua bilah terakhir membuat robot diam",
+        "texConcept": "Pengayaan: rekursi dengan dua nilai sebelumnya bukan bentuk primitif secara langsung",
+        "formula": "F(y + 2) = F(y + 1) + F(y)",
+        "explanation": "Topik Rekursi Lainnya menunjukkan cara mengembalikannya ke rekursi primitif."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Bekisar dan Tangga Jagung",
+    "subtitle": "Dongeng ceria tentang seekor bekisar kecil yang ingin tahu isi anak tangga paling atas, sapi karapan tua yang menyuruhnya melihat ke bawah, dan semut-semut yang datang satu per satu ke lumbung jagung di sebuah desa di Madura",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tangga Batu ke Lumbung",
+        "text": "Di sebuah desa di Madura ada lumbung jagung di atas bukit kecil. Untuk sampai ke sana, orang harus naik tangga batu. Setiap pagi Pak Sapi, sapi karapan yang sudah tua dan bijak, menaruh jagung di anak tangga. Di anak tangga paling bawah ia menaruh satu butir. “Aturanku sederhana,” katanya. “Setiap anak tangga berisi dua kali lipat anak tangga di bawahnya.”",
+        "image": "/images/rekursi-primitif/fabel-1.webp",
+        "parentTip": "Pak Sapi memberi dua hal: isi anak tangga pertama, dan aturan dari satu anak tangga ke anak tangga berikutnya. Tanyakan kepada anak: apa saja yang perlu kita tahu supaya bisa mengisi semua anak tangga?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bekisar Ingin Tahu Puncaknya",
+        "text": "Si Bekisar kecil, ayam berbulu hijau mengilap dengan ekor melengkung, berdiri di bawah tangga. Ia ingin tahu berapa butir jagung di anak tangga keempat. Ia menjulurkan leher, berjinjit, melompat-lompat. Tetapi anak tangga keempat terlalu tinggi, dan ia tidak bisa melihatnya. “Aduh,” keluhnya. “Bagaimana aku tahu isinya kalau tidak kelihatan?”",
+        "image": "/images/rekursi-primitif/fabel-2.webp",
+        "parentTip": "Bekisar mencoba melihat langsung ke jawaban. Tanyakan kepada anak: apakah ada cara lain untuk tahu isi anak tangga yang tinggi tanpa melihatnya dulu?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Lihat ke Bawah Kakimu",
+        "text": "Pak Sapi tertawa pelan. “Jangan lihat ke puncak, Bekisar. Lihatlah anak tangga di bawah kakimu.” Bekisar melompat ke anak tangga pertama. Satu butir. Ia melompat ke anak tangga kedua. “Dua kali satu, dua!” Ke anak tangga ketiga. “Dua kali dua, empat!” Ke anak tangga keempat. “Dua kali empat, delapan!” Ia sampai di atas tanpa pernah melihat puncaknya dari bawah.",
+        "image": "/images/rekursi-primitif/fabel-3.webp",
+        "parentTip": "Setiap kali Bekisar naik, ia hanya memakai isi anak tangga yang baru ia tinggalkan. Ajak anak menghitung bersama: satu, dua, empat, delapan, lalu berapa di anak tangga kelima?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Semut Datang Satu-Satu",
+        "text": "Di anak tangga paling atas, dua ekor semut sudah duduk menunggu jagung. Lalu datang semut-semut lain, berbaris satu-satu. Bekisar menghitung, “Dua, tiga, empat, lima!” Ibu Semut bertanya, “Tiga teman datang, jadi berapa kita sekarang?” Bekisar tidak menghafal jawabannya. Ia mulai dari dua dan menambah satu untuk setiap semut yang tiba. “Lima!”",
+        "image": "/images/rekursi-primitif/fabel-4.webp",
+        "parentTip": "Menjumlahkan bisa dilakukan dengan menambah satu berulang kali. Ajak anak memakai jari: mulai dari dua jari, lalu tambah satu jari untuk setiap semut yang datang."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Rahasia Tangga Pak Sapi",
+        "text": "Sore harinya Bekisar bercerita kepada teman-temannya. “Aku tahu rahasia tangga Pak Sapi! Kita tak perlu melihat puncaknya. Cukup tahu anak tangga pertama, dan cara naik dari satu anak tangga ke anak tangga berikutnya.” Pak Sapi mengangguk sambil mengunyah rumput. Matahari tenggelam di balik pohon siwalan, dan tangga jagung itu bercahaya keemasan sampai ke atas.",
+        "image": "/images/rekursi-primitif/fabel-5.webp",
+        "parentTip": "Inilah gagasan besar dongeng ini: dari awal yang jelas dan aturan langkah yang jelas, kita bisa sampai ke mana pun. Tanyakan kepada anak hal lain yang tumbuh selangkah demi selangkah, misalnya tinggi badan atau tumpukan balok."
+      }
+    ],
+    "moral": "Untuk tahu isi anak tangga yang paling tinggi, kita tak perlu melihatnya dari bawah. Cukup tahu anak tangga pertama, dan cara naik dari satu anak tangga ke anak tangga berikutnya. Selangkah demi selangkah, kita sampai ke mana pun."
+  },
+  "poem": {
+    "title": "Pantun Lipatan Pamor",
+    "subtitle": "Sepuluh bait pantun tentang lempeng awal, lipatan yang menggandakan, kotak yang ditambah satu per satu, pembeli yang dihitung berdua-dua, dan dua alur di lempeng ingatan sebuah robot, dari besalen di Aeng Tong-Tong",
+    "image": "/images/rekursi-primitif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pohon siwalan di tepi jalan,",
+          "Nira dituang ke dalam bumbung;",
+          "Dua pesan dari awalan,",
+          "Satu memulai, satu menyambung."
+        ]
+      },
+      {
+        "lines": [
+          "Bara di tungku merah menyala,",
+          "Ububan kulit dipompa pelan;",
+          "Satu lempeng di awal mula,",
+          "Tiap lipatan menggandakan."
+        ]
+      },
+      {
+        "lines": [
+          "Sapi karapan di tengah lapangan,",
+          "Joki berdiri di atas kaleles;",
+          "Satu, dua, empat, delapan,",
+          "Cukup digandakan, hitungan beres."
+        ]
+      },
+      {
+        "lines": [
+          "Masjid Jamik bergapura megah,",
+          "Berdiri anggun di depan alun;",
+          "Tiap langkah memegang yang sudah,",
+          "Yang lebih lama tak lagi dituntun."
+        ]
+      },
+      {
+        "lines": [
+          "Kaldu kokot di dalam mangkuk,",
+          "Hangat dihirup di pasar malam;",
+          "Kotak datang satu dipeluk,",
+          "Tiga, empat, lima di dalam."
+        ]
+      },
+      {
+        "lines": [
+          "Campur lorjuk dari pesisir,",
+          "Dijual murah di gerobak tua;",
+          "Mulai dari nol tak usah khawatir,",
+          "Tiap pembeli tambahlah dua."
+        ]
+      },
+      {
+        "lines": [
+          "Saronen ditiup nyaring suaranya,",
+          "Mengiring sapi menuju laga;",
+          "Awal ditetapkan tanpa dirinya,",
+          "Langkah memakai dirinya juga."
+        ]
+      },
+      {
+        "lines": [
+          "Cemara udang di Pantai Lombang,",
+          "Daunnya runcing ditiup angin;",
+          "Alur awal dan langkah terpasang,",
+          "Dua saja di lempeng dingin."
+        ]
+      },
+      {
+        "lines": [
+          "Arang disusun segitiga,",
+          "Bongkah demi bongkah di sisi tungku;",
+          "Langkah yang tahu barisnya juga,",
+          "Menambah banyak sesuai waktu."
+        ]
+      },
+      {
+        "lines": [
+          "Warangan dioles di bilah keris,",
+          "Pamor merayap perak berlapis;",
+          "Tiap lapis dari yang tertulis,",
+          "Turun ke lempeng, tak pernah habis."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun hidup di banyak daerah Nusantara, termasuk di Madura, tempat bentuk empat baris bersampiran juga dikenal sebagai paparèghân. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar Sumenep, seperti pohon siwalan dan niranya, tungku dan ububan besalen, karapan sapi, Masjid Jamik, kaldu kokot dan campur lorjuk di pasar malam, saronen, cemara udang di Pantai Lombang, arang di sisi tungku, dan warangan pada bilah keris, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: dua petunjuk, awal dan langkah; contoh lipat dua $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$; merunut nilai tanpa rumus $2^x$; arti primitif, hanya nilai tepat sebelumnya; penjumlahan sebagai menambah satu berulang kali; perkalian yang mulai dari nol dan menambahkan $x$; persamaan awal yang tidak merujuk pada $h$ dan persamaan langkah yang merujuk pada $h$; pola umum dengan $f$ dan $g$; pengayaan tentang langkah yang memakai $y$; dan pamor sebagai gambaran nilai yang setiap lapisnya lahir dari lapis sebelumnya, turun sampai nilai awal."
+  },
+  "verse": {
+    "surahTitle": "Lipatan yang Menyambung",
+    "subtitle": "Sembilan ayat alegoris tentang awal yang ditetapkan, langkah yang memegang hasil terakhir, tambah yang diulang, dan dua alur yang cukup untuk segala bilangan",
+    "invocation": "Dengan kesabaran seorang empu yang melipat bilah sekali demi sekali, dan ketelitian seorang penjual yang menghitung dagangannya satu per satu di bawah lampu pasar malam.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah bilangan-bilangan itu. Tiada satu pun yang lahir sendiri, melainkan dari nol, lalu satu langkah, lalu satu langkah lagi.",
+        "gloss": "Setiap bilangan asli dicapai dari 0 dengan menerapkan penerus +1 sebanyak berhingga kali."
+      },
+      {
+        "number": 2,
+        "text": "Maka bila engkau hendak menetapkan sesuatu bagi semuanya, tetapkanlah awalnya, dan tetapkanlah jalan dari yang ada kepada yang sesudahnya.",
+        "gloss": "Petunjuk (a) nilai h(0) dan petunjuk (b) cara menghitung h(x + 1) dari h(x)."
+      },
+      {
+        "number": 3,
+        "text": "Satu lempeng di atas paron, dan setiap lipatan menggandakannya. Tiada yang perlu menghafal ujungnya; yang perlu hanyalah setia pada setiap lipatan.",
+        "gloss": "h(0) = 1, h(x + 1) = 2 · h(x), sehingga h(x) = 2 pangkat x."
+      },
+      {
+        "number": 4,
+        "text": "Dua yang memulai dari awal yang sama dan melangkah dengan cara yang sama tiada akan berselisih, tidak pada langkah pertama, tidak pula pada langkah mana pun.",
+        "gloss": "Hanya ada satu fungsi yang memenuhi kedua persamaan; buktinya dengan induksi (pengayaan)."
+      },
+      {
+        "number": 5,
+        "text": "Langkah itu memegang hasil yang baru saja jadi, dan tidak menoleh kepada yang lebih lama. Itulah kesederhanaannya, dan itulah kekuatannya.",
+        "gloss": "Rekursif karena h muncul di ruas kanan; primitif karena hanya nilai tepat sebelumnya yang dipakai."
+      },
+      {
+        "number": 6,
+        "text": "Dan menambah pun hanyalah menambah satu, yang diulang sebanyak yang diminta, dari bilangan yang dipegang sejak semula.",
+        "gloss": "add(x, 0) = x dan add(x, y + 1) = succ(add(x, y))."
+      },
+      {
+        "number": 7,
+        "text": "Dan mengalikan hanyalah menambah yang sama berulang kali, bermula dari kosong, dengan mengingat apa yang ditambahkan pada setiap kali.",
+        "gloss": "mult(x, 0) = 0 dan mult(x, y + 1) = add(mult(x, y), x); langkahnya perlu tahu x."
+      },
+      {
+        "number": 8,
+        "text": "Dua alur saja: satu untuk awal yang tidak bersandar pada dirinya, satu untuk langkah yang bersandar pada hasil terakhirnya. Dengan keduanya segala pesanan dapat dikerjakan.",
+        "gloss": "Pola umum: h(x⃗, 0) = f(x⃗) dan h(x⃗, y + 1) = g(x⃗, y, h(x⃗, y))."
+      },
+      {
+        "number": 9,
+        "text": "Barang siapa mengetahui awal dan langkah, ia tidak perlu melihat ujung jalan untuk tahu ke mana jalan itu sampai.",
+        "gloss": "Definisi dengan rekursi primitif menetapkan nilai fungsi di setiap bilangan asli tanpa daftar yang tak berujung."
+      }
+    ],
+    "closingReflection": "Kita sering ingin melihat ujung sebelum berani melangkah. Lipatan pamor mengajarkan hal sebaliknya: yang perlu dijaga hanyalah awal yang benar dan setiap langkah yang setia pada hasil sebelumnya. Bilangan asli tak pernah berujung, tetapi dua petunjuk kecil cukup untuk menjangkau semuanya. Barangkali begitu pula pekerjaan yang panjang: diselesaikan bukan dengan melompat, melainkan dengan satu lipatan, lalu satu lipatan lagi."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Cukupkah Awal dan Langkah?",
+    "setting": "Di bangku kayu di depan besalen Mbah Sarkawi di Aeng Tong-Tong pada sore yang kering, ketika bara di tungku tinggal merah redup, bilah-bilah setengah jadi berjajar di rak, Si Pandhe berdiri diam dengan panel dada terbuka, dan bunyi tong-tong dari latihan anak-anak desa terdengar dari ujung jalan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebutkan satu bilangan asli sembarang, misalnya $5$. Dari mana bilangan itu bisa dicapai?",
+        "choices": [
+          {
+            "label": "Dari 0, dengan menambah satu sebanyak lima kali.",
+            "nextId": "t2",
+            "insight": "Tepat. Ciri khas bilangan asli: setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan penerus $+1$ sebanyak berhingga kali."
+          },
+          {
+            "label": "Bilangan itu ada begitu saja, tidak perlu dicapai dari mana pun.",
+            "nextId": "t2",
+            "insight": "Kita memang biasa memakainya begitu saja. Tetapi setiap bilangan asli adalah $0$ atau penerus dari penerus dari … penerus dari $0$. Ciri inilah yang akan kita manfaatkan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, bila kita ingin menetapkan sebuah fungsi $h$ untuk setiap bilangan asli, apa saja yang perlu kita berikan?",
+        "choices": [
+          {
+            "label": "Nilai $h(0)$, dan cara menghitung $h(x + 1)$ bila $h(x)$ sudah diketahui.",
+            "nextId": "t3",
+            "insight": "Benar. Petunjuk (a) memberi $h(0)$. Petunjuk (b), dipakai untuk $x = 0, 1, 2, \\dots$, memberi $h(1), h(2), h(3), \\dots$. Untuk setiap $x$ kita akhirnya sampai pada langkah yang menetapkan $h(x + 1)$."
+          },
+          {
+            "label": "Daftar nilai $h$ untuk semua bilangan, satu per satu.",
+            "nextId": "t3",
+            "insight": "Daftar itu tak pernah selesai ditulis. Karena setiap bilangan dicapai dari $0$ lewat $+1$, cukup dua petunjuk: nilai di $0$, dan cara melangkah dari $h(x)$ ke $h(x + 1)$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mbah Sarkawi memulai dari satu lempeng, dan setiap lipatan menggandakan lapisan: $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$. Berapakah $h(3)$, dan fungsi apakah $h$ itu?",
+        "choices": [
+          {
+            "label": "$h(3) = 8$, karena $1, 2, 4, 8$. Jadi $h(x) = 2^x$.",
+            "nextId": "t4",
+            "insight": "Tepat. $h(1) = 2 \\cdot h(0) = 2$, $h(2) = 2 \\cdot 2$, $h(3) = 2 \\cdot 2 \\cdot 2$. Rumus $2^x$ tampak setelah kita merunut, bukan sebelumnya."
+          },
+          {
+            "label": "$h(3) = 6$, karena setiap lipatan menambah dua.",
+            "nextId": "t4",
+            "insight": "Persamaannya mengalikan, bukan menambah: $h(x + 1) = 2 \\cdot h(x)$. Jadi $1, 2, 4, 8$, dan $h(x) = 2^x$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mungkinkah ada dua fungsi berbeda yang sama-sama memenuhi $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$?",
+        "choices": [
+          {
+            "label": "Tidak. Keduanya sama di 0, dan bila sama di x, keduanya pasti sama di x + 1.",
+            "nextId": "t5",
+            "insight": "Benar. Ciri khas bilangan asli menjamin hanya satu fungsi yang memenuhi kedua persamaan. Penalaran dengan induksi ini adalah pengayaan di luar naskah."
+          },
+          {
+            "label": "Mungkin saja, karena persamaannya hanya dua.",
+            "nextId": "t5",
+            "insight": "Dua persamaan itu sudah mengikat setiap nilai. Bila dua fungsi sama di $0$, dan kesamaan di $x$ memaksa kesamaan di $x + 1$, maka keduanya sama di semua bilangan. Hanya ada satu."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Definisi seperti ini disebut definisi dengan rekursi primitif. Mengapa ia disebut rekursif, dan mengapa primitif?",
+        "choices": [
+          {
+            "label": "Rekursif karena $h$ muncul di ruas kanan persamaan kedua; primitif karena hanya nilai tepat sebelumnya, $h(x)$, yang dipakai.",
+            "nextId": "t6",
+            "insight": "Tepat. Inilah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif."
+          },
+          {
+            "label": "Rekursif karena diulang-ulang; primitif karena sudah kuno.",
+            "nextId": "t6",
+            "insight": "Bukan soal kuno. Rekursif berarti definisinya memuat $h$ sendiri di ruas kanan. Primitif berarti untuk $h(x + 1)$ hanya dipakai $h(x)$, nilai tepat sebelumnya, seperti tangan Si Pandhe yang hanya memegang bilah terbaru."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Penjumlahan punya dua argumen. Bagaimana kita mendefinisikannya dengan rekursi primitif?",
+        "choices": [
+          {
+            "label": "Tetapkan $x$, lalu rekursi pada $y$: $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$.",
+            "nextId": "t7",
+            "insight": "Benar. Karena $x$ tetap, ia muncul di ruas kiri dan kanan kedua persamaan. Persamaan ini menetapkan $\\mathrm{add}$ untuk semua $x$ dan $y$."
+          },
+          {
+            "label": "$\\mathrm{add}(x, 0) = 0$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$.",
+            "nextId": "t7",
+            "insight": "Nilai awalnya keliru: menambah nol pada $x$ memberi $x$, bukan $0$. Dengan $\\mathrm{add}(x, 0) = 0$, kita hanya akan menghitung $y$. Yang benar $\\mathrm{add}(x, 0) = x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bu Rofiqoh punya dua kotak, lalu datang tiga. Runutlah $\\mathrm{add}(2, 3)$ dengan definisi tadi.",
+        "choices": [
+          {
+            "label": "$\\mathrm{add}(2, 0) = 2$, lalu $3$, $4$, $5$. Jadi $\\mathrm{add}(2, 3) = 5$.",
+            "nextId": "t8",
+            "insight": "Tepat. $\\mathrm{add}(2, 1) = 2 + 1$, $\\mathrm{add}(2, 2) = 3 + 1$, $\\mathrm{add}(2, 3) = 4 + 1$. Tanda $+$ di sini hanya dipakai untuk menambah satu, yaitu fungsi penerus $\\mathrm{succ}(z) = z + 1$."
+          },
+          {
+            "label": "Langsung $2 + 3 = 5$, tak perlu dirunut.",
+            "nextId": "t8",
+            "insight": "Jawabannya benar, tetapi definisi kita belum mengenal $+3$. Yang ia kenal hanya $+1$, diterapkan pada nilai sebelumnya: $2$, lalu $3$, $4$, $5$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang perkalian. Tiga pembeli, masing-masing membeli dua. Bagaimana menuliskan $\\mathrm{mult}$ dengan rekursi primitif?",
+        "choices": [
+          {
+            "label": "$\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$.",
+            "nextId": "t9",
+            "insight": "Benar. Nilai sebelumnya ditambah argumen pertama $x$. Runutannya untuk $\\mathrm{mult}(2, 3)$: $0, 2, 4, 6$."
+          },
+          {
+            "label": "$\\mathrm{mult}(x, 0) = x$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$.",
+            "nextId": "t9",
+            "insight": "Dengan nilai awal $x$, kita menghitung satu pembeli yang tidak ada: hasilnya $x \\cdot (y + 1)$. Sebelum ada pembeli, belum ada yang terjual, jadi $\\mathrm{mult}(x, 0) = 0$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Pada penjumlahan, langkahnya cukup melihat nilai sebelumnya. Pada perkalian, apa lagi yang harus dilihat langkah itu?",
+        "choices": [
+          {
+            "label": "Argumen $x$, karena setiap langkah menambahkan $x$, bukan satu.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah berkata tidak ada salahnya, dan kadang perlu, membiarkan langkah bergantung pada $x$ dan $y$, bukan hanya pada nilai sebelumnya."
+          },
+          {
+            "label": "Tidak ada; nilai sebelumnya sudah cukup.",
+            "nextId": "t10",
+            "insight": "Dari nilai sebelumnya saja, misalnya $4$, kita tidak tahu harus menambahkan berapa. Bu Rofiqoh harus ingat setiap pembeli minta berapa. Langkahnya perlu melihat $x$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Pola umumnya: $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Untuk penjumlahan, apakah $f$ dan $g$?",
+        "choices": [
+          {
+            "label": "$f(x_0) = x_0$ dan $g(x_0, y, z) = z + 1$.",
+            "nextId": "t11",
+            "insight": "Benar. $f$ adalah identitas, dan $g$ adalah fungsi $3$-tempat yang mengembalikan penerus argumen ketiganya. Untuk perkalian, $f(x_0) = 0$ dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$."
+          },
+          {
+            "label": "$f(x_0) = 0$ dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$.",
+            "nextId": "t11",
+            "insight": "Itu $f$ dan $g$ untuk perkalian. Untuk penjumlahan, $f(x_0) = x_0$ dan $g(x_0, y, z) = z + 1$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bolehkah persamaan kedua memakai $h(\\vec{x}, y - 1)$ di samping $h(\\vec{x}, y)$, seperti pada Fibonacci?",
+        "choices": [
+          {
+            "label": "Tidak dalam pola ini. Hanya nilai tepat sebelumnya yang boleh dipakai.",
+            "nextId": "t12",
+            "insight": "Tepat. Persamaan seperti $F(y + 2) = F(y + 1) + F(y)$ tidak langsung berbentuk rekursi primitif. Bahwa ia tetap bisa dikembalikan ke rekursi primitif adalah pengayaan yang dibahas di topik Rekursi Lainnya."
+          },
+          {
+            "label": "Boleh, asalkan semua nilainya lebih kecil.",
+            "nextId": "t12",
+            "insight": "Itu bentuk rekursi yang lebih longgar. Dalam rekursi primitif, persamaan kedua hanya boleh memakai $h(\\vec{x}, y)$, nilai tepat sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang alat pertama bab ini. Karena setiap bilangan asli dicapai dari $0$ lewat $+1$, dua persamaan cukup untuk menetapkan sebuah fungsi di semua bilangan: satu untuk $0$ yang tidak merujuk pada fungsi itu, satu untuk $y + 1$ yang hanya memakai nilai di $y$. Dari lipat dua kita mendapat $2^x$; dari penerus kita membangun penjumlahan; dari penjumlahan kita membangun perkalian; dan semuanya mengikuti satu pola, $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Fungsi $g$ untuk penjumlahan hanya memakai argumen ketiganya; bagaimana fungsi seperti itu disusun adalah pertanyaan topik berikutnya, Komposisi. Malam ini, bila engkau melihat pamor pada sebilah keris, ingatlah bahwa setiap lapisnya lahir dari lapis tepat sebelumnya, turun sampai satu lempeng awal."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laila · Bilah & Bilangan",
+    "authorHandle": "@laila_besalen",
+    "authorBio": "Kelas sebelas SMK teknik mesin di Sumenep. Panjak magang di besalen kakek di Aeng Tong-Tong, perawat robot penempa koperasi desa. Suka bara, benci karat.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu di besalen kakek, dan aku baru sadar: robot penempa koperasi desa kami, Si Pandhe, ternyata menjalankan konsep yang ada di buku logika. Namanya REKURSI PRIMITIF. Utas:",
+        "likes": "612",
+        "reposts": "138"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pamor keris lahir dari bahan berlapis yang dilipat dan ditempa berulang. Tiap lipatan menggandakan lapisan. Mulai dari 1 lempeng: 1, 2, 4, 8, … Ditanya lipatan ke-10? Aku nggak pakai rumus. Gandakan terus dari yang terakhir sampai 1024.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x) \\qquad \\Rightarrow \\qquad h(x) = 2^x",
+        "likes": "431",
+        "reposts": "97",
+        "reply": {
+          "handle": "@koperasi_aengtongtong",
+          "displayName": "Koperasi Besalen Aeng Tong-Tong",
+          "time": "2 jam lalu",
+          "text": "Mohon dicatat: angka lapisan di atas adalah hitungan penyederhanaan. Pesanan pamor tetap lewat koperasi, ya."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Kenapa cuma dua aturan cukup buat SEMUA bilangan? Karena tiap bilangan asli bisa dicapai dari 0 dengan +1 berkali-kali. Jadi kalau tahu nilai di 0 dan cara melangkah dari x ke x + 1, semua bilangan kebagian nilai. Nggak ada yang ketinggalan.",
+        "formula": "h(0) \\to h(1) \\to h(2) \\to h(3) \\to \\cdots",
+        "likes": "388",
+        "reposts": "81"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kenapa namanya REKURSIF? Karena h muncul di ruas kanan persamaannya sendiri. Kenapa PRIMITIF? Karena h(x + 1) cuma boleh pakai h(x), nilai TEPAT sebelumnya. Persis Si Pandhe: tangannya satu, cuma bisa pegang bilah yang baru keluar dari bara.",
+        "likes": "502",
+        "reposts": "115",
+        "reply": {
+          "handle": "@faiz_kelas3",
+          "displayName": "Faiz",
+          "time": "2 jam lalu",
+          "text": "kak robotnya kasih tangan dua aja biar bisa pegang dua",
+          "nestedReply": {
+            "handle": "@laila_besalen",
+            "displayName": "Laila · Bilah & Bilangan",
+            "time": "1 jam lalu",
+            "text": "Nanti dulu, Iz. Dua tangan itu sudah bukan rekursi primitif lagi, itu bab lain"
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Bibiku jualan gantungan kunci keris di pasar malam dekat Masjid Jamik. Dua kotak di rak, datang tiga. Dia hitung: tiga, empat, lima. Itu PENJUMLAHAN versi rekursi: x dipegang tetap, terus +1 sebanyak y kali.",
+        "formula": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))",
+        "likes": "467",
+        "reposts": "102"
+      },
+      {
+        "index": 6,
+        "text": "5/ Tiga pembeli, masing-masing dua. Bibi nulis: 0, 2, 4, 6. Itu PERKALIAN dari penjumlahan. Mulai dari NOL (bukan 2!), tiap pembeli tambah x. Langkahnya harus inget x, bukan cuma hasil sebelumnya.",
+        "formula": "\\mathrm{mult}(x, 0) = 0, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "likes": "455",
+        "reposts": "99",
+        "reply": {
+          "handle": "@rofiqoh_pasarmalam",
+          "displayName": "Bu Rofiqoh",
+          "time": "1 jam lalu",
+          "text": "Bibi cuma jualan, Nak. Kok jadi pelajaran. Besok bantu jaga lapak lagi ya."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bentuk umumnya, yang aku ukir di lempeng ingatan Si Pandhe: alur AWAL (f) dan alur LANGKAH (g). Penjumlahan: f = identitas, g = penerus argumen ketiga. Perkalian: f = selalu 0, g = tambah argumen pertama. Satu bentuk, banyak fungsi.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "likes": "529",
+        "reposts": "126"
+      },
+      {
+        "index": 8,
+        "text": "7/ Pelajaran dari besalen: buat menetapkan sesuatu untuk semua bilangan, kamu nggak perlu lihat ujungnya. Cukup tahu awalnya dan cara melangkah dari hasil terakhir. Kata kakek, sisanya cuma sabar. Lanjutan minggu depan: Komposisi, alias gimana robot milih satu alur dari tiga.",
+        "likes": "684",
+        "reposts": "171"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari besalen di Aeng Tong-Tong.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Tak ada bilangan yang lahir sendiri; semuanya berjalan dari nol, satu langkah demi satu langkah.",
+        "resonance": "Setiap bilangan asli dicapai dari $0$ dengan menerapkan penerus $+1$ sebanyak berhingga kali. Inilah dasar definisi bertahap."
+      },
+      {
+        "number": "02",
+        "text": "Untuk menjangkau semua bilangan, tak perlu daftar yang tak berujung; cukup awal dan langkah.",
+        "resonance": "Petunjuk (a) $h(0)$ dan petunjuk (b) dari $h(x)$ ke $h(x + 1)$ menetapkan $h$ di setiap $x \\in \\mathbb{N}$."
+      },
+      {
+        "number": "03",
+        "text": "Rumus sering datang belakangan; yang lebih dulu adalah kesetiaan pada setiap lipatan.",
+        "resonance": "$h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$; rumus $h(x) = 2^x$ baru tampak setelah dirunut."
+      },
+      {
+        "number": "04",
+        "text": "Dua yang mulai sama dan melangkah sama tak punya tempat untuk berselisih.",
+        "resonance": "Hanya ada satu fungsi yang memenuhi definisi rekursif primitif; ketunggalannya dibuktikan dengan induksi (pengayaan)."
+      },
+      {
+        "number": "05",
+        "text": "Langkah yang paling sederhana hanya memegang hasil yang baru saja jadi.",
+        "resonance": "Primitif: persamaan kedua hanya memakai nilai tepat sebelumnya, $h(\\vec{x}, y)$."
+      },
+      {
+        "number": "06",
+        "text": "Menambah banyak hanyalah menambah satu yang diulang.",
+        "resonance": "$\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$."
+      },
+      {
+        "number": "07",
+        "text": "Perkalian dimulai dari kosong, dan setiap langkahnya ingat apa yang ditambahkan.",
+        "resonance": "$\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$: langkahnya bergantung pada $x$."
+      },
+      {
+        "number": "08",
+        "text": "Satu bentuk dengan dua alur bisa mengerjakan banyak pesanan; yang berganti hanya isi alurnya.",
+        "resonance": "Pola umum $h(\\vec{x}, 0) = f(\\vec{x})$, $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$: penjumlahan dan perkalian hanya berbeda pada $f$ dan $g$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Satu Lempeng, Lalu Satu Lipatan Lagi",
+    "subtitle": "Catatan batin seorang empu keris tua di besalennya di Aeng Tong-Tong, dari pagi ketika lempeng pertama diletakkan di paron sampai malam ketika robot koperasi berdiri diam di sudut",
+    "paragraphs": [
+      "Lempeng di paron, panasnya sudah benar, warnanya seperti matahari yang baru naik di atas siwalan, dan Laila memompa ububan terlalu cepat lagi, pelan, Nak, pelan, api bukan untuk dikejar, satu lipatan, tempa, rata, kembali ke bara, dua lapis, anak itu menghitung keras-keras seperti guru mengaji, dua, empat, delapan, dulu bapakku tidak pernah menghitung, dia cuma melipat, katanya hitungan itu urusan orang pasar, tapi sekarang cucuku menulis di papan kecil dan robot di sudut itu berkedip-kedip seakan ikut menghitung, padahal dia cuma tahu dua hal, mulai dari lempeng, lipat yang terakhir, sama dengan yang kuajarkan pada Laila, sama dengan yang diajarkan bapakku padaku tanpa kata-kata, mulai dari yang benar, lalu setia pada setiap lipatan, bapak dulu bilang, besi itu ingat, Nak, besi ingat setiap pukulan yang salah, jadi jangan sekali pun memukul tanpa tahu lipatan keberapa.",
+      "Lipatan kesepuluh, tanyaku, iseng saja, dan anak itu mau menjawab dengan rumus sekolahnya, aku lihat mulutnya terbuka lalu tertutup, lalu dia menggandakan satu per satu, enam belas, tiga puluh dua, enam puluh empat, sampai seribu dua puluh empat, bagus, begitulah besi diajak bicara, tidak ada bilah yang melompat ke lipatan kesepuluh, semua lewat kesembilan dulu, dan kesembilan lewat kedelapan, terus turun sampai lempeng yang belum disentuh palu, adikku Rofiqoh juga begitu di pasar malam, dua kotak, tiga datang, tiga, empat, lima, dia tidak pernah sekolah tinggi tapi tangannya tahu menambah satu, dan Laila menulis semuanya di belakang nota seperti menemukan emas di abu tungku, ah, Rofiqoh, dari kecil dia memang begitu, menghitung kelereng satu-satu, tidak pernah mau menebak, dan sekarang cucuku bilang itu namanya penjumlahan rekursif, entah apa, yang jelas kotaknya tidak pernah hilang.",
+      "Malam, bara tinggal merah tua, robot itu berdiri di sudut dengan dada terbuka, dua alur di lempeng kuningannya, awal dan langkah, Laila bilang dengan dua alur itu dia bisa menempa apa saja, tambah, kali, lipat dua, lipat tiga, aku tidak paham semua kata-katanya tapi aku paham bentuknya, palu di tangan robot itu kutempa sendiri di paron ini, dari besi yang dulu dilipat di sini juga, jadi besalen ini menempa penempanya, dan barangkali suatu hari robot itu menempa palu untuk robot berikutnya, lipatan dari lipatan, aku menutup pintu besalen, di luar anak-anak berlatih tong-tong, ketukannya bersambung, satu dari satu sebelumnya, dan di atas siwalan bintang-bintang muncul satu demi satu seperti ada yang menghitung dari nol, besok pagi lempeng baru, lipatan pertama lagi, dan aku akan bilang pada Laila yang sama seperti kemarin: mulai dari yang benar, lalu setia."
+    ]
+  },
+  "song": {
+    "title": "Lipat Sekali Lagi",
+    "artist": "Kelompok Tong-Tong Saronggi",
+    "album": "Almanak Fungsi Rekursif · Lagu Kedua",
+    "tempo": "108 BPM · Irama tong-tong dengan saronen",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/rekursi-primitif/lagu-cover.webp",
+    "gradientFrom": "#1F3A4D",
+    "gradientTo": "#C9822F",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu lempeng di paron besi,",
+          "Bara merah, ububan berbunyi,",
+          "Jangan tanya di mana ujungnya,",
+          "Tanyakan awal dan langkahnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lipat sekali lagi, lipat sekali lagi,",
+          "Dari yang tadi, jadi yang nanti,",
+          "Satu, dua, empat, delapan,",
+          "Tak perlu rumus, cukup gandakan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua kotak di rak bibi,",
+          "Datang tiga, hitung lagi,",
+          "Tiga, empat, lima di tangan,",
+          "Menambah satu, berulang-ulangan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nol dulu sebelum pembeli,",
+          "Tambah dua tiap kali,",
+          "Dua, empat, enam terjual,",
+          "Kali lahir dari tambah yang awal."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Satu tangan, satu bilah,",
+          "Yang tadi saja, jangan yang lalu,",
+          "Alur awal, alur langkah,",
+          "Dua saja, semua berlaku."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lipat sekali lagi, dari yang tadi,", "Sampai ke mana pun bilangan pergi."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan kelompok tong-tong, musik kentongan bambu dan kayu yang hidup di Sumenep, bersama saronen, alat tiup berlidah ganda yang biasa mengiringi karapan sapi. Bait 1 dibuka dengan satu kentongan saja, berpola tetap seperti palu di atas paron. Pada Reff, setiap putaran menambah kentongan baru yang mengikuti pola kentongan sebelumnya, sehingga bunyi menebal lapis demi lapis seperti pamor yang dilipat, sementara saronen meniupkan melodi yang naik satu nada setiap kali. Bait 2 dan Bait 3 dimainkan ringan dan berderap seperti pasar malam, dengan tepukan tangan untuk setiap kotak yang dihitung. Bridge melambat: hanya satu kentongan yang berbunyi, menjawab bunyinya sendiri yang baru saja lewat, tidak pernah yang lebih lama. Outro kembali ke Reff tanpa saronen dan berhenti pada satu pukulan, seakan menunggu lipatan berikutnya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lipatan di Besalen",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan terbuka di pangkuan. Kita akan berjalan ke sebuah besalen keris di Madura, dan merasakan bagaimana sesuatu yang panjang dibangun dari satu awal dan satu langkah yang diulang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Antara Pohon Siwalan",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan desa yang berdebu di Aeng Tong-Tong. Pohon-pohon siwalan berdiri tinggi di kiri dan kanan, daunnya seperti kipas. Dari beberapa halaman terdengar bunyi palu beradu dengan besi, bersahut-sahutan. Udara kering dan hangat. Di depanmu, pintu sebuah besalen terbuka, dan cahaya merah bara terlihat dari dalam.",
+        "sensoryCue": "Dengarkan bunyi palu yang datang satu demi satu, tak pernah sekaligus.",
+        "image": "/images/rekursi-primitif/guided-1.webp",
+        "conceptAnchor": "Setiap bilangan asli dicapai dari $0$ lewat langkah $+1$, satu demi satu"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Lempeng, Lalu Lipatan",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke besalen. Di atas paron ada satu lempeng yang membara. Lihatlah tangan sang empu melipatnya dua, lalu menempanya rata. Lempeng itu kembali ke bara, keluar lagi, dan dilipat lagi. Hitunglah dalam hati bersama setiap lipatan: satu, dua, empat, delapan. Kamu tidak perlu tahu lipatan terakhir. Kamu hanya menggandakan yang terakhir kamu dengar.",
+        "sensoryCue": "Rasakan hangat bara di wajahmu setiap kali bilah keluar dari tungku.",
+        "image": "/images/rekursi-primitif/section-lipat.webp",
+        "conceptAnchor": "$h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$, sehingga $h(x) = 2^x$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lampu Pasar Malam",
+        "durationSeconds": 40,
+        "prompt": "Sekarang malam tiba. Kamu berdiri di pasar malam dekat sebuah masjid tua di Sumenep. Uap kaldu mengepul dari gerobak di sebelahmu. Seorang ibu menurunkan kotak-kotak kecil dari motor kurir, satu per satu. Ia berbisik setiap kali sebuah kotak berpindah ke rak: tiga, empat, lima. Lalu tiga pembeli datang, dan ia menulis di buku kecil: nol, dua, empat, enam.",
+        "sensoryCue": "Ikuti bisikannya; setiap bilangan lahir dari bilangan yang baru saja diucapkan.",
+        "image": "/images/rekursi-primitif/section-tambah.webp",
+        "conceptAnchor": "$\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Alur di Lempeng Kuningan",
+        "durationSeconds": 40,
+        "prompt": "Kembalilah ke besalen. Di sudut berdiri sebuah robot berlengan kayu jati, panel dadanya terbuka. Di dalamnya ada sebuah lempeng kuningan dengan dua alur ukiran: satu pendek, satu panjang. Sentuhlah alur yang pendek; di sanalah segala sesuatu dimulai. Sentuhlah alur yang panjang; di sanalah hasil terakhir diubah menjadi hasil berikutnya. Hanya dua alur, dan keduanya cukup.",
+        "sensoryCue": "Rasakan dinginnya kuningan dan halusnya alur di bawah ujung jarimu.",
+        "image": "/images/rekursi-primitif/section-pola.webp",
+        "conceptAnchor": "Pola umum: $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pamor yang Muncul",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan sebilah keris yang sudah jadi, dioles warangan, diletakkan di bawah cahaya sore. Garis-garis keperakan muncul di permukaannya, berlapis-lapis. Jangan menghitung lapisannya. Ikuti saja satu lapis turun ke lapis di bawahnya, lalu ke lapis di bawahnya lagi, sampai kamu tiba di satu lempeng awal. Tarik napas panjang. Setiap lapis lahir dari lapis tepat sebelumnya.",
+        "sensoryCue": "Dari satu awal dan satu langkah yang diulang, sesuatu yang panjang dan rumit terbentuk.",
+        "image": "/images/rekursi-primitif/puisi-art.webp",
+        "conceptAnchor": "Rekursi primitif: setiap nilai hanya bergantung pada nilai tepat sebelumnya, turun sampai nilai di $0$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang rekursi primitif: dari mengapa dua persamaan cukup untuk semua bilangan, arti kata rekursif dan primitif, dan cara merunut $\\mathrm{add}(2, 3)$ serta $\\mathrm{mult}(2, 3)$, sampai pola umum dengan $f$ dan $g$, jebakan nilai awal, rekursi yang memakai dua nilai sebelumnya, latihan fungsi pangkat, dan apa yang menunggu di topik Komposisi.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu definisi dengan rekursi primitif?",
+        "answer": "Sepasang persamaan yang menetapkan sebuah fungsi pada bilangan asli: persamaan pertama memberi nilainya di $0$, persamaan kedua memberi nilainya di $y + 1$ berdasarkan nilainya di $y$. Contoh pembuka naskah adalah $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$, yang menghasilkan $h(x) = 2^x$. Kata kuncinya: satu nilai awal, satu aturan langkah, dan setiap langkah hanya memakai hasil tepat sebelumnya.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa dua persamaan saja cukup untuk menetapkan nilai di semua bilangan asli?",
+        "answer": "Karena setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan $+1$ sebanyak berhingga kali. Persamaan pertama memberi nilai di $0$. Persamaan kedua, dipakai untuk $x = 0$, memberi nilai di $1$; dipakai untuk $x = 1$, memberi nilai di $2$; dan seterusnya. Untuk setiap $x$ kita akhirnya sampai pada langkah yang menetapkan $h(x + 1)$, jadi $h(x)$ terdefinisi untuk semua $x \\in \\mathbb{N}$. Bandingkan dengan menulis tabel nilai: tabel itu tak pernah selesai, sedangkan dua persamaan sudah lengkap dalam dua baris."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa disebut rekursif?",
+        "answer": "Karena definisinya, khususnya persamaan kedua, melibatkan fungsi $h$ sendiri di ruas kanan. Nilai $h$ di $x + 1$ ditetapkan lewat nilai $h$ di $x$. Ini tidak berputar-putar, sebab argumen di ruas kanan selalu lebih kecil, dan rantainya berakhir di $0$, tempat persamaan pertama menjawab tanpa memakai $h$.",
+        "formula": "h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa disebut primitif?",
+        "answer": "Karena ketika mendefinisikan $h(x + 1)$ kita hanya memakai nilai $h(x)$, yaitu nilai tepat sebelumnya, bukan nilai-nilai yang lebih awal. Naskah menyebutnya cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif. Dalam cerita, tangan Si Pandhe hanya bisa memegang bilah yang baru keluar dari bara; bilah-bilah yang lebih lama sudah ditaruh di rak dan tidak dilihatnya lagi. Bentuk rekursi yang lebih longgar ada, tetapi dibahas di topik lain bab ini."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana penjumlahan didefinisikan dengan rekursi primitif?",
+        "answer": "Penjumlahan adalah fungsi $2$-tempat. Kita tetapkan argumen pertama $x$ dan memakai argumen kedua $y$ untuk rekursi: $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$. Karena $x$ tetap, ia muncul di ruas kiri dan ruas kanan kedua persamaan.",
+        "formula": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathrm{succ}$, dan mengapa ia muncul di definisi penjumlahan?",
+        "answer": "$\\mathrm{succ}$ adalah fungsi penerus, $\\mathrm{succ}(z) = z + 1$. Dalam definisi $\\mathrm{add}$, tanda $+$ di ruas kanan persamaan kedua hanya dipakai untuk menambah $1$ pada nilai sebelumnya. Jadi $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$: penjumlahan dibangun dari penerus yang diterapkan berulang kali.",
+        "formula": "\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana pola umum rekursi primitif ditulis?",
+        "answer": "Untuk fungsi $h(x_0, \\dots, x_{k-1}, y)$: $h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$ dan $h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$. Fungsi $f$ menerima $k$ argumen; fungsi $g$ menerima $k + 2$ argumen, yaitu argumen tetap, penghitung $y$, dan nilai sebelumnya.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $f$ dan $g$ untuk penjumlahan dan perkalian?",
+        "answer": "Untuk $\\mathrm{add}$: $k = 1$, $f(x_0) = x_0$ (identitas), dan $g(x_0, y, z) = z + 1$ (penerus argumen ketiga). Untuk $\\mathrm{mult}$: $f(x_0) = 0$ (fungsi konstan nol), dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$ (jumlah argumen terakhir dan argumen pertama).",
+        "formula": "\\mathrm{add}: f(x_0) = x_0, \\; g(x_0, y, z) = z + 1; \\qquad \\mathrm{mult}: f(x_0) = 0, \\; g(x_0, y, z) = \\mathrm{add}(z, x_0)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\mathrm{mult}(x, 0) = 0$, bukan $x$?",
+        "answer": "Karena mengalikan dengan $0$ menghasilkan $0$. Bila kita keliru menulis $\\mathrm{mult}(x, 0) = x$, setiap nilai kelebihan satu kali $x$: hasilnya menjadi $x \\cdot (y + 1)$. Dalam cerita, sebelum ada pembeli Bu Rofiqoh belum menjual apa pun, jadi hitungannya mulai dari nol.",
+        "formula": "\\mathrm{mult}(x, 0) = 0 \\quad\\text{bukan}\\quad x"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah persamaan pertama memakai $h$ sendiri?",
+        "answer": "Tidak. Persamaan pertama harus menetapkan $h(x_0, \\dots, x_{k-1}, 0)$ tanpa merujuk pada $h$. Bila nilai awal pun bergantung pada $h$, tidak ada titik untuk memulai perhitungan. Dalam pola umum, nilai awal diberikan oleh fungsi lain, $f$. Persamaan pertama boleh memakai argumen tetap $x_0, \\dots, x_{k-1}$, seperti $\\mathrm{add}(x, 0) = x$, atau tidak memakainya sama sekali, seperti $\\mathrm{mult}(x, 0) = 0$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Fungsi $g$ untuk penjumlahan hanya memakai argumen ketiganya. Mengapa tidak ditulis sebagai fungsi satu tempat saja?",
+        "answer": "Karena pola umum selalu memberi $g$ tempat untuk argumen tetap, penghitung $y$, dan nilai sebelumnya. Sebuah definisi boleh mengabaikan sebagian tempat itu, tetapi bentuknya tetap. Naskah menyebut $g(x_0, y, z) = z + 1$ sebagai fungsi $3$-tempat. Cara resmi membangun fungsi seperti itu dari $\\mathrm{succ}$ dan fungsi proyeksi dibahas di topik Komposisi."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah persamaan kedua memakai nilai yang lebih awal, misalnya $h(y - 1)$?",
+        "answer": "Tidak dalam rekursi primitif. Persamaan kedua hanya boleh memakai nilai $h$ tepat sebelumnya. Contoh pengayaan: barisan Fibonacci $F(y + 2) = F(y + 1) + F(y)$ memakai dua nilai sebelumnya, jadi tidak langsung berbentuk rekursi primitif. Topik Rekursi Lainnya menunjukkan bahwa definisi seperti itu tetap bisa dikembalikan ke rekursi primitif.",
+        "formula": "F(y + 2) = F(y + 1) + F(y)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan lipatan pamor dengan $h(x) = 2^x$?",
+        "answer": "Dalam penyederhanaan cerita, lempeng awal dihitung satu lapis, dan setiap lipatan menggandakan lapisan. Banyaknya lapisan setelah $x$ lipatan memenuhi $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$. Laila menghitung lipatan kesepuluh dengan menggandakan hasil terakhirnya berulang kali, tanpa rumus pangkat. Jumlah lapisan pada keris sungguhan bergantung pada susunan bahan awal dan teknik sang empu. Gagasan yang dibawa cerita bukan angka lapisannya, melainkan cara menghitungnya: setiap hitungan lahir dari hitungan tepat sebelumnya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa Si Pandhe tidak bisa langsung mengerjakan lipatan kelima?",
+        "answer": "Lempeng ingatannya hanya punya dua alur: awal dan langkah. Tak ada alur untuk melompat. Itu mencerminkan cara definisi rekursif primitif memberi nilai: untuk mendapat $h(5)$ kita menghitung $h(0)$, lalu menerapkan langkah lima kali. Definisinya tidak menyediakan jalan pintas, walaupun kadang kita menemukan rumus tertutup seperti $2^x$ setelah merunutnya. Dalam bahasa naskah: untuk setiap bilangan asli $x$, kita pada akhirnya sampai pada langkah yang menetapkan $h(x + 1)$ dari $h(x)$, tetapi hanya lewat semua langkah sebelumnya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa hanya ada satu fungsi yang memenuhi sebuah definisi rekursif primitif?",
+        "answer": "Naskah menyebut bahwa ciri khas bilangan asli menjamin hal itu. Penjelasan pengayaan: bila $h$ dan $h'$ sama-sama memenuhi kedua persamaan, keduanya sama di $0$ karena persamaan pertama, dan bila sama di $y$, keduanya sama di $y + 1$ karena persamaan kedua. Dengan induksi, keduanya sama di semua bilangan.",
+        "formula": "h(\\vec{x}, y) = h'(\\vec{x}, y) \\Rightarrow h(\\vec{x}, y + 1) = h'(\\vec{x}, y + 1)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Kapan fungsi langkah $g$ perlu memakai $y$?",
+        "answer": "Ketika banyaknya perubahan bergantung pada nomor langkah. Contoh pengayaan: jumlah $T(y) = 0 + 1 + \\dots + y$ memenuhi $T(0) = 0$ dan $T(y + 1) = T(y) + (y + 1)$, jadi $g(y, z) = z + y + 1$. Naskah sendiri menyebut bahwa langkah boleh, dan kadang perlu, bergantung pada $x$ dan $y$.",
+        "formula": "T(y + 1) = T(y) + (y + 1)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Contoh $h(x) = 2^x$ tidak punya argumen tetap. Apakah ia masih cocok dengan pola umum?",
+        "answer": "Dalam pola umum, contoh itu berarti $k = 0$: nilai awal cukup bilangan $1$, dan $g(y, z) = 2 \\cdot z$. Definisi resmi di topik Fungsi Rekursif Primitif meminta $k \\ge 1$, dan di sana ditunjukkan cara menyelipkan argumen semu yang tidak dipakai, misalnya $h'(x_0, y)$, agar contoh seperti ini tetap tercakup."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah fungsi yang didefinisikan dengan rekursi primitif selalu bisa dihitung?",
+        "answer": "Bila $f$ dan $g$ bisa dihitung, ya: hitung $f(\\vec{x})$, lalu terapkan $g$ sebanyak $y$ kali. Inilah sebabnya rekursi primitif dipilih sebagai dasar model keterhitungan di bab ini. Pernyataan resminya dibuktikan di topik Fungsi Rekursif Primitif Dapat Dihitung. Tetapi tidak semua fungsi yang bisa dihitung adalah rekursif primitif; bab ini nanti juga membahas fungsi rekursif parsial. Fungsi rekursif parsial menambahkan pencarian tanpa batas, sesuatu yang tidak tersedia dalam rekursi primitif."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana fungsi pangkat didefinisikan dengan rekursi primitif?",
+        "answer": "Latihan: $\\exp(x, 0) = 1$ dan $\\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)$. Dalam pola umum, $k = 1$, $f(x_0) = 1$, dan $g(x_0, y, z) = \\mathrm{mult}(z, x_0)$. Polanya sama: pangkat dari perkalian, seperti perkalian dari penjumlahan dan penjumlahan dari penerus. Fungsi ini dibahas lengkap di topik Contoh Fungsi Rekursif Primitif.",
+        "formula": "\\exp(x, 0) = 1, \\qquad \\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Topik Komposisi. Rekursi primitif membuat fungsi baru dari $f$ dan $g$, tetapi $f$ dan $g$ sendiri harus dibuat dari sesuatu. Komposisi memperkenalkan cara memasukkan hasil beberapa fungsi ke fungsi lain, serta fungsi proyeksi yang memilih satu argumen, sehingga $g(x, y, z) = \\mathrm{succ}(z)$ bisa ditulis secara resmi. Setelah itu keduanya dicatat bersama dalam definisi fungsi rekursif primitif."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang rekursi primitif: ciri khas bilangan asli yang membuat definisi bertahap mungkin, contoh $h(x) = 2^x$, mengapa definisi seperti itu disebut rekursif dan primitif, definisi penjumlahan dan perkalian beserta runutan $\\mathrm{add}(2, 3)$ dan $\\mathrm{mult}(2, 3)$, serta pola umum dengan $f$ dan $g$. Naskahnya diambil dari bab Recursive Functions dalam bagian Computability di The Open Logic Text. Sesudahnya ada catatan tambahan yang ditandai: ketunggalan lewat induksi, contoh $2^x$ dalam pola umum, langkah yang memakai $y$, rekursi dengan dua nilai sebelumnya, persamaan sebagai resep hitung, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Rekursi Primitif",
+        "body": "Ciri khas bilangan asli adalah bahwa setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan operasi penerus $+1$ sebanyak berhingga kali: setiap bilangan asli adalah $0$, atau penerus dari … penerus dari $0$. Satu cara menetapkan fungsi $h \\colon \\mathbb{N} \\to \\mathbb{N}$ yang memanfaatkan fakta ini adalah: (a) tetapkan nilai $h$ untuk argumen $0$, dan (b) tetapkan juga cara menghitung nilai $h(x + 1)$ bila nilai $h(x)$ diberikan. Petunjuk (a) langsung memberi tahu kita $h(0)$, jadi $h$ terdefinisi untuk $0$. Sekarang, dengan memakai petunjuk (b) untuk $x = 0$, kita bisa menghitung $h(1) = h(0 + 1)$ dari $h(0)$. Dengan petunjuk yang sama untuk $x = 1$, kita menghitung $h(2) = h(1 + 1)$ dari $h(1)$, dan seterusnya. Untuk setiap bilangan asli $x$, kita pada akhirnya akan sampai pada langkah yang menetapkan $h(x + 1)$ dari $h(x)$, jadi $h(x)$ terdefinisi untuk semua $x \\in \\mathbb{N}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Lipat Dua",
+        "body": "Misalnya kita menetapkan $h \\colon \\mathbb{N} \\to \\mathbb{N}$ dengan dua persamaan di bawah. Bila kita sudah tahu cara mengalikan, persamaan-persamaan ini memberi informasi yang dibutuhkan untuk (a) dan (b) di atas. Dengan menerapkan persamaan kedua berturut-turut, kita mendapat $h(1) = 2 \\cdot h(0) = 2$, $h(2) = 2 \\cdot h(1) = 2 \\cdot 2$, $h(3) = 2 \\cdot h(2) = 2 \\cdot 2 \\cdot 2$, dan seterusnya. Kita melihat bahwa fungsi $h$ yang kita tetapkan adalah $h(x) = 2^x$.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi dengan Rekursi Primitif",
+        "body": "Ciri khas bilangan asli menjamin bahwa hanya ada satu fungsi $h$ yang memenuhi kedua kriteria ini. Sepasang persamaan seperti ini disebut definisi dengan rekursi primitif bagi fungsi $h$. Disebut demikian karena kita mendefinisikan $h$ secara “rekursif”, yaitu definisinya, khususnya persamaan kedua, melibatkan $h$ sendiri di ruas kanan. Disebut “primitif” karena dalam mendefinisikan $h(x + 1)$ kita hanya memakai nilai $h(x)$, yaitu nilai tepat sebelumnya. Inilah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penjumlahan",
+        "body": "Kita bahkan bisa mendefinisikan fungsi yang lebih mendasar seperti penjumlahan dan perkalian dengan rekursi primitif. Hanya saja, dalam kasus-kasus ini fungsi yang dimaksud $2$-tempat. Kita menetapkan salah satu tempat argumen, dan memakai tempat yang lain untuk rekursi. Misalnya, untuk mendefinisikan $\\mathrm{add}(x, y)$ kita bisa menetapkan $x$ dan mendefinisikan nilainya lebih dulu untuk $y = 0$, lalu untuk $y + 1$ berdasarkan $y$. Karena $x$ tetap, ia akan muncul di ruas kiri dan ruas kanan persamaan-persamaan pendefinisi. Persamaan ini menetapkan nilai $\\mathrm{add}$ untuk semua $x$ dan $y$. Untuk mencari $\\mathrm{add}(2, 3)$, misalnya, kita menerapkan persamaan pendefinisi untuk $x = 2$, memakai yang pertama untuk mendapat $\\mathrm{add}(2, 0) = 2$, lalu memakai yang kedua untuk mendapat berturut-turut $\\mathrm{add}(2, 1) = 2 + 1 = 3$, $\\mathrm{add}(2, 2) = 3 + 1 = 4$, $\\mathrm{add}(2, 3) = 4 + 1 = 5$.",
+        "formula": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1"
+      },
+      {
+        "kind": "explain",
+        "title": "Penerus dan Nilai Sebelumnya",
+        "body": "Dalam definisi $\\mathrm{add}$ kita memakai $+$ di ruas kanan persamaan kedua, tetapi hanya untuk menambah $1$. Dengan kata lain, kita memakai fungsi penerus $\\mathrm{succ}(z) = z + 1$ dan menerapkannya pada nilai sebelumnya $\\mathrm{add}(x, y)$ untuk mendefinisikan $\\mathrm{add}(x, y + 1)$. Jadi kita bisa memandang definisi rekursif itu sebagai diberikan lewat satu fungsi yang kita terapkan pada nilai sebelumnya. Namun, tidak ada salahnya, dan kadang memang perlu, membiarkan fungsi itu bergantung bukan hanya pada nilai sebelumnya tetapi juga pada $x$ dan $y$.",
+        "formula": "\\mathrm{succ}(z) = z + 1"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Perkalian",
+        "body": "Perhatikan persamaan di bawah. Ini definisi rekursif primitif bagi fungsi $\\mathrm{mult}$, dengan menerapkan fungsi $\\mathrm{add}$ pada nilai sebelumnya $\\mathrm{mult}(x, y)$ dan pada argumen pertama $x$. Definisi ini juga menetapkan fungsi $\\mathrm{mult}(x, y)$ untuk semua argumen $x$ dan $y$. Misalnya, $\\mathrm{mult}(2, 3)$ ditentukan dengan menghitung berturut-turut $\\mathrm{mult}(2, 0)$, $\\mathrm{mult}(2, 1)$, $\\mathrm{mult}(2, 2)$, dan $\\mathrm{mult}(2, 3)$: $\\mathrm{mult}(2, 0) = 0$; $\\mathrm{mult}(2, 1) = \\mathrm{mult}(2, 0 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 0), 2) = \\mathrm{add}(0, 2) = 2$; $\\mathrm{mult}(2, 2) = \\mathrm{mult}(2, 1 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 1), 2) = \\mathrm{add}(2, 2) = 4$; $\\mathrm{mult}(2, 3) = \\mathrm{mult}(2, 2 + 1) = \\mathrm{add}(\\mathrm{mult}(2, 2), 2) = \\mathrm{add}(4, 2) = 6$.",
+        "formula": "\\mathrm{mult}(x, 0) = 0, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)"
+      },
+      {
+        "kind": "defn",
+        "title": "Pola Umum",
+        "body": "Pola umumnya, dengan demikian, adalah ini: untuk memberi definisi rekursif primitif bagi sebuah fungsi $h(x_0, \\dots, x_{k-1}, y)$, kita memberikan dua persamaan. Yang pertama menetapkan nilai $h(x_0, \\dots, x_{k-1}, 0)$ tanpa merujuk pada $h$. Yang kedua menetapkan nilai $h(x_0, \\dots, x_{k-1}, y + 1)$ berdasarkan $h(x_0, \\dots, x_{k-1}, y)$, argumen-argumen lain $x_0, \\dots, x_{k-1}$, dan $y$. Hanya nilai $h$ tepat sebelumnya yang boleh dipakai di persamaan kedua itu. Bila kita memandang operasi-operasi yang diberikan oleh ruas kanan kedua persamaan ini sebagai fungsi tersendiri, $f$ dan $g$, maka pola umum untuk mendefinisikan fungsi baru $h$ dengan rekursi primitif adalah seperti di bawah.",
+        "formula": "\\begin{aligned} h(x_0, \\dots, x_{k-1}, 0) &= f(x_0, \\dots, x_{k-1}) \\\\ h(x_0, \\dots, x_{k-1}, y + 1) &= g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y)) \\end{aligned}"
+      },
+      {
+        "kind": "ex",
+        "title": "Penjumlahan dalam Pola Umum",
+        "body": "Dalam kasus $\\mathrm{add}$, kita punya $k = 1$ dan $f(x_0) = x_0$ (fungsi identitas), serta $g(x_0, y, z) = z + 1$ (fungsi $3$-tempat yang mengembalikan penerus argumen ketiganya).",
+        "formula": "\\mathrm{add}(x_0, 0) = f(x_0) = x_0, \\qquad \\mathrm{add}(x_0, y + 1) = g(x_0, y, \\mathrm{add}(x_0, y)) = \\mathrm{succ}(\\mathrm{add}(x_0, y))"
+      },
+      {
+        "kind": "ex",
+        "title": "Perkalian dalam Pola Umum",
+        "body": "Dalam kasus $\\mathrm{mult}$, kita punya $f(x_0) = 0$ (fungsi konstan yang selalu mengembalikan $0$) dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$ (fungsi $3$-tempat yang mengembalikan jumlah argumen terakhir dan argumen pertamanya).",
+        "formula": "\\mathrm{mult}(x_0, 0) = f(x_0) = 0, \\qquad \\mathrm{mult}(x_0, y + 1) = g(x_0, y, \\mathrm{mult}(x_0, y)) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Hanya Satu Fungsi",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Naskah hanya menyatakan bahwa ciri khas bilangan asli menjamin ketunggalan. Buktinya dengan induksi pada $y$. Misalkan $h$ dan $h'$ sama-sama memenuhi pola umum dengan $f$ dan $g$ yang sama. Dasar: $h(\\vec{x}, 0) = f(\\vec{x}) = h'(\\vec{x}, 0)$. Langkah: bila $h(\\vec{x}, y) = h'(\\vec{x}, y)$, maka $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y)) = g(\\vec{x}, y, h'(\\vec{x}, y)) = h'(\\vec{x}, y + 1)$. Jadi $h = h'$. Keberadaan fungsi seperti itu dijamin oleh teorema rekursi, yang berkerabat dengan definisi rekursif pada aljabar Dedekind di bab Ketakhinggaan.",
+        "formula": "h(\\vec{x}, y) = h'(\\vec{x}, y) \\;\\Rightarrow\\; h(\\vec{x}, y + 1) = h'(\\vec{x}, y + 1)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: $2^x$ dalam Pola Umum",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah bagian ini. Contoh $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$ tidak punya argumen tetap, jadi di sana $k = 0$: nilai awalnya bilangan $1$ dan fungsi langkahnya $g(y, z) = 2 \\cdot z$. Definisi resmi di topik Fungsi Rekursif Primitif meminta $k \\ge 1$ dan menunjukkan cara menyelipkan argumen semu: $h'(x_0, 0) = 1$, $h'(x_0, y + 1) = 2 \\cdot h'(x_0, y)$, sehingga $h'(x_0, y) = 2^y$ untuk setiap $x_0$.",
+        "formula": "g(y, z) = 2 \\cdot z"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Langkah yang Memakai $y$",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Naskah menyebut bahwa langkah kadang perlu bergantung pada $y$. Contohnya, $T(y) = 0 + 1 + \\dots + y$ memenuhi $T(0) = 0$ dan $T(y + 1) = T(y) + (y + 1)$. Fungsi langkahnya $g(y, z) = z + y + 1$ memakai penghitung $y$. Runutannya: $0, 1, 3, 6, 10, \\dots$.",
+        "formula": "T(0) = 0, \\qquad T(y + 1) = T(y) + (y + 1)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Hanya Nilai Tepat Sebelumnya",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Definisi Fibonacci $F(0) = 0$, $F(1) = 1$, $F(y + 2) = F(y + 1) + F(y)$ memakai dua nilai sebelumnya, jadi tidak langsung berbentuk rekursi primitif. Topik Rekursi Lainnya di bab ini menunjukkan bahwa dengan mengemas beberapa nilai sebelumnya menjadi satu bilangan, definisi seperti itu bisa dikembalikan ke rekursi primitif biasa.",
+        "formula": "F(y + 2) = F(y + 1) + F(y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Persamaan sebagai Resep Hitung",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Dua persamaan rekursi primitif sekaligus menjadi resep: untuk mendapat $h(\\vec{x}, y)$, hitung $f(\\vec{x})$ sekali, lalu terapkan $g$ sebanyak $y$ kali, setiap kali memakai hasil terakhir. Bila $f$ dan $g$ bisa dihitung, $h$ juga bisa. Untuk $\\mathrm{mult}(x, y)$, misalnya, ada $y$ pemanggilan $\\mathrm{add}$, dan setiap $\\mathrm{add}(z, x)$ memerlukan $x$ penerapan $\\mathrm{succ}$, sehingga seluruhnya $x \\cdot y$ penerapan $\\mathrm{succ}$ sesudah nilai awal. Pernyataan resminya dibuktikan di topik Fungsi Rekursif Primitif Dapat Dihitung.",
+        "formula": "f(\\vec{x}) \\xrightarrow{g} h(\\vec{x}, 1) \\xrightarrow{g} \\cdots \\xrightarrow{g} h(\\vec{x}, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Tautan: Rekursi dan Induksi",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Rekursi primitif dan induksi pada bilangan asli adalah dua wajah dari ciri khas yang sama: setiap bilangan dicapai dari $0$ lewat $+1$. Induksi membuktikan sebuah sifat untuk semua bilangan dengan memeriksa $0$ dan langkah dari $y$ ke $y + 1$. Rekursi mendefinisikan sebuah nilai untuk semua bilangan dengan menetapkan nilai di $0$ dan langkah dari $y$ ke $y + 1$. Karena itulah sifat-sifat fungsi yang didefinisikan dengan rekursi hampir selalu dibuktikan dengan induksi, seperti ketunggalan di atas atau Latihan 3 di bawah.",
+        "formula": "\\text{induksi: } P(0), \\; P(y) \\Rightarrow P(y + 1) \\qquad \\text{rekursi: } h(0), \\; h(y) \\leadsto h(y + 1)"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan Sejarah: Resep Lama yang Diberi Nama",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Definisi rekursif penjumlahan dan perkalian sudah dipakai Hermann Grassmann pada 1861. Richard Dedekind pada 1888 membuktikan bahwa definisi dengan rekursi menetapkan fungsi yang tunggal. Thoralf Skolem pada 1923 membangun aritmetika dasar dengan definisi rekursif, dan Kurt Gödel pada 1931 memakai kelas fungsi ini dalam bukti ketaklengkapannya. Rózsa Péter kemudian mempelajarinya secara sistematis. Pertanyaan apakah setiap fungsi yang bisa dihitung adalah rekursif primitif dijawab tidak di topik Fungsi Tak Rekursif Primitif."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Merunut Perkalian Lain",
+        "body": "Runut $\\mathrm{mult}(3, 2)$ dengan definisi $\\mathrm{mult}$, lalu runut setiap pemanggilan $\\mathrm{add}$ di dalamnya dengan definisi $\\mathrm{add}$. Jawaban: $\\mathrm{mult}(3, 0) = 0$, $\\mathrm{mult}(3, 1) = \\mathrm{add}(0, 3) = 3$, $\\mathrm{mult}(3, 2) = \\mathrm{add}(3, 3) = 6$; dan $\\mathrm{add}(3, 3)$ dirunut $3, 4, 5, 6$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Fungsi Pangkat",
+        "body": "Fungsi pangkat bisa didefinisikan dengan $\\exp(x, 0) = 1$ dan $\\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)$. Tentukan $k$, $f$, dan $g$ dalam pola umum, lalu runut $\\exp(2, 3)$. Jawaban: $k = 1$, $f(x_0) = 1$, $g(x_0, y, z) = \\mathrm{mult}(z, x_0)$; runutannya $1, 2, 4, 8$. Fungsi ini dibahas lengkap di topik Contoh Fungsi Rekursif Primitif.",
+        "formula": "\\exp(x, 0) = 1, \\qquad \\exp(x, y + 1) = \\mathrm{mult}(\\exp(x, y), x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Mencari Kesalahan",
+        "body": "Seseorang menulis $\\mathrm{mult}(x, 0) = x$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Fungsi apa yang sebenarnya ia definisikan? Jawaban: dengan induksi, fungsinya $x \\cdot (y + 1)$; misalnya nilainya di $(2, 3)$ adalah $8$, bukan $6$. Nilai awalnya harus $0$."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Besalen dan Pasar Malam di Sumenep",
+        "tag": "novice",
+        "body": "Di besalen Mbah Sarkawi di Aeng Tong-Tong, lipatan pamor memberi contoh $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$: satu lempeng, lalu setiap lipatan menggandakan lapisan dalam hitungan yang disederhanakan. Robot penempa Si Pandhe hanya punya dua alur di lempeng ingatannya, awal dan langkah, dan hanya bisa memegang bilah terbaru: itulah arti rekursif dan primitif. Di pasar malam dekat Masjid Jamik Sumenep, Bu Rofiqoh menghitung kotak yang datang satu per satu, $\\mathrm{add}(2, 3)$, dan barang terjual berdua-dua, $\\mathrm{mult}(2, 3)$. Laila mengukir keduanya dalam bentuk yang sama, $f$ untuk awal dan $g$ untuk langkah."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primitive Recursion}\n\nA characteristic of the natural numbers is that every natural number\ncan be reached from~$0$ by applying the successor operation~$+1$\nfinitely many times---any natural number is either~$0$ or the\nsuccessor of \\dots{} the successor of~$0$. One way to specify a\nfunction~$h\\colon\\Nat \\to \\Nat$ that makes use of this fact is this:\n(a)~specify what the value of $h$ is for argument~$0$, and (b)~also\nspecify how to, given the value of $h(x)$, compute the value of\n$h(x+1)$. For (a) tells us directly what $h(0)$ is, so $h$~is defined\nfor~$0$. Now, using the instruction given by (b) for $x=0$, we can\ncompute $h(1) = h(0+1)$ from~$h(0)$. Using the same instructions for\n$x=1$, we compute $h(2) = h(1+1)$ from~$h(1)$, and so on. For every\nnatural number~$x$, we'll eventually reach the step where we define\n$h(x+1)$ from $h(x)$, and so $h(x)$ is defined for all $x \\in \\Nat$.\n\nFor instance, suppose we specify $h\\colon \\Nat \\to \\Nat$ by the following\ntwo equations:\n\\begin{align*}\nh(0) & =  1\\\\\nh(x+1) & =  2 \\cdot h(x)\n\\end{align*}\n\n[...]\n\nThe general pattern then is this: to give a primitive recursive\ndefinition of a function~$h(x_0, \\dots, x_{k-1}, y)$, we provide two\nequations. The first defines the value of $h(x_0, \\dots, x_{k-1}, 0)$\nwithout reference to~$h$. The second defines the value of $h(x_0,\n\\dots, x_{k-1}, y+1)$ in terms of $h(x_0, \\dots, x_{k-1}, y)$, the\nother arguments $x_0$, \\dots,~$x_{k-1}$, and~$y$. Only the immediately\npreceding value of~$h$ may be used in that second equation.  If we\nthink of the operations given by the right-hand-sides of these two\nequations as themselves being functions $f$ and~$g$, then the general\npattern to define a new function~$h$ by primitive recursion is this:\n\\begin{align*}\n  h(x_0, \\dots, x_{k-1}, 0) & = f(x_0, \\dots, x_{k-1})\\\\\n  h(x_0, \\dots, x_{k-1}, y+1) & =\n  g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))\n\\end{align*}",
+    "sourceExcerpts": [
+      {
+        "heading": "Reaching Every Number from Zero",
+        "text": "Every natural number can be reached from 0 by applying the successor operation +1 finitely many times, so specifying h(0) and how to compute h(x+1) from h(x) defines h for all x.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "heading": "Why Primitive Recursion",
+        "text": "The definition is recursive because h itself appears on the right-hand side; it is primitive because defining h(x+1) uses only the immediately preceding value h(x)."
+      },
+      {
+        "heading": "Addition and Multiplication",
+        "text": "Fix one argument and recurse on the other: add(x, y+1) applies the successor to add(x, y), and mult(x, y+1) adds x to mult(x, y).",
+        "formula": "\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y)), \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)"
+      },
+      {
+        "heading": "The General Pattern",
+        "text": "The first equation gives h at 0 without reference to h; the second gives h at y+1 in terms of the preceding value, the other arguments, and y, via functions f and g.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))"
+      }
+    ]
+  }
+}

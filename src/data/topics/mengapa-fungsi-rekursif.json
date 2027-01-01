@@ -1,0 +1,1513 @@
+{
+  "sectionId": "cmp-rec-int",
+  "slug": "mengapa-fungsi-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Ruas demi Ruas di Kebun Bambu",
+  "originalTitle": "Introduction",
+  "texPath": "content/computability/recursive-functions/introduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/introduction.tex",
+  "concepts": [
+    {
+      "id": "cri-model",
+      "kind": "Penjelasan",
+      "label": "Teori Butuh Model Lebih Dahulu",
+      "summary": "Untuk mengembangkan teori matematika tentang apa yang bisa dihitung, kita lebih dahulu harus mengembangkan sebuah model komputabilitas. Kata menghitung dalam percakapan sehari-hari terlalu kabur untuk dibuktikan apa pun tentangnya. Model memberi kita sesuatu yang tepat: daftar bahan dan aturan yang jelas, sehingga pertanyaan seperti apakah fungsi ini bisa dihitung punya jawaban yang bisa diperiksa.",
+      "connectionNote": "Dinda datang ke Pasar Papringan membawa pertanyaan dosennya: sebelum bertanya apa yang bisa dihitung, sepakati dulu apa arti menghitung."
+    },
+    {
+      "id": "cri-symbols-numbers",
+      "kind": "Penjelasan",
+      "label": "Dari Simbol Kembali ke Bilangan",
+      "summary": "Sekarang kita membayangkan komputasi sebagai pekerjaan komputer, dan komputer bekerja dengan simbol. Tetapi pada awal lahirnya teori komputabilitas, contoh komputasi yang paling khas adalah komputasi numerik: menghitung dengan bilangan. Para matematikawan sejak lama tertarik pada fungsi-fungsi bilangan yang dapat dihitung, jadi wajar bila teori komputabilitas mula-mula mempelajari fungsi semacam itu.",
+      "connectionNote": "Laptop Dinda mengolah huruf dan gambar, tetapi Si Ruas, lengan bambu buatan Galih, hanya menerima bilangan dan hanya mengembalikan bilangan."
+    },
+    {
+      "id": "cri-number-theoretic",
+      "kind": "Definisi",
+      "label": "Fungsi Teori-Bilangan",
+      "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}",
+      "summary": "Fungsi teori-bilangan adalah fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$: ia menerima $n$ bilangan asli sebagai masukan dan mengembalikan satu bilangan asli. Penjumlahan adalah fungsi $\\mathbb{N}^2 \\to \\mathbb{N}$, dan fungsi yang melipatduakan bilangan adalah fungsi $\\mathbb{N} \\to \\mathbb{N}$. Fungsi-fungsi inilah yang dipelajari bab Fungsi Rekursif.",
+      "connectionNote": "Setiap perintah untuk Si Ruas berupa beberapa bilangan, dan setiap jawabannya satu bilangan: itulah fungsi dari ℕⁿ ke ℕ."
+    },
+    {
+      "id": "cri-familiar",
+      "kind": "Contoh",
+      "label": "Fungsi Terhitung yang Paling Akrab",
+      "formula": "\\mathrm{add}(x, y) = x + y, \\qquad \\mathrm{mult}(x, y) = x \\cdot y, \\qquad \\mathrm{exp}(x, y) = x^y",
+      "summary": "Contoh fungsi bilangan terhitung yang paling akrab adalah penjumlahan, perkalian, dan perpangkatan bilangan asli. Siapa pun yang pernah belajar berhitung di sekolah dasar punya cara untuk menghitung ketiganya, langkah demi langkah, dan cara itu selalu selesai.",
+      "connectionNote": "Bu Wartini menjumlahkan keping pring, mengalikan harga bungkus jajanan, dan tanpa sadar memangkatkan dua setiap kali melipat daun pisang."
+    },
+    {
+      "id": "cri-recursive-feature",
+      "kind": "Penjelasan",
+      "label": "Ciri Bersama: Didefinisikan Secara Rekursif",
+      "formula": "\\mathrm{exp}(x, 0) = 1, \\qquad \\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))",
+      "summary": "Penjumlahan, perkalian, dan perpangkatan punya satu ciri bersama yang menarik: ketiganya bisa didefinisikan secara rekursif. Nilai untuk masukan yang lebih besar ditetapkan dari nilai untuk masukan yang lebih kecil. Misalnya, $x^{y+1}$ adalah $x$ kali $x^y$, dan $x^0 = 1$. Definisi semacam ini menunjuk dirinya sendiri, tetapi selalu pada langkah yang lebih dekat ke nol.",
+      "connectionNote": "Ruas bambu yang baru tumbuh di atas ruas sebelumnya; tak ada ruas yang muncul tanpa ruas di bawahnya, kecuali ruas pangkal."
+    },
+    {
+      "id": "cri-ex-double",
+      "kind": "Contoh",
+      "label": "Pengayaan: Melipat Dua dari Langkah Sebelumnya",
+      "formula": "h(0) = 1, \\quad h(x + 1) = 2 \\cdot h(x) \\qquad \\Rightarrow \\qquad h(3) = 2 \\cdot 2 \\cdot 2 = 8",
+      "summary": "Contoh pengayaan dari topik berikutnya. Dua persamaan $h(0) = 1$ dan $h(x+1) = 2 \\cdot h(x)$ cukup untuk menetapkan $h$ pada setiap bilangan asli. Persamaan pertama memberi $h(0)$, persamaan kedua memberi $h(1)$ dari $h(0)$, lalu $h(2)$ dari $h(1)$, dan seterusnya. Hasilnya $h(x) = 2^x$.",
+      "connectionNote": "Selembar daun pisang punya satu lapis; setiap lipatan melipatduakan banyak lapisnya. Tiga lipatan memberi delapan lapis."
+    },
+    {
+      "id": "cri-ex-add",
+      "kind": "Contoh",
+      "label": "Pengayaan: Penjumlahan dari Tambah Satu",
+      "formula": "\\mathrm{add}(x, 0) = x, \\quad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+      "summary": "Penjumlahan pun bisa ditetapkan dengan cara yang sama, dan topik berikutnya membahasnya rinci. Untuk mencari $\\mathrm{add}(2, 3)$ kita mulai dari $\\mathrm{add}(2, 0) = 2$, lalu $\\mathrm{add}(2, 1) = 3$, $\\mathrm{add}(2, 2) = 4$, dan $\\mathrm{add}(2, 3) = 5$. Setiap langkah hanya menambah satu pada hasil langkah sebelumnya.",
+      "connectionNote": "Bu Wartini menghitung keping pring di tampahnya satu per satu: jumlah sesudah satu keping lagi adalah jumlah sebelumnya ditambah satu."
+    },
+    {
+      "id": "cri-unique",
+      "kind": "Penjelasan",
+      "label": "Mengapa Dua Persamaan Cukup",
+      "formula": "h(0) \\;\\to\\; h(1) \\;\\to\\; h(2) \\;\\to\\; \\cdots",
+      "summary": "Setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan $+1$ berhingga kali. Karena itu persamaan untuk $h(0)$ dan persamaan yang membawa $h(x)$ ke $h(x + 1)$ menetapkan nilai $h$ di setiap bilangan asli, dan hanya ada satu fungsi yang memenuhi keduanya. Bukti keunikannya, lewat induksi pada $x$, adalah pengayaan.",
+      "connectionNote": "Tak ada lipatan daun pisang yang bisa dilompati, dan tak ada lipatan yang tak bisa dicapai: semuanya dicapai dari lembar pertama, satu lipatan demi satu."
+    },
+    {
+      "id": "cri-general-attempt",
+      "kind": "Penjelasan",
+      "label": "Upaya Definisi Umum Fungsi Terhitung",
+      "summary": "Karena fungsi-fungsi terhitung yang paling akrab ternyata bisa didefinisikan secara rekursif, wajar sekali bila kita mencoba merumuskan definisi umum tentang fungsi terhitung berdasarkan definisi-definisi rekursif. Gagasannya: mulai dari fungsi yang sangat sederhana, lalu izinkan hanya cara membentuk fungsi baru yang jelas bisa dijalankan langkah demi langkah.",
+      "connectionNote": "Galih tidak mengajari Si Ruas setiap hitungan satu per satu; ia mengajarinya cara membangun hitungan baru dari hitungan lama."
+    },
+    {
+      "id": "cri-primitive",
+      "kind": "Penjelasan",
+      "label": "Rekursi Primitif, Pola yang Paling Sederhana",
+      "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+      "summary": "Ada banyak cara untuk mendefinisikan fungsi bilangan secara rekursif. Di antaranya, satu pola yang sangat sederhana menjadi pusat bab ini: rekursi primitif. Disebut rekursif karena nilai $h$ ditetapkan lewat nilai $h$ sendiri; disebut primitif karena langkah ke $y + 1$ hanya memakai nilai tepat sebelumnya, $h(\\vec x, y)$. Rumus umum di atas adalah pratinjau dari topik-topik berikutnya.",
+      "connectionNote": "Pakde Darmo berkata: ruas bambu hanya peduli pada ruas tepat di bawahnya, bukan pada seluruh batang."
+    },
+    {
+      "id": "cri-computable-set",
+      "kind": "Definisi",
+      "label": "Himpunan yang Terhitung",
+      "summary": "Selain fungsi terhitung, kita juga ingin membicarakan himpunan dan relasi yang terhitung. Sebuah himpunan bilangan disebut terhitung bila kita bisa menghitung jawaban atas pertanyaan apakah sebuah bilangan yang diberikan adalah anggota himpunan itu atau bukan. Kata terhitung di sini berarti bisa dihitung, bukan terbilang seperti di bab Ukuran Himpunan.",
+      "connectionNote": "Apakah sebuah keping pring bertanda? Bila Si Ruas selalu bisa menjawab ya atau tidak untuk keping mana pun, kumpulan keping bertanda itu terhitung."
+    },
+    {
+      "id": "cri-computable-relation",
+      "kind": "Definisi",
+      "label": "Relasi yang Terhitung",
+      "formula": "\\langle n_1, \\dots, n_k \\rangle \\in R \\, ?",
+      "summary": "Sebuah relasi $R$ terhitung jika dan hanya jika kita bisa menghitung apakah sebuah tupel $\\langle n_1, \\dots, n_k \\rangle$ adalah anggota relasi itu atau bukan. Relasi, seperti di bab Relasi, adalah himpunan tupel; jadi relasi terhitung adalah himpunan tupel yang keanggotaannya bisa diputuskan dengan hitungan.",
+      "connectionNote": "Apakah 12 klepon bisa dibagi rata kepada 3 cucu? Pertanyaannya menyangkut pasangan ⟨3, 12⟩, dan jawabannya bisa dihitung."
+    },
+    {
+      "id": "cri-char",
+      "kind": "Definisi",
+      "label": "Fungsi Karakteristik",
+      "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Fungsi karakteristik sebuah himpunan atau relasi $R$ adalah fungsi $\\chi_R$ yang bernilai 1 pada masukan yang termasuk $R$ dan bernilai 0 pada masukan yang tidak termasuk. Pertanyaan ya atau tidak berubah menjadi fungsi bilangan biasa. Rumus di atas dipakai resmi di topik Relasi Rekursif Primitif.",
+      "connectionNote": "Kentongan bambu di bengkel Galih: dipukul sekali berarti ya, diam berarti tidak. Si Ruas menjawab setiap pertanyaan ya atau tidak dengan 1 atau 0."
+    },
+    {
+      "id": "cri-subsume",
+      "kind": "Penjelasan",
+      "label": "Himpunan dan Relasi Masuk ke dalam Fungsi",
+      "summary": "Dengan memandang fungsi karakteristiknya, pembahasan tentang himpunan dan relasi terhitung bisa dimasukkan ke dalam pembahasan fungsi terhitung. Sebuah relasi terhitung tepat ketika fungsi karakteristiknya terhitung. Akibatnya, kita juga bisa mendefinisikan relasi rekursif primitif: relasi yang fungsi karakteristiknya rekursif primitif.",
+      "connectionNote": "Galih tak perlu membuat mesin kedua untuk pertanyaan ya atau tidak; cukup Si Ruas yang sama, ditambah kentongan."
+    },
+    {
+      "id": "cri-divides",
+      "kind": "Contoh",
+      "label": "Relasi Membagi Habis",
+      "formula": "\\chi_{\\mid}(3, 12) = 1, \\qquad \\chi_{\\mid}(5, 12) = 0",
+      "summary": "Naskah memberi contoh: relasi $n$ membagi habis $m$, ditulis $n \\mid m$, adalah relasi rekursif primitif. Fungsi karakteristiknya bernilai 1 pada $\\langle 3, 12 \\rangle$ karena $3 \\cdot 4 = 12$, dan bernilai 0 pada $\\langle 5, 12 \\rangle$ karena tak ada bilangan asli $z$ dengan $5 \\cdot z = 12$. Buktinya bahwa relasi ini rekursif primitif datang di topik Bilangan Prima.",
+      "connectionNote": "Dua belas klepon untuk tiga cucu: kentongan berbunyi. Dua belas klepon untuk lima cucu: kentongan diam."
+    },
+    {
+      "id": "cri-boolean",
+      "kind": "Contoh",
+      "label": "Pengayaan: Penghubung sebagai Hitungan",
+      "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\qquad \\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q",
+      "summary": "Dari topik Relasi Rekursif Primitif: bila $P$ dan $Q$ rekursif primitif, maka $\\lnot P$, $P \\land Q$, $P \\lor Q$, dan $P \\to Q$ juga. Fungsi karakteristiknya dihitung dari $\\chi_P$ dan $\\chi_Q$, misalnya $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$. Nilai 1 dan 0 berperan seperti benar dan salah pada valuasi logika proposisional.",
+      "connectionNote": "Dua kentongan untuk klepon dan dawet: Si Ruas memukul hanya bila kedua jawaban ya."
+    },
+    {
+      "id": "cri-not-all",
+      "kind": "Penjelasan",
+      "label": "Rekursif Primitif Belum Semuanya",
+      "summary": "Fungsi rekursif primitif, yaitu fungsi yang bisa didefinisikan hanya dengan rekursi primitif dari fungsi-fungsi dasar, bukanlah satu-satunya fungsi bilangan yang terhitung. Ada fungsi yang jelas bisa dihitung tetapi tidak rekursif primitif. Alasannya, berupa argumen diagonal, baru dibahas di topik Fungsi Tak Rekursif Primitif.",
+      "connectionNote": "Pakde Darmo mengingatkan: sehebat apa pun buku resep Si Ruas, selalu bisa disusun satu hitungan yang tak ada di dalamnya."
+    },
+    {
+      "id": "cri-unbounded",
+      "kind": "Penjelasan",
+      "label": "Pencarian Tak Terbatas",
+      "formula": "\\mu x \\; f(x, \\vec z)",
+      "summary": "Banyak perumuman rekursi primitif pernah dipertimbangkan. Tetapi cara tambahan yang paling kuat dan paling luas diterima untuk menghitung fungsi adalah pencarian tak terbatas: periksa 0, lalu 1, lalu 2, dan seterusnya, sampai yang dicari ditemukan, tanpa batas atas yang ditetapkan sebelumnya. Lambang $\\mu x$ untuk pencarian ini baru diperkenalkan resmi di topik Fungsi Rekursif Parsial.",
+      "connectionNote": "Si Ruas mencari keping pring bertanda milik Bu Wartini, satu per satu, dan tak ada yang bisa menjamin sebelumnya kapan ia berhenti."
+    },
+    {
+      "id": "cri-partial-general",
+      "kind": "Penjelasan",
+      "label": "Rekursif Parsial dan Rekursif Umum",
+      "summary": "Pencarian tak terbatas membawa ke definisi fungsi rekursif parsial: fungsi yang mungkin tidak punya nilai pada sebagian masukan, karena pencariannya tak pernah berhenti. Definisi yang terkait membawa ke fungsi rekursif umum. Fungsi rekursif umum terhitung dan total, yaitu punya nilai di setiap masukan, dan definisinya mencirikan tepat fungsi-fungsi rekursif parsial yang kebetulan total.",
+      "connectionNote": "Bila keping bertanda memang ada di keranjang, Si Ruas pasti menemukannya. Bila tidak ada, ia mencari selamanya, dan pertanyaan itu tak pernah mendapat jawaban."
+    },
+    {
+      "id": "cri-models",
+      "kind": "Penjelasan",
+      "label": "Salah Satu Model Komputasi yang Diterima",
+      "summary": "Fungsi rekursif bisa mensimulasikan setiap model komputasi lain, seperti mesin Turing dan kalkulus lambda. Karena itu fungsi rekursif menjadi salah satu dari banyak model komputasi yang diterima. Model yang berbeda-beda itu, meskipun bahannya sangat berlainan, ternyata menghitung fungsi-fungsi yang sama.",
+      "connectionNote": "Laptop Dinda, lengan bambu Si Ruas, dan kepala Bu Wartini bekerja dengan cara yang berlainan, tetapi soal yang bisa dijawab yang satu bisa dijawab yang lain."
+    },
+    {
+      "id": "cri-history",
+      "kind": "Penjelasan",
+      "label": "Pengayaan Sejarah: Dari Gödel sampai Kleene",
+      "summary": "Catatan pengayaan di luar naskah. Pada 1931 Kurt Gödel memakai kata rekursif untuk fungsi yang kini kita sebut rekursif primitif; nama rekursif primitif sendiri dipopulerkan oleh Rózsa Péter pada 1930-an. Wilhelm Ackermann pada 1928 sudah menemukan fungsi terhitung yang tidak rekursif primitif. Fungsi rekursif umum dirumuskan Gödel pada 1934 dari usulan Jacques Herbrand, dan Stephen Kleene memakai operator $\\mu$ untuk pencarian tak terbatas pada 1936.",
+      "connectionNote": "Seperti sepeda bambu di bengkel Pakde Darmo, teori ini dirakit banyak tangan, dan setiap tangan menambah satu sambungan."
+    },
+    {
+      "id": "cri-latihan-exp",
+      "kind": "Latihan",
+      "label": "Latihan: Merunut Perpangkatan",
+      "formula": "\\mathrm{exp}(2, 0) = 1, \\quad \\mathrm{exp}(2, y + 1) = 2 \\cdot \\mathrm{exp}(2, y)",
+      "summary": "Runutlah $\\mathrm{exp}(2, 4)$ langkah demi langkah dari $\\mathrm{exp}(2, 0) = 1$. Kunci: $\\mathrm{exp}(2, 1) = 2$, $\\mathrm{exp}(2, 2) = 4$, $\\mathrm{exp}(2, 3) = 8$, dan $\\mathrm{exp}(2, 4) = 16$. Perhatikan bahwa setiap langkah hanya memakai hasil langkah tepat sebelumnya.",
+      "connectionNote": "Empat lipatan daun pisang, enam belas lapis: cukup untuk membungkus gethuk yang paling lembek."
+    },
+    {
+      "id": "cri-latihan-char",
+      "kind": "Latihan",
+      "label": "Latihan: Kentongan dan Pencarian",
+      "formula": "\\chi_{\\mid}(4, 18) = \\, ? \\qquad \\text{bilangan terkecil } x \\text{ dengan } x \\cdot x = 2 \\, ?",
+      "summary": "Pertama, hitung $\\chi_{\\mid}(4, 18)$. Kunci: 0, sebab $4 \\cdot 4 = 16$ dan $4 \\cdot 5 = 20$, jadi tak ada $z$ dengan $4 \\cdot z = 18$. Kedua, bayangkan mencari bilangan terkecil $x$ dengan $x \\cdot x = 2$ dengan memeriksa $x = 0, 1, 2, \\dots$ satu per satu. Kunci: pencarian ini tak pernah berhenti, karena tak ada bilangan asli yang kuadratnya 2; inilah contoh hitungan yang tak menghasilkan nilai.",
+      "connectionNote": "Kentongan diam untuk 18 klepon dan 4 cucu. Dan Si Ruas akan berjalan terus di lorong bambu bila yang dicarinya memang tak ada."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 01",
+    "headline": "Setiap Ruas Tumbuh dari Ruas Sebelumnya",
+    "subheadline": "Apa artinya sebuah fungsi bisa dihitung? Sebelum menjawabnya, kita butuh model yang tepat. Di Pasar Papringan, pasar Minggu pagi di tengah kebun bambu Dusun Ngadiprono, Temanggung, keping bambu berpindah tangan, daun pisang dilipat dua, dan sebuah lengan robot bambu hanya mau menerima bilangan. Dari situ kita melihat mengapa penjumlahan, perkalian, dan perpangkatan sama-sama bisa didefinisikan secara rekursif, bagaimana pertanyaan ya atau tidak diubah menjadi fungsi bernilai 1 atau 0, dan mengapa pencarian tanpa batas membawa kita ke fungsi rekursif parsial, salah satu model komputasi yang diterima di samping mesin Turing.",
+    "heroImage": "/images/mengapa-fungsi-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teori butuh model",
+        "detail": "Untuk membuktikan apa pun tentang apa yang bisa dihitung, kita perlu model komputabilitas yang tepat, bukan sekadar kesan tentang pekerjaan komputer."
+      },
+      {
+        "title": "Mula-mula, bilangan",
+        "detail": "Komputer bekerja dengan simbol, tetapi teori komputabilitas lahir dari komputasi numerik. Yang dipelajari adalah fungsi teori-bilangan $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$."
+      },
+      {
+        "title": "Ciri bersama: rekursif",
+        "detail": "Penjumlahan, perkalian, dan perpangkatan bisa didefinisikan secara rekursif. Pola yang paling sederhana, rekursi primitif, hanya memakai nilai tepat sebelumnya."
+      },
+      {
+        "title": "Ya atau tidak menjadi 1 atau 0",
+        "detail": "Himpunan dan relasi terhitung dibahas lewat fungsi karakteristiknya $\\chi_R$. Misalnya, relasi $n \\mid m$ adalah relasi rekursif primitif."
+      },
+      {
+        "title": "Pencarian tanpa batas",
+        "detail": "Rekursif primitif belum mencakup semua fungsi terhitung. Menambah pencarian tak terbatas memberi fungsi rekursif parsial; yang total di antaranya tepat fungsi rekursif umum."
+      },
+      {
+        "title": "Satu dari banyak model",
+        "detail": "Fungsi rekursif bisa mensimulasikan mesin Turing, kalkulus lambda, dan model lain, sehingga menjadi salah satu model komputasi yang diterima."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kasir yang Tak Pernah Menghafal",
+      "body": "Seorang kasir di warung kecil tidak menghafal hasil semua penjumlahan. Ia tidak tahu di luar kepala berapa 37 tambah 48, dan tidak perlu tahu. Ia hanya tahu satu cara: mulai dari yang sudah ada, lalu tambahkan sedikit demi sedikit. Bila pembeli mengambil satu bungkus lagi, totalnya adalah total tadi ditambah harga sebungkus. Bila pembeli mengambil tiga bungkus, ia mengulang langkah yang sama tiga kali.\nCara itu begitu biasa sampai kita lupa betapa kuatnya. Dengan satu titik awal dan satu aturan langkah berikutnya, kasir itu bisa menghitung total belanja sebesar apa pun, tanpa daftar hafalan yang tak berujung. Hitungan hari ini dibangun dari hitungan sebelumnya.\nKetika para matematikawan bertanya apa artinya sesuatu bisa dihitung, mereka menemukan bahwa fungsi-fungsi hitung yang paling akrab semuanya dibangun dengan cara seperti itu. Dari pengamatan kecil inilah lahir salah satu model komputasi yang paling penting: fungsi rekursif."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: daftar hafalan ↔ titik awal dan aturan langkah",
+      "initialTex": "2^0 = 1, \\;\\; 2^1 = 2, \\;\\; 2^2 = 4, \\;\\; 2^3 = 8, \\;\\; 2^4 = 16, \\;\\; \\dots \\qquad (\\text{daftar tanpa ujung})",
+      "swappedTex": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x) \\qquad (\\text{dua persamaan, semua nilai tertentu})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pasar di Kebun Bambu",
+        "title": "Minggu Pagi di Bawah Rumpun Bambu",
+        "analogy": "Di Dusun Ngadiprono, Desa Ngadimulyo, Kecamatan Kedu, Temanggung, ada kebun bambu yang dulu gelap dan terbengkalai. Kini, pada Minggu pasaran tertentu, kebun itu berubah menjadi Pasar Papringan. Lapak-lapak bambu berdiri di antara rumpun, jajanan dibungkus daun pisang, dan uang kertas ditukar dengan keping-keping bambu bernama pring. Di ujung kebun, di bawah atap ijuk, ada bengkel kecil yang oleh anak-anak dusun dijuluki Bengkel Rekursif. Galih, siswa kelas sebelas SMK jurusan teknik mesin, sedang merakit lengan robot dari bambu di sana. Namanya Si Ruas.",
+        "explanation": "Topik ini membuka bab Fungsi Rekursif sekaligus membuka Tahap Komputabilitas. Sampai di sini kita sudah menamatkan logika proposisional, logika orde pertama, dan dasar teori model. Di semua tahap itu, kita sering memakai kata seperti efektif, bisa diperiksa, atau bisa didaftar secara sistematis, tanpa pernah mendefinisikannya dengan tepat.\nTahap Komputabilitas memberi kata-kata itu arti yang tepat. Pertanyaannya sederhana tetapi dalam: fungsi apa saja yang bisa dihitung?\nNaskah memulai dengan tiga paragraf pendek yang memetakan seluruh bab. Pertama, mengapa kita butuh model dan mengapa model itu dibangun dari fungsi bilangan yang didefinisikan secara rekursif. Kedua, bagaimana himpunan dan relasi terhitung dibahas lewat fungsi karakteristik. Ketiga, mengapa rekursi primitif saja belum cukup, dan bagaimana pencarian tak terbatas melengkapinya.",
+        "formula": "\\text{fungsi rekursif primitif} \\;\\subsetneq\\; \\text{fungsi rekursif} \\;\\subseteq\\; \\text{fungsi rekursif parsial}",
+        "formulaCaption": "Peta bab ini dalam satu baris; tanda $\\subsetneq$ di kiri baru dibuktikan di topik Fungsi Tak Rekursif Primitif.",
+        "image": "/images/mengapa-fungsi-rekursif/hero.webp",
+        "imageCaption": "Pagi berkabut di Pasar Papringan, Ngadiprono: lapak bambu di antara rumpun, keping pring berpindah tangan, dan Bengkel Rekursif beratap ijuk di ujung kebun, dengan Sindoro dan Sumbing di kejauhan."
+      },
+      {
+        "id": "sec-model",
+        "badge": "Gagasan · Model Lebih Dahulu",
+        "title": "Apa Artinya Menghitung?",
+        "analogy": "Dinda, mahasiswi informatika dari Yogyakarta, datang ke pasar dengan ransel dan laptop. Dosennya memberi tugas yang membuatnya penasaran: tulis satu halaman tentang apa artinya sebuah fungsi bisa dihitung. “Aku kira gampang,” katanya kepada Galih sambil menukar uangnya dengan keping pring. “Bisa dihitung ya bisa dihitung komputer. Tapi dosenku tanya balik: komputer yang mana? Dengan memori berapa? Kalau komputernya lebih canggih, apakah yang bisa dihitung bertambah?”",
+        "explanation": "Kalimat pembuka naskah berbunyi kurang lebih begini: untuk mengembangkan teori matematika tentang komputabilitas, pertama-tama kita harus mengembangkan sebuah model komputabilitas.\nMengapa model harus didahulukan? Karena teori matematika membutuhkan pernyataan yang bisa dibuktikan. Kalimat seperti fungsi ini bisa dihitung oleh komputer terlalu bergantung pada komputer tertentu, bahasa pemrograman tertentu, dan batas memori tertentu. Kita tidak bisa membuktikan apa pun tentang sesuatu yang batasnya kabur.\nModel komputabilitas memberi batas yang tegas: daftar bahan dasar yang jelas bisa dihitung, dan daftar cara yang sah untuk membangun hitungan baru dari hitungan lama. Begitu model itu ada, pertanyaan apakah fungsi ini bisa dihitung punya arti yang tepat, dan jawabannya bisa dibuktikan atau dibantah.",
+        "formula": "\\text{bahan dasar} \\;+\\; \\text{cara membangun} \\;=\\; \\text{model komputabilitas}",
+        "formulaCaption": "Model komputabilitas menetapkan dengan tepat apa yang dihitung dan bagaimana."
+      },
+      {
+        "id": "sec-numbers",
+        "badge": "Sejarah · Ketika Menghitung Berarti Bilangan",
+        "title": "Komputer Bekerja dengan Simbol",
+        "analogy": "Laptop Dinda menyala di atas meja bambu bengkel. Di layarnya ada huruf, gambar, dan musik. Galih menunjuk Si Ruas yang tergantung di tiang. “Dia lain, Mbak. Dia cuma mengerti bilangan. Kasih dia dua bilangan, dia kasih balik satu bilangan. Huruf dan gambar dia tidak tahu.” Pakde Darmo, perajin sepeda bambu pemilik bengkel itu, tertawa dari balik rangka sepeda. “Zaman dulu, menghitung ya memang bilangan. Juru hitung pasar tidak mengurusi gambar.”",
+        "explanation": "Naskah mencatat sebuah pergeseran. Sekarang kita membayangkan komputabilitas sebagai jenis pekerjaan yang dilakukan komputer, dan komputer bekerja dengan simbol: huruf, tanda baca, piksel, bit.\nTetapi pada awal perkembangan teori komputabilitas, contoh komputasi yang paling khas adalah komputasi numerik, yaitu menghitung dengan bilangan. Para matematikawan sejak dulu tertarik pada fungsi-fungsi bilangan yang dapat dihitung. Maka tidak mengherankan bila pada awal teori komputabilitas, fungsi-fungsi seperti itulah yang dipelajari.\nPembatasan ini tidak sesempit kelihatannya. Di bab-bab sebelumnya kita sudah melihat bahwa simbol bisa diberi nomor; di bab-bab berikutnya kita akan melihat bahwa barisan dan pohon pun bisa dikemas menjadi satu bilangan. Jadi teori tentang fungsi bilangan pada akhirnya juga menjadi teori tentang pengolahan simbol.\nCatatan pengayaan: kata komputer dalam bahasa Inggris mula-mula adalah nama pekerjaan, yaitu orang yang pekerjaannya menghitung dengan tangan.",
+        "formula": "\\text{simbol} \\;\\leadsto\\; \\text{nomor} \\;\\leadsto\\; \\text{fungsi } \\mathbb{N}^n \\to \\mathbb{N}",
+        "formulaCaption": "Simbol bisa diberi nomor, jadi mempelajari fungsi bilangan tidak kehilangan apa-apa."
+      },
+      {
+        "id": "sec-ntf",
+        "badge": "Definisi · Fungsi Teori-Bilangan",
+        "title": "Beberapa Bilangan Masuk, Satu Bilangan Keluar",
+        "analogy": "Galih memperagakan Si Ruas. Ia memasukkan dua keping pring ke wadah kiri dan tiga keping ke wadah kanan, lalu menekan tuas. Lengan bambu itu berderit, mengambil keping satu per satu, dan menjatuhkan lima keping ke tampah di depannya. “Dua bilangan masuk, satu bilangan keluar,” kata Galih. “Selalu begitu. Mau satu wadah, dua wadah, tiga wadah, keluarnya tetap satu tumpukan.”",
+        "explanation": "Fungsi yang dipelajari di bab ini adalah fungsi teori-bilangan, yaitu fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$. Masukannya $n$ bilangan asli, dan keluarannya satu bilangan asli. Ingat bahwa $\\mathbb{N} = \\{0, 1, 2, \\dots\\}$ memuat nol, dan $\\mathbb{N}^n$ adalah himpunan semua tupel $\\langle x_1, \\dots, x_n \\rangle$ yang anggotanya bilangan asli.\nBanyaknya masukan, $n$, disebut aritas fungsi itu. Penjumlahan $\\mathrm{add}(x, y) = x + y$ beraritas 2. Fungsi $h(x) = 2^x$ beraritas 1.\nSatu hal penting: yang dimaksud fungsi di sini adalah fungsi dalam arti bab Fungsi, yaitu himpunan pasangan, bukan program atau rumus. Dua program yang berbeda bisa menghitung fungsi yang sama. Pertanyaan bab ini adalah fungsi mana yang punya setidaknya satu cara hitung, di dalam model yang kita sepakati.",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}, \\qquad \\langle x_1, \\dots, x_n \\rangle \\mapsto f(x_1, \\dots, x_n)",
+        "formulaCaption": "Fungsi teori-bilangan menerima $n$ bilangan asli dan mengembalikan satu bilangan asli."
+      },
+      {
+        "id": "sec-familiar",
+        "badge": "Contoh · Tambah, Kali, Pangkat",
+        "title": "Tiga Hitungan yang Paling Akrab",
+        "analogy": "Bu Wartini, budhe Galih, membuka lapak sego jagung dan klepon tepat di sebelah bengkel. Sepanjang pagi tangannya tidak berhenti: menjumlahkan keping pring dari pembeli, mengalikan harga sebungkus dengan banyaknya bungkus, dan sesekali melipat daun pisang berlapis-lapis untuk membungkus gethuk. “Saya tidak pernah sekolah tinggi, Nduk,” katanya kepada Dinda. “Tapi hitungan pasar ya cuma itu-itu saja.”",
+        "explanation": "Contoh fungsi bilangan terhitung yang paling akrab adalah penjumlahan, perkalian, dan perpangkatan bilangan asli. Kita tulis ketiganya sebagai fungsi beraritas 2: $\\mathrm{add}(x, y) = x + y$, $\\mathrm{mult}(x, y) = x \\cdot y$, dan $\\mathrm{exp}(x, y) = x^y$.\nTak seorang pun meragukan bahwa ketiganya bisa dihitung. Kita belajar caranya di sekolah dasar: penjumlahan bersusun, perkalian bersusun, dan perpangkatan sebagai perkalian berulang. Setiap cara itu terdiri atas langkah-langkah kecil yang jelas, dan setiap cara itu selalu selesai dengan sebuah jawaban.\nTetapi naskah tidak berhenti pada kenyataan bahwa ketiganya bisa dihitung. Naskah mencari alasan yang lebih dalam: apa yang membuat ketiganya bisa dihitung? Jawabannya ada di bagian berikutnya.",
+        "formula": "\\mathrm{add}(x, y) = x + y, \\qquad \\mathrm{mult}(x, y) = x \\cdot y, \\qquad \\mathrm{exp}(x, y) = x^y",
+        "formulaCaption": "Tiga fungsi terhitung yang paling akrab, ditulis sebagai fungsi beraritas 2."
+      },
+      {
+        "id": "sec-recursive",
+        "badge": "Gagasan · Ciri Bersama yang Rekursif",
+        "title": "Setiap Ruas Berdiri di Atas Ruas Sebelumnya",
+        "analogy": "Pakde Darmo memotong sebatang bambu petung untuk rangka sepeda dan menunjukkan buku-bukunya kepada Dinda. “Bambu tidak tumbuh sekaligus, Nduk. Ruas pangkal dulu. Ruas kedua di atas ruas pangkal. Ruas ketiga di atas ruas kedua. Setiap ruas cuma perlu tahu ruas di bawahnya.” Dinda mengusap salah satu buku bambu yang menonjol. “Jadi kalau aku tahu ruas pangkalnya dan cara satu ruas tumbuh dari ruas sebelumnya, aku tahu seluruh batangnya.”",
+        "explanation": "Inilah pengamatan kunci naskah: penjumlahan, perkalian, dan perpangkatan berbagi satu ciri yang menarik, yaitu bisa didefinisikan secara rekursif.\nDefinisi rekursif menetapkan nilai fungsi untuk masukan 0 secara langsung, lalu menetapkan nilai untuk masukan $y + 1$ dari nilai untuk masukan $y$. Untuk perpangkatan, misalnya, $x^0 = 1$, dan $x^{y+1} = x \\cdot x^y$. Persamaan kedua menyebut fungsi yang sedang didefinisikan di ruas kanan, tetapi selalu pada masukan yang lebih kecil. Karena setiap bilangan asli bisa dicapai dari 0 dengan menambah satu berkali-kali, kedua persamaan itu menetapkan nilai di setiap bilangan asli.\nKita sudah pernah bertemu gagasan ini di bab Tingkat-Tingkat Tak Hingga, ketika Dedekind mendefinisikan penjumlahan pada aljabarnya lewat nilai di titik awal dan nilai di setiap penerus. Bedanya, kini definisi rekursif dipandang sebagai resep hitung.",
+        "formula": "\\mathrm{exp}(x, 0) = 1, \\qquad \\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))",
+        "formulaCaption": "Perpangkatan didefinisikan dari dirinya sendiri pada langkah yang lebih kecil, ditambah perkalian.",
+        "image": "/images/mengapa-fungsi-rekursif/section-ruas.webp",
+        "imageCaption": "Sebatang bambu petung yang dibelah memanjang di meja bengkel, buku-bukunya berjajar dari pangkal ke ujung, dan tangan Pakde Darmo menunjuk ruas yang tumbuh dari ruas di bawahnya."
+      },
+      {
+        "id": "sec-double",
+        "badge": "Pengayaan · Lipatan Daun Pisang",
+        "title": "Satu Lapis, Dua, Empat, Delapan",
+        "analogy": "Bu Wartini mengambil selembar daun pisang yang sudah dilayukan di atas bara. “Satu lapis,” katanya. Ia melipatnya dua. “Dua lapis.” Dilipat lagi. “Empat.” Dilipat sekali lagi. “Delapan. Gethuk yang lembek perlu bungkus tebal.” Dinda mencatat: lapis sesudah lipatan berikutnya sama dengan dua kali lapis sebelumnya. Ia tidak perlu tahu rumus apa pun; cukup tahu lapis mula-mula dan apa yang dilakukan satu lipatan.",
+        "explanation": "Contoh ini diambil dari topik berikutnya, Rekursi Primitif, sebagai pengayaan. Misalkan kita menetapkan fungsi $h \\colon \\mathbb{N} \\to \\mathbb{N}$ dengan dua persamaan: $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$.\nBila kita sudah tahu cara mengalikan, dua persamaan ini memberi semua yang kita perlukan. Persamaan pertama memberi $h(0) = 1$. Persamaan kedua dengan $x = 0$ memberi $h(1) = 2 \\cdot h(0) = 2$. Dengan $x = 1$ ia memberi $h(2) = 2 \\cdot h(1) = 2 \\cdot 2$. Dengan $x = 2$ ia memberi $h(3) = 2 \\cdot 2 \\cdot 2$. Untuk setiap bilangan asli $x$, kita akhirnya sampai pada langkah yang menetapkan $h(x)$.\nTernyata fungsi yang kita tetapkan adalah $h(x) = 2^x$. Daftar nilai yang tak berujung diringkas menjadi dua persamaan yang berhingga.",
+        "formula": "h(0) = 1, \\quad h(1) = 2, \\quad h(2) = 4, \\quad h(3) = 8, \\quad \\dots, \\quad h(x) = 2^x",
+        "formulaCaption": "Dua persamaan cukup untuk menetapkan nilai di setiap bilangan asli."
+      },
+      {
+        "id": "sec-two-equations",
+        "badge": "Penjelasan · Mengapa Dua Persamaan Cukup",
+        "title": "Tak Ada Ruas yang Terlewat",
+        "analogy": "Dinda masih ragu. “Budhe, kalau aku minta lapis sesudah dua puluh lipatan, Budhe bisa jawab?” Bu Wartini tertawa. “Daunnya sobek duluan, Nduk. Tapi kalau daunnya tak pernah sobek, ya bisa. Lipat sekali dari yang tadi, lipat sekali lagi dari yang barusan. Tidak ada lipatan yang bisa dilompati, dan tidak ada lipatan yang tidak bisa dicapai.” Galih mengangguk. “Sama dengan ruas bambu. Setiap ruas bisa dicapai dari ruas pangkal, naik satu-satu.”",
+        "explanation": "Mengapa dua persamaan $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$ menetapkan $h$ di setiap bilangan asli, dan hanya satu fungsi saja?\nJawabannya bersandar pada ciri khas bilangan asli yang dicatat naskah di topik berikutnya: setiap bilangan asli bisa dicapai dari $0$ dengan menerapkan operasi $+1$ berhingga kali. Setiap bilangan adalah $0$, atau penerus dari penerus dari ... penerus $0$. Persamaan pertama memberi nilai di $0$, dan persamaan kedua membawa nilai itu selangkah demi selangkah ke setiap bilangan.\nKeunikannya juga mengikuti dari ciri itu. Pengayaan: bila dua fungsi $h$ dan $h'$ sama-sama memenuhi kedua persamaan, induksi pada $x$ menunjukkan $h(x) = h'(x)$ untuk semua $x$; keduanya sepakat di $0$, dan bila sepakat di $x$, keduanya sepakat di $x + 1$. Kita sudah bertemu pola penalaran ini di bab-bab tentang induksi dan di aljabar Dedekind pada bab Tingkat-Tingkat Tak Hingga.",
+        "formula": "0, \\; 0 + 1, \\; (0 + 1) + 1, \\; \\dots \\qquad h(0) \\;\\to\\; h(1) \\;\\to\\; h(2) \\;\\to\\; \\cdots",
+        "formulaCaption": "Setiap bilangan dicapai dari $0$ dengan $+1$, jadi setiap nilai $h$ dicapai dari $h(0)$ lewat aturan langkah."
+      },
+      {
+        "id": "sec-add",
+        "badge": "Pengayaan · Tambah Satu, Lagi dan Lagi",
+        "title": "Tampah Keping Pring",
+        "analogy": "Seorang pembeli menyerahkan keping pring satu per satu ke tampah Bu Wartini. Bu Wartini menghitung dengan suara pelan, “Dua... tiga... empat... lima.” Tadinya sudah ada dua keping di tampah, dan pembeli itu menambahkan tiga. Galih tertawa. “Itu persis cara Si Ruas menjumlah, Budhe. Dia tidak tahu dua tambah tiga. Dia cuma tahu tambah satu, lalu tambah satu lagi.”",
+        "explanation": "Penjumlahan dan perkalian pun bisa didefinisikan secara rekursif; rinciannya di topik Rekursi Primitif. Untuk penjumlahan, kita tetapkan $x$ dan merekursi pada $y$: $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$.\nUntuk mencari $\\mathrm{add}(2, 3)$, mulailah dari $\\mathrm{add}(2, 0) = 2$, lalu $\\mathrm{add}(2, 1) = 3$, $\\mathrm{add}(2, 2) = 4$, dan $\\mathrm{add}(2, 3) = 5$.\nPerkalian dibangun di atas penjumlahan dengan pola yang sama: $\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Lalu perpangkatan dibangun di atas perkalian. Ketiga fungsi akrab itu ternyata bertingkat: masing-masing berdiri di atas yang sebelumnya, dan yang paling bawah hanya membutuhkan tambah satu.",
+        "formula": "\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "formulaCaption": "Penjumlahan dari tambah satu, perkalian dari penjumlahan, perpangkatan dari perkalian."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Penjelasan · Menuju Definisi Umum",
+        "title": "Mengajari Cara, Bukan Hasil",
+        "analogy": "“Kenapa tidak kamu masukkan saja tabel perkalian ke Si Ruas?” tanya Dinda. Galih menggeleng. “Tabelnya tidak ada habisnya, Mbak. Lagi pula besok Budhe minta hitungan lain lagi.” Ia menunjuk papan di dinding bengkel, tempat ia menempel catatan-catatan rakitan. “Aku cuma mengajari dia beberapa gerakan dasar dan beberapa cara menyambung gerakan. Sisanya dia rakit sendiri.”",
+        "explanation": "Karena fungsi-fungsi terhitung yang paling akrab semuanya bisa didefinisikan secara rekursif, naskah menyimpulkan bahwa wajar sekali mencoba membuat definisi umum tentang fungsi terhitung berdasarkan definisi rekursif.\nRencananya kira-kira begini. Kita mulai dari beberapa fungsi yang begitu sederhana sehingga jelas bisa dihitung. Lalu kita izinkan beberapa cara membentuk fungsi baru dari fungsi lama, dengan syarat setiap cara itu jelas bisa dijalankan langkah demi langkah. Fungsi terhitung adalah fungsi yang bisa diperoleh dengan cara-cara itu.\nTopik-topik berikutnya mengisi rencana ini: fungsi awal nol, penerus, dan proyeksi, serta dua cara membangun, yaitu komposisi dan rekursi primitif. Hasilnya adalah himpunan fungsi rekursif primitif, yang didefinisikan secara induktif seperti himpunan formula di bab-bab logika.",
+        "formula": "\\text{fungsi awal} \\;\\xrightarrow{\\text{komposisi, rekursi}}\\; \\text{fungsi baru} \\;\\xrightarrow{\\text{komposisi, rekursi}}\\; \\cdots",
+        "formulaCaption": "Fungsi terhitung dibangun bertingkat dari yang sederhana, seperti formula dibangun dari formula atomik."
+      },
+      {
+        "id": "sec-primitive",
+        "badge": "Penjelasan · Mengapa Disebut Primitif",
+        "title": "Hanya Ruas Tepat di Bawahnya",
+        "analogy": "Dinda bertanya mengapa namanya rekursi primitif. Pakde Darmo menepuk batang bambu di pangkuannya. “Primitif itu bukan kuno, Nduk. Artinya paling dasar. Ruas ini tumbuh cuma dari ruas di bawahnya persis, bukan dari ruas yang lebih jauh, bukan dari seluruh batang sekaligus.” Galih menambahkan, “Si Ruas juga begitu. Waktu menghitung langkah berikutnya, yang dia ingat cuma hasil langkah barusan.”",
+        "explanation": "Ada banyak cara mendefinisikan fungsi bilangan secara rekursif. Naskah menyebut bahwa di antara cara-cara itu, satu pola yang sangat sederhana menjadi pusat perhatian: rekursi primitif.\nDisebut rekursif karena persamaan kedua memakai fungsi yang sedang didefinisikan, $h$, di ruas kanan. Disebut primitif karena untuk menetapkan $h(\\vec x, y + 1)$ kita hanya boleh memakai nilai tepat sebelumnya, $h(\\vec x, y)$, ditambah argumen-argumen $\\vec x$ dan $y$. Inilah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif.\nPola resminya, yang dibahas di topik Rekursi Primitif, memakai dua fungsi yang sudah ada: $f$ untuk nilai awal dan $g$ untuk langkah. Pola-pola rekursi yang lebih luwes, misalnya yang memakai seluruh riwayat nilai sebelumnya, dibahas di topik Rekursi Lainnya, dan ternyata masih bisa diwujudkan dengan rekursi primitif biasa.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "formulaCaption": "Pola rekursi primitif: nilai awal dari $f$, setiap langkah dari $g$ dan nilai tepat sebelumnya."
+      },
+      {
+        "id": "sec-sets",
+        "badge": "Definisi · Himpunan dan Relasi Terhitung",
+        "title": "Pertanyaan yang Jawabannya Ya atau Tidak",
+        "analogy": "Menjelang pukul delapan, seorang ibu bertanya kepada Bu Wartini apakah dua belas klepon bisa dibagi rata untuk tiga cucunya. “Bisa, empat-empat,” jawab Bu Wartini cepat. Ibu itu lalu bertanya untuk lima cucu. Bu Wartini menghitung sebentar. “Tidak bisa rata, Bu. Ada yang dapat lebih.” Dinda memperhatikan: jawaban Bu Wartini bukan bilangan, melainkan ya atau tidak.",
+        "explanation": "Selain fungsi terhitung, kita mungkin tertarik pada himpunan dan relasi yang terhitung.\nSebuah himpunan bilangan asli terhitung bila kita bisa menghitung jawaban atas pertanyaan apakah sebuah bilangan yang diberikan adalah anggota himpunan itu atau bukan. Sebuah relasi terhitung jika dan hanya jika kita bisa menghitung apakah sebuah tupel $\\langle n_1, \\dots, n_k \\rangle$ adalah anggota relasi itu atau bukan.\nPerhatikan dua hal. Pertama, terhitung di sini berarti keanggotaannya bisa diputuskan dengan hitungan; jangan dikacaukan dengan terbilang di bab Ukuran Himpunan, yang berarti bisa didaftar. Kedua, relasi dalam arti bab Relasi adalah himpunan tupel, jadi relasi terhitung adalah kasus khusus himpunan terhitung, hanya saja anggotanya tupel.",
+        "formula": "n \\in A \\, ? \\qquad \\langle n_1, \\dots, n_k \\rangle \\in R \\, ? \\qquad (\\text{ya atau tidak, lewat hitungan})",
+        "formulaCaption": "Himpunan atau relasi terhitung bila pertanyaan keanggotaannya selalu bisa dijawab dengan hitungan."
+      },
+      {
+        "id": "sec-char",
+        "badge": "Definisi · Fungsi Karakteristik",
+        "title": "Kentongan Bambu: Sekali Pukul atau Diam",
+        "analogy": "Galih menggantung kentongan bambu kecil di samping Si Ruas dan menyambungkan pemukulnya ke lengan robot itu. “Si Ruas tidak bisa bilang ya atau tidak,” jelasnya. “Jadi kita sepakati: kalau jawabannya ya, dia memukul kentongan sekali. Kalau tidak, dia diam. Satu atau nol.” Ia mencoba dua belas dan tiga. Tok. Dua belas dan lima. Hening. Bu Wartini mengangguk puas. “Lebih cepat dari saya.”",
+        "explanation": "Naskah menunjukkan cara memasukkan himpunan dan relasi ke dalam pembahasan fungsi: pandanglah fungsi karakteristiknya.\nFungsi karakteristik relasi $R$ adalah fungsi $\\chi_R$ yang bernilai 1 bila $R(\\vec x)$ berlaku dan bernilai 0 bila tidak. Fungsi karakteristik sebuah himpunan didefinisikan dengan cara yang sama. Pertanyaan ya atau tidak kini menjadi fungsi bilangan biasa, $\\chi_R \\colon \\mathbb{N}^k \\to \\mathbb{N}$, yang nilainya hanya 0 atau 1.\nAkibatnya, sebuah relasi terhitung tepat ketika fungsi karakteristiknya terhitung, dan pembahasan himpunan serta relasi terhitung bisa dimasukkan ke dalam pembahasan fungsi terhitung. Kita juga bisa mendefinisikan relasi rekursif primitif sebagai relasi yang fungsi karakteristiknya rekursif primitif; definisi resminya datang di topik Relasi Rekursif Primitif.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi karakteristik mengubah pertanyaan ya atau tidak menjadi fungsi bernilai 1 atau 0.",
+        "image": "/images/mengapa-fungsi-rekursif/section-kentongan.webp",
+        "imageCaption": "Kentongan bambu kecil di samping lengan robot Si Ruas, dan di meja di depannya dua belas klepon dalam pincuk daun pisang yang terbagi rata menjadi tiga kelompok."
+      },
+      {
+        "id": "sec-divides",
+        "badge": "Contoh · Membagi Habis",
+        "title": "Dua Belas Klepon untuk Tiga Cucu",
+        "analogy": "Dinda menulis di bukunya: tiga membagi habis dua belas, lima tidak. Galih membaca dari balik bahunya. “Kalau Si Ruas mau memeriksa itu, dia tinggal mencoba: tiga kali nol, tiga kali satu, tiga kali dua, sampai tiga kali dua belas. Lewat dari dua belas tidak perlu dicoba, pasti kebesaran.” Pakde Darmo mengangkat alis. “Berarti pencariannya ada ujungnya. Itu penting, Le.”",
+        "explanation": "Naskah memberi satu contoh relasi rekursif primitif: relasi $n$ membagi habis $m$, yang ditulis $n \\mid m$. Relasi ini berlaku bila ada bilangan asli $z$ dengan $n \\cdot z = m$.\nFungsi karakteristiknya bernilai 1 pada $\\langle 3, 12 \\rangle$, sebab $3 \\cdot 4 = 12$, dan bernilai 0 pada $\\langle 5, 12 \\rangle$, sebab $5 \\cdot 2 = 10$ dan $5 \\cdot 3 = 15$, jadi tak ada $z$ yang pas.\nGalih benar tentang satu hal yang penting. Bila $m \\neq 0$ dan $n \\cdot z = m$, maka $z \\le m$, jadi cukup mencoba $z = 0, 1, \\dots, m$; bila $m = 0$, $z = 0$ sudah pas. Pemeriksaan yang punya batas atas seperti ini tidak membawa kita keluar dari dunia rekursif primitif: topik Relasi Rekursif Primitif menunjukkannya untuk kuantor terbatas, dan topik Bilangan Prima memakainya untuk $n \\mid m$. Di sini, klaim bahwa $n \\mid m$ rekursif primitif cukup diterima dulu.",
+        "formula": "n \\mid m \\iff \\text{ada } z \\le m \\text{ dengan } n \\cdot z = m, \\qquad \\chi_{\\mid}(3, 12) = 1, \\quad \\chi_{\\mid}(5, 12) = 0",
+        "formulaCaption": "Membagi habis cukup diperiksa sampai batas $m$; buktinya rekursif primitif ada di topik Bilangan Prima."
+      },
+      {
+        "id": "sec-boolean",
+        "badge": "Pengayaan · Menggabung Pertanyaan",
+        "title": "Dua Kentongan, Satu Jawaban",
+        "analogy": "Seorang anak bertanya kepada Bu Wartini apakah ia boleh membeli klepon dan dawet sekaligus dengan keping yang ia punya. Bu Wartini memeriksa dua hal: cukupkah keping untuk klepon, dan cukupkah sisanya untuk dawet. Galih memasang kentongan kedua. “Kalau dua-duanya ya, Si Ruas memukul. Kalau salah satu tidak, dia diam.” Dinda tertawa. “Itu kan tabel kebenaran konjungsi! Aku belajar itu waktu logika proposisional.”",
+        "explanation": "Bagian ini pengayaan dari topik Relasi Rekursif Primitif. Karena jawaban ya atau tidak kini berupa 1 atau 0, pertanyaan-pertanyaan bisa digabung dengan penghubung yang sudah kita kenal dari logika proposisional.\nBila $P$ dan $Q$ relasi rekursif primitif, maka $\\lnot P$, $P \\land Q$, $P \\lor Q$, dan $P \\to Q$ juga rekursif primitif. Fungsi karakteristiknya bisa dihitung dari $\\chi_P$ dan $\\chi_Q$: $\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P$, $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$, dan $\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)$. Tanda $\\mathbin{\\dot{-}}$ adalah pengurangan terpotong, yang tak pernah turun di bawah nol.\nPerhatikan kemiripannya dengan valuasi di bab Sintaks dan Semantik: di sana setiap formula diberi nilai benar atau salah menurut aturan penghubung. Di sini nilai benar dan salah ditulis sebagai 1 dan 0, dan aturan penghubungnya menjadi hitungan.",
+        "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\qquad \\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q, \\qquad \\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)",
+        "formulaCaption": "Penghubung logika proposisional menjadi hitungan pada nilai 1 dan 0; buktinya di topik Relasi Rekursif Primitif."
+      },
+      {
+        "id": "sec-not-all",
+        "badge": "Tautan · Belum Semua Fungsi Terhitung",
+        "title": "Selalu Ada Hitungan di Luar Buku Resep",
+        "analogy": "Menjelang siang, Pakde Darmo mengambil buku tulis lusuh tempat Galih mencatat semua rakitan Si Ruas, satu rakitan per halaman, bernomor urut. “Coba pikir, Le. Halaman nol, halaman satu, halaman dua, dan seterusnya. Sekarang aku bikin hitungan baru: untuk bilangan n, kerjakan rakitan di halaman n pada bilangan n itu sendiri, lalu tambah satu. Hitungan itu bisa dikerjakan. Tapi ada di halaman berapa?” Galih terdiam lama.",
+        "explanation": "Fungsi rekursif primitif, yaitu fungsi yang bisa didefinisikan hanya dengan rekursi primitif dari fungsi-fungsi awal, ternyata bukan satu-satunya fungsi bilangan yang terhitung. Naskah menyatakannya di sini, dan buktinya datang di topik Fungsi Tak Rekursif Primitif.\nPakde Darmo sedang menceritakan gagasan bukti itu. Semua definisi rekursif primitif bisa didaftar secara sistematis sebagai $f_0, f_1, f_2, \\dots$. Fungsi $h(x) = f_x(x) + 1$ jelas bisa dihitung: cari definisi ke-$x$, jalankan pada $x$, lalu tambah satu. Tetapi $h$ berbeda dari setiap $f_i$, sebab $h(i) \\neq f_i(i)$. Ini adalah argumen diagonal Cantor versi efektif, yang sudah kita kenal dari bab Ukuran Himpunan.\nPelajarannya bukan bahwa rekursi primitif buruk, melainkan bahwa model yang hanya berisi fungsi yang selalu bernilai dan bisa didaftar dengan rapi tak akan pernah mencakup semuanya. Kita perlu bahan tambahan.",
+        "formula": "h(x) = f_x(x) + 1 \\quad \\Rightarrow \\quad h(i) \\neq f_i(i) \\text{ untuk setiap } i",
+        "formulaCaption": "Pratinjau argumen diagonal dari topik Fungsi Tak Rekursif Primitif: $h$ terhitung tetapi tak ada di daftar."
+      },
+      {
+        "id": "sec-ackermann",
+        "badge": "Pengayaan · Tumbuh Terlalu Cepat",
+        "title": "Batang yang Melampaui Awan",
+        "analogy": "Pakde Darmo menggambar di tanah dengan ranting. “Ini tambah satu. Kalau tambah satu diulang sebanyak x kali pada x, jadinya dua kali x. Kalau dua kali x diulang x kali, jadinya lebih besar lagi. Terus begitu, setiap tingkat mengulang tingkat sebelumnya.” Galih menghitung sebentar lalu menyerah. “Tingkat ketiga saja sudah lebih tinggi dari Sindoro, Pakde.” Pakde Darmo tertawa. “Dan kalau tingkatnya ikut naik bersama x, tak ada rakitan rekursi primitif yang bisa menyusul.”",
+        "explanation": "Argumen diagonal menunjukkan ada fungsi terhitung yang tidak rekursif primitif, tetapi fungsinya agak abstrak. Topik Fungsi Tak Rekursif Primitif juga memberi contoh yang lebih konkret, yang kita intip di sini sebagai pengayaan.\nTulislah $g^n(x)$ untuk $g(g(\\cdots g(x)))$ dengan $n$ kali $g$. Definisikan barisan fungsi $g_0(x) = x + 1$ dan $g_{n+1}(x) = g_n^x(x)$. Setiap $g_n$ rekursif primitif, dan setiap fungsi tumbuh jauh lebih cepat daripada yang sebelumnya: $g_1(x) = 2x$, $g_2(x) = 2^x \\cdot x$, dan $g_3(x)$ tumbuh kira-kira seperti menara pangkat dua setinggi $x$.\nFungsi Ackermann–Péter pada dasarnya adalah $G(x) = g_x(x)$, diagonal dari barisan itu. Naskah menyatakan, tanpa membuktikannya, bahwa $G$ tumbuh lebih cepat daripada fungsi rekursif primitif mana pun, sehingga $G$ terhitung tetapi tidak rekursif primitif.",
+        "formula": "g_0(x) = x + 1, \\quad g_{n+1}(x) = g_n^x(x), \\quad G(x) = g_x(x)",
+        "formulaCaption": "Setiap $g_n$ rekursif primitif, tetapi diagonalnya $G$ tumbuh melampaui semuanya."
+      },
+      {
+        "id": "sec-search",
+        "badge": "Gagasan · Pencarian Tanpa Batas",
+        "title": "Mencari Keping Bertanda",
+        "analogy": "Bu Wartini panik. Keping pring kesayangannya, yang ia tandai dengan goresan kecil sejak pasar pertama dibuka, tercampur ke keranjang besar berisi ratusan keping. Galih menyuruh Si Ruas mencari: angkat keping nomor nol, periksa goresannya, letakkan; angkat keping nomor satu, periksa, letakkan; dan seterusnya. “Kapan selesainya?” tanya Dinda. Galih mengangkat bahu. “Begitu ketemu. Kalau tidak ada di keranjang ini... ya dia tidak pernah berhenti.”",
+        "explanation": "Banyak perumuman rekursi primitif pernah dipertimbangkan. Tetapi naskah menyebut bahwa cara tambahan yang paling kuat dan paling luas diterima untuk menghitung fungsi adalah pencarian tak terbatas.\nGagasannya: untuk menemukan bilangan terkecil yang memenuhi suatu syarat, periksa 0, lalu 1, lalu 2, dan seterusnya, sampai syarat itu terpenuhi. Berbeda dengan pemeriksaan $n \\mid m$ tadi, kita tidak menetapkan batas atas sebelumnya. Akibatnya, pencarian ini bisa saja tidak pernah berhenti, yaitu bila tak ada bilangan yang memenuhi syarat.\nDi topik Fungsi Rekursif Parsial, pencarian ini ditulis dengan lambang $\\mu x$. Kira-kira, $\\mu x \\, R(x, \\vec z)$ adalah $x$ terkecil sehingga $R(x, \\vec z)$ berlaku, bila $x$ seperti itu ada, dan tidak terdefinisi bila tidak ada. Misalnya, $\\mu x \\, (x \\cdot x = 9) = 3$, tetapi $\\mu x \\, (x \\cdot x = 2)$ tidak terdefinisi.",
+        "formula": "\\mu x \\, (x \\cdot x = 9) = 3, \\qquad \\mu x \\, (x \\cdot x = 2) \\text{ tidak terdefinisi}",
+        "formulaCaption": "Pratinjau pencarian tak terbatas: kadang menemukan, kadang mencari selamanya.",
+        "image": "/images/mengapa-fungsi-rekursif/section-cari.webp",
+        "imageCaption": "Lengan bambu Si Ruas mengangkat keping pring satu per satu dari keranjang besar, dan di belakangnya deretan keranjang memanjang ke lorong bambu yang memudar menjadi siluet tinta."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Penjelasan · Parsial, Total, dan Umum",
+        "title": "Fungsi yang Kadang Tak Menjawab",
+        "analogy": "“Jadi ada pertanyaan yang tidak pernah dijawab Si Ruas?” tanya Dinda. Galih mengangguk. “Kalau aku suruh mencari sesuatu yang memang tidak ada, dia bekerja terus. Bukan salah jawab, Mbak. Tidak menjawab sama sekali.” Pakde Darmo menyela dari belakang, “Makanya tukang yang hati-hati cuma menyuruh mencari kalau tahu barangnya pasti ada.” Dinda tertawa. “Dua tukang, dua aturan. Hasilnya beda?” “Ternyata tidak,” kata Galih.",
+        "explanation": "Menambahkan pencarian tak terbatas ke rekursi primitif membawa ke definisi fungsi rekursif parsial. Disebut parsial karena fungsi seperti itu boleh tidak punya nilai pada sebagian masukan, yaitu masukan yang membuat pencariannya tak pernah berhenti. Ini adalah fungsi parsial dalam arti bab Fungsi.\nSebuah definisi yang terkait membawa ke fungsi rekursif umum. Naskah merangkumnya dalam satu kalimat padat: fungsi rekursif umum terhitung dan total, dan definisinya mencirikan tepat fungsi-fungsi rekursif parsial yang kebetulan total.\nTotal berarti punya nilai di setiap masukan. Jadi ada dua jalan menuju fungsi terhitung yang total. Jalan Galih: pakai pencarian sebebasnya, lalu ambil hanya fungsi yang hasil akhirnya total. Jalan Pakde Darmo: hanya izinkan pencarian yang dijamin berhasil. Kedua jalan sampai di himpunan fungsi yang sama; rinciannya di topik Fungsi Rekursif Umum.",
+        "formula": "\\text{rekursif umum} \\;=\\; \\{ f \\text{ rekursif parsial} : f \\text{ total} \\}",
+        "formulaCaption": "Fungsi rekursif umum tepat fungsi rekursif parsial yang kebetulan total."
+      },
+      {
+        "id": "sec-models",
+        "badge": "Tautan · Satu dari Banyak Model",
+        "title": "Laptop, Lengan Bambu, dan Kepala Budhe",
+        "analogy": "Siang itu pasar mulai sepi. Dinda membuka laptopnya, Galih mematikan motor kecil Si Ruas, dan Bu Wartini menghitung keping pring hari itu di kepalanya. Ketiganya menghitung jumlah yang sama dengan cara yang sama sekali berbeda. “Kalau begitu, mana yang paling pintar?” tanya Dinda. Pakde Darmo tersenyum. “Yang bisa dihitung satu, bisa dihitung yang lain. Bedanya cuma lama dan repotnya.”",
+        "explanation": "Kalimat terakhir naskah menempatkan fungsi rekursif dalam gambar yang lebih besar: fungsi rekursif bisa mensimulasikan setiap model komputasi lain, seperti mesin Turing dan kalkulus lambda, sehingga fungsi rekursif mewakili salah satu dari banyak model komputasi yang diterima.\nMesin Turing, yang dibahas di Tahap Mesin Turing, membayangkan seorang juru hitung yang membaca dan menulis simbol di pita tak berujung. Kalkulus lambda membayangkan komputasi sebagai penerapan dan penyederhanaan fungsi. Fungsi rekursif membayangkan komputasi sebagai perakitan fungsi bilangan dari bahan dasar. Bahannya sangat berbeda, tetapi fungsi yang bisa dihitung ternyata sama.\nCatatan pengayaan: kesamaan inilah yang membuat banyak orang menerima tesis Church–Turing, yaitu bahwa model-model itu menangkap dengan tepat gagasan intuitif tentang apa yang bisa dihitung. Tesis ini bukan teorema, sebab gagasan intuitif tidak bisa dibuktikan setara dengan definisi formal.",
+        "formula": "\\text{fungsi rekursif} \\;\\sim\\; \\text{mesin Turing} \\;\\sim\\; \\text{kalkulus lambda}",
+        "formulaCaption": "Model yang berbeda, fungsi terhitung yang sama; tanda $\\sim$ di sini berarti saling mensimulasikan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan Sejarah · Dari Gödel sampai Kleene",
+        "title": "Sambungan demi Sambungan",
+        "analogy": "Pakde Darmo bercerita bahwa sepeda bambu pertama di bengkelnya tidak dirakit oleh satu orang. Ada yang menemukan cara merendam bambu agar tak dimakan bubuk, ada yang menemukan sambungan rangka, ada yang menemukan cara memasang roda. “Setiap orang menambah satu sambungan,” katanya. “Yang naik sepedanya sekarang tidak tahu nama mereka semua.”",
+        "explanation": "Bagian ini pengayaan di luar naskah. Teori fungsi rekursif juga dirakit banyak tangan.\nPada 1928 Wilhelm Ackermann menemukan sebuah fungsi yang terhitung tetapi tumbuh terlalu cepat untuk menjadi rekursif primitif. Pada 1931 Kurt Gödel, dalam makalah ketidaklengkapannya, memakai kata rekursif untuk fungsi-fungsi yang kini kita sebut rekursif primitif; nama rekursif primitif dipopulerkan oleh Rózsa Péter pada 1930-an, yang juga banyak meneliti fungsi-fungsi ini.\nPada 1934 Gödel merumuskan fungsi rekursif umum dari usulan Jacques Herbrand. Pada 1936 Stephen Kleene memakai operator $\\mu$ untuk pencarian tak terbatas dan membuktikan teorema bentuk normal, yang kita temui di topik Bentuk Normal Fungsi Rekursif. Pada tahun yang sama, Alonzo Church dengan kalkulus lambda dan Alan Turing dengan mesinnya sampai pada kelas fungsi yang sama.",
+        "formula": "1928 \\;\\to\\; 1931 \\;\\to\\; 1934 \\;\\to\\; 1936",
+        "formulaCaption": "Ackermann, Gödel, Herbrand dan Gödel, lalu Kleene, Church, dan Turing."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal dari Lapak Budhe",
+        "analogy": "Sebelum pulang, Dinda meminta Galih memberinya soal. Galih menulis tiga baris di balik bungkus daun pisang dengan arang. Bu Wartini mengintip dan berkata, “Soal pertama itu gethuk saya. Soal kedua klepon saya. Soal ketiga keping saya yang hilang.”",
+        "explanation": "Soal 1. Dengan $\\mathrm{exp}(2, 0) = 1$ dan $\\mathrm{exp}(2, y + 1) = 2 \\cdot \\mathrm{exp}(2, y)$, runutlah $\\mathrm{exp}(2, 4)$. Kunci: $1, 2, 4, 8, 16$; jadi $\\mathrm{exp}(2, 4) = 16$.\nSoal 2. Hitung $\\chi_{\\mid}(4, 18)$ dan $\\chi_{\\mid}(6, 18)$. Kunci: $\\chi_{\\mid}(4, 18) = 0$, karena $4 \\cdot 4 = 16$ dan $4 \\cdot 5 = 20$; $\\chi_{\\mid}(6, 18) = 1$, karena $6 \\cdot 3 = 18$.\nSoal 3. Misalkan pencarian memeriksa $x = 0, 1, 2, \\dots$ untuk mencari $x$ terkecil dengan $x + x = 10$, lalu $x$ terkecil dengan $x + x = 7$. Apa hasil masing-masing? Kunci: pencarian pertama berhenti di $x = 5$. Pencarian kedua tak pernah berhenti, sebab $x + x$ selalu genap; dalam bahasa topik Fungsi Rekursif Parsial, nilainya tidak terdefinisi.",
+        "formula": "\\mathrm{exp}(2, 4) = 16, \\qquad \\chi_{\\mid}(4, 18) = 0, \\qquad \\mu x \\, (x + x = 7) \\text{ tidak terdefinisi}",
+        "formulaCaption": "Kunci ketiga soal, dalam satu baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Ruas Pangkal ke Seluruh Batang",
+        "analogy": "Pasar Papringan tutup menjelang tengah hari. Lapak dibongkar, daun pisang dikumpulkan untuk kompos, dan kebun bambu kembali sunyi. Di bengkel, Galih membuka buku rakitannya pada halaman kosong dan menulis tiga gerakan dasar Si Ruas di baris paling atas. Di bawahnya ia menulis dua cara menyambung. “Besok,” katanya kepada Dinda, “aku mulai dari ruas pangkal.”",
+        "explanation": "Topik ini memetakan seluruh bab Fungsi Rekursif. Ringkasnya:\nUntuk membangun teori komputabilitas, kita perlu model. Model ini lahir dari komputasi numerik, jadi yang dipelajari adalah fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$. Fungsi terhitung yang paling akrab, yaitu penjumlahan, perkalian, dan perpangkatan, bisa didefinisikan secara rekursif, dan pola yang paling sederhana, rekursi primitif, menjadi pusat. Himpunan dan relasi terhitung dibahas lewat fungsi karakteristik $\\chi_R$, misalnya relasi $n \\mid m$. Rekursi primitif belum mencakup semua fungsi terhitung; pencarian tak terbatas menambahkan fungsi rekursif parsial, dan yang total di antaranya tepat fungsi rekursif umum. Fungsi rekursif adalah salah satu model komputasi yang diterima, setara dengan mesin Turing dan kalkulus lambda.\nTopik berikutnya, Rekursi Primitif, memulai rakitan itu dari ruas pangkal: bagaimana dua persamaan menetapkan sebuah fungsi pada setiap bilangan asli, dan bagaimana penjumlahan serta perkalian dibangun dengan cara itu.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\quad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y)) \\qquad \\leadsto \\qquad \\text{topik Rekursi Primitif}",
+        "formulaCaption": "Pola yang baru diintip di sini dibahas rinci di topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lengan Bambu yang Hanya Mengerti Bilangan",
+    "subtitle": "Sebuah cerpen tentang pasar Minggu pagi di kebun bambu, seorang mahasiswi yang ingin tahu apa artinya bisa dihitung, sebuah lengan robot dari bambu, dan keping pring bertanda yang tercampur di keranjang besar, di Ngadiprono, Temanggung",
+    "setting": "Dusun Ngadiprono, Desa Ngadimulyo, Kecamatan Kedu, Temanggung, Jawa Tengah, pada Minggu pagi ketika Pasar Papringan dibuka: kebun bambu yang rimbun di lereng antara Sindoro dan Sumbing, lapak-lapak bambu beratap daun di antara rumpun, keping-keping bambu bernama pring sebagai alat tukar, jajanan berbungkus daun pisang dan daun jati, sepeda bambu yang disandarkan di pagar, kentongan bambu di tiang, bau kopi Temanggung dan asap kayu, serta sebuah bengkel kecil beratap ijuk di ujung kebun yang dijuluki anak-anak dusun Bengkel Rekursif",
+    "backgroundImage": "/images/mengapa-fungsi-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut masih menggantung di antara batang-batang bambu ketika lapak pertama dibuka. Dari celah rumpun, puncak Sindoro dan Sumbing tampak seperti dua bahu yang bersandar ke langit pagi. Di Dusun Ngadiprono, kebun bambu yang dulu gelap dan penuh sampah kini disapu bersih setiap pasaran, dan pada Minggu pagi tertentu ia berubah menjadi Pasar Papringan. Orang-orang dari kota menukar uang kertas mereka dengan keping-keping bambu bernama pring, lalu berjalan pelan di atas tanah yang dilapisi serasah, membeli sego jagung, klepon, gethuk, dan kopi dari lapak-lapak bambu. Di ujung kebun, di bawah atap ijuk yang miring, Galih sudah sejak subuh mengencangkan pasak-pasak lengan robot bambunya. Ia menamainya Si Ruas.",
+      "Si Ruas bukan robot yang gagah. Lengannya terbuat dari bambu wulung yang dibelah dan disambung dengan pasak kayu dan tali ijuk, sendinya digerakkan motor kecil bekas mainan, dan jarinya hanya dua bilah bambu yang bisa menjepit sekeping pring. Galih, siswa kelas sebelas SMK jurusan teknik mesin, merakitnya di bengkel milik Pakde Darmo, perajin sepeda bambu yang membiarkan anak-anak dusun memakai alat-alatnya asal mereka menyapu serbuk gergaji sesudahnya. Anak-anak itu menjuluki bengkel itu Bengkel Rekursif, karena di sana mesin dipakai untuk merakit mesin lain, dan bagian-bagian yang sudah jadi dipakai untuk membuat bagian berikutnya. Pakde Darmo tak pernah keberatan dengan nama itu, walau ia tak pernah bertanya apa artinya.",
+      "Pukul tujuh, seorang perempuan muda berhenti di depan bengkel dengan ransel dan laptop di tangan. Namanya Dinda, mahasiswi informatika dari Yogyakarta. Ia datang bukan untuk jajan, katanya, melainkan untuk berpikir. “Dosenku memberi tugas aneh,” ujarnya sambil memandangi Si Ruas. “Tulis satu halaman tentang apa artinya sebuah fungsi bisa dihitung. Kukira jawabannya gampang: yang bisa dihitung komputer. Tapi dosenku tanya balik, komputer yang mana? Kalau besok ada komputer yang lebih canggih, apakah yang bisa dihitung bertambah?” Galih menggaruk kepala. Pakde Darmo, yang sedang mengampelas rangka sepeda, menjawab tanpa menoleh. “Sebelum bertanya apa yang bisa dihitung, Nduk, sepakati dulu apa artinya menghitung.”",
+      "Galih memperagakan Si Ruas. Ia menaruh dua keping pring di wadah kiri dan tiga keping di wadah kanan, lalu menekan tuas. Lengan bambu itu berderit, mengambil keping dari wadah kanan satu per satu, dan setiap kali menjatuhkannya ke tampah yang sudah berisi dua keping dari wadah kiri. Tok, tok, tok. Lima keping di tampah. “Si Ruas tidak tahu huruf, tidak tahu gambar,” kata Galih. “Dia cuma terima bilangan dan kasih balik satu bilangan.” Dinda memandang laptopnya yang penuh huruf dan foto. “Jadi dia lebih bodoh dari laptopku.” Pakde Darmo terkekeh. “Atau lebih jujur. Dulu, sebelum ada komputer, orang menghitung ya bilangan. Huruf baru belakangan diberi nomor supaya bisa ikut dihitung.”",
+      "Di lapak sebelah, Bu Wartini, budhe Galih, sedang melayukan daun pisang di atas bara. Dinda menghampirinya karena penasaran. Bu Wartini mengambil selembar daun yang sudah lemas. “Satu lapis,” katanya, lalu melipatnya. “Dua lapis.” Dilipat lagi. “Empat.” Dilipat sekali lagi. “Delapan. Gethuk yang lembek perlu bungkus tebal, Nduk.” Dinda menulis di bukunya: lapis sesudah lipatan berikutnya adalah dua kali lapis sebelumnya. Ia tertegun sebentar. Ia tidak menulis rumus pangkat dua. Ia hanya menulis dua hal: berapa lapis mula-mula, dan apa yang dilakukan satu lipatan. Dari dua hal itu saja, ia bisa tahu banyaknya lapis sesudah lipatan keberapa pun, asal mau sabar melipat dalam kepala.",
+      "Sepanjang pagi Dinda memperhatikan tangan Bu Wartini. Pembeli menyerahkan keping pring satu per satu ke tampah, dan Bu Wartini menghitung dengan suara pelan dari jumlah yang sudah ada: dua, tiga, empat, lima. Ketika seorang bapak membeli tiga bungkus sego jagung yang masing-masing seharga empat keping, Bu Wartini tidak menghitung tiga kali empat; ia menghitung empat, lalu empat tambah empat, lalu delapan tambah empat. Dinda kembali ke bengkel dengan mata berbinar. “Galih, semua hitungan Budhe itu sama bentuknya! Jumlah sesudah satu keping lagi adalah jumlah sebelumnya tambah satu. Harga sesudah satu bungkus lagi adalah harga sebelumnya tambah harga sebungkus. Lapis sesudah satu lipatan lagi adalah lapis sebelumnya kali dua.”",
+      "Pakde Darmo meletakkan ampelasnya dan mengambil sebatang bambu petung yang baru dibelah. Ia menunjuk buku-buku yang berjajar sepanjang batang. “Bambu juga begitu. Tidak tumbuh sekaligus. Ruas pangkal dulu. Ruas berikutnya di atas ruas pangkal, ruas berikutnya lagi di atas yang itu. Setiap ruas cuma perlu tahu ruas tepat di bawahnya.” Galih membuka buku rakitannya. “Itu yang kuajarkan ke Si Ruas, Pakde. Aku tidak memasukkan tabel tambah atau tabel kali. Tabelnya tidak ada habisnya. Aku cuma kasih dia titik awal dan aturan langkah berikutnya. Waktu mengerjakan langkah berikutnya, yang dia ingat cuma hasil langkah barusan.” Dinda menulis cepat: rekursi, dan di sebelahnya, dalam kurung, primitif, karena hanya memakai langkah tepat sebelumnya.",
+      "“Tapi tugasku bukan cuma soal hitungan yang menghasilkan bilangan,” kata Dinda. “Ada juga pertanyaan ya atau tidak. Misalnya, apakah sebuah bilangan genap. Apakah tiga membagi habis dua belas.” Kebetulan seorang ibu baru saja bertanya kepada Bu Wartini apakah dua belas klepon bisa dibagi rata untuk tiga cucunya. “Bisa, empat-empat,” jawab Bu Wartini. Untuk lima cucu? “Tidak bisa rata, Bu.” Galih berpikir sebentar, lalu mengambil kentongan bambu kecil dari dinding dan menggantungnya di samping Si Ruas. Ia mengikatkan pemukulnya ke lengan robot itu dengan tali ijuk. “Si Ruas tidak bisa bilang ya,” katanya. “Tapi dia bisa mengeluarkan bilangan. Kita sepakati saja: keluar satu berarti ya, dia memukul kentongan sekali. Keluar nol berarti tidak, dia diam.”",
+      "Mereka mencobanya. Galih memasukkan tiga dan dua belas. Si Ruas mengalikan tiga dengan nol, satu, dua, tiga, empat, dan pada empat hasilnya pas dua belas. Tok. Lalu lima dan dua belas. Si Ruas mencoba sampai lima kali dua belas, tidak ada yang pas, lalu diam. Hening. Bu Wartini bertepuk tangan kecil. “Lebih cepat dari saya.” Dinda mencatat: pertanyaan ya atau tidak menjadi fungsi yang nilainya cuma satu atau nol. Jadi soal himpunan dan relasi yang bisa dihitung cukup dibicarakan lewat fungsi. Galih menunjuk sesuatu yang lain. “Lihat, Mbak. Untuk memeriksa lima dan dua belas, dia tidak perlu mencoba lewat dari dua belas. Pencariannya ada ujungnya.” Pakde Darmo mengangguk pelan. “Ingat-ingat itu, Le. Nanti penting.”",
+      "Menjelang pukul sepuluh, sebuah teriakan kecil terdengar dari lapak Bu Wartini. Keping pring kesayangannya, keping pertama yang ia terima ketika pasar ini dibuka bertahun-tahun lalu dan yang ia tandai dengan goresan kecil berbentuk daun, tercampur ke keranjang besar berisi ratusan keping lain. Galih menenangkan budhenya dan menyeret keranjang itu ke depan Si Ruas. Ia memberi perintah sederhana: angkat keping pertama, periksa goresannya; kalau bukan, letakkan dan angkat keping berikutnya; berhenti kalau ketemu. Si Ruas mulai bekerja, keping demi keping, dengan derit yang sabar. “Kapan selesainya?” tanya Dinda. Galih mengangkat bahu. “Begitu ketemu, Mbak. Aku tidak bisa bilang sebelumnya berapa keping.”",
+      "“Bagaimana kalau kepingnya tidak ada di keranjang itu?” Dinda bertanya pelan, seolah takut Bu Wartini mendengar. Galih diam agak lama. “Kalau keranjangnya tak berujung,” katanya akhirnya, “dia mencari terus. Tidak berhenti. Bukan salah jawab, tapi tidak menjawab sama sekali.” Pakde Darmo menyela dari balik rangka sepeda. “Makanya tukang yang hati-hati cuma menyuruh mencari kalau tahu barangnya pasti ada.” Dinda menulis dua istilah di bukunya, yang ia ingat dari kuliah: fungsi rekursif parsial, untuk hitungan yang mungkin tak pernah selesai pada sebagian masukan, dan fungsi rekursif umum, untuk hitungan yang pencariannya dijamin berhasil. “Dua tukang, dua aturan,” gumamnya. “Hasilnya beda?” Galih menggeleng. “Kata buku, fungsi yang selalu menjawab sama saja, lewat jalan mana pun.”",
+      "Untunglah keping itu ada. Keping keseratus empat puluh tiga, kata Galih, yang ternyata diam-diam menghitung. Si Ruas berhenti, memukul kentongan sekali dengan bangga, dan semua orang tertawa. Bu Wartini mengelus keping bergores daun itu dan menyimpannya di kantong kebaya. Sambil menunggu pasar sepi, Pakde Darmo mengambil buku rakitan Galih, buku tulis lusuh tempat setiap rakitan Si Ruas dicatat di satu halaman dengan nomor urut. “Coba pikir, Le,” katanya. “Aku bikin hitungan baru. Untuk bilangan n, kerjakan rakitan di halaman n pada bilangan n itu sendiri, lalu tambah satu. Hitungan itu jelas bisa dikerjakan. Sekarang, ada di halaman berapa?”",
+      "Galih membolak-balik bukunya. Kalau hitungan baru itu ada di halaman tujuh, maka pada bilangan tujuh ia harus sama dengan rakitan halaman tujuh, padahal ia sengaja dibuat lebih satu. Kalau di halaman dua belas, sama saja. Ia menutup buku itu perlahan. “Tidak ada di halaman mana pun, Pakde.” Dinda bersiul. “Jadi buku resep sebagus apa pun selalu bolong satu.” Pakde Darmo tersenyum. “Selama isinya cuma hitungan yang pasti selesai dan bisa didaftar rapi, ya. Makanya orang menambah pencarian tadi, yang bisa saja tidak selesai.” Dinda mencatat lagi: rekursi primitif bukan satu-satunya jalan. Pencarian tanpa batas melengkapinya, dengan harga bahwa sebagian hitungan tak pernah menjawab.",
+      "Pasar Papringan mulai bubar menjelang tengah hari. Lapak dibongkar, daun pisang bekas dikumpulkan ke keranjang untuk kompos, dan pring-pring ditukar kembali menjadi uang kertas. Dinda membuka laptopnya di meja bengkel, Galih mematikan motor Si Ruas, dan Bu Wartini menghitung pendapatannya hari itu di kepala. Tiga cara menghitung yang sama sekali berbeda. “Jadi mana yang paling pintar?” tanya Dinda. Pakde Darmo menyandarkan sepeda bambu yang baru jadi ke tiang. “Yang bisa dihitung satu, bisa dihitung yang lain. Bedanya cuma lama dan repotnya.” Dinda mengangguk. Ia ingat dosennya pernah menyebut mesin Turing dan kalkulus lambda, dan bahwa fungsi rekursif bisa meniru keduanya. Model yang berbeda, hitungan yang sama.",
+      "Sore itu, di dalam bus kecil yang turun ke arah Magelang, Dinda menulis halaman tugasnya. Untuk bertanya apa yang bisa dihitung, kita butuh model. Model yang paling tua dibangun dari bilangan, karena dulu menghitung berarti menghitung bilangan. Hitungan yang paling akrab tumbuh seperti bambu, setiap ruas dari ruas sebelumnya. Pertanyaan ya atau tidak cukup dijawab dengan kentongan: sekali pukul atau diam. Dan bila hitungan yang tumbuh seperti bambu belum cukup, tambahkan pencarian, walau sebagian pencarian tak pernah selesai. Di Ngadiprono, Galih membuka halaman kosong di buku rakitannya dan menulis tiga gerakan dasar di baris paling atas. Di bawahnya ia menulis dua cara menyambung. Besok ia akan mulai dari ruas pangkal."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/mengapa-fungsi-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Bu Wartini melipat daun pisang yang sudah dilayukan di atas bara, sementara Dinda mencatat banyaknya lapis di buku kecilnya di bawah cahaya pagi yang menembus rumpun bambu.",
+        "quote": "Lapis sesudah lipatan berikutnya adalah dua kali lapis sebelumnya."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/mengapa-fungsi-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Si Ruas mengangkat keping pring satu per satu dari keranjang besar, Galih berjongkok mengawasi, dan Bu Wartini menunggu dengan tangan tergenggam di depan dada.",
+        "quote": "Begitu ketemu. Aku tidak bisa bilang sebelumnya berapa keping."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Pertanyaan dosen Dinda: komputer yang mana?",
+        "texConcept": "Teori komputabilitas butuh model komputabilitas",
+        "explanation": "Sebelum membuktikan apa pun tentang apa yang bisa dihitung, kita perlu model yang tepat, bukan kesan tentang mesin tertentu."
+      },
+      {
+        "storyElement": "Si Ruas hanya menerima bilangan dan mengembalikan satu bilangan",
+        "texConcept": "Fungsi teori-bilangan",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}",
+        "explanation": "Teori komputabilitas mula-mula mempelajari fungsi dari tupel bilangan asli ke bilangan asli."
+      },
+      {
+        "storyElement": "Laptop Dinda yang penuh huruf dan foto",
+        "texConcept": "Komputasi modern sebagai pengolahan simbol",
+        "explanation": "Sekarang komputasi dibayangkan sebagai kerja komputer dengan simbol, padahal teorinya lahir dari komputasi numerik."
+      },
+      {
+        "storyElement": "Huruf baru belakangan diberi nomor supaya bisa ikut dihitung",
+        "texConcept": "Simbol bisa disandikan sebagai bilangan",
+        "explanation": "Pengayaan: karena simbol, barisan, dan pohon bisa dikemas menjadi bilangan, teori fungsi bilangan juga mencakup pengolahan simbol."
+      },
+      {
+        "storyElement": "Keping pring dijatuhkan satu per satu ke tampah: dua tambah tiga menjadi lima",
+        "texConcept": "Penjumlahan secara rekursif",
+        "formula": "\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+        "explanation": "Jumlah sesudah satu keping lagi adalah jumlah sebelumnya ditambah satu."
+      },
+      {
+        "storyElement": "Tiga bungkus sego jagung dihitung empat, empat tambah empat, delapan tambah empat",
+        "texConcept": "Perkalian secara rekursif",
+        "formula": "\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "explanation": "Harga sesudah satu bungkus lagi adalah harga sebelumnya ditambah harga sebungkus."
+      },
+      {
+        "storyElement": "Daun pisang dilipat: satu, dua, empat, delapan lapis",
+        "texConcept": "Definisi rekursif fungsi 2 pangkat x",
+        "formula": "h(0) = 1, \\quad h(x + 1) = 2 \\cdot h(x)",
+        "explanation": "Lapis mula-mula dan aturan satu lipatan cukup untuk menetapkan banyaknya lapis sesudah lipatan keberapa pun."
+      },
+      {
+        "storyElement": "Ruas bambu yang tumbuh dari ruas tepat di bawahnya",
+        "texConcept": "Rekursi primitif",
+        "formula": "h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "explanation": "Langkah ke y + 1 hanya memakai nilai tepat sebelumnya; itulah arti primitif."
+      },
+      {
+        "storyElement": "Galih tidak memasukkan tabel, hanya titik awal dan aturan langkah",
+        "texConcept": "Definisi umum fungsi terhitung berdasarkan definisi rekursif",
+        "explanation": "Daftar nilai yang tak berujung diganti oleh cara membangun fungsi baru dari fungsi lama."
+      },
+      {
+        "storyElement": "Apakah dua belas klepon bisa dibagi rata untuk tiga cucu",
+        "texConcept": "Relasi terhitung",
+        "formula": "3 \\mid 12 \\, ?",
+        "explanation": "Sebuah relasi terhitung bila keanggotaan sebuah tupel selalu bisa diputuskan dengan hitungan."
+      },
+      {
+        "storyElement": "Kentongan dipukul sekali untuk ya, diam untuk tidak",
+        "texConcept": "Fungsi karakteristik",
+        "formula": "\\chi_R(\\vec x) \\in \\{0, 1\\}",
+        "explanation": "Pertanyaan ya atau tidak menjadi fungsi bilangan yang nilainya 1 atau 0, sehingga himpunan dan relasi masuk ke pembahasan fungsi."
+      },
+      {
+        "storyElement": "Tok untuk tiga dan dua belas, hening untuk lima dan dua belas",
+        "texConcept": "Relasi membagi habis adalah rekursif primitif",
+        "formula": "\\chi_{\\mid}(3, 12) = 1, \\quad \\chi_{\\mid}(5, 12) = 0",
+        "explanation": "Contoh dari naskah: n membagi habis m adalah relasi rekursif primitif."
+      },
+      {
+        "storyElement": "Tidak perlu mencoba lewat dari dua belas",
+        "texConcept": "Pencarian terbatas",
+        "explanation": "Pemeriksaan n membagi habis m cukup sampai batas m, sehingga selalu selesai; ini dibahas di topik-topik berikutnya."
+      },
+      {
+        "storyElement": "Buku rakitan bernomor dan hitungan baru yang lebih satu di halamannya sendiri",
+        "texConcept": "Ada fungsi terhitung yang tidak rekursif primitif",
+        "formula": "h(x) = f_x(x) + 1",
+        "explanation": "Pratinjau argumen diagonal: fungsi baru berbeda dari setiap fungsi di daftar pada nomornya sendiri."
+      },
+      {
+        "storyElement": "Si Ruas mencari keping bertanda tanpa tahu kapan selesai",
+        "texConcept": "Pencarian tak terbatas",
+        "formula": "\\mu x \\; R(x, \\vec z)",
+        "explanation": "Memeriksa 0, 1, 2, dan seterusnya sampai syarat terpenuhi, tanpa batas atas yang ditetapkan sebelumnya."
+      },
+      {
+        "storyElement": "Bila keping tak ada di keranjang tak berujung, Si Ruas tak pernah menjawab",
+        "texConcept": "Fungsi rekursif parsial",
+        "explanation": "Fungsi yang didefinisikan dengan pencarian tak terbatas boleh tidak punya nilai pada sebagian masukan."
+      },
+      {
+        "storyElement": "Tukang hati-hati yang hanya menyuruh mencari bila barangnya pasti ada",
+        "texConcept": "Fungsi rekursif umum",
+        "explanation": "Fungsi rekursif umum terhitung dan total, dan tepat sama dengan fungsi rekursif parsial yang kebetulan total."
+      },
+      {
+        "storyElement": "Laptop, lengan bambu, dan kepala Bu Wartini menghitung hal yang sama",
+        "texConcept": "Fungsi rekursif sebagai salah satu model komputasi yang diterima",
+        "explanation": "Fungsi rekursif bisa mensimulasikan mesin Turing, kalkulus lambda, dan model lainnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ireng dan Rumpun Bambu Kakek Tokek",
+    "subtitle": "Dongeng ceria tentang seekor anak ayam hitam yang ingin tahu tinggi bambu, burung kutilang yang pandai melipat daun, dan seekor tokek tua yang menghitung dengan cara yang paling sabar",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Rumpun Bambu di Kaki Gunung",
+        "text": "Di kaki dua gunung kembar ada rumpun bambu yang tinggi sekali. Di bawahnya tinggal Ireng, anak ayam hitam yang bulunya berkilau seperti arang. Di dahannya bertengger Ning, burung kutilang yang suka bernyanyi. Dan di dalam salah satu ruas bambu tinggal Kakek Tokek, yang sudah tua dan sangat sabar. “Kakek,” tanya Ireng suatu pagi, “seberapa tinggi bambu ini?”",
+        "image": "/images/mengapa-fungsi-rekursif/fabel-1.webp",
+        "parentTip": "Bambu tumbuh beruas-ruas. Ajak anak meraba buku-buku bambu atau melihat gambarnya, dan perhatikan bahwa setiap ruas berdiri di atas ruas sebelumnya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ruas demi Ruas",
+        "text": "Kakek Tokek tersenyum. “Kita tidak bisa melihat ujungnya, Ireng. Tapi kita bisa menghitungnya. Mulai dari ruas paling bawah. Itu ruas pertama. Ruas berikutnya selalu satu lebih banyak dari ruas sebelumnya.” Ireng melompat dari ruas ke ruas. “Satu! Dua! Tiga! Empat!” Setiap kali ia tidak perlu mengingat semua ruas, cukup ruas yang baru saja ia lewati.",
+        "image": "/images/mengapa-fungsi-rekursif/fabel-2.webp",
+        "parentTip": "Menghitung satu per satu adalah cara paling dasar untuk menghitung. Dalam matematika, menambah satu pada hasil sebelumnya bisa dipakai untuk membangun penjumlahan."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Ning Melipat Daun",
+        "text": "Ning memetik selembar daun pisang. “Lihat, Ireng! Satu lapis.” Ia melipatnya. “Dua lapis!” Dilipat lagi. “Empat lapis!” Dilipat sekali lagi. “Delapan lapis!” Ireng terheran-heran. “Cepat sekali bertambahnya!” Kakek Tokek mengangguk. “Setiap lipatan membuat lapisnya dua kali lapis sebelumnya. Kalau kau tahu satu lapis di awal dan apa yang dilakukan satu lipatan, kau tahu semuanya.”",
+        "image": "/images/mengapa-fungsi-rekursif/fabel-3.webp",
+        "parentTip": "Cobalah melipat kertas bersama anak dan hitung lapisnya: 1, 2, 4, 8. Setiap langkah memakai hasil langkah sebelumnya. Ini contoh definisi rekursif."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tok untuk Ya, Diam untuk Tidak",
+        "text": "Datanglah tiga anak burung membawa dua belas biji jagung. “Kakek, bisakah jagung ini dibagi sama rata untuk kami bertiga?” Kakek Tokek menghitung: empat, empat, empat. Pas! “Tok!” bunyinya sekali. Lalu datang lima anak burung dengan dua belas biji. Kakek menghitung lagi, tapi ada yang dapat lebih. Kakek Tokek diam saja. “Kalau aku berbunyi, jawabannya ya,” katanya. “Kalau aku diam, jawabannya tidak.”",
+        "image": "/images/mengapa-fungsi-rekursif/fabel-4.webp",
+        "parentTip": "Pertanyaan ya atau tidak bisa dijawab dengan satu atau nol. Dalam matematika, cara ini disebut fungsi karakteristik."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Mencari Ruas Ungu",
+        "text": "“Kakek, adakah ruas berwarna ungu?” tanya Ireng. “Entahlah,” kata Kakek Tokek. “Kalau mau tahu, carilah ruas demi ruas.” Ireng naik dan naik, memeriksa setiap ruas. Hijau, hijau, hijau... Ning terbang di sampingnya. “Bagaimana kalau ruas ungu itu tidak ada?” Ireng berhenti. “Aku akan mencari selamanya!” Kakek Tokek tertawa pelan. “Itulah sebabnya, Nak. Ada pencarian yang pasti selesai, dan ada pencarian yang mungkin tak pernah selesai.” Ireng turun dan tidur di kaki bambu.",
+        "image": "/images/mengapa-fungsi-rekursif/fabel-5.webp",
+        "parentTip": "Mencari sesuatu tanpa tahu apakah ia ada bisa berlangsung tanpa akhir. Para ahli matematika menyebutnya pencarian tak terbatas, dan hitungan seperti itu mungkin tak pernah memberi jawaban."
+      }
+    ],
+    "moral": "Hitungan yang besar bisa dibangun dari langkah kecil yang mengikuti langkah sebelumnya, seperti ruas bambu yang tumbuh satu demi satu. Pertanyaan ya atau tidak bisa dijawab dengan bunyi atau diam. Dan sebelum mencari, ingatlah bahwa ada pencarian yang mungkin tak pernah selesai."
+  },
+  "poem": {
+    "title": "Parikan Ruas Bambu",
+    "subtitle": "Sebelas bait parikan tentang model hitung, bilangan yang masuk dan keluar, ruas yang tumbuh dari ruas sebelumnya, kentongan yang menjawab ya atau tidak, dan pencarian yang mungkin tak pernah selesai, dari kebun bambu Ngadiprono",
+    "image": "/images/mengapa-fungsi-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi berkabut di lereng Sumbing,",
+          "Tembakau dirajang di atas tampah;",
+          "Bertanya terhitung jangan dulu bising,",
+          "Sepakati model, baru melangkah."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi Temanggung diseduh pekat,",
+          "Diminum hangat di bawah bambu;",
+          "Komputer kini mengolah isyarat,",
+          "Tetapi bilangan yang dihitung dahulu."
+        ]
+      },
+      {
+        "lines": [
+          "Ayam Kedu hitam bulunya,",
+          "Berkokok nyaring di pagi hari;",
+          "Beberapa bilangan masukannya,",
+          "Satu bilangan keluar sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Klepon hijau berisi gula,",
+          "Dibungkus pincuk daun pisang;",
+          "Tambah dan kali, pangkat juga,",
+          "Dibangun dari langkah yang terpasang."
+        ]
+      },
+      {
+        "lines": [
+          "Bambu petung dibelah dua,",
+          "Dirakit rangka sepeda pagi;",
+          "Rekursi primitif paling sederhana,",
+          "Hanya nilai sebelumnya dipakai lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kentongan bambu dipukul sekali,",
+          "Tanda ronda sudah berjalan;",
+          "Satu untuk ya, nol untuk tidak sama sekali,",
+          "Begitulah fungsi karakteristik dijalankan."
+        ]
+      },
+      {
+        "lines": [
+          "Dua belas klepon di atas nyiru,",
+          "Dibagi tiga empat-empat rata;",
+          "Membagi habis itu relasi baku,",
+          "Rekursif primitif, kata naskah kita."
+        ]
+      },
+      {
+        "lines": [
+          "Kali Progo mengalir jauh,",
+          "Melewati sawah dan batu cadas;",
+          "Daftar resep serapi apa pun utuh,",
+          "Satu hitungan diagonal tetap lepas."
+        ]
+      },
+      {
+        "lines": [
+          "Keping pring hilang di keranjang,",
+          "Dicari satu demi satu;",
+          "Pencarian tanpa batas kadang panjang,",
+          "Tak pernah usai bila yang dicari tak bertemu."
+        ]
+      },
+      {
+        "lines": [
+          "Sego jagung dari lumbung,",
+          "Dimakan hangat dengan urap;",
+          "Pencarian yang dijamin berujung,",
+          "Rekursif umum, jawabannya tak pernah lenyap."
+        ]
+      },
+      {
+        "lines": [
+          "Jaran kepang menari di halaman,",
+          "Gamelan bertalu sampai senja;",
+          "Mesin Turing, lambda, rekursif sejalan,",
+          "Model berbeda, yang terhitung sama."
+        ]
+      }
+    ],
+    "literaryNote": "Parikan adalah pantun Jawa: dua baris sampiran yang menyapa kehidupan sehari-hari, lalu dua baris isi yang membawa maksud, dengan bunyi akhir yang bersahutan. Parikan hidup di pasar, di panggung ludruk dan kethoprak, dan di obrolan santai, jadi cocok untuk pasar di kebun bambu. Di sini parikan ditulis dalam bahasa Indonesia dengan pola a-b-a-b. Sampirannya diambil dari Temanggung dan sekitarnya: lereng Sumbing, tembakau di tampah, kopi Temanggung, ayam Kedu, klepon berpincuk daun pisang, bambu petung untuk sepeda, kentongan ronda, nyiru, Kali Progo, sego jagung dengan urap, dan jaran kepang. Isinya berturut-turut: model komputabilitas yang harus didahulukan; komputasi yang kini berupa simbol tetapi lahir dari bilangan; fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$; penjumlahan, perkalian, dan perpangkatan yang didefinisikan secara rekursif; rekursi primitif yang hanya memakai nilai sebelumnya; fungsi karakteristik $\\chi_R$; relasi $n \\mid m$; argumen diagonal yang menunjukkan bahwa rekursif primitif belum semuanya; pencarian tak terbatas dan fungsi rekursif parsial; fungsi rekursif umum yang total; dan kesetaraan berbagai model komputasi."
+  },
+  "verse": {
+    "surahTitle": "Ruas yang Mengingat Ruas",
+    "subtitle": "Sembilan ayat alegoris tentang langkah yang berdiri di atas langkah, jawaban yang berupa bunyi atau diam, dan pencarian yang tak dijanjikan akhirnya",
+    "invocation": "Dengan kesabaran perajin yang menyambung bambu sebatang demi sebatang, dan kejujuran penjual pasar yang menghitung keping satu demi satu.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Sebelum engkau bertanya apa yang dapat dikerjakan, tetapkanlah lebih dahulu apa yang dinamakan bekerja. Sebab pertanyaan yang batasnya kabur tak akan pernah mendapat jawaban yang tegas.",
+        "gloss": "Teori komputabilitas dimulai dengan sebuah model komputabilitas, supaya pernyataan tentang apa yang bisa dihitung bisa dibuktikan."
+      },
+      {
+        "number": 2,
+        "text": "Orang zaman kini menghitung dengan tanda dan gambar, tetapi orang dahulu menghitung dengan bilangan. Dan dari bilangan itulah ilmu tentang hitungan bermula.",
+        "gloss": "Teori komputabilitas lahir dari komputasi numerik dan mempelajari fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$."
+      },
+      {
+        "number": 3,
+        "text": "Perhatikanlah bambu. Ia tidak tumbuh sekaligus, melainkan ruas demi ruas, dan setiap ruas hanya mengenal ruas yang menopangnya.",
+        "gloss": "Rekursi primitif: $h(\\vec x, y + 1)$ ditetapkan hanya dari nilai tepat sebelumnya, $h(\\vec x, y)$, beserta $\\vec x$ dan $y$."
+      },
+      {
+        "number": 4,
+        "text": "Yang menambah, yang mengali, dan yang memangkatkan, ketiganya berjalan di jalan yang sama: dari yang sudah ada, satu langkah lagi.",
+        "gloss": "Penjumlahan, perkalian, dan perpangkatan sama-sama bisa didefinisikan secara rekursif, misalnya $\\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))$."
+      },
+      {
+        "number": 5,
+        "text": "Bila engkau ditanya ya atau tidak, jawablah dengan satu bunyi atau dengan diam. Maka setiap pertanyaan menjadi hitungan, dan setiap hitungan menjadi jawaban.",
+        "gloss": "Fungsi karakteristik $\\chi_R$ bernilai 1 bila $R(\\vec x)$ dan 0 bila tidak, sehingga himpunan dan relasi terhitung dibahas lewat fungsi."
+      },
+      {
+        "number": 6,
+        "text": "Dua belas butir dibagi tiga, dan tak ada yang tersisa. Dua belas butir dibagi lima, dan selalu ada yang tertinggal. Yang pertama dijawab dengan bunyi, yang kedua dengan diam.",
+        "gloss": "Relasi $n \\mid m$ adalah relasi rekursif primitif: $\\chi_{\\mid}(3, 12) = 1$ dan $\\chi_{\\mid}(5, 12) = 0$."
+      },
+      {
+        "number": 7,
+        "text": "Kitab resep yang paling tebal pun tak memuat semua masakan. Sebab dari setiap halaman dapat diracik satu hidangan yang berbeda dari halaman itu sendiri.",
+        "gloss": "Fungsi rekursif primitif bukan semua fungsi terhitung; argumen diagonal $h(x) = f_x(x) + 1$ dibahas di topik Fungsi Tak Rekursif Primitif."
+      },
+      {
+        "number": 8,
+        "text": "Barangsiapa mencari tanpa batas, ia mungkin menemukan, dan mungkin pula berjalan selamanya. Dan orang yang bijak mencari hanya bila ia tahu bahwa yang dicari pasti ada.",
+        "gloss": "Pencarian tak terbatas menghasilkan fungsi rekursif parsial; fungsi rekursif umum, yang hanya mencari bila pencarian dijamin berhasil, tepat fungsi rekursif parsial yang total."
+      },
+      {
+        "number": 9,
+        "text": "Ada yang menghitung dengan pita, ada yang dengan lambang, ada yang dengan ruas bambu. Jalannya berbeda-beda, tetapi yang sampai di ujung sama.",
+        "gloss": "Fungsi rekursif bisa mensimulasikan mesin Turing, kalkulus lambda, dan model lain; ia salah satu model komputasi yang diterima."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati di dalam rekursi. Tak ada ruas bambu yang menanggung seluruh batang; setiap ruas hanya berdiri di atas satu ruas, dan karena itulah batang bisa setinggi apa pun. Barangkali begitu pula belajar: kita tak perlu memahami semuanya sekaligus, cukup satu langkah di atas langkah yang sudah kokoh. Dan bila suatu hari kita mencari sesuatu tanpa tahu apakah ia ada, baiklah kita ingat bahwa tak semua pencarian dijanjikan akhir."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Artinya Sebuah Fungsi Bisa Dihitung?",
+    "setting": "Di Bengkel Rekursif beratap ijuk di ujung Pasar Papringan, Ngadiprono, pada Minggu pagi ketika kabut mulai terangkat dari rumpun bambu, lengan robot bambu Si Ruas tergantung di tiang, kentongan kecil di sampingnya, dan tampah berisi keping pring di atas meja",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau ingin membangun teori matematika tentang apa yang bisa dihitung. Bolehkah kita langsung berkata: sebuah fungsi bisa dihitung bila komputer bisa menghitungnya?",
+        "choices": [
+          {
+            "label": "Belum cukup. Komputer yang mana? Kita perlu model komputabilitas yang tepat lebih dahulu.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah membuka bab dengan kalimat itu: untuk mengembangkan teori matematika tentang komputabilitas, kita harus lebih dahulu mengembangkan model komputabilitas."
+          },
+          {
+            "label": "Boleh, karena semua orang tahu apa itu komputer.",
+            "nextId": "t2",
+            "insight": "Semua orang mengenal komputer, tetapi komputer berbeda-beda dalam memori, kecepatan, dan bahasanya. Teori matematika butuh batas yang tegas, jadi kita perlu model yang tepat lebih dahulu."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Komputer masa kini bekerja dengan simbol. Tetapi pada awal teori komputabilitas, contoh komputasi yang paling khas adalah apa?",
+        "choices": [
+          {
+            "label": "Komputasi numerik, yaitu menghitung dengan bilangan.",
+            "nextId": "t3",
+            "insight": "Benar. Para matematikawan sejak lama tertarik pada fungsi bilangan yang bisa dihitung, jadi fungsi seperti itulah yang pertama kali dipelajari."
+          },
+          {
+            "label": "Pengolahan gambar dan suara.",
+            "nextId": "t3",
+            "insight": "Itu pekerjaan komputer modern. Pada awal teorinya, contoh yang paling khas adalah komputasi numerik: fungsi dari bilangan ke bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lengan Si Ruas menerima beberapa tumpukan keping dan mengembalikan satu tumpukan. Fungsi macam apa yang ia hitung?",
+        "choices": [
+          {
+            "label": "Fungsi teori-bilangan $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$: beberapa bilangan asli masuk, satu bilangan asli keluar.",
+            "nextId": "t4",
+            "insight": "Tepat. Inilah jenis fungsi yang dipelajari sepanjang bab Fungsi Rekursif. Banyaknya masukan, $n$, disebut aritas."
+          },
+          {
+            "label": "Fungsi dari bilangan ke pasangan bilangan.",
+            "nextId": "t4",
+            "insight": "Keluaran Si Ruas selalu satu tumpukan, yaitu satu bilangan. Fungsi yang dipelajari adalah $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Penjumlahan, perkalian, dan perpangkatan jelas bisa dihitung. Ciri bersama apa yang menarik dari ketiganya?",
+        "choices": [
+          {
+            "label": "Ketiganya bisa didefinisikan secara rekursif: nilai untuk $y + 1$ ditetapkan dari nilai untuk $y$.",
+            "nextId": "t5",
+            "insight": "Benar. Misalnya, $\\mathrm{exp}(x, 0) = 1$ dan $\\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))$. Karena itu wajar mencoba mendefinisikan fungsi terhitung secara umum lewat definisi rekursif."
+          },
+          {
+            "label": "Ketiganya selalu menghasilkan bilangan genap.",
+            "nextId": "t5",
+            "insight": "Tidak; $2 + 3 = 5$ ganjil. Ciri bersama yang dimaksud naskah adalah bahwa ketiganya bisa didefinisikan secara rekursif, dari nilai pada langkah sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Misalkan $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$, seperti lapis daun pisang yang dilipat Bu Wartini. Berapakah $h(3)$, dan fungsi apakah $h$?",
+        "choices": [
+          {
+            "label": "$h(3) = 8$, sebab $1, 2, 4, 8$; dan $h(x) = 2^x$.",
+            "nextId": "t6",
+            "insight": "Tepat. Dua persamaan yang berhingga menetapkan nilai di setiap bilangan asli. Contoh ini dibahas rinci di topik Rekursi Primitif."
+          },
+          {
+            "label": "$h(3) = 6$, sebab setiap langkah menambah dua.",
+            "nextId": "t6",
+            "insight": "Langkahnya mengalikan dua, bukan menambah dua: $h(1) = 2$, $h(2) = 4$, $h(3) = 8$. Jadi $h(x) = 2^x$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Pola yang menjadi pusat bab ini disebut rekursi primitif. Mengapa ia disebut primitif?",
+        "choices": [
+          {
+            "label": "Karena langkah ke $y + 1$ hanya memakai nilai tepat sebelumnya, $h(\\vec x, y)$; inilah cara rekursi yang paling sederhana.",
+            "nextId": "t7",
+            "insight": "Benar. Primitif berarti paling dasar, bukan kuno. Pola resminya: $h(\\vec x, 0) = f(\\vec x)$ dan $h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))$."
+          },
+          {
+            "label": "Karena ditemukan pada zaman purba.",
+            "nextId": "t7",
+            "insight": "Bukan soal umur. Disebut primitif karena setiap langkah hanya memakai nilai tepat sebelumnya; itulah pola rekursi yang paling sederhana."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini sebuah pertanyaan ya atau tidak: apakah tiga membagi habis dua belas? Bagaimana Si Ruas, yang hanya mengeluarkan bilangan, bisa menjawabnya?",
+        "choices": [
+          {
+            "label": "Lewat fungsi karakteristik: keluarkan 1 bila ya dan 0 bila tidak, seperti kentongan yang dipukul sekali atau diam.",
+            "nextId": "t8",
+            "insight": "Tepat. Dengan fungsi karakteristik $\\chi_R$, pembahasan himpunan dan relasi terhitung masuk ke dalam pembahasan fungsi terhitung. Di sini $\\chi_{\\mid}(3, 12) = 1$."
+          },
+          {
+            "label": "Tidak bisa; pertanyaan ya atau tidak butuh mesin lain.",
+            "nextId": "t8",
+            "insight": "Tak perlu mesin lain. Sepakati saja bahwa 1 berarti ya dan 0 berarti tidak. Itulah fungsi karakteristik, dan dengannya relasi terhitung menjadi soal fungsi terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah relasi $R$ kita sebut terhitung?",
+        "choices": [
+          {
+            "label": "Bila kita bisa menghitung apakah sebuah tupel $\\langle n_1, \\dots, n_k \\rangle$ anggota $R$ atau bukan; dengan kata lain, bila $\\chi_R$ terhitung.",
+            "nextId": "t9",
+            "insight": "Benar. Dengan cara yang sama, relasi rekursif primitif adalah relasi yang fungsi karakteristiknya rekursif primitif, misalnya $n \\mid m$."
+          },
+          {
+            "label": "Bila anggotanya bisa didaftar satu per satu.",
+            "nextId": "t9",
+            "insight": "Itu mirip arti terbilang di bab Ukuran Himpunan, dan setiap himpunan tupel bilangan memang terbilang. Terhitung di sini lebih kuat: keanggotaan setiap tupel harus bisa diputuskan dengan hitungan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah fungsi rekursif primitif sudah mencakup semua fungsi bilangan yang terhitung?",
+        "choices": [
+          {
+            "label": "Belum. Ada fungsi yang jelas terhitung tetapi tidak rekursif primitif.",
+            "nextId": "t10",
+            "insight": "Tepat. Gagasannya diagonal: daftarkan semua fungsi rekursif primitif beraritas satu sebagai $f_0, f_1, \\dots$, lalu $h(x) = f_x(x) + 1$ terhitung tetapi berbeda dari setiap $f_i$. Buktinya di topik Fungsi Tak Rekursif Primitif."
+          },
+          {
+            "label": "Sudah, karena semua fungsi akrab rekursif primitif.",
+            "nextId": "t10",
+            "insight": "Fungsi akrab memang rekursif primitif, tetapi naskah menegaskan bahwa fungsi rekursif primitif bukan satu-satunya fungsi terhitung. Argumen diagonal menunjukkan fungsi terhitung yang lolos dari daftar."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Si Ruas mencari keping bertanda di keranjang tanpa ujung: memeriksa keping 0, 1, 2, dan seterusnya. Apa yang terjadi bila keping itu tidak ada?",
+        "choices": [
+          {
+            "label": "Pencariannya tak pernah berhenti, jadi hitungan itu tak menghasilkan nilai.",
+            "nextId": "t11",
+            "insight": "Benar. Inilah pencarian tak terbatas, cara tambahan yang paling kuat dan paling luas diterima. Ia membawa ke fungsi rekursif parsial, yang boleh tak bernilai pada sebagian masukan."
+          },
+          {
+            "label": "Si Ruas akan mengembalikan 0 sebagai tanda tidak ketemu.",
+            "nextId": "t11",
+            "insight": "Pencarian tak terbatas tidak punya titik henti untuk berkata tidak ketemu, sebab tak ada batas atas. Bila tak ada yang memenuhi, ia mencari selamanya dan tak menghasilkan nilai sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Fungsi rekursif umum bersifat terhitung dan total. Bagaimana hubungannya dengan fungsi rekursif parsial?",
+        "choices": [
+          {
+            "label": "Definisi fungsi rekursif umum mencirikan tepat fungsi rekursif parsial yang kebetulan total.",
+            "nextId": "t12",
+            "insight": "Tepat. Jalan Galih, yang mencari sebebasnya lalu memilih fungsi yang total, dan jalan Pakde Darmo, yang hanya mencari bila pasti berhasil, sampai di himpunan fungsi yang sama."
+          },
+          {
+            "label": "Fungsi rekursif umum lebih banyak, karena namanya umum.",
+            "nextId": "t12",
+            "insight": "Nama umum hanyalah peninggalan sejarah. Naskah menyatakan bahwa fungsi rekursif umum tepat fungsi rekursif parsial yang kebetulan total, tidak lebih dan tidak kurang."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang peta seluruh bab. Untuk membangun teori tentang apa yang bisa dihitung, kita butuh model, dan model ini lahir dari fungsi bilangan $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$. Fungsi yang paling akrab bisa didefinisikan secara rekursif, dan pola rekursi primitif, yang hanya memakai nilai tepat sebelumnya, menjadi pusatnya. Himpunan dan relasi terhitung dibicarakan lewat fungsi karakteristik $\\chi_R$, seperti relasi $n \\mid m$. Rekursi primitif belum mencakup semuanya; pencarian tak terbatas melengkapinya dan memberi fungsi rekursif parsial, sedangkan yang total di antaranya tepat fungsi rekursif umum. Dan fungsi rekursif bisa meniru mesin Turing serta kalkulus lambda, sehingga ia salah satu model komputasi yang diterima. Besok, bila engkau melihat sebatang bambu, ingatlah bahwa batang setinggi apa pun berdiri di atas satu ruas pangkal dan satu aturan tumbuh."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Galih · Bengkel Ruas",
+    "authorHandle": "@galih_siruas",
+    "authorBio": "Kelas sebelas SMK teknik mesin di Temanggung. Merakit lengan robot dari bambu di bengkel Pakde tiap Minggu pasaran. Suka kopi tubruk, sego jagung, dan hitungan yang tumbuh ruas demi ruas.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tadi pagi di Pasar Papringan ada mbak mahasiswi informatika nanya: apa artinya fungsi BISA DIHITUNG? Ternyata jawabannya nyambung banget sama Si Ruas, lengan robot bambuku. Utas soal kenapa bab FUNGSI REKURSIF dimulai dari bilangan:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pertama: sebelum nanya apa yang bisa dihitung, kita butuh MODEL. Kalau cuma bilang 'yang bisa dihitung komputer', komputer yang mana? Teori matematika butuh batas yang tegas.",
+        "formula": "\\text{bahan dasar} + \\text{cara membangun} = \\text{model}",
+        "likes": "341",
+        "reposts": "62",
+        "reply": {
+          "handle": "@pakde_darmo_sepeda",
+          "displayName": "Pakde Darmo",
+          "time": "2 jam lalu",
+          "text": "Sepakati dulu apa artinya menghitung, baru bertengkar soal apa yang bisa dihitung."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Komputer sekarang ngolah simbol. Tapi waktu teorinya lahir, contoh paling khas itu hitungan BILANGAN. Jadi yang dipelajari: fungsi dari beberapa bilangan asli ke satu bilangan asli. Persis Si Ruas: beberapa tumpukan keping masuk, satu tumpukan keluar.",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}",
+        "likes": "287",
+        "reposts": "49"
+      },
+      {
+        "index": 4,
+        "text": "3/ Tambah, kali, pangkat itu punya ciri bersama: bisa didefinisikan REKURSIF. Nilai berikutnya dari nilai sebelumnya. Budheku melipat daun pisang: 1 lapis, 2, 4, 8. Cukup tahu lapis awal dan apa yang dilakukan satu lipatan.",
+        "formula": "h(0) = 1, \\quad h(x + 1) = 2 \\cdot h(x)",
+        "likes": "402",
+        "reposts": "88",
+        "reply": {
+          "handle": "@wartini_segojagung",
+          "displayName": "Bu Wartini",
+          "time": "2 jam lalu",
+          "text": "Gethuk lembek ya minimal delapan lapis, Le. Jangan diajari robotmu bungkus empat lapis."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Pola paling sederhana namanya REKURSI PRIMITIF. Primitif bukan kuno, tapi paling dasar: langkah berikutnya cuma boleh pakai nilai TEPAT sebelumnya. Kayak ruas bambu yang cuma berdiri di atas ruas di bawahnya.",
+        "formula": "h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "likes": "318",
+        "reposts": "57"
+      },
+      {
+        "index": 6,
+        "text": "5/ Terus pertanyaan ya/tidak gimana? Si Ruas cuma bisa keluarin bilangan. Solusinya: FUNGSI KARAKTERISTIK. Ya = 1 (kentongan dipukul sekali), tidak = 0 (diam). Contoh dari buku: 'n membagi habis m' itu relasi rekursif primitif. Tiga dan dua belas: tok. Lima dan dua belas: hening.",
+        "formula": "\\chi_{\\mid}(3, 12) = 1, \\qquad \\chi_{\\mid}(5, 12) = 0",
+        "likes": "455",
+        "reposts": "97",
+        "reply": {
+          "handle": "@dinda_hitung",
+          "displayName": "Dinda",
+          "time": "1 jam lalu",
+          "text": "Jadi soal himpunan dan relasi yang bisa dihitung cukup dibahas lewat fungsi. Halaman tugasku jadi setengah!"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Tapi rekursif primitif BELUM SEMUANYA. Pakde nunjukin trik diagonal pakai buku rakitanku: hitungan baru yang 'lebih satu dari halamannya sendiri' bisa dikerjakan, tapi nggak ada di halaman mana pun. Jadi perlu bahan tambahan.",
+        "formula": "h(x) = f_x(x) + 1",
+        "likes": "377",
+        "reposts": "81"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bahan tambahannya: PENCARIAN TANPA BATAS. Cek 0, 1, 2, ... sampai ketemu. Kalau yang dicari nggak ada, nggak pernah berhenti. Hasilnya FUNGSI REKURSIF PARSIAL. Yang selalu ketemu jawaban = rekursif umum, dan katanya fungsi rekursif bisa niru mesin Turing sama kalkulus lambda. Besok aku mulai dari ruas pangkal: rekursi primitif.",
+        "formula": "\\mu x \\, (x \\cdot x = 9) = 3, \\qquad \\mu x \\, (x \\cdot x = 2) \\text{ tak terdefinisi}",
+        "likes": "529",
+        "reposts": "126"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kebun bambu Ngadiprono.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebelum bertanya apa yang bisa dihitung, sepakati dulu apa artinya menghitung.",
+        "resonance": "Teori komputabilitas dimulai dengan model komputabilitas, supaya klaim tentang apa yang terhitung bisa dibuktikan."
+      },
+      {
+        "number": "02",
+        "text": "Simbol bisa diberi nomor; karena itu, ilmu tentang hitungan boleh mulai dari bilangan.",
+        "resonance": "Teori komputabilitas lahir dari komputasi numerik dan mempelajari fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$."
+      },
+      {
+        "number": "03",
+        "text": "Batang setinggi apa pun berdiri di atas satu ruas pangkal dan satu aturan tumbuh.",
+        "resonance": "Definisi rekursif: nilai di 0 ditetapkan langsung, dan nilai di $y + 1$ dari nilai di $y$; misalnya $h(0) = 1$, $h(x + 1) = 2 \\cdot h(x)$."
+      },
+      {
+        "number": "04",
+        "text": "Yang paling sederhana bukan yang paling lemah: cukup mengingat satu langkah terakhir.",
+        "resonance": "Rekursi primitif hanya memakai nilai tepat sebelumnya, $h(\\vec x, y)$, namun sudah cukup untuk penjumlahan, perkalian, dan perpangkatan."
+      },
+      {
+        "number": "05",
+        "text": "Setiap pertanyaan ya atau tidak adalah hitungan yang menyamar.",
+        "resonance": "Fungsi karakteristik $\\chi_R$ bernilai 1 atau 0, sehingga relasi terhitung tepat relasi yang $\\chi_R$-nya terhitung."
+      },
+      {
+        "number": "06",
+        "text": "Buku resep yang bisa didaftar rapi selalu bolong di halamannya sendiri.",
+        "resonance": "Argumen diagonal: $h(x) = f_x(x) + 1$ terhitung tetapi tidak rekursif primitif."
+      },
+      {
+        "number": "07",
+        "text": "Mencari tanpa batas memberi kekuatan, dan harganya adalah kemungkinan tak pernah menjawab.",
+        "resonance": "Pencarian tak terbatas menghasilkan fungsi rekursif parsial, yang boleh tak bernilai pada sebagian masukan."
+      },
+      {
+        "number": "08",
+        "text": "Jalan hitung bisa berbeda-beda; yang terhitung tetap sama.",
+        "resonance": "Fungsi rekursif bisa mensimulasikan mesin Turing dan kalkulus lambda; fungsi rekursif umum tepat fungsi rekursif parsial yang total."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Keping Bergores Daun",
+    "subtitle": "Catatan batin seorang penjual sego jagung di Pasar Papringan, dari keping pertama yang jatuh ke tampah pagi itu sampai keping bertanda yang kembali ke kantong kebayanya",
+    "paragraphs": [
+      "Dua, tiga, empat, lima, begitu terus dari dulu, keping jatuh ke tampah dan aku tak pernah menghafal berapa tambah berapa, aku cuma tahu yang tadi sudah ada lalu tambah satu, tambah satu lagi, seperti ibu dulu menghitung kelapa yang dipetik, satu, satu lagi, dan anak mahasiswi dari Jogja itu memandangi tanganku seperti memandangi sulap, padahal ini bukan sulap, ini cuma pasar, tiga bungkus empat keping, empat, delapan, dua belas, kenapa harus dikali kalau bisa ditambah, dan daun pisang ini harus dilayukan dulu di atas bara biar tidak sobek, satu lapis, dua, empat, delapan, gethuk lembek minta bungkus tebal, dan anak itu menulis di bukunya cepat sekali, katanya lapis sesudah lipatan adalah dua kali lapis sebelumnya, ya memang begitu, Nduk, dari dulu juga begitu, tidak perlu sekolah tinggi untuk tahu itu.",
+      "Ibu itu tanya dua belas klepon untuk tiga cucu, bisa, empat-empat, untuk lima cucu, tidak bisa rata, ada yang dapat lebih, dan si Galih malah menggantung kentongan di samping robot bambunya, tok kalau bisa, diam kalau tidak, anak itu memang begitu dari kecil, apa saja dijadikan mesin, dulu tutup panci dijadikan roda, sekarang kentongan ronda dijadikan mulut robot, tapi lucu juga, tok untuk tiga, diam untuk lima, lebih cepat dari aku, dan aku ingat Pakde Darmo bilang pencariannya ada ujungnya, tidak perlu mencoba lewat dari dua belas, ya tentu, siapa yang mau membagi dua belas klepon kepada tiga puluh orang, lalu tanganku masuk ke kantong kebaya dan kosong, kosong, keping bergores daun itu, keping pertama waktu pasar ini dibuka, keping yang kuberi tanda dengan ujung pisau, tidak ada.",
+      "Keranjang besar itu penuh ratusan keping, semua sama, cokelat, halus, berbau bambu, dan robot itu mengangkatnya satu per satu, periksa, letakkan, periksa, letakkan, dan aku tak bisa bertanya kapan selesai karena Galih sendiri bilang tidak tahu, begitu ketemu, katanya, dan anak mahasiswi itu berbisik bagaimana kalau tidak ada, dan aku pura-pura tidak dengar, karena kalau tidak ada robot itu akan mencari selamanya, dan aku juga akan mencari selamanya, di keranjang, di tampah, di bawah meja, di dalam ingatan, kapan terakhir kupegang, dan lalu tok, sekali, robot itu berhenti, keping keseratus empat puluh tiga, kata Galih, goresan daun itu masih di sana, kecil dan miring seperti dulu, dan aku memasukkannya kembali ke kantong kebaya, dan pasar mulai sepi, dan aku menghitung semua keping hari ini di kepala, satu, tambah satu, tambah satu lagi."
+    ]
+  },
+  "song": {
+    "title": "Ruas demi Ruas",
+    "artist": "Kelompok Gejog Lesung Kebun Bambu Ngadiprono",
+    "album": "Almanak Fungsi Rekursif · Lagu Pertama",
+    "tempo": "84 BPM · Irama gejog lesung",
+    "keySignature": "D Minor",
+    "coverImage": "/images/mengapa-fungsi-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di kebun bambu,",
+          "Keping pring berpindah ke tampah ibu,",
+          "Bertanya hitung jangan tergesa,",
+          "Pilih dulu model yang kita bisa."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ruas demi ruas, tumbuh dari bawah,",
+          "Langkah berikutnya dari langkah yang sudah,",
+          "Tambah, kali, pangkat, semua sejalan,",
+          "Satu titik awal, satu aturan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kentongan bambu dipukul sekali,",
+          "Itu tandanya jawaban ya di sini,",
+          "Bila kentongan diam tak berbunyi,",
+          "Nol jawabannya, tidak berarti."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Keping bertanda hilang di keranjang,",
+          "Dicari satu-satu, jalannya panjang,",
+          "Bila tak ada, tak pernah berhenti,",
+          "Ada hitungan yang tak menjawab lagi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku resep setebal apa pun,",
+          "Satu hitungan lolos dari daftar yang tersusun,",
+          "Pita, lambang, ruas bambu,",
+          "Jalannya beda, yang terhitung satu."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Ruas demi ruas, dari pangkal ke awan,", "Besok kita rakit dari ruas pertama, pelan-pelan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi gejog lesung, permainan memukul lesung kayu dengan alu bersama-sama yang dulu mengiringi kerja menumbuk padi di desa-desa Jawa. Setiap pemain memukul pola pendek, dan pola itu bertumpuk menjadi irama yang utuh, seperti ruas yang bertumpuk menjadi batang. Bait 1 dibuka oleh satu alu saja, lalu satu alu lagi masuk setiap dua birama, sehingga iramanya tumbuh dari irama sebelumnya. Reff dinyanyikan bersama, ditingkahi kentongan bambu. Bait 2 berhenti sejenak setiap kali kata diam dinyanyikan: kentongan benar-benar tidak dipukul. Bait 3 memakai satu pola alu yang diulang terus tanpa akhir yang jelas, seperti pencarian yang belum tahu kapan selesai. Bridge memperkenalkan suling bambu. Outro kembali ke satu alu, pelan, dan berhenti pada pukulan pertama, seperti ruas pangkal tempat rakitan berikutnya akan dimulai."
+  },
+  "guidedImagery": {
+    "title": "Berjalan di Bawah Rumpun Bambu",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas perlahan. Kita akan berjalan ke kebun bambu Ngadiprono pada Minggu pagi, dan merasakan bagaimana hitungan yang besar tumbuh dari langkah yang kecil, bagaimana pertanyaan dijawab dengan bunyi atau diam, dan bagaimana sebuah pencarian bisa tak berujung.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut di Antara Batang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu melangkah masuk ke kebun bambu yang rimbun. Kabut pagi menggantung di antara batang-batang hijau, dan di kejauhan dua gunung kembar bersandar ke langit. Tanah di bawah kakimu lunak oleh serasah daun bambu. Dengarlah derit batang yang bergesek pelan ditiup angin, dan hiruplah bau kopi serta asap kayu dari lapak-lapak di depan.",
+        "sensoryCue": "Rasakan dinginnya kabut di pipimu dan lunaknya serasah di bawah telapak kaki.",
+        "image": "/images/mengapa-fungsi-rekursif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apa artinya sebuah fungsi bisa dihitung, dan model apa yang kita butuhkan untuk menjawabnya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Meraba Ruas",
+        "durationSeconds": 45,
+        "prompt": "Dekatilah sebatang bambu besar dan letakkan telapak tanganmu di ruas paling bawah. Rasakan buku yang sedikit menonjol. Geser tanganmu ke atas, ke ruas berikutnya, lalu ke ruas sesudahnya. Setiap ruas berdiri di atas ruas sebelumnya. Kau tak perlu melihat ujung batang untuk tahu bagaimana ia tumbuh; cukup tahu ruas pangkal dan bagaimana satu ruas tumbuh dari ruas di bawahnya.",
+        "sensoryCue": "Rasakan permukaan bambu yang halus dan dingin, dan tonjolan buku di setiap sambungan.",
+        "image": "/images/mengapa-fungsi-rekursif/section-ruas.webp",
+        "conceptAnchor": "Definisi rekursif: nilai di 0 ditetapkan langsung, nilai di $y + 1$ dari nilai di $y$; rekursi primitif hanya memakai nilai tepat sebelumnya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Bunyi dan Diam",
+        "durationSeconds": 40,
+        "prompt": "Di ujung kebun tergantung sebuah kentongan bambu kecil. Bayangkan seseorang bertanya kepadamu: bisakah dua belas klepon dibagi rata untuk tiga orang? Jawablah dengan memukul kentongan itu sekali. Tok. Lalu ia bertanya untuk lima orang. Kali ini biarkan tanganmu diam. Dengarkan perbedaan antara satu bunyi dan keheningan.",
+        "sensoryCue": "Dengarkan gema tok yang pendek, lalu keheningan yang terasa sama jelasnya.",
+        "image": "/images/mengapa-fungsi-rekursif/section-kentongan.webp",
+        "conceptAnchor": "Fungsi karakteristik $\\chi_R$: 1 untuk ya, 0 untuk tidak; misalnya $\\chi_{\\mid}(3, 12) = 1$ dan $\\chi_{\\mid}(5, 12) = 0$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lorong Keranjang",
+        "durationSeconds": 50,
+        "prompt": "Sekarang bayangkan deretan keranjang berisi keping bambu yang memanjang di lorong kebun, makin jauh makin kabur menjadi siluet. Kau mencari satu keping bertanda. Angkat satu, periksa, letakkan. Angkat berikutnya. Kau tidak tahu kapan akan menemukannya, dan kau tidak tahu apakah ia ada. Rasakan bedanya mencari di keranjang yang ada ujungnya dengan mencari di lorong yang tak berujung.",
+        "sensoryCue": "Rasakan tanganmu mengangkat dan meletakkan keping, berulang-ulang, dengan irama yang sabar.",
+        "image": "/images/mengapa-fungsi-rekursif/section-cari.webp",
+        "conceptAnchor": "Pencarian tak terbatas: memeriksa 0, 1, 2, dan seterusnya; bila tak ada yang memenuhi, hitungannya tak bernilai, dan fungsinya rekursif parsial."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Keping yang Kembali",
+        "durationSeconds": 35,
+        "prompt": "Akhirnya jarimu menyentuh goresan kecil di sebuah keping. Ketemu. Bayangkan senyum penjual tua yang menerimanya kembali, dan pasar yang perlahan sepi menjelang tengah hari. Duduklah di bangku bambu dan perhatikan tiga cara menghitung di sekitarmu: kepala sang penjual, lengan robot bambu, dan layar laptop. Tiga jalan berbeda, hitungan yang sama. Tariklah napas panjang, lalu buka matamu perlahan.",
+        "sensoryCue": "Rasakan lega di dadamu dan hangatnya cahaya siang yang menembus daun bambu.",
+        "image": "/images/mengapa-fungsi-rekursif/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Fungsi rekursif umum tepat fungsi rekursif parsial yang total, dan fungsi rekursif salah satu model komputasi yang diterima."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang pengantar bab Fungsi Rekursif: dari mengapa teori komputabilitas butuh model dan mengapa ia dimulai dari fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$, arti rekursi primitif dan fungsi karakteristik $\\chi_R$, sampai jebakan antara terhitung dan terbilang, pencarian tak terbatas, fungsi rekursif parsial dan umum, dan kedudukan fungsi rekursif di antara model komputasi lain.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas bab Fungsi Rekursif?",
+        "answer": "Bab ini membangun salah satu model komputasi yang paling penting. Fungsi bilangan dibangun dari beberapa fungsi awal yang sangat sederhana lewat cara-cara yang jelas bisa dijalankan: komposisi, rekursi primitif, dan akhirnya pencarian tak terbatas. Di sepanjang jalan, bab ini juga menunjukkan bagaimana relasi, barisan, dan pohon bisa ditangani lewat bilangan, dan berakhir dengan fungsi rekursif parsial, teorema bentuk normal, dan masalah penghentian."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa teori komputabilitas butuh model lebih dahulu?",
+        "answer": "Karena teori matematika membutuhkan pernyataan yang bisa dibuktikan. Kalimat seperti bisa dihitung oleh komputer bergantung pada komputer tertentu, memori tertentu, dan bahasa tertentu, sehingga batasnya kabur. Model komputabilitas menetapkan dengan tepat bahan dasar dan cara membangun yang sah. Sesudah itu, pertanyaan apakah sebuah fungsi bisa dihitung punya arti yang tegas dan jawaban yang bisa dibuktikan."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa yang dipelajari fungsi bilangan, padahal komputer bekerja dengan simbol?",
+        "answer": "Naskah menjelaskannya secara sejarah: pada awal teori komputabilitas, contoh komputasi yang paling khas adalah komputasi numerik, dan para matematikawan sejak lama tertarik pada fungsi bilangan yang bisa dihitung. Pengayaan: pembatasan ini tidak merugikan, sebab simbol, barisan simbol, dan bahkan pohon bisa disandikan sebagai bilangan, seperti yang akan dilakukan topik Barisan Rekursif dan Pohon Rekursif.",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan definisi rekursif?",
+        "answer": "Definisi yang menetapkan nilai fungsi pada masukan 0 secara langsung, lalu menetapkan nilai pada masukan $y + 1$ dengan memakai nilai pada masukan $y$. Fungsi yang didefinisikan muncul di kedua ruas, tetapi selalu pada masukan yang lebih kecil di ruas kanan. Karena setiap bilangan asli bisa dicapai dari 0 dengan menambah satu berulang kali, definisi seperti ini menetapkan nilai di setiap bilangan asli.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu relasi atau himpunan yang terhitung?",
+        "answer": "Sebuah himpunan bilangan terhitung bila kita bisa menghitung jawaban atas pertanyaan apakah sebuah bilangan anggotanya atau bukan. Sebuah relasi terhitung jika dan hanya jika kita bisa menghitung apakah sebuah tupel $\\langle n_1, \\dots, n_k \\rangle$ anggotanya atau bukan. Lewat fungsi karakteristik, keduanya menjadi soal fungsi terhitung."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathbb{N}^n$ dalam $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$?",
+        "answer": "$\\mathbb{N}^n$ adalah himpunan semua tupel $\\langle x_1, \\dots, x_n \\rangle$ yang setiap anggotanya bilangan asli. Jadi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$ menerima $n$ bilangan asli dan mengembalikan satu bilangan asli. Bilangan $n$ disebut aritas $f$. Ingat bahwa di sini $\\mathbb{N}$ dimulai dari 0.",
+        "formula": "\\mathbb{N}^2 = \\{ \\langle x, y \\rangle : x, y \\in \\mathbb{N} \\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\chi_R$?",
+        "answer": "Dibaca chi R, yaitu fungsi karakteristik relasi $R$. Nilainya 1 pada masukan $\\vec x$ bila $R(\\vec x)$ berlaku, dan 0 bila tidak. Tanda panah di atas $x$ dalam $\\vec x$ menyingkat deretan argumen $x_1, \\dots, x_k$.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $n \\mid m$?",
+        "answer": "Dibaca $n$ membagi habis $m$: ada bilangan asli $z$ dengan $n \\cdot z = m$. Misalnya $3 \\mid 12$ karena $3 \\cdot 4 = 12$, tetapi $5 \\nmid 12$. Naskah memakai relasi ini sebagai contoh relasi rekursif primitif; buktinya, lewat kuantor terbatas, ada di topik Bilangan Prima.",
+        "formula": "\\chi_{\\mid}(3, 12) = 1, \\qquad \\chi_{\\mid}(5, 12) = 0"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang $\\mu x$ yang disebut-sebut untuk pencarian?",
+        "answer": "Lambang ini belum dipakai di naskah pengantar; ia diperkenalkan di topik Fungsi Rekursif Parsial. Secara kasar, $\\mu x \\, R(x, \\vec z)$ adalah $x$ terkecil sehingga $R(x, \\vec z)$ berlaku, dicari dengan memeriksa 0, 1, 2, dan seterusnya, dan tidak terdefinisi bila $x$ seperti itu tidak ada. Definisi resminya lebih teliti, karena juga menangani fungsi yang tak terdefinisi di tengah pencarian.",
+        "formula": "\\mu x \\, (x \\cdot x = 9) = 3"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah terhitung sama dengan terbilang?",
+        "answer": "Tidak. Terbilang, di bab Ukuran Himpunan, berarti anggota himpunan bisa didaftar, atau himpunannya berukuran paling banyak sebesar $\\mathbb{N}$. Terhitung di sini berarti keanggotaannya bisa diputuskan dengan hitungan. Setiap himpunan bilangan asli terbilang, tetapi tidak setiap himpunan bilangan asli terhitung; misalnya, di akhir bab ini kita melihat bahwa masalah penghentian tidak bisa diputuskan oleh fungsi rekursif mana pun."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah primitif berarti kuno atau kurang canggih?",
+        "answer": "Tidak. Primitif berarti paling dasar: dalam definisi $h(\\vec x, y + 1)$ hanya nilai tepat sebelumnya, $h(\\vec x, y)$, yang boleh dipakai. Pola sesederhana ini sudah cukup untuk penjumlahan, perkalian, perpangkatan, dan banyak sekali fungsi lain yang dibahas di bab ini."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah definisi rekursif berputar-putar, karena fungsinya dipakai untuk mendefinisikan dirinya sendiri?",
+        "answer": "Tidak berputar, karena di ruas kanan fungsinya selalu dipakai pada masukan yang lebih kecil, dan nilai pada 0 ditetapkan tanpa menyebut fungsi itu. Ciri khas bilangan asli, bahwa setiap bilangan dicapai dari 0 dengan menambah satu berulang kali, menjamin hanya ada satu fungsi yang memenuhi kedua persamaan. Topik Rekursi Primitif membahas hal ini."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Kalau pencarian tak berhenti, bukankah fungsinya cukup diberi nilai 0 saja?",
+        "answer": "Pencarian tak terbatas tidak tahu kapan harus menyerah, sebab tak ada batas atas yang ditetapkan sebelumnya. Mesin yang menjalankannya tak pernah sampai pada saat untuk berkata tidak ketemu. Karena itu nilainya dibiarkan tak terdefinisi, dan fungsi yang dihasilkan disebut parsial. Bandingkan dengan pencarian terbatas, misalnya untuk memeriksa $n \\mid m$, yang selalu selesai."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan Si Ruas dan kentongannya dengan materi?",
+        "answer": "Si Ruas, lengan robot bambu di Pasar Papringan, menerima beberapa tumpukan keping dan mengembalikan satu tumpukan: itulah fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$. Galih mengajarinya titik awal dan aturan langkah, bukan tabel: itulah definisi rekursif. Kentongan yang dipukul sekali untuk ya dan diam untuk tidak adalah fungsi karakteristik. Dan pencarian keping bertanda di keranjang adalah pencarian tak terbatas."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa bambu dipakai sebagai gambaran rekursi?",
+        "answer": "Karena bambu tumbuh ruas demi ruas, dan setiap ruas berdiri di atas ruas tepat di bawahnya. Bila kita tahu ruas pangkal dan aturan satu ruas tumbuh dari ruas sebelumnya, kita tahu seluruh batang, setinggi apa pun. Itulah bentuk rekursi primitif: nilai di 0, dan nilai di $y + 1$ dari nilai di $y$. Analogi ini tentu tidak sempurna, sebab bambu nyata berhenti tumbuh, sedangkan bilangan asli tak berujung."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa fungsi rekursif primitif tidak mencakup semua fungsi terhitung?",
+        "answer": "Gagasannya, yang dibuktikan di topik Fungsi Tak Rekursif Primitif, adalah argumen diagonal. Semua fungsi rekursif primitif beraritas satu bisa didaftar sebagai $f_0, f_1, \\dots$ sedemikian rupa sehingga $f_x(y)$ bisa dihitung dari $x$ dan $y$. Maka $h(x) = f_x(x) + 1$ terhitung, tetapi $h(i) \\neq f_i(i)$ untuk setiap $i$, jadi $h$ tak ada dalam daftar. Ada juga contoh yang lebih konkret, seperti fungsi Ackermann.",
+        "formula": "h(x) = f_x(x) + 1"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa argumen diagonal itu tidak menghancurkan fungsi rekursif parsial juga?",
+        "answer": "Pertanyaan bagus, dan naskah membahasnya di topik Fungsi Rekursif Parsial dan Masalah Penghentian Rekursif. Singkatnya, fungsi rekursif parsial juga bisa didaftar, tetapi $f_x(x)$ mungkin tak terdefinisi. Bila $f_x(x)$ tak terdefinisi, $f_x(x) + 1$ pun tak terdefinisi, sehingga fungsi diagonal itu tidak harus berbeda dari $f_x$ di titik $x$. Harga yang dibayar: kita tak bisa selalu tahu apakah sebuah hitungan akan berhenti."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa beda fungsi rekursif, rekursif parsial, dan rekursif umum?",
+        "answer": "Fungsi rekursif parsial dibangun dari fungsi awal dengan komposisi, rekursi primitif, dan pencarian tak terbatas, dan boleh tak bernilai pada sebagian masukan. Fungsi rekursif, atau rekursif total, adalah fungsi rekursif parsial yang kebetulan total. Fungsi rekursif umum memakai pencarian tak terbatas hanya pada fungsi yang dijamin menemukan jawaban. Naskah menyatakan bahwa definisi fungsi rekursif umum mencirikan tepat fungsi rekursif parsial yang total; jadi himpunan fungsi rekursif dan himpunan fungsi rekursif umum sama."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa maksudnya fungsi rekursif bisa mensimulasikan model komputasi lain?",
+        "answer": "Untuk setiap fungsi yang bisa dihitung oleh mesin Turing, kalkulus lambda, atau model lain yang diterima, ada fungsi rekursif yang sama dengannya, dan sebaliknya. Karena itu fungsi rekursif menjadi salah satu dari banyak model komputasi yang diterima. Pengayaan: kesesuaian berbagai model inilah yang menjadi alasan utama orang menerima tesis Church–Turing, yaitu bahwa model-model ini menangkap gagasan intuitif tentang apa yang bisa dihitung."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas di topik berikutnya?",
+        "answer": "Topik Rekursi Primitif. Di sana kita melihat rinci bagaimana dua persamaan menetapkan sebuah fungsi di setiap bilangan asli, bagaimana $h(x) = 2^x$, penjumlahan, dan perkalian didefinisikan dengan cara itu, dan bagaimana pola umum $h(\\vec x, 0) = f(\\vec x)$, $h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))$ dirumuskan dengan fungsi $f$ dan $g$.",
+        "formula": "\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli pengantar bab Fungsi Rekursif: mengapa teori komputabilitas butuh model, mengapa model itu lahir dari fungsi bilangan yang didefinisikan secara rekursif, bagaimana himpunan dan relasi terhitung dibahas lewat fungsi karakteristik, dan mengapa rekursi primitif perlu dilengkapi pencarian tak terbatas. Naskah aslinya hanya tiga paragraf tanpa definisi atau teorema resmi. Sesudahnya ada catatan tambahan yang ditandai: fungsi teori-bilangan, pratinjau definisi rekursif dari topik berikutnya, fungsi karakteristik, contoh membagi habis, perbedaan terhitung dan terbilang, pratinjau argumen diagonal dan pencarian tak terbatas, tesis Church–Turing, catatan sejarah, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar: Model Komputabilitas",
+        "body": "Untuk mengembangkan teori matematika tentang komputabilitas, pertama-tama kita harus mengembangkan sebuah model komputabilitas. Sekarang kita memandang komputabilitas sebagai jenis hal yang dikerjakan komputer, dan komputer bekerja dengan simbol. Tetapi pada awal perkembangan teori-teori komputabilitas, contoh komputasi yang paling khas adalah komputasi numerik. Para matematikawan selalu tertarik pada fungsi teori-bilangan, yaitu fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$, yang dapat dihitung. Maka tidak mengherankan bila pada awal teori komputabilitas, fungsi-fungsi seperti itulah yang dipelajari."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Definisi Rekursif dan Rekursi Primitif",
+        "body": "Contoh fungsi numerik terhitung yang paling akrab, seperti penjumlahan, perkalian, dan perpangkatan (bilangan asli), berbagi satu ciri yang menarik: ketiganya dapat didefinisikan secara rekursif. Karena itu sangat wajar untuk mencoba definisi umum tentang fungsi terhitung berdasarkan definisi-definisi rekursif. Di antara banyak cara yang mungkin untuk mendefinisikan fungsi teori-bilangan secara rekursif, satu pola definisi yang sangat sederhana menjadi pusat di sini: yang disebut rekursi primitif."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Himpunan dan Relasi Terhitung",
+        "body": "Selain fungsi terhitung, kita mungkin tertarik pada himpunan dan relasi terhitung. Sebuah himpunan terhitung bila kita dapat menghitung jawaban atas pertanyaan apakah sebuah bilangan yang diberikan adalah anggota himpunan itu atau bukan, dan sebuah relasi terhitung jika dan hanya jika kita dapat menghitung apakah sebuah tupel $\\langle n_1, \\dots, n_k \\rangle$ adalah anggota relasi itu atau bukan. Dengan memandang fungsi karakteristik sebuah himpunan atau relasi, pembahasan tentang himpunan dan relasi terhitung dapat dimasukkan ke dalam pembahasan tentang fungsi terhitung. Dengan demikian kita juga dapat mendefinisikan relasi rekursif primitif; misalnya, relasi $n$ membagi habis $m$ adalah relasi rekursif primitif."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Melampaui Rekursi Primitif",
+        "body": "Akan tetapi, fungsi rekursif primitif, yaitu fungsi yang dapat didefinisikan hanya dengan rekursi primitif, bukanlah satu-satunya fungsi teori-bilangan yang terhitung. Banyak perumuman rekursi primitif telah dipertimbangkan, tetapi cara tambahan yang paling kuat dan paling luas diterima untuk menghitung fungsi adalah pencarian tak terbatas. Ini membawa ke definisi fungsi rekursif parsial, dan definisi yang terkait membawa ke fungsi rekursif umum. Fungsi rekursif umum bersifat terhitung dan total, dan definisinya mencirikan tepat fungsi-fungsi rekursif parsial yang kebetulan total. Fungsi rekursif dapat mensimulasikan setiap model komputasi lain (mesin Turing, kalkulus lambda, dan sebagainya), sehingga mewakili salah satu dari banyak model komputasi yang diterima."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Fungsi Teori-Bilangan",
+        "tag": "novice",
+        "body": "Fungsi teori-bilangan $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$ menerima $n$ bilangan asli dan mengembalikan satu bilangan asli; $n$ disebut aritas. Di sini $\\mathbb{N} = \\{0, 1, 2, \\dots\\}$ memuat nol. Contoh: $\\mathrm{add}(x, y) = x + y$ dan $\\mathrm{mult}(x, y) = x \\cdot y$ beraritas 2, sedangkan $h(x) = 2^x$ beraritas 1. Fungsi di sini adalah fungsi dalam arti bab Fungsi, bukan program; dua program berbeda bisa menghitung fungsi yang sama.",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Definisi Rekursif 2 Pangkat x",
+        "tag": "novice",
+        "body": "Contoh dari topik Rekursi Primitif. Dua persamaan $h(0) = 1$ dan $h(x + 1) = 2 \\cdot h(x)$ menetapkan $h(1) = 2 \\cdot h(0) = 2$, $h(2) = 2 \\cdot h(1) = 2 \\cdot 2$, $h(3) = 2 \\cdot h(2) = 2 \\cdot 2 \\cdot 2$, dan seterusnya, sehingga $h(x) = 2^x$. Ciri khas bilangan asli, bahwa setiap bilangan dicapai dari 0 dengan menerapkan $+1$ berhingga kali, menjamin hanya ada satu fungsi yang memenuhi kedua persamaan.",
+        "formula": "h(0) = 1, \\qquad h(x + 1) = 2 \\cdot h(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Tambah, Kali, Pangkat secara Rekursif",
+        "tag": "novice",
+        "body": "Ketiga fungsi akrab dalam naskah bisa didefinisikan bertingkat, masing-masing dari yang sebelumnya. Penjumlahan memakai tambah satu: $\\mathrm{add}(x, 0) = x$, $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$. Perkalian memakai penjumlahan: $\\mathrm{mult}(x, 0) = 0$, $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Perpangkatan memakai perkalian: $\\mathrm{exp}(x, 0) = 1$, $\\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))$. Rincian dan bukti resminya ada di topik Rekursi Primitif dan Contoh Fungsi Rekursif Primitif.",
+        "formula": "\\mathrm{exp}(x, 0) = 1, \\qquad \\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Disebut Primitif",
+        "tag": "novice",
+        "body": "Dalam rekursi primitif, nilai $h(\\vec x, y + 1)$ hanya boleh ditetapkan dari nilai tepat sebelumnya, $h(\\vec x, y)$, beserta argumen $\\vec x$ dan $y$. Itulah cara paling sederhana untuk mendefinisikan fungsi pada $\\mathbb{N}$ secara rekursif. Pola resminya memakai fungsi $f$ untuk nilai awal dan $g$ untuk langkah.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))"
+      },
+      {
+        "kind": "defn",
+        "title": "Pratinjau Definisi: Fungsi Karakteristik",
+        "body": "Definisi resmi ini muncul di topik Relasi Rekursif Primitif. Fungsi karakteristik relasi $R(\\vec x)$ adalah fungsi $\\chi_R$ yang bernilai 1 bila $R(\\vec x)$ berlaku dan 0 bila tidak. Relasi $R$ disebut rekursif primitif bila $\\chi_R$ rekursif primitif. Fungsi karakteristik sebuah himpunan bilangan didefinisikan dengan cara yang sama.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Membagi Habis",
+        "tag": "novice",
+        "body": "Relasi $n \\mid m$ berlaku bila ada bilangan asli $z$ dengan $n \\cdot z = m$. Jadi $\\chi_{\\mid}(3, 12) = 1$ karena $3 \\cdot 4 = 12$, dan $\\chi_{\\mid}(5, 12) = 0$. Bila $z$ seperti itu ada, ia tidak lebih besar dari $m$, sehingga pemeriksaannya cukup sampai batas $m$. Topik Bilangan Prima memakai pengamatan ini untuk membuktikan bahwa $n \\mid m$ rekursif primitif, lewat kuantor eksistensial terbatas.",
+        "formula": "n \\mid m \\iff \\text{ada } z \\le m \\text{ dengan } n \\cdot z = m"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Terhitung Bukan Terbilang",
+        "tag": "novice",
+        "body": "Kata terhitung di bab ini berarti bisa dihitung: keanggotaannya bisa diputuskan dengan hitungan. Kata terbilang di bab Ukuran Himpunan berarti anggotanya bisa didaftar. Setiap himpunan bilangan asli terbilang, tetapi ada himpunan bilangan asli yang tidak terhitung; contohnya muncul di akhir bab ini, lewat masalah penghentian."
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Argumen Diagonal",
+        "tag": "novice",
+        "body": "Dari topik Fungsi Tak Rekursif Primitif. Semua fungsi rekursif primitif beraritas satu bisa didaftar sebagai $f_0, f_1, f_2, \\dots$ sedemikian rupa sehingga $g(x, y) = f_x(y)$ terhitung. Maka $h(x) = g(x, x) + 1 = f_x(x) + 1$ juga terhitung. Tetapi untuk setiap $i$, $h(i) \\neq f_i(i)$, jadi $h$ berbeda dari setiap fungsi dalam daftar. Ini versi efektif argumen diagonal Cantor.",
+        "formula": "h(x) = f_x(x) + 1 \\neq f_x(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Pencarian Tak Terbatas",
+        "tag": "novice",
+        "body": "Dari topik Fungsi Rekursif Parsial. Untuk fungsi $f(x, \\vec z)$, $\\mu x \\, f(x, \\vec z)$ adalah $x$ terkecil sehingga $f(0, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada, dan tak terdefinisi bila tidak ada. Untuk relasi, $\\mu x \\, R(x, \\vec z)$ adalah $x$ terkecil yang membuat $R(x, \\vec z)$ berlaku. Prosedurnya: hitung $f(0, \\vec z)$, $f(1, \\vec z)$, $f(2, \\vec z)$, dan seterusnya, sampai muncul nilai 0.",
+        "formula": "\\mu x \\, (x \\cdot x = 9) = 3, \\qquad \\mu x \\, (x \\cdot x = 2) \\text{ tak terdefinisi}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Parsial, Total, dan Umum",
+        "tag": "novice",
+        "body": "Fungsi rekursif parsial adalah himpunan terkecil fungsi parsial yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Fungsi rekursif adalah fungsi rekursif parsial yang total. Fungsi rekursif umum memakai pencarian tak terbatas hanya pada fungsi reguler, yaitu fungsi yang untuk setiap $\\vec z$ punya $x$ dengan $f(x, \\vec z) = 0$. Kedua himpunan, fungsi rekursif dan fungsi rekursif umum, ternyata sama.",
+        "formula": "\\text{rekursif umum} = \\text{rekursif parsial} \\cap \\text{total}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Tesis Church–Turing",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Fungsi rekursif, mesin Turing, dan kalkulus lambda dirumuskan dengan bahan yang sangat berbeda, tetapi menghasilkan kelas fungsi terhitung yang sama. Kesesuaian ini menjadi alasan utama orang menerima tesis Church–Turing: setiap fungsi yang secara intuitif bisa dihitung dengan prosedur mekanis adalah fungsi rekursif. Tesis ini bukan teorema, sebab salah satu sisinya adalah gagasan intuitif yang tidak punya definisi formal."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan Sejarah: Dari Ackermann sampai Kleene",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Wilhelm Ackermann (1928) memberi fungsi terhitung yang tidak rekursif primitif. Kurt Gödel (1931) memakai kata rekursif untuk fungsi yang kini disebut rekursif primitif; nama rekursif primitif dipopulerkan Rózsa Péter pada 1930-an. Gödel (1934), berangkat dari usulan Jacques Herbrand, merumuskan fungsi rekursif umum. Stephen Kleene (1936) memakai operator $\\mu$ dan membuktikan teorema bentuk normal. Pada tahun yang sama Alonzo Church dan Alan Turing merumuskan kalkulus lambda dan mesin Turing.",
+        "formula": "1928 \\to 1931 \\to 1934 \\to 1936"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Merunut Perpangkatan",
+        "body": "Dengan $\\mathrm{exp}(x, 0) = 1$ dan $\\mathrm{exp}(x, y + 1) = \\mathrm{mult}(x, \\mathrm{exp}(x, y))$, runutlah $\\mathrm{exp}(3, 3)$ langkah demi langkah. Kunci: $\\mathrm{exp}(3, 0) = 1$, $\\mathrm{exp}(3, 1) = 3$, $\\mathrm{exp}(3, 2) = 9$, $\\mathrm{exp}(3, 3) = 27$.",
+        "formula": "\\mathrm{exp}(3, 3) = 3 \\cdot 3 \\cdot 3 \\cdot 1 = 27"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Fungsi Karakteristik Bilangan Genap",
+        "body": "Misalkan $E$ himpunan bilangan genap. Tuliskan $\\chi_E(0)$, $\\chi_E(1)$, $\\chi_E(2)$, dan $\\chi_E(7)$. Lalu periksa bahwa $\\chi_E(0) = 1$ dan $\\chi_E(x + 1) = 1 - \\chi_E(x)$ menetapkan fungsi yang sama. Kunci: $1, 0, 1, 0$; dan karena nilainya hanya 0 atau 1, pengurangan $1 - \\chi_E(x)$ tak pernah negatif, sehingga aturan itu menukar 1 dan 0 di setiap langkah.",
+        "formula": "\\chi_E(0) = 1, \\qquad \\chi_E(x + 1) = 1 - \\chi_E(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Pencarian yang Menemukan dan yang Tidak",
+        "body": "Untuk setiap syarat berikut, tentukan apakah pencarian $x = 0, 1, 2, \\dots$ berhenti, dan bila berhenti, di mana: (a) $x \\cdot x = 16$; (b) $x + x = 7$; (c) $3 \\mid x$ dan $x > 10$. Kunci: (a) berhenti di $x = 4$; (b) tak pernah berhenti, sebab $x + x$ selalu genap; (c) berhenti di $x = 12$.",
+        "formula": "\\mu x \\, (x \\cdot x = 16) = 4, \\qquad \\mu x \\, (3 \\mid x \\land x > 10) = 12"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Pasar Papringan di Ngadiprono",
+        "tag": "novice",
+        "body": "Si Ruas, lengan robot bambu Galih, menerima beberapa tumpukan keping pring dan mengembalikan satu tumpukan, seperti fungsi $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$. Bu Wartini menjumlah keping satu per satu dan melipat daun pisang menjadi 1, 2, 4, 8 lapis, seperti definisi rekursif $\\mathrm{add}$ dan $h(x) = 2^x$. Kentongan yang dipukul sekali atau diam adalah fungsi karakteristik, dan $\\chi_{\\mid}(3, 12) = 1$, $\\chi_{\\mid}(5, 12) = 0$ untuk klepon dan cucu. Buku rakitan Galih yang bolong di halamannya sendiri adalah argumen diagonal. Pencarian keping bertanda di keranjang adalah pencarian tak terbatas, dan kepala Bu Wartini, Si Ruas, serta laptop Dinda adalah model-model komputasi yang menghitung hal yang sama.",
+        "formula": "h(0) = 1, \\quad h(x + 1) = 2 \\cdot h(x); \\qquad \\chi_{\\mid}(3, 12) = 1"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Introduction}\n\nIn order to develop a mathematical theory of computability, one has to,\nfirst of all, develop a \\emph{model} of computability.  We now think of\ncomputability as the kind of thing that computers do, and computers\nwork with symbols.  But at the beginning of the development of\ntheories of computability, the paradigmatic example of computation was\n\\emph{numerical} computation.  Mathematicians were always interested\nin number-theoretic functions, i.e., functions $f\\colon \\Nat^n \\to\n\\Nat$ that can be computed. So it is not surprising that at the\nbeginning of the theory of computability, it was such functions that\nwere studied.  The most familiar examples of computable numerical\nfunctions, such as addition, multiplication, exponentiation (of\nnatural numbers) share an interesting feature: they can be defined\n\\emph{recursively}.  It is thus quite natural to attempt a general\ndefinition of \\emph{computable function} on the basis of recursive\ndefinitions.  Among the many possible ways to define number-theoretic\nfunctions recursively, one particularly simple pattern of definition\nhere becomes central: so-called \\emph{primitive recursion}.\n\nIn addition to computable functions, we might be interested in\ncomputable sets and relations. A set is computable if we can compute\nthe answer to whether or not a given number is !!a{element} of the\nset, and a relation is computable iff we can compute whether or not a\ntuple $\\tuple{n_1, \\dots, n_k}$ is !!a{element} of the relation.  By\nconsidering the \\emph{characteristic function} of a set or relation,\ndiscussion of computable sets and relations can be subsumed under that\nof computable functions.  Thus we can define primitive recursive\nrelations as well, e.g., the relation ``$n$ evenly divides $m$'' is a\nprimitive recursive relation.\n\nPrimitive recursive functions---those that can be defined using just\nprimitive recursion---are not, however, the only computable\nnumber-theoretic functions. Many generalizations of primitive\nrecursion have been considered, but the most powerful and\nwidely-accepted additional way of computing functions is by unbounded\nsearch.  This leads to the definition of \\emph{partial recursive\n  functions}, and a related definition to \\emph{general recursive\n  functions}.  General recursive functions are computable and total,\nand the definition characterizes exactly the partial recursive\nfunctions that happen to be total.  Recursive functions can simulate\nevery other model of computation (Turing machines, lambda calculus,\netc.) and so represent one of the many accepted models of computation.",
+    "sourceExcerpts": [
+      {
+        "heading": "A Model of Computability",
+        "text": "To develop a mathematical theory of computability, one first needs a model of computability. Computers work with symbols, but at the beginning the paradigmatic example of computation was numerical: number-theoretic functions from tuples of natural numbers to natural numbers.",
+        "formula": "f \\colon \\mathbb{N}^n \\to \\mathbb{N}"
+      },
+      {
+        "heading": "Recursive Definitions",
+        "text": "Addition, multiplication, and exponentiation share a feature: they can be defined recursively. So a general definition of computable function is naturally attempted on the basis of recursive definitions, with primitive recursion as the central, particularly simple pattern."
+      },
+      {
+        "heading": "Computable Sets and Relations",
+        "text": "A set or relation is computable if membership can be computed. Through characteristic functions, computable sets and relations are subsumed under computable functions; for example, the relation of one number evenly dividing another is primitive recursive.",
+        "formula": "\\chi_R(\\vec x) \\in \\{0, 1\\}"
+      },
+      {
+        "heading": "Beyond Primitive Recursion",
+        "text": "Primitive recursive functions are not the only computable functions. Adding unbounded search yields the partial recursive functions; the general recursive functions are exactly the partial recursive functions that are total. Recursive functions can simulate every other model of computation, such as Turing machines and lambda calculus."
+      }
+    ]
+  }
+}

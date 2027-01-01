@@ -1,0 +1,1392 @@
+{
+  "sectionId": "cmp-rec-bmi",
+  "slug": "minimisasi-terbatas",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Kursi Kosong Sebelum Ujung Gerbong",
+  "originalTitle": "Bounded Minimization",
+  "texPath": "content/computability/recursive-functions/bounded-minimization.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/bounded-minimization.tex",
+  "concepts": [
+    {
+      "id": "bmi-terkecil",
+      "kind": "Penjelasan",
+      "label": "Bilangan Terkecil yang Memenuhi",
+      "formula": "\\text{bilangan terkecil } z \\text{ sehingga } P(z)",
+      "summary": "Sering kali berguna mendefinisikan sebuah fungsi sebagai bilangan terkecil yang memenuhi suatu sifat atau relasi $P$. Bila $P$ terputuskan, fungsi itu bisa dihitung dengan mencoba semua bilangan yang mungkin, $0, 1, 2, \\dots$, sampai ditemukan yang terkecil yang memenuhi $P$.",
+      "connectionNote": "Penumpang yang naik paling akhir di Stasiun Garongkong ingin duduk sedekat mungkin dengan pintu. Kursi kosong yang paling dekat pintu adalah kursi kosong dengan nomor terkecil."
+    },
+    {
+      "id": "bmi-tanpa-batas",
+      "kind": "Penjelasan",
+      "label": "Pencarian Tanpa Batas",
+      "formula": "P(0)?\\; P(1)?\\; P(2)?\\; \\dots \\quad (\\text{bisa tak pernah berhenti})",
+      "summary": "Pencarian tanpa batas seperti itu membawa kita keluar dari ranah fungsi rekursif primitif. Bila tak ada bilangan yang memenuhi $P$, pencarian tak pernah selesai, padahal setiap fungsi rekursif primitif selalu memberi nilai. Pencarian tanpa batas baru akan dipakai di topik fungsi rekursif parsial, sebagai bahan tambahan.",
+      "connectionNote": "Program pertama La Sappa disuruh mencari kursi kosong sampai ketemu. Di gerbong yang penuh, robot itu terus berjalan melewati ujung gerbong, menyusuri peron, dan berhenti hanya karena tertahan sepur badug."
+    },
+    {
+      "id": "bmi-batas",
+      "kind": "Penjelasan",
+      "label": "Batas yang Diberikan dari Luar",
+      "formula": "R(x, 0)?\\; R(x, 1)?\\; \\dots\\; R(x, y - 1)?",
+      "summary": "Tetapi bila kita hanya mencari bilangan terkecil yang kurang dari sebuah batas yang diberikan secara terpisah, kita tetap berada di ranah rekursif primitif. Untuk relasi rekursif primitif $R(x, z)$, fungsi yang memetakan $x$ dan $y$ ke $z < y$ terkecil dengan $R(x, z)$ bisa dihitung dengan menguji $R(x, 0)$, $R(x, 1)$, …, $R(x, y - 1)$. Pertanyaannya: mengapa fungsi itu rekursif primitif?",
+      "connectionNote": "Ambo Sakka memasang aturan baru di kepala La Sappa: periksa kursi nomor 0 sampai 79 saja. Satu gerbong berisi delapan puluh kursi, dan pintu sambungan adalah patoknya."
+    },
+    {
+      "id": "bmi-proposisi",
+      "kind": "Proposisi",
+      "label": "Minimisasi Terbatas Rekursif Primitif",
+      "formula": "m_R(\\vec{x}, y) = \\begin{cases} \\text{$z < y$ terkecil dengan $R(\\vec{x}, z)$} & \\text{bila ada} \\\\ y & \\text{bila tidak ada} \\end{cases}",
+      "summary": "Bila $R(x, z)$ rekursif primitif, maka fungsi $m_R(x, y)$ juga rekursif primitif. Fungsi ini mengembalikan $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$ berlaku, bila ada, dan mengembalikan $y$ bila tidak ada. Di sini $x$ boleh berupa deretan beberapa parameter sekaligus.",
+      "connectionNote": "Jawaban La Sappa selalu satu bilangan. Bila ada kursi kosong di antara 0 sampai 79, ia menyebut nomor yang terkecil. Bila tak ada, ia menyebut 80, yaitu batas itu sendiri, dan lampunya berubah merah."
+    },
+    {
+      "id": "bmi-notasi",
+      "kind": "Definisi",
+      "label": "Notasi Minimisasi Terbatas",
+      "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z)",
+      "summary": "Fungsi $m_R$ ditulis $(\\text{min } z < y)\\, R(x, z)$, dibaca “$z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$”. Variabel $z$ adalah variabel pencarian, $y$ adalah batasnya, dan $x$ adalah parameter yang ikut dibawa.",
+      "connectionNote": "Pada papan tulis kecil di bengkel rel, Dila menulis: kursi kosong pertama di gerbong g = (min z < 80) Kosong(g, z)."
+    },
+    {
+      "id": "bmi-nol",
+      "kind": "Penjelasan",
+      "label": "Batas Nol: Tak Ada Calon",
+      "formula": "m_R(\\vec{x}, 0) = 0",
+      "summary": "Tidak mungkin ada $z < 0$ yang memenuhi $R(x, z)$, sebab tidak ada $z < 0$ sama sekali. Jadi $m_R(x, 0) = 0$: tak ada yang ditemukan, dan nilainya sama dengan batasnya, yaitu $0$.",
+      "connectionNote": "Gerbong tanpa kursi, misalnya gerbong bagasi, tidak perlu diperiksa sama sekali. Jawaban La Sappa langsung 0, dan 0 di sini berarti “tak ada”."
+    },
+    {
+      "id": "bmi-tiga-kasus",
+      "kind": "Penjelasan",
+      "label": "Tiga Kasus untuk Batas y + 1",
+      "formula": "m_R(\\vec{x}, y + 1) = \\begin{cases} m_R(\\vec{x}, y) & \\text{ada $z < y$ dengan $R(\\vec{x}, z)$} \\\\ y & \\text{tak ada $z < y$, tetapi $R(\\vec{x}, y)$} \\\\ y + 1 & \\text{tak ada $z < y + 1$} \\end{cases}",
+      "summary": "Bila batasnya berbentuk $y + 1$, ada tiga kasus. Pertama, ada $z < y$ dengan $R(x, z)$: maka $m_R(x, y + 1) = m_R(x, y)$. Kedua, tak ada $z < y$ seperti itu, tetapi $R(x, y)$ berlaku: maka $m_R(x, y + 1) = y$. Ketiga, tak ada $z < y + 1$ dengan $R(x, z)$: maka $m_R(x, y + 1) = y + 1$.",
+      "connectionNote": "Setiap kali La Sappa menengok satu kursi lagi, ia hanya punya tiga pilihan: tetap pada temuan lama, mencatat kursi ini sebagai temuan, atau mencatat bahwa sampai sini belum ada yang kosong."
+    },
+    {
+      "id": "bmi-rekursi",
+      "kind": "Penjelasan",
+      "label": "Definisi dengan Rekursi Primitif",
+      "formula": "m_R(\\vec{x}, y + 1) = \\begin{cases} m_R(\\vec{x}, y) & \\text{bila } m_R(\\vec{x}, y) \\neq y \\\\ y & \\text{bila } m_R(\\vec{x}, y) = y \\text{ dan } R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}",
+      "summary": "Tiga kasus itu menjadi definisi rekursi primitif: $m_R(x, 0) = 0$, dan $m_R(x, y + 1)$ bernilai $m_R(x, y)$ bila $m_R(x, y) \\neq y$, bernilai $y$ bila $m_R(x, y) = y$ dan $R(x, y)$, dan bernilai $y + 1$ selain itu. Syarat tiap kasus kini hanya menyebut $x$, $y$, dan nilai sebelumnya.",
+      "connectionNote": "La Sappa tidak perlu mengingat kursi-kursi yang sudah lewat. Cukup satu bilangan di sabak kecil di dadanya, dan bilangan itu diperbarui di depan setiap kursi."
+    },
+    {
+      "id": "bmi-penanda",
+      "kind": "Penjelasan",
+      "label": "Catatan yang Sama dengan Langkah",
+      "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y",
+      "summary": "Kunci buktinya adalah catatan ini: ada $z < y$ sehingga $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$. Bila sudah ada temuan, temuan itu kurang dari $y$; bila belum, nilainya tepat $y$. Karena itu syarat “ada $z < y$” bisa diganti dengan syarat yang hanya membandingkan dua bilangan.",
+      "connectionNote": "Ambo Sakka menunjuk sabak La Sappa: “Kalau angka di sabak sama dengan nomor kursi yang sedang ditengok, artinya belum ketemu. Kalau lebih kecil, artinya sudah.”"
+    },
+    {
+      "id": "bmi-langkah",
+      "kind": "Penjelasan",
+      "label": "Fungsi Langkah yang Rekursif Primitif (Pelengkap)",
+      "formula": "h(\\vec{x}, y, w) = \\begin{cases} w & \\text{bila } w \\neq y \\\\ y & \\text{bila } w = y \\land R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}",
+      "summary": "Pelengkap bukti. Rekursi primitif menuntut bentuk $m_R(x, y + 1) = h(x, y, m_R(x, y))$ dengan $h$ rekursif primitif. Di sini $h(x, y, w)$ didefinisikan per kasus dari relasi $w \\neq y$ dan $w = y \\land R(x, y)$, keduanya rekursif primitif karena relasi rekursif primitif tertutup terhadap operasi Boolean. Definisi per kasus dari relasi rekursif primitif menghasilkan fungsi rekursif primitif, jadi $h$ rekursif primitif, dan begitu pula $m_R$.",
+      "connectionNote": "Di depan setiap kursi La Sappa hanya melihat tiga hal: nomor kursi itu, apakah kursinya kosong, dan angka di sabaknya. Dari tiga hal itu ia menulis angka baru."
+    },
+    {
+      "id": "bmi-jejak",
+      "kind": "Contoh",
+      "label": "Jejak La Sappa di Gerbong Kecil",
+      "formula": "\\text{kosong: kursi } 3, 4 \\;\\Longrightarrow\\; w: 0, 1, 2, 3, 3, 3, 3 \\;\\Longrightarrow\\; m_R(g, 6) = 3",
+      "summary": "Contoh pelengkap. Ambil gerbong kecil dengan enam kursi, $0$ sampai $5$, dan hanya kursi $3$ dan $4$ yang kosong. Catatan La Sappa berturut-turut $0, 1, 2, 3, 3, 3, 3$ untuk batas $0$ sampai $6$, jadi $m_R(g, 6) = 3$. Bila semua kursi terisi, catatannya $0, 1, 2, 3, 4, 5, 6$, dan jawabannya $6$, yaitu batasnya.",
+      "connectionNote": "Dila menguji La Sappa di gerbong latihan berkursi enam yang diparkir di sepur simpan, sambil Ical, sepupunya, duduk di kursi-kursi yang ditunjuk."
+    },
+    {
+      "id": "bmi-akar",
+      "kind": "Contoh",
+      "label": "Akar Kuadrat Bilangan Bulat (Pengayaan)",
+      "formula": "\\lfloor \\sqrt{x} \\rfloor = (\\min z < x + 1)\\; \\bigl((z + 1) \\cdot (z + 1) > x\\bigr)",
+      "summary": "Pengayaan di luar naskah. Bagian bulat akar kuadrat $x$ adalah $z$ terkecil dengan $(z + 1) \\cdot (z + 1) > x$. Calon seperti itu selalu ada di antara $0, 1, \\dots, x$, sebab $(x + 1) \\cdot (x + 1) > x$. Karena relasi $(z + 1) \\cdot (z + 1) > x$ rekursif primitif, fungsi akar bulat juga rekursif primitif. Misalnya untuk $x = 10$, calon $0, 1, 2$ gagal dan $3$ berhasil, jadi hasilnya $3$.",
+      "connectionNote": "Ambo Sakka ingin tahu sisi terpanjang tambak persegi yang muat di lahan sepuluh petak bibit. Dila menjawabnya dengan pencarian terbatas di papan tulis bengkel: tiga kali tiga."
+    },
+    {
+      "id": "bmi-varian",
+      "kind": "Latihan",
+      "label": "Varian yang Bernilai Nol bila Tak Ada",
+      "formula": "m'_R(\\vec{x}, y) = \\begin{cases} \\text{$z < y$ terkecil dengan $R(\\vec{x}, z)$} & \\text{bila ada} \\\\ 0 & \\text{bila tidak ada} \\end{cases}",
+      "summary": "Soal dari naskah: misalkan $R(x, z)$ rekursif primitif. Definisikan fungsi $m_R'(x, y)$ yang mengembalikan $z$ terkecil yang kurang dari $y$ dengan $R(x, z)$, bila ada, dan $0$ bila tidak ada, dengan rekursi primitif dari $\\chi_R$. Petunjuk: simpan temuan sementara, dan periksa dengan $\\chi_R$ apakah temuan itu memang memenuhi $R$.",
+      "connectionNote": "Bu Hasnah, kepala stasiun, ingin papan informasi lama tetap dipakai, dan papan itu hanya mengenal angka 0 untuk “tak ada”. Dila harus menulis ulang program La Sappa tanpa merusak artinya."
+    },
+    {
+      "id": "bmi-batas-fungsi",
+      "kind": "Penjelasan",
+      "label": "Batas Kurang-Sama dan Batas Berupa Fungsi",
+      "formula": "(\\min z \\le y)\\, R(\\vec{x}, z) = m_R(\\vec{x}, y + 1), \\qquad (\\min z < b(\\vec{x}))\\, R(\\vec{x}, z) = m_R(\\vec{x}, b(\\vec{x}))",
+      "summary": "Pelengkap. Batas berbentuk $z \\le y$ sama saja dengan $z < y + 1$. Batasnya juga boleh berupa fungsi rekursif primitif $b(x)$ dari parameter, sebab $m_R(x, b(x))$ diperoleh lewat komposisi. Topik-topik berikutnya memakai ini: bilangan prima berikutnya sesudah $x$ dicari di bawah batas $x! + 1$, dan panjang sebuah sandi barisan dicari di bawah sandi itu sendiri.",
+      "connectionNote": "Untuk kereta yang gerbongnya bisa ditambah, batas La Sappa bukan lagi angka tetap 80, melainkan 80 kali banyaknya gerbong yang dirangkai malam itu."
+    },
+    {
+      "id": "bmi-kuantor",
+      "kind": "Penjelasan",
+      "label": "Kuantor Terbatas dari Minimisasi (Pengayaan)",
+      "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y, \\qquad (\\forall z < y)\\, R(\\vec{x}, z) \\iff m_{\\lnot R}(\\vec{x}, y) = y",
+      "summary": "Pengayaan. Catatan kunci naskah juga bisa dibaca terbalik: dari minimisasi terbatas kita langsung mendapat kuantor terbatas. “Ada $z < y$ dengan $R$” berarti pencarian $R$ berhasil sebelum patok. “Semua $z < y$ memenuhi $R$” berarti pencarian sebuah calon yang gagal memenuhi $R$ tidak berhasil sebelum patok.",
+      "connectionNote": "Bu Hasnah hanya perlu tahu apakah masih ada kursi kosong. Dila cukup melihat apakah lampu La Sappa merah di ujung gerbong."
+    },
+    {
+      "id": "bmi-latihan",
+      "kind": "Latihan",
+      "label": "Latihan Mandiri: Menghitung Minimisasi Terbatas",
+      "formula": "(\\min z < 5)\\,(z \\cdot z \\ge 7) = \\;?\\qquad (\\min z < 3)\\,(z \\cdot z \\ge 7) = \\;?\\qquad (\\min z < 10)\\,(z + z = 7) = \\;?",
+      "summary": "Latihan pelengkap. Hitung $(\\text{min } z < 5)\\, (z \\cdot z \\ge 7)$, lalu $(\\text{min } z < 3)\\, (z \\cdot z \\ge 7)$, lalu $(\\text{min } z < 10)\\, (z + z = 7)$. Tuliskan juga jejak catatan untuk soal pertama. Jawaban: $3$; $3$, yaitu batasnya, karena tak ada calon di bawah $3$ yang berhasil; dan $10$, batasnya, karena $z + z$ selalu genap. Jejak soal pertama: $0, 1, 2, 3, 3, 3$.",
+      "connectionNote": "Ical diberi tiga soal oleh kakaknya sambil menunggu kereta, dan ia menjawab yang ketiga lebih dulu: “Sepuluh, Kak. Dua kali apa pun tak pernah tujuh.”"
+    },
+    {
+      "id": "bmi-barru",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Stasiun Garongkong, Barru",
+      "formula": "R(g, z) = \\text{“kursi } z \\text{ di gerbong } g \\text{ kosong”}, \\quad y = 80, \\quad m_R(g, 80) \\in \\{0, 1, \\dots, 80\\}",
+      "summary": "Di Stasiun Garongkong, Kabupaten Barru, di pesisir Selat Makassar, Nurul Fadhilah atau Dila, mahasiswi informatika yang magang di bengkel perawatan kereta, memprogram La Sappa, robot pemeriksa kursi berangka kayu bitti. Ambo Sakka, teknisi senior bekas nelayan, mengajarinya memasang batas. Nene' Saripa, neneknya yang berjualan barongko di peron, mendongeng tentang kepiting yang mencari lubang di pematang tambak.",
+      "connectionNote": "Di sana ada peron yang menghadap tambak bandeng, rumah-rumah panggung Bugis di balik rel, kereta sore yang menunggu berangkat, dan bengkel kecil tempat La Sappa dirakit."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 09",
+    "headline": "Cari yang Terkecil, Tapi Jangan Lewat Patok",
+    "subheadline": "Kursi kosong yang paling dekat pintu adalah kursi kosong bernomor terkecil. Mencarinya tanpa batas bisa tak pernah selesai; mencarinya hanya sampai ujung gerbong selalu selesai. Di Stasiun Garongkong, Barru, seorang mahasiswi informatika memprogram robot pemeriksa kursi dari bengkel rel, seorang teknisi tua bekas nelayan mengajarinya memasang patok, dan seorang nenek penjual barongko mendongeng tentang kepiting yang mencari lubang. Bersama mereka kamu akan bisa mencari bilangan terkecil yang memenuhi sebuah syarat di bawah batas yang diberikan, menjawab dengan batas itu sendiri bila tak ada yang memenuhi, dan membuktikan bahwa pencarian seperti ini tetap rekursif primitif karena cukup satu catatan yang diperbarui langkah demi langkah.",
+    "heroImage": "/images/minimisasi-terbatas/hero.webp",
+    "takeaways": [
+      {
+        "title": "Yang terkecil, dengan mencoba",
+        "detail": "Bila sifat $P$ terputuskan, bilangan terkecil yang memenuhi $P$ bisa dicari dengan menguji $0, 1, 2, \\dots$ berurutan. Tetapi tanpa batas, pencarian itu bisa tak pernah berhenti, dan membawa kita keluar dari ranah rekursif primitif."
+      },
+      {
+        "title": "Batas menyelamatkan",
+        "detail": "Bila pencarian dibatasi oleh bilangan $y$ yang diberikan dari luar, kita cukup menguji $R(x, 0), \\dots, R(x, y - 1)$. Pengujian sebanyak itu pasti selesai."
+      },
+      {
+        "title": "Bila tak ada, jawabannya batas",
+        "detail": "Fungsi $m_R(x, y) = (\\text{min } z < y)\\, R(x, z)$ memberi $z < y$ terkecil dengan $R(x, z)$, atau $y$ bila tidak ada. Karena temuan selalu kurang dari $y$, jawaban $y$ tak pernah bisa disangka temuan."
+      },
+      {
+        "title": "Tiga kasus, satu catatan",
+        "detail": "$m_R(x, 0) = 0$. Untuk batas $y + 1$: tetap pada temuan lama, atau mencatat $y$ bila $R(x, y)$ dan belum ada temuan, atau mencatat $y + 1$. Itulah rekursi primitif dengan satu nilai yang dibawa."
+      },
+      {
+        "title": "Catatan sama dengan langkah",
+        "detail": "Ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$. Catatan ini mengubah syarat “sudah ketemu belum” menjadi perbandingan dua bilangan, sehingga fungsi langkahnya rekursif primitif."
+      },
+      {
+        "title": "Alat untuk topik-topik berikutnya",
+        "detail": "Bersama kuantor terbatas, minimisasi terbatas menjadi mesin untuk menunjukkan bahwa banyak fungsi alami rekursif primitif: akar bulat, bilangan prima berikutnya, panjang dan anggota sandi barisan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Bilangan Terkecil, atau Nol",
+      "body": "Pada 1931, di Wina, Kurt Gödel, yang masih berusia pertengahan dua puluhan, menerbitkan makalah tentang kalimat-kalimat yang benar tetapi tak terbuktikan. Untuk sampai ke sana, ia perlu menunjukkan bahwa puluhan fungsi dan relasi tentang bilangan bisa dihitung dengan cara yang sangat sederhana, yang kini kita sebut rekursif primitif. Salah satu alat yang ia pakai berulang-ulang adalah pencarian yang dibatasi: bilangan terkecil, tidak lebih dari suatu batas, yang memenuhi sebuah syarat, dan nol bila tidak ada bilangan seperti itu.\nPencarian tanpa batas datang beberapa tahun kemudian, dengan lambang μ yang dipopulerkan Stephen Kleene, dan ia membuka pintu ke fungsi rekursif parsial yang kelak kita pelajari. Tetapi untuk sementara, batas adalah segalanya. Topik ini menelusuri alat Gödel itu dalam rumusan Open Logic, yang memilih jawaban batas itu sendiri, bukan nol, bila tak ada yang ditemukan. Pilihan kecil itu, seperti akan kita lihat, membuat buktinya rapi. Kita menelusurinya di Stasiun Garongkong, Barru, tempat seorang robot pemeriksa kursi belajar bahwa gerbong selalu punya ujung. Catatan sejarah di paragraf ini adalah pengayaan di luar naskah."
+    },
+    "quickDemo": {
+      "swapLabel": "Ubah isi gerbong: ada kursi kosong ↔ semua kursi terisi",
+      "initialTex": "(\\min z < 80)\\; \\mathrm{Kosong}(g, z) = 37 \\qquad (\\text{kursi } 0 \\text{ sampai } 36 \\text{ terisi, kursi } 37 \\text{ kosong})",
+      "swappedTex": "(\\min z < 80)\\; \\mathrm{Kosong}(g, z) = 80 \\qquad (\\text{tak ada kursi kosong di bawah } 80\\text{: jawabannya batas itu sendiri})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Garongkong",
+        "title": "Kereta Sore di Ujung Rel",
+        "analogy": "Pukul empat sore, Stasiun Garongkong di Kabupaten Barru mulai ramai. Di sebelah barat, tambak-tambak bandeng berkilat memantulkan langit, dan di baliknya Selat Makassar membentang kelabu kebiruan. Di sebelah timur, rumah-rumah panggung Bugis berderet di antara pohon kelapa. Kereta sore sudah merapat di sepur satu. Di bengkel kecil di ujung emplasemen, Dila mengencangkan baut terakhir pada La Sappa, robot pemeriksa kursi berangka kayu bitti, dan Ambo Sakka menyalakan lampu kerja.",
+        "explanation": "Di topik-topik sebelumnya kita merakit fungsi rekursif primitif dari tiga bahan pangkal, yaitu fungsi nol, fungsi penerus, dan fungsi pemilih, dengan dua cara merakit: komposisi dan rekursi primitif. Lalu kita mengenal relasi rekursif primitif, yaitu relasi yang fungsi karakteristiknya $\\chi_R$ rekursif primitif, dan melihat bahwa relasi seperti itu tertutup terhadap tidak, dan, atau, jika-maka, serta kuantor terbatas “untuk semua $z < y$” dan “ada $z < y$”.\nTopik ini menambah satu alat lagi, dan alat ini akan sangat sering dipakai: mencari bilangan terkecil yang memenuhi sebuah relasi, asalkan pencariannya dibatasi. Namanya minimisasi terbatas. Kita akan melihat apa artinya, mengapa batas itu penting, dan mengapa fungsi yang dihasilkannya tetap rekursif primitif.\nContoh berjalannya sebuah robot di Stasiun Garongkong. Tugas La Sappa sederhana: bila seorang penumpang naik paling akhir, robot itu menyusuri gerbong dari pintu dan menyebut kursi kosong yang paling dekat pintu, yaitu kursi kosong dengan nomor terkecil. Sepanjang topik, kursi diberi nomor mulai dari $0$, seperti kebiasaan mesin: kursi dekat pintu adalah kursi $0$. Tugas yang sederhana itu ternyata menyimpan satu pelajaran penting tentang batas.",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z)",
+        "formulaCaption": "Bilangan z terkecil yang kurang dari y sehingga R berlaku, atau y bila tidak ada. Topik ini menunjukkan bahwa fungsi ini rekursif primitif bila R rekursif primitif.",
+        "image": "/images/minimisasi-terbatas/hero.webp",
+        "imageCaption": "Stasiun Garongkong menjelang senja: kereta sore merapat di peron, tambak bandeng dan Selat Makassar di barat, rumah panggung Bugis di timur, dan sebuah robot kecil berangka kayu di pintu bengkel."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Relasi Rekursif Primitif",
+        "title": "Lampu Hijau, Lampu Merah",
+        "analogy": "Di dada La Sappa ada lampu kecil dari kaca kuning yang dibingkai kuningan. Saat robot itu berhenti di depan sebuah kursi, lampunya menyala hijau bila kursi itu kosong dan padam bila terisi. Dila menamai bagian program itu Kosong. “Itu fungsi karakteristik,” katanya kepada Ambo Sakka. “Satu kalau kosong, nol kalau terisi.” Ambo Sakka mengangguk. “Lampu itu cuma menjawab satu kursi. Yang ditanya penumpang lain: kursi mana?”",
+        "explanation": "Mari ingat bekal dari topik relasi rekursif primitif. Sebuah relasi $R(x)$ disebut rekursif primitif bila fungsi karakteristiknya, yaitu fungsi $\\chi_R$ yang bernilai $1$ bila $R(x)$ berlaku dan $0$ bila tidak, rekursif primitif.\nRelasi rekursif primitif tertutup terhadap operasi Boolean: bila $P$ dan $Q$ rekursif primitif, begitu juga $\\lnot P$, $P \\land Q$, $P \\lor Q$, dan $P \\to Q$. Contohnya, fungsi karakteristik $\\lnot P$ adalah $1 ∸ \\chi_P(x)$, dan fungsi karakteristik $P \\land Q$ adalah $\\chi_P(x) \\cdot \\chi_Q(x)$. Relasi $x = y$ dan $x \\le y$ juga rekursif primitif.\nRelasi rekursif primitif juga tertutup terhadap kuantor terbatas $(\\forall z < y)\\, R(x, z)$ dan $(\\exists z < y)\\, R(x, z)$. Dan ada definisi per kasus: bila $g_0, \\dots, g_m$ fungsi rekursif primitif dan $R_0, \\dots, R_{m-1}$ relasi rekursif primitif, fungsi yang bernilai $g_0(x)$ bila $R_0(x)$, bernilai $g_1(x)$ bila $R_1(x)$ dan bukan $R_0(x)$, dan seterusnya, bernilai $g_m(x)$ bila tak satu pun syarat berlaku, juga rekursif primitif.\nPerhatikan apa yang dijawab semua alat itu: ya atau tidak. Kuantor terbatas $(\\exists z < y)\\, R(x, z)$ menjawab apakah ada kursi kosong di antara kursi $0$ sampai $y - 1$. Ia tidak menjawab kursi yang mana. Topik ini mengisi celah itu.",
+        "formula": "\\chi_R(\\vec{x}, z) = \\begin{cases} 1 & \\text{bila } R(\\vec{x}, z) \\\\ 0 & \\text{selain itu} \\end{cases} \\qquad (\\exists z < y)\\, R(\\vec{x}, z) \\text{ menjawab ya/tidak}",
+        "formulaCaption": "Fungsi karakteristik dan kuantor terbatas menjawab ya atau tidak. Minimisasi terbatas menjawab bilangan yang mana."
+      },
+      {
+        "id": "sec-least",
+        "badge": "Gagasan · Yang Terkecil",
+        "title": "Kursi Kosong Paling Dekat Pintu",
+        "analogy": "Seorang ibu menggendong bayi naik tepat ketika peluit berbunyi. Kondektur menoleh ke La Sappa. Robot itu meluncur pelan di lorong gerbong, berhenti sebentar di depan kursi 0, lampunya padam, maju ke kursi 1, padam, kursi 2, padam, kursi 3, menyala hijau. La Sappa berhenti dan mengangkat lengan kayunya ke arah kursi itu. Ibu itu duduk, tiga langkah dari pintu.",
+        "explanation": "Naskah membuka topik ini dengan pengamatan sederhana: sering kali berguna mendefinisikan sebuah fungsi sebagai bilangan terkecil yang memenuhi suatu sifat atau relasi $P$.\nContohnya banyak. Kursi kosong paling dekat pintu adalah kursi kosong dengan nomor terkecil. Bilangan prima berikutnya sesudah $x$ adalah bilangan terkecil yang lebih besar dari $x$ dan prima. Bagian bulat akar kuadrat $x$ adalah bilangan terkecil $z$ dengan $(z + 1) \\cdot (z + 1) > x$. Dalam setiap kasus, fungsinya tidak dirumuskan dengan rumus hitung langsung, melainkan dengan menyebut sifat yang harus dipenuhi jawabannya, lalu meminta yang terkecil.\nBila $P$ terputuskan, artinya untuk setiap bilangan kita bisa menghitung apakah $P$ berlaku atau tidak, fungsi seperti itu bisa dihitung dengan cara yang paling lugas: coba semua bilangan yang mungkin, $0$, $1$, $2$, dan seterusnya, sampai ditemukan bilangan pertama yang memenuhi $P$. Bilangan pertama yang ditemukan dengan cara ini otomatis yang terkecil, sebab semua bilangan yang lebih kecil sudah dicoba dan gagal.\nItulah yang dikerjakan La Sappa: menengok kursi $0$, lalu $1$, lalu $2$, dan berhenti di kursi pertama yang lampunya menyala.",
+        "formula": "\\text{coba } P(0), P(1), P(2), \\dots \\text{ berurutan; berhenti di yang pertama berhasil} \\;\\Longrightarrow\\; \\text{yang terkecil}",
+        "formulaCaption": "Mencoba dari nol ke atas menjamin bahwa yang pertama ditemukan adalah yang terkecil.",
+        "image": "/images/minimisasi-terbatas/section-kursi.webp",
+        "imageCaption": "Robot kecil berangka kayu menyusuri lorong gerbong, lampu di dadanya menyala hijau di depan kursi kosong pertama, sementara kursi-kursi di belakangnya terisi penumpang."
+      },
+      {
+        "id": "sec-unbounded",
+        "badge": "Masalah · Tanpa Batas",
+        "title": "Robot yang Tak Mau Berhenti",
+        "analogy": "Program pertama Dila berbunyi: mulai dari kursi 0, tengok terus sampai menemukan kursi kosong. Pada hari libur panjang, gerbong penuh sesak. La Sappa menengok kursi 0 sampai 79, semuanya padam, lalu terus maju. Ia melewati pintu sambungan, melewati gerbong berikutnya yang juga penuh, keluar di ujung rangkaian, turun ke peron, dan meluncur di sepanjang peron sampai rodanya tertahan sepur badug di ujung rel. Rodanya masih berputar ketika Ambo Sakka datang dan mencabut baterainya.",
+        "explanation": "Cara mencoba $0, 1, 2, \\dots$ punya cacat yang terlihat jelas di gerbong yang penuh: bila tak ada bilangan yang memenuhi $P$, pencariannya tak pernah selesai. Dan bahkan bila pada akhirnya ada yang memenuhi, kita tidak tahu di muka berapa lama harus mencari.\nNaskah menyatakannya singkat: pencarian tanpa batas seperti ini membawa kita keluar dari ranah fungsi rekursif primitif. Naskah tidak membuktikan klaim itu di sini, tetapi kita bisa merasakan alasannya. Fungsi rekursif primitif selalu memberi nilai untuk setiap masukan, sebab rekursi primitif menghitung $f(x, y)$ dalam tepat $y$ langkah yang sudah ditentukan sebelum perhitungan dimulai. Pencarian tanpa batas tidak punya jaminan seperti itu.\nPencarian tanpa batas bukan hal yang terlarang dalam komputabilitas. Justru sebaliknya: di topik fungsi rekursif parsial, kita akan menambahkannya dengan sengaja, dengan lambang μ, untuk mendapatkan kelas fungsi yang lebih luas, termasuk fungsi yang tak terdefinisi pada sebagian masukan. Tetapi itu kelas yang lain. Di ranah rekursif primitif, setiap pencarian harus tahu kapan berhenti.",
+        "formula": "P(0)?\\;\\; P(1)?\\;\\; P(2)?\\;\\; \\cdots \\;\\; P(n)?\\;\\; \\cdots \\qquad (\\text{bila tak ada yang berhasil: tak pernah berhenti})",
+        "formulaCaption": "Pencarian tanpa batas bisa berjalan selamanya. Karena itu ia berada di luar ranah rekursif primitif.",
+        "image": "/images/minimisasi-terbatas/section-tanpa-ujung.webp",
+        "imageCaption": "Dalam mimpi Dila, sebuah kereta langit tanpa ujung melintas di atas laut bintang, dan robot kecil berlampu itu terus menyusuri gerbong demi gerbong tanpa tahu kapan sampai."
+      },
+      {
+        "id": "sec-bound",
+        "badge": "Gagasan · Patok",
+        "title": "Pintu Sambungan sebagai Patok",
+        "analogy": "Ambo Sakka memasang kembali baterai La Sappa sambil bercerita. Waktu muda ia menjaga tambak bandeng milik pamannya di pesisir Barru. “Kalau mencari kepiting di pematang, kau tidak menyusuri pematang sampai ke Parepare,” katanya. “Kau tancapkan patok. Sampai patok itu, kau periksa satu per satu. Kalau tak dapat, ya sudah, kau tahu tak ada.” Malam itu Dila menulis ulang programnya: tengok kursi 0 sampai 79 saja. Pintu sambungan adalah patoknya.",
+        "explanation": "Jalan keluarnya: kita tetap boleh mencari yang terkecil, asalkan hanya di bawah sebuah batas yang diberikan secara terpisah, tidak dicari-cari selama perhitungan. Bila kita hanya peduli pada bilangan terkecil yang kurang dari batas itu, kita tetap berada di ranah rekursif primitif.\nNaskah merumuskannya sedikit lebih umum. Misalkan ada relasi rekursif primitif $R(x, z)$, dengan $x$ sebagai parameter dan $z$ sebagai yang dicari. Perhatikan fungsi yang memetakan $x$ dan $y$ ke $z < y$ terkecil sehingga $R(x, z)$. Fungsi ini juga bisa dihitung, dengan menguji $R(x, 0)$, $R(x, 1)$, …, $R(x, y - 1)$. Pengujiannya paling banyak $y$ kali, dan $y$ diketahui sebelum pencarian dimulai.\nDalam contoh berjalan, parameternya $g$, nomor gerbong, dan relasinya $R(g, z)$: “kursi $z$ di gerbong $g$ kosong”. Batasnya $y = 80$, banyaknya kursi di satu gerbong. Parameter $x$ boleh juga berupa deretan beberapa bilangan sekaligus, misalnya nomor kereta dan nomor gerbong; di rumus, deretan seperti itu ditulis dengan panah di atas $x$.\nNaskah lalu mengajukan pertanyaan yang akan dijawab topik ini: fungsi itu jelas bisa dihitung, tetapi mengapa ia rekursif primitif?",
+        "formula": "\\underbrace{R(\\vec{x}, 0)?\\;\\; R(\\vec{x}, 1)?\\;\\; \\cdots\\;\\; R(\\vec{x}, y - 1)?}_{\\text{paling banyak } y \\text{ pengujian}} \\;\\Big|\\; \\text{patok}",
+        "formulaCaption": "Batas y diberikan dari luar sebelum pencarian dimulai, jadi banyaknya pengujian diketahui di muka.",
+        "image": "/images/minimisasi-terbatas/section-batas.webp",
+        "imageCaption": "Pematang tambak di pesisir Barru menjelang malam: deretan lubang kepiting di tepi pematang, dan sebatang patok bambu berlampu kecil yang menandai sampai mana pencarian boleh berjalan."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Minimisasi Terbatas",
+        "title": "Satu Jawaban untuk Setiap Pertanyaan",
+        "analogy": "Bu Hasnah, kepala stasiun, bertanya kepada Dila apa yang akan dikatakan La Sappa bila gerbongnya penuh. “Ia tetap menjawab satu bilangan, Bu,” kata Dila. “Bilangan 80. Karena kursi hanya bernomor 0 sampai 79, jawaban 80 tidak mungkin berarti sebuah kursi. Artinya: sampai patok, tak ada yang kosong.” Bu Hasnah tersenyum. “Jadi robotmu tak pernah diam. Bagus. Penumpang benci petugas yang diam.”",
+        "explanation": "Inilah proposisi pokok topik ini. Bila $R(x, z)$ rekursif primitif, maka begitu pula fungsi $m_R(x, y)$ yang mengembalikan $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$ berlaku, bila ada, dan mengembalikan $y$ bila tidak ada.\nNaskah menuliskan fungsi $m_R$ sebagai $(\\text{min } z < y)\\, R(x, z)$. Bacaannya: $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$. Huruf $z$ di sini adalah variabel pencarian, mirip variabel terikat pada kuantor: nilainya tidak kita berikan, melainkan dicari.\nPerhatikan dua hal. Pertama, $m_R$ adalah fungsi total: untuk setiap $x$ dan $y$ ia memberi tepat satu bilangan, dan bilangan itu selalu paling besar $y$. Kedua, pilihan jawaban “$y$ bila tidak ada” bukan sembarangan. Setiap temuan sungguhan kurang dari $y$, jadi jawaban $y$ tak pernah tertukar dengan sebuah temuan. Kita akan melihat bahwa pilihan inilah yang membuat buktinya rapi.",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z) = \\begin{cases} \\text{$z < y$ terkecil dengan $R(\\vec{x}, z)$} & \\text{bila ada} \\\\ y & \\text{bila tidak ada} \\end{cases}",
+        "formulaCaption": "Minimisasi terbatas: jawaban selalu ada dan selalu paling besar y. Jawaban y berarti tidak ada yang ditemukan."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Bukti · Batas Nol",
+        "title": "Gerbong Bagasi",
+        "analogy": "Di ujung rangkaian ada gerbong bagasi berisi karung beras dan keranjang bandeng, tanpa satu kursi pun. Ical, sepupu Dila yang berumur sembilan tahun, bertanya apa jawaban La Sappa bila disuruh memeriksa gerbong itu. Dila tertawa. “Ia tak perlu bergerak. Batasnya nol, tak ada kursi yang bisa ditengok. Jawabannya langsung nol, dan nol itu artinya tak ada.”",
+        "explanation": "Bukti naskah adalah definisi dengan rekursi primitif pada batas $y$. Seperti setiap rekursi primitif, kita perlu dua hal: nilai untuk $y = 0$, dan cara mendapatkan nilai untuk $y + 1$ dari nilai untuk $y$.\nKasus $y = 0$ mudah. Tidak mungkin ada $z < 0$ sehingga $R(x, z)$, sebab tidak ada $z < 0$ sama sekali. Jadi tidak ada yang ditemukan, dan menurut definisi jawabannya adalah batasnya: $m_R(x, 0) = 0$.\nDi sini kebetulan bilangan $0$ sekaligus batas dan sekaligus nilai paling kecil, jadi kasus ini tampak sepele. Tetapi ingat artinya: $0$ di sini berarti “tak ada”, persis seperti $80$ berarti “tak ada” di gerbong berkursi delapan puluh.",
+        "formula": "\\{z \\mid z < 0\\} = \\emptyset \\;\\Longrightarrow\\; m_R(\\vec{x}, 0) = 0",
+        "formulaCaption": "Tanpa calon, tak ada temuan, dan jawabannya batas itu sendiri: 0."
+      },
+      {
+        "id": "sec-cases",
+        "badge": "Bukti · Tiga Kasus",
+        "title": "Tiga Pilihan di Depan Setiap Kursi",
+        "analogy": "Ambo Sakka menggambar tiga kotak di papan tulis bengkel. “Setiap kali La Sappa maju satu kursi, cuma ada tiga kemungkinan,” katanya. “Satu: tadi sudah ketemu yang kosong, jadi temuannya tetap. Dua: tadi belum ketemu, dan kursi yang ini kosong, jadi inilah temuannya. Tiga: tadi belum ketemu, dan kursi ini juga terisi, jadi sampai sini masih belum ada.” Dila menyalin ketiga kotak itu ke buku catatannya.",
+        "explanation": "Sekarang kasus batas berbentuk $y + 1$. Batas $y + 1$ berarti calon-calonnya $0, 1, \\dots, y$: semua calon untuk batas $y$, ditambah satu calon baru, yaitu $y$ sendiri. Naskah membedakan tiga kasus.\nKasus pertama: ada $z < y$ dengan $R(x, z)$. Maka yang terkecil di antara $0, \\dots, y$ sama dengan yang terkecil di antara $0, \\dots, y - 1$, sebab calon baru $y$ lebih besar dari temuan yang sudah ada. Jadi $m_R(x, y + 1) = m_R(x, y)$.\nKasus kedua: tidak ada $z < y$ seperti itu, tetapi $R(x, y)$ berlaku. Maka satu-satunya calon yang berhasil di antara $0, \\dots, y$ adalah $y$, dan $m_R(x, y + 1) = y$.\nKasus ketiga: tidak ada $z < y + 1$ dengan $R(x, z)$. Maka tak ada temuan untuk batas $y + 1$, dan jawabannya batas itu: $m_R(x, y + 1) = y + 1$.\nTiga kasus ini saling lepas dan menutup semua kemungkinan: entah sudah ada temuan di bawah $y$, entah belum dan $y$ berhasil, entah belum dan $y$ juga gagal.",
+        "formula": "m_R(\\vec{x}, y + 1) = \\begin{cases} m_R(\\vec{x}, y) & \\text{ada } z < y \\text{ dengan } R(\\vec{x}, z) \\\\ y & \\text{tak ada } z < y \\text{ seperti itu, tetapi } R(\\vec{x}, y) \\\\ y + 1 & \\text{tak ada } z < y + 1 \\text{ dengan } R(\\vec{x}, z) \\end{cases}",
+        "formulaCaption": "Menambah satu calon hanya menghasilkan tiga kemungkinan: temuan lama bertahan, calon baru menjadi temuan, atau tetap tak ada."
+      },
+      {
+        "id": "sec-recursion",
+        "badge": "Bukti · Rekursi Primitif",
+        "title": "Satu Angka di Sabak",
+        "analogy": "La Sappa tidak punya ingatan panjang. Di dadanya hanya ada sabak kecil dari batu tulis, tempat ia menulis satu angka dengan kapur, menghapusnya, dan menulis angka baru. Dila menyebut angka itu catatan. Sebelum menengok kursi pertama, catatannya 0. Di depan setiap kursi, La Sappa membaca catatannya, melihat lampunya, dan menulis catatan baru. Tidak ada daftar kursi yang sudah lewat. Hanya satu angka.",
+        "explanation": "Tiga kasus tadi masih memakai kata-kata seperti “ada $z < y$ dengan $R(x, z)$”. Untuk rekursi primitif, syarat-syarat itu harus diganti dengan sesuatu yang bisa dihitung dari bahan yang tersedia di setiap langkah: parameter $x$, batas $y$, dan nilai sebelumnya $m_R(x, y)$.\nNaskah menggantinya dengan perbandingan antara $m_R(x, y)$ dan $y$. Hasilnya definisi rekursi primitif berikut:\n$m_R(x, 0) = 0$; $m_R(x, y + 1) = m_R(x, y)$ bila $m_R(x, y) \\neq y$; $m_R(x, y + 1) = y$ bila $m_R(x, y) = y$ dan $R(x, y)$; $m_R(x, y + 1) = y + 1$ selain itu.\nInilah yang dikerjakan La Sappa dengan sabaknya. Catatannya adalah $m_R(g, y)$ ketika ia berdiri di depan kursi $y$. Bila catatan tidak sama dengan $y$, ia sudah punya temuan dan tidak menghapusnya. Bila catatan sama dengan $y$ dan lampunya menyala, ia menulis $y$. Bila catatan sama dengan $y$ dan lampunya padam, ia menulis $y + 1$. Setelah kursi terakhir, kursi $79$, catatannya adalah $m_R(g, 80)$: jawabannya.",
+        "formula": "\\begin{aligned} m_R(\\vec{x}, 0) &= 0 \\\\ m_R(\\vec{x}, y + 1) &= \\begin{cases} m_R(\\vec{x}, y) & \\text{bila } m_R(\\vec{x}, y) \\neq y \\\\ y & \\text{bila } m_R(\\vec{x}, y) = y \\text{ dan } R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases} \\end{aligned}",
+        "formulaCaption": "Definisi rekursi primitif dari naskah. Setiap syarat hanya memakai x, y, dan nilai sebelumnya."
+      },
+      {
+        "id": "sec-marker",
+        "badge": "Bukti · Catatan Kunci",
+        "title": "Angka yang Sama dengan Langkah",
+        "analogy": "Dila sempat bingung. “Pak, bagaimana La Sappa tahu sudah ketemu atau belum kalau ia tak menyimpan apa-apa selain satu angka?” Ambo Sakka mengetuk sabak robot itu dengan buku jarinya. “Lihat saja angkanya. Kalau angkanya sama dengan nomor kursi tempat ia berdiri, berarti dari tadi ia terus menulis ‘belum’. Kalau angkanya lebih kecil, berarti dulu ia pernah menulis temuan, dan temuan itu ia bawa terus.”",
+        "explanation": "Naskah menutup bukti dengan satu catatan yang menjadi kuncinya: ada $z < y$ sehingga $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$.\nMengapa benar? Menurut definisi $m_R$, bila ada $z < y$ dengan $R(x, z)$, nilai $m_R(x, y)$ adalah yang terkecil di antara $z$ seperti itu, jadi kurang dari $y$, dan karena itu tidak sama dengan $y$. Bila tidak ada, nilai $m_R(x, y)$ tepat $y$. Dua arah sekaligus terbukti.\nCatatan inilah yang membenarkan penggantian syarat dari tiga kasus ke definisi rekursi primitif. Syarat “ada $z < y$ dengan $R(x, z)$” diganti dengan “$m_R(x, y) \\neq y$”. Syarat “tidak ada $z < y$ seperti itu, tetapi $R(x, y)$” diganti dengan “$m_R(x, y) = y$ dan $R(x, y)$”. Dan sisanya “selain itu”.\nSekarang terlihat mengapa naskah memilih jawaban $y$, bukan $0$, untuk “tak ada”. Dengan jawaban $y$, nilai fungsi itu sendiri sudah memberi tahu apakah pencarian sejauh ini berhasil. Satu angka cukup untuk membawa dua keterangan: apakah sudah ketemu, dan bila sudah, di mana.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y",
+        "formulaCaption": "Catatan yang tidak sama dengan langkah berarti sudah ada temuan. Catatan yang sama dengan langkah berarti belum."
+      },
+      {
+        "id": "sec-step",
+        "badge": "Pelengkap · Mengapa Rekursif Primitif",
+        "title": "Tiga Hal yang Dilihat La Sappa",
+        "analogy": "Untuk laporan magangnya, Dila harus menjelaskan bukan hanya apa yang dikerjakan La Sappa, tetapi mengapa program itu termasuk program yang pasti selesai. Ambo Sakka membaca draf laporannya sambil menyeruput kopi. “Jelaskan saja apa yang ia lihat di depan setiap kursi,” katanya. “Nomor kursi, lampunya, dan angka di sabak. Kalau tiga hal itu cukup, dan cara menimbangnya sederhana, programmu tak bisa tersesat.”",
+        "explanation": "Naskah berhenti setelah menuliskan definisi rekursi primitif. Pelengkap ini menunjukkan langkah yang tersirat: mengapa definisi itu sungguh menghasilkan fungsi rekursif primitif.\nBentuk rekursi primitif menuntut $f(x, 0) = g(x)$ dan $f(x, y + 1) = h(x, y, f(x, y))$, dengan $g$ dan $h$ rekursif primitif. Di sini $g(x) = 0$, fungsi nol, yang rekursif primitif. Fungsi langkah $h$ menerima tiga masukan, $x$, $y$, dan $w$, dengan $w$ menyimbolkan nilai sebelumnya, dan didefinisikan per kasus: $h(x, y, w) = w$ bila $w \\neq y$; $h(x, y, w) = y$ bila $w = y \\land R(x, y)$; $h(x, y, w) = y + 1$ selain itu.\nSyarat-syaratnya rekursif primitif. Relasi $w = y$ rekursif primitif, jadi $w \\neq y$ juga, karena tertutup terhadap negasi. Relasi $R(x, y)$ rekursif primitif menurut anggapan, jadi $w = y \\land R(x, y)$ juga, karena tertutup terhadap konjungsi. Nilai-nilai di tiap kasus, yaitu $w$, $y$, dan $y + 1$, adalah fungsi pemilih dan penerus. Menurut proposisi definisi per kasus dari topik relasi rekursif primitif, $h$ rekursif primitif. Maka $m_R$, yang didefinisikan dari $g$ dan $h$ dengan rekursi primitif, juga rekursif primitif.\nSatu hal kecil lagi: urutan kasus dalam definisi per kasus penting. Kasus kedua hanya berlaku bila kasus pertama tidak berlaku, dan “selain itu” hanya bila keduanya tidak berlaku. Untuk $h$ di atas, kasus pertama dan kedua memang saling lepas, jadi urutannya tidak menimbulkan masalah.",
+        "formula": "h(\\vec{x}, y, w) = \\begin{cases} w & \\text{bila } w \\neq y \\\\ y & \\text{bila } w = y \\land R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases} \\qquad m_R(\\vec{x}, y + 1) = h(\\vec{x}, y, m_R(\\vec{x}, y))",
+        "formulaCaption": "Pelengkap: fungsi langkah h rekursif primitif karena didefinisikan per kasus dari relasi rekursif primitif."
+      },
+      {
+        "id": "sec-trace",
+        "badge": "Contoh · Jejak Catatan",
+        "title": "Gerbong Latihan Berkursi Enam",
+        "analogy": "Di sepur simpan, di belakang bengkel, ada gerbong tua yang dipakai untuk latihan: hanya enam kursi yang masih terpasang. Dila menyuruh Ical duduk di kursi 0, 1, 2, dan 5, lalu menaruh tas di kursi-kursi itu ketika Ical pindah-pindah. Kursi 3 dan 4 dibiarkan kosong. La Sappa diluncurkan dari pintu. Dila mencatat angka di sabak robot itu di depan setiap kursi, dan Ical membacakannya keras-keras.",
+        "explanation": "Contoh pelengkap, untuk melihat definisi rekursi primitif bekerja langkah demi langkah. Relasinya $R(g, z)$: kursi $z$ di gerbong latihan kosong. Kursi $3$ dan $4$ kosong; kursi $0, 1, 2, 5$ terisi. Batasnya $6$.\nMulai dari $m_R(g, 0) = 0$. Di depan kursi $0$: catatan $0$ sama dengan $y = 0$, dan kursi $0$ terisi, jadi masuk kasus “selain itu”, catatan baru $1$. Di depan kursi $1$: catatan $1$ sama dengan $y = 1$, kursi terisi, catatan baru $2$. Di depan kursi $2$: catatan $2 = y$, terisi, catatan baru $3$.\nDi depan kursi $3$: catatan $3$ sama dengan $y = 3$, dan kursi $3$ kosong, jadi masuk kasus kedua: catatan baru $3$. Di depan kursi $4$: catatan $3$ tidak sama dengan $y = 4$, jadi masuk kasus pertama: catatan tetap $3$. Perhatikan bahwa kursi $4$ juga kosong, tetapi tidak menggeser temuan; yang terkecil sudah didapat. Di depan kursi $5$: catatan $3 \\neq 5$, tetap $3$. Jadi $m_R(g, 6) = 3$.\nBandingkan dengan gerbong yang sama tetapi penuh. Catatannya $0, 1, 2, 3, 4, 5, 6$: di setiap kursi catatan sama dengan langkah dan lampunya padam, jadi catatan selalu naik satu. Jawabannya $m_R(g, 6) = 6$, batas itu sendiri.\nSatu hal lagi patut dilihat: $m_R(g, 3) = 3$ pada gerbong pertama. Dengan batas $3$, kursi $3$ tidak termasuk calon, jadi tidak ada temuan. Jawabannya tergantung pada batas, dan memang begitulah seharusnya.",
+        "formula": "\\begin{array}{c|ccccccc} y & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\\\ \\hline \\text{kursi } y \\text{ kosong?} & \\text{tidak} & \\text{tidak} & \\text{tidak} & \\text{ya} & \\text{ya} & \\text{tidak} & \\\\ m_R(g, y) & 0 & 1 & 2 & 3 & 3 & 3 & 3 \\end{array}",
+        "formulaCaption": "Jejak catatan La Sappa: naik satu selama belum ketemu, lalu diam di 3 setelah kursi 3 ternyata kosong."
+      },
+      {
+        "id": "sec-sqrt",
+        "badge": "Contoh · Akar Bulat",
+        "title": "Patok Tambak Persegi",
+        "analogy": "Ambo Sakka masih membantu kerabatnya menata tambak di Mallusetasi. Suatu sore ia bertanya kepada Dila: kalau ada lahan untuk sepuluh petak bibit, berapa sisi terpanjang tambak persegi yang muat, bila setiap petak satu kali satu? Dila tersenyum dan menulis di papan: cari z terkecil yang kotak berikutnya, z tambah satu kuadrat, sudah lebih dari sepuluh. Calon 0, 1, 2 gagal. Calon 3 berhasil. “Tiga, Pak. Tambak tiga kali tiga, sembilan petak.”",
+        "explanation": "Contoh pengayaan di luar naskah, untuk melihat minimisasi terbatas di luar gerbong. Bagian bulat akar kuadrat $x$, ditulis $⌊\\sqrt{x}⌋$, adalah bilangan bulat terbesar $z$ dengan $z \\cdot z \\le x$. Sama saja: ia adalah bilangan terkecil $z$ dengan $(z + 1) \\cdot (z + 1) > x$.\nRelasi $(z + 1) \\cdot (z + 1) > x$ rekursif primitif, sebab perkalian dan penerus rekursif primitif, dan $>$ bisa dibentuk dari $\\le$ dan negasi. Batas yang aman: $z$ seperti itu selalu ada di antara $0, 1, \\dots, x$, sebab $(x + 1) \\cdot (x + 1) > x$. Jadi kita pakai batas $x + 1$ dan menulis $⌊\\sqrt{x}⌋ = (\\text{min } z < x + 1)\\, ((z + 1) \\cdot (z + 1) > x)$.\nKarena batasnya pasti tidak tercapai, jawaban “batas itu sendiri” tak pernah muncul di sini. Kita hanya memakai batas untuk menjamin bahwa pencariannya selesai. Ini pola yang akan sering kamu lihat: pertama, buktikan bahwa jawabannya pasti ada di bawah suatu batas yang bisa dihitung; kedua, pakai minimisasi terbatas dengan batas itu.\nUntuk $x = 10$: $1 \\cdot 1 = 1$, $2 \\cdot 2 = 4$, $3 \\cdot 3 = 9$, semuanya tidak lebih dari $10$, jadi $z = 0, 1, 2$ gagal. $4 \\cdot 4 = 16 > 10$, jadi $z = 3$ berhasil. Hasilnya $⌊\\sqrt{10}⌋ = 3$.",
+        "formula": "\\lfloor \\sqrt{x} \\rfloor = (\\min z < x + 1)\\; \\bigl((z + 1) \\cdot (z + 1) > x\\bigr), \\qquad \\lfloor \\sqrt{10} \\rfloor = 3",
+        "formulaCaption": "Pengayaan: akar kuadrat bilangan bulat sebagai minimisasi terbatas. Batas x + 1 menjamin pencarian selesai."
+      },
+      {
+        "id": "sec-variant",
+        "badge": "Latihan · Varian Nol",
+        "title": "Papan Informasi yang Hanya Kenal Nol",
+        "analogy": "Papan informasi lama di peron Garongkong hanya bisa menampilkan satu angka, dan pemrogramnya dulu memakai 0 untuk “tak ada”. Bu Hasnah meminta La Sappa menyesuaikan diri. Dila keberatan. “Bu, kalau papan menampilkan 0, penumpang tak tahu apakah kursi 0 yang kosong atau tak ada yang kosong.” Bu Hasnah mengangkat bahu. “Kursi 0 ada lampu sendiri di atas pintu. Pokoknya papannya jangan diganti, anggarannya belum turun.”",
+        "explanation": "Naskah menutup topik ini dengan sebuah soal. Misalkan $R(x, z)$ rekursif primitif. Definisikan fungsi $m_R'(x, y)$ yang mengembalikan $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$ berlaku, bila ada, dan $0$ bila tidak ada, dengan rekursi primitif dari $\\chi_R$.\nSebelum mencoba, perhatikan kesulitannya. Pada $m_R'$, jawaban $0$ punya dua arti: “kursi $0$ memenuhi” atau “tak ada yang memenuhi”. Jadi trik catatan dari bukti tadi tidak langsung bisa dipakai: dari nilai $m_R'(x, y)$ saja kita tidak bisa membaca apakah sudah ada temuan. Itulah sebabnya naskah meminta definisi dari $\\chi_R$: kita boleh memeriksa ulang temuan sementara.\nPetunjuk: misalkan $w = m_R'(x, y)$ adalah catatan sejauh ini. Periksa $\\chi_R(x, w)$. Bila $R(x, w)$ berlaku, catatan itu memang sebuah temuan, dan temuan itu dipertahankan. Bila tidak, berarti belum ada temuan di bawah $y$; maka periksa calon baru $y$. Satu kemungkinan jawaban lengkap ada di bagian Pelajari, sebagai pengayaan. Cobalah dulu sendiri.",
+        "formula": "m'_R(\\vec{x}, y) = \\begin{cases} \\text{$z < y$ terkecil dengan $R(\\vec{x}, z)$} & \\text{bila ada} \\\\ 0 & \\text{bila tidak ada} \\end{cases} \\qquad (\\text{definisikan dengan rekursi primitif dari } \\chi_R)",
+        "formulaCaption": "Soal dari naskah. Jawaban 0 di sini bermakna ganda, jadi temuan sementara perlu diperiksa ulang dengan χ_R."
+      },
+      {
+        "id": "sec-bounds",
+        "badge": "Pelengkap · Bentuk Batas",
+        "title": "Batas yang Ikut Bertambah",
+        "analogy": "Menjelang musim mudik, kereta sore dirangkai lebih panjang: kadang dua gerbong penumpang, kadang tiga. Dila tak mau menulis program baru setiap kali. Ia mengubah satu baris: batas La Sappa bukan lagi 80, melainkan 80 kali banyaknya gerbong. “Patoknya ikut pindah,” kata Ambo Sakka, “tapi tetap patok. Dihitung dulu sebelum robotnya jalan.”",
+        "explanation": "Dua catatan pelengkap tentang bentuk batas. Pertama, batas tidak harus berbentuk “kurang dari”. Pencarian $(\\text{min } z \\le y)\\, R(x, z)$ sama saja dengan $(\\text{min } z < y + 1)\\, R(x, z)$, persis seperti naskah mencatat untuk kuantor terbatas bahwa “ada $z \\le y$” sama dengan “ada $z < y + 1$”. Bila tak ada yang memenuhi, jawabannya $y + 1$.\nKedua, batasnya boleh berupa fungsi rekursif primitif dari parameter. Bila $b(x)$ rekursif primitif, maka $(\\text{min } z < b(x))\\, R(x, z)$ adalah $m_R(x, b(x))$, yaitu $m_R$ yang disusun dengan $b$, dan komposisi fungsi rekursif primitif tetap rekursif primitif. Syaratnya hanya satu: batas itu harus bisa dihitung sebelum pencarian dimulai, tidak boleh bergantung pada hasil pencarian.\nTopik-topik berikutnya memakai keduanya. Untuk bilangan prima, naskah mencari bilangan prima berikutnya sesudah $x$ sebagai $(\\text{min } y \\le x! + 1)\\, (y > x \\land \\text{Prime}(y))$, dengan batas dari sebuah hasil Euklides. Untuk barisan, panjang dan anggota sebuah sandi barisan $s$ dicari di bawah batas $s$ sendiri. Dalam semua kasus itu, langkah terpenting adalah alasan mengapa jawabannya pasti ada di bawah batas.",
+        "formula": "(\\min z \\le y)\\, R(\\vec{x}, z) = m_R(\\vec{x}, y + 1), \\qquad (\\min z < b(\\vec{x}))\\, R(\\vec{x}, z) = m_R(\\vec{x}, b(\\vec{x}))",
+        "formulaCaption": "Batas kurang-sama dan batas yang dihitung dari parameter tetap rekursif primitif, lewat penerus dan komposisi."
+      },
+      {
+        "id": "sec-sum",
+        "badge": "Pengayaan · Rumus Hitung",
+        "title": "Menghitung Kursi yang Terlewat",
+        "analogy": "Ical, yang bosan menunggu kereta berangkat, menemukan cara lain. “Kak, aku hitung saja berapa kursi yang dilewati La Sappa sebelum berhenti. Kalau ia melewati tiga kursi, berarti kursi kosongnya nomor tiga.” Dila terdiam sebentar, lalu mengacak rambut sepupunya. “Kau baru saja menemukan rumus lain, Cal.”",
+        "explanation": "Pengayaan di luar naskah. Ada cara lain melihat $m_R$, tanpa tiga kasus. Untuk setiap $u < y$, perhatikan hasil kali $(1 ∸ \\chi_R(x, 0)) \\cdot (1 ∸ \\chi_R(x, 1)) \\cdots (1 ∸ \\chi_R(x, u))$. Setiap faktornya bernilai $1$ bila calon itu gagal dan $0$ bila berhasil, jadi hasil kali ini bernilai $1$ bila semua calon $0, \\dots, u$ gagal, dan $0$ bila ada yang berhasil.\nSekarang jumlahkan hasil-hasil kali itu untuk $u = 0, 1, \\dots, y - 1$. Bila temuan terkecil adalah $k < y$, hasil kali bernilai $1$ tepat untuk $u = 0, \\dots, k - 1$, jadi jumlahnya $k$. Bila tak ada temuan, semua hasil kali bernilai $1$, jadi jumlahnya $y$. Itulah persis $m_R(x, y)$: banyaknya kursi yang dilewati sebelum berhenti.\nJumlah terbatas dan hasil kali terbatas dari fungsi rekursif primitif juga rekursif primitif, dan bisa dibuktikan dengan rekursi primitif yang polanya sama dengan bukti kuantor terbatas. Jadi rumus ini memberi bukti kedua bahwa $m_R$ rekursif primitif. Bukti naskah lebih langsung; rumus ini lebih enak untuk menghitung di kepala.",
+        "formula": "m_R(\\vec{x}, y) = \\sum_{u < y} \\; \\prod_{z \\le u} \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(\\vec{x}, z)\\bigr)",
+        "formulaCaption": "Pengayaan: minimisasi terbatas sama dengan banyaknya calon awal yang gagal berturut-turut."
+      },
+      {
+        "id": "sec-quantifier",
+        "badge": "Pengayaan · Kuantor dari Minimisasi",
+        "title": "Cukup Lihat Warna Lampu di Ujung",
+        "analogy": "Bu Hasnah tidak selalu perlu tahu kursi mana yang kosong. Kadang ia hanya ingin tahu apakah loket boleh menjual satu tiket lagi. “Tak usah sebut nomornya,” katanya kepada Dila. “Bilang saja ada atau tidak.” Dila tertawa. “Cukup lihat lampunya di ujung gerbong, Bu. Kalau merah, jawabannya patok, berarti tak ada. Kalau La Sappa berhenti sebelum ujung, berarti ada.”",
+        "explanation": "Pengayaan di luar naskah. Di topik relasi rekursif primitif, kuantor terbatas dibuktikan rekursif primitif dengan rekursi primitif memakai $\\text{min}$ dan $\\text{max}$. Catatan kunci topik ini memberi jalan kedua: ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$. Jadi relasi $(\\exists z < y)\\, R(x, z)$ diperoleh dari fungsi $m_R$ dan relasi ketaksamaan, keduanya rekursif primitif.\nKuantor universal terbatas juga bisa. “Semua $z < y$ memenuhi $R$” berarti tidak ada $z < y$ yang memenuhi $\\lnot R$, jadi pencarian calon yang gagal tidak menemukan apa pun sebelum patok: $(\\forall z < y)\\, R(x, z)$ jika dan hanya jika minimisasi terbatas untuk relasi $\\lnot R$, dengan batas $y$, bernilai $y$. Relasi $\\lnot R$ rekursif primitif bila $R$ rekursif primitif, jadi minimisasi terbatasnya juga rekursif primitif.\nPerbedaannya hanya pada banyaknya keterangan. Kuantor terbatas menjawab satu bit: ada atau tidak, semua atau tidak. Minimisasi terbatas menjawab lebih banyak: bila ada, di mana yang pertama. Karena itu minimisasi terbatas sering disebut alat yang lebih kuat, walaupun keduanya sama-sama tidak keluar dari ranah rekursif primitif.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y, \\qquad (\\forall z < y)\\, R(\\vec{x}, z) \\iff m_{\\lnot R}(\\vec{x}, y) = y",
+        "formulaCaption": "Pengayaan: kuantor terbatas bisa dibaca dari hasil minimisasi terbatas, dengan membandingkannya dengan patok."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal Sambil Menunggu Kereta",
+        "analogy": "Kereta terlambat dua puluh menit karena menunggu persilangan. Ical mulai gelisah, jadi Dila menulis tiga soal di balik kertas bungkus barongko. Nene' Saripa mengintip dan menggeleng-geleng. “Kecil-kecil sudah dikasih hitungan.” Tetapi Ical sudah menjawab soal ketiga sebelum kakaknya selesai menulis, dan ia benar.",
+        "explanation": "Latihan pelengkap untuk memeriksa pemahamanmu. Kerjakan dulu sebelum membaca jawabannya.\nSoal pertama: hitung $(\\text{min } z < 5)\\, (z \\cdot z \\ge 7)$ dan tuliskan jejak catatannya untuk batas $0$ sampai $5$. Soal kedua: hitung $(\\text{min } z < 3)\\, (z \\cdot z \\ge 7)$. Soal ketiga: hitung $(\\text{min } z < 10)\\, (z + z = 7)$. Soal keempat, dengan parameter: bila $R(x, z)$ berarti $z \\cdot z \\ge x$, hitung $m_R(20, 10)$.\nJawaban. Soal pertama: calon $0, 1, 2$ gagal karena $0, 1, 4$ kurang dari $7$, dan calon $3$ berhasil karena $9 \\ge 7$, jadi hasilnya $3$; jejaknya $0, 1, 2, 3, 3, 3$. Soal kedua: calon $0, 1, 2$ semuanya gagal, jadi hasilnya batasnya, $3$. Perhatikan bahwa soal pertama dan kedua sama-sama menjawab $3$ dengan arti yang berbeda: yang satu temuan, yang lain “tak ada”. Bedanya terbaca dari batasnya. Soal ketiga: $z + z$ selalu genap, jadi tak ada calon yang berhasil, dan hasilnya $10$. Soal keempat: $0, 1, 4, 9, 16$ kurang dari $20$, dan $25 \\ge 20$, jadi $m_R(20, 10) = 5$.",
+        "formula": "(\\min z < 5)\\,(z \\cdot z \\ge 7) = 3, \\quad (\\min z < 3)\\,(z \\cdot z \\ge 7) = 3, \\quad (\\min z < 10)\\,(z + z = 7) = 10, \\quad m_R(20, 10) = 5",
+        "formulaCaption": "Jawaban latihan. Nilai yang sama dengan batas berarti tak ada temuan; nilai yang kurang dari batas adalah temuan."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Kereta Berangkat",
+        "title": "Lampu Merah di Ujung Gerbong",
+        "analogy": "Peluit panjang berbunyi. Kereta sore bergerak pelan meninggalkan Garongkong ke arah selatan, melewati tambak dan rumah panggung yang mulai menyalakan lampu. La Sappa berdiri di peron, lampu dadanya padam, sabaknya bersih. Nene' Saripa melipat daun pisang bekas bungkus barongko. Ambo Sakka menepuk bahu Dila. “Besok,” katanya, “kau ajari robotmu mencari bilangan prima. Patoknya lebih jauh, tapi tetap patok.”",
+        "explanation": "Mari kumpulkan yang sudah kita pelajari. Mendefinisikan fungsi sebagai bilangan terkecil yang memenuhi sebuah sifat terputuskan itu wajar, dan bisa dihitung dengan mencoba $0, 1, 2, \\dots$. Tetapi pencarian tanpa batas membawa kita keluar dari ranah rekursif primitif, sebab tak ada jaminan pencarian itu selesai.\nBila pencarian dibatasi oleh $y$ yang diberikan dari luar, hasilnya, $m_R(x, y) = (\\text{min } z < y)\\, R(x, z)$, rekursif primitif setiap kali $R$ rekursif primitif. Fungsi ini memberi $z < y$ terkecil dengan $R(x, z)$, atau $y$ bila tak ada. Buktinya rekursi primitif pada $y$: $m_R(x, 0) = 0$, dan untuk $y + 1$ ada tiga kasus. Kuncinya catatan bahwa ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$, sehingga satu angka cukup untuk membawa seluruh keadaan pencarian.\nSekarang kamu bisa: mencari bilangan terkecil yang memenuhi syarat di bawah batas yang diberikan; menjawab dengan batas itu sendiri bila tak ada yang memenuhi; menelusuri jejak catatan langkah demi langkah; menjelaskan mengapa pencarian terbatas tetap rekursif primitif sedangkan pencarian tanpa batas tidak dijamin; dan mendefinisikan varian yang bernilai $0$ bila tak ada. Di topik berikutnya, alat ini, bersama kuantor terbatas, akan menunjukkan bahwa relasi “membagi”, sifat prima, dan fungsi bilangan prima ke-$x$ semuanya rekursif primitif.",
+        "formula": "R \\text{ rekursif primitif} \\;\\Longrightarrow\\; (\\min z < y)\\, R(\\vec{x}, z) \\text{ rekursif primitif}",
+        "formulaCaption": "Hasil topik ini: pencarian yang tahu kapan harus berhenti tetap berada di ranah rekursif primitif."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Patok di Ujung Gerbong",
+    "subtitle": "Sebuah cerpen tentang mahasiswi magang yang robot pemeriksa kursinya tak mau berhenti, teknisi tua bekas penjaga tambak yang mengajarinya memasang patok, dan satu angka di sabak kecil yang cukup untuk mengingat seluruh pencarian, di Stasiun Garongkong, Barru",
+    "setting": "Stasiun Garongkong di Kabupaten Barru, Sulawesi Selatan, di jalur kereta Makassar–Parepare yang dibangun bertahap, pada pekan-pekan menjelang libur panjang: peron beratap baja yang menghadap tambak bandeng dan Selat Makassar di barat, deretan rumah panggung Bugis beratap seng dan sirap di antara pohon kelapa di timur, kereta sore dengan gerbong-gerbong berkursi delapan puluh, gerbong bagasi berisi karung beras dan keranjang bandeng, sepur simpan tempat sebuah gerbong tua berkursi enam dipakai untuk latihan, sepur badug di ujung rel, dan bengkel perawatan kecil berdinding seng tempat La Sappa dirakit: robot pemeriksa kursi berangka kayu bitti dengan badan beranyam bambu bermotif walasuji, roda kecil beralur, lengan kayu penunjuk, lampu dada dari kaca kuning berbingkai kuningan, dan sabak batu tulis di dadanya; meja kayu Nene' Saripa di ujung peron dengan barongko berbungkus daun pisang, jalangkote, dan termos kopi; pematang tambak di Mallusetasi dengan lubang-lubang kepiting dan patok bambu; dan, dalam mimpi, sebuah kereta langit tanpa ujung di atas laut bintang",
+    "backgroundImage": "/images/minimisasi-terbatas/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul empat sore, bengkel kecil di ujung emplasemen Stasiun Garongkong berbau oli, serbuk kayu, dan kopi tubruk. Nurul Fadhilah, yang sejak kecil dipanggil Dila, mengencangkan baut terakhir di roda La Sappa. Robot itu setinggi pinggang orang dewasa. Rangkanya dari kayu bitti, kayu keras yang dulu dipakai kakek-kakek Dila untuk gading-gading perahu, dan badannya dibalut anyaman bambu bermotif walasuji, belah ketupat yang biasa menghias pelaminan Bugis. Di dadanya ada lampu kecil dari kaca kuning berbingkai kuningan, dan di bawahnya sebuah sabak batu tulis seukuran telapak tangan. Dila, mahasiswi informatika dari Makassar, sudah tiga bulan magang di bengkel ini. La Sappa adalah proyek magangnya. Namanya dari kata Bugis sappa, mencari.",
+      "Tugas La Sappa sederhana. Kereta sore sering membawa penumpang yang membeli tiket di loket menjelang berangkat, dan kursi-kursi yang tiketnya dibatalkan dibuka kembali. Penumpang yang naik paling akhir, sering kali orang tua atau ibu yang menggendong anak, ingin duduk sedekat mungkin dengan pintu. Kursi kosong yang paling dekat pintu adalah kursi kosong dengan nomor terkecil. La Sappa menyusuri lorong dari pintu, berhenti di depan setiap kursi, lampunya menyala hijau bila kursi itu kosong, dan ia mengangkat lengan kayunya ke arah kursi kosong pertama yang ia temukan. Di dalam kepalanya, kursi dekat pintu bernomor nol, bukan satu. “Mesin suka mulai dari nol,” kata Dila kepada siapa pun yang bertanya.",
+      "Di ujung peron, Nene' Saripa, nenek Dila, menata barongko dan jalangkote di meja kayunya. Ia berjualan di situ sejak stasiun dibuka, dan semua petugas memanggilnya Nene'. Ical, sepupu Dila yang berumur sembilan tahun, duduk di bawah meja membaca komik, menunggu kakaknya selesai supaya bisa ikut menguji robot. Dari peron, tambak-tambak bandeng terlihat berkilat seperti cermin yang dipotong-potong pematang, dan di baliknya Selat Makassar membentang kelabu kebiruan. Di sisi timur rel, rumah-rumah panggung Bugis berderet di antara pohon kelapa, tangganya menghadap jalan.",
+      "Program pertama La Sappa hanya satu kalimat: mulai dari kursi nol, tengok terus sampai menemukan kursi kosong. Seminggu robot itu bekerja tanpa cela. Lalu datang Jumat sebelum libur panjang. Kereta penuh sesak, tak ada satu kursi pun yang dibatalkan. Seorang kakek dari Tanete naik paling akhir, dan kondektur memanggil La Sappa. Robot itu menengok kursi nol, padam, kursi satu, padam, terus sampai kursi tujuh puluh sembilan, padam. Lalu ia tidak berhenti. Ia melewati pintu sambungan, menyusuri gerbong berikutnya yang juga penuh, keluar di ujung rangkaian, turun ke peron, dan meluncur di sepanjang peron, melewati meja Nene' Saripa, sampai rodanya tertahan sepur badug di ujung rel. Rodanya masih berputar, lampunya masih menengok-nengok mencari kursi yang tak ada, ketika Ambo Sakka datang tergopoh-gopoh dan mencabut baterainya.",
+      "Ambo Sakka sudah hampir enam puluh tahun dan sudah dua puluh tahun merawat kereta, tetapi sebelum itu ia menjaga tambak bandeng milik pamannya di pesisir Barru. Sambil memasang kembali baterai La Sappa, ia bercerita. “Waktu muda, kalau malam aku mencari kepiting di pematang. Pematang tambak itu panjang, Nak. Kalau kau cari kepiting sampai ketemu, kau bisa jalan sampai Parepare dan tak pulang-pulang.” Ia mengetuk kepala kayu robot itu. “Jadi kami tancapkan patok bambu. Sampai patok itu, lubang demi lubang diperiksa. Kalau dapat, ambil yang pertama. Kalau tak dapat, ya sudah, kau tahu sampai patok tak ada kepiting. Pulang, tidur.”",
+      "Malam itu Dila menulis ulang programnya. Tengok kursi nol sampai tujuh puluh sembilan saja. Pintu sambungan adalah patoknya. Bila ada kursi kosong, sebut yang pertama. Bila tak ada, sebut delapan puluh, dan nyalakan lampu merah. Ia ingat kuliahnya tentang fungsi rekursif primitif, fungsi-fungsi yang dirakit dari nol, penerus, dan pemilih dengan komposisi dan rekursi. Dosennya pernah berkata bahwa setiap fungsi seperti itu pasti selesai dihitung, dan bahwa pencarian tanpa batas membawa kita keluar dari ranah itu. Waktu itu Dila hanya mencatatnya. Sekarang ia sudah melihat sendiri apa artinya: sebuah robot yang rodanya berputar di depan sepur badug.",
+      "Esok paginya Bu Hasnah, kepala stasiun, singgah ke bengkel. “Jadi kalau gerbong penuh, robotmu bilang apa sekarang?” Dila menunjukkan lampu merah. “Ia menyebut delapan puluh, Bu. Kursi cuma bernomor nol sampai tujuh puluh sembilan, jadi delapan puluh tak mungkin berarti sebuah kursi. Artinya sampai patok, tak ada yang kosong.” Bu Hasnah mengangguk puas. “Jadi robotmu selalu menjawab. Bagus. Penumpang paling benci petugas yang diam saja.” Ambo Sakka, yang sedang mengelas sambungan di pojok, menimpali tanpa menoleh, “Dan petugas yang jalan terus sampai Parepare.”",
+      "Kesulitan yang sesungguhnya datang dari laporan magang. Dila tidak cukup menunjukkan bahwa La Sappa bekerja. Ia harus menjelaskan mengapa program itu pasti selesai, dalam bahasa kuliahnya: sebagai fungsi rekursif primitif. Ia menulis di papan tulis bengkel: kursi kosong pertama di gerbong g sama dengan min z kurang dari delapan puluh sehingga Kosong(g, z). Lalu ia buntu. Rekursi primitif berjalan dari batas yang lebih kecil ke batas yang lebih besar. Bagaimana jawaban untuk batas yang lebih besar diperoleh dari jawaban untuk batas yang lebih kecil? Ambo Sakka mengambil kapur dari tangannya dan menggambar tiga kotak.",
+      "“Setiap kali robotmu maju satu kursi, cuma ada tiga kemungkinan,” katanya. “Satu: tadi sudah ketemu yang kosong. Temuannya tetap, kursi yang baru tak usah dipikirkan, karena nomornya lebih besar. Dua: tadi belum ketemu, dan kursi yang ini kosong. Inilah temuannya. Tiga: tadi belum ketemu, dan kursi ini juga terisi. Sampai sini masih belum ada.” Dila menyalin ketiga kotak itu, lalu mengerutkan dahi. “Tapi Pak, La Sappa cuma bisa menyimpan satu angka di sabaknya. Bagaimana ia tahu tadi sudah ketemu atau belum?”",
+      "Ambo Sakka mengetuk sabak robot itu dengan buku jarinya. “Lihat saja angkanya. Sebelum kursi pertama, tulis nol. Selama belum ketemu, setiap kali lewat kursi yang terisi, angkanya kau naikkan satu. Jadi selama belum ketemu, angka di sabak selalu sama dengan nomor kursi tempat ia berdiri. Begitu ketemu, angkanya berhenti naik. Jadi kalau angka di sabak lebih kecil dari nomor kursinya, berarti sudah ketemu, dan angka itu nomor temuannya.” Dila menatap sabak itu lama. Satu angka, dua keterangan: sudah atau belum, dan di mana. Ia menulis di buku catatannya, besar-besar: ada temuan di bawah y jika dan hanya jika catatan tidak sama dengan y.",
+      "Sore itu mereka menguji di sepur simpan, di gerbong tua yang hanya punya enam kursi. Dila menyuruh Ical duduk berpindah-pindah dan menaruh tas di kursi nol, satu, dua, dan lima. Kursi tiga dan empat dibiarkan kosong. La Sappa diluncurkan dari pintu, dan Ical membacakan angka di sabaknya keras-keras. “Nol! Satu! Dua! Tiga!” Di depan kursi tiga lampu robot itu menyala hijau, dan angkanya tetap tiga. “Tiga! Tiga!” Di depan kursi empat, yang juga kosong, angkanya tidak berubah. “Kak, kursi empat juga kosong, kok angkanya tidak jadi empat?” Dila tersenyum. “Karena yang dicari yang paling dekat pintu, Cal. Yang terkecil sudah ketemu.” Di ujung gerbong, La Sappa mengangkat lengannya ke arah kursi tiga.",
+      "Mereka mengulanginya dengan semua kursi terisi. Kali ini angka di sabak naik terus, nol, satu, dua, tiga, empat, lima, dan di ujung gerbong menjadi enam, dan lampu La Sappa berubah merah. Ical menghitung dengan jarinya. “Kak, gerbong ini cuma punya enam kursi, nomornya nol sampai lima. Berarti enam itu artinya tak ada?” Dila memeluk sepupunya. “Persis. Enam itu patoknya. Kalau jawabannya patok, artinya tak ada.” Dan ketika ia meluncurkan La Sappa di gerbong bagasi, yang tak punya kursi sama sekali, robot itu bahkan tidak bergerak. Batasnya nol, jawabannya nol, dan nol di situ artinya tak ada.",
+      "Menjelang magrib, sambil menunggu kereta terakhir, Nene' Saripa mendongeng untuk Ical, seperti yang sering ia lakukan. Tentang seekor kepiting bakau kecil bernama Ceppi yang mencari lubang untuk tidur ketika air pasang naik. Lubang-lubang di pematang berderet dari dekat pohon kelapa sampai ke pohon bakau tua di ujung. Ceppi memeriksa satu per satu dan tidur di lubang kosong pertama. Suatu malam semua lubang terisi, dan Ceppi tidur di akar pohon bakau. “Kalau semua lubang penuh,” kata Nene', “tempatmu ujung itu sendiri.” Ical tertawa. “Itu La Sappa, Nene'! Kalau penuh, jawabnya patok!” Nene' Saripa tidak mengerti apa yang lucu, tetapi ia ikut tertawa.",
+      "Dua hari kemudian Bu Hasnah datang lagi dengan permintaan yang membuat Dila menghela napas. Papan informasi lama di peron, yang menampilkan nomor kursi kosong untuk penumpang, hanya bisa menampilkan satu angka, dan pemrogram lamanya memakai nol untuk “tak ada”. Anggaran papan baru belum turun. “Bu, kalau papan menampilkan nol, penumpang tak tahu kursi nol yang kosong atau tak ada yang kosong,” protes Dila. “Kursi nol ada lampu sendiri di atas pintu,” jawab Bu Hasnah. “Pokoknya angkanya nol kalau tak ada.” Malam itu Dila sadar trik sabak tak bisa dipakai lagi: bila nol berarti dua hal, angka di sabak tak lagi memberi tahu sudah ketemu atau belum. Lalu ia ingat lampu dada La Sappa. Robot itu bisa berjalan kembali ke kursi yang angkanya tertulis di sabak dan menengoknya sekali lagi. Bila lampunya hijau, temuan itu sungguhan, pertahankan. Bila tidak, belum ada temuan; tengok kursi yang baru, catat nomornya bila kosong, dan tulis nol bila terisi.",
+      "Ical, yang bosan menunggu, punya cara lain lagi. Ia duduk di pintu gerbong latihan dan menghitung kursi yang dilewati La Sappa sebelum robot itu mengangkat lengannya. “Tiga kursi dilewati, berarti kursi kosongnya nomor tiga,” katanya bangga. “Kalau semuanya dilewati, berarti enam.” Dila memandangi sepupunya dengan heran, lalu menulis sebuah rumus jumlah di sudut papan tulis: banyaknya calon awal yang gagal berturut-turut. Ambo Sakka, yang ikut melihat, hanya berkomentar, “Anak tambak memang pandai menghitung yang dilewati.” Lalu ia mengajukan soalnya sendiri: kerabatnya di Mallusetasi punya lahan untuk sepuluh petak bibit, berapa sisi terpanjang tambak persegi yang muat? Dila mencari sisi terkecil yang petak berikutnya sudah melebihi sepuluh, dengan patok di sebelas. Tiga. Tiga kali tiga, sembilan petak.",
+      "Malam itu Dila bermimpi. Ia berdiri di peron Garongkong, tetapi rel di depannya tidak berujung di sepur badug. Rel itu naik pelan ke langit, dan di atasnya melintas kereta yang gerbongnya tak habis-habis, berlampu kuning, melintasi laut bintang. La Sappa ada di dalamnya, menyusuri lorong gerbong demi gerbong, lampunya padam, padam, padam. Dila berteriak memanggilnya, tetapi robot itu tak bisa mendengar; ia hanya tahu satu perintah: cari sampai ketemu. Dila terbangun sebelum subuh dengan jantung berdebar, dan hal pertama yang ia lakukan adalah memeriksa catatannya. Di situ masih tertulis: min z kurang dari delapan puluh. Patoknya masih ada. Ia tidur lagi.",
+      "Menjelang musim mudik, kereta sore dirangkai lebih panjang, kadang dua gerbong penumpang, kadang tiga. Dila tidak menulis program baru. Ia hanya mengubah satu baris: batas La Sappa bukan lagi delapan puluh, melainkan delapan puluh kali banyaknya gerbong yang dirangkai sore itu, dan angka itu dihitung oleh kondektur sebelum robot itu berjalan. “Patoknya ikut pindah,” kata Ambo Sakka, “tapi tetap patok, dan dihitung dulu sebelum robotnya jalan.” Dila mengangguk. Batas yang berupa hitungan dari keadaan kereta tetap batas, asal tidak bergantung pada apa yang ditemukan di tengah jalan.",
+      "Peluit panjang berbunyi. Kereta sore bergerak pelan meninggalkan Garongkong ke arah selatan, melewati tambak dan rumah panggung yang mulai menyalakan lampu. La Sappa berdiri di peron, lampu dadanya padam, sabaknya bersih. Nene' Saripa melipat daun pisang bekas bungkus barongko dan memasukkan sisa jalangkote ke dalam kotak. Ambo Sakka menepuk bahu Dila. “Besok kau ajari robotmu mencari bilangan prima,” katanya. “Dosenmu bilang patoknya lebih jauh, kan?” Dila tertawa. “Jauh sekali, Pak. Tapi tetap patok.” Di halaman terakhir laporan magangnya ia menulis satu kalimat, tanpa rumus: cari yang terkecil, tapi jangan lewat patok."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/minimisasi-terbatas/cerpen-intermezzo-1.webp",
+        "caption": "Sebatang patok bambu tertancap di ujung pematang tambak, di bawahnya deretan lubang kepiting, dan di kejauhan rel kereta yang lurus menyusuri pesisir.",
+        "quote": "Sampai patok itu, lubang demi lubang diperiksa."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/minimisasi-terbatas/cerpen-intermezzo-2.webp",
+        "caption": "Sabak batu tulis kecil di dada robot berangka kayu, berisi satu goresan kapur, dan lampu kaca kuning di atasnya yang berubah merah di ujung gerbong yang penuh.",
+        "quote": "Kalau jawabannya patok, artinya tak ada."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "La Sappa mencari kursi kosong yang paling dekat pintu",
+        "texConcept": "Fungsi yang didefinisikan sebagai bilangan terkecil yang memenuhi sebuah relasi",
+        "formula": "\\text{kursi kosong terkecil} = \\text{bilangan terkecil } z \\text{ dengan } \\mathrm{Kosong}(g, z)",
+        "explanation": "Dekat pintu berarti bernomor kecil, jadi yang dicari adalah bilangan terkecil yang memenuhi sifat kosong."
+      },
+      {
+        "storyElement": "Lampu dada yang menyala hijau atau padam di depan setiap kursi",
+        "texConcept": "Fungsi karakteristik relasi rekursif primitif",
+        "formula": "\\chi_R(g, z) \\in \\{0, 1\\}",
+        "explanation": "Lampu menjawab ya atau tidak untuk satu kursi; relasinya terputuskan, jadi pengujian satu calon selalu selesai."
+      },
+      {
+        "storyElement": "Program pertama: tengok terus sampai ketemu; robot tertahan sepur badug",
+        "texConcept": "Pencarian tanpa batas membawa keluar dari ranah rekursif primitif",
+        "explanation": "Bila tak ada yang memenuhi, pencarian tanpa batas tak pernah selesai, padahal fungsi rekursif primitif selalu memberi nilai."
+      },
+      {
+        "storyElement": "Patok bambu di pematang tambak; pintu sambungan sebagai patok",
+        "texConcept": "Batas yang diberikan secara terpisah",
+        "formula": "R(\\vec{x}, 0)?\\; \\dots\\; R(\\vec{x}, y - 1)?",
+        "explanation": "Dengan batas y yang diketahui sebelum pencarian, cukup menguji paling banyak y calon."
+      },
+      {
+        "storyElement": "Lampu merah dan jawaban delapan puluh untuk gerbong yang penuh",
+        "texConcept": "Minimisasi terbatas mengembalikan batas bila tak ada yang memenuhi",
+        "formula": "m_R(\\vec{x}, y) = y \\text{ bila tak ada } z < y \\text{ dengan } R(\\vec{x}, z)",
+        "explanation": "Karena setiap temuan kurang dari y, jawaban y tak mungkin tertukar dengan sebuah temuan."
+      },
+      {
+        "storyElement": "Gerbong bagasi tanpa kursi: robot tak perlu bergerak",
+        "texConcept": "Kasus batas nol",
+        "formula": "m_R(\\vec{x}, 0) = 0",
+        "explanation": "Tak ada z < 0, jadi tak ada temuan, dan jawabannya batas itu, 0."
+      },
+      {
+        "storyElement": "Tiga kotak Ambo Sakka di papan tulis",
+        "texConcept": "Tiga kasus untuk batas y + 1",
+        "explanation": "Temuan lama bertahan, calon baru menjadi temuan, atau tetap belum ada temuan dan jawabannya naik menjadi y + 1."
+      },
+      {
+        "storyElement": "Satu angka di sabak, diperbarui di depan setiap kursi",
+        "texConcept": "Definisi m_R dengan rekursi primitif",
+        "formula": "m_R(\\vec{x}, y + 1) = h(\\vec{x}, y, m_R(\\vec{x}, y))",
+        "explanation": "Nilai untuk batas y + 1 hanya bergantung pada x, y, dan nilai untuk batas y, sesuai bentuk rekursi primitif."
+      },
+      {
+        "storyElement": "“Selama belum ketemu, angka di sabak sama dengan nomor kursinya”",
+        "texConcept": "Catatan kunci naskah",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y",
+        "explanation": "Perbandingan catatan dengan langkah menggantikan syarat “sudah ada temuan”, sehingga fungsi langkahnya rekursif primitif."
+      },
+      {
+        "storyElement": "Ical membacakan sabak di gerbong latihan: 0, 1, 2, 3, 3, 3, 3",
+        "texConcept": "Contoh jejak perhitungan",
+        "formula": "m_R(g, 6) = 3",
+        "explanation": "Catatan naik satu selama belum ketemu, lalu berhenti di temuan terkecil; kursi kosong berikutnya tidak menggesernya."
+      },
+      {
+        "storyElement": "Papan informasi lama yang hanya kenal nol untuk “tak ada”",
+        "texConcept": "Soal naskah: varian m'_R yang bernilai 0 bila tak ada",
+        "formula": "m'_R(\\vec{x}, y) = 0 \\text{ bila tak ada temuan}",
+        "explanation": "Karena nol bermakna ganda, temuan sementara perlu diperiksa ulang dengan fungsi karakteristik, seperti robot yang menengok kembali kursi di sabaknya."
+      },
+      {
+        "storyElement": "Ical menghitung kursi yang dilewati",
+        "texConcept": "Pengayaan: rumus jumlah dan hasil kali",
+        "formula": "m_R(\\vec{x}, y) = \\sum_{u < y} \\prod_{z \\le u} \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(\\vec{x}, z)\\bigr)",
+        "explanation": "Banyaknya calon awal yang gagal berturut-turut sama dengan temuan terkecil, atau y bila semua gagal."
+      },
+      {
+        "storyElement": "Tambak persegi di lahan sepuluh petak",
+        "texConcept": "Pengayaan: akar kuadrat bilangan bulat dengan minimisasi terbatas",
+        "formula": "\\lfloor \\sqrt{10} \\rfloor = (\\min z < 11)\\, \\bigl((z + 1)^2 > 10\\bigr) = 3",
+        "explanation": "Jawabannya pasti ada di bawah x + 1, jadi batas itu hanya menjamin pencarian selesai."
+      },
+      {
+        "storyElement": "Mimpi kereta langit tanpa ujung di atas laut bintang",
+        "texConcept": "Pencarian tanpa batas, bahan fungsi rekursif parsial kelak",
+        "explanation": "Tanpa patok, tak ada jaminan pencarian berakhir; kelas fungsi yang memakai pencarian seperti ini dipelajari di topik fungsi rekursif parsial."
+      },
+      {
+        "storyElement": "Batas delapan puluh kali banyaknya gerbong",
+        "texConcept": "Batas berupa fungsi rekursif primitif dari parameter",
+        "formula": "(\\min z < b(\\vec{x}))\\, R(\\vec{x}, z) = m_R(\\vec{x}, b(\\vec{x}))",
+        "explanation": "Batas boleh dihitung dari parameter, asalkan dihitung sebelum pencarian dimulai; hasilnya tetap rekursif primitif lewat komposisi."
+      },
+      {
+        "storyElement": "“Besok kau ajari robotmu mencari bilangan prima”",
+        "texConcept": "Minimisasi terbatas sebagai alat untuk bilangan prima dan barisan",
+        "explanation": "Topik berikutnya memakai minimisasi terbatas untuk bilangan prima berikutnya dengan batas x! + 1, lalu untuk sandi barisan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ceppi dan Patok Bakau",
+    "subtitle": "Dongeng riang tentang kepiting bakau kecil yang mencari lubang untuk tidur di pematang tambak Barru, ikan bandeng yang menyuruhnya mencari terus, dan Nenek Bakau yang menjadi patok",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau mencari sesuatu, mulailah dari yang paling dekat dan berhentilah di yang pertama cocok. Tetapi tentukan dulu sampai mana kamu mencari. Kalau sampai batas tak ada yang cocok, itu juga sebuah jawaban, dan kamu boleh beristirahat dengan tenang.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Air Pasang Datang",
+        "text": "Di pinggir tambak di Barru, hiduplah kepiting bakau kecil bernama Ceppi. Sore itu air laut mulai pasang. “Aku harus mencari lubang untuk tidur,” kata Ceppi. Di sepanjang pematang ada banyak lubang, berderet dari dekat pohon kelapa sampai jauh sekali. Ceppi menyipitkan matanya yang bertangkai. “Lubang mana yang kosong, ya?”",
+        "image": "/images/minimisasi-terbatas/fabel-1.webp",
+        "parentTip": "Ceppi perlu mencari sesuatu yang memenuhi syarat, yaitu lubang yang kosong. Tanyakan kepada anak: kalau mencari tempat duduk kosong di bus, kita mulai dari mana?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kata Bandeng: Cari Terus!",
+        "text": "Bandeng melompat dari air tambak. “Cari terus saja, Ceppi! Jalan terus sampai ketemu!” Ceppi berjalan menyamping, lubang demi lubang. Penuh, penuh, penuh. Ia berjalan terus, melewati banyak sekali lubang, sampai kakinya pegal dan langit makin gelap. “Bandeng, kapan aku boleh berhenti?” Bandeng menggeleng. “Mana kutahu? Pematangnya panjang sekali.”",
+        "image": "/images/minimisasi-terbatas/fabel-2.webp",
+        "parentTip": "Mencari terus tanpa batas bisa tidak pernah selesai. Dalam matematika, pencarian seperti ini disebut pencarian tanpa batas, dan para ahli memisahkannya dari pencarian yang pasti selesai."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nenek Bakau Menjadi Patok",
+        "text": "Pohon bakau tua di ujung pematang menggoyangkan daunnya. “Ceppi, kembalilah ke dekat pohon kelapa,” kata Nenek Bakau. “Periksa lubang satu per satu, mulai dari yang paling dekat. Tapi hanya sampai ke aku. Akulah patokmu.” Ceppi lega. Sekarang ia tahu sampai mana harus berjalan.",
+        "image": "/images/minimisasi-terbatas/fabel-3.webp",
+        "parentTip": "Nenek Bakau memberi batas. Dengan batas, pencarian pasti selesai. Ajak anak menebak: kalau ada sepuluh lubang sampai pohon bakau, paling banyak berapa lubang yang perlu diperiksa?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lubang Kosong yang Pertama",
+        "text": "Ceppi mulai lagi. Lubang pertama ada kepiting lain. Lubang kedua penuh air. Lubang ketiga kosong! “Ini dia!” seru Ceppi, dan ia masuk. Dari dalam lubang ia melihat lubang keempat juga kosong. “Tak usah pindah,” katanya sambil menguap. “Yang pertama sudah cukup, dan paling dekat rumah.”",
+        "image": "/images/minimisasi-terbatas/fabel-4.webp",
+        "parentTip": "Ceppi berhenti di lubang kosong yang pertama, yaitu yang paling dekat. Lubang kosong lain sesudahnya tidak membuatnya pindah. Dalam matematika, inilah bilangan terkecil yang memenuhi syarat."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Malam Semua Lubang Penuh",
+        "text": "Suatu malam ada pesta kepiting, dan semua lubang terisi. Ceppi memeriksa satu per satu sampai tiba di akar Nenek Bakau. Tak ada yang kosong. Ceppi tidak sedih. Ia meringkuk di antara akar bakau. “Kalau semua lubang penuh,” bisik Nenek Bakau, “tempatmu adalah patok itu sendiri.” Ceppi tidur nyenyak sampai pagi.",
+        "image": "/images/minimisasi-terbatas/fabel-5.webp",
+        "parentTip": "Kalau sampai batas tak ada yang cocok, jawabannya adalah batas itu sendiri. Para matematikawan memakai aturan yang sama: bila tak ada yang ditemukan, jawabannya patok. Tanyakan kepada anak: apa enaknya tahu bahwa memang tak ada?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Elong Patok Garongkong",
+    "subtitle": "Sembilan bait berpola elong tentang kursi kosong di kereta sore, pencarian yang tak mau berhenti, patok bambu di pematang, satu angka di sabak, dan kereta yang berangkat tepat waktu",
+    "image": "/images/minimisasi-terbatas/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": ["Senja turun di Garongkong,", "Rel berkilat di tambak,", "Kursi mana kosong?"]
+      },
+      {
+        "lines": ["Tengok dari dekat pintu,", "Nol, satu, dua, tiga,", "Pertama, terkecil."]
+      },
+      {
+        "lines": ["Cari terus tanpa patok,", "Gerbong habis, peron pun,", "Roda tak berhenti."]
+      },
+      {
+        "lines": ["Tancapkan patok bambumu,", "Sampai situ periksa,", "Lalu pasti usai."]
+      },
+      {
+        "lines": ["Kalau gerbong penuh sesak,", "Jawabnya patok itu,", "Lampu pun memerah."]
+      },
+      {
+        "lines": ["Satu angka di sabakmu,", "Tetap atau berganti,", "Tiga jalan saja."]
+      },
+      {
+        "lines": ["Bila angka sama langkah,", "Tandanya belum jumpa,", "Bila kurang, sudah."]
+      },
+      {
+        "lines": ["Nol bagi papan yang tua,", "Periksa temuanmu,", "Agar tak tertukar."]
+      },
+      {
+        "lines": ["Kereta sore berangkat,", "Patok tetaplah patok,", "Pencarian usai."]
+      }
+    ],
+    "literaryNote": "Bait-bait ini meminjam bentuk elong, puisi lisan Bugis yang biasa dilantunkan dan sering memuat nasihat dalam kata-kata yang hemat. Bentuk elong yang banyak dikenal terdiri atas tiga baris dengan delapan, tujuh, dan enam suku kata. Adaptasi berbahasa Indonesia ini menjaga pola itu: setiap bait punya tiga baris, baris pertama delapan suku kata, baris kedua tujuh, dan baris ketiga enam, misalnya “Sen-ja tu-run di Ga-rong-kong”, “Rel ber-ki-lat di tam-bak”, “Kur-si ma-na ko-song”. Baris yang makin pendek kebetulan cocok dengan gagasan topik ini: pencarian yang menyempit sampai berhenti di satu jawaban. Berturut-turut, bait-baitnya memuat: kereta sore dan pertanyaan tentang kursi kosong; mencoba dari nol ke atas sehingga yang pertama ditemukan adalah yang terkecil; pencarian tanpa batas yang tak pernah berhenti; patok yang menjamin pencarian selesai; jawaban berupa batas itu sendiri bila gerbong penuh; satu catatan dengan tiga kemungkinan di setiap langkah; catatan kunci bahwa angka yang sama dengan langkah berarti belum ada temuan; soal varian yang menjawab nol, yang menuntut temuan diperiksa ulang; dan penutup ketika kereta berangkat dan pencarian usai."
+  },
+  "verse": {
+    "surahTitle": "Patok",
+    "subtitle": "Sembilan ayat alegoris tentang yang dicari dari yang terdekat, jalan yang tak berujung, patok yang ditancapkan sebelum berangkat, dan satu catatan yang cukup untuk mengingat seluruh perjalanan",
+    "invocation": "Dengan pematang yang memisahkan tambak dari tambak, dan patok bambu yang tahu di mana pencarian harus berakhir.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Carilah yang kau butuhkan dari yang paling dekat, satu demi satu, dan berhentilah pada yang pertama cocok. Sebab yang pertama ditemukan dari yang terdekat adalah yang terkecil di antara semuanya.",
+        "gloss": "Bila $P$ terputuskan, bilangan terkecil yang memenuhi $P$ bisa dihitung dengan mencoba $0, 1, 2, \\dots$ berurutan."
+      },
+      {
+        "number": 2,
+        "text": "Tetapi celakalah pencari yang berangkat tanpa patok. Ia berjalan melewati pintu demi pintu, dan bila yang dicarinya tidak ada, ia tak akan pernah pulang.",
+        "gloss": "Pencarian tanpa batas bisa tak pernah selesai, dan membawa kita keluar dari ranah fungsi rekursif primitif."
+      },
+      {
+        "number": 3,
+        "text": "Maka tancapkanlah patokmu sebelum berangkat, bukan di tengah jalan. Sampai patok itu periksalah, dan engkau pasti kembali sebelum malam.",
+        "gloss": "Bila pencarian dibatasi oleh $y$ yang diberikan dari luar, cukup menguji $R(x, 0), \\dots, R(x, y - 1)$, dan fungsi yang dihasilkan tetap rekursif primitif."
+      },
+      {
+        "number": 4,
+        "text": "Dan bila sampai patok tak kau temukan apa-apa, jangan berkata tak tahu. Sebutlah patok itu, sebab itu pun sebuah jawaban, dan tak ada yang akan mengira patok sebagai temuan.",
+        "gloss": "$m_R(x, y) = y$ bila tidak ada $z < y$ dengan $R(x, z)$. Karena setiap temuan kurang dari $y$, jawaban $y$ tak tertukar dengan temuan."
+      },
+      {
+        "number": 5,
+        "text": "Barangsiapa diberi patok di tempat ia berdiri, tak ada yang perlu ia periksa, dan jawabannya adalah tempat ia berdiri.",
+        "gloss": "$m_R(x, 0) = 0$, sebab tidak ada $z < 0$."
+      },
+      {
+        "number": 6,
+        "text": "Pada setiap langkah hanya ada tiga jalan: menjaga temuan yang lama, menyambut yang baru bila belum ada yang lama, atau mencatat bahwa sampai di sini belum ada apa-apa.",
+        "gloss": "Tiga kasus untuk batas $y + 1$: $m_R(x, y + 1)$ bernilai $m_R(x, y)$, atau $y$, atau $y + 1$."
+      },
+      {
+        "number": 7,
+        "text": "Dan cukuplah bagimu satu catatan. Bila catatanmu sama dengan langkahmu, engkau belum menemukan. Bila lebih kecil, engkau telah menemukan, dan catatan itu menunjuk tempatnya.",
+        "gloss": "Ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$; inilah kunci definisi $m_R$ dengan rekursi primitif."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi bila tanda kosongmu sama dengan tempat yang pertama, periksalah kembali temuanmu sebelum melangkah, agar yang tiada tidak tertukar dengan yang ada.",
+        "gloss": "Soal naskah: varian $m_R'$ yang bernilai $0$ bila tak ada temuan perlu didefinisikan dari $\\chi_R$, dengan memeriksa ulang temuan sementara."
+      },
+      {
+        "number": 9,
+        "text": "Patok boleh berpindah bersama banyaknya gerbong, asal ditetapkan sebelum perjalanan. Dengan patok seperti itu engkau akan mencari bilangan-bilangan yang lebih jauh, dan tetap pulang.",
+        "gloss": "Batas boleh berupa fungsi rekursif primitif $b(x)$; topik berikutnya mencari bilangan prima di bawah batas $x! + 1$."
+      }
+    ],
+    "closingReflection": "Ada kebebasan yang lahir dari batas. Pencari yang tahu sampai mana ia harus mencari bisa mencari dengan tenang, sebab ia tahu ia akan selesai, dan ia tahu bahwa tidak menemukan pun adalah jawaban yang jujur. Patok tidak mempersempit pencarian; patok menjadikannya sebuah janji yang bisa ditepati. Barangkali itulah sebabnya hampir semua fungsi yang kelak kita kenal sebagai rekursif primitif berdiri di atas pencarian-pencarian kecil yang berpatok."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Mengapa Pencarian Butuh Patok?",
+    "setting": "Di peron Stasiun Garongkong, Barru, sesudah kereta terakhir berangkat, ketika tambak-tambak di barat sudah gelap, lampu rumah panggung menyala di timur, La Sappa berdiri diam dengan lampu dada padam, dan sisa kopi di termos Nene' Saripa masih hangat",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, robot di peron ini mencari kursi kosong yang paling dekat pintu. Bila kursi bernomor dari pintu, mulai dari nol, kursi seperti apa yang ia cari?",
+        "choices": [
+          {
+            "label": "Kursi kosong dengan nomor terkecil: bilangan terkecil z yang memenuhi relasi “kursi z kosong”.",
+            "nextId": "t2",
+            "insight": "Tepat. Banyak fungsi enak didefinisikan sebagai bilangan terkecil yang memenuhi sebuah sifat atau relasi $P$. Kursi kosong paling dekat pintu adalah salah satunya."
+          },
+          {
+            "label": "Kursi kosong mana saja, asal kosong.",
+            "nextId": "t2",
+            "insight": "Penumpang yang naik paling akhir ingin duduk sedekat mungkin dengan pintu. Jadi yang dicari bukan sembarang kursi kosong, melainkan yang bernomor terkecil, yaitu bilangan terkecil $z$ dengan $R(g, z)$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila kita bisa memeriksa setiap kursi, kosong atau tidak, bagaimana cara paling lugas menemukan yang terkecil?",
+        "choices": [
+          {
+            "label": "Coba berurutan: kursi 0, 1, 2, dan seterusnya, lalu berhenti di yang pertama kosong. Yang pertama ditemukan otomatis yang terkecil.",
+            "nextId": "t3",
+            "insight": "Benar. Bila $P$ terputuskan, kita bisa mencoba $0, 1, 2, \\dots$ sampai menemukan bilangan pertama yang memenuhi $P$. Semua yang lebih kecil sudah dicoba dan gagal, jadi yang pertama berhasil adalah yang terkecil."
+          },
+          {
+            "label": "Coba dari kursi terakhir mundur ke pintu.",
+            "nextId": "t3",
+            "insight": "Bila mundur dari belakang, kita harus memeriksa semua kursi dan mengingat yang terakhir berhasil, dan kita perlu tahu di mana “belakang” itu. Cara yang paling lugas menurut naskah: coba $0, 1, 2, \\dots$ berurutan; yang pertama berhasil adalah yang terkecil."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu apa yang terjadi bila robot itu disuruh mencari terus sampai ketemu, di gerbong yang penuh?",
+        "choices": [
+          {
+            "label": "Ia tak pernah berhenti, sebab tak ada yang memenuhi. Pencarian tanpa batas seperti itu membawa kita keluar dari ranah rekursif primitif.",
+            "nextId": "t4",
+            "insight": "Tepat, itulah yang dikatakan naskah. Fungsi rekursif primitif selalu memberi nilai, sebab rekursi primitif berjalan sebanyak langkah yang ditentukan di muka. Pencarian tanpa batas tidak punya jaminan seperti itu; kelak ia dipakai untuk fungsi rekursif parsial, dengan lambang μ."
+          },
+          {
+            "label": "Ia berhenti sendiri setelah memeriksa semua kursi.",
+            "nextId": "t4",
+            "insight": "Ia berhenti hanya bila ada aturan yang menyuruhnya berhenti. Perintah “cari sampai ketemu” tidak menyebut ujung. Di Garongkong, robot itu baru berhenti ketika tertahan sepur badug. Pencarian tanpa batas bisa tak pernah selesai, dan karena itu berada di luar ranah rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Ambo Sakka menancapkan patok: periksa hanya kursi 0 sampai 79. Apa yang berubah?",
+        "choices": [
+          {
+            "label": "Pengujiannya paling banyak 80 kali, dan angka itu diketahui sebelum pencarian dimulai, jadi pencariannya pasti selesai.",
+            "nextId": "t5",
+            "insight": "Benar. Dengan batas $y$ yang diberikan secara terpisah, cukup menguji $R(x, 0), R(x, 1), \\dots, R(x, y - 1)$. Naskah berkata bahwa dengan batas seperti itu kita tetap berada di ranah rekursif primitif."
+          },
+          {
+            "label": "Tidak ada yang berubah; robotnya tetap bisa berjalan selamanya.",
+            "nextId": "t5",
+            "insight": "Dengan patok, robot tidak menengok kursi ke-80 atau sesudahnya. Pengujiannya paling banyak $y$ kali, dengan $y$ diketahui di muka. Itulah perbedaan antara pencarian tanpa batas dan pencarian terbatas."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila sampai patok tak ada kursi yang kosong, apa yang sebaiknya dijawab robot itu, menurut naskah?",
+        "choices": [
+          {
+            "label": "Batas itu sendiri, 80. Karena setiap temuan kurang dari 80, jawaban 80 tak mungkin disangka sebuah kursi.",
+            "nextId": "t6",
+            "insight": "Tepat. $m_R(x, y)$ adalah $z < y$ terkecil dengan $R(x, z)$ bila ada, dan $y$ bila tidak ada. Ditulis $(\\text{min } z < y)\\, R(x, z)$. Fungsi ini total, dan nilainya selalu paling besar $y$."
+          },
+          {
+            "label": "Robot itu sebaiknya diam saja.",
+            "nextId": "t6",
+            "insight": "Sebuah fungsi harus memberi nilai untuk setiap masukan. Naskah memilih nilai $y$ untuk “tak ada”: $m_R(x, y) = y$ bila tidak ada $z < y$ dengan $R(x, z)$. Jawaban ini tak pernah tertukar dengan temuan, sebab temuan selalu kurang dari $y$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah membuktikan bahwa m_R rekursif primitif dengan rekursi pada batas y. Berapa nilai m_R untuk batas 0, dan mengapa?",
+        "choices": [
+          {
+            "label": "Nol. Tidak ada z < 0 sama sekali, jadi tak ada temuan, dan jawabannya batas itu, yaitu 0.",
+            "nextId": "t7",
+            "insight": "Benar: $m_R(x, 0) = 0$. Seperti gerbong bagasi yang tak punya kursi: robotnya tak perlu bergerak, dan $0$ di sini berarti “tak ada”."
+          },
+          {
+            "label": "Bergantung pada apakah R(x, 0) berlaku.",
+            "nextId": "t7",
+            "insight": "Dengan batas $0$, calon $z = 0$ tidak termasuk, sebab syaratnya $z < 0$. Tidak ada calon sama sekali, jadi $m_R(x, 0) = 0$, tanpa memeriksa $R$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang batasnya y + 1. Calon baru yang bertambah hanya satu, yaitu y. Kemungkinan apa saja yang ada?",
+        "choices": [
+          {
+            "label": "Tiga: sudah ada temuan di bawah y, maka temuan itu tetap; belum ada tetapi R(x, y) berlaku, maka jawabannya y; belum ada dan R(x, y) gagal, maka jawabannya y + 1.",
+            "nextId": "t8",
+            "insight": "Tepat, itulah tiga kasus naskah. Bila ada $z < y$ dengan $R(x, z)$, maka $m_R(x, y + 1) = m_R(x, y)$; bila tidak ada tetapi $R(x, y)$, maka $m_R(x, y + 1) = y$; bila tidak ada $z < y + 1$, maka $m_R(x, y + 1) = y + 1$."
+          },
+          {
+            "label": "Bila R(x, y) berlaku, jawabannya selalu y.",
+            "nextId": "t8",
+            "insight": "Tidak selalu. Bila sudah ada temuan di bawah $y$, temuan itu lebih kecil dan tetap menang, seperti kursi $4$ yang kosong tetapi tidak menggeser temuan di kursi $3$. Ada tiga kasus: temuan lama tetap, calon baru menjadi temuan, atau tetap tak ada dan jawabannya $y + 1$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Tetapi rekursi primitif hanya boleh memakai x, y, dan nilai sebelumnya m_R(x, y). Bagaimana kita tahu “sudah ada temuan di bawah y” tanpa mencari ulang?",
+        "choices": [
+          {
+            "label": "Bandingkan m_R(x, y) dengan y. Ada z < y dengan R(x, z) jika dan hanya jika m_R(x, y) ≠ y.",
+            "nextId": "t9",
+            "insight": "Benar, inilah catatan kunci naskah. Bila sudah ada temuan, temuan itu kurang dari $y$; bila belum, nilainya tepat $y$. Seperti angka di sabak La Sappa: sama dengan nomor kursi berarti belum ketemu, lebih kecil berarti sudah."
+          },
+          {
+            "label": "Kita harus menghitung kuantor terbatas (∃z < y) R(x, z) secara terpisah di setiap langkah.",
+            "nextId": "t9",
+            "insight": "Itu juga rekursif primitif, jadi tidak salah. Tetapi naskah menunjukkan cara yang lebih hemat: nilai sebelumnya sudah memuat keterangan itu, sebab ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Jadi bagaimana definisi m_R dengan rekursi primitif, dan mengapa fungsi langkahnya rekursif primitif?",
+        "choices": [
+          {
+            "label": "m_R(x, 0) = 0, dan m_R(x, y + 1) bernilai m_R(x, y) bila m_R(x, y) ≠ y, bernilai y bila m_R(x, y) = y dan R(x, y), dan y + 1 selain itu. Fungsi langkahnya definisi per kasus dari relasi rekursif primitif.",
+            "nextId": "t10",
+            "insight": "Tepat. Fungsi langkah $h(x, y, w)$ bernilai $w$, $y$, atau $y + 1$ menurut relasi $w \\neq y$ dan $w = y \\land R(x, y)$, yang rekursif primitif karena ketertutupan terhadap operasi Boolean. Definisi per kasus dari relasi rekursif primitif menghasilkan fungsi rekursif primitif."
+          },
+          {
+            "label": "m_R didefinisikan dengan mencari terus sampai R berlaku.",
+            "nextId": "t10",
+            "insight": "Itu pencarian tanpa batas, yang justru kita hindari. Definisinya rekursi primitif pada batas: $m_R(x, 0) = 0$ dan $m_R(x, y + 1) = h(x, y, m_R(x, y))$, dengan $h$ didefinisikan per kasus dari relasi rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mari uji. Di gerbong berkursi enam, hanya kursi 3 dan 4 yang kosong. Berapa catatan robot untuk batas 0 sampai 6, dan berapa m_R(g, 6)?",
+        "choices": [
+          {
+            "label": "0, 1, 2, 3, 3, 3, 3. Catatan naik selama belum ketemu, berhenti di 3, dan kursi 4 tidak menggesernya. Jadi m_R(g, 6) = 3.",
+            "nextId": "t11",
+            "insight": "Benar. Bila semua kursi terisi, catatannya $0, 1, 2, 3, 4, 5, 6$ dan jawabannya $6$, batas itu sendiri. Perhatikan juga bahwa $m_R(g, 3) = 3$: dengan batas $3$, kursi $3$ belum termasuk calon."
+          },
+          {
+            "label": "0, 1, 2, 3, 4, 4, 4, karena kursi 4 juga kosong.",
+            "nextId": "t11",
+            "insight": "Di depan kursi $4$ catatannya $3$, yang tidak sama dengan $4$, jadi kasus pertama berlaku dan catatan tetap $3$. Yang dicari yang terkecil, dan kursi $3$ sudah ditemukan. Jejak yang benar: $0, 1, 2, 3, 3, 3, 3$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah mengajukan soal: varian m'_R yang bernilai 0, bukan y, bila tak ada temuan. Mengapa varian ini lebih licin?",
+        "choices": [
+          {
+            "label": "Karena 0 bisa berarti kursi 0 memenuhi atau tak ada yang memenuhi, jadi dari nilai sebelumnya saja kita tak tahu apakah sudah ada temuan. Kita harus memeriksa ulang temuan sementara dengan χ_R.",
+            "nextId": "t12",
+            "insight": "Tepat. Salah satu jalan: misalkan $w = m_R'(x, y)$. Bila $\\chi_R(x, w) = 1$, temuan itu sungguhan dan dipertahankan; bila tidak, belum ada temuan, maka jawabannya $y$ bila $R(x, y)$ dan $0$ bila tidak. Rinciannya ada di bagian Pelajari."
+          },
+          {
+            "label": "Tidak lebih licin; cukup ganti jawaban y dengan 0 di definisi tadi.",
+            "nextId": "t12",
+            "insight": "Bila kita hanya mengganti, syarat $m_R(x, y) \\neq y$ kehilangan artinya, sebab nilai “tak ada” kini $0$, bukan $y$. Karena $0$ bermakna ganda, temuan sementara harus diperiksa ulang dengan $\\chi_R$. Itulah sebabnya naskah meminta definisi dari $\\chi_R$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir sebelum lampu peron dipadamkan. Bolehkah batasnya bukan bilangan tetap seperti 80?",
+        "choices": [
+          {
+            "label": "Boleh, asalkan batas itu fungsi rekursif primitif b(x) dari parameter, yang dihitung sebelum pencarian. Maka hasilnya m_R(x, b(x)), rekursif primitif lewat komposisi. Batas z ≤ y juga sama dengan z < y + 1.",
+            "nextId": "t13",
+            "insight": "Benar. Topik-topik berikutnya memakai batas seperti ini: bilangan prima berikutnya sesudah $x$ dicari di bawah batas $x! + 1$, dan panjang sandi barisan $s$ dicari di bawah $s$."
+          },
+          {
+            "label": "Tidak boleh; batas harus selalu sebuah angka yang ditulis langsung di program.",
+            "nextId": "t13",
+            "insight": "Batas boleh dihitung dari parameter, misalnya delapan puluh kali banyaknya gerbong. Yang penting batas itu fungsi rekursif primitif dan dihitung sebelum pencarian: $(\\text{min } z < b(x))\\, R(x, z) = m_R(x, b(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa robot ini tak akan lagi tertahan sepur badug. Mencari yang terkecil itu wajar dan bisa dihitung dengan mencoba dari nol ke atas; tetapi tanpa patok, pencarian bisa tak pernah usai, dan kita keluar dari ranah rekursif primitif. Dengan patok yang ditetapkan lebih dulu, fungsi (min z < y) R(x, z) rekursif primitif setiap kali R rekursif primitif. Jawabannya patok itu sendiri bila tak ada temuan, dan pilihan inilah yang membuat satu catatan cukup: catatan yang sama dengan langkah berarti belum ketemu. Bawalah patokmu ke pencarian-pencarian berikutnya, ke bilangan prima dan ke barisan bilangan; patoknya makin jauh, tetapi tetaplah patok."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Dila · Informatika & Rel",
+    "authorHandle": "@dila_sappa",
+    "authorBio": "Mahasiswi informatika, magang di bengkel perawatan kereta di Barru. Pembuat La Sappa, robot pemeriksa kursi yang dulu tak mau berhenti. Cucu penjual barongko.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu lalu robot magangku menyusuri peron sampai rodanya mentok sepur badug, cuma karena aku menyuruhnya “cari kursi kosong sampai ketemu” di kereta yang penuh. Dari situ aku akhirnya paham satu bab kuliah komputabilitas. Utas soal MINIMISASI TERBATAS:",
+        "likes": "2,3 rb",
+        "reposts": "518"
+      },
+      {
+        "index": 2,
+        "text": "1/ Banyak fungsi enak didefinisikan sebagai “bilangan terkecil yang memenuhi syarat P”. Kursi kosong paling dekat pintu = kursi kosong bernomor terkecil. Kalau P bisa dicek, caranya gampang: cek 0, 1, 2, … sampai ketemu. Yang pertama ketemu otomatis yang terkecil.",
+        "formula": "\\text{coba } P(0), P(1), P(2), \\dots",
+        "likes": "1,1 rb",
+        "reposts": "203"
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya: kalau nggak ada yang memenuhi, pencarian itu nggak pernah selesai. Kata buku kami, pencarian tanpa batas membawa kita KELUAR dari fungsi rekursif primitif. Fungsi rekursif primitif selalu selesai; pencarian tanpa batas nggak dijamin.",
+        "likes": "964",
+        "reposts": "177",
+        "reply": {
+          "handle": "@ambo_sakka_rel",
+          "displayName": "Ambo Sakka",
+          "time": "3 jam lalu",
+          "text": "Saya yang cabut baterainya. Rodanya masih berputar, lampunya masih menengok-nengok. Kasihan.",
+          "nestedReply": {
+            "handle": "@dila_sappa",
+            "displayName": "Dila · Informatika & Rel",
+            "time": "3 jam lalu",
+            "text": "Makasih Pak, dan makasih ceramah patok bambunya."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Solusinya: PATOK. Cari z terkecil yang kurang dari batas y yang dikasih dari luar. Kalau nggak ada, jawab y, batas itu sendiri. Karena temuan selalu < y, jawaban y nggak mungkin ketuker sama temuan. Robotku: gerbong 80 kursi, jawab 80 = penuh, lampu merah.",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z)",
+        "likes": "1,5 rb",
+        "reposts": "341"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kenapa ini rekursif primitif? Rekursi pada batas. Batas 0: nggak ada calon, jawab 0. Batas y+1: cuma 3 kemungkinan. Udah ada temuan → tetap. Belum ada tapi R(x, y) → y. Belum ada dan R(x, y) gagal → y+1.",
+        "formula": "m_R(\\vec{x}, y + 1) = \\begin{cases} m_R(\\vec{x}, y) & m_R(\\vec{x}, y) \\neq y \\\\ y & m_R(\\vec{x}, y) = y \\land R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}",
+        "likes": "1,2 rb",
+        "reposts": "266"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian favoritku: robotku cuma punya SATU angka di sabaknya. Gimana dia tahu udah ketemu atau belum? Kalau angkanya = nomor kursi yang lagi ditengok, berarti belum. Kalau lebih kecil, berarti udah, dan angka itu nomor temuannya. Ada z < y yang memenuhi ⇔ m_R(x, y) ≠ y.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y",
+        "likes": "1,8 rb",
+        "reposts": "402",
+        "reply": {
+          "handle": "@ical_kereta",
+          "displayName": "Ical (akun dipegang kakak)",
+          "time": "2 jam lalu",
+          "text": "Aku yang bacain angkanya! 0 1 2 3 3 3 3!!"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Soal PR dari buku: bikin versi yang jawab 0 kalau nggak ada. Kedengarannya gampang, tapi 0 jadi ambigu (kursi 0 kosong? atau nggak ada?). Triknya: periksa ulang temuan sementara pakai fungsi karakteristik χ_R sebelum lanjut. Kayak robot yang balik nengok kursi yang tercatat di sabaknya.",
+        "likes": "873",
+        "reposts": "151",
+        "reply": {
+          "handle": "@hasnah_garongkong",
+          "displayName": "Bu Hasnah",
+          "time": "1 jam lalu",
+          "text": "Papan lama tetap dipakai sampai anggaran turun ya, Dik. Terima kasih sudah menyesuaikan."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: cari yang terkecil boleh, asal patoknya ditancap DULU. Patoknya boleh dihitung dari keadaan (80 × banyak gerbong), tapi bukan dari hasil pencarian. Besok robotku belajar cari bilangan prima, patoknya x! + 1. Jauh banget, tapi tetap patok.",
+        "likes": "2,0 rb",
+        "reposts": "455"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari peron Garongkong, ketika kereta terakhir sudah berangkat dan La Sappa berdiri diam dengan sabak yang bersih.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang pertama ditemukan dari yang terdekat adalah yang terkecil.",
+        "resonance": "Mencoba 0, 1, 2, … berurutan menjamin bahwa temuan pertama adalah bilangan terkecil yang memenuhi."
+      },
+      {
+        "number": "02",
+        "text": "Pencari tanpa patok tak tahu kapan pulang.",
+        "resonance": "Pencarian tanpa batas bisa tak pernah selesai, dan membawa kita keluar dari ranah rekursif primitif."
+      },
+      {
+        "number": "03",
+        "text": "Tancapkan patok sebelum berangkat, bukan di tengah jalan.",
+        "resonance": "Batas harus diberikan secara terpisah, sebelum pencarian; ia boleh dihitung dari parameter, tetapi tidak dari hasil pencarian."
+      },
+      {
+        "number": "04",
+        "text": "Tak menemukan apa-apa pun adalah jawaban, bila kau sebut patoknya.",
+        "resonance": "m_R(x, y) = y bila tak ada z < y dengan R(x, z); fungsi itu total dan jawaban y tak tertukar dengan temuan."
+      },
+      {
+        "number": "05",
+        "text": "Satu angka cukup, bila angka itu tahu di mana ia berdiri.",
+        "resonance": "Definisi m_R dengan rekursi primitif hanya membawa satu nilai dari langkah ke langkah."
+      },
+      {
+        "number": "06",
+        "text": "Catatan yang sama dengan langkah berarti belum ketemu.",
+        "resonance": "Ada z < y dengan R(x, z) jika dan hanya jika m_R(x, y) ≠ y; inilah kunci bukti naskah."
+      },
+      {
+        "number": "07",
+        "text": "Kursi kosong yang kedua tak menggeser yang pertama.",
+        "resonance": "Bila sudah ada temuan di bawah y, m_R(x, y + 1) = m_R(x, y), apa pun hasil pengujian calon y."
+      },
+      {
+        "number": "08",
+        "text": "Bila tanda kosong sama dengan tempat pertama, periksa lagi temuanmu.",
+        "resonance": "Varian m'_R yang bernilai 0 bila tak ada temuan harus memeriksa ulang temuan sementara dengan χ_R."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sabak yang Belum Dihapus",
+    "subtitle": "Catatan batin seorang mahasiswi magang di bengkel rel Garongkong, dari roda robot yang berputar di depan sepur badug sampai kereta sore yang berangkat tepat waktu",
+    "paragraphs": [
+      "Rodanya masih berputar waktu Ambo Sakka mencabut baterainya, aku masih bisa dengar dengungnya, lampunya masih menengok-nengok padahal tak ada kursi di depannya, cuma sepur badug dan rumput dan tambak di balik pagar, dan semua itu salahku, satu kalimat, cari sampai ketemu, kalimat yang kedengarannya rajin, kedengarannya setia, padahal kalimat itu tak punya ujung, dosen pernah bilang pencarian tanpa batas membawa kita keluar dari ranah rekursif primitif dan aku mencatatnya tanpa merasa apa-apa, sekarang aku merasakannya di telapak tangan, getar roda yang tak tahu kapan berhenti, lalu Ambo Sakka bercerita tentang pematang di Mallusetasi, tentang kepiting dan patok bambu, kalau kau cari sampai ketemu kau bisa jalan sampai Parepare, dan aku tertawa tapi sebenarnya malu, orang tambak sudah tahu dari dulu apa yang baru kupelajari dari buku.",
+      "Delapan puluh, patoknya delapan puluh, kursi nol sampai tujuh puluh sembilan, kalau tak ada yang kosong jawabnya delapan puluh, dan delapan puluh itu tak mungkin sebuah kursi, jadi tak ada yang tertukar, Bu Hasnah bilang robotmu selalu menjawab, bagus, lalu laporan magang, aku buntu di papan tulis, bagaimana jawaban untuk batas yang lebih besar datang dari jawaban untuk batas yang lebih kecil, Ambo Sakka menggambar tiga kotak dengan tangannya yang berbau oli, tetap, catat, naik satu, dan aku bertanya bagaimana robot tahu sudah ketemu atau belum kalau cuma punya satu angka, dan ia mengetuk sabak, lihat angkanya, kalau sama dengan nomor kursinya berarti belum, dan rasanya seperti ada yang dibuka di kepalaku, satu angka membawa dua kabar, sudah atau belum, dan di mana, dan Ical membacakan nol satu dua tiga tiga tiga tiga keras-keras di gerbong latihan sampai Nene' menegurnya dari peron.",
+      "Lalu papan lama yang cuma kenal nol, nol yang artinya dua, kursi nol atau tak ada, dan aku sempat kesal tapi ternyata jalannya ada, tengok lagi kursi yang tercatat, kalau lampunya hijau berarti sungguhan, kalau tidak berarti belum ada, dan semalam aku bermimpi kereta langit yang gerbongnya tak habis-habis di atas laut bintang dan La Sappa di dalamnya padam padam padam tak bisa mendengar aku memanggil, aku bangun sebelum subuh dan memeriksa catatanku seperti orang memeriksa kunci pintu, masih ada, min z kurang dari delapan puluh, patoknya masih ada, dan sore ini kereta berangkat tepat waktu, lampu rumah panggung menyala satu-satu, Nene' melipat daun pisang, Ambo Sakka bilang besok bilangan prima, patoknya jauh sekali, tapi tetap patok, dan sabak La Sappa sudah kuhapus bersih, siap untuk pencarian berikutnya yang pasti selesai."
+    ]
+  },
+  "song": {
+    "title": "Sampai Patok Terakhir",
+    "artist": "Kelompok Kacaping Pesisir Barru",
+    "album": "Almanak Fungsi Rekursif · Lagu Kesembilan",
+    "tempo": "92 BPM · petikan kacaping yang berderap seperti roda di sambungan rel",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/minimisasi-terbatas/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Senja di Garongkong, kereta menanti,",
+          "Penumpang terakhir naik berhati-hati,",
+          "Robot kecil berjalan dari pintu,",
+          "Mencari kursi kosong yang pertama itu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nol, satu, dua, tengok satu-satu,",
+          "Yang pertama kosong, itulah yang terkecil, Tuan,",
+          "Tapi jangan cari sampai ke ujung waktu,",
+          "Tancapkan patok sebelum berjalan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dulu ia berjalan tak kenal henti,",
+          "Lewat gerbong, lewat peron, lewat hati,",
+          "Sampai sepur badug menahan rodanya,",
+          "Karena tak ada yang menyuruh ia berhenti juga."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau gerbong penuh sampai ke ujung,",
+          "Jawabnya patok, lampu merah pun menyala,",
+          "Satu angka di sabak, tak perlu bingung,",
+          "Sama dengan langkah, belum ketemu juga."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tetap, catat, atau naik satu,",
+          "Tiga jalan di depan setiap pintu,",
+          "Patok boleh pindah bersama gerbong,",
+          "Asal ditancap sebelum roda bergulung."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Kereta berangkat, tambak pun gelap,", "Pencarian usai, patok tetap tegak."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan kacaping, kecapi petik berdawai dua yang hidup di tanah Bugis dan Makassar, ditemani gendang kecil dan suling bambu. Pola petikan kacaping dibuat berderap teratur, tak-tak-tak-tak, seperti roda kereta melintasi sambungan rel, dan setiap empat ketukan ada jeda pendek, seperti robot yang berhenti sebentar di depan setiap kursi. Pada Reff, penyanyi menyebut “nol, satu, dua” di atas tiga nada yang naik berurutan, lalu berhenti tiba-tiba pada kata “terkecil”, menandai bahwa pencarian berhenti di temuan pertama. Bait 2 sengaja dibuat tanpa akhir yang mantap: petikan terus berulang tanpa resolusi, seperti pencarian tanpa batas, sampai gendang memotongnya dengan satu pukulan keras, sepur badug. Bridge memainkan tiga motif pendek bergantian untuk tiga kasus: satu motif diulang untuk “tetap”, satu motif turun untuk “catat”, satu motif naik setengah nada untuk “naik satu”. Outro diakhiri dengan nada dasar yang ditahan panjang, seperti patok yang tegak di ujung pematang."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Gerbong Sampai Patok",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berdiri di peron Stasiun Garongkong di Barru menjelang senja, menyusuri gerbong kereta sore kursi demi kursi, belajar berhenti di yang pertama kosong, dan merasakan tenangnya tahu sampai mana kita mencari.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Peron Menghadap Tambak",
+        "durationSeconds": 30,
+        "prompt": "Rasakan angin laut yang hangat dan sedikit asin. Di sebelah barat, tambak-tambak bandeng berkilat memantulkan langit jingga, dan di baliknya laut membentang. Di belakangmu, rumah-rumah panggung berderet di antara pohon kelapa. Di depanmu kereta sore sudah merapat, pintunya terbuka. Tercium kopi dan daun pisang dari meja seorang nenek di ujung peron.",
+        "sensoryCue": "Dengarkan derit halus roda kecil robot kayu yang mendekat di lantai peron.",
+        "image": "/images/minimisasi-terbatas/guided-1.webp",
+        "conceptAnchor": "Fungsi yang didefinisikan sebagai bilangan terkecil yang memenuhi sebuah relasi"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kursi demi Kursi",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke gerbong dari pintu. Kursi pertama, yang paling dekat pintu, terisi. Lanjutkan ke kursi berikutnya: terisi. Satu lagi: terisi. Lalu kau tiba di sebuah kursi yang kosong. Berhentilah di sana. Rasakan bahwa kau tak perlu melihat kursi-kursi sesudahnya. Yang pertama kosong dari pintu sudah pasti yang terdekat.",
+        "sensoryCue": "Satu napas untuk setiap kursi yang kau tengok; tahan sebentar ketika kau menemukan yang kosong.",
+        "image": "/images/minimisasi-terbatas/section-kursi.webp",
+        "conceptAnchor": "Mencoba 0, 1, 2, … berurutan; yang pertama berhasil adalah yang terkecil"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Gerbong yang Tak Berujung",
+        "durationSeconds": 35,
+        "prompt": "Sekarang bayangkan gerbong yang tak pernah habis, kursinya terisi semua, terus dan terus, sampai keretanya terangkat pelan ke langit dan melintas di atas laut bintang. Kau berjalan dan berjalan, dan tak ada yang memberitahumu kapan berhenti. Perhatikan rasa lelah dan gelisah itu tanpa menahannya. Lalu, dengan lembut, berhentilah berjalan.",
+        "sensoryCue": "Rasakan kaki yang ingin berhenti, lalu biarkan ia berhenti.",
+        "image": "/images/minimisasi-terbatas/section-tanpa-ujung.webp",
+        "conceptAnchor": "Pencarian tanpa batas bisa tak pernah selesai, dan berada di luar ranah rekursif primitif"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Patok Bambu di Pematang",
+        "durationSeconds": 40,
+        "prompt": "Kau kembali berdiri di bumi, di pematang tambak menjelang malam. Di ujung pematang tertancap sebatang patok bambu dengan lampu kecil. Kau memeriksa lubang-lubang di pematang satu per satu, dan kau tahu: sampai patok itu saja. Bila ada yang kosong, kau berhenti di yang pertama. Bila tak ada, kau sampai di patok, dan patok itulah jawabanmu. Rasakan betapa tenangnya tahu bahwa pencarianmu pasti selesai.",
+        "sensoryCue": "Sentuh patok bambu yang dingin dan kasar di ujung pematang.",
+        "image": "/images/minimisasi-terbatas/section-batas.webp",
+        "conceptAnchor": "Minimisasi terbatas: z < y terkecil yang memenuhi, atau y bila tak ada"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Satu Angka di Sabak",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan sebuah sabak kecil di tanganmu, berisi satu angka kapur. Setiap kali kau melewati kursi yang terisi, selama belum menemukan apa-apa, angka itu naik satu, sama dengan langkahmu. Ketika kau menemukan kursi kosong, angkanya berhenti naik, dan kau membawanya sampai patok. Satu angka mengingat seluruh perjalananmu. Hembuskan napas panjang. Kereta berangkat, dan pencarianmu usai.",
+        "sensoryCue": "Rasakan kapur yang halus di ujung jari, lalu sabak yang dihapus bersih.",
+        "image": "/images/minimisasi-terbatas/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Ada z < y dengan R(x, z) jika dan hanya jika m_R(x, y) ≠ y; satu nilai cukup untuk rekursi primitif"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh tiga pertanyaan yang paling sering muncul tentang minimisasi terbatas: apa artinya mencari bilangan terkecil di bawah sebuah batas, mengapa pencarian tanpa batas berada di luar ranah rekursif primitif, mengapa jawabannya batas itu sendiri bila tak ada temuan, bagaimana buktinya bekerja dengan satu catatan, dan bagaimana alat ini dipakai di topik-topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini membahas satu alat untuk membuat fungsi rekursif primitif baru: minimisasi terbatas. Diberikan relasi rekursif primitif $R(x, z)$, kita membentuk fungsi $m_R(x, y)$ yang memberi $z < y$ terkecil sehingga $R(x, z)$ berlaku, atau $y$ bila tak ada $z$ seperti itu. Naskah membuktikan bahwa $m_R$ rekursif primitif, dan menjelaskan mengapa batas $y$ itu penting: tanpa batas, pencarian bisa tak pernah selesai."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita ingin mendefinisikan fungsi sebagai “bilangan terkecil yang memenuhi sesuatu”?",
+        "answer": "Karena banyak fungsi alami paling mudah dirumuskan begitu. Kursi kosong paling dekat pintu, bilangan prima berikutnya sesudah $x$, bagian bulat akar kuadrat $x$, panjang sebuah sandi barisan: semuanya lebih mudah dijelaskan sebagai “yang terkecil yang memenuhi syarat ini” daripada dengan rumus hitung langsung. Minimisasi terbatas mengubah penjelasan seperti itu menjadi definisi fungsi rekursif primitif."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Kalau P terputuskan, bukankah bilangan terkecil yang memenuhi P selalu bisa dihitung?",
+        "answer": "Bila memang ada bilangan yang memenuhi $P$, ya: coba $0, 1, 2, \\dots$ sampai ketemu. Tetapi bila tak ada, pencarian itu tak pernah selesai. Dan bahkan bila selalu ada, kita tidak tahu di muka berapa lama harus mencari. Naskah menyatakan bahwa pencarian tanpa batas seperti ini membawa kita keluar dari ranah fungsi rekursif primitif."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa artinya batas “diberikan secara terpisah”?",
+        "answer": "Batas $y$ adalah masukan fungsi, atau bilangan yang dihitung dari masukan, yang sudah diketahui sebelum pencarian dimulai. Batas tidak boleh ditentukan oleh hasil pencarian itu sendiri. Dengan begitu, banyaknya pengujian, yaitu paling banyak $y$, diketahui di muka, dan pencariannya pasti selesai. Di Garongkong, batasnya banyaknya kursi di gerbong, dan itu diketahui sebelum La Sappa mulai berjalan."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca notasi (min z < y) R(x, z)?",
+        "answer": "Bacalah “$z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$”. Huruf $z$ adalah variabel pencarian: kita tidak memberinya nilai, melainkan mencarinya. Huruf $y$ adalah batas, dan $x$ adalah parameter yang ikut dibawa ke relasi. Naskah menulis fungsi ini juga sebagai $m_R(x, y)$. Bila tak ada $z < y$ yang memenuhi, nilainya $y$.",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa di rumus ada panah di atas x?",
+        "answer": "Panah itu menandai deretan parameter, misalnya $x_0, x_1, \\dots, x_{k}$, bukan satu bilangan saja. Naskah memakainya supaya hasilnya berlaku umum: relasi $R$ boleh punya berapa pun parameter selain variabel pencarian $z$. Di penjelasan biasa kita sering menulis satu parameter $x$ saja, dan semua alasannya berlaku sama untuk banyak parameter."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa jawabannya y bila tak ada yang memenuhi, bukan 0 atau “tak terdefinisi”?",
+        "answer": "Tak terdefinisi tidak boleh, sebab fungsi rekursif primitif selalu memberi nilai. Jawaban $y$ dipilih karena setiap temuan sungguhan kurang dari $y$, jadi jawaban $y$ tak pernah tertukar dengan temuan. Lebih dari itu, pilihan ini membuat buktinya rapi: ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$, sehingga nilai fungsi itu sendiri memberi tahu apakah pencarian sejauh ini berhasil. Jawaban $0$ tidak punya sifat itu, karena $0$ juga bisa sebuah temuan."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa m_R(x, 0) = 0?",
+        "answer": "Karena tidak ada bilangan asli $z < 0$. Tanpa calon, tak ada temuan, dan menurut definisi jawabannya adalah batas, yaitu $0$. Di sini $0$ berarti “tak ada”, seperti gerbong bagasi yang tak punya kursi: robotnya tak perlu bergerak.",
+        "formula": "m_R(\\vec{x}, 0) = 0"
+      },
+      {
+        "id": "faq-9",
+        "category": "Analogi",
+        "question": "Apa padanan La Sappa dan sabaknya dalam matematika?",
+        "answer": "Lampu dada La Sappa adalah fungsi karakteristik $\\chi_R$: menyala bila kursi $z$ kosong. Patok di pintu sambungan adalah batas $y$. Angka di sabak ketika robot berdiri di depan kursi $y$ adalah $m_R(g, y)$, dan cara robot memperbarui angka itu adalah fungsi langkah rekursi primitif. Angka terakhir setelah kursi $79$, yaitu $m_R(g, 80)$, adalah jawabannya."
+      },
+      {
+        "id": "faq-10",
+        "category": "Analogi",
+        "question": "Apa bedanya minimisasi terbatas dengan kuantor terbatas “ada z < y”?",
+        "answer": "Kuantor terbatas $(\\exists z < y)\\, R(x, z)$ hanya menjawab ya atau tidak: adakah kursi kosong di antara $0$ sampai $y - 1$? Minimisasi terbatas menjawab kursi yang mana, yaitu yang terkecil. Keduanya berhubungan erat: ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$. Jadi dari minimisasi terbatas kita bisa memperoleh kuantor terbatas, tetapi tidak sebaliknya secara langsung.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff (\\min z < y)\\, R(\\vec{x}, z) \\neq y"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana definisi m_R dengan rekursi primitif?",
+        "answer": "$m_R(x, 0) = 0$. Untuk batas $y + 1$: $m_R(x, y + 1) = m_R(x, y)$ bila $m_R(x, y) \\neq y$; $m_R(x, y + 1) = y$ bila $m_R(x, y) = y$ dan $R(x, y)$; dan $m_R(x, y + 1) = y + 1$ selain itu. Tiga baris ini sesuai dengan tiga kasus naskah: temuan lama bertahan, calon baru menjadi temuan, atau tetap belum ada temuan.",
+        "formula": "m_R(\\vec{x}, y + 1) = \\begin{cases} m_R(\\vec{x}, y) & \\text{bila } m_R(\\vec{x}, y) \\neq y \\\\ y & \\text{bila } m_R(\\vec{x}, y) = y \\text{ dan } R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila R(x, y) berlaku, apakah m_R(x, y + 1) pasti y?",
+        "answer": "Tidak. Bila sudah ada temuan di bawah $y$, temuan itu lebih kecil dan tetap menjadi jawaban. Dalam contoh gerbong berkursi enam, kursi $4$ kosong, tetapi $m_R(g, 5) = 3$, bukan $4$, karena kursi $3$ sudah lebih dulu ditemukan. Calon baru $y$ menjadi jawaban hanya bila belum ada temuan di bawahnya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila m_R(x, y) = y, apakah itu berarti R(x, y) berlaku?",
+        "answer": "Tidak. Calon $y$ tidak termasuk dalam pencarian dengan batas $y$, sebab syaratnya $z < y$. Nilai $m_R(x, y) = y$ hanya berarti tidak ada $z < y$ yang memenuhi $R(x, z)$. Apakah $R(x, y)$ sendiri berlaku, itu baru diperiksa ketika batasnya dinaikkan menjadi $y + 1$. Dalam contoh gerbong, $m_R(g, 3) = 3$ walaupun kursi $3$ kosong."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap fungsi “bilangan terkecil yang memenuhi P”, dengan P rekursif primitif, otomatis rekursif primitif?",
+        "answer": "Tidak dijamin. Minimisasi terbatas hanya menjamin hal itu bila pencariannya dibatasi oleh batas yang bisa dihitung secara rekursif primitif dari masukan. Bila kita tak punya batas seperti itu, yang tersisa hanyalah pencarian tanpa batas, dan naskah menyatakan bahwa pencarian seperti itu membawa kita keluar dari ranah rekursif primitif. Karena itu, bagian terpenting dari banyak bukti adalah alasan mengapa jawabannya pasti ada di bawah suatu batas."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa fungsi langkah pada definisi m_R rekursif primitif?",
+        "answer": "Rekursi primitif menuntut $m_R(x, y + 1) = h(x, y, m_R(x, y))$ dengan $h$ rekursif primitif. Di sini $h(x, y, w)$ bernilai $w$ bila $w \\neq y$, bernilai $y$ bila $w = y \\land R(x, y)$, dan bernilai $y + 1$ selain itu. Relasi $w \\neq y$ dan $w = y \\land R(x, y)$ rekursif primitif, karena kesamaan rekursif primitif dan relasi rekursif primitif tertutup terhadap negasi dan konjungsi. Definisi per kasus dari relasi rekursif primitif menghasilkan fungsi rekursif primitif, jadi $h$ rekursif primitif.",
+        "formula": "h(\\vec{x}, y, w) = \\begin{cases} w & w \\neq y \\\\ y & w = y \\land R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana menjawab soal naskah tentang m'_R yang bernilai 0 bila tak ada?",
+        "answer": "Salah satu jawaban, sebagai pengayaan: $m_R'(x, 0) = 0$, dan $m_R'(x, y + 1) = \\chi_R(x, w) \\cdot w + (1 ∸ \\chi_R(x, w)) \\cdot \\chi_R(x, y) \\cdot y$ dengan $w = m_R'(x, y)$. Bila $R(x, w)$ berlaku, catatan $w$ adalah temuan sungguhan dan dipertahankan. Bila tidak, belum ada temuan di bawah $y$, dan jawabannya $y$ bila $R(x, y)$ dan $0$ bila tidak. Jalan lain yang lebih singkat, walau bukan dari $\\chi_R$ langsung: $m_R'(x, y)$ sama dengan $m_R(x, y)$ bila $m_R(x, y) \\neq y$, dan $0$ selain itu.",
+        "formula": "m'_R(\\vec{x}, y + 1) = \\chi_R(\\vec{x}, w) \\cdot w + \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(\\vec{x}, w)\\bigr) \\cdot \\chi_R(\\vec{x}, y) \\cdot y, \\qquad w = m'_R(\\vec{x}, y)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan batas berbentuk z ≤ y, atau batas yang dihitung dari parameter?",
+        "answer": "Pencarian $(\\text{min } z \\le y)\\, R(x, z)$ sama dengan $(\\text{min } z < y + 1)\\, R(x, z)$, dan bernilai $y + 1$ bila tak ada temuan. Bila batasnya fungsi rekursif primitif $b(x)$, pencarian $(\\text{min } z < b(x))\\, R(x, z)$ adalah $m_R(x, b(x))$, yang rekursif primitif karena komposisi. Yang penting, batas itu dihitung dari masukan sebelum pencarian, bukan dari hasil pencarian."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Di mana minimisasi terbatas akan dipakai?",
+        "answer": "Hampir di setiap topik berikutnya. Untuk bilangan prima, naskah mendefinisikan bilangan prima berikutnya sesudah $x$ sebagai $(\\text{min } y \\le x! + 1)\\, (y > x \\land \\text{Prime}(y))$; batasnya datang dari hasil Euklides bahwa selalu ada bilangan prima di antara $x$ dan $x! + 1$. Untuk barisan, panjang sandi barisan $s$ dan anggota ke-$i$ dari $s$ dicari dengan minimisasi terbatas di bawah $s$. Ada juga latihan mendefinisikan pembagian bilangan bulat dengan minimisasi terbatas."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan pencarian tak terbatas μ di fungsi rekursif parsial?",
+        "answer": "Di topik fungsi rekursif parsial, naskah sengaja menambahkan pencarian tanpa batas: $μx\\, f(x, z)$ adalah $x$ terkecil dengan $f(x, z) = 0$, asalkan semua nilai sebelumnya terdefinisi, dan tak terdefinisi bila tak ada $x$ seperti itu. Bahan tambahan ini menghasilkan kelas fungsi yang lebih luas, termasuk fungsi parsial. Minimisasi terbatas adalah saudaranya yang jinak: karena ada patok, hasilnya selalu terdefinisi dan tetap rekursif primitif."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama memakai pencarian terbatas seperti ini?",
+        "answer": "Sebagai pengayaan di luar naskah: dalam makalah ketaklengkapannya tahun 1931, Kurt Gödel memakai lambang $\\varepsilon$ untuk bilangan terkecil yang memenuhi sebuah syarat, dengan $0$ sebagai nilai bila tak ada, dan menunjukkan bahwa pencarian yang dibatasi oleh fungsi rekursif tetap menghasilkan fungsi rekursif, dalam arti yang kini kita sebut rekursif primitif. Versi Gödel itu mirip varian $m_R'$ dalam soal naskah. Notasi μ untuk pencarian tanpa batas datang kemudian, dalam karya Stephen Kleene pada pertengahan 1930-an."
+      },
+      {
+        "id": "faq-21",
+        "category": "Jebakan Umum",
+        "question": "Bila dua soal sama-sama menjawab 3, apakah artinya sama?",
+        "answer": "Belum tentu. Jawaban $m_R(x, y)$ harus dibaca bersama batasnya. Bila $3 < y$, jawaban $3$ adalah temuan; bila $y = 3$, jawaban $3$ berarti tak ada temuan. Misalnya $(\\text{min } z < 5)\\, (z \\cdot z \\ge 7) = 3$ adalah temuan, sedangkan $(\\text{min } z < 3)\\, (z \\cdot z \\ge 7) = 3$ berarti tak ada. Karena batasnya selalu diketahui, tak ada kebingungan."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Bagaimana kalau yang dicari bilangan terbesar di bawah batas?",
+        "answer": "Sebagai pengayaan: cari dari atas dengan membalik urutan calon. Untuk $z < y$, calon $y ∸ 1 ∸ z$ berjalan dari $y - 1$ turun ke $0$. Jadi $z$ terkecil dengan $R(x, y ∸ 1 ∸ z)$ menunjuk calon terbesar yang memenuhi $R$, dan calon itu adalah $y ∸ 1 ∸ z$. Relasi $R(x, y ∸ 1 ∸ z)$ rekursif primitif karena komposisi, dengan $y$ ikut menjadi parameter. Bila tak ada yang memenuhi, perlu kesepakatan sendiri untuk jawabannya, misalnya batas $y$, sebab cara membalik ini tidak otomatis memberi nilai yang jelas untuk “tak ada”.",
+        "formula": "\\text{terbesar } w < y \\text{ dengan } R(\\vec{x}, w) \\;=\\; y \\mathbin{\\dot{-}} 1 \\mathbin{\\dot{-}} (\\min z < y)\\; R\\bigl(\\vec{x}, y \\mathbin{\\dot{-}} 1 \\mathbin{\\dot{-}} z\\bigr) \\quad (\\text{bila ada})"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apakah m_R(x, y) berubah bila batasnya dinaikkan?",
+        "answer": "Bila sudah ada temuan di bawah $y$, tidak: untuk setiap batas $y' \\ge y$, $m_R(x, y') = m_R(x, y)$, sebab calon-calon baru semuanya lebih besar dari temuan itu. Bila belum ada temuan, nilainya ikut naik bersama batas sampai ditemukan sebuah calon yang berhasil. Ini terlihat di jejak gerbong: catatan naik $0, 1, 2, 3$, lalu diam di $3$. Selalu berlaku $m_R(x, y) \\le y$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang minimisasi terbatas: mengapa fungsi sering didefinisikan sebagai bilangan terkecil yang memenuhi sebuah relasi, mengapa pencarian tanpa batas membawa keluar dari ranah rekursif primitif, proposisi bahwa pencarian di bawah batas yang diberikan tetap rekursif primitif, buktinya dengan rekursi primitif dan tiga kasus, serta soal tentang varian yang bernilai nol; ditambah pelengkap fungsi langkah, contoh jejak, jawaban soal, dan beberapa pengayaan yang ditandai.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Bilangan Terkecil yang Memenuhi Sebuah Sifat",
+        "body": "Sering kali berguna mendefinisikan sebuah fungsi sebagai bilangan terkecil yang memenuhi suatu sifat atau relasi $P$. Bila $P$ terputuskan, kita bisa menghitung fungsi ini cukup dengan mencoba semua bilangan yang mungkin, $0$, $1$, $2$, …, sampai kita menemukan yang terkecil yang memenuhi $P$. Pencarian tanpa batas semacam ini membawa kita keluar dari ranah fungsi rekursif primitif.\nAkan tetapi, bila kita hanya tertarik pada bilangan terkecil yang kurang dari suatu batas yang diberikan secara terpisah, kita tetap berada di ranah rekursif primitif. Dengan kata lain, dan sedikit lebih umum, misalkan kita punya relasi rekursif primitif $R(x, z)$. Perhatikan fungsi yang memetakan $x$ dan $y$ ke $z < y$ terkecil sehingga $R(x, z)$. Fungsi ini juga bisa dihitung, dengan menguji apakah $R(x, 0)$, $R(x, 1)$, …, $R(x, y - 1)$. Tetapi mengapa fungsi ini rekursif primitif?",
+        "formula": "R(x, 0)?\\;\\; R(x, 1)?\\;\\; \\dots\\;\\; R(x, y - 1)?"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Minimisasi Terbatas",
+        "body": "Bila $R(x, z)$ rekursif primitif, maka begitu pula fungsi $m_R(x, y)$ yang mengembalikan $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$ berlaku, bila ada, dan $y$ bila tidak ada. Kita akan menulis fungsi $m_R$ sebagai $(\\text{min } z < y)\\, R(x, z)$. (Di naskah, parameter $x$ ditulis dengan panah di atasnya, menandai deretan beberapa parameter.)",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\; R(\\vec{x}, z)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti",
+        "body": "Perhatikan bahwa tidak mungkin ada $z < 0$ sehingga $R(x, z)$, sebab tidak ada $z < 0$ sama sekali. Jadi $m_R(x, 0) = 0$.\nDalam hal batasnya berbentuk $y + 1$, kita punya tiga kasus:\n1. Ada $z < y$ sehingga $R(x, z)$; dalam hal ini $m_R(x, y + 1) = m_R(x, y)$.\n2. Tidak ada $z < y$ seperti itu, tetapi $R(x, y)$ berlaku; maka $m_R(x, y + 1) = y$.\n3. Tidak ada $z < y + 1$ sehingga $R(x, z)$; maka $m_R(x, y + 1) = y + 1$.\nJadi kita bisa mendefinisikan $m_R$ dengan rekursi primitif sebagai berikut: $m_R(x, 0) = 0$, dan $m_R(x, y + 1)$ bernilai $m_R(x, y)$ bila $m_R(x, y) \\neq y$, bernilai $y$ bila $m_R(x, y) = y$ dan $R(x, y)$, dan bernilai $y + 1$ selain itu.\nPerhatikan bahwa ada $z < y$ sehingga $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$.",
+        "formula": "\\begin{aligned} m_R(\\vec{x}, 0) &= 0 \\\\ m_R(\\vec{x}, y + 1) &= \\begin{cases} m_R(\\vec{x}, y) & \\text{bila } m_R(\\vec{x}, y) \\neq y \\\\ y & \\text{bila } m_R(\\vec{x}, y) = y \\text{ dan } R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases} \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Misalkan $R(x, z)$ rekursif primitif. Definisikan fungsi $m_R'(x, y)$ yang mengembalikan $z$ terkecil yang kurang dari $y$ sehingga $R(x, z)$ berlaku, bila ada, dan $0$ bila tidak ada, dengan rekursi primitif dari $\\chi_R$.",
+        "formula": "m'_R(\\vec{x}, y) = \\begin{cases} \\text{$z < y$ terkecil dengan $R(\\vec{x}, z)$} & \\text{bila ada} \\\\ 0 & \\text{bila tidak ada} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Tiga Kasus ke Rekursi Primitif",
+        "body": "Tiga kasus di bukti memakai syarat seperti “ada $z < y$ dengan $R(x, z)$”, yang menyebut semua calon di bawah $y$. Rekursi primitif hanya boleh memakai $x$, $y$, dan nilai sebelumnya $m_R(x, y)$. Kalimat terakhir bukti menjembatani keduanya: ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$. Arah pertama: bila ada temuan, $m_R(x, y)$ adalah temuan terkecil, yang kurang dari $y$. Arah kedua: bila tidak ada temuan, $m_R(x, y) = y$ menurut definisi. Maka kasus pertama menjadi “$m_R(x, y) \\neq y$”, kasus kedua menjadi “$m_R(x, y) = y$ dan $R(x, y)$”, dan kasus ketiga adalah sisanya. Inilah alasan naskah memilih $y$, bukan $0$, sebagai jawaban bila tak ada temuan.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Mengapa Definisinya Rekursif Primitif",
+        "body": "Bentuk rekursi primitif adalah $f(x, 0) = g(x)$ dan $f(x, y + 1) = h(x, y, f(x, y))$, dengan $g$ dan $h$ rekursif primitif. Untuk $m_R$, ambil $g(x) = 0$ dan $h(x, y, w)$ yang bernilai $w$ bila $w \\neq y$, bernilai $y$ bila $w = y \\land R(x, y)$, dan bernilai $y + 1$ selain itu. Relasi $w = y$ rekursif primitif, dan relasi rekursif primitif tertutup terhadap negasi dan konjungsi, jadi kedua syarat itu rekursif primitif. Nilai-nilai $w$, $y$, dan $y + 1$ diperoleh dari fungsi pemilih dan penerus. Menurut proposisi tentang definisi per kasus di topik relasi rekursif primitif, $h$ rekursif primitif, dan karena itu $m_R$ juga.",
+        "formula": "m_R(\\vec{x}, y + 1) = h(\\vec{x}, y, m_R(\\vec{x}, y)), \\qquad h(\\vec{x}, y, w) = \\begin{cases} w & w \\neq y \\\\ y & w = y \\land R(\\vec{x}, y) \\\\ y + 1 & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Mengapa Definisinya Benar",
+        "body": "Bukti naskah menunjukkan bahwa definisi rekursi primitif itu mengikuti tiga kasus. Untuk meyakinkan diri bahwa fungsi yang didefinisikan memang memberi “$z < y$ terkecil dengan $R(x, z)$, atau $y$”, kita bisa berinduksi pada $y$. Untuk $y = 0$ benar, sebab tak ada calon dan nilainya $0$. Andaikan benar untuk $y$. Bila ada temuan di bawah $y$, nilai untuk $y$ adalah temuan terkecil $k < y$, jadi $k \\neq y$ dan definisi mempertahankan $k$, yang memang tetap terkecil di bawah $y + 1$. Bila tidak ada temuan di bawah $y$, nilai untuk $y$ adalah $y$; bila $R(x, y)$, definisi memberi $y$, yang memang satu-satunya temuan di bawah $y + 1$; bila tidak, definisi memberi $y + 1$, dan memang tak ada temuan di bawah $y + 1$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Jejak Perhitungan",
+        "body": "Contoh pelengkap. Gerbong berkursi enam, kursi $3$ dan $4$ kosong, yang lain terisi; $R(g, z)$ berarti kursi $z$ kosong. Nilai $m_R(g, y)$ untuk $y = 0, 1, \\dots, 6$ berturut-turut $0, 1, 2, 3, 3, 3, 3$. Di depan kursi $0$, $1$, $2$ catatannya sama dengan langkah dan kursinya terisi, jadi catatan naik satu. Di depan kursi $3$ catatannya $3$ dan kursinya kosong, jadi catatan tetap $3$. Di depan kursi $4$ dan $5$ catatannya $3 \\neq y$, jadi tetap. Bila semua kursi terisi, nilainya $0, 1, 2, 3, 4, 5, 6$, dan $m_R(g, 6) = 6$ menandakan tak ada kursi kosong.",
+        "formula": "\\begin{array}{c|ccccccc} y & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\\\ \\hline m_R(g, y) & 0 & 1 & 2 & 3 & 3 & 3 & 3 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Soal",
+        "body": "Satu kemungkinan jawaban soal naskah. Definisikan $m_R'(x, 0) = 0$ dan $m_R'(x, y + 1) = \\chi_R(x, w) \\cdot w + (1 ∸ \\chi_R(x, w)) \\cdot \\chi_R(x, y) \\cdot y$, dengan $w = m_R'(x, y)$. Fungsi langkahnya dirakit dari $\\chi_R$, perkalian, penjumlahan, dan pengurangan terpotong, jadi rekursif primitif. Mengapa benar? Bila ada temuan di bawah $y$, catatan $w$ adalah temuan terkecil, $\\chi_R(x, w) = 1$, dan nilai baru tetap $w$. Bila tidak ada temuan di bawah $y$ dan $y \\ge 1$, catatannya $0$ dan $R(x, 0)$ gagal, jadi $\\chi_R(x, w) = 0$ dan nilai baru adalah $y$ bila $R(x, y)$ dan $0$ bila tidak. Bila $y = 0$, kedua suku memberi $0$, dan memang jawabannya $0$ apa pun $R(x, 0)$. Perhatikan bahwa kita harus memeriksa ulang $w$ dengan $\\chi_R$, karena $0$ bisa berarti “temuan di $0$” atau “tak ada”.",
+        "formula": "m'_R(\\vec{x}, 0) = 0, \\qquad m'_R(\\vec{x}, y + 1) = \\chi_R(\\vec{x}, w) \\cdot w + \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(\\vec{x}, w)\\bigr) \\cdot \\chi_R(\\vec{x}, y) \\cdot y, \\quad w = m'_R(\\vec{x}, y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Akar Kuadrat Bilangan Bulat",
+        "body": "Contoh di luar naskah. Bagian bulat akar kuadrat $x$ adalah bilangan terkecil $z$ dengan $(z + 1) \\cdot (z + 1) > x$. Bilangan seperti itu selalu ada di antara $0, \\dots, x$, sebab $(x + 1) \\cdot (x + 1) > x$, jadi kita bisa memakai batas $x + 1$. Relasi $(z + 1) \\cdot (z + 1) > x$ rekursif primitif, sehingga fungsi akar bulat rekursif primitif. Untuk $x = 10$, calon $0, 1, 2$ gagal karena $1, 4, 9 \\le 10$, dan calon $3$ berhasil karena $16 > 10$. Pola ini akan sering muncul: buktikan dulu bahwa jawabannya pasti ada di bawah suatu batas yang bisa dihitung, lalu pakai minimisasi terbatas.",
+        "formula": "\\lfloor \\sqrt{x} \\rfloor = (\\min z < x + 1)\\; \\bigl((z + 1) \\cdot (z + 1) > x\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Rumus Jumlah dan Hasil Kali",
+        "body": "Minimisasi terbatas juga bisa ditulis sebagai rumus hitung. Untuk $u < y$, hasil kali $(1 ∸ \\chi_R(x, 0)) \\cdots (1 ∸ \\chi_R(x, u))$ bernilai $1$ bila semua calon $0, \\dots, u$ gagal, dan $0$ bila ada yang berhasil. Jumlah hasil-hasil kali ini untuk $u = 0, \\dots, y - 1$ adalah banyaknya calon awal yang gagal berturut-turut, yaitu temuan terkecil bila ada, atau $y$ bila tidak. Karena jumlah terbatas dan hasil kali terbatas dari fungsi rekursif primitif juga rekursif primitif, rumus ini memberi bukti kedua bahwa $m_R$ rekursif primitif.",
+        "formula": "m_R(\\vec{x}, y) = \\sum_{u < y} \\; \\prod_{z \\le u} \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(\\vec{x}, z)\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Bentuk-Bentuk Batas",
+        "body": "Pencarian dengan batas kurang-sama, $(\\text{min } z \\le y)\\, R(x, z)$, sama dengan $(\\text{min } z < y + 1)\\, R(x, z)$; naskah membuat catatan serupa untuk kuantor terbatas. Batas juga boleh berupa fungsi rekursif primitif $b(x)$ dari parameter: $(\\text{min } z < b(x))\\, R(x, z) = m_R(x, b(x))$, yang rekursif primitif karena komposisi. Topik bilangan prima memakai batas $x! + 1$ untuk bilangan prima berikutnya, dan topik barisan memakai sandi barisan itu sendiri sebagai batas untuk panjang dan anggota barisan.",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\; \\bigl(y > x \\land \\mathrm{Prime}(y)\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Pencarian Tanpa Batas dan Sejarahnya",
+        "body": "Naskah tidak membuktikan di sini bahwa pencarian tanpa batas membawa keluar dari ranah rekursif primitif; bab ini kelak menunjukkan bahwa ada fungsi terhitung yang tidak rekursif primitif, dan menambahkan pencarian tanpa batas $μx\\, f(x, z)$ untuk mendapatkan fungsi rekursif parsial. Secara sejarah, Kurt Gödel dalam makalah ketaklengkapannya tahun 1931 sudah memakai pencarian terbatas, dengan lambang $\\varepsilon$ untuk bilangan terkecil yang memenuhi syarat dan $0$ bila tidak ada, mirip varian $m_R'$ dalam soal. Lambang μ untuk pencarian tanpa batas dipopulerkan Stephen Kleene beberapa tahun kemudian."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Kuantor Terbatas dari Minimisasi Terbatas",
+        "body": "Catatan kunci bukti memberi cara lain memperoleh kuantor terbatas. Ada $z < y$ dengan $R(x, z)$ jika dan hanya jika $m_R(x, y) \\neq y$, jadi $(\\exists z < y)\\, R(x, z)$ rekursif primitif karena $m_R$ dan ketaksamaan rekursif primitif. Untuk kuantor universal, semua $z < y$ memenuhi $R$ jika dan hanya jika tak ada $z < y$ yang memenuhi $\\lnot R$, yaitu jika dan hanya jika minimisasi terbatas untuk $\\lnot R$ dengan batas $y$ bernilai $y$. Naskah sendiri membuktikan kuantor terbatas di topik relasi rekursif primitif dengan rekursi memakai $\\text{min}$ dan $\\text{max}$; ini hanya jalan kedua.",
+        "formula": "(\\forall z < y)\\, R(\\vec{x}, z) \\iff m_{\\lnot R}(\\vec{x}, y) = y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Latihan Mandiri dengan Jawaban",
+        "body": "Latihan pelengkap. (a) $(\\text{min } z < 5)\\, (z \\cdot z \\ge 7) = 3$, dengan jejak $0, 1, 2, 3, 3, 3$. (b) $(\\text{min } z < 3)\\, (z \\cdot z \\ge 7) = 3$, yaitu batasnya, karena $0, 1, 4 < 7$. (c) $(\\text{min } z < 10)\\, (z + z = 7) = 10$, karena $z + z$ selalu genap. (d) Dengan $R(x, z)$ berarti $z \\cdot z \\ge x$, $m_R(20, 10) = 5$. (e) Varian $m_R'$ untuk soal (b) bernilai $0$, dan untuk soal (c) juga $0$; di sini terlihat mengapa naskah lebih suka jawaban batas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Stasiun Garongkong, Barru",
+        "body": "Di Stasiun Garongkong, Kabupaten Barru, di jalur kereta Makassar–Parepare, Dila, mahasiswi informatika yang magang di bengkel perawatan kereta, memprogram La Sappa, robot pemeriksa kursi. Relasinya $R(g, z)$: kursi $z$ di gerbong $g$ kosong, diuji dengan lampu dada robot. Program pertamanya mencari tanpa batas dan robot tertahan sepur badug: pencarian tanpa batas. Ambo Sakka, teknisi bekas penjaga tambak, mengajarkan patok: batas $y = 80$. Jawaban $80$ dengan lampu merah berarti tak ada kursi kosong. Sabak kecil di dada robot menyimpan satu catatan, $m_R(g, y)$, dan catatan yang sama dengan nomor kursi berarti belum ketemu. Papan informasi lama yang hanya kenal $0$ adalah soal varian $m_R'$. Nene' Saripa mendongeng tentang kepiting Ceppi yang tidur di akar bakau, patoknya, bila semua lubang penuh.",
+        "formula": "\\begin{array}{l|l} \\text{lampu dada} & \\chi_R(g, z) \\\\ \\text{patok di pintu sambungan} & y = 80 \\\\ \\text{angka di sabak} & m_R(g, y) \\\\ \\text{lampu merah, jawaban } 80 & \\text{tak ada temuan} \\end{array}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Bounded Minimization}\n\n\\begin{explain}\nIt is often useful to define a function as the least number satisfying\nsome property or relation~$P$. If $P$ is decidable, we can compute\nthis function simply by trying out all the possible numbers, $0$, $1$,\n$2$, \\dots, until we find the least one satisfying~$P$.  This kind of\nunbounded search takes us out of the realm of primitive recursive\nfunctions. However, if we're only interested in the least number\n\\emph{less than some independently given bound}, we stay primitive\nrecursive. In other words, and a bit more generally, suppose we have a\nprimitive recursive relation~$R(x,z)$. Consider the function that maps\n$x$ and~$y$ to the least $z < y$ such that $R(x, z)$. It, too, can be\ncomputed, by testing whether $R(x, 0)$, $R(x, 1)$, \\dots, $R(x, y-1)$.\nBut why is it primitive recursive?\n\\end{explain}\n\n\\begin{prop}\nIf $R(\\vec x, z)$ is primitive recursive, so is the function\n$m_R(\\vec{x}, y)$ which returns the least~$z$ less than~$y$ such that\n$R(\\vec x, z)$ holds, if there is one, and $y$ otherwise.  We will\nwrite the function~$m_R$ as\n\\[\n\\bmin{z < y}{R(\\vec{x}, z)},\n\\]\n\\end{prop}\n\n\\begin{proof}\nNote that there can be no~$z < 0$ such that $R(\\vec{x}, z)$ since\nthere is no $z < 0$ at all.  So $m_R(\\vec x, 0) = 0$.\n\nIn case the bound is of the form $y + 1$ we have three cases:\n\\begin{enumerate}\n\\item There is a $z < y$ such that $R(\\vec{x}, z)$, in which case\n$m_R(\\vec{x}, y+1) = m_R(\\vec{x}, y)$.\n\\item There is no such~$z<y$ but $R(\\vec{x}, y)$ holds, then\n$m_R(\\vec{x}, y+1) = y$.\n\\item There is no $z < y+1$ such that $R(\\vec{x}, z)$, then\n$m_R(\\vec{x}, y+1) = y+1$.\n\\end{enumerate}\nSo we can define $m_R$ by primitive recursion as follows:\n\\begin{align*}\nm_R(\\vec{x}, 0) & = 0\\\\\nm_R(\\vec{x}, y+1) & =\n\\begin{cases}\nm_R(\\vec{x}, y) & \\text{if $m_R(\\vec x, y) \\neq y$}\\\\\ny & \\text{if $m_R(\\vec x, y) = y$ and $R(\\vec{x}, y)$}\\\\\ny+1 & \\text{otherwise.}\n\\end{cases}\n\\end{align*}\nNote that there is a $z<y$ such that $R(\\vec x, z)$ iff $m_R(\\vec x,\ny) \\neq y$.\n\\end{proof}\n\n\\begin{prob}\nSuppose $R(\\vec x, z)$ is primitive recursive. Define the function\n$m'_R(\\vec{x}, y)$ which returns the least~$z$ less than~$y$ such that\n$R(\\vec{x}, z)$ holds, if there is one, and $0$ otherwise, by\nprimitive recursion from~$\\Char{R}$.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Least Number Satisfying a Property",
+        "text": "Functions are often defined as the least number satisfying a decidable property P; such a function can be computed by trying 0, 1, 2, and so on, but this unbounded search leaves the primitive recursive functions."
+      },
+      {
+        "heading": "An Independently Given Bound",
+        "text": "If only the least number below an independently given bound is wanted, the search stays primitive recursive: for a primitive recursive R(x, z), the least z < y with R(x, z) can be found by testing R(x, 0) through R(x, y − 1)."
+      },
+      {
+        "heading": "Bounded Minimization Is Primitive Recursive",
+        "text": "If R is primitive recursive, so is the function returning the least z below y such that R holds, or y if there is none.",
+        "formula": "m_R(\\vec{x}, y) = (\\min z < y)\\, R(\\vec{x}, z)"
+      },
+      {
+        "heading": "Three Cases and a Primitive Recursion",
+        "text": "With bound 0 the value is 0. With bound y + 1, either a witness below y already exists, or none does but R(x, y) holds, or there is none below y + 1; this yields a definition by primitive recursion, using that a witness below y exists iff the value at y differs from y.",
+        "formula": "(\\exists z < y)\\, R(\\vec{x}, z) \\iff m_R(\\vec{x}, y) \\neq y"
+      },
+      {
+        "heading": "A Variant Returning Zero",
+        "text": "As a problem, define by primitive recursion from the characteristic function of R the variant that returns the least z below y with R, or 0 if there is none."
+      }
+    ]
+  }
+}

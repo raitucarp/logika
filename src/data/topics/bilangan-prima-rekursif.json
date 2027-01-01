@@ -1,0 +1,1489 @@
+{
+  "sectionId": "cmp-rec-pri",
+  "slug": "bilangan-prima-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Bakpia yang Tak Mau Dikotakkan",
+  "originalTitle": "Primes",
+  "texPath": "content/computability/recursive-functions/primes.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/primes.tex",
+  "concepts": [
+    {
+      "id": "pri-mesin",
+      "kind": "Penjelasan",
+      "label": "Mesin dari Kuantor dan Minimisasi Terbatas",
+      "formula": "(\\exists z \\le y),\\; (\\forall y \\le x),\\; (\\min y \\le b)",
+      "summary": "Kuantor terbatas dan minimisasi terbatas memberi kita cukup banyak perkakas untuk menunjukkan bahwa fungsi dan relasi yang alami rekursif primitif. Topik ini memakainya untuk tiga hal: relasi membagi habis, sifat prima, dan fungsi bilangan prima ke-$x$.",
+      "connectionNote": "Si Takar, robot pengemas di rumah bakpia Engkong Swie, hanya bisa mencoba satu per satu sampai batas tertentu. Ternyata itu sudah cukup untuk mengenali semua bilangan prima."
+    },
+    {
+      "id": "pri-membagi",
+      "kind": "Definisi",
+      "label": "Relasi Membagi Habis",
+      "formula": "x \\mid y \\iff \\text{ada } z \\text{ dengan } x \\cdot z = y",
+      "summary": "Relasi “$x$ membagi habis $y$”, ditulis $x \\mid y$, berlaku bila pembagian $y$ oleh $x$ bisa dilakukan tanpa sisa, yaitu bila $y$ kelipatan bulat dari $x$. Dengan kata lain, $x \\mid y$ jika dan hanya jika ada $z$ dengan $x \\cdot z = y$.",
+      "connectionNote": "Dua puluh bakpia bisa dijajarkan lima-lima tanpa sisa, empat baris penuh. Jadi $5 \\mid 20$, dengan $z = 4$ sebagai banyaknya baris."
+    },
+    {
+      "id": "pri-tak-membagi",
+      "kind": "Definisi",
+      "label": "Tidak Membagi Habis",
+      "formula": "x \\nmid y \\iff \\text{tidak ada } z \\text{ dengan } x \\cdot z = y",
+      "summary": "Bila $x \\mid y$ tidak berlaku, artinya sisa pembagian $y$ oleh $x$ lebih dari $0$, kita menulis $x \\nmid y$. Misalnya $5 \\nmid 12$, sebab $12$ dibagi $5$ bersisa $2$.",
+      "connectionNote": "Dua belas bakpia dijajarkan lima-lima: dua baris penuh, dan dua bakpia tertinggal di baris ketiga yang bolong. Mbak Tutik menyebutnya baris ompong."
+    },
+    {
+      "id": "pri-batas-z",
+      "kind": "Penjelasan",
+      "label": "Mengapa Cukup Mencari z sampai y",
+      "formula": "x \\cdot z = y \\;\\Longrightarrow\\; z \\le y",
+      "summary": "Bila ada $z$ dengan $x \\cdot z = y$, maka $z$ itu pasti $\\le y$. Bila $y = 0$, cukup $z = 0$. Bila $y > 0$, maka $x \\ge 1$, sehingga $z \\le x \\cdot z = y$. Jadi $x \\mid y$ jika dan hanya jika ada $z \\le y$ dengan $x \\cdot z = y$: pencariannya punya patok.",
+      "connectionNote": "Banyaknya baris tak mungkin melebihi banyaknya bakpia, sebab setiap baris berisi paling sedikit satu. Si Takar cukup mencoba nol baris sampai dua puluh baris."
+    },
+    {
+      "id": "pri-membagi-rp",
+      "kind": "Proposisi",
+      "label": "Membagi Habis Rekursif Primitif",
+      "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)",
+      "summary": "Relasi $x \\mid y$ didefinisikan dengan kuantor eksistensial terbatas dari kesamaan $=$ dan perkalian. Kesamaan dan perkalian rekursif primitif, dan relasi rekursif primitif tertutup terhadap kuantor terbatas. Jadi $x \\mid y$ rekursif primitif.",
+      "connectionNote": "Lampu kuningan di dada Si Takar menyala bila ia menemukan banyak baris yang pas, dan padam bila semua percobaan sampai patok gagal."
+    },
+    {
+      "id": "pri-prima",
+      "kind": "Definisi",
+      "label": "Bilangan Prima",
+      "formula": "x \\text{ prima} \\iff x \\ne 0,\\; x \\ne 1,\\; \\text{dan bila } y \\mid x \\text{ maka } y = 1 \\text{ atau } y = x",
+      "summary": "Bilangan asli $x$ disebut prima bila $x$ bukan $0$ dan bukan $1$, dan hanya habis dibagi oleh $1$ dan oleh dirinya sendiri. Dengan kata lain, setiap kali $y \\mid x$, maka $y = 1$ atau $y = x$. Bilangan prima: $2, 3, 5, 7, 11, \\dots$",
+      "connectionNote": "Tujuh bakpia hanya bisa dijajarkan satu-satu atau tujuh-tujuh: satu baris panjang. Tak ada kotak rapi untuk tujuh. Mbak Tutik menyebut bilangan seperti ini angka bandel."
+    },
+    {
+      "id": "pri-uji-sampai-x",
+      "kind": "Penjelasan",
+      "label": "Cukup Menguji Pembagi sampai x",
+      "formula": "y > x \\;\\Longrightarrow\\; y \\nmid x \\qquad (\\text{untuk } x \\ge 1)",
+      "summary": "Untuk menguji apakah $x$ prima, kita hanya perlu memeriksa $y \\mid x$ untuk semua $y \\le x$, sebab bila $y > x$, otomatis $y \\nmid x$. (Untuk $x \\ge 1$: kelipatan $y$ yang bukan nol sudah paling sedikit $y$, jadi lebih besar dari $x$.)",
+      "connectionNote": "Baris yang lebih panjang dari seluruh isi loyang tak mungkin terisi penuh. Si Takar tak pernah mencoba panjang baris lebih dari banyaknya bakpia."
+    },
+    {
+      "id": "pri-prime-rp",
+      "kind": "Proposisi",
+      "label": "Relasi Prime Rekursif Primitif",
+      "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)",
+      "summary": "Relasi $\\mathrm{Prime}(x)$, yang berlaku tepat bila $x$ prima, didefinisikan dari $\\ge$, $\\mid$, dan $=$ dengan konjungsi, implikasi, disjungsi, dan kuantor universal terbatas. Semua bahan itu rekursif primitif dan semua cara merangkainya menjaga sifat rekursif primitif, jadi $\\mathrm{Prime}$ rekursif primitif.",
+      "connectionNote": "Program “angka bandel” Si Takar: pastikan isinya paling sedikit dua, lalu coba setiap panjang baris dari nol sampai isi loyang; yang pas hanya boleh panjang satu atau panjang penuh."
+    },
+    {
+      "id": "pri-barisan-p",
+      "kind": "Definisi",
+      "label": "Bilangan Prima ke-x",
+      "formula": "p(0) = 2,\\; p(1) = 3,\\; p(2) = 5,\\; p(3) = 7,\\; p(4) = 11, \\dots \\qquad p_x = p(x)",
+      "summary": "Fungsi $p(x)$ mengembalikan bilangan prima ke-$x$ dalam deret $2, 3, 5, 7, 11, \\dots$, dihitung mulai dari $0$: $p(0) = 2$, $p(1) = 3$, $p(2) = 5$, dan seterusnya. Supaya ringkas, $p(x)$ sering ditulis $p_x$.",
+      "connectionNote": "Di papan kapur di dinding dapur, Dimas menulis deret angka bandel: dua, tiga, lima, tujuh, sebelas. Mei memberi nomor mulai dari nol, seperti kebiasaan mesin."
+    },
+    {
+      "id": "pri-rekursi-p",
+      "kind": "Penjelasan",
+      "label": "Deret Prima dengan Rekursi Primitif",
+      "formula": "p(0) = 2, \\qquad p(x + 1) = \\mathrm{nextPrime}(p(x))",
+      "summary": "Bila kita punya fungsi $\\mathrm{nextPrime}(x)$ yang mengembalikan bilangan prima pertama yang lebih besar dari $x$, maka $p$ mudah didefinisikan dengan rekursi primitif: mulai dari $2$, dan setiap langkah melompat ke bilangan prima berikutnya.",
+      "connectionNote": "Si Takar tak perlu mengingat seluruh deret. Untuk angka bandel ke-$x + 1$, ia cukup tahu angka bandel ke-$x$, lalu mencari yang berikutnya."
+    },
+    {
+      "id": "pri-tanpa-batas",
+      "kind": "Penjelasan",
+      "label": "nextPrime dengan Pencarian Tanpa Batas",
+      "formula": "\\mathrm{nextPrime}(x) = y \\text{ terkecil dengan } y > x \\land \\mathrm{Prime}(y)",
+      "summary": "Karena $\\mathrm{nextPrime}(x)$ adalah $y$ terkecil dengan $y > x$ dan $y$ prima, fungsi itu mudah dihitung dengan pencarian tanpa batas: coba $x + 1$, $x + 2$, dan seterusnya. Tetapi pencarian tanpa batas tidak menjamin rekursif primitif. Kita butuh patok.",
+      "connectionNote": "Engkong Swie bertanya kepada cucunya: “Kalau deret angka bandel itu suatu hari habis, robotmu akan mencari sampai kiamat, to?”"
+    },
+    {
+      "id": "pri-euklides",
+      "kind": "Proposisi",
+      "label": "Teorema Euklides: Selalu Ada Prima Berikutnya",
+      "formula": "\\text{untuk setiap } x \\text{ ada bilangan prima } q \\text{ dengan } x < q \\le x! + 1",
+      "summary": "Hasil yang berasal dari Euklides: selalu ada bilangan prima di antara $x$ dan $x! + 1$. Lebih tepatnya, ada bilangan prima $q$ dengan $x < q \\le x! + 1$. Teorema ini sekaligus menunjukkan bahwa deret bilangan prima tak pernah habis.",
+      "connectionNote": "Patok Si Takar untuk mencari angka bandel sesudah $x$: kalikan semua bilangan dari $1$ sampai $x$, tambah satu. Patok itu jauh sekali, tetapi pasti ada angka bandel sebelum atau tepat di sana."
+    },
+    {
+      "id": "pri-nextprime",
+      "kind": "Proposisi",
+      "label": "nextPrime dan p Rekursif Primitif",
+      "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, \\bigl(y > x \\land \\mathrm{Prime}(y)\\bigr)",
+      "summary": "Berkat teorema Euklides, $\\mathrm{nextPrime}(x)$ bisa didefinisikan dengan minimisasi terbatas berpatok $x! + 1$. Relasi $y > x \\land \\mathrm{Prime}(y)$ rekursif primitif, dan faktorial juga rekursif primitif, jadi $\\mathrm{nextPrime}$ rekursif primitif. Akibatnya $p$, yang didefinisikan dari $\\mathrm{nextPrime}$ dengan rekursi primitif, juga rekursif primitif, bukan sekadar terhitung.",
+      "connectionNote": "Begitu patok $x! + 1$ terpasang, Si Takar tak lagi bisa tersesat: setiap pencarian angka bandel berikutnya pasti selesai sebelum patok."
+    },
+    {
+      "id": "pri-bukti-euklides",
+      "kind": "Penjelasan",
+      "label": "Bukti Teorema Euklides",
+      "formula": "p = p_0 \\cdot p_1 \\cdots p_n \\;(\\text{semua prima} \\le x), \\qquad q \\mid p + 1 \\;\\Longrightarrow\\; q > x",
+      "summary": "Untuk $x = 0$ atau $x = 1$, prima $2$ sudah memenuhi syarat. Selain itu, misalkan $p_n$ bilangan prima terbesar yang $\\le x$, dan $p = p_0 \\cdot p_1 \\cdots p_n$ hasil kali semua bilangan prima $\\le x$. Bila $p + 1$ tidak prima, ada bilangan prima $q < p + 1$ dengan $q \\mid p + 1$. Tak satu pun bilangan prima $\\le x$ membagi habis $p + 1$, jadi $q > x$. Karena $p \\le x!$, ada bilangan prima yang $> x$ dan $\\le x! + 1$. Bila $p + 1$ sendiri prima, ia juga bukan salah satu prima $\\le x$, jadi ia lebih besar dari $x$.",
+      "connectionNote": "Engkong menyusun satu loyang untuk setiap angka bandel sampai tujuh, mengalikan semuanya, lalu menambah satu bakpia. Di setiap loyang, satu bakpia selalu tersisa."
+    },
+    {
+      "id": "pri-sisa-satu",
+      "kind": "Penjelasan",
+      "label": "Sisa Satu di Setiap Pembagian",
+      "formula": "p_i \\mid p \\;\\Longrightarrow\\; p + 1 = p_i \\cdot k + 1 \\;\\Longrightarrow\\; p_i \\nmid p + 1",
+      "summary": "Inti bukti Euklides: menurut definisi $p$, setiap bilangan prima $p_i \\le x$ membagi habis $p$, dengan sisa $0$. Maka setiap $p_i \\le x$ membagi $p + 1$ dengan sisa $1$, sehingga $p_i \\nmid p + 1$.",
+      "connectionNote": "Dua ratus sepuluh bakpia ditambah satu. Dijajarkan dua-dua, tiga-tiga, lima-lima, atau tujuh-tujuh, selalu ada satu yang tertinggal. Yang tertinggal itu jatah Dimas."
+    },
+    {
+      "id": "pri-faktorial",
+      "kind": "Penjelasan",
+      "label": "Mengapa p Tidak Melebihi x!",
+      "formula": "p = \\prod_{p_i \\le x} p_i \\;\\le\\; 1 \\cdot 2 \\cdot 3 \\cdots x = x!",
+      "summary": "Hasil kali semua bilangan prima $\\le x$ adalah hasil kali sebagian dari bilangan $1, 2, \\dots, x$, masing-masing paling banyak sekali. Karena semua faktor yang dilewati bernilai paling sedikit $1$, hasil kali itu tidak melebihi $x!$. Jadi $p + 1 \\le x! + 1$.",
+      "connectionNote": "Untuk $x = 7$: $2 \\cdot 3 \\cdot 5 \\cdot 7 = 210$, sedangkan $7! = 5040$. Patok faktorial jauh lebih longgar daripada yang dibutuhkan, tetapi yang penting ia patok."
+    },
+    {
+      "id": "pri-contoh-30031",
+      "kind": "Contoh",
+      "label": "Bila p + 1 Tidak Prima",
+      "formula": "2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 \\cdot 13 + 1 = 30031 = 59 \\cdot 509",
+      "summary": "Contoh pelengkap. Untuk $x = 13$, hasil kali semua bilangan prima $\\le 13$ adalah $30030$, dan $30031$ ternyata tidak prima: $30031 = 59 \\cdot 509$. Tetapi pembaginya, $59$, adalah bilangan prima yang lebih besar dari $13$, persis seperti dijanjikan bukti. Bukti Euklides tidak berkata $p + 1$ selalu prima; ia hanya berkata pembagi primanya selalu baru.",
+      "connectionNote": "Mei sempat mengira “hasil kali tambah satu” selalu angka bandel. Si Takar membantahnya semalaman: tiga puluh ribu tiga puluh satu bakpia bisa dijajarkan lima puluh sembilan-lima puluh sembilan."
+    },
+    {
+      "id": "pri-pembagian",
+      "kind": "Latihan",
+      "label": "Soal: Pembagian Bulat dengan Minimisasi Terbatas",
+      "formula": "d(x, y) = \\;?\\qquad (\\text{misalnya } d(17, 5) = 3)",
+      "summary": "Soal dari naskah: definisikan pembagian bilangan bulat $d(x, y)$, yaitu hasil bagi $x$ oleh $y$ tanpa sisa pecahan, dengan minimisasi terbatas. Petunjuk: hasil baginya adalah $z$ terkecil yang membuat $y \\cdot (z + 1)$ sudah melampaui $x$; pikirkan juga patoknya dan apa yang terjadi bila $y = 0$.",
+      "connectionNote": "Bu Ratri dari toko oleh-oleh di Malioboro selalu bertanya hal yang sama: dari sekian bakpia, berapa kotak isi dua puluh yang bisa terisi penuh?"
+    },
+    {
+      "id": "pri-godel",
+      "kind": "Penjelasan",
+      "label": "Patok Faktorial dalam Sejarah (Pengayaan)",
+      "formula": "\\mathrm{Pr}(n + 1) = \\varepsilon y\\, \\bigl[y \\le \\mathrm{Pr}(n)! + 1 \\land \\mathrm{Prim}(y) \\land y > \\mathrm{Pr}(n)\\bigr]",
+      "summary": "Pengayaan di luar naskah. Dalam makalah ketaklengkapannya tahun 1931, Kurt Gödel mendaftar puluhan fungsi dan relasi rekursif. Di awal daftarnya ada relasi membagi habis, sifat prima, faktorial, dan bilangan prima ke-$n$, dengan patok yang sama: bilangan prima berikutnya dicari di bawah $\\mathrm{Pr}(n)! + 1$. Lambang $\\varepsilon$ di situ berarti bilangan terkecil yang memenuhi syarat.",
+      "connectionNote": "Engkong Swie tidak tahu siapa Gödel, tetapi ia tertawa ketika Mei bercerita bahwa matematikawan besar pun memakai patok yang sama dengan robot pengemas bakpia."
+    },
+    {
+      "id": "pri-pathuk",
+      "kind": "Contoh",
+      "label": "Contoh Berjalan: Kampung Pathuk, Yogyakarta",
+      "formula": "\\text{kotak rapi untuk } n \\text{ bakpia ada} \\iff n \\ge 2 \\land \\lnot \\mathrm{Prime}(n)",
+      "summary": "Di Kampung Pathuk, Ngampilan, Kota Yogyakarta, tak jauh dari Malioboro, Meilani atau Mei, siswi SMK jurusan mekatronika, merakit Si Takar, robot pengemas berangka bambu dan bersendi kuningan, di Bengkel Rekursif kampung. Kakeknya, Engkong Swie, masih memanggang bakpia di atas bara arang. Mbak Tutik, pembentuk bakpia tercepat di rumah itu, menamai bilangan prima angka bandel, dan Dimas, sepupu Mei yang berumur delapan tahun, selalu kebagian bakpia sisa satu.",
+      "connectionNote": "Kotak rapi berarti paling sedikit dua baris dan dua kolom. Bilangan yang tak punya kotak rapi, selain $0$ dan $1$, tepat bilangan prima."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 10",
+    "headline": "Bilangan Prima dengan Patok yang Pasti",
+    "subheadline": "Dua puluh bakpia bisa dikemas rapi empat baris lima. Tujuh bakpia tidak bisa: tujuh hanya mau berbaris satu, panjang, sendirian. Di Kampung Pathuk, Yogyakarta, seorang siswi mekatronika memprogram robot pengemas dari bambu dan kuningan, kakeknya yang masih memanggang bakpia di atas bara arang mengajukan pertanyaan tentang deret yang tak pernah habis, dan seorang pembentuk bakpia menyebut bilangan prima angka bandel. Bersama mereka kamu akan bisa menguji apakah satu bilangan membagi habis bilangan lain dengan pencarian sampai patok, menguji keprimaan dengan memeriksa pembagi sampai bilangan itu sendiri, melacak bilangan prima ke-n dengan rekursi primitif, dan menjelaskan mengapa pencarian bilangan prima berikutnya selalu selesai sebelum patok x! + 1, berkat sebuah argumen Euklides yang berumur lebih dari dua ribu tahun.",
+    "heroImage": "/images/bilangan-prima-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Membagi habis, dengan patok",
+        "detail": "$x \\mid y$ berarti ada $z$ dengan $x \\cdot z = y$. Karena $z$ seperti itu pasti $\\le y$, cukup dicari sampai $y$: $x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)$. Jadi $x \\mid y$ rekursif primitif."
+      },
+      {
+        "title": "Prima: hanya 1 dan dirinya",
+        "detail": "$x$ prima bila $x \\ge 2$ dan setiap pembagi $y$ dari $x$ adalah $1$ atau $x$. Pembagi yang lebih besar dari $x$ tak mungkin ada, jadi cukup diperiksa $y \\le x$."
+      },
+      {
+        "title": "Prime rekursif primitif",
+        "detail": "$\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)$. Semua bahan dan cara merangkainya rekursif primitif."
+      },
+      {
+        "title": "Deret prima dengan rekursi",
+        "detail": "$p(0) = 2$ dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$, dengan $\\mathrm{nextPrime}(x)$ bilangan prima pertama yang lebih besar dari $x$. Fungsi $p(x)$, ditulis juga $p_x$, memberi bilangan prima ke-$x$."
+      },
+      {
+        "title": "Patok Euklides",
+        "detail": "Selalu ada bilangan prima $q$ dengan $x < q \\le x! + 1$. Maka $\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))$, dan $\\mathrm{nextPrime}$ serta $p$ rekursif primitif, bukan sekadar terhitung."
+      },
+      {
+        "title": "Sisa satu",
+        "detail": "Kalikan semua bilangan prima $\\le x$, lalu tambah satu. Setiap bilangan prima $\\le x$ membagi hasilnya dengan sisa $1$, jadi pembagi prima dari bilangan itu pasti lebih besar dari $x$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Patok yang Berumur Dua Ribu Tahun",
+      "body": "Sekitar tiga abad sebelum Masehi, di Aleksandria, Euklides menuliskan dalam buku kesembilan Elemen sebuah proposisi yang kini dihafal setiap mahasiswa matematika: bilangan prima lebih banyak daripada sekumpulan bilangan prima mana pun yang ditentukan. Buktinya hanya beberapa baris. Ambil bilangan-bilangan prima yang sudah kau kenal, kalikan semuanya, tambahkan satu, dan lihat pembagi-pembagi primanya: tak satu pun ada di kumpulanmu.\nDua ribu dua ratus tahun kemudian, pada 1931, Kurt Gödel memakai argumen yang sama untuk tujuan yang sama sekali lain. Ia sedang menunjukkan bahwa fungsi-fungsi tentang bilangan yang ia butuhkan bisa dihitung dengan cara yang sangat sederhana, yang kini kita sebut rekursif primitif. Untuk bilangan prima ke-$n$, ia butuh patok: sampai mana harus mencari bilangan prima berikutnya? Patoknya datang dari Euklides, dalam bentuk faktorial tambah satu. Topik ini menelusuri patok itu dalam rumusan Open Logic. Catatan sejarah di paragraf ini adalah pengayaan di luar naskah. Kita menelusurinya di Kampung Pathuk, Yogyakarta, tempat sebuah robot pengemas belajar bahwa sebagian bilangan tak mau dikotakkan."
+    },
+    "quickDemo": {
+      "swapLabel": "Ubah isi loyang: 20 bakpia ↔ 23 bakpia",
+      "initialTex": "20 = 5 \\cdot 4 \\;\\Longrightarrow\\; 5 \\mid 20 \\;\\Longrightarrow\\; \\lnot\\, \\mathrm{Prime}(20) \\qquad (\\text{kotak rapi: empat baris lima})",
+      "swappedTex": "(\\forall y \\le 23)\\, (y \\mid 23 \\to y = 1 \\lor y = 23) \\;\\Longrightarrow\\; \\mathrm{Prime}(23) \\qquad (\\text{tak ada kotak rapi: satu baris panjang})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pathuk",
+        "title": "Asap Arang di Gang Pathuk",
+        "analogy": "Pukul empat pagi, gang sempit di Kampung Pathuk sudah berbau gula, kacang hijau, dan asap arang. Di rumah bernomor empat puluh tujuh, Engkong Swie mengipasi bara di bawah loyang-loyang hitam, seperti yang ia lakukan sejak muda. Mbak Tutik membulatkan adonan secepat orang menghitung napas. Di meja panjang dekat pintu, Mei mengencangkan sendi kuningan terakhir pada Si Takar, robot pengemas berangka bambu yang ia rakit di Bengkel Rekursif kampung, dan Dimas menunggu di bangku, berharap ada bakpia yang tersisa.",
+        "explanation": "Di topik-topik sebelumnya kita mengumpulkan perkakas. Fungsi rekursif primitif dirakit dari fungsi nol, penerus, dan pemilih dengan komposisi dan rekursi primitif. Relasi rekursif primitif tertutup terhadap operasi Boolean dan kuantor terbatas. Minimisasi terbatas mencari bilangan terkecil yang memenuhi sebuah relasi di bawah patok yang diberikan, dan tetap rekursif primitif.\nNaskah membuka topik ini dengan pengamatan: kuantor terbatas dan minimisasi terbatas memberi kita cukup banyak perkakas untuk menunjukkan bahwa fungsi dan relasi yang alami rekursif primitif. Sebagai buktinya, topik ini memeriksa tiga hal yang sangat akrab: relasi “$x$ membagi habis $y$”, sifat “$x$ prima”, dan fungsi $p(x)$ yang memberi bilangan prima ke-$x$.\nYang menarik bukan bahwa ketiganya bisa dihitung. Itu sudah jelas sejak sekolah dasar. Yang menarik adalah alasan mengapa ketiganya bisa dihitung dengan pencarian yang selalu tahu kapan harus berhenti. Untuk dua yang pertama, patoknya mudah. Untuk yang ketiga, patoknya datang dari sebuah teorema Euklides.\nContoh berjalannya sebuah rumah bakpia di Yogyakarta. Bakpia dikemas dalam kotak berisi baris dan kolom yang sama panjang. Sebagian bilangan bisa disusun menjadi kotak rapi, sebagian tidak. Bilangan yang tidak bisa itulah bilangan prima.",
+        "formula": "x \\mid y, \\qquad \\mathrm{Prime}(x), \\qquad p(x) = p_x \\qquad (\\text{ketiganya rekursif primitif})",
+        "formulaCaption": "Tiga sasaran topik ini: relasi membagi habis, relasi prima, dan fungsi bilangan prima ke-x.",
+        "image": "/images/bilangan-prima-rekursif/hero.webp",
+        "imageCaption": "Rumah produksi bakpia di gang Kampung Pathuk sebelum subuh: loyang hitam di atas bara arang, meja panjang penuh bakpia yang baru matang, dan sebuah robot pengemas berangka bambu bersendi kuningan di dekat pintu."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Perkakas Terbatas",
+        "title": "Patok yang Sudah Kita Punya",
+        "analogy": "Mei pernah memprogram Si Takar untuk pekerjaan yang lebih sederhana: memeriksa apakah ada bakpia gosong di satu loyang. Robot itu menengok bakpia satu per satu sampai ujung loyang, tak pernah lebih. “Loyangnya ada ujungnya, jadi pencariannya ada ujungnya,” kata Mei kepada Dimas. Hari ini pertanyaannya lebih licin. Bukan lagi tentang isi satu loyang, melainkan tentang bilangan itu sendiri.",
+        "explanation": "Mari ingat perkakas yang akan dipakai. Sebuah relasi $R$ rekursif primitif bila fungsi karakteristiknya $\\chi_R$ rekursif primitif. Relasi kesamaan $x = y$ dan relasi $x \\le y$ rekursif primitif. Relasi rekursif primitif tertutup terhadap tidak, dan, atau, serta jika-maka: bila $P$ dan $Q$ rekursif primitif, begitu pula $\\lnot P$, $P \\land Q$, $P \\lor Q$, dan $P \\to Q$.\nRelasi rekursif primitif juga tertutup terhadap kuantor terbatas: bila $R(x, z)$ rekursif primitif, begitu pula $(\\forall z < y)\\, R(x, z)$ dan $(\\exists z < y)\\, R(x, z)$. Versi dengan $\\le$ sama saja, sebab $(\\exists z \\le y)$ berarti $(\\exists z < y + 1)$. Di topik ini naskah memakai versi $\\le$.\nMinimisasi terbatas $(\\min z < y)\\, R(x, z)$ memberi $z < y$ terkecil dengan $R(x, z)$, atau $y$ bila tidak ada, dan rekursif primitif bila $R$ rekursif primitif. Patoknya boleh berupa fungsi rekursif primitif dari parameter, dan versi $\\le$ juga boleh: $(\\min z \\le y)$ sama dengan $(\\min z < y + 1)$.\nTerakhir, dari topik contoh fungsi rekursif primitif: perkalian $x \\cdot y$ dan faktorial $x! = 1 \\cdot 2 \\cdots x$, dengan $0! = 1$, keduanya rekursif primitif. Faktorial akan menjadi patok yang paling jauh di topik ini.",
+        "formula": "(\\exists z \\le y)\\, R(\\vec{x}, z), \\quad (\\forall z \\le y)\\, R(\\vec{x}, z), \\quad (\\min z \\le y)\\, R(\\vec{x}, z), \\quad x \\cdot y, \\quad x!",
+        "formulaCaption": "Perkakas dari topik-topik sebelumnya: kuantor terbatas, minimisasi terbatas, perkalian, dan faktorial, semuanya rekursif primitif."
+      },
+      {
+        "id": "sec-kotak",
+        "badge": "Gagasan · Kotak Rapi",
+        "title": "Empat Baris Lima",
+        "analogy": "Bu Ratri dari toko oleh-oleh di Malioboro memesan kotak isi dua puluh. Si Takar mengangkat bakpia dengan sutil kuningannya dan menjajarkannya lima-lima: satu baris, dua baris, tiga baris, empat baris, pas, tak ada yang tertinggal. Lalu Mbak Tutik menaruh loyang berisi dua belas, dan Si Takar mencoba lagi dengan baris lima: dua baris penuh, dan dua bakpia tergeletak di baris ketiga yang bolong. “Baris ompong,” kata Mbak Tutik. “Ganti panjang barisnya.”",
+        "explanation": "Menyusun bakpia ke dalam kotak adalah cara paling tangan untuk melihat relasi membagi habis. Bila $y$ bakpia bisa dijajarkan dalam baris-baris berisi $x$ tanpa ada baris yang bolong, maka $y$ adalah kelipatan bulat dari $x$: ada banyak baris $z$ dengan $x \\cdot z = y$.\nDua puluh bakpia dalam baris berisi lima: empat baris, pas, sebab $5 \\cdot 4 = 20$. Dua belas bakpia dalam baris berisi lima: tidak pas, sebab $5 \\cdot 2 = 10$ dan $5 \\cdot 3 = 15$, dan tak ada bilangan asli di antaranya. Tetapi dua belas bakpia dalam baris berisi tiga: empat baris, pas, sebab $3 \\cdot 4 = 12$.\nSebut sebuah kotak rapi bila isinya paling sedikit dua baris dan setiap baris berisi paling sedikit dua. Dua puluh punya kotak rapi, dua belas juga. Bagaimana dengan tujuh? Coba baris berisi dua: tiga baris dan sisa satu. Baris berisi tiga: dua baris dan sisa satu. Empat, lima, enam: hanya satu baris dan sisa. Tujuh hanya bisa berbaris satu-satu, atau tujuh-tujuh dalam satu baris panjang. Tujuh tak punya kotak rapi.\nBilangan yang tak punya kotak rapi, selain $0$ dan $1$, adalah bilangan prima. Tetapi sebelum sampai ke sana, kita perlu merumuskan “berbaris tanpa sisa” dengan tepat.",
+        "formula": "20 = 5 \\cdot 4, \\qquad 12 = 3 \\cdot 4, \\qquad 12 \\ne 5 \\cdot z \\text{ untuk setiap } z, \\qquad 7 = 1 \\cdot 7 = 7 \\cdot 1 \\text{ saja}",
+        "formulaCaption": "Bakpia yang bisa dijajarkan tanpa sisa dalam baris berisi x berarti banyaknya kelipatan x.",
+        "image": "/images/bilangan-prima-rekursif/section-baris.webp",
+        "imageCaption": "Di meja kayu, bakpia tersusun dalam beberapa kotak karton: empat baris lima, tiga baris empat, dan di ujung meja satu baris panjang tujuh bakpia yang tak bisa dilipat menjadi kotak."
+      },
+      {
+        "id": "sec-divides",
+        "badge": "Definisi · Membagi Habis",
+        "title": "Tanpa Baris Ompong",
+        "analogy": "Mei menempelkan secarik kertas di sisi bambu Si Takar. Isinya satu kalimat: x membagi habis y bila y bakpia bisa dijajarkan x-x tanpa baris ompong. Dimas membacanya keras-keras dan bertanya, “Kalau tidak bisa, Kak?” Mei menambahkan baris kedua dengan garis miring: x tidak membagi habis y.",
+        "explanation": "Naskah mendefinisikan relasi “$x$ membagi habis $y$”, ditulis $x \\mid y$. Relasi $x \\mid y$ berlaku bila pembagian $y$ oleh $x$ bisa dilakukan tanpa sisa, yaitu bila $y$ adalah kelipatan bulat dari $x$. Bila tidak berlaku, artinya sisa pembagian $y$ oleh $x$ lebih dari $0$, kita menulis $x \\nmid y$.\nDengan kata lain: $x \\mid y$ jika dan hanya jika ada $z$ sehingga $x \\cdot z = y$. Bilangan $z$ itu adalah hasil baginya, atau dalam bahasa bakpia, banyaknya baris.\nPerhatikan urutan hurufnya. $x \\mid y$ dibaca “$x$ membagi habis $y$”: yang kiri pembagi, yang kanan bilangan yang dibagi. Jadi $3 \\mid 12$ benar, sedangkan $12 \\mid 3$ salah. Garis tegak ini juga bukan garis miring pecahan: $3 \\mid 12$ adalah pernyataan yang benar atau salah, bukan bilangan $\\frac{12}{3}$.\nBeberapa kasus pinggir patut dicatat, sebab definisinya menanganinya dengan sendirinya. Setiap $x$ membagi habis $0$, sebab $x \\cdot 0 = 0$; jadi bahkan $0 \\mid 0$. Bilangan $1$ membagi habis semua bilangan, sebab $1 \\cdot y = y$. Dan $0$ tidak membagi habis bilangan apa pun selain $0$, sebab $0 \\cdot z = 0$ untuk setiap $z$.",
+        "formula": "x \\mid y \\iff \\text{ada } z \\text{ dengan } x \\cdot z = y, \\qquad x \\nmid y \\iff \\text{tidak ada } z \\text{ seperti itu}",
+        "formulaCaption": "Definisi membagi habis: y kelipatan bulat dari x. Garis tegak menyatakan relasi, bukan pecahan."
+      },
+      {
+        "id": "sec-bound-z",
+        "badge": "Patok · Banyaknya Baris",
+        "title": "Baris Tak Mungkin Lebih Banyak dari Bakpia",
+        "analogy": "Program pertama Mei untuk “membagi habis” berbunyi: coba nol baris, satu baris, dua baris, dan seterusnya sampai pas. Untuk dua belas dalam baris berisi lima, Si Takar mencoba nol, satu, dua, tiga baris, lalu terus: empat baris, lima baris, seratus baris, sampai Mei mematikannya. Engkong Swie geleng-geleng dari depan tungku. “Lha wong bakpianya cuma dua belas, kok nyoba seratus baris?”",
+        "explanation": "Definisi “ada $z$ dengan $x \\cdot z = y$” belum memberi tahu sampai mana $z$ harus dicari. Pencarian tanpa batas seperti itu, di gerbong yang penuh atau di loyang yang tidak pas, tak pernah berhenti. Naskah menutup celah itu dengan satu pengamatan: setiap $z$ seperti itu, bila ada, pasti $\\le y$.\nMengapa? Bila $y = 0$, maka $z = 0$ sudah memenuhi, dan $0 \\le 0$. Bila $y > 0$ dan $x \\cdot z = y$, maka $x$ tidak mungkin $0$, jadi $x \\ge 1$, dan karena itu $z = 1 \\cdot z \\le x \\cdot z = y$. Dalam bahasa bakpia: setiap baris berisi paling sedikit satu, jadi banyaknya baris tak mungkin melebihi banyaknya bakpia.\nJadi $x \\mid y$ jika dan hanya jika ada $z \\le y$ dengan $x \\cdot z = y$. Patoknya adalah $y$ sendiri, yang sudah diketahui sebelum pencarian dimulai. Untuk dua belas bakpia, Si Takar cukup mencoba nol sampai dua belas baris.\nPatok seperti ini tidak harus ketat. Kita tahu bahwa untuk $x \\ge 2$ banyaknya baris bahkan paling banyak setengah $y$. Tetapi patok tidak perlu hemat; ia hanya perlu benar dan bisa dihitung di muka.",
+        "formula": "x \\cdot z = y \\;\\Longrightarrow\\; z \\le y, \\qquad\\text{jadi}\\qquad x \\mid y \\iff \\text{ada } z \\le y \\text{ dengan } x \\cdot z = y",
+        "formulaCaption": "Hasil bagi tak pernah melebihi bilangan yang dibagi, jadi y sendiri bisa menjadi patok pencarian."
+      },
+      {
+        "id": "sec-divides-pr",
+        "badge": "Proposisi · Membagi Habis Rekursif Primitif",
+        "title": "Lampu Kuningan untuk Setiap Pasang Bilangan",
+        "analogy": "Di dada Si Takar, Mei memasang lampu kecil berbingkai kuningan dari kaca bekas toples bakpia. Untuk setiap pasang bilangan, panjang baris dan isi loyang, lampu itu menyala bila ada banyak baris yang pas dan padam bila tidak. Engkong Swie mengamatinya lama. “Lampu itu pasti mati atau nyala, ya? Ndak pernah bingung?” Mei mengangguk. “Pasti, Kong. Ia cuma mencoba sampai patok.”",
+        "explanation": "Sekarang semua bahan tersedia. Naskah mendefinisikan relasi $x \\mid y$ dengan kuantor eksistensial terbatas dari kesamaan dan perkalian:\n$x \\mid y$ jika dan hanya jika $(\\exists z \\le y)\\, (x \\cdot z = y)$.\nRelasi di dalam kuantor, $x \\cdot z = y$, rekursif primitif. Fungsi karakteristiknya diperoleh dengan menyusun fungsi karakteristik kesamaan dengan perkalian: $\\chi_{=}(x \\cdot z, y)$, dan komposisi fungsi rekursif primitif tetap rekursif primitif. Lalu kuantor eksistensial terbatas menjaga sifat rekursif primitif. Maka, kata naskah, kita sudah menunjukkan bahwa $x \\mid y$ rekursif primitif.\nPerhatikan bahwa patok kuantornya, $y$, adalah salah satu variabel relasi itu sendiri, bukan bilangan tetap. Itu diperbolehkan: kuantor terbatas $(\\exists z \\le y)\\, R(x, y, z)$ rekursif primitif bila $R$ rekursif primitif, apa pun parameter lainnya.\nInilah pertama kalinya di topik ini kita melihat pola yang akan berulang: definisi biasa memakai “ada” tanpa batas; kita buktikan bahwa saksi untuk “ada” itu pasti ada di bawah suatu patok yang bisa dihitung; lalu kita ganti “ada” dengan “ada sampai patok”.",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y), \\qquad \\chi_{\\mid}(x, y) = 1 \\iff \\text{ada } z \\le y \\text{ dengan } \\chi_{=}(x \\cdot z, y) = 1",
+        "formulaCaption": "Membagi habis didefinisikan dengan kuantor terbatas dari kesamaan dan perkalian, jadi rekursif primitif."
+      },
+      {
+        "id": "sec-prime",
+        "badge": "Definisi · Bilangan Prima",
+        "title": "Angka Bandel",
+        "analogy": "Mbak Tutik punya nama sendiri untuk bilangan yang tak bisa dikotakkan. “Tujuh itu angka bandel,” katanya sambil membulatkan adonan. “Disuruh baris dua-dua, sisa satu. Tiga-tiga, sisa satu. Maunya baris sendiri, panjang, kayak antre sembako.” Dimas tertawa dan mulai menyebut angka-angka lain. Sebelas bandel. Dua belas tidak. Tiga belas bandel. Satu? Mbak Tutik berpikir sebentar. “Satu itu bukan bandel. Satu itu sendirian.”",
+        "explanation": "Naskah mendefinisikan: bilangan asli $x$ disebut prima bila $x$ bukan $0$ dan bukan $1$, dan hanya habis dibagi oleh $1$ dan oleh dirinya sendiri. Dengan kata lain, bilangan prima adalah bilangan yang memenuhi: setiap kali $y \\mid x$, maka $y = 1$ atau $y = x$.\nBilangan prima yang pertama: $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \\dots$ Bilangan $4 = 2 \\cdot 2$, $6 = 2 \\cdot 3$, $9 = 3 \\cdot 3$ tidak prima, sebab punya pembagi selain $1$ dan dirinya.\nMengapa $0$ dan $1$ dikecualikan? Bilangan $1$ hanya punya satu pembagi, yaitu $1$ sendiri, jadi syarat “setiap pembagi adalah $1$ atau dirinya” sebenarnya terpenuhi. Kesepakatan matematika modern tetap tidak menyebutnya prima, salah satunya supaya setiap bilangan punya tepat satu cara diuraikan menjadi hasil kali bilangan prima. Bilangan $0$ dikecualikan karena setiap bilangan membagi habis $0$. Naskah menuliskan pengecualian keduanya dengan tegas.\nKaitannya dengan kotak rapi: bila $x \\ge 2$ tidak prima, ia punya pembagi $y$ dengan $1 < y < x$, dan $x = y \\cdot z$ dengan $z$ juga di antara $1$ dan $x$. Maka $x$ bakpia bisa disusun $z$ baris berisi $y$, sebuah kotak rapi. Sebaliknya, bila $x$ prima, setiap penyusunan tanpa sisa adalah satu baris berisi $x$ atau $x$ baris berisi satu.",
+        "formula": "x \\text{ prima} \\iff x \\ne 0 \\land x \\ne 1 \\land (\\text{untuk setiap } y,\\; y \\mid x \\to y = 1 \\lor y = x)",
+        "formulaCaption": "Bilangan prima: bukan 0, bukan 1, dan pembaginya hanya 1 dan dirinya sendiri."
+      },
+      {
+        "id": "sec-prime-pr",
+        "badge": "Proposisi · Prime Rekursif Primitif",
+        "title": "Mencoba Setiap Panjang Baris",
+        "analogy": "Program angka bandel Si Takar dibuat Mei malam itu juga. Pertama, periksa apakah isi loyang paling sedikit dua. Lalu coba setiap panjang baris, dari nol sampai isi loyang itu sendiri. Setiap kali lampu kuningan menyala, catat panjang barisnya. Bila yang menyala hanya panjang satu dan panjang penuh, nyalakan lampu kedua, lampu merah soga di kepala robot: angka bandel.",
+        "explanation": "Untuk menguji apakah $x$ prima, kata naskah, kita hanya perlu memeriksa apakah $y \\mid x$ untuk semua $y \\le x$, sebab bila $y > x$, otomatis $y \\nmid x$. (Sedikit lebih teliti: ini berlaku untuk $x \\ge 1$, sebab kelipatan bukan nol dari $y$ paling sedikit $y$, jadi lebih besar dari $x$. Untuk $x = 0$ tak masalah, sebab syarat $x \\ge 2$ sudah gagal.)\nMaka relasi $\\mathrm{Prime}(x)$, yang berlaku jika dan hanya jika $x$ prima, bisa didefinisikan dengan\n$\\mathrm{Prime}(x)$ jika dan hanya jika $x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)$,\ndan karena itu rekursif primitif.\nMari periksa bahannya satu per satu. Relasi $x \\ge 2$ rekursif primitif, sebab $\\le$ rekursif primitif dan $2$ fungsi konstan. Relasi $y \\mid x$ baru saja kita buktikan rekursif primitif. Relasi $y = 1$ dan $y = x$ rekursif primitif. Disjungsi, implikasi, dan konjungsi menjaga sifat rekursif primitif. Kuantor universal terbatas $(\\forall y \\le x)$ juga, dengan patok $x$ yang lagi-lagi adalah variabel relasi itu sendiri.\nPerhatikan cara kerja implikasi di dalam kuantor. Untuk setiap calon $y \\le x$: bila $y$ bukan pembagi, implikasinya benar dengan sendirinya; bila $y$ pembagi, ia harus $1$ atau $x$. Calon $y = 0$ selalu lolos untuk $x \\ge 2$, sebab $0 \\nmid x$.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)",
+        "formulaCaption": "Definisi naskah: prima berarti paling sedikit 2, dan setiap pembagi sampai x hanyalah 1 atau x."
+      },
+      {
+        "id": "sec-trace-prime",
+        "badge": "Contoh · Tujuh dan Sembilan",
+        "title": "Dimas Membacakan Lampu",
+        "analogy": "Dimas duduk di samping Si Takar dengan buku tulis. Mbak Tutik menaruh loyang berisi tujuh bakpia. Si Takar mencoba panjang baris nol, satu, dua, sampai tujuh, dan Dimas mencatat lampu kuningannya: padam, nyala, padam, padam, padam, padam, padam, nyala. Lampu soga di kepala robot menyala. Lalu loyang berisi sembilan: di panjang tiga lampu kuningan ikut menyala, dan lampu soga tetap gelap.",
+        "explanation": "Contoh pelengkap, untuk melihat definisi $\\mathrm{Prime}$ bekerja calon demi calon.\nUntuk $x = 7$: syarat $7 \\ge 2$ terpenuhi. Calon $y = 0, 1, \\dots, 7$. Pembagi $7$ di antara calon-calon itu hanya $1$ dan $7$: $0 \\nmid 7$, $2 \\nmid 7$ karena $7 = 2 \\cdot 3 + 1$, $3 \\nmid 7$, $4 \\nmid 7$, $5 \\nmid 7$, $6 \\nmid 7$. Setiap pembagi adalah $1$ atau $7$, jadi kuantornya benar dan $\\mathrm{Prime}(7)$ berlaku.\nUntuk $x = 9$: calon $y = 3$ adalah pembagi, sebab $3 \\cdot 3 = 9$, tetapi $3 \\ne 1$ dan $3 \\ne 9$. Implikasi untuk calon $3$ salah, jadi kuantor universalnya salah, dan $\\mathrm{Prime}(9)$ tidak berlaku.\nUntuk $x = 2$: calon $0, 1, 2$; pembaginya $1$ dan $2$, jadi $\\mathrm{Prime}(2)$ berlaku. Bilangan $2$ adalah satu-satunya bilangan prima genap.\nUntuk $x = 1$: kuantornya sebenarnya benar, sebab satu-satunya pembagi $1$ adalah $1$. Tetapi syarat $x \\ge 2$ gagal, jadi $\\mathrm{Prime}(1)$ tidak berlaku. Bagian depan definisi itulah yang menjaga kesepakatan bahwa $1$ bukan prima.",
+        "formula": "\\begin{array}{c|cccccccc} y & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\\\ \\hline y \\mid 7? & \\text{tidak} & \\text{ya} & \\text{tidak} & \\text{tidak} & \\text{tidak} & \\text{tidak} & \\text{tidak} & \\text{ya} \\end{array}",
+        "formulaCaption": "Pembagi 7 sampai patok 7 hanya 1 dan 7, jadi 7 prima. Untuk 9, calon 3 menggagalkan kuantornya."
+      },
+      {
+        "id": "sec-sequence",
+        "badge": "Definisi · Prima ke-x",
+        "title": "Deret di Papan Kapur",
+        "analogy": "Di dinding dapur ada papan kapur tempat Engkong biasa mencatat pesanan. Dimas memakai pojoknya untuk menulis deret angka bandel: dua, tiga, lima, tujuh, sebelas, tiga belas. Mei menulis nomor kecil di bawah setiap angka, mulai dari nol. “Kenapa dari nol, Kak?” “Karena Si Takar mulai menghitung dari nol. Angka bandel ke-nol itu dua.”",
+        "explanation": "Bilangan prima bisa dideretkan dari yang terkecil: $2, 3, 5, 7, 11$, dan seterusnya. Naskah memperkenalkan fungsi $p(x)$ yang mengembalikan bilangan prima ke-$x$ dalam deret itu, dihitung mulai dari $0$: $p(0) = 2$, $p(1) = 3$, $p(2) = 5$, dan seterusnya. Supaya ringkas, naskah sering menulis $p(x)$ sebagai $p_x$, jadi $p_0 = 2$, $p_1 = 3$, dan seterusnya.\nBeberapa nilai berikutnya: $p_3 = 7$, $p_4 = 11$, $p_5 = 13$, $p_6 = 17$, $p_7 = 19$, $p_8 = 23$, $p_9 = 29$, $p_{10} = 31$.\nPerhatikan bedanya dengan relasi $\\mathrm{Prime}$. Relasi $\\mathrm{Prime}(x)$ menjawab ya atau tidak: apakah $x$ prima? Fungsi $p(x)$ menjawab sebuah bilangan: siapa bilangan prima ke-$x$? Dari $\\mathrm{Prime}$ ke $p$ kita butuh satu langkah lagi: cara melompat dari satu bilangan prima ke bilangan prima berikutnya.\nFungsi $p$ akan sangat penting di topik berikutnya. Barisan bilangan $a_0, a_1, \\dots, a_k$ akan disandikan sebagai satu bilangan dengan memangkatkan bilangan-bilangan prima $p_0, p_1, \\dots, p_k$. Untuk itu kita perlu tahu bahwa $p$ sendiri rekursif primitif.",
+        "formula": "\\begin{array}{c|ccccccccccc} x & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\\\ \\hline p_x & 2 & 3 & 5 & 7 & 11 & 13 & 17 & 19 & 23 & 29 & 31 \\end{array}",
+        "formulaCaption": "Bilangan prima ke-x, dihitung mulai dari nol."
+      },
+      {
+        "id": "sec-recursion-p",
+        "badge": "Rekursi · Lompat ke Prima Berikutnya",
+        "title": "Cukup Tahu yang Terakhir",
+        "analogy": "Mei tak ingin menyimpan seluruh deret di kepala Si Takar; penghitung kuningan di dada robot itu hanya bisa menunjukkan satu angka. “Kalau aku tanya angka bandel ke-lima, bagaimana kau tahu?” tanya Dimas kepada robot itu. Mei menjawab mewakilinya. “Ia mulai dari dua. Lalu lima kali ia mencari angka bandel berikutnya. Setiap kali ketemu, angka lama dihapus.”",
+        "explanation": "Naskah mengusulkan jalan berikut. Andaikan kita punya fungsi $\\mathrm{nextPrime}(x)$ yang mengembalikan bilangan prima pertama yang lebih besar dari $x$. Misalnya $\\mathrm{nextPrime}(7) = 11$, $\\mathrm{nextPrime}(8) = 11$, dan $\\mathrm{nextPrime}(11) = 13$. Maka $p$ mudah didefinisikan dengan rekursi primitif:\n$p(0) = 2$, dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$.\nMengapa ini benar? Bilangan prima ke-$x + 1$ adalah bilangan prima terkecil sesudah bilangan prima ke-$x$, sebab tak ada bilangan prima di antara keduanya. Itulah tepatnya $\\mathrm{nextPrime}(p(x))$.\nIni rekursi primitif dalam bentuk yang kita kenal: nilai awalnya fungsi konstan $2$, dan langkahnya $h(x, w) = \\mathrm{nextPrime}(w)$, yang hanya memakai nilai sebelumnya $w$. Jadi bila $\\mathrm{nextPrime}$ rekursif primitif, $p$ juga rekursif primitif. Seluruh beban kini berpindah ke satu pertanyaan: apakah $\\mathrm{nextPrime}$ rekursif primitif?",
+        "formula": "p(0) = 2, \\qquad p(x + 1) = \\mathrm{nextPrime}(p(x)), \\qquad p(3) = \\mathrm{nextPrime}(\\mathrm{nextPrime}(\\mathrm{nextPrime}(2))) = 7",
+        "formulaCaption": "Deret prima dengan rekursi primitif: mulai dari 2, lalu melompat ke prima berikutnya sebanyak x kali."
+      },
+      {
+        "id": "sec-unbounded",
+        "badge": "Masalah · Tanpa Patok",
+        "title": "Bagaimana Kalau Deretnya Habis?",
+        "analogy": "Engkong Swie menurunkan kipas bambunya dan menatap papan kapur. “Mei, robotmu mencari angka bandel sesudah tiga belas. Ia mencoba empat belas, lima belas, enam belas, ketemu tujuh belas. Bagus. Tapi kalau suatu hari angka bandel itu habis, kalau sesudah suatu angka tak ada lagi yang bandel, robotmu akan mencoba terus sampai kiamat, to?” Mei terdiam. Ia membayangkan Si Takar mencoba bilangan demi bilangan, keluar dari pintu dapur, menyusuri gang, dan tak pernah pulang.",
+        "explanation": "Fungsi $\\mathrm{nextPrime}(x)$ adalah $y$ terkecil sehingga $y > x$ dan $y$ prima. Naskah mencatat bahwa fungsi ini mudah dihitung dengan pencarian tanpa batas: coba $x + 1$, $x + 2$, $x + 3$, dan seterusnya, dan berhenti di yang pertama prima.\nTetapi kita sudah tahu dari topik minimisasi terbatas bahwa pencarian tanpa batas membawa kita keluar dari ranah rekursif primitif. Lagi pula, pencarian itu hanya berhenti bila memang ada bilangan prima sesudah $x$. Pertanyaan Engkong Swie tepat sasaran: bila deret bilangan prima suatu saat habis, $\\mathrm{nextPrime}$ bahkan tidak terdefinisi untuk bilangan yang besar.\nJadi kita butuh dua hal sekaligus. Pertama, jaminan bahwa sesudah setiap $x$ selalu ada bilangan prima. Kedua, lebih kuat lagi, sebuah patok yang bisa dihitung dari $x$, yang menjamin bilangan prima itu ditemukan sebelum patok. Bila keduanya ada, minimisasi terbatas mengerjakan sisanya.",
+        "formula": "\\mathrm{nextPrime}(x) = y \\text{ terkecil dengan } y > x \\land \\mathrm{Prime}(y) \\qquad (\\text{patoknya?})",
+        "formulaCaption": "Pencarian tanpa batas menghitung nextPrime, tetapi tidak menjamin rekursif primitif. Yang dibutuhkan: patok."
+      },
+      {
+        "id": "sec-euclid",
+        "badge": "Teorema · Euklides",
+        "title": "Patok Faktorial",
+        "analogy": "Mei membuka buku pelajarannya dan menemukan jawabannya di satu kalimat: selalu ada bilangan prima di antara x dan x faktorial tambah satu. Ia menulisnya di papan kapur. Engkong menyipitkan mata. “Faktorial itu apa?” “Semua bilangan dari satu sampai x dikalikan, Kong. Tujuh faktorial itu lima ribu empat puluh.” Engkong bersiul pelan. “Patoknya jauh banget.” “Jauh, Kong. Tapi patok.”",
+        "explanation": "Naskah menyelesaikan masalah ini dengan sebuah hasil yang berasal dari Euklides: selalu ada bilangan prima di antara $x$ dan $x! + 1$. Lebih tepatnya, untuk setiap $x$ ada bilangan prima $q$ dengan $x < q \\le x! + 1$.\nDengan patok itu, $\\mathrm{nextPrime}$ bisa didefinisikan dengan minimisasi terbatas:\n$\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))$.\nMengapa rekursif primitif? Relasi $y > x \\land \\mathrm{Prime}(y)$ rekursif primitif, sebab $>$ dan $\\mathrm{Prime}$ rekursif primitif dan konjungsi menjaganya. Patoknya, $x! + 1$, adalah fungsi rekursif primitif dari $x$, disusun dari faktorial dan penerus. Minimisasi terbatas dengan patok seperti itu rekursif primitif. Teorema Euklides menjamin bahwa pencariannya selalu menemukan sesuatu sebelum atau tepat di patok, jadi jawaban “patok terlewati” tak pernah muncul dan nilainya sungguh bilangan prima berikutnya.\nMaka, kata naskah, $\\mathrm{nextPrime}(x)$ dan karena itu $p(x)$ bukan hanya terhitung, tetapi rekursif primitif.\nContoh: $\\mathrm{nextPrime}(5)$ dicari di antara $y \\le 5! + 1 = 121$. Calon $0$ sampai $5$ gagal karena tidak lebih dari $5$, calon $6$ gagal karena tidak prima, dan calon $7$ berhasil. Hasilnya $7$, jauh sebelum patok.",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, \\bigl(y > x \\land \\mathrm{Prime}(y)\\bigr), \\qquad \\mathrm{nextPrime}(5) = 7 \\le 121",
+        "formulaCaption": "Teorema Euklides memberi patok x! + 1, sehingga prima berikutnya bisa dicari dengan minimisasi terbatas."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Sisa Satu",
+        "title": "Satu Bakpia untuk Dimas",
+        "analogy": "Engkong Swie tidak puas dengan kalimat di buku. “Buktikan,” katanya, dan ia sendiri yang membuktikan, dengan bakpia. Ia menyuruh Mbak Tutik menghitung dua ratus sepuluh bakpia, dua kali tiga kali lima kali tujuh, lalu menambah satu. “Sekarang jajarkan dua-dua.” Sisa satu. “Tiga-tiga.” Sisa satu. Lima-lima, tujuh-tujuh: selalu sisa satu. Engkong mengambil bakpia yang tertinggal dan menaruhnya di tangan Dimas. “Yang ini tak pernah dapat baris. Jadi jatahmu.”",
+        "explanation": "Naskah memberi bukti singkat teorema Euklides, dalam kurung, untuk pembaca yang penasaran. Kita uraikan pelan-pelan.\nUntuk $x = 0$ atau $x = 1$, bilangan prima $2$ sudah memenuhi syarat. Selain itu, misalkan $p_n$ adalah bilangan prima terbesar yang $\\le x$, dan perhatikan hasil kali $p = p_0 \\cdot p_1 \\cdots p_n$ dari semua bilangan prima $\\le x$. Kita akan menunjukkan bahwa ada bilangan prima yang $> x$ dan $\\le p + 1$.\nKata naskah: entah $p + 1$ prima, entah ada bilangan prima di antara $x$ dan $p + 1$. Mengapa? Misalkan $p + 1$ tidak prima. Maka ada bilangan prima $q$ dengan $q \\mid p + 1$ dan $q < p + 1$.\nLangkah kuncinya: tak satu pun bilangan prima $\\le x$ membagi habis $p + 1$. Menurut definisi $p$, setiap bilangan prima $p_i \\le x$ membagi habis $p$, dengan sisa $0$. Jadi setiap $p_i \\le x$ membagi $p + 1$ dengan sisa $1$, dan karena itu $p_i \\nmid p + 1$.\nMaka $q$, yang membagi habis $p + 1$, bukan salah satu bilangan prima $\\le x$. Karena $q$ prima, $q$ pasti $> x$. Dan $q < p + 1$. Jadi $q$ adalah bilangan prima yang $> x$ dan $< p + 1$.\nKasus bila $p + 1$ sendiri prima ditangani dengan alasan yang sama: $p + 1$ bukan salah satu $p_i \\le x$, sebab tak satu pun dari mereka membagi habis $p + 1$, sedangkan $p + 1$ membagi habis dirinya. Jadi $p + 1$ adalah bilangan prima yang $> x$.",
+        "formula": "p = p_0 \\cdot p_1 \\cdots p_n, \\qquad p + 1 = p_i \\cdot \\frac{p}{p_i} + 1 \\;\\Longrightarrow\\; p_i \\nmid p + 1 \\;\\; (\\text{untuk setiap } p_i \\le x)",
+        "formulaCaption": "Setiap prima sampai x membagi p tanpa sisa, jadi membagi p + 1 dengan sisa satu. Pembagi prima p + 1 pasti baru.",
+        "image": "/images/bilangan-prima-rekursif/section-sisa-satu.webp",
+        "imageCaption": "Di lantai dapur, empat jajaran bakpia yang sama banyaknya disusun dalam baris berisi dua, tiga, lima, dan tujuh; di ujung setiap jajaran satu bakpia tertinggal sendirian, dan tangan kecil seorang anak meraihnya."
+      },
+      {
+        "id": "sec-factorial",
+        "badge": "Bukti · Di Bawah Faktorial",
+        "title": "Hasil Kali yang Lebih Hemat",
+        "analogy": "Mei membandingkan dua angka di papan kapur. Hasil kali angka bandel sampai tujuh: dua ratus sepuluh. Tujuh faktorial: lima ribu empat puluh. “Hasil kali Engkong lebih kecil, Kong,” katanya. Engkong mengangguk puas. “Lha iya. Engkong cuma mengalikan yang bandel. Faktorial mengalikan semuanya, yang bandel dan yang tidak.”",
+        "explanation": "Satu langkah lagi untuk sampai ke patok naskah. Bukti tadi memberi bilangan prima yang $> x$ dan $\\le p + 1$. Naskah menutup dengan pengamatan $p \\le x!$, sehingga ada bilangan prima yang $> x$ dan $\\le x! + 1$.\nMengapa $p \\le x!$? Bilangan-bilangan prima $p_0, \\dots, p_n$ yang $\\le x$ adalah sebagian dari bilangan $1, 2, \\dots, x$, masing-masing muncul sekali. Faktorial $x! = 1 \\cdot 2 \\cdots x$ mengalikan semua bilangan itu. Faktor-faktor yang dilewati oleh $p$ semuanya paling sedikit $1$, jadi menambahkannya ke hasil kali tak pernah membuatnya lebih kecil. Maka $p \\le x!$, dan $p + 1 \\le x! + 1$.\nKasus kecil juga beres. Untuk $x = 0$ atau $x = 1$, tak ada bilangan prima $\\le x$, jadi $p$ adalah hasil kali kosong, yang bernilai $1$. Maka $p + 1 = 2$, bilangan prima yang memang $> x$, dan $x! + 1 = 2$. Patoknya tepat kena.\nPerhatikan apa yang sebenarnya dicapai bukti ini. Euklides membuktikan bahwa deret bilangan prima tak pernah habis. Naskah memakai bukti yang sama untuk sesuatu yang sedikit lebih kuat: bukan hanya ada bilangan prima sesudah $x$, tetapi ada satu sebelum sebuah patok yang bisa dihitung dari $x$ dengan fungsi rekursif primitif. Dalam komputabilitas, “ada” saja tidak cukup; kita butuh “ada sebelum patok”.",
+        "formula": "p = \\prod_{p_i \\le x} p_i \\;\\le\\; \\prod_{k = 1}^{x} k = x! \\qquad\\Longrightarrow\\qquad x < q \\le p + 1 \\le x! + 1",
+        "formulaCaption": "Hasil kali prima sampai x tidak melebihi x faktorial, jadi prima baru itu ditemukan paling jauh di x! + 1."
+      },
+      {
+        "id": "sec-30031",
+        "badge": "Contoh · Tak Selalu Prima",
+        "title": "Tiga Puluh Ribu Tiga Puluh Satu",
+        "analogy": "Mei terlalu bersemangat. Ia menyimpulkan bahwa “hasil kali angka bandel tambah satu” selalu angka bandel, dan menyuruh Si Takar menguji tiga puluh ribu tiga puluh satu, yaitu hasil kali angka bandel sampai tiga belas, tambah satu. Si Takar mencoba panjang baris sepanjang malam. Pagi harinya lampu kuningannya menyala di panjang lima puluh sembilan, dan lampu soga di kepalanya tetap gelap.",
+        "explanation": "Contoh pelengkap untuk membaca bukti dengan teliti. Ambil $x = 13$. Bilangan prima $\\le 13$ adalah $2, 3, 5, 7, 11, 13$, dan hasil kalinya $p = 30030$. Ternyata $p + 1 = 30031$ tidak prima: $30031 = 59 \\cdot 509$.\nApakah bukti Euklides salah? Sama sekali tidak. Bukti itu tidak pernah berkata $p + 1$ selalu prima. Ia berkata: pembagi prima dari $p + 1$, yang mana pun, bukan salah satu bilangan prima $\\le x$. Dan memang, $59$ dan $509$ keduanya bilangan prima yang lebih besar dari $13$. Bilangan prima baru yang dijanjikan bukti, $59$, ada di antara $13$ dan $30031$.\nUntuk nilai kecil, $p + 1$ kebetulan sering prima: $2 + 1 = 3$, $2 \\cdot 3 + 1 = 7$, $2 \\cdot 3 \\cdot 5 + 1 = 31$, $2 \\cdot 3 \\cdot 5 \\cdot 7 + 1 = 211$, $2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 + 1 = 2311$, semuanya prima. Pola itu menggoda, tetapi patah di $30031$. Itulah sebabnya bukti naskah membedakan dua kasus: $p + 1$ prima, atau ada bilangan prima di antara $x$ dan $p + 1$.\nPerhatikan juga bahwa $\\mathrm{nextPrime}(13) = 17$, jauh lebih kecil daripada $59$. Bukti Euklides hanya menjamin ada bilangan prima sebelum patok; bilangan prima yang ditemukan minimisasi terbatas adalah yang terkecil, dan biasanya jauh lebih dekat.",
+        "formula": "2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 \\cdot 13 + 1 = 30031 = 59 \\cdot 509, \\qquad 13 < 59 \\le 30031",
+        "formulaCaption": "Hasil kali tambah satu tidak selalu prima, tetapi pembagi primanya selalu lebih besar dari x."
+      },
+      {
+        "id": "sec-dream",
+        "badge": "Pengayaan · Patok yang Longgar",
+        "title": "Laut Loyang",
+        "analogy": "Malam itu Mei bermimpi berdiri di tepi laut bintang. Di permukaannya mengapung loyang-loyang bercahaya, satu untuk setiap bilangan. Loyang bilangan biasa terlipat menjadi petak-petak rapi seperti sawah berundak. Loyang angka bandel tak bisa dilipat; mereka memanjang menjadi titian cahaya yang menjulur jauh ke laut. Si Takar berjalan dari titian ke titian, dan setiap kali Mei takut titiannya habis, selalu ada satu lagi di depan, sebelum patok yang berkedip di kejauhan.",
+        "explanation": "Pengayaan di luar naskah. Patok $x! + 1$ sangat longgar. Untuk $x = 10$, patoknya $3628801$, padahal $\\mathrm{nextPrime}(10) = 11$. Untuk keperluan rekursif primitif, longgar tidak menjadi masalah: yang penting patok itu benar dan bisa dihitung dengan fungsi rekursif primitif. Minimisasi terbatas tetap berhenti di bilangan prima pertama, bukan di patok.\nAda patok yang jauh lebih ketat. Postulat Bertrand, yang dibuktikan Pafnuty Chebyshev sekitar tahun 1850, menyatakan bahwa untuk setiap $x \\ge 1$ ada bilangan prima $q$ dengan $x < q \\le 2x$. Dengan patok itu, $\\mathrm{nextPrime}(x) = (\\min y \\le 2x)\\, (y > x \\land \\mathrm{Prime}(y))$ untuk $x \\ge 1$. Tetapi buktinya jauh lebih panjang daripada bukti Euklides, dan untuk tujuan kita, patok Euklides sudah cukup.\nAda juga cara lain menguji keprimaan yang lebih hemat: cukup periksa calon pembagi $y$ dengan $y \\cdot y \\le x$, sebab bila $x = y \\cdot z$ dengan $1 < y \\le z$, maka $y \\cdot y \\le x$. Itu sebabnya orang tak perlu mencoba semua panjang baris. Lagi-lagi, untuk rekursif primitif, patok yang boros pun sah.\nMimpi Mei menyimpan satu gagasan yang benar: deret titian itu tak pernah habis. Itulah isi teorema Euklides, dan patok hanyalah cara menjanjikan kapan titian berikutnya muncul.",
+        "formula": "x < q \\le x! + 1 \\;(\\text{Euklides}), \\qquad x < q \\le 2x \\;(\\text{Bertrand–Chebyshev, } x \\ge 1)",
+        "formulaCaption": "Pengayaan: patok faktorial sah walau longgar; ada patok yang jauh lebih ketat, dengan bukti yang lebih sulit.",
+        "image": "/images/bilangan-prima-rekursif/section-laut-loyang.webp",
+        "imageCaption": "Dalam mimpi, loyang-loyang bercahaya mengapung di laut bintang: sebagian terlipat menjadi petak rapi seperti sawah berundak, sebagian memanjang menjadi titian cahaya, dan sebuah robot kecil berangka bambu meniti dari titian ke titian."
+      },
+      {
+        "id": "sec-division",
+        "badge": "Latihan · Pembagian Bulat",
+        "title": "Berapa Kotak Penuh?",
+        "analogy": "Bu Ratri menelepon setiap sore dengan pertanyaan yang sama. “Mbak Mei, hari ini ada berapa bakpia? Seratus tujuh belas? Jadi berapa kotak isi dua puluh yang penuh?” Mei bisa menjawab di luar kepala, lima kotak, sisa tujuh belas. Tetapi ia ingin Si Takar yang menjawab, dengan cara yang sama seperti robot itu mencari angka bandel: mencoba satu per satu, sampai patok.",
+        "explanation": "Naskah menutup topik ini dengan satu soal: definisikan pembagian bilangan bulat $d(x, y)$ dengan minimisasi terbatas. Fungsi $d(x, y)$ adalah hasil bagi $x$ oleh $y$, dibulatkan ke bawah: misalnya $d(17, 5) = 3$ dan $d(117, 20) = 5$.\nSebelum membaca petunjuk, cobalah sendiri. Pertanyaan yang perlu dijawab: hasil bagi itu adalah bilangan terkecil yang memenuhi syarat apa? Patok apa yang aman? Dan apa yang mau kita lakukan bila $y = 0$, ketika pembagian tidak bermakna?\nPetunjuk: hasil bagi $d(x, y)$ adalah banyaknya kotak penuh, yaitu $z$ terbesar dengan $y \\cdot z \\le x$. Sama saja, ia adalah $z$ terkecil sehingga satu kotak lagi sudah tak muat, yaitu $y \\cdot (z + 1) > x$. Untuk $y \\ge 1$, jawaban ini tak pernah melebihi $x$, jadi $x$ adalah patok yang aman. Satu kemungkinan jawaban lengkap, termasuk pilihan untuk $y = 0$, ada di bagian Pelajari sebagai pengayaan.",
+        "formula": "d(x, y) = z \\text{ terkecil dengan } y \\cdot (z + 1) > x \\quad (y \\ge 1), \\qquad d(117, 20) = 5",
+        "formulaCaption": "Soal dari naskah: pembagian bulat sebagai minimisasi terbatas. Pikirkan patoknya dan kasus y = 0."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Soal Sambil Menunggu Loyang Matang",
+        "analogy": "Loyang terakhir masih butuh sepuluh menit di atas bara. Mei menulis empat soal di balik kertas pembungkus kotak, dan Dimas menjawab yang pertama sebelum kakaknya selesai menulis. Mbak Tutik menggoda dari meja adonan. “Dimas, kalau benar semua, sisa satunya buat kamu lagi.”",
+        "explanation": "Latihan pelengkap untuk memeriksa pemahamanmu. Kerjakan dulu sebelum membaca jawabannya.\nSoal pertama: apakah $6 \\mid 42$? Apakah $6 \\mid 44$? Sebutkan saksi $z$ bila ada. Soal kedua: periksa $\\mathrm{Prime}(15)$, $\\mathrm{Prime}(17)$, dan $\\mathrm{Prime}(0)$ dengan definisi naskah. Soal ketiga: hitung $\\mathrm{nextPrime}(19)$ dan $p(7)$. Soal keempat: berapa patok yang dipakai naskah untuk mencari $\\mathrm{nextPrime}(4)$, dan berapa hasil kali bilangan prima $\\le 4$ ditambah satu?\nJawaban. Soal pertama: $6 \\mid 42$ dengan saksi $z = 7$, dan $7 \\le 42$; $6 \\nmid 44$, sebab $6 \\cdot 7 = 42$ dan $6 \\cdot 8 = 48$. Soal kedua: $\\mathrm{Prime}(15)$ salah, sebab $3 \\mid 15$ dan $3$ bukan $1$ atau $15$; $\\mathrm{Prime}(17)$ benar, sebab di antara $0, \\dots, 17$ hanya $1$ dan $17$ yang membagi habis $17$; $\\mathrm{Prime}(0)$ salah, sebab $0 \\ge 2$ gagal. Soal ketiga: $\\mathrm{nextPrime}(19) = 23$, sebab $20, 21, 22$ tidak prima; $p(7) = 19$, dari deret $2, 3, 5, 7, 11, 13, 17, 19$. Soal keempat: patoknya $4! + 1 = 25$; hasil kali bilangan prima $\\le 4$ adalah $2 \\cdot 3 = 6$, ditambah satu $7$, yang prima dan memang $> 4$. Tetapi $\\mathrm{nextPrime}(4) = 5$, lebih kecil lagi.",
+        "formula": "6 \\mid 42,\\; 6 \\nmid 44, \\quad \\lnot\\mathrm{Prime}(15),\\; \\mathrm{Prime}(17),\\; \\lnot\\mathrm{Prime}(0), \\quad \\mathrm{nextPrime}(19) = 23,\\; p(7) = 19, \\quad \\mathrm{nextPrime}(4) = 5 \\le 25",
+        "formulaCaption": "Jawaban latihan. Patok hanya menjamin pencarian selesai; jawabannya sering jauh lebih kecil."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Kotak Terakhir",
+        "title": "Sisa Satu yang Selalu Ada",
+        "analogy": "Matahari naik di atas gang Pathuk. Kotak-kotak karton bertumpuk di dekat pintu, menunggu ojek pengantar ke toko-toko di Malioboro. Si Takar berdiri diam, lampu kuningannya padam. Engkong Swie menutup bara dengan abu. Dimas mengunyah bakpia sisa satu yang ketiga pagi itu. Mei menghapus papan kapur, kecuali satu baris yang ditulis Engkong dengan huruf besar-besar: angka bandel tak pernah habis.",
+        "explanation": "Mari kumpulkan yang sudah kita pelajari. Kuantor terbatas dan minimisasi terbatas cukup untuk menunjukkan bahwa banyak fungsi dan relasi alami rekursif primitif, asalkan kita bisa menemukan patok yang tepat.\nRelasi membagi habis: $x \\mid y$ jika dan hanya jika $(\\exists z \\le y)\\, (x \\cdot z = y)$, dengan patok $y$ karena hasil bagi tak pernah melebihi bilangan yang dibagi. Relasi prima: $\\mathrm{Prime}(x)$ jika dan hanya jika $x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)$, dengan patok $x$ karena pembagi tak pernah melebihi bilangan yang dibagi. Fungsi bilangan prima ke-$x$: $p(0) = 2$ dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$, dengan $\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))$, dan patok $x! + 1$ datang dari teorema Euklides.\nSekarang kamu bisa: menguji apakah satu bilangan membagi habis bilangan lain dengan pencarian sampai patok; menguji keprimaan dengan memeriksa pembagi sampai bilangan itu sendiri; menunjukkan bahwa kedua relasi itu rekursif primitif; melacak bilangan prima ke-$n$ dengan rekursi primitif; menjelaskan mengapa pencarian bilangan prima berikutnya selalu selesai sebelum $x! + 1$ lewat argumen sisa satu; dan menulis pembagian bulat sebagai minimisasi terbatas. Di topik berikutnya, bilangan-bilangan prima $p_0, p_1, p_2, \\dots$ akan menjadi laci-laci untuk menyimpan barisan bilangan di dalam satu bilangan.",
+        "formula": "x \\mid y,\\;\\; \\mathrm{Prime}(x),\\;\\; \\mathrm{nextPrime}(x),\\;\\; p(x) \\;\\; \\text{semuanya rekursif primitif}",
+        "formulaCaption": "Hasil topik ini: membagi habis, prima, prima berikutnya, dan prima ke-x berada di ranah rekursif primitif."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Angka Bandel di Kampung Pathuk",
+    "subtitle": "Sebuah cerpen tentang siswi mekatronika yang robot pengemasnya tak bisa mengotakkan tujuh bakpia, kakek pembakar bakpia yang bertanya apakah deret angka bandel pernah habis, dan satu bakpia sisa yang selalu jatuh ke tangan seorang anak, di Kampung Pathuk, Yogyakarta",
+    "setting": "Kampung Pathuk di Ngampilan, Kota Yogyakarta, sepelemparan batu di barat Malioboro, pada pekan-pekan ramai menjelang libur sekolah: gang sempit yang berbau gula, kacang hijau, dan asap arang sejak sebelum subuh; rumah produksi bakpia keluarga bernomor empat puluh tujuh dengan dapur memanjang ke belakang, deretan loyang hitam di atas bara arang, meja kayu panjang tempat Mbak Tutik membulatkan adonan, papan kapur di dinding untuk mencatat pesanan, dan tumpukan kotak karton yang menunggu ojek pengantar ke toko-toko oleh-oleh; Bengkel Rekursif di balai kampung, ruang bersama tempat anak-anak muda merakit mesin dari bambu, kuningan bekas, dan suku cadang sepeda; Si Takar, robot pengemas setinggi meja berangka bambu apus yang diikat simpul rotan dan bersendi kuningan, dengan dua lengan bersutil kuningan tipis, penghitung kuningan berputar di dadanya, lampu kecil berbingkai kuningan dari kaca bekas toples, dan lampu kedua berwarna soga di kepalanya; toko oleh-oleh Bu Ratri di Malioboro; dan, dalam mimpi, laut bintang tempat loyang-loyang bercahaya mengapung, sebagian terlipat menjadi petak rapi, sebagian memanjang menjadi titian",
+    "backgroundImage": "/images/bilangan-prima-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul empat pagi, gang Pathuk sudah bangun lebih dulu daripada Malioboro. Dari pintu-pintu yang terbuka setengah, asap arang naik tipis bercampur bau gula dan kacang hijau. Di rumah bernomor empat puluh tujuh, Engkong Swie berjongkok di depan deretan loyang hitam, mengipasi bara dengan kipas bambu yang gagangnya sudah licin oleh tangannya sendiri selama lima puluh tahun. Ia generasi kedua di rumah itu. Ayahnya dulu belajar membuat bakpia dari seorang perantau dan menggantinya dengan isi kacang hijau supaya semua tetangga bisa ikut makan. Sejak itu, kata Engkong, nomor rumah menjadi merek, dan pelanggan menyebut bakpia mereka dengan nomor rumah, empat tujuh.",
+      "Di meja kayu panjang dekat pintu, Meilani, yang semua orang panggil Mei, mengencangkan sendi kuningan terakhir pada Si Takar. Robot itu setinggi meja. Rangkanya dari bambu apus yang diikat simpul rotan, sendinya dari kuningan bekas engsel pintu, dan kedua lengannya berujung sutil kuningan tipis untuk mengangkat bakpia tanpa meremukkan kulitnya. Di dadanya ada penghitung kuningan berputar yang hanya bisa menunjukkan satu angka, dan di atasnya lampu kecil dari kaca bekas toples bakpia. Mei, siswi kelas dua SMK jurusan mekatronika, merakitnya di Bengkel Rekursif, ruang bersama di balai kampung tempat anak-anak muda Pathuk membuat mesin dari apa saja yang ada. Tugas Si Takar satu: memindahkan bakpia dari loyang ke kotak karton, baris demi baris.",
+      "Mbak Tutik membulatkan adonan di ujung meja. Tangannya bergerak secepat orang menghitung napas: sejumput kulit, sesendok isi, lipat, bulatkan, letakkan. Ia sudah bekerja di rumah itu sejak masih gadis, berangkat dari Bantul dengan sepeda setiap subuh, dan ia hafal ukuran setiap kotak tanpa melihat. Di bangku dekat tungku, Dimas, sepupu Mei yang berumur delapan tahun, duduk dengan buku tulis di pangkuan. Ia ikut menginap selama libur, dan ia punya satu keyakinan yang tak tergoyahkan: setiap pagi pasti ada bakpia yang tersisa, dan yang tersisa itu jatahnya.",
+      "Pesanan pertama hari itu dari Bu Ratri, pemilik toko oleh-oleh di Malioboro: kotak isi dua puluh. Si Takar menjajarkan bakpia lima-lima, empat baris, pas. Mei bertepuk tangan. Lalu Mbak Tutik menaruh loyang berisi dua belas untuk kotak kecil, dan Si Takar, yang masih memakai panjang baris lima, menjajarkan dua baris penuh dan dua bakpia tergeletak di baris ketiga yang bolong. “Baris ompong,” kata Mbak Tutik tanpa menoleh. “Ganti panjang barisnya.” Si Takar mencoba panjang tiga, dan empat baris terisi penuh. Dimas mencatat di bukunya: dua belas bisa tiga-tiga.",
+      "Malam sebelumnya Mei sudah menulis program pertama untuk memeriksa apakah sebuah panjang baris pas. Programnya sederhana: coba nol baris, satu baris, dua baris, dan seterusnya, sampai banyak baris kali panjang baris sama dengan isi loyang. Untuk dua belas dengan panjang lima, Si Takar mencoba nol, satu, dua, tiga, lalu terus, empat, lima, enam, tujuh, dan penghitung di dadanya berputar sampai lima puluh sebelum Mei mematikannya. Engkong Swie geleng-geleng dari depan tungku. “Lha wong bakpianya cuma dua belas, kok nyoba lima puluh baris? Satu baris paling sedikit isi satu. Barisnya ndak mungkin lebih banyak dari bakpianya.” Mei tertawa malu dan menambahkan satu baris di programnya: coba sampai banyak baris sama dengan isi loyang, lalu berhenti.",
+      "Sejak itu Si Takar punya lampu kuningan yang pasti menyala atau pasti padam untuk setiap pasang bilangan. Mei menempelkan secarik kertas di bambu robot itu: x membagi habis y bila y bakpia bisa dijajarkan x-x tanpa baris ompong. Ia ingat kalimat dari buku komputabilitas yang dipinjamkan gurunya, buku yang sebenarnya terlalu tinggi untuk anak SMK tetapi ia baca juga: relasi membagi habis didefinisikan dengan kuantor terbatas dari kesamaan dan perkalian, jadi rekursif primitif. Dulu ia hanya menghafalnya. Sekarang ia melihatnya di meja: patoknya isi loyang itu sendiri.",
+      "Lalu datang loyang berisi tujuh. Mbak Tutik salah hitung adonan, dan tujuh bakpia menunggu dikotakkan. Si Takar mencoba panjang dua: tiga baris, sisa satu. Panjang tiga: dua baris, sisa satu. Panjang empat, lima, enam: satu baris dan sisa. Hanya panjang satu dan panjang tujuh yang pas, dan keduanya bukan kotak, melainkan satu baris panjang atau satu kolom panjang. Mbak Tutik mendengus geli. “Tujuh itu angka bandel. Disuruh baris dua-dua, sisa satu. Tiga-tiga, sisa satu. Maunya baris sendiri, panjang, kayak antre sembako.” Tujuh bakpia itu akhirnya masuk besek bambu, dijual curah, dan satu di antaranya entah bagaimana sampai di tangan Dimas.",
+      "Dimas langsung menjadikannya permainan. Ia menyebut angka, dan Mbak Tutik menjawab bandel atau tidak. Sebelas bandel. Dua belas tidak. Tiga belas bandel. Lima belas tidak, tiga-tiga lima baris. “Kalau satu?” Mbak Tutik berpikir sebentar sambil membulatkan adonan. “Satu itu bukan bandel. Satu itu sendirian.” “Kalau dua?” “Dua bandel. Bandel paling kecil.” Mei mendengarkan dari meja dan tersenyum. Mbak Tutik, yang tak pernah membaca buku matematika setelah SMP, baru saja mengucapkan definisi bilangan prima dengan lengkap, termasuk pengecualian untuk satu.",
+      "Malam itu Mei menulis program angka bandel. Pertama, pastikan isi loyang paling sedikit dua. Lalu coba setiap panjang baris, dari nol sampai isi loyang itu sendiri, sebab baris yang lebih panjang dari seluruh isi loyang tak mungkin terisi penuh. Bila lampu kuningan menyala hanya untuk panjang satu dan panjang penuh, nyalakan lampu kedua, lampu soga di kepala robot. Ia menulisnya juga dalam bahasa bukunya: Prime dari x berlaku bila x paling sedikit dua dan untuk setiap y sampai x, bila y membagi habis x, maka y sama dengan satu atau y sama dengan x. Dua patok, keduanya isi loyang itu sendiri.",
+      "Keesokan harinya Dimas menulis deret angka bandel di pojok papan kapur, tempat Engkong biasa mencatat pesanan: dua, tiga, lima, tujuh, sebelas, tiga belas. Mei menulis nomor kecil di bawahnya, mulai dari nol. Angka bandel ke-nol adalah dua, ke-satu tiga, ke-dua lima. Lalu ia ingin Si Takar bisa menyebut angka bandel ke berapa pun. Penghitung di dada robot itu hanya bisa menunjukkan satu angka, jadi Mei memakai cara yang ia pelajari dari bab rekursi: mulai dari dua, lalu cari angka bandel berikutnya, hapus yang lama, cari lagi yang berikutnya, sebanyak yang diminta.",
+      "Engkong Swie memperhatikan robot itu bekerja dari depan tungku. Ia menurunkan kipas bambunya. “Mei, robotmu mencari angka bandel sesudah tiga belas. Ia coba empat belas, lima belas, enam belas, ketemu tujuh belas. Bagus.” Ia diam sebentar. “Tapi kalau suatu hari angka bandel itu habis? Kalau sesudah suatu angka tak ada lagi yang bandel, robotmu akan mencoba terus sampai kiamat, to?” Mei terdiam. Ia membayangkan Si Takar mencoba bilangan demi bilangan, keluar dari pintu dapur, menyusuri gang, dan tak pernah pulang. Pencarian tanpa patok. Ia tahu dari bukunya bahwa pencarian seperti itu membawa kita keluar dari ranah rekursif primitif.",
+      "Jawabannya ada di halaman yang sama di bukunya, dalam satu kalimat: selalu ada bilangan prima di antara x dan x faktorial tambah satu. Mei menulisnya di papan kapur. Engkong menyipitkan mata. “Faktorial itu apa?” “Semua bilangan dari satu sampai x dikalikan, Kong. Tujuh faktorial itu lima ribu empat puluh.” Engkong bersiul pelan. “Patoknya jauh banget.” “Jauh, Kong. Tapi patok. Si Takar cukup mencari sampai situ, dan pasti ketemu sebelumnya.” Engkong tidak puas. Lima puluh tahun memanggang bakpia mengajarinya untuk tidak percaya pada adonan yang belum ia pegang sendiri. “Buktikan.”",
+      "Akhirnya Engkong sendiri yang membuktikan, dengan bakpia. Ia menyuruh Mbak Tutik menghitung dua ratus sepuluh bakpia, sisa adonan kemarin yang akan dijual curah. “Dua kali tiga kali lima kali tujuh,” kata Engkong. “Semua angka bandel sampai tujuh dikalikan. Sekarang tambah satu.” Mbak Tutik menambah satu. “Jajarkan dua-dua.” Seratus lima baris penuh, dan satu tertinggal. “Tiga-tiga.” Tujuh puluh baris, satu tertinggal. Lima-lima, tujuh-tujuh: selalu satu yang tertinggal. Engkong mengambil bakpia yang tertinggal itu dan menaruhnya di tangan Dimas. “Yang ini tak pernah dapat baris, baris apa pun yang bandel sampai tujuh. Jadi jatahmu.”",
+      "Mei memandangi tumpukan itu lama. “Jadi kalau dua ratus sebelas bisa dikotakkan dengan panjang baris tertentu,” katanya pelan, “panjang baris itu pasti bukan dua, tiga, lima, atau tujuh. Panjang barisnya pasti angka bandel baru, yang lebih besar dari tujuh.” Engkong mengangguk. “Atau dua ratus sebelas itu sendiri bandel. Sama saja. Pokoknya ada bandel baru.” Mei menghitung di papan: hasil kali angka bandel sampai tujuh, dua ratus sepuluh, jauh lebih kecil daripada tujuh faktorial, lima ribu empat puluh, sebab faktorial mengalikan semua bilangan, bukan hanya yang bandel. Jadi bandel baru itu pasti ada sebelum patok. Deret di papan kapur tak akan pernah habis.",
+      "Mei terlalu bersemangat. Malam itu ia menyimpulkan bahwa hasil kali angka bandel tambah satu selalu bandel, dan menyuruh Si Takar menguji hasil kali angka bandel sampai tiga belas, tambah satu: tiga puluh ribu tiga puluh satu. Robot itu mencoba panjang baris sepanjang malam, penghitung di dadanya berputar pelan. Pagi harinya lampu kuningannya menyala di panjang lima puluh sembilan, dan lampu soga di kepalanya tetap gelap. Mei hampir kecewa, sampai ia sadar bahwa lima puluh sembilan sendiri angka bandel, dan lebih besar dari tiga belas. Bukti Engkong tidak pernah berjanji bahwa tumpukan itu bandel. Ia hanya berjanji bahwa panjang baris yang pas selalu bandel yang baru.",
+      "Malam berikutnya Mei bermimpi. Ia berdiri di tepi laut bintang, dan di permukaannya mengapung loyang-loyang bercahaya, satu untuk setiap bilangan. Loyang bilangan biasa terlipat menjadi petak-petak rapi, bertingkat seperti sawah berundak. Loyang angka bandel tak bisa dilipat. Mereka memanjang menjadi titian cahaya yang menjulur ke tengah laut, dan Si Takar meniti dari satu titian ke titian berikutnya. Setiap kali Mei takut titiannya habis, selalu ada satu lagi di depan, sebelum sebuah patok yang berkedip jauh di cakrawala. Ia terbangun sebelum subuh, dan bau arang dari dapur memberitahunya bahwa Engkong sudah bangun lebih dulu.",
+      "Siang itu Bu Ratri menelepon, seperti setiap hari. “Mbak Mei, hari ini ada berapa? Seratus tujuh belas? Jadi berapa kotak isi dua puluh yang penuh?” Mei bisa menjawab di luar kepala, lima kotak, sisa tujuh belas. Tetapi soal di akhir bab bukunya meminta hal yang sama dengan cara Si Takar: tuliskan pembagian bulat dengan pencarian sampai patok. Mei menulis di papan kapur: cari banyak kotak terkecil yang kalau ditambah satu kotak lagi, isinya sudah melebihi bakpia yang ada. Patoknya bakpia itu sendiri. Dimas bertanya, “Kalau kotaknya isi nol, Kak?” Mei tertawa. “Itu kotak kosong, Dim. Untuk itu kita harus bikin kesepakatan sendiri.”",
+      "Matahari naik di atas gang Pathuk. Kotak-kotak karton bertumpuk di dekat pintu, menunggu ojek pengantar ke Malioboro. Si Takar berdiri diam, lampu kuningannya padam. Engkong Swie menutup bara dengan abu dan meletakkan kipas bambunya. Dimas mengunyah bakpia sisa satu yang ketiga pagi itu, dan Mbak Tutik pura-pura tidak melihat. Mei menghapus papan kapur, kecuali satu baris yang ditulis Engkong dengan huruf besar-besar di pojok kanan atas. Angka bandel tak pernah habis. Di bawahnya, dengan huruf yang lebih kecil, Mei menambahkan: dan selalu ada sebelum patok."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/bilangan-prima-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Tujuh bakpia di atas meja kayu, dijajarkan dua-dua oleh sutil kuningan sebuah robot bambu: tiga baris rapi, dan satu bakpia tertinggal sendirian di baris keempat.",
+        "quote": "Disuruh baris dua-dua, sisa satu."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/bilangan-prima-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Tangan tua seorang pembuat bakpia menaruh satu bakpia yang tak kebagian baris ke telapak tangan kecil seorang anak, di depan jajaran bakpia yang tersusun dua-dua, tiga-tiga, lima-lima, dan tujuh-tujuh.",
+        "quote": "Yang ini tak pernah dapat baris. Jadi jatahmu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bakpia dijajarkan lima-lima, empat baris, pas",
+        "texConcept": "Relasi membagi habis",
+        "formula": "5 \\mid 20 \\text{ karena } 5 \\cdot 4 = 20",
+        "explanation": "Bakpia yang bisa dijajarkan x-x tanpa sisa berarti banyaknya kelipatan bulat dari x: ada z dengan x · z = y."
+      },
+      {
+        "storyElement": "Baris ompong: dua belas dijajarkan lima-lima",
+        "texConcept": "Tidak membagi habis",
+        "formula": "5 \\nmid 12",
+        "explanation": "Sisa pembagian 12 oleh 5 adalah 2, lebih dari 0, jadi 5 tidak membagi habis 12."
+      },
+      {
+        "storyElement": "Si Takar mencoba sampai lima puluh baris untuk dua belas bakpia",
+        "texConcept": "Pencarian saksi tanpa patok",
+        "explanation": "Definisi “ada z dengan x · z = y” belum menyebut sampai mana z dicari; tanpa patok, pencarian yang gagal tak pernah berhenti."
+      },
+      {
+        "storyElement": "“Barisnya ndak mungkin lebih banyak dari bakpianya”",
+        "texConcept": "Bila ada saksi pembagian, ada yang tidak melebihi y",
+        "formula": "x \\cdot z = y \\Longrightarrow z \\le y",
+        "explanation": "Setiap baris berisi paling sedikit satu, jadi banyaknya baris paling banyak y; y menjadi patok pencarian."
+      },
+      {
+        "storyElement": "Lampu kuningan yang pasti menyala atau pasti padam",
+        "texConcept": "Membagi habis rekursif primitif",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)",
+        "explanation": "Kuantor eksistensial terbatas dari kesamaan dan perkalian menjaga sifat rekursif primitif."
+      },
+      {
+        "storyElement": "Angka bandel Mbak Tutik; “satu itu sendirian”",
+        "texConcept": "Definisi bilangan prima",
+        "explanation": "Prima berarti bukan 0, bukan 1, dan hanya habis dibagi 1 dan dirinya; bilangan prima tak punya kotak rapi."
+      },
+      {
+        "storyElement": "Mencoba setiap panjang baris dari nol sampai isi loyang",
+        "texConcept": "Cukup menguji pembagi sampai x",
+        "formula": "y > x \\Longrightarrow y \\nmid x",
+        "explanation": "Baris yang lebih panjang dari seluruh isi loyang tak mungkin terisi penuh, jadi patok pengujiannya x."
+      },
+      {
+        "storyElement": "Lampu soga di kepala Si Takar",
+        "texConcept": "Relasi Prime rekursif primitif",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)",
+        "explanation": "Relasi prima dirangkai dari ≥, membagi habis, dan kesamaan dengan operasi Boolean dan kuantor universal terbatas."
+      },
+      {
+        "storyElement": "Deret angka bandel bernomor dari nol di papan kapur",
+        "texConcept": "Fungsi bilangan prima ke-x",
+        "formula": "p_0 = 2,\\; p_1 = 3,\\; p_2 = 5, \\dots",
+        "explanation": "Fungsi p(x), ditulis juga p_x, mengembalikan bilangan prima ke-x, dihitung mulai dari nol."
+      },
+      {
+        "storyElement": "Penghitung kuningan yang hanya menunjukkan satu angka",
+        "texConcept": "Rekursi primitif untuk p",
+        "formula": "p(x + 1) = \\mathrm{nextPrime}(p(x))",
+        "explanation": "Bilangan prima ke-x + 1 diperoleh dari bilangan prima ke-x saja, dengan melompat ke prima berikutnya."
+      },
+      {
+        "storyElement": "“Kalau angka bandel itu habis, robotmu mencoba sampai kiamat”",
+        "texConcept": "nextPrime dengan pencarian tanpa batas",
+        "explanation": "nextPrime mudah dihitung dengan pencarian tanpa batas, tetapi itu tidak menjamin rekursif primitif; dibutuhkan patok."
+      },
+      {
+        "storyElement": "Patok faktorial di papan kapur",
+        "texConcept": "Teorema Euklides dan nextPrime sebagai minimisasi terbatas",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))",
+        "explanation": "Selalu ada bilangan prima di antara x dan x! + 1, jadi pencarian berpatok x! + 1 selalu menemukan prima berikutnya."
+      },
+      {
+        "storyElement": "Dua ratus sepuluh tambah satu, selalu sisa satu",
+        "texConcept": "Inti bukti Euklides",
+        "formula": "p_i \\mid p \\Longrightarrow p_i \\nmid p + 1",
+        "explanation": "Setiap prima sampai x membagi hasil kalinya tanpa sisa, jadi membagi hasil kali tambah satu dengan sisa satu."
+      },
+      {
+        "storyElement": "Hasil kali angka bandel lebih kecil dari faktorial",
+        "texConcept": "Hasil kali prima sampai x tidak melebihi x!",
+        "formula": "p_0 \\cdot p_1 \\cdots p_n \\le x!",
+        "explanation": "Faktorial mengalikan semua bilangan sampai x, bukan hanya yang prima, jadi bilangan prima baru itu ditemukan paling jauh di x! + 1."
+      },
+      {
+        "storyElement": "Tiga puluh ribu tiga puluh satu terkotakkan lima puluh sembilan-lima puluh sembilan",
+        "texConcept": "Hasil kali tambah satu tak selalu prima",
+        "formula": "30031 = 59 \\cdot 509",
+        "explanation": "Bukti Euklides hanya menjamin pembagi primanya baru, bukan bahwa hasil kali tambah satu itu sendiri prima."
+      },
+      {
+        "storyElement": "Mimpi laut loyang: titian yang tak pernah habis",
+        "texConcept": "Deret bilangan prima tak berhingga",
+        "explanation": "Teorema Euklides berarti deret bilangan prima tak pernah habis; patok hanyalah janji kapan prima berikutnya muncul."
+      },
+      {
+        "storyElement": "Bu Ratri bertanya berapa kotak isi dua puluh yang penuh",
+        "texConcept": "Soal naskah: pembagian bulat dengan minimisasi terbatas",
+        "formula": "d(117, 20) = 5",
+        "explanation": "Hasil bagi bulat adalah z terkecil sehingga satu kotak lagi sudah melebihi x; patoknya x, dan pembagi 0 perlu kesepakatan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mbok Babon dan Anak Ayam Ketujuh",
+    "subtitle": "Dongeng riang tentang induk ayam di halaman rumah bakpia di Pathuk yang ingin anak-anaknya berbaris rapi, anak ayam ketujuh yang membuat barisan selalu ompong, dan Pak Kucing yang tahu sampai mana harus mencoba",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Tidak semua bilangan bisa dibagi menjadi barisan yang sama panjang, dan itu bukan kesalahan. Bilangan seperti itu punya nama, bilangan prima. Untuk tahu apakah sebuah bilangan prima, cukup coba setiap panjang barisan sampai bilangan itu sendiri, dan percayalah: bilangan prima yang berikutnya selalu ada.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Enam Anak Ayam Berbaris",
+        "text": "Di halaman belakang rumah bakpia di Kampung Pathuk, tinggallah Mbok Babon, induk ayam yang suka kerapian. Ia punya enam anak ayam. Setiap pagi mereka berbaris untuk mematuki remah bakpia. “Tiga-tiga!” seru Mbok Babon. Enam anak ayam membentuk dua baris berisi tiga. Rapi sekali. Mbok Babon mengangguk puas.",
+        "image": "/images/bilangan-prima-rekursif/fabel-1.webp",
+        "parentTip": "Enam bisa dibagi menjadi dua baris berisi tiga, atau tiga baris berisi dua. Ajak anak menyusun enam kancing atau enam biji kacang menjadi barisan yang sama panjang."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Si Pitu Menetas",
+        "text": "Suatu pagi, telur terakhir menetas. Keluarlah anak ayam ketujuh, kecil dan berbulu kuning. Mbok Babon menamainya Si Pitu. “Ayo berbaris dua-dua!” Tiga baris berisi dua, dan Si Pitu berdiri sendirian di belakang. “Tiga-tiga!” Dua baris berisi tiga, dan Si Pitu lagi-lagi sendirian. Mbok Babon mengerutkan paruhnya. “Kenapa selalu ada yang sendirian?”",
+        "image": "/images/bilangan-prima-rekursif/fabel-2.webp",
+        "parentTip": "Tujuh tidak bisa dibagi rata menjadi barisan berisi dua atau tiga; selalu ada sisa. Tanyakan kepada anak: coba bagi tujuh permen untuk dua teman, adil tidak?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pak Kucing Mencoba Semua",
+        "text": "Pak Kucing yang tidur di atas karung tepung membuka sebelah matanya. “Coba semua panjang barisan, Mbok, satu per satu. Tapi tak usah lebih dari tujuh. Barisan berisi delapan tak mungkin penuh kalau anakmu cuma tujuh.” Mereka mencoba empat-empat, lima-lima, enam-enam. Selalu ada yang tersisa. Yang pas hanya satu-satu, atau tujuh dalam satu barisan panjang.",
+        "image": "/images/bilangan-prima-rekursif/fabel-3.webp",
+        "parentTip": "Untuk tahu apakah sebuah bilangan prima, kita cukup mencoba pembagi sampai bilangan itu sendiri. Pembagi yang lebih besar tak mungkin pas. Para matematikawan memakai patok yang sama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Barisan Panjang yang Istimewa",
+        "text": "“Tujuh itu bilangan istimewa,” kata Pak Kucing. “Ia tak mau dibagi rata. Orang pintar menyebutnya bilangan prima.” Mbok Babon tersenyum. Hari itu ia membuat satu barisan panjang, tujuh anak ayam berjalan beriringan menyusuri gang, dengan Si Pitu paling depan. Semua tetangga menoleh. Barisan panjang ternyata juga indah.",
+        "image": "/images/bilangan-prima-rekursif/fabel-4.webp",
+        "parentTip": "Bilangan prima adalah bilangan yang hanya bisa dibagi rata oleh satu dan oleh dirinya sendiri, misalnya 2, 3, 5, 7, 11. Ajak anak mencari bilangan istimewa lain sampai dua puluh."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Masih Ada yang Istimewa",
+        "text": "Malamnya Si Pitu bertanya, “Pak Kucing, apa ada bilangan istimewa sesudah tujuh?” Pak Kucing menghitung dengan ekornya. Delapan bisa dua-dua. Sembilan bisa tiga-tiga. Sepuluh bisa lima-lima. Sebelas? Tak bisa! “Sebelas istimewa,” kata Pak Kucing. “Dan sesudah sebelas pun masih ada lagi. Bilangan istimewa tak pernah habis.” Si Pitu tidur dengan tenang.",
+        "image": "/images/bilangan-prima-rekursif/fabel-5.webp",
+        "parentTip": "Sesudah setiap bilangan prima selalu ada bilangan prima yang lebih besar. Ini ditemukan oleh Euklides lebih dari dua ribu tahun lalu. Tanyakan kepada anak: bilangan istimewa sesudah sebelas berapa? (Jawabannya tiga belas.)"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pocung Angka Bandel",
+    "subtitle": "Delapan bait berpola tembang Pocung tentang bakpia yang ditata lima-lima, baris ompong, patok banyaknya baris, angka bandel yang hanya mau berbaris sendiri, dan sisa satu yang membuktikan bahwa deretnya tak pernah habis",
+    "image": "/images/bilangan-prima-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Pathuk subuh, loyang di bara itu,",
+          "bakpia ditata,",
+          "lima-lima empat baris,",
+          "dua puluh pas di kotak tanpa sisa."
+        ]
+      },
+      {
+        "lines": [
+          "Baris tak ompong, pertanda apa itu?",
+          "Kelipatan ada:",
+          "baris kali isi jadi",
+          "seluruh isi loyang, itulah tanda."
+        ]
+      },
+      {
+        "lines": [
+          "Baris tak melebihi isinya, tentu,",
+          "di situ patoknya,",
+          "coba sampai isi habis,",
+          "pasti usai, tak berjalan selamanya."
+        ]
+      },
+      {
+        "lines": [
+          "Angka bandel, tebak siapakah itu?",
+          "Lima, tujuh, tiga,",
+          "dijajar pun tak mau rapi,",
+          "pembaginya satu dan dirinya saja."
+        ]
+      },
+      {
+        "lines": [
+          "Satu tak bandel, nol pun bukan begitu,",
+          "dua yang pertama,",
+          "periksalah sampai diri,",
+          "lebih besar tak akan membagi rata."
+        ]
+      },
+      {
+        "lines": [
+          "Habiskah deret bandel? Engkong pun ragu,",
+          "mencari tak reda,",
+          "tanpa patok tak kembali,",
+          "jawabnya sisa satu, kata yang tua."
+        ]
+      },
+      {
+        "lines": [
+          "Kalikan semua bandel, tambah satu,",
+          "tak ada yang rata,",
+          "satu tertinggal sendiri,",
+          "pembaginya bandel baru, tak terduga."
+        ]
+      },
+      {
+        "lines": [
+          "Faktorial tambah satu, patok itu,",
+          "jauh tapi ada,",
+          "pencarian pasti henti,",
+          "angka bandel tak habis sepanjang masa."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini meminjam bentuk Pocung, salah satu tembang macapat Jawa yang sering dipakai untuk cangkriman, yaitu teka-teki, karena nadanya ringan dan jenaka. Satu bait Pocung terdiri atas empat baris, dengan jumlah suku kata dan bunyi vokal akhir yang tetap: dua belas suku kata berakhir u, enam suku kata berakhir a, delapan suku kata berakhir i, dan dua belas suku kata berakhir a. Adaptasi berbahasa Indonesia ini menjaga pola itu, misalnya “Di Pa-thuk su-buh, lo-yang di ba-ra i-tu” (dua belas, berakhir u), “bak-pi-a di-ta-ta” (enam, berakhir a), “li-ma li-ma em-pat ba-ris” (delapan, berakhir i), dan “du-a pu-luh pas di ko-tak tan-pa si-sa” (dua belas, berakhir a). Bentuk teka-teki cocok dengan topik ini, sebab bilangan prima memang lahir dari sebuah tebakan: bilangan mana yang tak bisa dikotakkan? Berturut-turut, bait-baitnya memuat: bakpia dua puluh yang pas empat baris lima; definisi membagi habis sebagai baris tanpa ompong; patok banyaknya baris yang membuat pencarian pasti usai; definisi bilangan prima sebagai angka bandel; pengecualian untuk satu dan nol serta patok pengujian sampai bilangan itu sendiri; pertanyaan Engkong apakah deret angka bandel pernah habis; argumen sisa satu dari Euklides; dan patok faktorial tambah satu yang menjamin pencarian berhenti."
+  },
+  "verse": {
+    "surahTitle": "Sisa Satu",
+    "subtitle": "Sembilan ayat alegoris tentang baris yang rata dan baris yang ompong, bilangan yang hanya mau berdiri sendiri, patok yang diambil dari bilangan itu sendiri, dan satu yang selalu tersisa sebagai tanda bahwa yang baru selalu datang",
+    "invocation": "Dengan loyang yang dipanggang di atas bara, dan satu bakpia yang tak pernah kebagian baris.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Jajarkanlah yang kau punya dalam baris-baris yang sama panjang. Bila tak ada baris yang ompong, ketahuilah bahwa panjang barismu membagi habis seluruhnya.",
+        "gloss": "$x \\mid y$ jika dan hanya jika ada $z$ dengan $x \\cdot z = y$: $y$ kelipatan bulat dari $x$."
+      },
+      {
+        "number": 2,
+        "text": "Dan janganlah mencari baris lebih banyak dari yang kau punya, sebab setiap baris menuntut paling sedikit satu. Yang kau punya itulah patokmu.",
+        "gloss": "Saksi $z$ pasti $\\le y$, jadi $x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)$, dan relasi ini rekursif primitif."
+      },
+      {
+        "number": 3,
+        "text": "Ada bilangan yang menolak semua baris kecuali dua: baris yang hanya satu, dan baris yang memuat dirinya seluruhnya. Itulah bilangan yang berdiri sendiri.",
+        "gloss": "$x$ prima bila $x$ bukan $0$ dan bukan $1$, dan setiap pembaginya adalah $1$ atau $x$."
+      },
+      {
+        "number": 4,
+        "text": "Yang satu tidaklah termasuk di antara mereka, sebab ia sendirian sebelum diminta berbaris. Yang nol pun tidak, sebab ia menerima baris apa saja.",
+        "gloss": "Definisi prima mengecualikan $0$ dan $1$; karena itu $\\mathrm{Prime}(x)$ memuat syarat $x \\ge 2$."
+      },
+      {
+        "number": 5,
+        "text": "Untuk mengenali yang berdiri sendiri, ujilah setiap panjang baris sampai dirinya, dan jangan lebih. Baris yang lebih panjang dari seluruhnya tak akan pernah penuh.",
+        "gloss": "$\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)$, jadi $\\mathrm{Prime}$ rekursif primitif."
+      },
+      {
+        "number": 6,
+        "text": "Mereka yang berdiri sendiri dapat dideretkan, yang terkecil lebih dulu. Barangsiapa mengenal yang terakhir, ia dapat mencari yang sesudahnya.",
+        "gloss": "$p(0) = 2$ dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$: fungsi bilangan prima ke-$x$ didefinisikan dengan rekursi primitif."
+      },
+      {
+        "number": 7,
+        "text": "Tetapi bertanyalah orang tua di depan bara: bagaimana bila deret itu habis, dan pencari berjalan tanpa pernah pulang? Ketahuilah bahwa pencarian tanpa patok bukanlah pencarian yang dijanjikan.",
+        "gloss": "nextPrime bisa dihitung dengan pencarian tanpa batas, tetapi pencarian seperti itu tidak menjamin rekursif primitif."
+      },
+      {
+        "number": 8,
+        "text": "Maka kalikanlah semua yang berdiri sendiri sampai di tempatmu, lalu tambahkan satu. Dalam baris mereka masing-masing, satu akan selalu tersisa, dan yang membagi habis tumpukan itu pastilah yang belum kau kenal.",
+        "gloss": "Teorema Euklides: setiap prima $p_i \\le x$ membagi $p + 1$ dengan sisa $1$, jadi pembagi prima $p + 1$ lebih besar dari $x$."
+      },
+      {
+        "number": 9,
+        "text": "Dan yang belum kau kenal itu tak akan lebih jauh dari hasil kali segala bilangan sampai di tempatmu, ditambah satu. Tancapkanlah patok di sana, dan pencarianmu akan pulang sebelum malam.",
+        "gloss": "Ada prima $q$ dengan $x < q \\le x! + 1$, jadi $\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))$ rekursif primitif, dan begitu pula $p$."
+      }
+    ],
+    "closingReflection": "Ada penghiburan dalam satu bakpia yang tak kebagian baris. Ia adalah tanda bahwa kumpulan yang kita kenal belum lengkap, bahwa selalu ada bilangan yang berdiri sendiri di luar daftar kita. Euklides menemukannya dua ribu tahun lalu, dan matematikawan abad kedua puluh memakainya untuk sesuatu yang lebih sederhana dan lebih tegas: janji bahwa pencarian akan selesai. Pengetahuan bahwa sesuatu ada belum cukup bagi mesin; mesin butuh tahu sampai di mana ia harus mencari. Sisa satu itu memberi keduanya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Mengapa Angka Bandel Tak Pernah Habis?",
+    "setting": "Di dapur rumah bakpia bernomor empat puluh tujuh di Kampung Pathuk, Yogyakarta, sesudah loyang terakhir diangkat dari bara, ketika kotak-kotak karton sudah bertumpuk di dekat pintu, Si Takar berdiri diam dengan lampu padam, dan papan kapur di dinding masih memuat deret angka bandel tulisan seorang anak",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, robot bambu ini menjajarkan dua puluh bakpia lima-lima, dan tak ada baris yang ompong. Apa yang baru saja ia tunjukkan tentang bilangan 5 dan 20?",
+        "choices": [
+          {
+            "label": "Bahwa 5 membagi habis 20: ada z, yaitu 4, dengan 5 · z = 20. Dua puluh adalah kelipatan bulat dari lima.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah mendefinisikan $x \\mid y$ sebagai “ada $z$ dengan $x \\cdot z = y$”: pembagian $y$ oleh $x$ bisa dilakukan tanpa sisa. Banyaknya baris, $4$, adalah saksinya."
+          },
+          {
+            "label": "Bahwa 20 membagi habis 5, karena 20 lebih besar.",
+            "nextId": "t2",
+            "insight": "Urutannya terbalik. $x \\mid y$ dibaca “$x$ membagi habis $y$”: yang kiri pembagi. Di sini $5 \\mid 20$, sebab $5 \\cdot 4 = 20$. Sebaliknya $20 \\nmid 5$, sebab tak ada bilangan asli $z$ dengan $20 \\cdot z = 5$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila robot itu mencari banyaknya baris z satu per satu, mulai dari nol, sampai mana ia perlu mencoba untuk dua belas bakpia?",
+        "choices": [
+          {
+            "label": "Sampai dua belas saja. Setiap baris berisi paling sedikit satu, jadi banyaknya baris tak mungkin melebihi banyaknya bakpia: bila x · z = y, maka z ≤ y.",
+            "nextId": "t3",
+            "insight": "Benar. Bila $y = 0$, cukup $z = 0$; bila $y > 0$, maka $x \\ge 1$ dan $z \\le x \\cdot z = y$. Jadi $x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)$, dan $y$ menjadi patok."
+          },
+          {
+            "label": "Sampai ketemu; kalau tak ketemu, terus saja.",
+            "nextId": "t3",
+            "insight": "Itulah pencarian tanpa patok, dan untuk dua belas bakpia dengan baris berisi lima ia tak pernah berhenti. Naskah mengamati bahwa saksi $z$, bila ada, pasti $\\le y$, jadi cukup mencoba sampai $y$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang kasus pinggir. Apakah 7 membagi habis 0? Dan apakah 0 membagi habis 5?",
+        "choices": [
+          {
+            "label": "7 membagi habis 0, sebab 7 · 0 = 0. Tetapi 0 tidak membagi habis 5, sebab 0 · z selalu 0.",
+            "nextId": "t4",
+            "insight": "Tepat. Setiap bilangan membagi habis $0$, bahkan $0 \\mid 0$. Bilangan $0$ hanya membagi habis $0$. Definisi “ada $z$ dengan $x \\cdot z = y$” menangani kasus-kasus ini dengan sendirinya."
+          },
+          {
+            "label": "Tidak keduanya; nol tak bisa dibagi dan tak bisa membagi.",
+            "nextId": "t4",
+            "insight": "Menurut definisi naskah, $7 \\mid 0$ karena ada $z = 0$ dengan $7 \\cdot 0 = 0$. Yang benar tidak adalah $0 \\mid 5$, sebab $0 \\cdot z = 0 \\ne 5$ untuk setiap $z$. Jangan campurkan $x \\mid y$ dengan pecahan $y / x$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa relasi x | y rekursif primitif?",
+        "choices": [
+          {
+            "label": "Karena x | y ⇔ (∃z ≤ y)(x · z = y): relasi x · z = y dibentuk dari kesamaan dan perkalian, keduanya rekursif primitif, dan kuantor eksistensial terbatas menjaga sifat rekursif primitif.",
+            "nextId": "t5",
+            "insight": "Benar, itulah argumen naskah. Fungsi karakteristik $x \\cdot z = y$ adalah $\\chi_{=}(x \\cdot z, y)$, sebuah komposisi. Patok kuantornya, $y$, boleh berupa variabel relasi itu sendiri."
+          },
+          {
+            "label": "Karena pembagian adalah operasi aritmetika dasar.",
+            "nextId": "t5",
+            "insight": "Pembagian tidak termasuk bahan pangkal fungsi rekursif primitif. Kita harus membuktikannya: $x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)$, dari kesamaan dan perkalian dengan kuantor terbatas. Justru pembagian bulat menjadi soal di akhir topik."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Pembuat bakpia di sini menyebut tujuh angka bandel, karena tak mau dikotakkan. Bilangan apa yang ia maksud, dan apakah 1 termasuk?",
+        "choices": [
+          {
+            "label": "Bilangan prima: bukan 0, bukan 1, dan hanya habis dibagi 1 dan dirinya. Jadi 1 tidak termasuk, walaupun pembaginya hanya 1.",
+            "nextId": "t6",
+            "insight": "Tepat. Naskah mendefinisikan $x$ prima bila $x$ bukan $0$ dan bukan $1$, dan setiap kali $y \\mid x$, maka $y = 1$ atau $y = x$. Pengecualian $1$ adalah kesepakatan yang menjaga, antara lain, keunikan penguraian menjadi faktor prima."
+          },
+          {
+            "label": "Bilangan ganjil, dan 1 termasuk karena ganjil.",
+            "nextId": "t6",
+            "insight": "Sembilan ganjil, tetapi $9 = 3 \\cdot 3$ bisa dikotakkan tiga-tiga. Sebaliknya $2$ genap, tetapi prima. Angka bandel adalah bilangan prima: bukan $0$ dan bukan $1$, dan pembaginya hanya $1$ dan dirinya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Untuk menguji apakah x prima, calon pembagi mana saja yang perlu diperiksa?",
+        "choices": [
+          {
+            "label": "Semua y ≤ x. Bila y > x, otomatis y tidak membagi habis x, sebab kelipatan y yang bukan nol sudah melebihi x.",
+            "nextId": "t7",
+            "insight": "Benar, itu pengamatan naskah. Patok pengujiannya adalah $x$ sendiri, yang sudah diketahui sebelum pengujian dimulai."
+          },
+          {
+            "label": "Semua bilangan asli, sebab pembagi bisa di mana saja.",
+            "nextId": "t7",
+            "insight": "Untuk $x \\ge 1$, pembagi yang lebih besar dari $x$ tak mungkin ada: bila $y > x$ dan $y \\cdot z = x$ dengan $z \\ge 1$, maka $x \\ge y > x$, mustahil. Jadi cukup memeriksa $y \\le x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Tuliskan relasi Prime(x) dengan bahan yang sudah kita punya. Apa peran syarat x ≥ 2?",
+        "choices": [
+          {
+            "label": "Prime(x) ⇔ x ≥ 2 ∧ (∀y ≤ x)(y | x → y = 1 ∨ y = x). Syarat x ≥ 2 membuang 0 dan 1; tanpa itu, 1 akan lolos karena pembaginya hanya 1.",
+            "nextId": "t8",
+            "insight": "Tepat. Semua bahannya rekursif primitif, dan operasi Boolean serta kuantor universal terbatas menjaganya, jadi $\\mathrm{Prime}$ rekursif primitif. Calon $y = 0$ selalu lolos untuk $x \\ge 2$, sebab $0 \\nmid x$."
+          },
+          {
+            "label": "Prime(x) ⇔ (∀y ≤ x)(y | x → y = 1 ∨ y = x). Syarat x ≥ 2 tidak perlu.",
+            "nextId": "t8",
+            "insight": "Tanpa $x \\ge 2$, bilangan $1$ lolos, sebab satu-satunya pembagi $1$ adalah $1$. Dan $0$? Setiap $y$ membagi habis $0$, jadi $0$ gagal. Definisi naskah memuat $x \\ge 2$ supaya $0$ dan $1$ dikecualikan dengan tegas."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Anak itu menulis angka bandel di papan, bernomor dari nol: p(0) = 2, p(1) = 3, p(2) = 5. Bagaimana mendefinisikan p dengan rekursi primitif?",
+        "choices": [
+          {
+            "label": "p(0) = 2 dan p(x + 1) = nextPrime(p(x)), dengan nextPrime(x) bilangan prima pertama yang lebih besar dari x.",
+            "nextId": "t9",
+            "insight": "Benar. Bilangan prima ke-$x + 1$ adalah bilangan prima terkecil sesudah bilangan prima ke-$x$. Jadi bila $\\mathrm{nextPrime}$ rekursif primitif, $p$ juga, sebab langkahnya $h(x, w) = \\mathrm{nextPrime}(w)$."
+          },
+          {
+            "label": "p(x) = 2x + 1, sebab bilangan prima adalah bilangan ganjil.",
+            "nextId": "t9",
+            "insight": "Rumus itu memberi $9$ untuk $x = 4$, yang tidak prima, dan melewatkan $2$. Tak ada rumus sederhana seperti itu. Naskah memakai rekursi: $p(0) = 2$ dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "nextPrime(x) adalah y terkecil dengan y > x dan y prima. Bukankah cukup mencoba x + 1, x + 2, dan seterusnya?",
+        "choices": [
+          {
+            "label": "Itu menghitung nextPrime, tetapi dengan pencarian tanpa batas, yang tidak menjamin rekursif primitif. Lagi pula, bila deret prima habis, pencarian itu tak pernah berhenti. Kita butuh patok yang bisa dihitung dari x.",
+            "nextId": "t10",
+            "insight": "Tepat, itulah pertanyaan yang diajukan Engkong Swie. Naskah menjawabnya dengan hasil Euklides: selalu ada bilangan prima di antara $x$ dan $x! + 1$, jadi $\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))$."
+          },
+          {
+            "label": "Cukup, dan itu sudah menunjukkan nextPrime rekursif primitif.",
+            "nextId": "t10",
+            "insight": "Pencarian tanpa batas membawa kita keluar dari ranah rekursif primitif. Yang dibutuhkan adalah patok: hasil Euklides menjamin bahwa bilangan prima berikutnya ada paling jauh di $x! + 1$, dan minimisasi terbatas dengan patok itu rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Engkong menghitung 2 · 3 · 5 · 7 = 210 bakpia, menambah satu, dan setiap jajaran menyisakan satu. Mengapa dari situ pasti ada bilangan prima lebih dari 7?",
+        "choices": [
+          {
+            "label": "Setiap prima ≤ 7 membagi 210 tanpa sisa, jadi membagi 211 dengan sisa 1. Maka pembagi prima dari 211, entah 211 sendiri entah yang lebih kecil, bukan salah satu prima ≤ 7, sehingga lebih besar dari 7.",
+            "nextId": "t11",
+            "insight": "Benar, itulah bukti naskah. Secara umum, untuk $p = p_0 \\cdots p_n$ hasil kali semua prima $\\le x$, setiap $p_i \\le x$ memberi $p_i \\nmid p + 1$, jadi pembagi prima $q$ dari $p + 1$ memenuhi $q > x$ dan $q \\le p + 1$."
+          },
+          {
+            "label": "Karena 211 lebih besar dari 7.",
+            "nextId": "t11",
+            "insight": "Lebih besar belum tentu prima. Kuncinya sisa satu: setiap prima $\\le 7$ membagi $211$ dengan sisa $1$, jadi pembagi prima $211$, yang pasti ada, bukan salah satu dari $2, 3, 5, 7$. Maka pembagi itu prima yang lebih besar dari $7$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah hasil kali semua bilangan prima sampai x, ditambah satu, selalu bilangan prima?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk x = 13: 30030 + 1 = 30031 = 59 · 509. Tetapi 59 prima dan lebih besar dari 13, persis seperti dijanjikan bukti.",
+            "nextId": "t12",
+            "insight": "Tepat. Bukti naskah membedakan dua kasus: $p + 1$ prima, atau ada bilangan prima di antara $x$ dan $p + 1$. Yang dijamin hanya bahwa pembagi primanya baru. Dan karena $p \\le x!$, bilangan prima baru itu $\\le x! + 1$."
+          },
+          {
+            "label": "Ya, itulah isi teorema Euklides.",
+            "nextId": "t12",
+            "insight": "Pola $3, 7, 31, 211, 2311$ memang menggoda, tetapi patah: $30031 = 59 \\cdot 509$. Teorema Euklides hanya menjamin bahwa ada bilangan prima yang $> x$ dan $\\le p + 1 \\le x! + 1$, bukan bahwa $p + 1$ sendiri prima."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Naskah menutup dengan soal: definisikan pembagian bulat d(x, y) dengan minimisasi terbatas. Bagaimana kau mulai?",
+        "choices": [
+          {
+            "label": "Hasil baginya z terkecil yang membuat satu kotak lagi tak muat: y · (z + 1) > x. Untuk y ≥ 1, z itu paling besar x, jadi d(x, y) = (min z ≤ x)(y · (z + 1) > x). Untuk y = 0 perlu kesepakatan.",
+            "nextId": "t13",
+            "insight": "Bagus. Dengan definisi itu $d(x, 0) = x + 1$, sebab tak ada calon yang berhasil; bila ingin $d(x, 0) = 0$, tambahkan definisi per kasus. Untuk $y \\ge 1$, misalnya $d(17, 5) = 3$, sebab $5 \\cdot 3 = 15 \\le 17$ dan $5 \\cdot 4 = 20 > 17$."
+          },
+          {
+            "label": "Cari z terkecil dengan y · z = x.",
+            "nextId": "t13",
+            "insight": "Itu hanya berhasil bila $y \\mid x$. Untuk $x = 17$ dan $y = 5$ tak ada $z$ seperti itu, padahal hasil bagi bulatnya $3$. Carilah $z$ terkecil dengan $y \\cdot (z + 1) > x$, dengan patok $x$, dan sepakati sesuatu untuk $y = 0$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa robot pengemas ini tak akan tersesat di gang. Membagi habis diuji sampai patok y, sebab hasil bagi tak melebihi yang dibagi; keprimaan diuji sampai patok x, sebab pembagi tak melebihi yang dibagi. Deret prima dirangkai dengan rekursi primitif dari nextPrime, dan nextPrime dicari sampai patok x! + 1, sebab Euklides menunjukkan bahwa hasil kali semua prima sampai x, ditambah satu, selalu menyisakan satu bagi setiap prima lama. Dalam komputabilitas, tahu bahwa sesuatu ada belum cukup; yang kita cari adalah tahu sampai di mana. Bawalah bilangan-bilangan prima ini ke topik berikutnya; di sana mereka akan menjadi laci-laci tempat barisan bilangan disimpan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Mei · Mekatronika & Bakpia",
+    "authorHandle": "@mei_takar",
+    "authorBio": "Siswi SMK jurusan mekatronika, anggota Bengkel Rekursif Kampung Pathuk. Pembuat Si Takar, robot pengemas bambu yang tak bisa mengotakkan tujuh. Cucu pembakar bakpia.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robot pengemas bakpiaku gagal total mengotakkan TUJUH bakpia. Dua-dua sisa satu, tiga-tiga sisa satu, dst. Mbak di dapur bilang tujuh itu “angka bandel”. Ternyata dari situ aku paham satu bab komputabilitas. Utas soal BILANGAN PRIMA yang rekursif primitif:",
+        "likes": "3,1 rb",
+        "reposts": "702"
+      },
+      {
+        "index": 2,
+        "text": "1/ x membagi habis y (x | y) = y bakpia bisa dijajarkan x-x tanpa baris ompong = ada z dengan x · z = y. 20 = 5 · 4, jadi 5 | 20. 12 dijajarin lima-lima? Ompong. 5 ∤ 12.",
+        "formula": "x \\mid y \\iff \\text{ada } z \\text{ dengan } x \\cdot z = y",
+        "likes": "1,4 rb",
+        "reposts": "260"
+      },
+      {
+        "index": 3,
+        "text": "2/ Program pertamaku nyari z sampai ketemu. Buat 12 dengan baris lima, robotnya nyoba sampai 50 baris sebelum kumatiin. Kakekku: “Bakpianya cuma 12, kok nyoba 50 baris?” Benar juga: kalau z ada, pasti ada yang ≤ y. Patoknya y sendiri.",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)",
+        "likes": "1,7 rb",
+        "reposts": "388",
+        "reply": {
+          "handle": "@engkong_47",
+          "displayName": "Engkong Swie",
+          "time": "4 jam lalu",
+          "text": "Satu baris paling sedikit isi satu. Itu bukan matematika, itu akal sehat tukang bakpia.",
+          "nestedReply": {
+            "handle": "@mei_takar",
+            "displayName": "Mei · Mekatronika & Bakpia",
+            "time": "4 jam lalu",
+            "text": "Akal sehat tukang bakpia = kuantor terbatas, Kong"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Prima = bukan 0, bukan 1, pembaginya cuma 1 dan dirinya. Cara ngecek: coba semua y ≤ x. Lebih dari x nggak mungkin membagi habis. Karena semua bahannya rekursif primitif, Prime juga.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)",
+        "likes": "1,2 rb",
+        "reposts": "241"
+      },
+      {
+        "index": 5,
+        "text": "4/ Deret prima: p(0)=2, p(1)=3, p(2)=5, … Rekursinya gampang: p(x+1) = prima pertama sesudah p(x). Masalahnya: “prima pertama sesudah x” itu dicari sampai kapan? Kakekku nanya: kalau angka bandel habis, robotmu nyari sampai kiamat dong?",
+        "formula": "p(0) = 2, \\qquad p(x + 1) = \\mathrm{nextPrime}(p(x))",
+        "likes": "1,5 rb",
+        "reposts": "319"
+      },
+      {
+        "index": 6,
+        "text": "5/ Jawaban dari EUKLIDES (± 300 SM!): kalikan semua prima ≤ x, tambah 1. Kakekku praktekin pakai 2·3·5·7 = 210 bakpia + 1. Dijajarin 2-2, 3-3, 5-5, 7-7: SELALU sisa satu. Jadi pembagi primanya pasti prima baru > x.",
+        "likes": "2,6 rb",
+        "reposts": "611",
+        "reply": {
+          "handle": "@dimas_sisasatu",
+          "displayName": "Dimas (akun dipinjamin kakak)",
+          "time": "3 jam lalu",
+          "text": "sisa satunya buat aku!!! udah 3 hari ini"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Hasil kali itu ≤ x! (faktorial ngalikan SEMUA bilangan, bukan cuma prima). Jadi selalu ada prima di antara x dan x! + 1. Itu patoknya! nextPrime(x) = (min y ≤ x!+1)(y > x ∧ Prime(y)). Rekursif primitif, bukan cuma terhitung.",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, \\bigl(y > x \\land \\mathrm{Prime}(y)\\bigr)",
+        "likes": "1,9 rb",
+        "reposts": "455",
+        "reply": {
+          "handle": "@tutik_adonan",
+          "displayName": "Mbak Tutik",
+          "time": "2 jam lalu",
+          "text": "Patoknya jauh banget ya Mei. Tujuh faktorial itu lima ribu empat puluh bakpia. Adonan siapa."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Jebakan: hasil kali prima + 1 TIDAK selalu prima. 2·3·5·7·11·13 + 1 = 30031 = 59 · 509. Robotku nemu 59 semalaman. Tapi 59 prima baru > 13, jadi buktinya tetap jalan. PR dari buku: pembagian bulat pakai minimisasi terbatas. Besok robotku belajar nyimpen barisan pakai bilangan prima",
+        "likes": "2,2 rb",
+        "reposts": "498"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari dapur di Kampung Pathuk, ketika bara sudah ditutup abu dan satu bakpia sisa sudah berpindah ke tangan seorang anak.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Baris tanpa ompong adalah pembagian tanpa sisa.",
+        "resonance": "x | y berarti ada z dengan x · z = y: y kelipatan bulat dari x."
+      },
+      {
+        "number": "02",
+        "text": "Barismu tak akan lebih banyak dari bakpiamu.",
+        "resonance": "Bila ada saksi z, ada yang ≤ y, jadi x | y ⇔ (∃z ≤ y)(x · z = y), dan relasi ini rekursif primitif."
+      },
+      {
+        "number": "03",
+        "text": "Yang bandel hanya mau berbaris satu atau berbaris sendiri.",
+        "resonance": "Bilangan prima hanya habis dibagi 1 dan dirinya sendiri; ia tak punya kotak rapi."
+      },
+      {
+        "number": "04",
+        "text": "Satu bukan bandel; satu hanya sendirian.",
+        "resonance": "Definisi prima mengecualikan 0 dan 1, karena itu Prime(x) memuat syarat x ≥ 2."
+      },
+      {
+        "number": "05",
+        "text": "Pembagi tak pernah lebih besar dari yang dibaginya.",
+        "resonance": "Untuk menguji keprimaan x, cukup periksa y ≤ x; patoknya x sendiri."
+      },
+      {
+        "number": "06",
+        "text": "Tahu bahwa ada belum cukup; mesin perlu tahu sampai di mana.",
+        "resonance": "nextPrime baru rekursif primitif setelah ada patok yang bisa dihitung, yaitu x! + 1."
+      },
+      {
+        "number": "07",
+        "text": "Kalikan semua yang kau kenal, tambah satu, dan yang asing akan muncul.",
+        "resonance": "Pembagi prima dari p₀ · p₁ ⋯ pₙ + 1 bukan salah satu prima ≤ x; deret prima tak pernah habis."
+      },
+      {
+        "number": "08",
+        "text": "Sisa satu bukan kekurangan; ia tanda bahwa daftarmu belum lengkap.",
+        "resonance": "Setiap prima ≤ x membagi hasil kali tambah satu dengan sisa 1, inti bukti teorema Euklides."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Penghitung yang Berputar Semalaman",
+    "subtitle": "Catatan batin seorang siswi mekatronika di dapur bakpia Kampung Pathuk, dari tujuh bakpia yang tak mau dikotakkan sampai satu baris di pojok papan kapur",
+    "paragraphs": [
+      "Tujuh, cuma tujuh bakpia dan Si Takar sudah kebingungan, dua-dua sisa satu, tiga-tiga sisa satu, sutil kuningannya maju mundur seperti orang ragu, dan Mbak Tutik bilang angka bandel sambil terus membulatkan adonan tanpa menoleh, dan aku tertawa tapi diam-diam mencatat, sebab ia baru saja mengucapkan definisi bilangan prima lebih rapi daripada guruku, bukan nol, bukan satu, cuma mau dibagi satu dan dirinya, satu itu sendirian katanya, dan sebelumnya Engkong menertawakan programku yang mencoba lima puluh baris untuk dua belas bakpia, lha wong bakpianya cuma dua belas, dan aku malu karena itu jelas sekali, baris tak mungkin lebih banyak dari bakpia, patoknya ada di depan mataku dari tadi, isi loyang itu sendiri, dan buku bilang kuantor terbatas dari kesamaan dan perkalian, rekursif primitif, padahal yang kulihat cuma lampu kuningan yang pasti menyala atau pasti padam.",
+      "Lalu deret di papan kapur, dua tiga lima tujuh sebelas tiga belas, tulisan Dimas yang miring ke kanan, dan aku memberi nomor dari nol karena Si Takar menghitung dari nol, dan semuanya rapi sampai Engkong menurunkan kipasnya dan bertanya kalau angka bandel habis bagaimana, robotmu mencoba sampai kiamat, to, dan aku tak bisa menjawab, aku membayangkan Si Takar keluar dari pintu dapur dan menyusuri gang dan Malioboro dan terus, mencoba bilangan demi bilangan, dan jawabannya ternyata sudah ada di halaman yang sama, x faktorial tambah satu, dan Engkong bilang buktikan, dan ia sendiri yang membuktikan dengan dua ratus sebelas bakpia, dua-dua sisa satu, tiga-tiga sisa satu, lima-lima, tujuh-tujuh, selalu satu yang tertinggal, dan satu itu masuk ke tangan Dimas, dan aku berdiri di situ merasa seperti baru melihat sesuatu yang berumur dua ribu tahun lewat di dapur kami.",
+      "Malamnya aku terlalu bersemangat, tiga puluh ribu tiga puluh satu, pasti bandel, kusuruh Si Takar menguji, penghitungnya berputar semalaman dan aku tertidur di bangku, dan paginya lampu kuningan menyala di lima puluh sembilan, dan aku hampir kecewa sampai sadar lima puluh sembilan itu sendiri bandel, bandel baru, lebih besar dari tiga belas, buktinya tak pernah berjanji tumpukannya bandel, cuma berjanji pembaginya baru, dan semalam aku bermimpi laut bintang dengan loyang-loyang bercahaya, yang biasa terlipat seperti sawah berundak, yang bandel memanjang jadi titian, dan titiannya tak pernah habis, selalu ada satu lagi sebelum patok yang berkedip, dan pagi ini Engkong menulis di pojok papan kapur angka bandel tak pernah habis, dan aku menambahkan di bawahnya dengan huruf kecil, dan selalu ada sebelum patok, sebab itu bedanya matematika dengan komputabilitas, yang satu cukup tahu ada, yang lain perlu tahu sampai di mana."
+    ]
+  },
+  "song": {
+    "title": "Sisa Satu",
+    "artist": "Orkes Keroncong Gang Pathuk",
+    "album": "Almanak Fungsi Rekursif · Lagu Kesepuluh",
+    "tempo": "84 BPM · cak dan cuk yang bersahutan seperti sutil di atas loyang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/bilangan-prima-rekursif/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Pathuk, arang membara,",
+          "Bakpia ditata lima-lima,",
+          "Empat baris pas, tiada yang ompong,",
+          "Dua puluh masuk kotak yang kosong."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sisa satu, sisa satu,",
+          "Angka bandel tak mau berbaris rata, Ibu,",
+          "Kalikan semua, tambahkan satu,",
+          "Selalu ada yang baru menunggu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tujuh di loyang, dua-dua tak bisa,",
+          "Tiga-tiga pun masih bersisa,",
+          "Cuma satu-satu, atau sebaris panjang,",
+          "Bilangan prima, sendiri ia berdiri tenang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Robot bertanya, sampai mana mencari?",
+          "Jangan lebih dari bilangan itu sendiri,",
+          "Pembagi tak pernah melampaui,",
+          "Patok di depan, pencarian pun usai."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Habiskah deret, tanya Engkong di tungku,",
+          "Faktorial tambah satu, jawab bukuku,",
+          "Jauh patoknya, tapi pasti ada,",
+          "Bandel yang baru sebelum tiba."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Bara ditutup abu, kotak menanti di pintu,", "Satu bakpia sisa, jatah si bungsu."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dalam gaya keroncong yang akrab di kampung-kampung Yogyakarta, dengan cak dan cuk, ukulele kecil berdawai yang dipetik bersahutan, cello yang dipetik seperti kendang, flute, dan biola. Pola cak dan cuk dibuat bergantian rapat, seperti sutil yang menepuk loyang, dan setiap bait berdiri di atas empat birama yang terbagi rata, menggambarkan baris-baris bakpia yang pas. Pada Bait 2, frasa ketiga sengaja dibuat ganjil: tujuh ketukan yang tak bisa dibagi menjadi kelompok dua atau tiga tanpa satu ketukan tertinggal, dan cello memainkan satu nada sendirian di ujungnya, angka bandel. Reff mengulang “sisa satu” dua kali di atas nada yang sama, lalu flute memainkan satu nada tambahan sesudah kalimat musik selesai, seperti bakpia yang tak kebagian baris. Bridge naik setengah nada untuk pertanyaan Engkong, dan biola menahan nada panjang yang terus naik pelan, seperti patok yang jauh, sebelum kembali turun ke nada dasar. Outro ditutup dengan satu petikan cuk yang berdiri sendiri, sesudah semua alat berhenti."
+  },
+  "guidedImagery": {
+    "title": "Menata Bakpia sampai Sisa Satu",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan masuk ke dapur sebuah rumah bakpia di Kampung Pathuk, Yogyakarta, sebelum subuh, menata bakpia dalam baris-baris yang sama panjang, bertemu bilangan yang tak mau dikotakkan, dan merasakan tenangnya tahu bahwa yang baru selalu datang sebelum patok.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Dapur Sebelum Subuh",
+        "durationSeconds": 30,
+        "prompt": "Rasakan hangat bara arang di depanmu. Asap tipis naik, membawa bau gula dan kacang hijau. Loyang-loyang hitam berjajar di atas bara, dan di meja kayu yang panjang, bakpia yang baru matang menunggu, kulitnya berlapis tipis dan sedikit retak di atas. Di luar, gang masih gelap, dan dari kejauhan terdengar sepeda seseorang yang berangkat kerja.",
+        "sensoryCue": "Dengarkan desis bara yang dikipasi pelan dengan kipas bambu.",
+        "image": "/images/bilangan-prima-rekursif/guided-1.webp",
+        "conceptAnchor": "Relasi membagi habis: menata y benda dalam baris berisi x tanpa sisa"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Baris demi Baris",
+        "durationSeconds": 35,
+        "prompt": "Ambillah bakpia satu per satu dan jajarkan lima-lima di dalam kotak. Satu baris, dua baris, tiga baris, empat baris. Pas. Tak ada baris yang bolong. Rasakan kepuasan kecil itu. Lalu perhatikan: kau tak pernah perlu mencoba lebih banyak baris daripada bakpia yang ada. Patokmu selalu di tanganmu sendiri.",
+        "sensoryCue": "Satu napas untuk setiap baris yang terisi penuh.",
+        "image": "/images/bilangan-prima-rekursif/section-baris.webp",
+        "conceptAnchor": "x | y ⇔ (∃z ≤ y)(x · z = y): banyaknya baris tak melebihi banyaknya benda"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tujuh yang Tak Mau Dikotakkan",
+        "durationSeconds": 35,
+        "prompt": "Sekarang di depanmu hanya ada tujuh bakpia. Cobalah dua-dua: satu tertinggal. Tiga-tiga: satu tertinggal. Empat, lima, enam: selalu ada yang tertinggal. Hanya satu baris panjang yang mau menerimanya. Jangan memaksa. Biarkan tujuh bakpia itu berbaris sendiri, panjang dan tenang. Ia tidak salah; ia hanya bilangan yang berdiri sendiri.",
+        "sensoryCue": "Rasakan bakpia ketujuh di ujung jarimu, ringan dan hangat.",
+        "image": "/images/bilangan-prima-rekursif/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Bilangan prima: hanya habis dibagi 1 dan dirinya, diuji dengan pembagi sampai x"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Laut Loyang",
+        "durationSeconds": 40,
+        "prompt": "Pejamkan matamu lebih dalam. Dapur memudar, dan kau berdiri di tepi laut bintang. Loyang-loyang bercahaya mengapung di permukaannya. Yang biasa terlipat menjadi petak-petak rapi seperti sawah berundak. Yang bandel memanjang menjadi titian cahaya. Melangkahlah dari satu titian ke titian berikutnya. Setiap kali kau takut titiannya habis, lihatlah: selalu ada satu lagi di depan, sebelum patok yang berkedip jauh di sana.",
+        "sensoryCue": "Rasakan langkahmu yang ringan di atas titian cahaya.",
+        "image": "/images/bilangan-prima-rekursif/section-laut-loyang.webp",
+        "conceptAnchor": "Selalu ada bilangan prima q dengan x < q ≤ x! + 1"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Satu yang Tersisa",
+        "durationSeconds": 40,
+        "prompt": "Kembalilah ke dapur. Di lantai, bakpia-bakpia dijajarkan dua-dua, tiga-tiga, lima-lima, tujuh-tujuh, dan di ujung setiap jajaran satu bakpia tertinggal. Ambillah yang tertinggal itu dan letakkan di telapak tangan seorang anak yang sudah menunggu sejak tadi. Rasakan bahwa yang tersisa itu bukan kekurangan, melainkan tanda bahwa selalu ada yang baru. Hembuskan napas panjang. Bara ditutup abu, dan pagi pun datang.",
+        "sensoryCue": "Rasakan hangat bakpia berpindah dari tanganmu ke tangan kecil yang lain.",
+        "image": "/images/bilangan-prima-rekursif/section-sisa-satu.webp",
+        "conceptAnchor": "Setiap prima ≤ x membagi p₀ ⋯ pₙ + 1 dengan sisa 1, jadi pembagi primanya baru"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang bilangan prima dalam fungsi rekursif primitif: apa arti membagi habis dan mengapa pencarian saksinya punya patok, bagaimana keprimaan diuji, bagaimana deret bilangan prima dirangkai dengan rekursi primitif, mengapa patok x! + 1 sah menurut teorema Euklides, dan bagaimana menjawab soal pembagian bulat.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini memakai kuantor terbatas dan minimisasi terbatas untuk menunjukkan bahwa tiga hal yang akrab rekursif primitif: relasi $x \\mid y$, “$x$ membagi habis $y$”; relasi $\\mathrm{Prime}(x)$, “$x$ prima”; dan fungsi $p(x)$, bilangan prima ke-$x$. Untuk yang terakhir dibutuhkan patok dari teorema Euklides: selalu ada bilangan prima di antara $x$ dan $x! + 1$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti x | y?",
+        "answer": "$x \\mid y$, dibaca “$x$ membagi habis $y$”, berarti pembagian $y$ oleh $x$ bisa dilakukan tanpa sisa, yaitu $y$ kelipatan bulat dari $x$: ada $z$ dengan $x \\cdot z = y$. Misalnya $5 \\mid 20$ dengan $z = 4$. Bila tidak berlaku, kita menulis $x \\nmid y$, misalnya $5 \\nmid 12$.",
+        "formula": "x \\mid y \\iff \\text{ada } z \\text{ dengan } x \\cdot z = y"
+      },
+      {
+        "id": "faq-3",
+        "category": "Notasi & Rumus",
+        "question": "Apakah x | y sama dengan pecahan y/x?",
+        "answer": "Bukan. $x \\mid y$ adalah relasi: pernyataan yang benar atau salah. Pecahan $y / x$ adalah bilangan. Jadi $3 \\mid 12$ bernilai benar, sedangkan $12 / 3$ bernilai $4$. Perhatikan juga urutannya: di $x \\mid y$, pembaginya di kiri, sedangkan di $y / x$, pembaginya di bawah atau di kanan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa cukup mencari z sampai y?",
+        "answer": "Karena setiap $z$ dengan $x \\cdot z = y$ pasti $\\le y$. Bila $y = 0$, cukup $z = 0$. Bila $y > 0$, maka $x \\ge 1$ (sebab $0 \\cdot z = 0$), sehingga $z \\le x \\cdot z = y$. Jadi $x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)$, dan pencarian saksinya punya patok yang diketahui di muka.",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Jebakan Umum",
+        "question": "Apakah 0 | 0? Apakah setiap bilangan membagi habis 0?",
+        "answer": "Menurut definisi, ya. Untuk setiap $x$, $x \\cdot 0 = 0$, jadi $x \\mid 0$; termasuk $0 \\mid 0$. Sebaliknya $0 \\mid y$ hanya bila $y = 0$, sebab $0 \\cdot z = 0$ untuk setiap $z$. Ini berbeda dengan pecahan, tempat pembagian oleh $0$ tidak terdefinisi; relasi $\\mid$ tidak membagi apa pun, ia hanya menanyakan keberadaan $z$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu bilangan prima, dan mengapa 1 bukan prima?",
+        "answer": "Bilangan asli $x$ prima bila $x$ bukan $0$ dan bukan $1$, dan hanya habis dibagi oleh $1$ dan oleh dirinya sendiri. Bilangan $1$ dikecualikan oleh kesepakatan, walaupun pembaginya hanya $1$. Salah satu alasannya: dengan kesepakatan ini, setiap bilangan $\\ge 2$ punya tepat satu penguraian menjadi hasil kali bilangan prima. Bila $1$ prima, $6 = 2 \\cdot 3 = 1 \\cdot 2 \\cdot 3 = 1 \\cdot 1 \\cdot 2 \\cdot 3$, dan seterusnya."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca definisi Prime(x)?",
+        "answer": "Bacalah: “$x$ paling sedikit $2$, dan untuk setiap $y$ yang paling besar $x$, bila $y$ membagi habis $x$, maka $y$ sama dengan $1$ atau $y$ sama dengan $x$.” Bagian pertama membuang $0$ dan $1$. Bagian kedua menyatakan bahwa pembagi $x$ hanya $1$ dan $x$, dengan pengujian dibatasi sampai $x$.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Kuantor dalam Prime(x) juga memeriksa y = 0. Apakah itu masalah?",
+        "answer": "Tidak. Untuk $x \\ge 2$, $0 \\nmid x$, sebab $0 \\cdot z = 0 \\ne x$. Jadi implikasi $0 \\mid x \\to (0 = 1 \\lor 0 = x)$ benar dengan sendirinya, karena bagian depannya salah. Calon $y = 0$ selalu lolos dan tidak mengganggu hasil."
+      },
+      {
+        "id": "faq-9",
+        "category": "Dasar",
+        "question": "Mengapa pembagi cukup diuji sampai x?",
+        "answer": "Bila $y > x$ dan $x \\ge 1$, maka $y \\nmid x$: kelipatan $y$ yang bukan nol paling sedikit $y$, yang lebih besar dari $x$, dan kelipatan nolnya adalah $0 \\ne x$. Untuk $x = 0$ tak perlu dipikirkan, sebab syarat $x \\ge 2$ sudah gagal. Jadi patok $x$ aman, dan kuantornya terbatas."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya p(x) dan p_x, dan mengapa dihitung dari 0?",
+        "answer": "Keduanya sama: $p_x$ hanya singkatan dari $p(x)$, bilangan prima ke-$x$. Penghitungan dimulai dari $0$, sesuai kebiasaan dalam fungsi rekursif yang argumennya bilangan asli mulai dari $0$: $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, $p_3 = 7$, $p_4 = 11$. Jadi “bilangan prima ke-$4$” di sini adalah $11$, bukan $7$.",
+        "formula": "p_0 = 2,\\; p_1 = 3,\\; p_2 = 5,\\; p_3 = 7,\\; p_4 = 11"
+      },
+      {
+        "id": "faq-11",
+        "category": "Dasar",
+        "question": "Bagaimana p didefinisikan dengan rekursi primitif?",
+        "answer": "$p(0) = 2$, dan $p(x + 1) = \\mathrm{nextPrime}(p(x))$, dengan $\\mathrm{nextPrime}(x)$ bilangan prima pertama yang lebih besar dari $x$. Langkah rekursinya hanya memakai nilai sebelumnya, jadi bila $\\mathrm{nextPrime}$ rekursif primitif, $p$ juga. Misalnya $p(3) = \\mathrm{nextPrime}(\\mathrm{nextPrime}(\\mathrm{nextPrime}(2))) = 7$.",
+        "formula": "p(0) = 2, \\qquad p(x + 1) = \\mathrm{nextPrime}(p(x))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa padanan Si Takar dan rumah bakpia dalam matematika?",
+        "answer": "Menjajarkan $y$ bakpia dalam baris berisi $x$ tanpa baris ompong adalah $x \\mid y$, dengan banyaknya baris sebagai saksi $z$. Patok “baris tak lebih banyak dari bakpia” adalah $z \\le y$. Lampu kuningan Si Takar adalah fungsi karakteristik $\\chi_{\\mid}$, lampu soganya $\\chi_{\\mathrm{Prime}}$. Angka bandel Mbak Tutik adalah bilangan prima, deret di papan kapur adalah $p_0, p_1, \\dots$, patok faktorial adalah $x! + 1$, dan bakpia sisa satu untuk Dimas adalah inti bukti Euklides."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah nextPrime(x) hanya didefinisikan untuk x prima?",
+        "answer": "Tidak. $\\mathrm{nextPrime}(x)$ adalah bilangan prima pertama yang lebih besar dari $x$, untuk setiap $x$: $\\mathrm{nextPrime}(0) = 2$, $\\mathrm{nextPrime}(8) = 11$, $\\mathrm{nextPrime}(11) = 13$. Fungsi $p$ hanya memakainya pada bilangan prima, tetapi $\\mathrm{nextPrime}$ sendiri total. Perhatikan juga bahwa $\\mathrm{nextPrime}(11) = 13$, bukan $11$: yang dicari harus lebih besar, bukan sama."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa nextPrime perlu patok? Bukankah ia bisa dihitung dengan mencoba x + 1, x + 2, dan seterusnya?",
+        "answer": "Bisa dihitung, ya, asalkan memang selalu ada bilangan prima sesudah $x$. Tetapi pencarian tanpa batas membawa kita keluar dari ranah rekursif primitif, sebab tak ada jaminan di muka berapa lama ia berjalan. Minimisasi terbatas butuh patok yang bisa dihitung dari $x$ sebelum pencarian dimulai. Teorema Euklides memberikannya: $x! + 1$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa isi teorema Euklides, dan bagaimana buktinya?",
+        "answer": "Untuk setiap $x$ ada bilangan prima $q$ dengan $x < q \\le x! + 1$. Bukti: misalkan $p$ hasil kali semua bilangan prima $\\le x$. Setiap bilangan prima $p_i \\le x$ membagi habis $p$, jadi membagi $p + 1$ dengan sisa $1$, dan $p_i \\nmid p + 1$. Maka pembagi prima $q$ dari $p + 1$ (bisa $p + 1$ sendiri bila ia prima) bukan salah satu bilangan prima $\\le x$, jadi $q > x$. Dan $q \\le p + 1 \\le x! + 1$, sebab $p \\le x!$.",
+        "formula": "p = \\prod_{p_i \\le x} p_i, \\qquad p_i \\nmid p + 1, \\qquad x < q \\le p + 1 \\le x! + 1"
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Apakah hasil kali semua bilangan prima sampai x, ditambah satu, selalu prima?",
+        "answer": "Tidak. Untuk $x = 13$: $2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 \\cdot 13 + 1 = 30031 = 59 \\cdot 509$. Bukti Euklides hanya menjamin bahwa pembagi prima dari bilangan itu lebih besar dari $x$, dan memang $59 > 13$. Karena itu naskah membedakan dua kasus: $p + 1$ prima, atau ada bilangan prima di antara $x$ dan $p + 1$.",
+        "formula": "30031 = 59 \\cdot 509"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa p ≤ x!, dan bagaimana untuk x = 0 atau x = 1?",
+        "answer": "Bilangan prima $\\le x$ adalah sebagian dari $1, 2, \\dots, x$, masing-masing muncul sekali, sedangkan $x!$ mengalikan semuanya; faktor yang dilewati semuanya $\\ge 1$, jadi $p \\le x!$. Untuk $x = 0$ atau $x = 1$ tak ada bilangan prima $\\le x$, jadi $p$ adalah hasil kali kosong, $1$. Maka $p + 1 = 2$, bilangan prima yang memang $> x$, dan $x! + 1 = 2$ juga."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah patok x! + 1 sendiri rekursif primitif?",
+        "answer": "Ya. Faktorial rekursif primitif, didefinisikan dengan $0! = 1$ dan $(y + 1)! = y! \\cdot (y + 1)$, dan $x! + 1$ diperoleh dengan menyusun faktorial dengan fungsi penerus. Minimisasi terbatas dengan patok berupa fungsi rekursif primitif dari parameter tetap rekursif primitif, lewat komposisi."
+      },
+      {
+        "id": "faq-19",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau minimisasi terbatas untuk nextPrime tidak menemukan apa-apa sebelum patok?",
+        "answer": "Itu tidak pernah terjadi, dan di situlah peran teorema Euklides. Minimisasi terbatas $(\\min y \\le x! + 1)$ selalu memberi nilai: bilangan terkecil yang memenuhi, atau $x! + 2$ bila tak ada. Fungsi itu rekursif primitif apa pun patoknya. Tetapi supaya nilainya sungguh bilangan prima berikutnya, kita perlu tahu bahwa jawaban “tak ada” tak pernah muncul. Teorema Euklides menjamin hal itu."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana menjawab soal naskah tentang pembagian bulat d(x, y)?",
+        "answer": "Salah satu jawaban, sebagai pengayaan: untuk $y \\ge 1$, hasil bagi $d(x, y)$ adalah $z$ terkecil dengan $y \\cdot (z + 1) > x$, dan $z$ itu paling besar $x$. Jadi $d(x, y) = (\\min z \\le x)\\, (y \\cdot (z + 1) > x)$. Relasi di dalamnya rekursif primitif, jadi $d$ rekursif primitif. Untuk $y = 0$ tak ada calon yang berhasil, jadi definisi ini memberi $x + 1$; bila ingin $d(x, 0) = 0$, pakai definisi per kasus. Contoh: $d(17, 5) = 3$ dan $d(117, 20) = 5$.",
+        "formula": "d(x, y) = (\\min z \\le x)\\, \\bigl(y \\cdot (z + 1) > x\\bigr)"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan sisa pembagian?",
+        "answer": "Sebagai pengayaan: sisa pembagian $x$ oleh $y$ adalah $\\mathrm{rem}(x, y) = x \\mathbin{\\dot{-}} y \\cdot d(x, y)$, yang rekursif primitif karena disusun dari pengurangan terpotong, perkalian, dan $d$. Contoh: $\\mathrm{rem}(17, 5) = 17 \\mathbin{\\dot{-}} 15 = 2$. Dengan ini, untuk $y \\ge 1$, $y \\mid x$ jika dan hanya jika $\\mathrm{rem}(x, y) = 0$, sebuah jalan kedua untuk relasi membagi habis.",
+        "formula": "\\mathrm{rem}(x, y) = x \\mathbin{\\dot{-}} y \\cdot d(x, y)"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah ada patok yang lebih ketat daripada x! + 1?",
+        "answer": "Ada, sebagai pengayaan di luar naskah. Postulat Bertrand, yang dibuktikan Pafnuty Chebyshev sekitar tahun 1850, menyatakan bahwa untuk $x \\ge 1$ selalu ada bilangan prima $q$ dengan $x < q \\le 2x$. Tetapi buktinya jauh lebih panjang. Untuk keperluan rekursif primitif, patok yang longgar sama sahnya dengan yang ketat, sebab minimisasi terbatas tetap berhenti di temuan pertama."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Dari mana asal argumen dan patok ini?",
+        "answer": "Sebagai pengayaan: argumen “kalikan semua, tambah satu” berasal dari Elemen karya Euklides, buku kesembilan, proposisi kedua puluh, sekitar tiga abad sebelum Masehi, yang menyatakan bahwa bilangan prima lebih banyak daripada sekumpulan bilangan prima mana pun yang ditentukan. Dalam makalah ketaklengkapannya tahun 1931, Kurt Gödel mendefinisikan bilangan prima ke-$(n + 1)$ sebagai bilangan terkecil $y \\le \\mathrm{Pr}(n)! + 1$ yang prima dan lebih besar dari $\\mathrm{Pr}(n)$: patok yang sama dengan naskah."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Mengapa bilangan prima penting untuk topik berikutnya?",
+        "answer": "Di topik barisan, sebuah barisan bilangan $a_0, a_1, \\dots, a_k$ disandikan sebagai satu bilangan dengan memangkatkan bilangan-bilangan prima berurutan, kira-kira $p_0^{a_0 + 1} \\cdot p_1^{a_1 + 1} \\cdots p_k^{a_k + 1}$. Karena penguraian menjadi faktor prima tunggal, barisannya bisa dibaca kembali dari sandinya. Supaya penyandian dan pembacaannya rekursif primitif, kita butuh $p$ dan $\\mid$ yang rekursif primitif, persis hasil topik ini."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang bilangan prima: relasi membagi habis yang didefinisikan dengan kuantor eksistensial terbatas, relasi prima dengan kuantor universal terbatas, fungsi bilangan prima ke-x dengan rekursi primitif dari nextPrime, patok x! + 1 dari teorema Euklides beserta buktinya, dan soal tentang pembagian bulat; ditambah pelengkap, contoh, jawaban soal, dan beberapa pengayaan yang ditandai.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Perkakas yang Cukup Banyak",
+        "body": "Kuantifikasi terbatas dan minimisasi terbatas memberi kita cukup banyak perkakas untuk menunjukkan bahwa fungsi dan relasi yang alami rekursif primitif."
+      },
+      {
+        "kind": "defn",
+        "title": "Relasi Membagi Habis",
+        "body": "Sebagai contoh, perhatikan relasi “$x$ membagi habis $y$”, ditulis $x \\mid y$. Relasi $x \\mid y$ berlaku bila pembagian $y$ oleh $x$ bisa dilakukan tanpa sisa, yaitu bila $y$ adalah kelipatan bulat dari $x$. (Bila tidak berlaku, yaitu bila sisa pembagian $y$ oleh $x$ lebih dari $0$, kita menulis $x \\nmid y$.) Dengan kata lain, $x \\mid y$ jika dan hanya jika untuk suatu $z$, $x \\cdot z = y$. Jelas bahwa bila $z$ seperti itu ada, pasti ada satu yang $\\le y$. Jadi, $x \\mid y$ jika dan hanya jika untuk suatu $z \\le y$, $x \\cdot z = y$.",
+        "formula": "x \\mid y \\iff \\text{ada } z \\le y \\text{ dengan } x \\cdot z = y"
+      },
+      {
+        "kind": "prop",
+        "title": "Membagi Habis Rekursif Primitif",
+        "body": "Kita bisa mendefinisikan relasi $x \\mid y$ dengan kuantifikasi eksistensial terbatas dari $=$ dan perkalian, sebagai berikut. Dengan demikian kita telah menunjukkan bahwa $x \\mid y$ rekursif primitif.",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)"
+      },
+      {
+        "kind": "defn",
+        "title": "Bilangan Prima dan Relasi Prime",
+        "body": "Bilangan asli $x$ disebut prima bila $x$ bukan $0$ dan bukan $1$, dan hanya habis dibagi oleh $1$ dan oleh dirinya sendiri. Dengan kata lain, bilangan prima adalah bilangan sedemikian sehingga, setiap kali $y \\mid x$, maka $y = 1$ atau $y = x$. Untuk menguji apakah $x$ prima, kita hanya perlu memeriksa apakah $y \\mid x$ untuk semua $y \\le x$, sebab bila $y > x$, otomatis $y \\nmid x$. Jadi relasi $\\mathrm{Prime}(x)$, yang berlaku jika dan hanya jika $x$ prima, bisa didefinisikan sebagai berikut, dan karena itu rekursif primitif.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)"
+      },
+      {
+        "kind": "defn",
+        "title": "Bilangan Prima ke-x",
+        "body": "Bilangan-bilangan prima adalah $2$, $3$, $5$, $7$, $11$, dan seterusnya. Perhatikan fungsi $p(x)$ yang mengembalikan bilangan prima ke-$x$ dalam deret itu, yaitu $p(0) = 2$, $p(1) = 3$, $p(2) = 5$, dan seterusnya. (Supaya praktis, kita akan sering menulis $p(x)$ sebagai $p_x$; $p_0 = 2$, $p_1 = 3$, dan seterusnya.)\nBila kita punya fungsi $\\mathrm{nextPrime}(x)$ yang mengembalikan bilangan prima pertama yang lebih besar dari $x$, maka $p$ dengan mudah bisa didefinisikan memakai rekursi primitif sebagai berikut.",
+        "formula": "\\begin{aligned} p(0) &= 2 \\\\ p(x + 1) &= \\mathrm{nextPrime}(p(x)) \\end{aligned}"
+      },
+      {
+        "kind": "prop",
+        "title": "nextPrime dan p Rekursif Primitif",
+        "body": "Karena $\\mathrm{nextPrime}(x)$ adalah $y$ terkecil sehingga $y > x$ dan $y$ prima, fungsi itu dengan mudah bisa dihitung dengan pencarian tanpa batas. Tetapi fungsi itu juga bisa didefinisikan dengan minimisasi terbatas, berkat sebuah hasil dari Euklides: selalu ada bilangan prima di antara $x$ dan $x! + 1$. Definisinya diberikan di bawah. Ini menunjukkan bahwa $\\mathrm{nextPrime}(x)$, dan karena itu $p(x)$, (bukan hanya terhitung, tetapi) rekursif primitif.",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, \\bigl(y > x \\land \\mathrm{Prime}(y)\\bigr)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Teorema Euklides",
+        "body": "(Bila kamu penasaran, inilah bukti singkat teorema Euklides.) Untuk $x = 0$ atau $x = 1$, bilangan prima $2$ sudah memenuhi syarat. Selain itu, misalkan $p_n$ adalah bilangan prima terbesar yang $\\le x$, dan perhatikan hasil kali $p = p_0 \\cdot p_1 \\cdots p_n$ dari semua bilangan prima $\\le x$. Entah $p + 1$ prima, entah ada bilangan prima di antara $x$ dan $p + 1$. Mengapa? Misalkan $p + 1$ tidak prima. Maka suatu bilangan prima $q$ memenuhi $q \\mid p + 1$, dengan $q < p + 1$. Tak satu pun bilangan prima $\\le x$ membagi habis $p + 1$. (Menurut definisi $p$, setiap bilangan prima $p_i \\le x$ membagi habis $p$, yaitu dengan sisa $0$. Jadi setiap bilangan prima $p_i \\le x$ membagi $p + 1$ dengan sisa $1$, sehingga $p_i \\nmid p + 1$.) Karena itu, $q$ adalah bilangan prima yang $> x$ dan $< p + 1$. Dan $p \\le x!$, jadi ada bilangan prima yang $> x$ dan $\\le x! + 1$.",
+        "formula": "p = p_0 \\cdot p_1 \\cdots p_n, \\qquad p_i \\mid p \\;\\Longrightarrow\\; p_i \\nmid p + 1, \\qquad p \\le x!"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Definisikan pembagian bilangan bulat $d(x, y)$ dengan minimisasi terbatas.",
+        "formula": "d(x, y) = \\text{hasil bagi bulat } x \\text{ oleh } y, \\quad \\text{misalnya } d(17, 5) = 3"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Saksi Pembagian Cukup Dicari sampai y",
+        "body": "Naskah menyebut bahwa bila ada $z$ dengan $x \\cdot z = y$, “jelas” ada satu yang $\\le y$. Rinciannya: bila $y = 0$, kita bisa memakai $z = 0$. Bila $y > 0$, maka $x \\ne 0$, sebab $0 \\cdot z = 0$; jadi $x \\ge 1$, dan $z = 1 \\cdot z \\le x \\cdot z = y$. Patok $y$ membuat kuantornya terbatas.",
+        "formula": "y > 0 \\land x \\cdot z = y \\;\\Longrightarrow\\; x \\ge 1 \\;\\Longrightarrow\\; z \\le x \\cdot z = y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Rincian Mengapa Prime Rekursif Primitif",
+        "body": "Relasi $x \\cdot z = y$ rekursif primitif karena fungsi karakteristiknya $\\chi_{=}(x \\cdot z, y)$ adalah komposisi fungsi karakteristik kesamaan dengan perkalian dan pemilih. Dengan kuantor eksistensial terbatas berpatok $y$, kita mendapat $x \\mid y$. Untuk $\\mathrm{Prime}$: relasi $x \\ge 2$ diperoleh dari $\\le$ dan fungsi konstan $2$; relasi $y = 1$ dan $y = x$ dari kesamaan; disjungsi $y = 1 \\lor y = x$ dan implikasi $y \\mid x \\to (\\dots)$ dari ketertutupan terhadap operasi Boolean; kuantor universal terbatas berpatok $x$ dari ketertutupan terhadap kuantor terbatas; dan konjungsi terakhir lagi dari operasi Boolean. Setiap langkah menjaga sifat rekursif primitif.",
+        "formula": "\\chi_{\\mathrm{Prime}}(x) = \\chi_{\\ge}(x, 2) \\cdot \\chi_{\\forall}(x), \\qquad \\chi_{\\forall}(x) = 1 \\iff (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Dua Kasus dalam Bukti Euklides",
+        "body": "Bukti naskah menulis rinci kasus bila $p + 1$ tidak prima. Kasus bila $p + 1$ prima juga beres: $p + 1$ membagi habis dirinya, sedangkan tak satu pun bilangan prima $\\le x$ membagi habis $p + 1$, jadi $p + 1$ bukan salah satu dari mereka dan karena itu $> x$. Kedua kasus bisa disatukan: setiap bilangan $\\ge 2$ punya pembagi prima $q$ (misalnya pembaginya yang terkecil selain $1$), dan pembagi prima $p + 1$ selalu $> x$ dan $\\le p + 1$. Untuk $x = 0$ atau $x = 1$, hasil kali kosong $p = 1$ memberi $p + 1 = 2$, dan $x! + 1 = 2$, jadi patoknya tepat kena.",
+        "formula": "q \\text{ prima},\\; q \\mid p + 1 \\;\\Longrightarrow\\; x < q \\le p + 1 \\le x! + 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Hasil Kali Tambah Satu yang Tidak Prima",
+        "body": "Contoh pelengkap. Untuk $x = 2, 3, 5, 7, 11$, bilangan $p + 1$ berturut-turut $3, 7, 31, 211, 2311$, semuanya prima. Untuk $x = 13$, $p + 1 = 30031 = 59 \\cdot 509$ tidak prima. Pembagi primanya, $59$ dan $509$, keduanya lebih besar dari $13$, sesuai bukti. Bilangan prima berikutnya sesudah $13$ sendiri adalah $17$, jauh lebih kecil: bukti hanya menjamin ada bilangan prima sebelum patok, dan minimisasi terbatas mengambil yang terkecil.",
+        "formula": "2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11 \\cdot 13 + 1 = 30031 = 59 \\cdot 509, \\qquad \\mathrm{nextPrime}(13) = 17"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menelusuri nextPrime dan p",
+        "body": "Contoh pelengkap. $\\mathrm{nextPrime}(5)$ dicari di antara $y \\le 5! + 1 = 121$: calon $0$ sampai $5$ gagal karena tidak lebih dari $5$, calon $6$ gagal karena tidak prima, calon $7$ berhasil. Maka $p(3) = \\mathrm{nextPrime}(p(2)) = \\mathrm{nextPrime}(5) = 7$. Dengan cara yang sama $p(4) = \\mathrm{nextPrime}(7) = 11$, sebab $8, 9, 10$ tidak prima, dan $p(5) = \\mathrm{nextPrime}(11) = 13$.",
+        "formula": "p(2) = 5 \\;\\to\\; p(3) = 7 \\;\\to\\; p(4) = 11 \\;\\to\\; p(5) = 13"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Soal Pembagian Bulat",
+        "body": "Satu kemungkinan jawaban soal naskah. Untuk $y \\ge 1$, hasil bagi bulat $d(x, y)$ adalah $z$ terbesar dengan $y \\cdot z \\le x$, atau sama saja, $z$ terkecil dengan $y \\cdot (z + 1) > x$. Karena $y \\ge 1$, $y \\cdot (x + 1) > x$, jadi $z$ seperti itu paling besar $x$, dan kita bisa menulis $d(x, y) = (\\min z \\le x)\\, (y \\cdot (z + 1) > x)$. Relasi $y \\cdot (z + 1) > x$ rekursif primitif, jadi $d$ rekursif primitif. Untuk $y = 0$ tak ada calon yang berhasil, dan definisi ini memberi $x + 1$; bila diinginkan $d(x, 0) = 0$, definisikan per kasus: $d(x, y) = 0$ bila $y = 0$, dan rumus tadi selain itu. Contoh: $d(17, 5) = 3$, sebab $5 \\cdot 3 = 15 \\le 17 < 20 = 5 \\cdot 4$. Sisa pembagian lalu bisa ditulis $\\mathrm{rem}(x, y) = x \\mathbin{\\dot{-}} y \\cdot d(x, y)$.",
+        "formula": "d(x, y) = (\\min z \\le x)\\, \\bigl(y \\cdot (z + 1) > x\\bigr), \\qquad \\mathrm{rem}(x, y) = x \\mathbin{\\dot{-}} y \\cdot d(x, y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Patok yang Lebih Hemat",
+        "body": "Di luar naskah. Patok-patok di topik ini sengaja boros, karena yang penting hanya benar dan rekursif primitif. Uji keprimaan cukup memeriksa calon $y$ dengan $y \\cdot y \\le x$: bila $x = y \\cdot z$ dengan $1 < y \\le z$, maka $y \\cdot y \\le x$. Untuk bilangan prima berikutnya, postulat Bertrand, yang dibuktikan Pafnuty Chebyshev sekitar tahun 1850, memberi patok $2x$ untuk $x \\ge 1$. Patok yang lebih ketat membuat perhitungan lebih cepat, tetapi tidak mengubah kesimpulan bahwa fungsinya rekursif primitif.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, \\bigl(y \\ge 2 \\land y \\cdot y \\le x \\to y \\nmid x\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Euklides dan Gödel",
+        "body": "Argumen “kalikan semua, tambah satu” berasal dari Elemen karya Euklides, buku kesembilan, proposisi kedua puluh, sekitar tiga abad sebelum Masehi. Euklides tidak memakai faktorial; ia hanya menunjukkan bahwa bilangan prima lebih banyak daripada sekumpulan bilangan prima mana pun yang ditentukan. Dalam makalah ketaklengkapannya tahun 1931, Kurt Gödel menyusun daftar fungsi dan relasi rekursif yang ia butuhkan. Di awal daftar itu ada keterbagian, sifat prima, faktorial, dan bilangan prima ke-$n$, yang ia definisikan sebagai bilangan terkecil $y \\le \\mathrm{Pr}(n)! + 1$ yang prima dan lebih besar dari $\\mathrm{Pr}(n)$. Patok faktorial dalam naskah ini mengikuti jejak itu.",
+        "formula": "\\mathrm{Pr}(n + 1) = \\varepsilon y\\, \\bigl[y \\le \\mathrm{Pr}(n)! + 1 \\land \\mathrm{Prim}(y) \\land y > \\mathrm{Pr}(n)\\bigr]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Latihan Mandiri dengan Jawaban",
+        "body": "Latihan pelengkap. (a) $6 \\mid 42$ dengan saksi $z = 7 \\le 42$; $6 \\nmid 44$. (b) $\\mathrm{Prime}(15)$ salah karena $3 \\mid 15$; $\\mathrm{Prime}(17)$ benar; $\\mathrm{Prime}(0)$ dan $\\mathrm{Prime}(1)$ salah karena syarat $x \\ge 2$. (c) $\\mathrm{nextPrime}(19) = 23$ dan $p(7) = 19$. (d) Patok untuk $\\mathrm{nextPrime}(4)$ adalah $4! + 1 = 25$; hasil kali bilangan prima $\\le 4$ ditambah satu adalah $7$; dan $\\mathrm{nextPrime}(4) = 5$. (e) $d(117, 20) = 5$ dan $\\mathrm{rem}(117, 20) = 17$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kampung Pathuk, Yogyakarta",
+        "body": "Di Kampung Pathuk, Ngampilan, Kota Yogyakarta, Mei, siswi SMK jurusan mekatronika, memprogram Si Takar, robot pengemas berangka bambu dan bersendi kuningan, untuk memindahkan bakpia ke kotak dalam baris yang sama panjang. Menjajarkan $y$ bakpia dalam baris berisi $x$ tanpa baris ompong adalah $x \\mid y$, dan Engkong Swie mengingatkan bahwa banyaknya baris tak mungkin melebihi banyaknya bakpia: patok $z \\le y$. Mbak Tutik menyebut bilangan yang tak bisa dikotakkan angka bandel: bilangan prima. Deret angka bandel di papan kapur adalah $p_0, p_1, \\dots$, dan pertanyaan Engkong apakah deret itu habis dijawab dengan dua ratus sepuluh bakpia tambah satu yang selalu menyisakan satu, bakpia yang jatuh ke tangan Dimas: bukti Euklides.",
+        "formula": "\\begin{array}{l|l} \\text{baris tanpa ompong} & x \\mid y \\\\ \\text{baris tak melebihi bakpia} & z \\le y \\\\ \\text{angka bandel} & \\mathrm{Prime}(x) \\\\ \\text{patok faktorial} & x! + 1 \\\\ \\text{bakpia sisa satu} & p_i \\nmid p + 1 \\end{array}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primes}\n\nBounded quantification and bounded minimization provide us with a good\ndeal of machinery to show that natural functions and relations are\nprimitive recursive. For example, consider the relation ``$x$\ndivides $y$'', written $x \\mid y$.  The relation $x \\mid y$ holds if\ndivision of $y$ by~$x$ is possible without remainder, i.e., if $y$ is\nan integer multiple of~$x$.  (If it doesn't hold, i.e., the remainder\nwhen dividing $y$ by $x$ is $> 0$, we write $x \\nmid y$.) In other\nwords, $x \\mid y$ iff for some~$z$, $x \\cdot z = y$.  Obviously, if such a $z$ exists, there is one that is $\\leq y$. So, we have that $x \\mid y$\niff for some $z \\le y$, $x \\cdot z = y$.  We can define the relation\n$x \\mid y$ by bounded existential quantification from $=$ and\nmultiplication by\n\\[\nx \\mid y \\defiff \\bexists{z \\leq y}{(x \\cdot z) = y}.\n\\]\nWe've thus shown that $x \\mid y$ is primitive recursive.\n\nA natural number~$x$ is \\emph{prime} if it is neither $0$ nor $1$ and\nis only divisible by $1$ and itself. In other words, prime numbers are\nsuch that, whenever $y \\mid x$, either $y = 1$ or~$y=x$.  To test if\n$x$~is prime, we only have to check if $y \\mid x$ for all $y \\le x$,\nsince if $y > x$, then automatically~$y \\nmid x$.  So, the relation\n$\\fn{Prime}(x)$, which holds iff $x$ is prime, can be defined by\n\\[\n\\fn{Prime}(x) \\defiff x \\geq 2 \\land \\bforall{y \\leq x}{(y \\mid x \\lif y\n  = 1 \\lor y = x)}\n\\]\nand is thus primitive recursive.\n\nThe primes are $2$, $3$, $5$, $7$, $11$, etc. Consider the function\n$p(x)$ which returns the $x$th prime in that sequence, i.e., $p(0) =\n2$, $p(1) = 3$, $p(2) = 5$, etc. (For convenience we will often write\n$p(x)$ as $p_x$ ($p_0=2$, $p_1=3$, etc.))\n\nIf we had a function\n$\\fn{nextPrime(x)}$, which returns the first prime number larger\nthan~$x$, $p$~can be easily defined using primitive recursion:\n\\begin{align*}\n  p(0) & = 2\\\\\n  p(x+1) & = \\fn{nextPrime}(p(x))\n\\end{align*}\nSince $\\fn{nextPrime}(x)$ is the least $y$ such that $y > x$ and\n$y$~is prime, it can be easily computed by unbounded search. But it\ncan also be defined by bounded minimization, thanks to a result due to\nEuclid: there is always a prime number between $x$ and $\\fact{x}+1$.\n\\[\n  \\fn{nextPrime(x)} =\n  \\bmin{y \\leq \\fact{x}+1}{(y > x \\land \\fn{Prime}(y))}.\n\\]\nThis shows that $\\fn{nextPrime}(x)$ and hence $p(x)$ are (not just\ncomputable but) primitive recursive.\n\n(If you're curious, here's a quick proof of Euclid's theorem. For $x=0$ or $x=1$, the prime $2$ has the required property. Otherwise, suppose\n$p_n$ is the largest prime $\\le x$ and consider the product $p =\np_0\\cdot p_1 \\cdot \\dots \\cdot p_n$ of all primes~$\\le x$. Either\n$p+1$ is prime or there is a prime between $x$ and~$p+1$.  Why?\nSuppose $p+1$ is not prime. Then some prime number $q \\mid p+1$ where\n$q < p+1$. None of the primes $\\le x$ divide $p+1$. (By definition\nof~$p$, each of the primes $p_i \\le x$ divides~$p$, i.e., with\nremainder~$0$. So, each of the primes $p_i \\le x$ divides $p+1$ with\nremainder~$1$, and so $p_i \\nmid p+1$.)  Hence, $q$ is a prime $>\nx$ and $< p+1$.  And $p \\le \\fact{x}$, so there is a prime $> x$ and $\\le\n\\fact{x}+1$.)\n\n\\begin{prob}\nDefine integer division $d(x, y)$ using bounded minimization.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Divisibility by Bounded Quantification",
+        "text": "x divides y when y is a whole multiple of x, that is, when x · z = y for some z; if such a z exists, there is one at most y, so divisibility is defined from equality and multiplication by a bounded existential quantifier and is primitive recursive.",
+        "formula": "x \\mid y \\iff (\\exists z \\le y)\\, (x \\cdot z = y)"
+      },
+      {
+        "heading": "Primality by Bounded Quantification",
+        "text": "A number is prime if it is neither 0 nor 1 and its only divisors are 1 and itself; divisors larger than x cannot divide x, so only y ≤ x need be checked, and the relation Prime(x) is primitive recursive.",
+        "formula": "\\mathrm{Prime}(x) \\iff x \\ge 2 \\land (\\forall y \\le x)\\, (y \\mid x \\to y = 1 \\lor y = x)"
+      },
+      {
+        "heading": "The x-th Prime by Primitive Recursion",
+        "text": "The function p(x), also written p_x, gives the x-th prime starting from p(0) = 2; given a function nextPrime returning the first prime above x, p is defined by primitive recursion."
+      },
+      {
+        "heading": "A Bound from Euclid",
+        "text": "nextPrime could be computed by unbounded search, but since there is always a prime between x and x! + 1, it can be defined by bounded minimization, making nextPrime and p primitive recursive, not merely computable.",
+        "formula": "\\mathrm{nextPrime}(x) = (\\min y \\le x! + 1)\\, (y > x \\land \\mathrm{Prime}(y))"
+      },
+      {
+        "heading": "Why the Bound Holds",
+        "text": "Multiply all primes up to x; each of them leaves remainder 1 when dividing the product plus one, so any prime factor of that number exceeds x, and the product is at most x!. A closing problem asks for integer division by bounded minimization."
+      }
+    ]
+  }
+}

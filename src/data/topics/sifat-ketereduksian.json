@@ -1,0 +1,1696 @@
+{
+  "sectionId": "cmp-thy-ppr",
+  "slug": "sifat-ketereduksian",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Rantai Parut di Kilang Sagu",
+  "originalTitle": "Properties of Reducibility",
+  "texPath": "content/computability/computability-theory/prop-reduce.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/prop-reduce.tex",
+  "concepts": [
+    {
+      "id": "ppr-notation",
+      "kind": "Penjelasan",
+      "label": "Membaca Lambang ≤ₘ",
+      "formula": "A \\le_m B \\quad\\text{dibaca: } A \\text{ tereduksi banyak-satu ke } B",
+      "summary": "Kita menulis $A \\le_m B$ bila $A$ tereduksi ke $B$. Lambang ini sengaja mirip $\\le$ pada bilangan: ia mengisyaratkan bahwa $A$ \"tidak lebih sulit\" daripada $B$, dan $B$ \"sama sulit atau lebih sulit\" daripada $A$. Dengan begitu $\\le_m$ seolah mengurutkan himpunan, atau masalah keputusan, menurut kerumitannya.",
+      "connectionNote": "Di kilang sagu Selatpanjang, pertanyaan \"apakah tual ini elok?\" tidak lebih sulit daripada pertanyaan \"apakah tepung ini elok?\", karena Si Parut dan Si Kering selalu bisa mengubah tual menjadi tepung."
+    },
+    {
+      "id": "ppr-recall-defn",
+      "kind": "Definisi",
+      "label": "Reduksi Banyak-Satu (Ingatan)",
+      "formula": "x \\in A \\iff f(x) \\in B \\quad \\text{untuk setiap } x \\in \\mathbb{N}",
+      "summary": "Dari bagian sebelumnya: fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ bila, untuk setiap bilangan asli $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$. Bila reduksi seperti itu ada, kita menulis $A \\le_m B$. Bila $A \\le_m B$ dan $B \\le_m A$, keduanya ekuivalen banyak-satu, $A \\equiv_m B$.",
+      "connectionNote": "Si Parut adalah reduksi: tual bernomor $x$ masuk, bak aci bernomor $f(x)$ keluar, dan tual itu elok tepat ketika acinya elok."
+    },
+    {
+      "id": "ppr-order",
+      "kind": "Penjelasan",
+      "label": "Seperti ≤ pada Bilangan",
+      "summary": "Naskah menyebut dua proposisi di bagian ini sebagai pendukung intuisi bahwa $\\le_m$ mengurutkan masalah menurut kesulitannya. Proposisi pertama: $\\le_m$ transitif, seperti $\\le$. Proposisi kedua: kemudahan diwariskan ke bawah. Bila $B$ mudah dalam arti terhitung atau tercacah terhitung, setiap $A \\le_m B$ juga mudah dalam arti yang sama.",
+      "connectionNote": "Atuk Kadir menyebutnya \"urutan hilir\": tual di hulu, aci di tengah, tepung di hilir. Siapa yang bisa menjawab di hilir, bisa menjawab di hulu."
+    },
+    {
+      "id": "ppr-trans",
+      "kind": "Proposisi",
+      "label": "Ketereduksian Bersifat Transitif",
+      "formula": "A \\le_m B \\;\\text{ dan }\\; B \\le_m C \\;\\Longrightarrow\\; A \\le_m C",
+      "summary": "Bila $A \\le_m B$ dan $B \\le_m C$, maka $A \\le_m C$. Buktinya satu kalimat di naskah: menyusun reduksi $A$ ke $B$ dengan reduksi $B$ ke $C$ menghasilkan reduksi $A$ ke $C$.",
+      "connectionNote": "Mei Lin menyambung ban berjalan Si Parut ke corong Si Kering. Rangkaian itu, yang ia namai Rantai Alih, mengubah tual langsung menjadi tepung."
+    },
+    {
+      "id": "ppr-trans-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Transitivitas Lewat Komposisi",
+      "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C",
+      "summary": "Misalkan $f$ mereduksi $A$ ke $B$ dan $g$ mereduksi $B$ ke $C$. Komposisi $g \\circ f$, yaitu $x \\mapsto g(f(x))$, terhitung karena komposisi fungsi terhitung terhitung. Untuk setiap $x$: $x \\in A$ jika dan hanya jika $f(x) \\in B$ (karena $f$ reduksi), jika dan hanya jika $g(f(x)) \\in C$ (karena $g$ reduksi, dipakai pada bilangan $f(x)$). Jadi $g \\circ f$ adalah reduksi banyak-satu dari $A$ ke $C$.",
+      "connectionNote": "Tual elok tepat ketika acinya elok, dan aci elok tepat ketika tepungnya elok. Dua \"tepat ketika\" itu tersambung menjadi satu."
+    },
+    {
+      "id": "ppr-composition",
+      "kind": "Penjelasan",
+      "label": "Mengapa g ∘ f Terhitung",
+      "formula": "(g \\circ f)(x) = g(f(x))",
+      "summary": "Reduksi wajib berupa fungsi terhitung, jadi bukti transitivitas memerlukan bahwa $g \\circ f$ terhitung. Ini sudah kita ketahui dari bab fungsi rekursif: kelas fungsi terhitung tertutup terhadap komposisi. Prosedurnya jelas: hitung $f(x)$, lalu masukkan hasilnya ke prosedur untuk $g$. Karena $f$ dan $g$ total, $g(f(x))$ selalu terdefinisi.",
+      "connectionNote": "Si Parut selalu selesai memarut, Si Kering selalu selesai menjemur. Maka Rantai Alih pun selalu selesai."
+    },
+    {
+      "id": "ppr-total",
+      "kind": "Penjelasan",
+      "label": "Reduksi Harus Total",
+      "formula": "f(x)\\downarrow \\text{ untuk setiap } x \\in \\mathbb{N}",
+      "summary": "Reduksi adalah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, jadi total. Kedua proposisi memerlukan ini. Bila $f(x)$ boleh tak terdefinisi, prosedur \"hitung $f(x)$, lalu tanyakan $f(x) \\in B$\" bisa macet di tahap penerjemahan, sehingga keterhitungan tidak diwariskan, dan domain $g \\circ f$ bisa lebih kecil daripada $A$.",
+      "connectionNote": "Mei Lin menolak mesin parut murah yang kadang mogok: bila mesinnya mogok, tak ada yang tahu apakah tualnya tak elok atau mesinnya yang rusak."
+    },
+    {
+      "id": "ppr-chain-example",
+      "kind": "Contoh",
+      "label": "Tambahan: Rantai pada Kelipatan",
+      "formula": "x \\in 2\\mathbb{N} \\iff 2x \\in 4\\mathbb{N} \\iff 4x \\in 8\\mathbb{N}",
+      "summary": "Contoh tambahan, bukan dari naskah. $f(x) = 2x$ mereduksi himpunan bilangan genap ke himpunan kelipatan $4$, dan $g(y) = 2y$ mereduksi himpunan kelipatan $4$ ke himpunan kelipatan $8$. Komposisinya, $(g \\circ f)(x) = 4x$, mereduksi bilangan genap ke kelipatan $8$, seperti dijanjikan proposisi transitivitas.",
+      "connectionNote": "Sebelum memasang Rantai Alih di kilang, Mei Lin mengujinya di papan tulis dengan soal-soal kecil yang jawabannya sudah diketahui."
+    },
+    {
+      "id": "ppr-trans-prob",
+      "kind": "Latihan",
+      "label": "Latihan: Membuktikan Transitivitas",
+      "formula": "f \\colon A \\le_m B,\\quad g \\colon B \\le_m C \\;\\Longrightarrow\\; g \\circ f \\colon A \\le_m C",
+      "summary": "Latihan naskah: buktikan proposisi transitivitas dengan menunjukkan bahwa bila $f$ dan $g$ berturut-turut adalah reduksi banyak-satu dari $A$ ke $B$ dan dari $B$ ke $C$, maka $g \\circ f$ adalah reduksi banyak-satu dari $A$ ke $C$. Ada dua hal yang perlu diperiksa: $g \\circ f$ terhitung, dan $x \\in A \\iff g(f(x)) \\in C$ untuk setiap $x$.",
+      "connectionNote": "Fikri harus memeriksa dua hal sebelum Rantai Alih dipakai: rangkaian itu selalu menghasilkan tepung, dan tepungnya elok tepat ketika tualnya elok."
+    },
+    {
+      "id": "ppr-reduce",
+      "kind": "Proposisi",
+      "label": "Kemudahan Diwariskan ke Bawah",
+      "formula": "A \\le_m B:\\quad B \\text{ tercacah terhitung} \\Rightarrow A \\text{ tercacah terhitung};\\quad B \\text{ terhitung} \\Rightarrow A \\text{ terhitung}",
+      "summary": "Misalkan $A$ dan $B$ sembarang himpunan dan $A \\le_m B$. (1) Bila $B$ tercacah terhitung, $A$ juga tercacah terhitung. (2) Bila $B$ terhitung, $A$ juga terhitung.",
+      "connectionNote": "Bila ada penguji tepung, entah Meja Uji Atuk Kadir yang selalu menjawab atau Tabung Endap yang hanya berbunyi bila elok, maka Rantai Alih yang disambungkan ke penguji itu menjadi penguji tual dengan sifat yang sama."
+    },
+    {
+      "id": "ppr-ce-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Bagian Pertama: Domain g ∘ f",
+      "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x))\\downarrow",
+      "summary": "Misalkan $f$ reduksi banyak-satu dari $A$ ke $B$, dan $B$ adalah domain fungsi terhitung parsial $g$. Maka $A$ adalah domain $g \\circ f$: $x \\in A$ jika dan hanya jika $f(x) \\in B$, jika dan hanya jika $g(f(x))\\downarrow$. Karena $g \\circ f$ terhitung parsial, $A$ adalah domain fungsi terhitung parsial, jadi $A$ tercacah terhitung.",
+      "connectionNote": "Tabung Endap berbunyi tepat ketika tepungnya elok, dan diam selamanya bila tidak. Pasang tabung itu di ujung Rantai Alih, dan ia berbunyi tepat ketika tualnya elok."
+    },
+    {
+      "id": "ppr-ce-domain",
+      "kind": "Penjelasan",
+      "label": "Tercacah Terhitung = Domain Fungsi Parsial",
+      "formula": "B \\text{ tercacah terhitung} \\iff B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\} \\text{ untuk suatu } e",
+      "summary": "Bukti bagian pertama memakai hasil dari bagian definisi-definisi setara: sebuah himpunan tercacah terhitung jika dan hanya jika ia adalah domain sebuah fungsi terhitung parsial, yaitu $W_e$ untuk suatu indeks $e$. Jadi \"tercacah terhitung\" boleh dibaca: ada prosedur yang berhenti tepat pada anggota-anggotanya, dan berjalan selamanya pada yang bukan anggota.",
+      "connectionNote": "Tabung Endap adalah prosedur semacam itu: bunyi loncengnya adalah \"berhenti\", dan air keruh yang tak pernah mengendap adalah \"berjalan selamanya\"."
+    },
+    {
+      "id": "ppr-comp-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Bagian Kedua: Lewat Komplemen",
+      "formula": "B \\text{ terhitung} \\Rightarrow B, \\overline{B} \\text{ tercacah terhitung} \\Rightarrow A, \\overline{A} \\text{ tercacah terhitung} \\Rightarrow A \\text{ terhitung}",
+      "summary": "Bila $B$ terhitung, maka $B$ dan $\\overline{B}$ keduanya tercacah terhitung (teorema bagian komplemen). Reduksi $f$ yang sama juga mereduksi $\\overline{A}$ ke $\\overline{B}$. Dengan bagian pertama bukti, $A$ dan $\\overline{A}$ keduanya tercacah terhitung. Maka $A$ terhitung, lagi-lagi oleh teorema yang sama.",
+      "connectionNote": "Dengan Meja Uji Atuk, Rantai Alih bisa menjawab dua pertanyaan: \"apakah tual ini elok?\" dan \"apakah tual ini tak elok?\". Dua penguji yang hanya menjawab \"ya\", satu untuk masing-masing pertanyaan, sudah cukup untuk sebuah penguji yang selalu menjawab."
+    },
+    {
+      "id": "ppr-ce-comp-thm",
+      "kind": "Proposisi",
+      "label": "Terhitung Tepat Bila Dua Sisi Tercacah",
+      "formula": "A \\text{ terhitung} \\iff A \\text{ dan } \\overline{A} \\text{ tercacah terhitung}",
+      "summary": "Teorema yang dipakai bukti bagian kedua, dari bagian tentang komplemen: sebuah himpunan bilangan asli $A$ terhitung jika dan hanya jika $A$ dan komplemennya $\\overline{A}$ keduanya tercacah terhitung. Arah balik dibuktikan dengan menjalankan kedua pencarian berselang-seling sampai salah satu berhenti.",
+      "connectionNote": "Dua tabung, satu berbunyi bila elok dan satu berbunyi bila tak elok, dipasang berdampingan. Salah satunya pasti berbunyi, dan bunyinya memberi jawaban."
+    },
+    {
+      "id": "ppr-complement-prob",
+      "kind": "Latihan",
+      "label": "Latihan: Reduksi yang Sama untuk Komplemen",
+      "formula": "x \\in \\overline{A} \\iff x \\notin A \\iff f(x) \\notin B \\iff f(x) \\in \\overline{B}",
+      "summary": "Latihan naskah: tunjukkan bahwa bila $f$ reduksi banyak-satu dari $A$ ke $B$, maka $f$ juga reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$. Kuncinya, \"jika dan hanya jika\" tetap benar bila kedua sisinya diingkari.",
+      "connectionNote": "Rantai Alih tidak perlu dirakit ulang untuk pertanyaan \"tak elok\": tual tak elok tepat ketika tepungnya tak elok."
+    },
+    {
+      "id": "ppr-char-prob",
+      "kind": "Latihan",
+      "label": "Latihan: Fungsi Karakteristik",
+      "formula": "\\chi_A = \\chi_B \\circ f,\\quad\\text{yaitu}\\quad \\chi_A(x) = \\chi_B(f(x))",
+      "summary": "Latihan naskah: tunjukkan bahwa bila $f$ reduksi banyak-satu dari $A$ ke $B$, maka $\\chi_A = \\chi_B \\circ f$. Di sini $\\chi_A(x) = 1$ bila $x \\in A$ dan $0$ bila tidak. Naskah memakainya sebagai bukti alternatif bagian kedua: bila $\\chi_B$ terhitung, komposisinya dengan $f$ juga terhitung, jadi $\\chi_A$ terhitung.",
+      "connectionNote": "Lampu kuning di Meja Uji Atuk menyala untuk tepung elok. Dipasang di ujung Rantai Alih, lampu yang sama menyala tepat untuk tual elok."
+    },
+    {
+      "id": "ppr-contrapositive",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya: Kesulitan Diwariskan ke Atas",
+      "formula": "A \\le_m B \\;\\text{ dan }\\; A \\text{ tidak terhitung} \\;\\Longrightarrow\\; B \\text{ tidak terhitung}",
+      "summary": "Catatan tambahan, akibat logis langsung dari proposisi kedua (kontraposisinya). Bila $A \\le_m B$ dan $A$ tidak terhitung, maka $B$ tidak terhitung. Begitu pula, bila $A$ tidak tercacah terhitung, $B$ tidak tercacah terhitung. Inilah cara reduksi dipakai di bagian-bagian berikutnya: untuk menunjukkan sebuah himpunan sulit, reduksikan himpunan yang sudah diketahui sulit ke dalamnya.",
+      "connectionNote": "Fikri membaliknya: bila soal tual mustahil dijawab, soal tepung pun mustahil dijawab, sebab penjawab tepung akan menjadi penjawab tual."
+    },
+    {
+      "id": "ppr-example-k",
+      "kind": "Contoh",
+      "label": "Contoh: K Tereduksi ke K₀",
+      "formula": "x \\mapsto \\langle x, x\\rangle:\\quad x \\in K \\iff \\langle x, x\\rangle \\in K_0",
+      "summary": "Dari bagian sebelumnya: $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$. Fungsi $x \\mapsto \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$. Karena $K$ tidak terhitung, proposisi kedua (dibaca terbalik) langsung memberi: $K_0$ tidak terhitung. Ini persis argumen informal di bagian ketereduksian, kini sebagai contoh umum.",
+      "connectionNote": "Pertanyaan tentang satu tual bisa ditanyakan sebagai pertanyaan tentang pasangan tual-dan-tual yang sama."
+    },
+    {
+      "id": "ppr-k0-complement",
+      "kind": "Contoh",
+      "label": "Contoh: Komplemen K₀ Tidak Tereduksi ke K₀",
+      "formula": "\\overline{K_0} \\not\\le_m K_0",
+      "summary": "Naskah mencatat: komplemen $K_0$ tidak tereduksi banyak-satu ke $K_0$. Alasannya: $K_0$ tercacah terhitung, jadi bila $\\overline{K_0} \\le_m K_0$, bagian pertama proposisi akan membuat $\\overline{K_0}$ tercacah terhitung. Padahal akibat di bagian komplemen menyatakan $\\overline{K_0}$ tidak tercacah terhitung.",
+      "connectionNote": "Tabung Endap hanya berbunyi untuk \"elok\". Tak ada rangkaian satu-pertanyaan yang membuatnya berbunyi untuk \"tak elok\"."
+    },
+    {
+      "id": "ppr-turing",
+      "kind": "Penjelasan",
+      "label": "Ketereduksian Turing",
+      "formula": "A \\le_T B:\\; \\text{keanggotaan } A \\text{ diputuskan prosedur terhitung yang boleh bertanya tentang } B",
+      "summary": "Naskah menyebut sebuah pengertian yang lebih umum, ketereduksian Turing (Turing reducibility). $A$ tereduksi Turing ke $B$ bila jawaban pertanyaan tentang $A$ dapat ditentukan oleh prosedur terhitung yang boleh mengajukan pertanyaan tentang $B$. Lambang $\\le_T$ bukan lambang naskah ini; kita memakainya hanya sebagai singkatan.",
+      "connectionNote": "Ama, nenek Mei Lin, punya cara sendiri: bertanya kepada Atuk Kadir, lalu membalik jawabannya bila perlu, atau bertanya beberapa kali sebelum memutuskan."
+    },
+    {
+      "id": "ppr-one-question",
+      "kind": "Penjelasan",
+      "label": "Reduksi sebagai Satu Pertanyaan yang Diteruskan",
+      "formula": "x \\in A\\,? \\;\\leadsto\\; f(x) \\in B\\,? \\;\\leadsto\\; \\text{jawaban yang sama}",
+      "summary": "Reduksi banyak-satu bisa dibaca sebagai prosedur bertanya: untuk memutuskan $x \\in A$, hitung $f(x)$, ajukan satu pertanyaan $f(x) \\in B$, lalu teruskan jawabannya apa adanya. Karena jawaban diteruskan tanpa diubah, prosedur yang hanya bisa berkata \"ya\" tentang $B$ menjadi prosedur yang hanya bisa berkata \"ya\" tentang $A$. Bentuk inilah yang dilonggarkan oleh ketereduksian Turing.",
+      "connectionNote": "Rantai Alih menyerahkan tepat satu sampel tepung ke penguji, dan lampu atau lonceng penguji itulah jawabannya untuk tual."
+    },
+    {
+      "id": "ppr-turing-liberal",
+      "kind": "Penjelasan",
+      "label": "Dua Batasan Reduksi Banyak-Satu",
+      "summary": "Ketereduksian Turing lebih longgar daripada ketereduksian banyak-satu. Pada reduksi banyak-satu, (1) kita hanya boleh mengajukan satu pertanyaan tentang $B$, dan (2) jawaban \"ya\" harus diterjemahkan menjadi jawaban \"ya\" untuk pertanyaan tentang $A$, begitu pula \"tidak\" menjadi \"tidak\". Reduksi Turing boleh bertanya berkali-kali dan boleh mengolah jawabannya, termasuk membaliknya.",
+      "connectionNote": "Rantai Alih hanya menyerahkan satu sampel tepung ke penguji dan meneruskan jawabannya apa adanya. Ama boleh bertanya sesering ia mau dan boleh membalik jawaban."
+    },
+    {
+      "id": "ppr-turing-k0",
+      "kind": "Contoh",
+      "label": "Komplemen K₀ Tereduksi Turing ke K₀",
+      "formula": "x \\in \\overline{K_0} \\iff \\text{jawaban untuk } x \\in K_0 \\text{ adalah tidak}",
+      "summary": "Secara intuitif, bila kita tahu jawaban pertanyaan-pertanyaan tentang $K_0$, kita juga tahu jawaban tentang komplemennya: cukup balik jawabannya. Jadi $\\overline{K_0}$ tereduksi Turing ke $K_0$, walaupun tidak tereduksi banyak-satu. Contoh ini menunjukkan bahwa dua pengertian ketereduksian itu memang berbeda.",
+      "connectionNote": "Bila Atuk ada di meja, Ama tinggal bertanya \"apakah elok?\" lalu membalik jawabannya. Tabung Endap tak pernah bisa menggantikan Atuk untuk pertanyaan seperti itu."
+    },
+    {
+      "id": "ppr-turing-inherit",
+      "kind": "Penjelasan",
+      "label": "Apa yang Tetap Diwariskan Reduksi Turing",
+      "formula": "A \\le_T B \\text{ dan } B \\text{ terhitung} \\Rightarrow A \\text{ terhitung}",
+      "summary": "Untuk ketereduksian Turing tetap berlaku: bila $A$ tereduksi Turing ke $B$ dan $B$ terhitung, maka $A$ terhitung. Setiap pertanyaan tentang $B$ cukup dijawab dengan menjalankan prosedur untuk $B$. Tetapi pernyataan yang serupa untuk ketercacahan terhitung tidak berlaku: $\\overline{K_0}$ tereduksi Turing ke $K_0$ yang tercacah terhitung, padahal $\\overline{K_0}$ sendiri tidak tercacah terhitung.",
+      "connectionNote": "Cara Ama menghasilkan penguji yang selalu menjawab bila Atuk ada. Bila yang tersedia hanya Tabung Endap, membalik jawaban berarti menunggu bunyi yang mungkin tak pernah datang."
+    },
+    {
+      "id": "ppr-karp-cook",
+      "kind": "Penjelasan",
+      "label": "Versi Kompleksitas: Karp dan Cook",
+      "summary": "Kedua pengertian ketereduksian punya padanan dalam kompleksitas komputasi, dengan syarat tambahan bahwa mesin Turingnya berjalan dalam waktu polinomial. Versi kompleksitas dari ketereduksian banyak-satu dikenal sebagai ketereduksian Karp; versi kompleksitas dari ketereduksian Turing dikenal sebagai ketereduksian Cook. Bab ini hanya membahas ketereduksian banyak-satu.",
+      "connectionNote": "Kapal feri ke Batam tak menunggu. Bila Rantai Alih harus selesai sebelum kapal berangkat, yang diukur bukan hanya apakah ia selesai, tetapi seberapa cepat."
+    },
+    {
+      "id": "ppr-reflexive",
+      "kind": "Contoh",
+      "label": "Tambahan: Setiap Himpunan Tereduksi ke Dirinya",
+      "formula": "\\mathrm{id}(x) = x:\\quad x \\in A \\iff \\mathrm{id}(x) \\in A",
+      "summary": "Pengayaan, bukan dari naskah: fungsi identitas $\\mathrm{id}(x) = x$ terhitung dan mereduksi $A$ ke $A$, jadi $A \\le_m A$. Bersama transitivitas, ini membuat $\\le_m$ sebuah praurutan, dan $\\equiv_m$ sebuah relasi ekuivalensi. Berbeda dari $\\le$ pada bilangan, $A \\le_m B$ dan $B \\le_m A$ tidak memaksa $A = B$.",
+      "connectionNote": "Tepung yang langsung diletakkan di Meja Uji juga sebuah \"rantai\": rantai tanpa mesin."
+    },
+    {
+      "id": "ppr-many-to-one",
+      "kind": "Penjelasan",
+      "label": "Mengapa \"Banyak-Satu\"",
+      "summary": "Reduksi banyak-satu tidak harus injektif: banyak $x$ boleh dikirim ke satu $f(x)$ yang sama, asalkan semuanya sepakat tentang keanggotaan. Bila $f$ kebetulan injektif, $A$ disebut tereduksi satu-satu ke $B$. Untuk sifat-sifat di bagian ini, injektif atau tidak sama sekali tak berpengaruh: komposisi dan komplemen bekerja untuk keduanya.",
+      "connectionNote": "Si Kering boleh menuang beberapa bak aci ke satu karung tepung, asalkan bak-bak itu sama-sama elok atau sama-sama tak elok."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 16",
+    "headline": "Rantai Parut di Kilang Sagu",
+    "subheadline": "Di Selatpanjang, rakit tual sagu hanyut ke kilang setiap pagi, tetapi tak seorang pun bisa melihat isi sebatang tual. Yang bisa diuji hanyalah tepungnya, oleh Atuk Kadir di Meja Uji. Bagian ini membuktikan dua sifat ketereduksian banyak-satu: bila A ≤ₘ B dan B ≤ₘ C maka A ≤ₘ C, dan bila A ≤ₘ B sedangkan B terhitung atau tercacah terhitung, maka A pun begitu. Sesudahnya kamu bisa menyambung dua reduksi menjadi satu, mewariskan kemudahan dari soal tujuan ke soal asal, dan membedakan reduksi banyak-satu dari reduksi Turing yang boleh membalik jawaban.",
+    "heroImage": "/images/sifat-ketereduksian/hero.webp",
+    "takeaways": [
+      {
+        "title": "≤ₘ sebagai urutan kesulitan",
+        "detail": "$A \\le_m B$ dibaca: $A$ tidak lebih sulit daripada $B$. Siapa pun yang bisa menjawab pertanyaan keanggotaan $B$ bisa menjawab pertanyaan keanggotaan $A$, cukup dengan menerjemahkan $x$ menjadi $f(x)$ lebih dulu."
+      },
+      {
+        "title": "Transitif lewat komposisi",
+        "detail": "Bila $f$ mereduksi $A$ ke $B$ dan $g$ mereduksi $B$ ke $C$, maka $g \\circ f$ mereduksi $A$ ke $C$: $x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C$. Komposisi dua fungsi terhitung tetap terhitung."
+      },
+      {
+        "title": "Tercacah terhitung diwariskan",
+        "detail": "Bila $B$ adalah domain fungsi terhitung parsial $g$, maka $A$ adalah domain $g \\circ f$, sebab $x \\in A \\iff g(f(x))\\downarrow$. Jadi $A$ tercacah terhitung."
+      },
+      {
+        "title": "Terhitung diwariskan",
+        "detail": "Bila $B$ terhitung, $B$ dan $\\overline{B}$ tercacah terhitung. Reduksi $f$ yang sama juga mereduksi $\\overline{A}$ ke $\\overline{B}$, jadi $A$ dan $\\overline{A}$ tercacah terhitung, dan $A$ terhitung. Atau langsung: $\\chi_A = \\chi_B \\circ f$."
+      },
+      {
+        "title": "Kesulitan naik ke atas",
+        "detail": "Dibaca terbalik: bila $A \\le_m B$ dan $A$ tidak terhitung, $B$ juga tidak terhitung. Contohnya $\\overline{K_0}$ tidak tercacah terhitung, jadi $\\overline{K_0} \\not\\le_m K_0$."
+      },
+      {
+        "title": "Reduksi Turing lebih longgar",
+        "detail": "Reduksi Turing boleh bertanya berkali-kali dan membalik jawaban. $\\overline{K_0}$ tereduksi Turing ke $K_0$. Keterhitungan tetap diwariskan oleh reduksi Turing, tetapi ketercacahan terhitung tidak."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tak Ada yang Bisa Melihat Isi Sebatang Tual",
+      "body": "Di Selatpanjang, ibu kota Kepulauan Meranti di Riau, batang rumbia ditebang di kebun-kebun sagu, dipotong menjadi tual sepanjang kira-kira satu meter, lalu diikat menjadi rakit dan dihanyutkan ke kilang. Di kilang, tual dikupas, diparut, diperas dengan air, diendapkan, lalu dijemur sampai menjadi tepung sagu.\nOrang yang hendak membeli tual punya satu kesulitan. Kulit tual tidak bercerita apa-apa tentang isinya. Tual yang tampak gemuk bisa berpati sedikit, dan tual yang kurus bisa berpati banyak. Yang bisa dinilai dengan pasti hanyalah tepungnya: putih atau kusam, halus atau kasar, larut bersih atau berampas.\nMaka pertanyaan tentang tual dijawab lewat tepung. Tual itu diparut dan dijemur, lalu tepungnya diuji. Topik ini membahas mengapa cara seperti itu sah, apa yang terjadi bila dua cara seperti itu disambung, dan sifat apa saja dari soal tepung yang ikut berpindah ke soal tual."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: dua mesin terpisah ↔ satu Rantai Alih dari tual ke tepung",
+      "initialTex": "x \\in A \\iff f(x) \\in B \\qquad y \\in B \\iff g(y) \\in C",
+      "swappedTex": "x \\in A \\iff g(f(x)) \\in C \\qquad\\text{jadi}\\qquad A \\le_m C"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Selatpanjang",
+        "title": "Rakit Tual di Selat Air Hitam",
+        "analogy": "Pagi di Selatpanjang dimulai dengan rakit. Batang-batang tual sagu yang diikat rotan hanyut pelan di Selat Air Hitam, didorong galah oleh dua lelaki yang berdiri di atasnya, menuju kilang-kilang beratap seng di tepi air. Di salah satu bekas gudang kilang itu, Lim Mei Lin membuka Bengkel Rekursif cabang Selatpanjang. Di sana ia merakit Si Parut, robot pemarut berangka kayu nibung dan bergigi kuningan yang menerima tual bernomor dan mengeluarkan bak aci basah bernomor pula.",
+        "explanation": "Bagian sebelumnya memperkenalkan reduksi banyak-satu: fungsi terhitung $f$ dengan $x \\in A$ jika dan hanya jika $f(x) \\in B$, ditulis $A \\le_m B$. Bagian ini membuktikan dua sifat yang membuat lambang $\\le_m$ pantas dibaca seperti $\\le$ pada bilangan.\nSifat pertama: $\\le_m$ transitif. Sifat kedua: bila $B$ terhitung atau tercacah terhitung, setiap himpunan yang tereduksi ke $B$ mewarisi sifat itu. Naskah lalu menutup dengan sekilas tentang ketereduksian Turing yang lebih longgar.",
+        "formula": "A \\le_m B \\iff \\exists f \\text{ terhitung}\\;\\forall x\\;(x \\in A \\iff f(x) \\in B)",
+        "formulaCaption": "Satu terjemahan yang tak pernah mengubah jawaban.",
+        "image": "/images/sifat-ketereduksian/hero.webp",
+        "imageCaption": "Pagi di Selat Air Hitam: rakit tual sagu didorong galah menuju kilang beratap seng, dan di bekas gudang kilang, Si Parut menunggu tual pertamanya."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Reduksi Banyak-Satu",
+        "title": "Pertanyaan yang Dialihkan",
+        "analogy": "Bu Rosnah, ketua koperasi kilang, ditanya pembeli dari Batam setiap pekan: \"Tual nomor sekian elok atau tidak?\" Ia tak bisa melihat isi tual. Mei Lin menjawab dengan Si Parut: \"Masukkan tualnya. Ia keluar sebagai aci. Tual elok tepat ketika acinya elok. Tanyakan saja tentang acinya.\"",
+        "explanation": "Definisi dari bagian sebelumnya: fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ bila untuk setiap bilangan asli $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$. Bila ada, $A \\le_m B$. Bila $A \\le_m B$ dan $B \\le_m A$, kita menulis $A \\equiv_m B$.\nTiga hal penting: $f$ harus terhitung, $f$ harus total (terdefinisi di setiap $x$), dan \"jika dan hanya jika\" harus berlaku untuk setiap $x$, baik anggota maupun bukan anggota $A$.",
+        "formula": "f \\colon A \\le_m B \\quad\\text{berarti}\\quad x \\in A \\iff f(x) \\in B",
+        "formulaCaption": "Tual masuk, aci keluar, jawabannya sama."
+      },
+      {
+        "id": "sec-small-example",
+        "badge": "Contoh · Reduksi Kecil",
+        "title": "Rantai di Antara Himpunan Sederhana",
+        "analogy": "Sebelum memasang Rantai Alih di kilang, Mei Lin mengujinya di papan tulis dengan soal-soal kecil yang jawabannya sudah diketahui: bilangan genap, bilangan kelipatan empat, bilangan kelipatan delapan. \"Kalau rantainya benar untuk soal mudah,\" katanya, \"barulah aku percaya padanya untuk soal tual.\"",
+        "explanation": "Contoh tambahan, bukan dari naskah. Misalkan $A$ himpunan bilangan genap, $B$ himpunan kelipatan $4$, dan $C$ himpunan kelipatan $8$. Fungsi $f(x) = 2x$ mereduksi $A$ ke $B$: $x$ genap jika dan hanya jika $2x$ kelipatan $4$. Fungsi $g(y) = 2y$ mereduksi $B$ ke $C$: $y$ kelipatan $4$ jika dan hanya jika $2y$ kelipatan $8$.\nKomposisinya $(g \\circ f)(x) = 4x$, dan memang $x$ genap jika dan hanya jika $4x$ kelipatan $8$. Ketiga himpunan ini terhitung, jadi contoh ini hanya untuk melatih mekanisme, bukan untuk membuktikan sesuatu yang sulit.",
+        "formula": "x \\text{ genap} \\iff 2x \\in 4\\mathbb{N} \\iff 4x \\in 8\\mathbb{N}",
+        "formulaCaption": "Dua langkah kali dua, satu langkah kali empat."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Notasi · Tidak Lebih Sulit",
+        "title": "Mengapa Lambangnya Mirip ≤",
+        "analogy": "Atuk Kadir, juru uji tepung di kilang selama empat puluh tahun, tidak peduli pada huruf. Tetapi ia mengerti urutannya. \"Kalau aku bisa menilai tepung, aku bisa menilai tual. Jadi soal tual tak lebih susah dari soal tepung. Soal tepung paling tidak sama susahnya.\"",
+        "explanation": "Naskah: notasi $A \\le_m B$ menyarankan bahwa $A$ \"tidak lebih sulit\" daripada $B$, dan $B$ \"sama sulit atau lebih sulit\" daripada $A$. Seperti $\\le$ pada bilangan, $\\le_m$ mengurutkan himpunan, atau masalah keputusan, menurut kerumitannya.\nDua proposisi berikut mendukung intuisi itu. Yang pertama mengatakan $\\le_m$ transitif. Yang kedua mengatakan bahwa bila $B$ \"mudah\" dalam arti terhitung atau tercacah terhitung, maka $A$ juga mudah.",
+        "formula": "A \\le_m B: \\quad \\text{kesulitan}(A) \\;\\text{tidak melebihi}\\; \\text{kesulitan}(B)",
+        "formulaCaption": "Intuisi, bukan definisi: \"kesulitan\" di sini tidak diukur dengan angka."
+      },
+      {
+        "id": "sec-two-props",
+        "badge": "Strategi · Dua Proposisi",
+        "title": "Dua Sifat yang Membuat ≤ₘ Pantas Disebut Urutan",
+        "analogy": "Di papan tulis bengkel, Mei Lin menulis dua janji untuk koperasi. Janji pertama: mesin-mesin boleh disambung, dan sambungannya tetap mesin yang jujur. Janji kedua: penguji apa pun yang dipunya di hilir bisa dipakai di hulu.",
+        "explanation": "Proposisi pertama (transitivitas): bila $A \\le_m B$ dan $B \\le_m C$, maka $A \\le_m C$.\nProposisi kedua (pewarisan): bila $A \\le_m B$, maka (1) bila $B$ tercacah terhitung, $A$ juga; (2) bila $B$ terhitung, $A$ juga.\nKeduanya dibuktikan dengan alat yang sama: menyusun fungsi. Transitivitas menyusun dua reduksi; pewarisan menyusun reduksi dengan prosedur untuk $B$.",
+        "formula": "\\text{(I)}\\; A \\le_m B \\le_m C \\Rightarrow A \\le_m C \\qquad \\text{(II)}\\; A \\le_m B \\Rightarrow (B \\text{ mudah} \\Rightarrow A \\text{ mudah})",
+        "formulaCaption": "Dua janji di papan tulis bengkel."
+      },
+      {
+        "id": "sec-trans",
+        "badge": "Proposisi · Transitivitas",
+        "title": "Dua Mesin, Satu Rantai",
+        "analogy": "Atuk Kadir hanya menilai tepung kering, bukan aci basah. Maka Fikri, cucunya yang bersekolah di SMK, merakit Si Kering: mesin penjemur dan pengayak yang mengubah bak aci menjadi karung tepung. Aci elok tepat ketika tepungnya elok. Lalu Mei Lin menyambung ban berjalan Si Parut ke corong Si Kering. Rangkaian itu ia namai Rantai Alih.",
+        "explanation": "Proposisi naskah: bila $A \\le_m B$ dan $B \\le_m C$, maka $A \\le_m C$.\nBukti naskah: menyusun reduksi $A$ ke $B$ dengan reduksi $B$ ke $C$ menghasilkan reduksi $A$ ke $C$. Rinciannya ada di bagian berikut.",
+        "formula": "A \\le_m B \\;\\wedge\\; B \\le_m C \\;\\Longrightarrow\\; A \\le_m C",
+        "formulaCaption": "Tual ke aci, aci ke tepung, maka tual ke tepung.",
+        "image": "/images/sifat-ketereduksian/section-rantai.webp",
+        "imageCaption": "Rantai Alih: ban berjalan Si Parut yang berangka kayu nibung tersambung ke corong Si Kering, dan satu tual masuk di ujung kiri sementara karung tepung keluar di ujung kanan."
+      },
+      {
+        "id": "sec-trans-proof",
+        "badge": "Bukti · Rantai Jika-dan-Hanya-Jika",
+        "title": "Menyambung Dua \"Tepat Ketika\"",
+        "analogy": "Fikri menulis dua baris di buku catatannya. \"Tual elok tepat ketika acinya elok. Aci elok tepat ketika tepungnya elok.\" Lalu ia menambahkan baris ketiga di bawahnya, dan Atuk mengangguk: \"Tual elok tepat ketika tepungnya elok.\"",
+        "explanation": "Misalkan $f$ reduksi banyak-satu dari $A$ ke $B$ dan $g$ reduksi banyak-satu dari $B$ ke $C$. Ambil sembarang $x$.\n$x \\in A$ jika dan hanya jika $f(x) \\in B$, karena $f$ reduksi dari $A$ ke $B$.\n$f(x) \\in B$ jika dan hanya jika $g(f(x)) \\in C$, karena $g$ reduksi dari $B$ ke $C$, dan sifat itu berlaku untuk setiap bilangan, termasuk bilangan $f(x)$.\nJadi $x \\in A$ jika dan hanya jika $g(f(x)) \\in C$.",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C",
+        "formulaCaption": "Dua ekuivalensi bersambung menjadi satu."
+      },
+      {
+        "id": "sec-composition",
+        "badge": "Bukti · Komposisi Terhitung",
+        "title": "Rantai Alih Selalu Selesai",
+        "analogy": "\"Bagaimana kalau Rantai Alih macet di tengah?\" tanya Bu Rosnah. Mei Lin menggeleng. \"Si Parut selalu selesai memarut satu tual. Si Kering selalu selesai menjemur satu bak. Rantai Alih hanya menjalankan yang satu lalu yang lain. Ia pasti selesai.\"",
+        "explanation": "Agar $g \\circ f$ menjadi reduksi, ia juga harus terhitung. Ini kita ketahui dari bab fungsi rekursif: komposisi fungsi-fungsi terhitung adalah fungsi terhitung. Prosedurnya: hitung $f(x)$; masukkan hasilnya ke prosedur untuk $g$.\nKarena reduksi selalu total, $f(x)$ selalu terdefinisi dan $g(f(x))$ juga. Jadi $g \\circ f$ adalah fungsi terhitung total yang memenuhi syarat reduksi dari $A$ ke $C$. Inilah latihan pertama naskah.",
+        "formula": "(g \\circ f)(x) = g(f(x)), \\quad f, g \\text{ terhitung total} \\Rightarrow g \\circ f \\text{ terhitung total}",
+        "formulaCaption": "Jalankan f, lalu jalankan g pada hasilnya."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Jebakan · Reduksi Harus Total",
+        "title": "Mesin yang Boleh Mogok Bukan Mesin Alih",
+        "analogy": "Seorang tukang dari kilang sebelah menawarkan mesin parut murah. \"Kadang mogok kalau tualnya terlalu keras,\" katanya jujur. Mei Lin menolak. \"Kalau mesinnya mogok, aku tak tahu apakah tualnya tak elok atau mesinnya yang rusak. Mesin alih tak boleh mogok sekali pun.\"",
+        "explanation": "Definisi reduksi meminta $f \\colon \\mathbb{N} \\to \\mathbb{N}$ terhitung, yaitu total: $f(x)$ terdefinisi untuk setiap $x$. Ini penting untuk kedua proposisi. Dalam transitivitas, $g(f(x))$ harus ada agar syarat $x \\in A \\iff g(f(x)) \\in C$ bermakna. Dalam pewarisan keterhitungan, prosedur untuk $A$ yang menjalankan $f$ lalu prosedur keputusan untuk $B$ harus selalu selesai; bila $f$ boleh macet, prosedur itu bisa berjalan selamanya pada sebuah $x$, dan kita tak mendapat prosedur keputusan.",
+        "formula": "f(x)\\downarrow \\text{ untuk setiap } x",
+        "formulaCaption": "Tak ada tual yang tertahan di dalam Si Parut."
+      },
+      {
+        "id": "sec-half",
+        "badge": "Jebakan · Setengah Syarat",
+        "title": "Tual Tak Elok Pun Harus Diantar dengan Jujur",
+        "analogy": "Fikri pernah mengusulkan jalan pintas: \"Kirim saja semua tual ke satu karung tepung yang pasti elok. Semua tual elok pasti sampai ke tepung elok.\" Atuk Kadir menggeleng. \"Lalu tual busuk pun lampunya menyala. Itu bukan menguji, itu menipu.\"",
+        "explanation": "Syarat reduksi adalah \"jika dan hanya jika\", jadi ada dua arah. $x \\in A \\Rightarrow f(x) \\in B$: anggota dikirim ke anggota. $f(x) \\in B \\Rightarrow x \\in A$, atau setara dengannya, $x \\notin A \\Rightarrow f(x) \\notin B$: bukan anggota dikirim ke bukan anggota.\nFungsi konstan yang selalu menunjuk satu anggota $B$ memenuhi arah pertama, tetapi gagal di arah kedua begitu $A$ punya bukan anggota. Dalam bukti transitivitas, kedua arah ikut tersambung; itulah sebabnya bukti ditulis dengan $\\iff$, bukan $\\Rightarrow$.",
+        "formula": "x \\in A \\Rightarrow f(x) \\in B \\quad\\text{dan}\\quad x \\notin A \\Rightarrow f(x) \\notin B",
+        "formulaCaption": "Yang elok ke yang elok, yang tak elok ke yang tak elok."
+      },
+      {
+        "id": "sec-notation-comp",
+        "badge": "Notasi · Urutan Komposisi",
+        "title": "Mana yang Dijalankan Dulu",
+        "analogy": "Di papan tulis, Fikri sempat menulis \"f ∘ g\". Mei Lin menghapusnya. \"Tual masuk Si Parut dulu, baru Si Kering. Yang dikerjakan lebih dulu ditulis paling kanan, paling dekat dengan tualnya.\"",
+        "explanation": "Dalam penulisan $g \\circ f$, fungsi $f$ bekerja lebih dulu: $(g \\circ f)(x) = g(f(x))$. Naskah Open Logic memakai notasi sendiri untuk komposisi yang dibaca \"$f$ lalu $g$\"; di sini kita memakai $g \\circ f$ yang lazim.\nUrutan ini penting. $f$ menerima anggota calon $A$, jadi harus dijalankan lebih dulu; $g$ menerima anggota calon $B$, yaitu keluaran $f$. Fungsi $f \\circ g$ biasanya tidak mereduksi apa pun ke apa pun yang kita inginkan.",
+        "formula": "g \\circ f \\colon \\; x \\;\\overset{f}{\\longmapsto}\\; f(x) \\;\\overset{g}{\\longmapsto}\\; g(f(x))",
+        "formulaCaption": "Hulu di kanan, hilir di kiri."
+      },
+      {
+        "id": "sec-reduce",
+        "badge": "Proposisi · Pewarisan",
+        "title": "Penguji Hilir Menjadi Penguji Hulu",
+        "analogy": "Bu Rosnah sebenarnya tidak menginginkan tepung. Ia menginginkan jawaban tentang tual. Mei Lin memindahkan Rantai Alih ke samping Meja Uji Atuk Kadir. Tual masuk di satu ujung, tepung keluar di ujung lain, Atuk menilai tepungnya, dan jawaban Atuk adalah jawaban untuk tualnya.",
+        "explanation": "Proposisi naskah: misalkan $A$ dan $B$ sembarang himpunan, dan $A \\le_m B$.\n(1) Bila $B$ tercacah terhitung, $A$ juga tercacah terhitung.\n(2) Bila $B$ terhitung, $A$ juga terhitung.\nDengan kata lain, kemudahan mengalir dari soal tujuan ke soal asal: dari $B$ ke $A$, berlawanan arah dengan $f$.",
+        "formula": "A \\le_m B \\;\\Longrightarrow\\; \\big(B \\text{ tercacah terhitung} \\Rightarrow A \\text{ tercacah terhitung}\\big) \\;\\wedge\\; \\big(B \\text{ terhitung} \\Rightarrow A \\text{ terhitung}\\big)",
+        "formulaCaption": "Kemudahan mengalir ke hulu, melawan arah rakit."
+      },
+      {
+        "id": "sec-ce-recall",
+        "badge": "Ingatan · Tercacah Terhitung",
+        "title": "Penguji yang Hanya Bisa Berkata Ya",
+        "analogy": "Suatu pekan Atuk Kadir harus berobat ke Pekanbaru. Fikri menggantikannya dengan Tabung Endap: tabung kaca tinggi berisi air, tempat sesendok tepung dimasukkan. Bila tepungnya elok, pati putih akhirnya mengendap rapi dan lonceng kecil di dasar tabung berdenting. Bila tidak elok, airnya tetap keruh, dan lonceng itu diam selamanya.",
+        "explanation": "Ingat dari bagian definisi-definisi setara: himpunan $B$ tercacah terhitung jika dan hanya jika ia adalah domain sebuah fungsi terhitung parsial, yaitu $B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ untuk suatu $e$.\nArtinya ada prosedur yang berhenti tepat pada anggota $B$ dan berjalan selamanya pada bukan anggota. Prosedur seperti itu hanya bisa memastikan \"ya\"; untuk \"tidak\", ia tak pernah memberi tanda.",
+        "formula": "B \\text{ tercacah terhitung} \\iff B = \\{y \\mid g(y)\\downarrow\\} \\text{ untuk suatu } g \\text{ terhitung parsial}",
+        "formulaCaption": "Lonceng berdenting untuk anggota; diam selamanya untuk yang lain.",
+        "image": "/images/sifat-ketereduksian/section-tabung.webp",
+        "imageCaption": "Tabung Endap di meja kayu kilang: air keruh di satu tabung, endapan pati putih yang rapi di tabung lain, dan lonceng kuningan kecil di dasarnya."
+      },
+      {
+        "id": "sec-ce-proof",
+        "badge": "Bukti (1) · Domain Komposisi",
+        "title": "Tabung di Ujung Rantai",
+        "analogy": "Bu Rosnah cemas: \"Tanpa Atuk, bisakah tual masih diuji?\" Fikri memasang Tabung Endap di ujung Rantai Alih. Tual masuk, tepung keluar, sesendok tepung jatuh ke tabung. Lonceng berdenting tepat ketika tualnya elok. Bila tualnya tak elok, lonceng diam, sama seperti untuk tepung.",
+        "explanation": "Bukti naskah untuk klaim pertama. Misalkan $f$ reduksi banyak-satu dari $A$ ke $B$, dan $B$ adalah domain fungsi terhitung parsial $g$. Periksa bahwa $A$ adalah domain $g \\circ f$:\n$x \\in A$ jika dan hanya jika $f(x) \\in B$ (karena $f$ reduksi),\njika dan hanya jika $g(f(x))\\downarrow$ (karena $B$ adalah domain $g$).\nFungsi $g \\circ f$ terhitung parsial sebagai komposisi fungsi terhitung, jadi $A$ adalah domain fungsi terhitung parsial: $A$ tercacah terhitung.",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x))\\downarrow",
+        "formulaCaption": "A adalah domain g ∘ f."
+      },
+      {
+        "id": "sec-ce-subtle",
+        "badge": "Penjelasan · Total di Dalam, Parsial di Luar",
+        "title": "Mengapa Komposisinya Tetap Terhitung Parsial",
+        "analogy": "Rantai Alih selalu selesai, jadi tepung selalu sampai ke tabung. Yang mungkin tak pernah selesai hanyalah tabungnya. Kalau ada yang menunggu selamanya, itu karena tabung, bukan karena mesin-mesin di depannya.",
+        "explanation": "Di sini $g$ hanya terhitung parsial, sedangkan $f$ total. Untuk menghitung $g(f(x))$: hitung $f(x)$, yang selalu berhenti, lalu jalankan prosedur untuk $g$ pada $f(x)$. Bila prosedur itu berhenti, $g(f(x))\\downarrow$; bila tidak, $g(f(x))\\uparrow$.\nJadi $g \\circ f$ terhitung parsial, dan $(g \\circ f)(x)\\downarrow$ tepat ketika $g(f(x))\\downarrow$. Totalitas $f$ penting: bila $f$ boleh tak terdefinisi, kita tak bisa membedakan \"$f$ macet\" dari \"$x \\notin A$\".",
+        "formula": "(g \\circ f)(x) \\simeq g(f(x)), \\quad f \\text{ total}",
+        "formulaCaption": "Satu-satunya penantian yang mungkin ada di tabung."
+      },
+      {
+        "id": "sec-comp-proof",
+        "badge": "Bukti (2) · Lewat Komplemen",
+        "title": "Dua Tabung, Satu Jawaban",
+        "analogy": "Atuk Kadir pulang dari Pekanbaru dan kembali ke Meja Uji. Mei Lin menjelaskan mengapa Meja Uji lebih kuat daripada Tabung Endap. \"Meja Uji sama dengan dua tabung: satu berdenting kalau elok, satu berdenting kalau tak elok. Rantai Alih yang sama melayani keduanya.\"",
+        "explanation": "Bukti naskah untuk klaim kedua. Bila $B$ terhitung, maka $B$ dan $\\overline{B}$ keduanya tercacah terhitung (teorema di bagian komplemen). Tidak sulit diperiksa bahwa $f$ juga reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$. Maka, oleh bagian pertama bukti, $A$ dan $\\overline{A}$ keduanya tercacah terhitung. Jadi $A$ terhitung, juga oleh teorema di bagian komplemen.",
+        "formula": "B \\text{ terhitung} \\Rightarrow B, \\overline{B} \\text{ t.t.} \\Rightarrow A, \\overline{A} \\text{ t.t.} \\Rightarrow A \\text{ terhitung}",
+        "formulaCaption": "t.t. = tercacah terhitung."
+      },
+      {
+        "id": "sec-ce-comp",
+        "badge": "Ingatan · Teorema Komplemen",
+        "title": "Terhitung Berarti Dua Sisi Bisa Berkata Ya",
+        "analogy": "Dua Tabung Endap dipasang berdampingan: satu diisi air jernih yang mengendapkan pati elok, satu lagi diisi cairan yang hanya mengendapkan pati rusak. Apa pun tepungnya, salah satu lonceng pasti berdenting. Begitu satu berdenting, jawabannya diketahui.",
+        "explanation": "Teorema dari bagian komplemen: $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ keduanya tercacah terhitung.\nArah maju: bila $A$ terhitung, $\\overline{A}$ juga terhitung ($\\chi_{\\overline{A}} = 1 \\mathbin{\\dot-} \\chi_A$), dan setiap himpunan terhitung tercacah terhitung.\nArah balik: bila $A$ domain $\\varphi_d$ dan $\\overline{A}$ domain $\\varphi_e$, jalankan kedua pencarian bersama, $h(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$. Salah satunya pasti berhasil, jadi $h$ total, dan $x \\in A$ tepat ketika $T(d, x, h(x))$.",
+        "formula": "A \\text{ terhitung} \\iff A \\text{ dan } \\overline{A} \\text{ tercacah terhitung}",
+        "formulaCaption": "Satu lonceng untuk ya, satu lonceng untuk tidak."
+      },
+      {
+        "id": "sec-complement",
+        "badge": "Latihan · Komplemen",
+        "title": "Rantai yang Sama untuk Pertanyaan \"Tak Elok\"",
+        "analogy": "Ama, nenek Mei Lin yang berjualan kopi di ujung pelantar, bertanya dalam bahasa Hokkien, lalu Mei menerjemahkannya untuk Fikri: \"Kalau yang dicari tual yang tak elok, mesinnya harus dirakit lagi?\" Fikri berpikir sebentar, lalu tertawa. \"Tidak, Ama. Tual tak elok tepat ketika tepungnya tak elok. Rantainya sama.\"",
+        "explanation": "Latihan naskah: bila $f$ reduksi banyak-satu dari $A$ ke $B$, maka $f$ juga reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$.\nPenyelesaian: $f$ tetap fungsi terhitung yang sama. Untuk setiap $x$: $x \\in \\overline{A}$ jika dan hanya jika $x \\notin A$, jika dan hanya jika $f(x) \\notin B$ (ingkaran kedua sisi dari $x \\in A \\iff f(x) \\in B$), jika dan hanya jika $f(x) \\in \\overline{B}$.\nJadi $A \\le_m B$ selalu membawa $\\overline{A} \\le_m \\overline{B}$, dengan reduksi yang sama persis.",
+        "formula": "x \\in \\overline{A} \\iff x \\notin A \\iff f(x) \\notin B \\iff f(x) \\in \\overline{B}",
+        "formulaCaption": "Ingkari kedua sisi, ekuivalensinya tetap berdiri."
+      },
+      {
+        "id": "sec-char",
+        "badge": "Bukti Alternatif · Fungsi Karakteristik",
+        "title": "Lampu Kuning di Ujung Rantai",
+        "analogy": "Meja Uji Atuk punya satu lampu kuning yang ia nyalakan untuk tepung elok, dan ia padamkan untuk tepung tak elok. Mei Lin menyambung lampu itu ke ujung Rantai Alih. Sejak itu, lampu yang sama menyala tepat untuk tual elok.",
+        "explanation": "Naskah memberi jalan lain untuk klaim kedua: periksa bahwa $\\chi_A = \\chi_B \\circ f$. Bila $\\chi_B$ terhitung, maka komposisinya dengan $f$ terhitung, jadi $\\chi_A$ terhitung.\nPenyelesaian latihan: $\\chi_A(x)$ dan $\\chi_B(f(x))$ sama-sama bernilai $0$ atau $1$. $\\chi_A(x) = 1$ jika dan hanya jika $x \\in A$, jika dan hanya jika $f(x) \\in B$, jika dan hanya jika $\\chi_B(f(x)) = 1$. Dua fungsi bernilai $\\{0, 1\\}$ yang bernilai $1$ di tempat yang sama adalah fungsi yang sama.",
+        "formula": "\\chi_A(x) = \\chi_B(f(x)) \\quad\\text{untuk setiap } x",
+        "formulaCaption": "Jawaban tentang tepung, dibaca sebagai jawaban tentang tual."
+      },
+      {
+        "id": "sec-compare-proofs",
+        "badge": "Perbandingan · Dua Jalan",
+        "title": "Jalan Panjang dan Jalan Pendek",
+        "analogy": "Fikri lebih suka lampu kuning: satu kabel, selesai. Mei Lin lebih suka dua tabung, karena dua tabung menunjukkan mengapa Tabung Endap saja tidak cukup untuk pertanyaan \"tak elok\".",
+        "explanation": "Bukti lewat komplemen memakai bagian pertama proposisi dan teorema bagian komplemen. Ia memperlihatkan bahwa klaim kedua bisa diturunkan dari klaim pertama.\nBukti lewat fungsi karakteristik lebih langsung: $\\chi_A = \\chi_B \\circ f$, dan komposisi fungsi terhitung terhitung. Keduanya sah. Yang pertama memperlihatkan struktur, yang kedua memperlihatkan mekanismenya.",
+        "formula": "\\text{jalan 1: } A, \\overline{A} \\text{ t.t.} \\qquad \\text{jalan 2: } \\chi_A = \\chi_B \\circ f",
+        "formulaCaption": "Dua bukti untuk satu klaim."
+      },
+      {
+        "id": "sec-direction",
+        "badge": "Jebakan · Arah Pewarisan",
+        "title": "Kemudahan Mengalir ke Hulu, Bukan ke Hilir",
+        "analogy": "Seorang pembeli dari Batam berkata, \"Tual nomor tujuh mudah dinilai, jadi tepung mana pun pasti mudah dinilai.\" Atuk Kadir mengerutkan dahi. \"Terbalik. Tepung yang bisa kunilai membuat tual bisa dinilai. Bukan sebaliknya.\"",
+        "explanation": "Proposisi kedua hanya berjalan satu arah. Dari $A \\le_m B$ dan \"$B$ terhitung\" kita boleh menyimpulkan \"$A$ terhitung\". Dari $A \\le_m B$ dan \"$A$ terhitung\" kita tidak boleh menyimpulkan apa-apa tentang $B$.\nContoh: himpunan bilangan genap $E$ terhitung, dan $E \\le_m K_0$, sebab setiap himpunan tercacah terhitung tereduksi ke $K_0$ (dibuktikan di bagian himpunan tercacah lengkap). Padahal $K_0$ tidak terhitung.",
+        "formula": "A \\le_m B,\\; A \\text{ terhitung} \\;\\not\\Rightarrow\\; B \\text{ terhitung}",
+        "formulaCaption": "Soal mudah boleh tereduksi ke soal sulit."
+      },
+      {
+        "id": "sec-contrapositive",
+        "badge": "Akibat · Kesulitan Naik ke Hilir",
+        "title": "Bila Tual Mustahil, Tepung pun Mustahil",
+        "analogy": "Fikri membalik kalimat Atuk. \"Kalau ada soal tual yang tak bisa dijawab siapa pun, berarti soal tepungnya juga tak bisa dijawab siapa pun. Sebab kalau bisa, Rantai Alih akan menjawab soal tual.\"",
+        "explanation": "Catatan tambahan: kontraposisi proposisi kedua. Bila $A \\le_m B$ dan $A$ tidak terhitung, maka $B$ tidak terhitung. Bila $A \\le_m B$ dan $A$ tidak tercacah terhitung, maka $B$ tidak tercacah terhitung.\nInilah kegunaan utama ketereduksian di bagian-bagian berikutnya: untuk membuktikan bahwa sebuah himpunan baru tidak terhitung, cukup reduksikan himpunan yang sudah diketahui tak terhitung, misalnya $K_0$, ke himpunan baru itu.",
+        "formula": "A \\le_m B \\;\\wedge\\; A \\text{ tidak terhitung} \\;\\Longrightarrow\\; B \\text{ tidak terhitung}",
+        "formulaCaption": "Arah yang dipakai untuk membuktikan ketakterputusan."
+      },
+      {
+        "id": "sec-example-k",
+        "badge": "Contoh · K dan K₀",
+        "title": "Satu Tual sebagai Pasangan Tual yang Sama",
+        "analogy": "Ada pertanyaan yang hanya menyangkut satu tual, dan ada pertanyaan yang menyangkut sepasang. Mei Lin menunjukkan bahwa pertanyaan tentang satu tual bisa ditanyakan sebagai pertanyaan tentang pasangan yang kedua anggotanya tual itu sendiri.",
+        "explanation": "Dari bagian ketereduksian: $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$. Fungsi $f(x) = \\langle x, x\\rangle$ terhitung, dan $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$. Jadi $K \\le_m K_0$.\nKarena $K$ tidak terhitung (masalah penghentian), kontraposisi proposisi kedua langsung memberi: $K_0$ tidak terhitung. Ini argumen yang sama dengan di bagian ketereduksian, kini sebagai kasus khusus hukum umum.",
+        "formula": "K \\le_m K_0 \\text{ lewat } x \\mapsto \\langle x, x\\rangle, \\quad K \\text{ tak terhitung} \\Rightarrow K_0 \\text{ tak terhitung}",
+        "formulaCaption": "Hukum umum, dipakai pada contoh yang sudah dikenal."
+      },
+      {
+        "id": "sec-k0-complement",
+        "badge": "Contoh · Komplemen K₀",
+        "title": "Tabung yang Tak Bisa Berdenting untuk Tidak",
+        "analogy": "Bu Rosnah ingin daftar semua tual yang tak elok, dengan hanya Tabung Endap. Mei Lin menggeleng. \"Tabung hanya berdenting untuk elok. Tak ada rangkaian satu pertanyaan yang membuatnya berdenting untuk tak elok.\"",
+        "explanation": "Naskah: komplemen $K_0$ tidak tereduksi banyak-satu ke $K_0$, karena $\\overline{K_0}$ tidak tercacah terhitung (akibat di bagian komplemen).\nAlasannya lengkap: $K_0$ tercacah terhitung. Bila $\\overline{K_0} \\le_m K_0$, bagian pertama proposisi akan membuat $\\overline{K_0}$ tercacah terhitung. Itu mustahil. Jadi tidak ada fungsi terhitung $f$ dengan $x \\in \\overline{K_0} \\iff f(x) \\in K_0$.",
+        "formula": "\\overline{K_0} \\not\\le_m K_0",
+        "formulaCaption": "Jawaban \"tidak\" tak bisa diubah menjadi \"ya\" lewat satu terjemahan."
+      },
+      {
+        "id": "sec-why-no-flip",
+        "badge": "Penjelasan · Mengapa Tak Bisa Membalik",
+        "title": "Rantai Hanya Meneruskan",
+        "analogy": "Fikri mencoba satu akal: \"Bagaimana kalau Rantai Alih memasukkan tepung yang sudah dicampur, supaya tepung elok jadi tak elok dan sebaliknya?\" Mei Lin tersenyum. \"Coba saja. Tapi tabungnya tetap hanya berdenting untuk elok. Kau tak bisa mencampur diam menjadi denting.\"",
+        "explanation": "Mengapa reduksi banyak-satu tak bisa \"membalik\" $K_0$ menjadi komplemennya? Andaikan $f$ mereduksi $\\overline{K_0}$ ke $K_0$. Maka $x \\in \\overline{K_0} \\iff f(x) \\in K_0$. Prosedur yang menghitung $f(x)$ lalu menunggu $\\varphi_e(y)$ berhenti, untuk $f(x) = \\langle e, y\\rangle$, akan berhenti tepat pada anggota $\\overline{K_0}$. Itu membuat $\\overline{K_0}$ tercacah terhitung, yang mustahil.\nJadi bukan karena kita kurang cerdik mencari $f$. Tak ada $f$ yang bisa, karena setiap reduksi ke himpunan tercacah terhitung hanya mewariskan kemampuan berkata \"ya\".",
+        "formula": "\\overline{K_0} \\le_m K_0 \\Rightarrow \\overline{K_0} \\text{ tercacah terhitung} \\;\\text{(mustahil)}",
+        "formulaCaption": "Ketakmungkinan yang lahir dari pewarisan."
+      },
+      {
+        "id": "sec-turing",
+        "badge": "Lanjutan · Ketereduksian Turing",
+        "title": "Cara Ama: Bertanya, Lalu Membalik",
+        "analogy": "Ama tidak mau repot dengan rantai. \"Kalau Atuk ada di meja, aku tanya saja dia: tual ini elok? Kalau dia bilang elok, aku tahu tual itu bukan yang kucari. Kalau dia bilang tak elok, itulah yang kucari.\" Ia bertanya sekali, lalu membalik jawabannya.",
+        "explanation": "Naskah menyebut pengertian yang lebih umum: ketereduksian Turing. Himpunan $A$ tereduksi Turing ke $B$ bila jawaban pertanyaan tentang $A$ dapat ditentukan oleh prosedur terhitung yang boleh mengajukan pertanyaan tentang $B$.\nSecara intuitif, bila kita tahu jawaban pertanyaan tentang $K_0$, kita juga tahu jawaban tentang komplemennya: balik saja. Jadi $\\overline{K_0}$ tereduksi Turing ke $K_0$, walaupun tidak tereduksi banyak-satu.",
+        "formula": "x \\in \\overline{K_0} \\iff \\big(\\text{tanya: } x \\in K_0?\\big) = \\text{tidak}",
+        "formulaCaption": "Satu pertanyaan, jawabannya dibalik.",
+        "image": "/images/sifat-ketereduksian/section-balik.webp",
+        "imageCaption": "Ama di kedai kopinya di ujung pelantar, membalik sebuah cangkir kopi di atas tatakan, sementara di belakangnya lampu kuning Meja Uji menyala di jendela kilang."
+      },
+      {
+        "id": "sec-two-limits",
+        "badge": "Penjelasan · Dua Batasan",
+        "title": "Satu Pertanyaan, Jawaban Apa Adanya",
+        "analogy": "Rantai Alih punya dua aturan ketat. Ia hanya boleh menyerahkan satu sampel tepung ke penguji. Dan ia harus meneruskan jawaban penguji tanpa mengubahnya. Cara Ama melanggar keduanya: ia boleh bertanya sesering ia mau, dan ia boleh membalik jawaban.",
+        "explanation": "Naskah merumuskan perbedaannya: ketereduksian Turing lebih longgar daripada ketereduksian banyak-satu, yang di dalamnya (1) kita hanya boleh mengajukan satu pertanyaan tentang $B$, dan (2) jawaban \"ya\" harus diterjemahkan menjadi \"ya\" untuk pertanyaan tentang $A$, begitu pula \"tidak\" menjadi \"tidak\".\nReduksi banyak-satu $f$ menjalankan dua batasan itu secara otomatis: pertanyaan satu-satunya adalah \"$f(x) \\in B$?\", dan jawabannya langsung menjadi jawaban untuk \"$x \\in A$?\".",
+        "formula": "\\le_m:\\; \\text{satu pertanyaan, jawaban diteruskan} \\qquad \\le_T:\\; \\text{banyak pertanyaan, jawaban diolah}",
+        "formulaCaption": "Lambang ≤_T hanya singkatan di halaman ini."
+      },
+      {
+        "id": "sec-turing-inherit",
+        "badge": "Lanjutan · Yang Masih Diwariskan",
+        "title": "Meja Uji Cukup, Tabung Endap Tidak",
+        "analogy": "Cara Ama bekerja sempurna bila Atuk ada, sebab Atuk selalu menjawab. Saat Atuk ke Pekanbaru, Ama mencoba cara yang sama dengan Tabung Endap. Ia menunggu lonceng untuk membaliknya menjadi \"tak elok\". Untuk tual yang memang tak elok, loncengnya tak pernah berdenting, dan Ama menunggu sampai kopinya dingin.",
+        "explanation": "Naskah: tetap benar bahwa bila $A$ tereduksi Turing ke $B$ dan $B$ terhitung, maka $A$ terhitung. Setiap pertanyaan tentang $B$ dijawab dengan menjalankan prosedur keputusan untuk $B$, yang selalu selesai.\nTetapi, seperti sudah kita lihat, pernyataan serupa untuk ketercacahan terhitung tidak berlaku: $\\overline{K_0}$ tereduksi Turing ke $K_0$ yang tercacah terhitung, padahal $\\overline{K_0}$ tidak tercacah terhitung. Membalik jawaban membutuhkan jawaban \"tidak\", dan prosedur tercacah terhitung tak pernah memberikannya.",
+        "formula": "A \\le_T B,\\; B \\text{ terhitung} \\Rightarrow A \\text{ terhitung}; \\qquad \\overline{K_0} \\le_T K_0 \\text{ tetapi } \\overline{K_0} \\text{ tidak t.t.}",
+        "formulaCaption": "Membalik jawaban butuh penguji yang berani berkata tidak."
+      },
+      {
+        "id": "sec-karp-cook",
+        "badge": "Tautan · Kompleksitas Komputasi",
+        "title": "Sebelum Feri Berangkat",
+        "analogy": "Feri cepat ke Batam berangkat sore. Pembeli yang ikut feri itu tak peduli apakah Rantai Alih kelak selesai; ia peduli apakah rantai itu selesai sebelum feri berangkat. Untuk pembeli seperti itu, mesin yang lambat sama saja dengan tak ada mesin.",
+        "explanation": "Naskah: kedua jenis ketereduksian punya padanan dalam kompleksitas komputasi, dengan syarat tambahan bahwa mesin Turingnya berjalan dalam waktu polinomial. Versi kompleksitas dari ketereduksian banyak-satu dikenal sebagai ketereduksian Karp; versi kompleksitas dari ketereduksian Turing dikenal sebagai ketereduksian Cook.\nBagian ketereduksian juga menyinggung himpunan NP-lengkap, yang didefinisikan dengan reduksi semacam ini.",
+        "formula": "\\le_m + \\text{waktu polinomial} = \\text{Karp} \\qquad \\le_T + \\text{waktu polinomial} = \\text{Cook}",
+        "formulaCaption": "Bab ini tidak mengukur waktu; ia hanya bertanya apakah sebuah prosedur ada."
+      },
+      {
+        "id": "sec-link-rec",
+        "badge": "Tautan · Bab Fungsi Rekursif",
+        "title": "Komposisi yang Sudah Dikenal",
+        "analogy": "Fikri ingat pelajaran tahun lalu tentang mesin yang dirakit dari mesin-mesin kecil. \"Di bengkel, setiap mesin baru dibuat dengan menyambung mesin lama. Rupanya Rantai Alih cuma satu contoh lagi.\"",
+        "explanation": "Bukti-bukti di bagian ini bersandar pada satu fakta dari bab fungsi rekursif: komposisi fungsi terhitung adalah fungsi terhitung. Untuk fungsi total, ini adalah ketertutupan fungsi rekursif primitif dan rekursif terhadap komposisi. Untuk fungsi parsial, seperti $g \\circ f$ di bukti bagian pertama, kita memakai ketertutupan fungsi rekursif parsial terhadap komposisi, dengan perjanjian bahwa $g(f(x))$ tak terdefinisi bila salah satu langkahnya tak terdefinisi.\nKarena $f$ total, satu-satunya kemungkinan tak terdefinisi datang dari $g$, persis seperti yang dibutuhkan bukti.",
+        "formula": "f, g \\text{ terhitung (parsial)} \\Rightarrow g \\circ f \\text{ terhitung (parsial)}",
+        "formulaCaption": "Alat lama, dipakai untuk pekerjaan baru."
+      },
+      {
+        "id": "sec-reflect",
+        "badge": "Renungan · Bedakan Ketiganya",
+        "title": "Tiga Cara Mengalihkan Pertanyaan",
+        "analogy": "Di papan tulis bengkel kini ada tiga kolom. Rantai Alih dengan Meja Uji. Rantai Alih dengan Tabung Endap. Cara Ama. Mei Lin meminta Fikri menulis di bawah setiap kolom: apa yang bisa dijawab, dan apa yang tidak.",
+        "explanation": "Naskah meminta pembaca memikirkan berbagai pengertian ketereduksian yang telah dibahas dan memahami perbedaannya, lalu menegaskan bahwa bab ini hanya memakai ketereduksian banyak-satu.\nRingkasnya: reduksi banyak-satu mewariskan keterhitungan dan ketercacahan terhitung; reduksi satu-satu (bila $f$ injektif) adalah kasus khususnya; reduksi Turing mewariskan keterhitungan, tetapi tidak ketercacahan terhitung.",
+        "formula": "\\le_1 \\;\\subseteq\\; \\le_m \\;\\subseteq\\; \\le_T",
+        "formulaCaption": "Makin longgar ke kanan; setiap reduksi satu-satu adalah reduksi banyak-satu, dan setiap reduksi banyak-satu adalah reduksi Turing."
+      },
+      {
+        "id": "sec-reflexive",
+        "badge": "Tambahan · Praurutan",
+        "title": "Rantai Tanpa Mesin",
+        "analogy": "Fikri iseng bertanya: \"Kalau tepung langsung diletakkan di Meja Uji tanpa lewat mesin, itu rantai juga?\" Mei Lin mengangguk. \"Rantai paling pendek: tak ada mesin sama sekali.\"",
+        "explanation": "Pengayaan, bukan dari naskah. Fungsi identitas terhitung, dan $x \\in A \\iff x \\in A$, jadi $A \\le_m A$. Bersama transitivitas, $\\le_m$ adalah praurutan (refleksif dan transitif). Maka $\\equiv_m$ adalah relasi ekuivalensi.\nBerbeda dari $\\le$ pada bilangan, $\\le_m$ tidak antisimetris: $A \\le_m B$ dan $B \\le_m A$ tidak berarti $A = B$. Misalnya $K$ dan $K_0$ saling tereduksi (bagian himpunan tercacah lengkap) tetapi berbeda.",
+        "formula": "A \\le_m A, \\qquad A \\equiv_m B \\iff A \\le_m B \\wedge B \\le_m A",
+        "formulaCaption": "Urutan yang mengizinkan \"seri\" antara himpunan berbeda."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Himpunan Tercacah Lengkap",
+        "title": "Soal Paling Hilir",
+        "analogy": "Atuk Kadir menatap Selat Air Hitam yang mulai pasang. \"Kalau ada satu penguji di paling hilir yang bisa menerima apa saja dari hulu, dialah raja kilang.\" Mei Lin tersenyum, karena itu persis pertanyaan bagian berikutnya.",
+        "explanation": "Bagian berikutnya mendefinisikan himpunan tercacah terhitung yang lengkap: himpunan tercacah terhitung yang menjadi tujuan reduksi bagi setiap himpunan tercacah terhitung. Transitivitas dari bagian ini dipakai langsung di sana: setelah $K_0$ terbukti lengkap dan $K_0 \\le_m K_1$, setiap himpunan tercacah terhitung tereduksi ke $K_1$ juga.",
+        "formula": "B \\le_m K_0 \\le_m K_1 \\;\\Longrightarrow\\; B \\le_m K_1",
+        "formulaCaption": "Transitivitas, dipakai pada himpunan-himpunan paling sulit."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Rantai Alih di Kilang Selat Air Hitam",
+    "subtitle": "Sebuah cerpen tentang juru uji tepung tua, perakit yang menyambung dua mesin menjadi satu, seorang nenek yang suka membalik pertanyaan, dan tabung kaca yang hanya bisa berkata ya, di kilang sagu Selatpanjang",
+    "setting": "Selatpanjang, Pulau Tebing Tinggi, Kepulauan Meranti, Riau, pada musim tebang sagu: rakit-rakit tual rumbia yang diikat rotan dan didorong galah di Selat Air Hitam, kilang sagu beratap seng di tepi air dengan bak-bak endapan dan para-para jemur, pelantar kayu tempat kedai kopi Ama berdiri di ujungnya, deret ruko tua dan jalan yang ramai sepeda motor, dermaga feri cepat ke Batam, dan sebuah bekas gudang kilang yang menjadi Bengkel Rekursif cabang Selatpanjang, berisi Si Parut berangka kayu nibung dan bergigi kuningan, Si Kering dengan ayakan bambu dan lempeng penjemur, Meja Uji Atuk Kadir dengan lampu kuningnya, Tabung Endap berlonceng kuningan, dan papan tulis yang penuh coretan kapur",
+    "backgroundImage": "/images/sifat-ketereduksian/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Selatpanjang, musim tebang sagu terdengar sebelum terlihat. Pagi-pagi sekali bunyi galah menumbuk dasar selat sudah sampai ke pelantar, lalu muncul rakit-rakit tual dari balik tikungan Selat Air Hitam: batang rumbia yang dipotong sepanjang lengan orang dewasa, diikat rotan berjajar, hanyut pelan menuju kilang-kilang beratap seng. Atuk Kadir sudah duduk di Meja Uji sejak subuh. Empat puluh tahun ia menjadi juru uji tepung di kilang itu. Ia menggosok tepung di antara jari, menciumnya, melarutkannya di gelas, menimbang ampasnya, lalu menyalakan atau memadamkan lampu kuning di mejanya. Lampu menyala berarti elok. Lampu padam berarti tak elok. Ia tak pernah ragu, dan ia tak pernah membiarkan seorang pun menunggu.",
+      "Yang tak bisa dinilai Atuk adalah tual. \"Kulit tual tak bercerita,\" katanya setiap kali pembeli bertanya. \"Tual gemuk bisa kosong patinya. Tual kurus bisa penuh. Bawa tepungnya, baru aku bicara.\" Masalahnya, pembeli dari Batam membeli tual, bukan tepung, dan mereka ingin tahu sebelum membayar. Bu Rosnah, ketua koperasi kilang, sudah lelah menjawab \"tunggu sampai diolah\" setiap pekan. Tual-tual itu diberi nomor dengan cat merah di ujungnya, dan setiap nomor menyimpan satu pertanyaan yang sama: apakah tual ini elok?",
+      "Lim Mei Lin pulang ke Selatpanjang setelah tujuh tahun bekerja sebagai teknisi di pabrik elektronik di Batam. Di bekas gudang kilang yang sudah lama kosong, ia membuka Bengkel Rekursif cabang Selatpanjang, dan mesin pertama yang ia rakit adalah Si Parut. Rangkanya kayu nibung yang tahan air, giginya lempeng kuningan yang ia kikir sendiri, dan ban berjalannya anyaman rotan. Si Parut menerima satu tual bernomor, mengupasnya, memarutnya, memeras parutannya dengan air, lalu mengalirkan santan pati ke bak endapan yang diberi nomor baru. Mei Lin menulis aturannya di papan tulis: tual bernomor x menjadi bak aci bernomor f(x). Si Parut tak pernah mogok. Setiap tual yang masuk pasti keluar sebagai satu bak aci.",
+      "\"Tual elok tepat ketika acinya elok,\" kata Mei Lin kepada Bu Rosnah. \"Kalau Ibu bisa menjawab pertanyaan tentang aci, Ibu bisa menjawab pertanyaan tentang tual. Tak perlu menebak kulitnya.\" Bu Rosnah mengangguk, lalu bertanya hal yang paling wajar: \"Siapa yang menilai acinya?\" Mei Lin terdiam. Atuk Kadir menilai tepung kering, bukan aci basah. Aci basah masih berbau, masih berair, dan Atuk menolak menyentuhnya. \"Itu bukan pekerjaanku,\" katanya. \"Keringkan dulu.\"",
+      "Fikri, cucu Atuk yang duduk di kelas dua SMK jurusan mesin, mengambil pekerjaan itu. Dalam tiga minggu ia merakit Si Kering: lempeng penjemur dari seng yang dipanaskan bara tempurung, ayakan bambu yang digoyang engkol, dan corong yang menuang tepung ke karung kecil bernomor. Ia menulis aturannya di bawah aturan Mei Lin: bak aci bernomor y menjadi karung tepung bernomor g(y). Aci elok tepat ketika tepungnya elok. Si Kering pun tak pernah mogok. Kadang ia menuang dua bak aci ke satu karung, bila Fikri tahu keduanya sama-sama elok atau sama-sama tak elok, tetapi setiap bak pasti berakhir di sebuah karung.",
+      "Pada malam yang hujan, Mei Lin menyambung ujung ban berjalan Si Parut ke mulut corong Si Kering. Ia menamai rangkaian itu Rantai Alih. Tual masuk di ujung kiri, karung tepung keluar di ujung kanan. Fikri menulis tiga baris di buku catatannya. Tual elok tepat ketika acinya elok. Aci elok tepat ketika tepungnya elok. Maka tual elok tepat ketika tepungnya elok. Di papan tulis, Mei Lin menulis versi yang lebih pendek: A ≤ₘ B dan B ≤ₘ C, maka A ≤ₘ C, dan mesinnya adalah g ∘ f, yaitu Si Kering sesudah Si Parut. Atuk, yang mampir membawa senter, membaca papan itu lama sekali. \"Jadi selama ini,\" katanya, \"aku menguji tual juga.\"",
+      "Rantai Alih dipindahkan ke samping Meja Uji. Pagi berikutnya, seorang pembeli dari Batam menunjuk tual bercat nomor dua puluh tiga. Tual itu masuk ke Si Parut, keluar sebagai aci, masuk ke Si Kering, keluar sebagai sekarung kecil tepung, dan tepung itu jatuh ke tangan Atuk. Atuk menggosoknya, menciumnya, melarutkannya, lalu menyalakan lampu kuning. Pembeli itu membayar tual dua puluh tiga dan tiga tual lain dari rakit yang sama, setelah lampu yang sama menyala tiga kali lagi. Bu Rosnah mencatat di bukunya bahwa untuk pertama kalinya, pertanyaan tentang tual dijawab tanpa menebak. Yang menjawab tetap Atuk, dan Atuk tetap hanya menilai tepung.",
+      "Pekan berikutnya Atuk harus berobat ke Pekanbaru, dan Meja Uji kosong. Fikri tak mau kilang berhenti. Ia membuat Tabung Endap: tabung kaca setinggi lengan, berisi air sumur yang sudah disaring, dengan lonceng kuningan kecil yang tergantung pada pelampung di dasarnya. Sesendok tepung dimasukkan dari atas. Bila tepungnya elok, pati putih pelan-pelan turun, mengendap rapi, mengangkat pelampung, dan lonceng berdenting. Bila tak elok, airnya tetap keruh, pelampung tak bergerak, dan lonceng diam. Tak ada yang tahu berapa lama harus menunggu. Kadang lonceng berdenting setelah sepuluh menit, kadang setelah semalam, dan untuk tepung yang tak elok, ia tak berdenting sama sekali.",
+      "\"Tanpa Atuk, bisakah tual masih diuji?\" tanya Bu Rosnah. Fikri memasang Tabung Endap di ujung Rantai Alih. Tual masuk, tepung keluar, sesendok jatuh ke tabung. Lonceng berdenting tepat ketika tualnya elok. \"Kalau tualnya tak elok?\" Fikri mengangkat bahu. \"Loncengnya diam, Bu. Sama seperti untuk tepung. Rantai Alih tak bisa membuat tabung lebih pintar daripada tabung itu sendiri. Tapi ia juga tak membuatnya lebih bodoh.\" Mei Lin menulis di papan: bila B adalah domain sebuah prosedur yang mungkin tak berhenti, maka A adalah domain prosedur yang sama sesudah f. Himpunan tual elok tercacah terhitung, karena himpunan tepung elok tercacah terhitung.",
+      "Ama, nenek Mei Lin, berjualan kopi di ujung pelantar sejak sebelum Mei lahir. Ia jarang bicara bahasa Indonesia; ia bicara Hokkien kepada cucunya dan Melayu kepada pembeli. Sore itu ia datang ke bengkel membawa termos dan satu pertanyaan, dan Mei Lin menerjemahkannya untuk Fikri. \"Ama tanya: kalau yang dicari tual yang tak elok, untuk dijual murah ke peternak, mesinnya harus dirakit lagi?\" Fikri berpikir sebentar, lalu tertawa. \"Tidak, Ama. Tual tak elok tepat ketika tepungnya tak elok. Rantainya sama persis.\" Mei Lin menulis di papan: f yang sama mereduksi komplemen A ke komplemen B.",
+      "\"Bagus,\" kata Ama lewat Mei. \"Sekarang pasang tabungmu untuk yang tak elok.\" Fikri membuka mulut, lalu menutupnya lagi. Tabung Endap hanya berdenting untuk tepung elok. Untuk tepung tak elok, ia diam, dan diam itu tak bisa dibedakan dari belum berdenting. Mei Lin menjelaskan pelan-pelan: tak ada rangkaian satu pertanyaan yang bisa membuat tabung itu berdenting untuk tak elok. Untuk himpunan berhenti di kuliahnya dulu, persis begitu: komplemen K₀ tidak tercacah terhitung, jadi tidak tereduksi banyak-satu ke K₀. \"Sebuah rantai hanya meneruskan jawaban,\" katanya. \"Ia tak bisa mengubah diam menjadi suara.\"",
+      "Atuk Kadir pulang dari Pekanbaru pada hari Kamis, dan Meja Uji menyala lagi. Ama datang membawa kopi dan cara yang sama sekali lain. \"Aku tak perlu rantaimu,\" katanya kepada Mei dalam Hokkien. \"Aku tanya Atuk: tual ini elok? Kalau dia bilang elok, bukan itu yang kucari. Kalau dia bilang tak elok, itulah yang kucari.\" Ia bertanya sekali, lalu membalik jawabannya. Kadang ia bertanya dua tiga kali tentang tual yang berbeda sebelum memutuskan satu rakit. Mei Lin tersenyum dan menulis satu kata di sudut papan: Turing. \"Cara Ama lebih longgar. Boleh bertanya berkali-kali, boleh membalik. Kalau Atuk selalu menjawab, cara Ama selalu berhasil.\"",
+      "\"Kalau Atuk pergi lagi?\" tanya Fikri. Mei Lin menunjuk Tabung Endap. Pekan lalu Ama sudah mencoba caranya dengan tabung itu. Ia menunggu denting untuk dibalik menjadi tak elok, dan untuk tual yang memang tak elok, lonceng tak pernah berdenting. Ama menunggu sampai kopinya dingin, sampai feri sore ke Batam berangkat, sampai lampu-lampu ruko menyala. \"Membalik jawaban butuh penguji yang berani berkata tidak,\" kata Mei. Di papan ia menulis dua baris. Bila B terhitung, cara Ama mewariskan keterhitungan. Bila B hanya tercacah terhitung, cara Ama tak mewariskan apa-apa.",
+      "Malam itu Fikri membalik kalimat-kalimat di papan, seperti kebiasaannya. \"Kalau ada soal tual yang tak bisa dijawab siapa pun,\" katanya, \"berarti soal tepungnya juga tak bisa dijawab siapa pun. Sebab kalau bisa, Rantai Alih akan menjawab soal tual.\" Atuk tertawa sampai terbatuk. \"Jadi tepung itu sekurang-kurangnya sama susahnya dengan tual. Aku sudah tahu itu sejak muda.\" Mei Lin menulis kalimat terakhir hari itu: bila A ≤ₘ B dan A tak terhitung, maka B tak terhitung. Lalu, di bawahnya, sebuah pertanyaan untuk esok: adakah satu soal di paling hilir yang menerima semua soal dari hulu?",
+      "Subuh berikutnya rakit-rakit tual muncul lagi dari tikungan Selat Air Hitam, dan galah menumbuk dasar selat seperti biasa. Di bengkel, Rantai Alih berdengung pelan, Meja Uji menyala dan padam, dan Tabung Endap berdiri di sudut menunggu tugasnya. Fikri, yang tak tidur, melihat ke luar jendela. Dalam kabut, rakit-rakit itu tampak seperti tak pernah berhenti: dari hulu ke hilir, terus ke muara, terus ke laut yang mulai pucat, dan ia membayangkan rakit terakhir hanyut sampai ke laut bintang, membawa pertanyaan ke hilir dan memulangkan jawabannya ke hulu tanpa mengubah satu huruf pun."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/sifat-ketereduksian/cerpen-intermezzo-1.webp",
+        "caption": "Malam hujan di Bengkel Rekursif cabang Selatpanjang: Mei Lin menyambung ban berjalan Si Parut ke corong Si Kering, Fikri memegang buku catatan, dan Atuk Kadir berdiri di ambang pintu dengan senter.",
+        "quote": "Jadi selama ini, aku menguji tual juga."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/sifat-ketereduksian/cerpen-intermezzo-2.webp",
+        "caption": "Ama di depan Meja Uji yang menyala lagi, membalik sebuah cangkir kopi di atas tatakan, sementara Tabung Endap berdiri diam di sudut dengan air yang masih keruh.",
+        "quote": "Aku tanya sekali, lalu kubalik jawabannya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tual bernomor yang isinya tak terlihat",
+        "texConcept": "Bilangan $x$ yang keanggotaannya dalam $A$ ditanyakan",
+        "formula": "x \\in A\\,?",
+        "explanation": "Pertanyaan \"apakah tual ini elok?\" adalah pertanyaan keanggotaan $x \\in A$, dengan $A$ himpunan nomor tual yang elok."
+      },
+      {
+        "storyElement": "Meja Uji Atuk Kadir yang selalu menyalakan atau memadamkan lampu",
+        "texConcept": "Himpunan terhitung dan fungsi karakteristiknya",
+        "formula": "\\chi_C(z) \\in \\{0, 1\\}",
+        "explanation": "Atuk selalu menjawab, tak pernah membiarkan orang menunggu. Itulah prosedur keputusan: fungsi karakteristik yang terhitung dan total."
+      },
+      {
+        "storyElement": "Si Parut: tual bernomor x menjadi bak aci bernomor f(x)",
+        "texConcept": "Reduksi banyak-satu $f$ dari $A$ ke $B$",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "explanation": "Si Parut terhitung (mesin yang mengikuti aturan tetap), total (tak pernah mogok), dan menjaga jawaban: tual elok tepat ketika acinya elok."
+      },
+      {
+        "storyElement": "Si Kering: bak aci bernomor y menjadi karung tepung bernomor g(y)",
+        "texConcept": "Reduksi banyak-satu $g$ dari $B$ ke $C$",
+        "formula": "y \\in B \\iff g(y) \\in C",
+        "explanation": "Reduksi kedua, dari soal aci ke soal tepung."
+      },
+      {
+        "storyElement": "Si Kering kadang menuang dua bak ke satu karung",
+        "texConcept": "Reduksi tak harus injektif",
+        "formula": "f(x_1) = f(x_2) \\text{ diperbolehkan}",
+        "explanation": "Banyak masukan boleh dikirim ke satu keluaran asalkan semuanya sepakat tentang keanggotaan. Itulah makna \"banyak-satu\"."
+      },
+      {
+        "storyElement": "Mesin parut murah yang kadang mogok, yang ditolak Mei Lin",
+        "texConcept": "Reduksi harus total",
+        "formula": "f(x)\\downarrow \\text{ untuk setiap } x",
+        "explanation": "Bila penerjemahnya boleh macet, kita tak bisa membedakan \"macet\" dari \"bukan anggota\", dan pewarisan keterhitungan gagal."
+      },
+      {
+        "storyElement": "Usul Fikri mengirim semua tual ke satu karung tepung elok",
+        "texConcept": "Syarat \"jika dan hanya jika\" punya dua arah",
+        "formula": "x \\notin A \\Rightarrow f(x) \\notin B",
+        "explanation": "Fungsi konstan ke satu anggota $B$ mengantar anggota dengan benar, tetapi juga mengantar bukan anggota ke anggota. Itu bukan reduksi."
+      },
+      {
+        "storyElement": "Rantai Alih: ban Si Parut disambung ke corong Si Kering",
+        "texConcept": "Komposisi $g \\circ f$",
+        "formula": "(g \\circ f)(x) = g(f(x))",
+        "explanation": "Jalankan $f$ lebih dulu, lalu $g$ pada hasilnya. Komposisi dua fungsi terhitung total adalah fungsi terhitung total."
+      },
+      {
+        "storyElement": "Tiga baris di buku catatan Fikri",
+        "texConcept": "Bukti transitivitas",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C",
+        "explanation": "Dua \"tepat ketika\" disambung menjadi satu: $A \\le_m B$ dan $B \\le_m C$ memberi $A \\le_m C$."
+      },
+      {
+        "storyElement": "\"Jadi selama ini, aku menguji tual juga\"",
+        "texConcept": "Pewarisan keterhitungan",
+        "formula": "C \\text{ terhitung},\\; A \\le_m C \\Rightarrow A \\text{ terhitung}",
+        "explanation": "Penguji untuk soal di hilir, digabung dengan rantai reduksi, menjadi penguji untuk soal di hulu."
+      },
+      {
+        "storyElement": "Lampu kuning Atuk yang menyala untuk tual nomor dua puluh tiga",
+        "texConcept": "Fungsi karakteristik lewat komposisi",
+        "formula": "\\chi_A = \\chi_C \\circ (g \\circ f)",
+        "explanation": "Lampu untuk tepung, dipasang di ujung rantai, menjadi lampu untuk tual. Inilah bukti alternatif naskah, $\\chi_A = \\chi_B \\circ f$."
+      },
+      {
+        "storyElement": "Tabung Endap yang hanya berdenting untuk tepung elok",
+        "texConcept": "Himpunan tercacah terhitung sebagai domain fungsi terhitung parsial",
+        "formula": "C = \\{z \\mid h(z)\\downarrow\\}",
+        "explanation": "Denting berarti prosedurnya berhenti; air keruh yang tak pernah mengendap berarti prosedurnya berjalan selamanya."
+      },
+      {
+        "storyElement": "Tak ada yang tahu berapa lama harus menunggu denting",
+        "texConcept": "Tak ada batas waktu yang terhitung",
+        "explanation": "Prosedur tercacah terhitung bisa berhenti setelah langkah yang sangat banyak; menunggu tak pernah membuktikan \"tidak\"."
+      },
+      {
+        "storyElement": "Tabung Endap dipasang di ujung Rantai Alih",
+        "texConcept": "Bukti bagian pertama: $A$ adalah domain komposisi",
+        "formula": "x \\in A \\iff h(g(f(x)))\\downarrow",
+        "explanation": "Himpunan tual elok tercacah terhitung, karena ia domain dari prosedur tabung sesudah rantai."
+      },
+      {
+        "storyElement": "\"Rantai Alih tak membuat tabung lebih pintar, tapi juga tak lebih bodoh\"",
+        "texConcept": "Reduksi mewariskan sifat, tidak menambahnya",
+        "explanation": "Lewat reduksi, $A$ mewarisi persis kemudahan yang dimiliki $B$: tercacah terhitung tetap tercacah terhitung, terhitung tetap terhitung."
+      },
+      {
+        "storyElement": "Ama mencari tual yang tak elok dengan rantai yang sama",
+        "texConcept": "Latihan: $f$ juga mereduksi $\\overline{A}$ ke $\\overline{B}$",
+        "formula": "x \\in \\overline{A} \\iff f(x) \\in \\overline{B}",
+        "explanation": "Ingkari kedua sisi \"jika dan hanya jika\"; reduksinya tetap sama."
+      },
+      {
+        "storyElement": "Meja Uji = dua tabung, satu untuk elok dan satu untuk tak elok",
+        "texConcept": "Teorema: terhitung jika dan hanya jika $A$ dan $\\overline{A}$ tercacah terhitung",
+        "formula": "A \\text{ terhitung} \\iff A, \\overline{A} \\text{ tercacah terhitung}",
+        "explanation": "Dipakai di bukti naskah untuk klaim kedua: $B$ terhitung memberi $B$ dan $\\overline{B}$ tercacah terhitung, lalu $A$ dan $\\overline{A}$ juga."
+      },
+      {
+        "storyElement": "\"Pasang tabungmu untuk yang tak elok\" yang tak bisa dipenuhi",
+        "texConcept": "Komplemen $K_0$ tidak tereduksi banyak-satu ke $K_0$",
+        "formula": "\\overline{K_0} \\not\\le_m K_0",
+        "explanation": "$\\overline{K_0}$ tidak tercacah terhitung, sedangkan apa pun yang tereduksi ke $K_0$ tercacah terhitung."
+      },
+      {
+        "storyElement": "Cara Ama: bertanya kepada Atuk lalu membalik jawabannya",
+        "texConcept": "Ketereduksian Turing",
+        "explanation": "Boleh bertanya tentang $B$ lebih dari sekali dan boleh mengolah jawabannya, termasuk membalik \"ya\" menjadi \"tidak\"."
+      },
+      {
+        "storyElement": "Ama menunggu sampai kopinya dingin",
+        "texConcept": "Reduksi Turing tidak mewariskan ketercacahan terhitung",
+        "explanation": "$\\overline{K_0}$ tereduksi Turing ke $K_0$, tetapi tidak tercacah terhitung: membalik membutuhkan jawaban \"tidak\", dan prosedur tercacah terhitung tak memberikannya."
+      },
+      {
+        "storyElement": "Feri sore ke Batam yang tak menunggu",
+        "texConcept": "Ketereduksian Karp dan Cook",
+        "explanation": "Bila waktu diukur dan dibatasi polinomial, reduksi banyak-satu menjadi reduksi Karp dan reduksi Turing menjadi reduksi Cook."
+      },
+      {
+        "storyElement": "Fikri membalik kalimat: soal tual mustahil, maka soal tepung mustahil",
+        "texConcept": "Kontraposisi proposisi pewarisan",
+        "formula": "A \\le_m B,\\; A \\text{ tak terhitung} \\Rightarrow B \\text{ tak terhitung}",
+        "explanation": "Cara reduksi dipakai untuk membuktikan bahwa sebuah himpunan tidak terhitung."
+      },
+      {
+        "storyElement": "\"Adakah satu soal di paling hilir yang menerima semua soal dari hulu?\"",
+        "texConcept": "Himpunan tercacah terhitung lengkap (bagian berikutnya)",
+        "explanation": "Pertanyaan yang dijawab bagian berikutnya: $K$, $K_0$, dan $K_1$ menjadi tujuan reduksi bagi setiap himpunan tercacah terhitung."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Uli si Ulat Sagu dan Pesan Berantai",
+    "subtitle": "Dongeng ceria tentang ulat sagu kecil yang ingin tahu apakah kue di seberang sudah matang, tupai yang menukar pertanyaan, dan enggang yang bisa melihat dari atas",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Uli Ingin Tahu",
+        "text": "Di kebun rumbia di tepi selat, hiduplah Uli, ulat sagu kecil yang gemuk dan suka bertanya. Hari ini Nek Kura-kura membakar kue sagu di seberang kebun. Harumnya sampai ke mana-mana! \"Apakah kue Nek Kura-kura sudah matang?\" tanya Uli. Tapi Uli kecil sekali. Ia tak bisa melihat dapur Nek Kura-kura dari batang rumbianya. Daun-daun rumbia terlalu tinggi dan terlalu rapat.",
+        "image": "/images/sifat-ketereduksian/fabel-1.webp",
+        "parentTip": "Ada pertanyaan yang tak bisa kita jawab sendiri. Tanyakan kepada anak: kalau kamu tak bisa melihat sesuatu, siapa yang bisa kamu mintai tolong?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kak Tupai Menukar Pertanyaan",
+        "text": "Kak Tupai melompat lewat. \"Aku juga tak bisa melihat dapurnya,\" kata Kak Tupai. \"Tapi aku tahu satu hal. Kalau kue Nek Kura-kura sudah matang, asap dari tungkunya berganti jadi putih dan harum. Kalau belum matang, asapnya masih kelabu.\" Jadi pertanyaan Uli berubah! Bukan lagi \"apakah kuenya matang?\", tapi \"apakah asapnya putih?\" Jawabannya pasti sama.",
+        "image": "/images/sifat-ketereduksian/fabel-2.webp",
+        "parentTip": "Pertanyaan bisa ditukar dengan pertanyaan lain yang jawabannya selalu sama. Ajak anak mencari contoh: kalau lampu kamar menyala, apakah ada orang di dalam?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pak Enggang Melihat dari Atas",
+        "text": "Tapi asap pun tak terlihat dari bawah. Kak Tupai lalu memanggil Pak Enggang, burung besar berparuh tanduk yang terbang tinggi di atas pucuk rumbia. \"Pak Enggang, apakah asap di seberang putih?\" Pak Enggang mengepak, wus, wus, naik tinggi sekali, lalu melihat ke bawah. \"Putih!\" serunya. \"Putih dan harum!\"",
+        "image": "/images/sifat-ketereduksian/fabel-3.webp",
+        "parentTip": "Uli bertanya kepada Kak Tupai, Kak Tupai bertanya kepada Pak Enggang. Pesan bisa berantai! Mainkan bisik berantai bersama anak, dan perhatikan apakah pesannya tetap sama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jawaban Pulang Tanpa Berubah",
+        "text": "Jawaban Pak Enggang turun ke Kak Tupai, lalu ke Uli. \"Asapnya putih, berarti kuenya matang!\" kata Kak Tupai. Uli melompat-lompat gembira. Besoknya, Uli bertanya lagi: \"Apakah kue hari ini BELUM matang?\" Kak Tupai tersenyum. \"Gampang. Tanyakan saja apakah asapnya BELUM putih.\" Jalannya sama, dan jawabannya tetap jujur.",
+        "image": "/images/sifat-ketereduksian/fabel-4.webp",
+        "parentTip": "Jawaban yang benar harus pulang tanpa diubah: ya tetap ya, tidak tetap tidak. Tanyakan kepada anak: apa jadinya kalau Kak Tupai salah menyampaikan?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pesta Kue Sagu",
+        "text": "Uli, Kak Tupai, dan Pak Enggang datang ke dapur Nek Kura-kura. Kuenya hangat dan manis. \"Bagaimana kalian tahu kuenya sudah matang?\" tanya Nek Kura-kura. Uli menjawab dengan bangga: \"Aku bertanya kepada Kak Tupai, Kak Tupai bertanya kepada Pak Enggang, dan jawabannya pulang kepadaku!\" Semua tertawa dan makan kue bersama sampai senja.",
+        "image": "/images/sifat-ketereduksian/fabel-5.webp",
+        "parentTip": "Bekerja sama membuat pertanyaan yang sulit menjadi bisa dijawab. Ajak anak bercerita tentang saat ia dibantu teman untuk mengetahui sesuatu."
+      }
+    ],
+    "moral": "Pertanyaan yang tak bisa kita jawab sendiri bisa ditukar dengan pertanyaan lain yang jawabannya selalu sama, lalu diteruskan kepada teman yang bisa menjawabnya. Asalkan setiap teman menyampaikan jawaban dengan jujur, jawaban itu pulang kepada kita tanpa berubah."
+  },
+  "poem": {
+    "title": "Syair Rakit Tual",
+    "subtitle": "Sepuluh bait syair Melayu tentang tual yang tak bercerita, mesin yang mengalihkan pertanyaan, rantai dua mesin, tabung yang hanya bisa berkata ya, dan nenek yang membalik jawaban, dari kilang sagu Selatpanjang",
+    "image": "/images/sifat-ketereduksian/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Rakit tual hanyut di selat,",
+          "galah menumbuk dasar yang pekat,",
+          "kulit tual diam tersekat,",
+          "isinya elok siapa yang lihat?"
+        ]
+      },
+      {
+        "lines": [
+          "Atuk menguji tepung di meja,",
+          "digosok, dicium, dilarut saja,",
+          "lampu kuning menyala belaka,",
+          "elok atau tidak, tak pernah lupa."
+        ]
+      },
+      {
+        "lines": [
+          "Si Parut datang bergigi kuningan,",
+          "tual dikupas, diparut perlahan,",
+          "tual yang elok, aci pun elokan,",
+          "pertanyaan beralih, jawaban dipertahankan."
+        ]
+      },
+      {
+        "lines": [
+          "Si Kering menjemur aci yang basah,",
+          "diayak bambu, tepung pun pecah,",
+          "aci yang elok, tepung tak salah,",
+          "satu lagi jembatan, jawaban tak berubah."
+        ]
+      },
+      {
+        "lines": [
+          "Disambung ban ke mulut corong,",
+          "tual ke tepung tanpa menolong,",
+          "dua \"tepat ketika\" jadi satu lorong,",
+          "A ke B ke C, rantai tak bolong."
+        ]
+      },
+      {
+        "lines": [
+          "Atuk tertawa membaca papan,",
+          "\"Rupanya tual pun kuuji, Tuan,\"",
+          "penguji hilir jadi penguji hulu,",
+          "mudah di bawah, mudah di hulu."
+        ]
+      },
+      {
+        "lines": [
+          "Tabung endap hanya berdenting,",
+          "bila tepungnya elok dan bening,",
+          "yang tak elok keruh dan hening,",
+          "diam selamanya, tak ada genting."
+        ]
+      },
+      {
+        "lines": [
+          "Rantai yang sama untuk yang tak elok,",
+          "ingkari dua sisi, tak perlu berbelok,",
+          "tetapi tabung tak bisa dibujuk,",
+          "diam tak bisa diubah jadi suara yang cocok."
+        ]
+      },
+      {
+        "lines": [
+          "Ama bertanya lalu membalik,",
+          "berkali-kali bertanya pun baik,",
+          "bila Atuk ada, jawaban pun naik,",
+          "bila hanya tabung, menunggu tak berbalik."
+        ]
+      },
+      {
+        "lines": [
+          "Subuh tiba di Selat Air Hitam,",
+          "rakit hanyut ke laut yang kelam,",
+          "pertanyaan ke hilir, jawaban ke diam,",
+          "pulang ke hulu tak berubah semalam."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk syair Melayu yang hidup di Riau dan Kepulauan Riau: bait empat baris dengan rima akhir yang diusahakan sama, dibacakan dengan lagu yang tenang seperti orang bercerita. Rimanya dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: tual yang isinya tak terlihat sebagai pertanyaan $x \\in A$; Meja Uji Atuk sebagai prosedur keputusan yang selalu menjawab; Si Parut sebagai reduksi $f$ dengan $x \\in A \\iff f(x) \\in B$; Si Kering sebagai reduksi $g$; Rantai Alih sebagai komposisi $g \\circ f$ yang membuktikan transitivitas; pewarisan keterhitungan dari hilir ke hulu; Tabung Endap sebagai himpunan tercacah terhitung, domain fungsi terhitung parsial; rantai yang sama untuk komplemen, dan ketakmungkinan $\\overline{K_0} \\le_m K_0$; cara Ama sebagai ketereduksian Turing yang mewariskan keterhitungan tetapi tidak ketercacahan terhitung; dan penutup tentang jawaban yang pulang tanpa berubah."
+  },
+  "verse": {
+    "surahTitle": "Rantai yang Jujur",
+    "subtitle": "Sembilan ayat alegoris tentang pertanyaan yang dialihkan, rantai yang disambung, kemudahan yang mengalir ke hulu, dan diam yang tak bisa dibalik",
+    "invocation": "Dengan kesabaran penguji yang tak pernah membiarkan orang menunggu, dan kejujuran mesin yang meneruskan jawaban tanpa mengubahnya sedikit pun.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah tual yang hanyut di selat. Kulitnya tidak bercerita, dan orang yang menebak isinya dari kulit akan tertipu oleh yang gemuk dan meremehkan yang kurus.",
+        "gloss": "Pertanyaan $x \\in A$ mungkin tak bisa dijawab langsung."
+      },
+      {
+        "number": 2,
+        "text": "Maka ubahlah tual menjadi tepung dengan cara yang tetap, yang tak pernah mogok dan tak pernah menipu, sehingga yang elok tetap elok dan yang tak elok tetap tak elok.",
+        "gloss": "Reduksi banyak-satu: $f$ terhitung, total, dan $x \\in A \\iff f(x) \\in B$."
+      },
+      {
+        "number": 3,
+        "text": "Dan bila sebuah cara membawa tual kepada aci, dan cara lain membawa aci kepada tepung, sambungkanlah keduanya, niscaya engkau mendapat satu cara yang membawa tual kepada tepung.",
+        "gloss": "Transitivitas: $A \\le_m B$ dan $B \\le_m C$ memberi $A \\le_m C$ lewat $g \\circ f$."
+      },
+      {
+        "number": 4,
+        "text": "Siapa yang mampu menilai di hilir, ia mampu menilai di hulu, asalkan ia mau menunggu rantai itu bekerja. Kemudahan mengalir melawan arah rakit.",
+        "gloss": "Bila $B$ terhitung dan $A \\le_m B$, maka $A$ terhitung; $\\chi_A = \\chi_B \\circ f$."
+      },
+      {
+        "number": 5,
+        "text": "Ada penguji yang hanya mampu berkata ya. Ia berdenting bagi yang elok dan diam bagi yang lain, dan diamnya tak dapat dibedakan dari penantian yang belum selesai.",
+        "gloss": "Himpunan tercacah terhitung: domain fungsi terhitung parsial; ia berhenti pada anggota dan berjalan selamanya pada bukan anggota."
+      },
+      {
+        "number": 6,
+        "text": "Pasanglah penguji itu di ujung rantai, maka ia berdenting bagi tual yang elok. Rantai tidak menambah kepandaiannya, dan tidak pula menguranginya.",
+        "gloss": "Bila $B$ domain $g$, maka $A$ domain $g \\circ f$: $x \\in A \\iff g(f(x))\\downarrow$."
+      },
+      {
+        "number": 7,
+        "text": "Rantai yang membawa yang elok kepada yang elok, membawa pula yang tak elok kepada yang tak elok. Tetapi rantai tidak dapat mengubah diam menjadi denting.",
+        "gloss": "$f$ juga mereduksi $\\overline{A}$ ke $\\overline{B}$; tetapi $\\overline{K_0} \\not\\le_m K_0$."
+      },
+      {
+        "number": 8,
+        "text": "Orang yang boleh bertanya berkali-kali dan membalik jawaban lebih leluasa daripada rantai. Ia berhasil bila penjawabnya selalu menjawab, dan sia-sia bila penjawabnya hanya mampu berkata ya.",
+        "gloss": "Ketereduksian Turing mewariskan keterhitungan, tetapi tidak ketercacahan terhitung."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila sebuah pertanyaan di hulu tak terjawab oleh siapa pun, ketahuilah bahwa pertanyaan di hilir pun tak terjawab, sebab penjawab hilir akan menjadi penjawab hulu.",
+        "gloss": "Kontraposisi: $A \\le_m B$ dan $A$ tak terhitung memberi $B$ tak terhitung."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati dalam sebuah reduksi. Kita tidak menjawab pertanyaan itu sendiri; kita hanya menunjukkan bahwa ia bisa diubah menjadi pertanyaan lain tanpa mengubah jawabannya. Dari situ lahir sebuah urutan: yang di hulu tak lebih sulit daripada yang di hilir. Urutan itu bisa disambung, dan kemudahan apa pun di hilir mengalir ke hulu. Tetapi rantai yang jujur juga punya batas. Ia hanya meneruskan, tak pernah membalik. Membalik adalah hak orang yang punya penjawab yang berani berkata tidak, dan tidak semua penjawab seberani itu."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa yang Diwariskan oleh Sebuah Reduksi?",
+    "setting": "Di kedai kopi Ama di ujung pelantar Selatpanjang pada sore hari, ketika rakit-rakit tual terakhir ditambatkan di depan kilang, bunyi Si Parut terdengar dari bekas gudang di seberang, dan feri cepat ke Batam bersiap berangkat",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah rakit tual di depan kilang itu. Engkau ingin tahu apakah sebatang tual elok, tetapi tak bisa melihat isinya. Yang bisa diuji hanyalah tepungnya. Bila ada mesin yang selalu mengubah tual menjadi tepung, dan tual elok tepat ketika tepungnya elok, apa yang engkau peroleh?",
+        "choices": [
+          {
+            "label": "Pertanyaan tentang tual bisa diganti dengan pertanyaan tentang tepungnya, dan jawabannya sama.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah reduksi banyak-satu: $f$ terhitung dengan $x \\in A \\iff f(x) \\in B$, ditulis $A \\le_m B$."
+          },
+          {
+            "label": "Aku memperoleh tepung, tetapi belum tahu apa-apa tentang tualnya.",
+            "nextId": "t2",
+            "insight": "Engkau tahu lebih dari itu. Karena tual elok tepat ketika tepungnya elok, jawaban tentang tepung adalah jawaban tentang tual. Itulah inti $A \\le_m B$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata bahwa lambang $A \\le_m B$ mengisyaratkan sesuatu tentang kesulitan. Menurutmu, mana yang lebih sulit, soal tual atau soal tepung?",
+        "choices": [
+          {
+            "label": "Soal tual tidak lebih sulit daripada soal tepung, sebab siapa yang bisa menjawab soal tepung bisa menjawab soal tual.",
+            "nextId": "t3",
+            "insight": "Benar. $A \\le_m B$ dibaca: $A$ tidak lebih sulit daripada $B$, dan $B$ sama sulit atau lebih sulit daripada $A$."
+          },
+          {
+            "label": "Soal tual lebih sulit, karena isinya tak terlihat.",
+            "nextId": "t3",
+            "insight": "Tak terlihat langsung bukan berarti lebih sulit. Dengan mesin itu, setiap penjawab soal tepung menjadi penjawab soal tual. Jadi soal tual tidak lebih sulit."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kini andaikan ada dua mesin: Si Parut mengubah tual menjadi aci, dan Si Kering mengubah aci menjadi tepung. Tual elok tepat ketika acinya elok, aci elok tepat ketika tepungnya elok. Apakah ada reduksi dari soal tual ke soal tepung?",
+        "choices": [
+          {
+            "label": "Ada: jalankan Si Parut lalu Si Kering. Komposisinya, $g \\circ f$, adalah reduksinya.",
+            "nextId": "t4",
+            "insight": "Tepat. $x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C$. Itulah bukti transitivitas $\\le_m$."
+          },
+          {
+            "label": "Belum tentu, karena kita perlu mesin baru yang langsung dari tual ke tepung.",
+            "nextId": "t4",
+            "insight": "Mesin baru itu sudah ada: sambungan keduanya. $g \\circ f$ terhitung, dan $x \\in A \\iff g(f(x)) \\in C$. Tak perlu merakit dari nol."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Untuk menjadi reduksi, $g \\circ f$ harus terhitung. Mengapa kita yakin ia terhitung?",
+        "choices": [
+          {
+            "label": "Karena komposisi fungsi terhitung selalu terhitung: hitung $f(x)$, lalu jalankan $g$ pada hasilnya.",
+            "nextId": "t5",
+            "insight": "Benar. Dan karena $f$ dan $g$ total, $g(f(x))$ selalu terdefinisi."
+          },
+          {
+            "label": "Karena kita bisa melihat bahwa ia selalu memberi jawaban yang benar.",
+            "nextId": "t5",
+            "insight": "Memberi jawaban benar adalah syarat \"jika dan hanya jika\". Keterhitungan adalah syarat lain: ada prosedur mekanis. Itu dijamin karena komposisi fungsi terhitung terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang soal pewarisan. Andaikan Atuk Kadir selalu bisa menilai tepung, dengan jawaban elok atau tak elok yang selalu datang. Apa yang bisa engkau simpulkan tentang soal tual?",
+        "choices": [
+          {
+            "label": "Soal tual juga selalu bisa dijawab: jalankan rantainya, lalu tanyakan kepada Atuk.",
+            "nextId": "t6",
+            "insight": "Tepat. Bila $B$ terhitung dan $A \\le_m B$, maka $A$ terhitung. Secara ringkas, $\\chi_A = \\chi_B \\circ f$."
+          },
+          {
+            "label": "Tidak ada; Atuk hanya menilai tepung.",
+            "nextId": "t6",
+            "insight": "Atuk memang hanya menilai tepung, tetapi rantai mengubah setiap tual menjadi tepung tanpa mengubah jawabannya. Jadi $\\chi_A(x) = \\chi_B(f(x))$, dan $A$ terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila Atuk pergi dan yang tersisa hanya Tabung Endap, yang berdenting bila tepung elok dan diam selamanya bila tidak, apa yang masih bisa engkau katakan tentang soal tual?",
+        "choices": [
+          {
+            "label": "Tual elok tetap bisa dipastikan: pasang tabung di ujung rantai, dan ia berdenting tepat untuk tual elok.",
+            "nextId": "t7",
+            "insight": "Benar. Bila $B$ domain $g$ yang terhitung parsial, maka $A$ domain $g \\circ f$. Jadi $A$ tercacah terhitung."
+          },
+          {
+            "label": "Tidak ada, karena tabung itu bisa tak pernah selesai.",
+            "nextId": "t7",
+            "insight": "Tabung itu memang bisa tak pernah selesai, tetapi tepat untuk tual tak elok. Untuk tual elok, ia berdenting. Itu cukup untuk tercacah terhitung: $x \\in A \\iff g(f(x))\\downarrow$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah membuktikan klaim kedua lewat komplemen. Bila $f$ mereduksi $A$ ke $B$, apakah $f$ juga mereduksi $\\overline{A}$ ke $\\overline{B}$?",
+        "choices": [
+          {
+            "label": "Ya, karena $x \\in A \\iff f(x) \\in B$ juga berarti $x \\notin A \\iff f(x) \\notin B$.",
+            "nextId": "t8",
+            "insight": "Tepat. Ingkari kedua sisi; ekuivalensinya tetap berlaku. Reduksinya sama persis."
+          },
+          {
+            "label": "Tidak, kita perlu fungsi lain untuk komplemen.",
+            "nextId": "t8",
+            "insight": "Tak perlu. $x \\in \\overline{A} \\iff x \\notin A \\iff f(x) \\notin B \\iff f(x) \\in \\overline{B}$. Fungsi $f$ yang sama sudah cukup."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagus. Bila $B$ terhitung, maka $B$ dan $\\overline{B}$ tercacah terhitung. Apa yang terjadi pada $A$?",
+        "choices": [
+          {
+            "label": "$A$ dan $\\overline{A}$ tercacah terhitung oleh bagian pertama, jadi $A$ terhitung.",
+            "nextId": "t9",
+            "insight": "Benar, oleh teorema bahwa sebuah himpunan terhitung jika dan hanya jika ia dan komplemennya tercacah terhitung."
+          },
+          {
+            "label": "Hanya $A$ yang tercacah terhitung; $\\overline{A}$ belum tentu.",
+            "nextId": "t9",
+            "insight": "Ingat, $f$ juga mereduksi $\\overline{A}$ ke $\\overline{B}$, dan $\\overline{B}$ tercacah terhitung. Jadi $\\overline{A}$ juga tercacah terhitung, dan $A$ terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang ke arah sebaliknya. Bila $A \\le_m B$ dan $A$ terhitung, apa yang bisa engkau katakan tentang $B$?",
+        "choices": [
+          {
+            "label": "Tidak ada yang bisa disimpulkan; soal mudah boleh tereduksi ke soal sulit.",
+            "nextId": "t10",
+            "insight": "Tepat. Contohnya, setiap himpunan terhitung tereduksi ke $K_0$, padahal $K_0$ tidak terhitung. Yang bisa disimpulkan hanya arah sebaliknya: bila $A$ tidak terhitung, $B$ tidak terhitung."
+          },
+          {
+            "label": "$B$ juga terhitung.",
+            "nextId": "t10",
+            "insight": "Arahnya terbalik. Kemudahan mengalir dari $B$ ke $A$, bukan dari $A$ ke $B$. Yang mengalir dari $A$ ke $B$ adalah kesulitan: bila $A$ tidak terhitung, $B$ tidak terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Ama punya cara lain: ia bertanya kepada Atuk apakah tual elok, lalu membalik jawabannya untuk mencari tual tak elok. Apakah itu reduksi banyak-satu?",
+        "choices": [
+          {
+            "label": "Bukan. Reduksi banyak-satu harus meneruskan jawaban apa adanya; membalik jawaban adalah reduksi Turing.",
+            "nextId": "t11",
+            "insight": "Benar. Reduksi banyak-satu hanya boleh satu pertanyaan, dan \"ya\" harus menjadi \"ya\". Reduksi Turing boleh bertanya berkali-kali dan mengolah jawaban."
+          },
+          {
+            "label": "Ya, karena ia hanya bertanya satu kali.",
+            "nextId": "t11",
+            "insight": "Satu pertanyaan memang syarat pertama, tetapi ada syarat kedua: jawaban \"ya\" harus diteruskan sebagai \"ya\". Ama membaliknya, jadi caranya adalah reduksi Turing, bukan banyak-satu."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila yang tersedia hanya Tabung Endap, apakah cara Ama masih bekerja?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk tual tak elok, tabung tak pernah berdenting, jadi tak ada jawaban yang bisa dibalik.",
+            "nextId": "t12",
+            "insight": "Tepat. Reduksi Turing mewariskan keterhitungan, tetapi tidak ketercacahan terhitung. Contohnya $\\overline{K_0}$, yang tereduksi Turing ke $K_0$ tetapi tidak tercacah terhitung."
+          },
+          {
+            "label": "Ya, cukup menunggu sampai tabung diam.",
+            "nextId": "t12",
+            "insight": "Diam tak pernah selesai; ia tak bisa dibedakan dari belum berdenting. Karena itu $\\overline{K_0}$ tidak tercacah terhitung walaupun tereduksi Turing ke $K_0$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang dua sifat. Pertama, $\\le_m$ transitif: dua reduksi disambung menjadi satu lewat $g \\circ f$. Kedua, bila $A \\le_m B$, maka $A$ mewarisi keterhitungan dan ketercacahan terhitung dari $B$; dibaca terbalik, $B$ mewarisi kesulitan dari $A$. Reduksi Turing lebih longgar, tetapi hanya keterhitungan yang tetap diwariskannya. Di bagian berikutnya kita akan mencari soal di paling hilir: himpunan tercacah terhitung yang menerima reduksi dari setiap himpunan tercacah terhitung."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Mei Lin · Bengkel Rekursif Selatpanjang",
+    "authorHandle": "@meilin_kilangsagu",
+    "authorBio": "Mantan teknisi pabrik elektronik di Batam, kini merakit mesin kilang sagu di bekas gudang tepi Selat Air Hitam. Cucu penjual kopi di ujung pelantar.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Pembeli tual sagu selalu tanya: tual nomor sekian ELOK atau tidak? Nggak ada yang bisa lihat isi tual. Yang bisa dinilai cuma TEPUNGNYA. Jadi aku rakit mesin yang mengalihkan pertanyaan. Utas tentang SIFAT KETEREDUKSIAN:",
+        "likes": "1,2 rb",
+        "reposts": "318"
+      },
+      {
+        "index": 2,
+        "text": "1/ Si Parut: tual nomor x masuk, bak aci nomor f(x) keluar. Nggak pernah mogok. Tual elok TEPAT KETIKA acinya elok. Di kuliah namanya reduksi banyak-satu, ditulis A ≤ₘ B. Bacanya: soal tual NGGAK LEBIH SULIT dari soal aci.",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "likes": "502",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Masalahnya, juru uji kami cuma mau menilai tepung KERING. Jadi adik SMK di bengkel rakit Si Kering: aci y masuk, tepung g(y) keluar. Lalu aku SAMBUNG dua mesin itu. Rantai Alih. Tual masuk, tepung keluar.",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C",
+        "likes": "611",
+        "reposts": "140",
+        "reply": {
+          "handle": "@fikri_smkmesin",
+          "displayName": "Fikri",
+          "time": "4 jam lalu",
+          "text": "Si Kering rakitan saya ya kak. Ayakannya dari bambu, engkolnya dari sepeda bekas atuk"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Itu TRANSITIVITAS: A ≤ₘ B dan B ≤ₘ C, maka A ≤ₘ C. Mesinnya g ∘ f, Si Kering SESUDAH Si Parut. Terhitung karena komposisi fungsi terhitung itu terhitung. Hati-hati urutan: yang jalan duluan ditulis paling kanan.",
+        "formula": "(g \\circ f)(x) = g(f(x))",
+        "likes": "448",
+        "reposts": "88"
+      },
+      {
+        "index": 5,
+        "text": "4/ Juru uji kami, Atuk Kadir, SELALU jawab: lampu kuning nyala = elok, padam = nggak. Taruh rantai di depan mejanya → lampu itu sekarang menjawab soal TUAL. Kalau B terhitung dan A ≤ₘ B, A terhitung. χ_A = χ_B ∘ f.",
+        "formula": "\\chi_A(x) = \\chi_B(f(x))",
+        "likes": "537",
+        "reposts": "119",
+        "reply": {
+          "handle": "@koperasi_kilang_rosnah",
+          "displayName": "Bu Rosnah · Koperasi Kilang",
+          "time": "4 jam lalu",
+          "text": "Pertama kalinya dalam dua puluh tahun saya jawab pembeli tanpa bilang \"tunggu sampai diolah\"."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Atuk berobat seminggu. Gantinya Tabung Endap: lonceng BERDENTING kalau tepung elok, DIAM SELAMANYA kalau nggak. Cuma bisa bilang \"ya\". Pasang di ujung rantai → berdenting tepat untuk tual elok. B tercacah terhitung ⇒ A tercacah terhitung.",
+        "formula": "x \\in A \\iff g(f(x))\\downarrow",
+        "likes": "476",
+        "reposts": "102"
+      },
+      {
+        "index": 7,
+        "text": "6/ Nenekku (Ama) mau cari tual TAK elok. Rantainya sama! f juga mereduksi komplemen A ke komplemen B. Tapi \"pasang tabung buat yang tak elok\"? NGGAK BISA. Tabung cuma bisa diam. Sama seperti komplemen K₀: tidak tereduksi banyak-satu ke K₀.",
+        "formula": "\\overline{K_0} \\not\\le_m K_0",
+        "likes": "590",
+        "reposts": "133",
+        "reply": {
+          "handle": "@tokokopi_ama",
+          "displayName": "Kedai Kopi Ama (dikelola cucu)",
+          "time": "3 jam lalu",
+          "text": "Ama bilang: tanya saja Atuk, lalu balik jawabannya. Selesai. Kenapa harus pakai rantai."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Cara Ama = REDUKSI TURING: boleh tanya berkali-kali, boleh BALIK jawaban. Kalau Atuk ada, berhasil: keterhitungan tetap diwariskan. Kalau cuma tabung, Ama nunggu sampai kopinya dingin. Ketercacahan terhitung TIDAK diwariskan. Besok: soal paling hilir.",
+        "likes": "723",
+        "reposts": "171"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kilang sagu di tepi Selat Air Hitam.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kulit tual tak bercerita; tepungnya yang bicara.",
+        "resonance": "Pertanyaan $x \\in A$ dijawab lewat $f(x) \\in B$."
+      },
+      {
+        "number": "02",
+        "text": "Mesin yang jujur mengubah barangnya, tidak mengubah jawabannya.",
+        "resonance": "Reduksi banyak-satu: $x \\in A \\iff f(x) \\in B$ untuk setiap $x$."
+      },
+      {
+        "number": "03",
+        "text": "Dua jembatan yang jujur, disambung, tetap satu jembatan yang jujur.",
+        "resonance": "Transitivitas: $A \\le_m B$ dan $B \\le_m C$ memberi $A \\le_m C$ lewat $g \\circ f$."
+      },
+      {
+        "number": "04",
+        "text": "Penguji di hilir adalah penguji di hulu bagi siapa yang mau menunggu rantainya.",
+        "resonance": "Bila $B$ terhitung dan $A \\le_m B$, maka $A$ terhitung; $\\chi_A = \\chi_B \\circ f$."
+      },
+      {
+        "number": "05",
+        "text": "Rantai tidak membuat penguji lebih pintar, dan tidak pula lebih bodoh.",
+        "resonance": "$A$ mewarisi persis sifat $B$: tercacah terhitung bila $B$ tercacah terhitung, terhitung bila $B$ terhitung."
+      },
+      {
+        "number": "06",
+        "text": "Kemudahan mengalir ke hulu; kesulitan mengalir ke hilir.",
+        "resonance": "Bila $A \\le_m B$ dan $A$ tidak terhitung, maka $B$ tidak terhitung."
+      },
+      {
+        "number": "07",
+        "text": "Yang hanya bisa berkata ya tak bisa dibalik menjadi yang berkata tidak.",
+        "resonance": "$\\overline{K_0} \\not\\le_m K_0$, karena $\\overline{K_0}$ tidak tercacah terhitung."
+      },
+      {
+        "number": "08",
+        "text": "Membalik jawaban adalah hak orang yang penjawabnya berani berkata tidak.",
+        "resonance": "Reduksi Turing mewariskan keterhitungan, tetapi tidak ketercacahan terhitung."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Menggosok Tepung",
+    "subtitle": "Catatan batin seorang juru uji tepung tua pada malam ketika ia tahu bahwa selama ini ia juga menguji tual, di kilang sagu Selatpanjang",
+    "paragraphs": [
+      "Tepung ini halus, terlalu halus malah, Fikri mengayaknya dua kali, anak itu tak sabaran tapi tangannya cekatan, dulu ayahnya juga begitu sebelum merantau ke Batam, dan sekarang di papan tulis gudang itu ada tiga baris yang ditulis Mei, tual elok tepat ketika acinya elok, aci elok tepat ketika tepungnya elok, maka tual elok tepat ketika tepungnya elok, aku baca berkali-kali seperti membaca surat, empat puluh tahun aku duduk di meja ini dan tak sekali pun aku menyentuh tual, aku selalu bilang kulit tual tak bercerita, dan memang tak bercerita, tapi rupanya setiap kali lampuku menyala ada sebatang tual di hulu sana yang ikut dinilai, tanpa kutahu, tanpa kusentuh, hanya karena ada mesin yang jujur di antara kami.",
+      "Mei bilang kemudahan mengalir ke hulu, aku suka kalimat itu walau aku tak paham hurufnya, rakit mengalir ke hilir, jawaban mengalir ke hulu, dan mesin-mesin itu seperti juru bahasa yang tak pernah salah dengar, Ama bicara Hokkien kepada Mei, Mei bicara Melayu kepada Fikri, Fikri bicara kepada mesinnya dengan obeng, dan pertanyaan Ama sampai juga kepadaku tanpa berubah, lalu jawabanku pulang kepada Ama tanpa berubah, kecuali kalau Ama sendiri yang membaliknya, perempuan itu memang selalu membalik apa saja, cangkir, harga, pertanyaan, dan kata Mei itu namanya cara Turing, entah siapa Turing itu, tapi kalau dia seperti Ama, pastilah dia orang yang tak mau menunggu.",
+      "Minggu lalu waktu aku di Pekanbaru, kata Fikri, Ama menunggu tabung kaca itu berdenting sampai kopinya dingin, tabung itu hanya berdenting kalau tepungnya elok, kalau tidak ia diam saja, dan diam itu tak pernah selesai, aku tertawa mendengarnya tapi diam-diam aku mengerti, ada penguji yang hanya bisa berkata ya, dan orang yang hanya bisa berkata ya tak bisa ditanyai yang sebaliknya, besok rakit datang lagi dari tikungan, galah menumbuk dasar selat, dan aku akan duduk di sini lagi, menggosok tepung di antara jari, menyalakan lampu atau memadamkannya, dan kali ini aku tahu, setiap kali lampuku menyala, ada tual di hulu yang ikut tersenyum."
+    ]
+  },
+  "song": {
+    "title": "Rantai Alih",
+    "artist": "Kumpulan Zapin Pelantar Meranti",
+    "album": "Almanak Teori Komputabilitas · Lagu Keenam Belas",
+    "tempo": "104 BPM · Irama zapin Melayu",
+    "keySignature": "A Minor",
+    "coverImage": "/images/sifat-ketereduksian/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rakit tual hanyut ke hilir,",
+          "galah menumbuk, selat bergulir,",
+          "kulitnya diam tak bercerita,",
+          "isinya elok, siapa kira?"
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Parut datang memarut tual,",
+          "aci keluar, jawaban tak tanggal,",
+          "Si Kering menjemur, tepung pun jadi,",
+          "elok tetap elok, sampai ke hati."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Rantai alih, rantai alih,",
+          "tual ke tepung tak pernah berselisih,",
+          "satu tanya, satu jawab yang bersih,",
+          "dari hulu ke hilir, pulang tanpa beralih."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Atuk menyalakan lampu kuning,",
+          "tepung yang elok, tual pun bening,",
+          "tabung endap hanya berdenting,",
+          "yang tak elok diam dan hening."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Ama bertanya lalu membalik,",
+          "bila Atuk ada, semua terjawab,",
+          "tabung tak bisa diajak berbalik,",
+          "diam tak pernah jadi jawab."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Subuh di Selat Air Hitam, rakit kembali datang,", "pertanyaan ke hilir, jawaban pulang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama zapin Melayu yang hidup di Riau: gambus memimpin melodi, marwas, gendang tangan kecil, menjaga ketukan yang mengayun, dan biola menyahut di sela baris. Bait 1 dan 2 dinyanyikan pelan seperti rakit yang hanyut, dengan marwas yang sabar. Reff naik setengah oktaf dan marwas berlipat, seperti dua mesin yang tiba-tiba tersambung. Bait 3 menurunkan gambus pada kata \"diam dan hening\". Bridge hampir tanpa iringan, hanya biola yang memainkan satu frasa lalu memainkannya terbalik, seperti Ama membalik cangkir. Outro dibuka dengan pukulan marwas tunggal, lalu gambus mengulang motif reff sampai pudar, seperti rakit yang hilang di kabut subuh."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Kilang dari Hulu ke Hilir",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari rakit tual di Selat Air Hitam, melewati dua mesin di bekas gudang kilang, sampai ke meja seorang juru uji tua, lalu merasakan bagaimana sebuah jawaban pulang ke hulu tanpa berubah.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tual di Atas Rakit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pelantar kayu pada pagi yang berkabut. Rakit tual sagu hanyut pelan di depanmu, didorong galah. Pandanglah sebatang tual. Kulitnya cokelat dan diam. Tanyakan dalam hati: apakah isinya elok? Sadari bahwa kau tak bisa melihatnya, dan biarkan pertanyaan itu tetap terbuka.",
+        "sensoryCue": "Dengarkan bunyi galah menumbuk dasar selat dan kecipak air di bawah pelantar.",
+        "image": "/images/sifat-ketereduksian/guided-1.webp",
+        "conceptAnchor": "Pertanyaan keanggotaan $x \\in A$ yang tak bisa dijawab langsung."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Si Parut Mengalihkan Pertanyaan",
+        "durationSeconds": 40,
+        "prompt": "Ikutilah tual itu ke bekas gudang kilang. Ia naik ke ban berjalan rotan, masuk ke mulut Si Parut, dan keluar sebagai santan pati putih yang mengalir ke bak bernomor. Tariklah napas. Rasakan bahwa pertanyaanmu ikut berubah: bukan lagi tentang tual, tapi tentang aci. Dan jawabannya tetap sama.",
+        "sensoryCue": "Hiruplah bau parutan sagu yang segar dan rasakan getar lantai kayu di bawah kakimu.",
+        "conceptAnchor": "Reduksi $f$: $x \\in A \\iff f(x) \\in B$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Mesin Menjadi Satu",
+        "durationSeconds": 40,
+        "prompt": "Lihatlah ujung ban Si Parut tersambung ke corong Si Kering. Aci mengalir ke lempeng penjemur yang hangat, lalu ke ayakan bambu, lalu jatuh sebagai tepung ke karung kecil. Bayangkan seluruh rangkaian itu sebagai satu sungai pendek. Pertanyaanmu hanyut dari tual ke aci ke tepung, dan tak satu kali pun ia berubah jawabannya.",
+        "sensoryCue": "Rasakan kehangatan lempeng penjemur di wajahmu dan dengarkan ayakan bambu yang berdesir.",
+        "conceptAnchor": "Transitivitas: $x \\in A \\iff g(f(x)) \\in C$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lampu Kuning di Meja Uji",
+        "durationSeconds": 40,
+        "prompt": "Sampailah di meja seorang juru uji tua. Ia menggosok tepung di antara jarinya, menciumnya, lalu menyalakan sebuah lampu kuning. Rasakan cahaya hangat itu. Lalu bayangkan cahaya itu mengalir mundur, melawan arah rakit, kembali ke tual di pelantar. Jawaban tentang tepung kini menjadi jawaban tentang tual.",
+        "sensoryCue": "Rasakan butir tepung yang halus dan dingin di ujung jarimu, dan cahaya kuning yang hangat di kelopak matamu.",
+        "conceptAnchor": "Pewarisan: $\\chi_A = \\chi_B \\circ f$; bila $B$ terhitung, $A$ terhitung."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Tabung yang Diam",
+        "durationSeconds": 50,
+        "prompt": "Di sudut gudang berdiri sebuah tabung kaca berisi air. Sesendok tepung jatuh ke dalamnya. Tunggulah. Bila tepungnya elok, pati putih turun pelan-pelan dan sebuah lonceng kecil berdenting. Bila tidak, airnya tetap keruh, dan lonceng itu diam. Rasakan bedanya: denting bisa ditunggu, tapi diam tak pernah selesai. Bernapaslah perlahan, dan terimalah bahwa ada penguji yang hanya bisa berkata ya.",
+        "sensoryCue": "Dengarkan keheningan gudang di sekitar tabung itu, lalu bayangkan satu denting kecil yang jernih.",
+        "conceptAnchor": "Himpunan tercacah terhitung diwariskan; tetapi $\\overline{K_0} \\not\\le_m K_0$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang sifat-sifat ketereduksian di bab Teori Komputabilitas: arti $A \\le_m B$ sebagai urutan kesulitan, bukti transitivitas lewat komposisi, pewarisan keterhitungan dan ketercacahan terhitung, dua latihan naskah tentang komplemen dan fungsi karakteristik, arah yang sering terbalik, mengapa $\\overline{K_0} \\not\\le_m K_0$, ketereduksian Turing, serta padanannya dalam kompleksitas komputasi.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Dua proposisi tentang ketereduksian banyak-satu. Pertama, $\\le_m$ transitif: bila $A \\le_m B$ dan $B \\le_m C$, maka $A \\le_m C$. Kedua, bila $A \\le_m B$, maka $A$ tercacah terhitung bila $B$ tercacah terhitung, dan $A$ terhitung bila $B$ terhitung. Naskah lalu menyinggung ketereduksian Turing yang lebih longgar.",
+        "formula": "A \\le_m B \\le_m C \\Rightarrow A \\le_m C"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $A \\le_m B$ sekali lagi?",
+        "answer": "Ada fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ sehingga untuk setiap bilangan asli $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$. Fungsi $f$ itu disebut reduksi banyak-satu dari $A$ ke $B$.",
+        "formula": "x \\in A \\iff f(x) \\in B"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa lambangnya dibuat mirip $\\le$?",
+        "answer": "Karena ia berperilaku seperti urutan kesulitan. $A \\le_m B$ menyarankan bahwa $A$ tidak lebih sulit daripada $B$: siapa pun yang bisa menjawab pertanyaan tentang $B$ bisa menjawab pertanyaan tentang $A$. Dua proposisi di bagian ini mendukung intuisi itu: $\\le_m$ transitif seperti $\\le$, dan kemudahan diwariskan ke bawah."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud \"mudah\" di sini?",
+        "answer": "Dua tingkat kemudahan yang sudah dikenal di bab ini: terhitung (ada prosedur yang selalu berhenti dengan jawaban ya atau tidak) dan tercacah terhitung (ada prosedur yang berhenti tepat pada anggota, tetapi boleh berjalan selamanya pada bukan anggota). Proposisi kedua berlaku untuk keduanya."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $g \\circ f$?",
+        "answer": "$(g \\circ f)(x) = g(f(x))$: jalankan $f$ lebih dulu, lalu $g$ pada hasilnya. Dalam bukti transitivitas, $f$ mereduksi $A$ ke $B$ dan $g$ mereduksi $B$ ke $C$, jadi $f$ harus bekerja lebih dulu. Naskah Open Logic memakai notasi komposisi sendiri yang dibaca \"$f$ lalu $g$\"; maknanya sama dengan $g \\circ f$ di sini.",
+        "formula": "(g \\circ f)(x) = g(f(x))"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bukti transitivitas ditulis lengkap?",
+        "answer": "Misalkan $f$ reduksi dari $A$ ke $B$ dan $g$ reduksi dari $B$ ke $C$. Fungsi $g \\circ f$ terhitung karena komposisi fungsi terhitung terhitung. Untuk setiap $x$: $x \\in A \\iff f(x) \\in B$ (karena $f$ reduksi) $\\iff g(f(x)) \\in C$ (karena $g$ reduksi, dipakai pada bilangan $f(x)$). Jadi $g \\circ f$ reduksi dari $A$ ke $C$.",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x)) \\in C"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bukti bahwa $A$ tercacah terhitung bila $B$ tercacah terhitung?",
+        "answer": "Himpunan tercacah terhitung adalah domain fungsi terhitung parsial. Misalkan $B$ domain $g$. Maka $x \\in A \\iff f(x) \\in B \\iff g(f(x))\\downarrow$, jadi $A$ adalah domain $g \\circ f$. Karena $g \\circ f$ terhitung parsial, $A$ tercacah terhitung.",
+        "formula": "A = \\{x \\mid g(f(x))\\downarrow\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bukti bahwa $A$ terhitung bila $B$ terhitung?",
+        "answer": "Jalan naskah: bila $B$ terhitung, $B$ dan $\\overline{B}$ tercacah terhitung. Reduksi $f$ juga mereduksi $\\overline{A}$ ke $\\overline{B}$, jadi oleh bagian pertama, $A$ dan $\\overline{A}$ tercacah terhitung, dan $A$ terhitung. Jalan alternatif: $\\chi_A = \\chi_B \\circ f$, komposisi dua fungsi terhitung.",
+        "formula": "\\chi_A = \\chi_B \\circ f"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\chi_A$?",
+        "answer": "Fungsi karakteristik $A$: $\\chi_A(x) = 1$ bila $x \\in A$ dan $\\chi_A(x) = 0$ bila tidak. Himpunan $A$ terhitung tepat ketika $\\chi_A$ terhitung. Latihan naskah meminta kita menunjukkan $\\chi_A = \\chi_B \\circ f$ bila $f$ reduksi dari $A$ ke $B$.",
+        "formula": "\\chi_A(x) = \\begin{cases} 1 & x \\in A \\\\ 0 & x \\notin A \\end{cases}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan $\\le_m$ dengan $\\equiv_m$?",
+        "answer": "$A \\equiv_m B$ berarti $A \\le_m B$ dan $B \\le_m A$. Karena $\\le_m$ transitif (dan, sebagai catatan tambahan, refleksif lewat fungsi identitas), $\\equiv_m$ adalah relasi ekuivalensi. Himpunan yang ekuivalen banyak-satu sama sulitnya dalam arti $\\le_m$, walaupun bisa berbeda sebagai himpunan.",
+        "formula": "A \\equiv_m B \\iff A \\le_m B \\wedge B \\le_m A"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila $A \\le_m B$ dan $A$ terhitung, apakah $B$ terhitung?",
+        "answer": "Tidak harus. Arah pewarisan hanya dari $B$ ke $A$. Soal mudah boleh tereduksi ke soal sulit: setiap himpunan tercacah terhitung, termasuk himpunan terhitung seperti bilangan genap, tereduksi ke $K_0$ (bagian himpunan tercacah lengkap), padahal $K_0$ tidak terhitung."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa reduksi harus total? Bukankah fungsi terhitung parsial juga \"terhitung\"?",
+        "answer": "Definisi naskah meminta $f \\colon \\mathbb{N} \\to \\mathbb{N}$ terhitung, artinya total. Bila $f(x)$ boleh tak terdefinisi, syarat $x \\in A \\iff f(x) \\in B$ tak bermakna di $x$ itu, dan prosedur yang memakai $f$ bisa macet di tahap penerjemahan, sehingga pewarisan keterhitungan gagal."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah cukup memeriksa bahwa $f$ membawa anggota $A$ ke anggota $B$?",
+        "answer": "Tidak. Itu baru setengahnya. Reduksi juga harus membawa bukan anggota $A$ ke bukan anggota $B$. Syaratnya \"jika dan hanya jika\": $x \\in A \\Rightarrow f(x) \\in B$ dan $f(x) \\in B \\Rightarrow x \\in A$. Fungsi konstan yang selalu menunjuk anggota $B$ memenuhi setengah pertama, tetapi bukan reduksi bila $A$ punya bukan anggota.",
+        "formula": "x \\in A \\Rightarrow f(x) \\in B \\quad\\text{dan}\\quad x \\notin A \\Rightarrow f(x) \\notin B"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bila $f$ mereduksi $A$ ke $B$, apakah perlu fungsi lain untuk komplemennya?",
+        "answer": "Tidak. Latihan naskah menunjukkan bahwa $f$ yang sama mereduksi $\\overline{A}$ ke $\\overline{B}$: $x \\in \\overline{A} \\iff x \\notin A \\iff f(x) \\notin B \\iff f(x) \\in \\overline{B}$. Jadi $A \\le_m B$ selalu membawa $\\overline{A} \\le_m \\overline{B}$.",
+        "formula": "A \\le_m B \\Rightarrow \\overline{A} \\le_m \\overline{B}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Dalam bukti bagian pertama, mengapa $g \\circ f$ boleh parsial, padahal reduksi harus total?",
+        "answer": "Yang harus total hanyalah reduksi $f$. Fungsi $g$ adalah fungsi terhitung parsial yang domainnya $B$; ia memang tak terdefinisi di luar $B$. Komposisi $g \\circ f$ tidak perlu total; yang dibutuhkan hanya bahwa domainnya tepat $A$. Karena $f$ total, $g(f(x))$ terdefinisi tepat ketika $f(x) \\in B$, yaitu tepat ketika $x \\in A$.",
+        "formula": "\\operatorname{dom}(g \\circ f) = \\{x \\mid f(x) \\in \\operatorname{dom}(g)\\} = A"
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa padanan dua proposisi ini di kilang sagu Selatpanjang?",
+        "answer": "Si Parut mengubah tual menjadi aci, Si Kering mengubah aci menjadi tepung, dan rangkaian keduanya, Rantai Alih, mengubah tual menjadi tepung: transitivitas. Meja Uji Atuk Kadir yang selalu menjawab, dipasang di ujung rantai, menjadi penguji tual yang selalu menjawab: pewarisan keterhitungan. Tabung Endap yang hanya berdenting untuk tepung elok, dipasang di ujung rantai, berdenting tepat untuk tual elok: pewarisan ketercacahan terhitung."
+      },
+      {
+        "id": "faq-17",
+        "category": "Analogi",
+        "question": "Mengapa cara Ama, bertanya lalu membalik jawaban, bukan reduksi banyak-satu?",
+        "answer": "Karena reduksi banyak-satu harus meneruskan jawaban apa adanya: \"ya\" untuk $f(x) \\in B$ harus menjadi \"ya\" untuk $x \\in A$. Ama membalik jawaban Atuk, dan kadang bertanya lebih dari sekali. Itulah ketereduksian Turing. Bila Atuk selalu menjawab, cara Ama berhasil; bila yang ada hanya Tabung Endap, cara Ama menunggu selamanya."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\overline{K_0}$ tidak tereduksi banyak-satu ke $K_0$?",
+        "answer": "Karena $K_0$ tercacah terhitung, setiap himpunan yang tereduksi banyak-satu ke $K_0$ juga tercacah terhitung (bagian pertama proposisi). Tetapi $\\overline{K_0}$ tidak tercacah terhitung (akibat di bagian komplemen: bila tercacah terhitung, $K_0$ akan terhitung). Jadi $\\overline{K_0} \\not\\le_m K_0$.",
+        "formula": "\\overline{K_0} \\not\\le_m K_0"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa itu ketereduksian Turing?",
+        "answer": "$A$ tereduksi Turing ke $B$ bila jawaban pertanyaan tentang $A$ dapat ditentukan oleh prosedur terhitung yang boleh mengajukan pertanyaan tentang $B$. Ia lebih longgar daripada ketereduksian banyak-satu, yang hanya boleh mengajukan satu pertanyaan dan harus meneruskan \"ya\" sebagai \"ya\" dan \"tidak\" sebagai \"tidak\". Contohnya, $\\overline{K_0}$ tereduksi Turing ke $K_0$: tanyakan $x \\in K_0$, lalu balik jawabannya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah reduksi Turing juga mewariskan keterhitungan dan ketercacahan terhitung?",
+        "answer": "Keterhitungan ya: bila $A$ tereduksi Turing ke $B$ dan $B$ terhitung, setiap pertanyaan tentang $B$ dijawab prosedur keputusan untuk $B$, jadi $A$ terhitung. Ketercacahan terhitung tidak: $\\overline{K_0}$ tereduksi Turing ke $K_0$ yang tercacah terhitung, tetapi $\\overline{K_0}$ sendiri tidak tercacah terhitung."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apa itu ketereduksian Karp dan Cook?",
+        "answer": "Padanan kedua jenis ketereduksian dalam kompleksitas komputasi, dengan syarat tambahan bahwa mesin Turingnya berjalan dalam waktu polinomial. Versi kompleksitas dari ketereduksian banyak-satu disebut ketereduksian Karp; versi kompleksitas dari ketereduksian Turing disebut ketereduksian Cook. Bab ini tidak membahas waktu, hanya keberadaan prosedur."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Untuk apa sifat-sifat ini dipakai sesudahnya?",
+        "answer": "Transitivitas dipakai di bagian himpunan tercacah lengkap: setelah $K_0$ terbukti lengkap dan $K_0 \\le_m K_1$, setiap himpunan tercacah terhitung tereduksi ke $K_1$. Kontraposisi pewarisan dipakai berulang kali untuk membuktikan ketakterputusan: untuk menunjukkan himpunan baru tidak terhitung, reduksikan $K_0$ (atau himpunan tak terhitung lain) ke dalamnya, seperti di bagian totalitas dan teorema Rice."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang sifat-sifat ketereduksian, bagian dari bab Computability Theory di Open Logic: makna lambang $\\le_m$ sebagai urutan kesulitan, proposisi transitivitas beserta bukti dan latihannya, proposisi pewarisan ketercacahan terhitung dan keterhitungan beserta buktinya, dua latihan tentang komplemen dan fungsi karakteristik, serta catatan tentang ketereduksian Turing, Karp, dan Cook. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, urutan komposisi, penyelesaian ketiga latihan, arah pewarisan, kontraposisi, contoh $K$ dan $K_0$, praurutan, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Sifat-Sifat Ketereduksian",
+        "body": "Kita menulis $A \\le_m B$ bila $A$ tereduksi ke $B$. Notasi ini menyarankan bahwa bila $A \\le_m B$, maka $A$ \"tidak lebih sulit\" daripada $B$ dan $B$ \"sama sulit atau lebih sulit\" daripada $A$, dan bahwa $\\le_m$, seperti $\\le$ yang biasa pada bilangan, mengurutkan himpunan (atau masalah keputusan) menurut kerumitannya. Dua proposisi berikut mendukung intuisi ini. Yang pertama mengatakan bahwa $\\le_m$ transitif.",
+        "formula": "A \\le_m B"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Transitivitas",
+        "body": "Bila $A \\le_m B$ dan $B \\le_m C$, maka $A \\le_m C$.",
+        "formula": "A \\le_m B \\;\\wedge\\; B \\le_m C \\;\\Longrightarrow\\; A \\le_m C"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Menyusun reduksi $A$ ke $B$ dengan reduksi $B$ ke $C$ menghasilkan reduksi $A$ ke $C$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 1",
+        "body": "Buktikan proposisi transitivitas dengan menunjukkan bahwa bila $f$ dan $g$ berturut-turut adalah reduksi banyak-satu dari $A$ ke $B$ dan dari $B$ ke $C$, maka $g \\circ f$ adalah reduksi banyak-satu dari $A$ ke $C$.",
+        "formula": "g \\circ f \\colon A \\le_m C"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Pewarisan",
+        "body": "Misalkan $A$ dan $B$ sembarang himpunan, dan misalkan $A \\le_m B$.\n1. Bila $B$ tercacah terhitung, $A$ juga tercacah terhitung.\n2. Bila $B$ terhitung, $A$ juga terhitung.",
+        "formula": "A \\le_m B:\\; B \\text{ t.t.} \\Rightarrow A \\text{ t.t.};\\quad B \\text{ terhitung} \\Rightarrow A \\text{ terhitung}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Misalkan $f$ reduksi banyak-satu dari $A$ ke $B$. Untuk klaim pertama, cukup periksa bahwa bila $B$ adalah domain fungsi terhitung parsial $g$, maka $A$ adalah domain $g \\circ f$:\n$x \\in A$ jika dan hanya jika $f(x) \\in B$\njika dan hanya jika $g(f(x))\\downarrow$.\nUntuk klaim kedua, ingat bahwa bila $B$ terhitung, maka $B$ dan $\\overline{B}$ tercacah terhitung (teorema di bagian komplemen). Tidak sulit memeriksa bahwa $f$ juga reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$, jadi, oleh bagian pertama bukti ini, $A$ dan $\\overline{A}$ tercacah terhitung. Maka $A$ juga terhitung, oleh teorema yang sama. (Sebagai alternatif, kamu bisa memeriksa bahwa $\\chi_A = \\chi_B \\circ f$; jadi bila $\\chi_B$ terhitung, $\\chi_A$ juga.)",
+        "formula": "x \\in A \\iff f(x) \\in B \\iff g(f(x))\\downarrow"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 2",
+        "body": "Misalkan $f$ reduksi banyak-satu dari $A$ ke $B$. Tunjukkan bahwa $f$ juga reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$.",
+        "formula": "f \\colon \\overline{A} \\le_m \\overline{B}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah 3",
+        "body": "Tunjukkan bahwa bila $f$ reduksi banyak-satu dari $A$ ke $B$, maka $\\chi_A = \\chi_B \\circ f$.",
+        "formula": "\\chi_A = \\chi_B \\circ f"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Naskah: Ketereduksian Turing",
+        "body": "Pengertian ketereduksian yang lebih umum, disebut ketereduksian Turing, berguna dalam konteks lain, terutama untuk membuktikan hasil-hasil ketakterputusan. Perhatikan bahwa, oleh akibat di bagian komplemen, komplemen $K_0$ tidak tereduksi ke $K_0$, karena ia tidak tercacah terhitung. Tetapi, secara intuitif, bila kamu tahu jawaban pertanyaan-pertanyaan tentang $K_0$, kamu juga akan tahu jawaban pertanyaan tentang komplemennya. Himpunan $A$ dikatakan tereduksi Turing ke $B$ bila kita dapat menentukan jawaban pertanyaan tentang $A$ dengan prosedur terhitung yang boleh mengajukan pertanyaan tentang $B$. Ini lebih longgar daripada ketereduksian banyak-satu, yang di dalamnya (1) kamu hanya boleh mengajukan satu pertanyaan tentang $B$, dan (2) jawaban \"ya\" harus diterjemahkan menjadi jawaban \"ya\" untuk pertanyaan tentang $A$, begitu pula untuk \"tidak\". Tetap benar bahwa bila $A$ tereduksi Turing ke $B$ dan $B$ terhitung, maka $A$ terhitung (walaupun, seperti telah kita lihat, pernyataan serupa untuk ketercacahan terhitung tidak berlaku).",
+        "formula": "\\overline{K_0} \\not\\le_m K_0"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Naskah: Bedakan, Lalu Pilih Satu",
+        "body": "Kamu sebaiknya memikirkan berbagai pengertian ketereduksian yang telah kita bahas, dan memahami perbedaan di antaranya. Namun, dalam bab ini kita hanya akan memakai ketereduksian banyak-satu. Kebetulan, kedua jenis ketereduksian yang dibahas di paragraf sebelumnya punya padanan dalam kompleksitas komputasi, dengan syarat tambahan bahwa mesin Turingnya berjalan dalam waktu polinomial: versi kompleksitas dari ketereduksian banyak-satu dikenal sebagai ketereduksian Karp, sedangkan versi kompleksitas dari ketereduksian Turing dikenal sebagai ketereduksian Cook."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Lambang",
+        "tag": "novice",
+        "body": "$A \\le_m B$: $A$ tereduksi banyak-satu ke $B$. $A \\equiv_m B$: saling tereduksi. $\\overline{A}$: komplemen $A$, yaitu semua bilangan asli yang bukan anggota $A$. $\\chi_A$: fungsi karakteristik $A$. $g \\circ f$: komposisi, $f$ dijalankan lebih dulu. $g(y)\\downarrow$: $g$ terdefinisi di $y$; $g(y)\\uparrow$: tidak. $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$: domain fungsi terhitung parsial berindeks $e$. $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$ dan $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$. Singkatan \"t.t.\" di halaman ini berarti tercacah terhitung, dan $\\le_T$ singkatan untuk tereduksi Turing; keduanya bukan lambang naskah."
+      },
+      {
+        "kind": "explain",
+        "title": "Penyelesaian Latihan 1: Komposisi Dua Reduksi",
+        "tag": "novice",
+        "body": "Ada dua hal yang perlu diperiksa. Pertama, $g \\circ f$ terhitung: $f$ dan $g$ terhitung total, dan kelas fungsi terhitung tertutup terhadap komposisi, jadi $g \\circ f$ terhitung total. Kedua, untuk setiap $x$: $x \\in A \\iff f(x) \\in B$ karena $f$ reduksi dari $A$ ke $B$; dan karena $g$ reduksi dari $B$ ke $C$, sifat $y \\in B \\iff g(y) \\in C$ berlaku untuk setiap $y$, khususnya untuk $y = f(x)$, sehingga $f(x) \\in B \\iff g(f(x)) \\in C$. Menggabungkan keduanya: $x \\in A \\iff (g \\circ f)(x) \\in C$."
+      },
+      {
+        "kind": "explain",
+        "title": "Penyelesaian Latihan 2: Komplemen",
+        "tag": "novice",
+        "body": "Fungsi $f$ tetap terhitung total. Untuk setiap $x$, dari $x \\in A \\iff f(x) \\in B$ kita peroleh, dengan mengingkari kedua sisi, $x \\notin A \\iff f(x) \\notin B$. Karena $x \\notin A$ berarti $x \\in \\overline{A}$ dan $f(x) \\notin B$ berarti $f(x) \\in \\overline{B}$, kita dapat $x \\in \\overline{A} \\iff f(x) \\in \\overline{B}$. Jadi $f$ adalah reduksi banyak-satu dari $\\overline{A}$ ke $\\overline{B}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Penyelesaian Latihan 3: Fungsi Karakteristik",
+        "tag": "novice",
+        "body": "Kedua fungsi, $\\chi_A$ dan $\\chi_B \\circ f$, terdefinisi di setiap $x$ dan hanya bernilai $0$ atau $1$. Untuk setiap $x$: $\\chi_A(x) = 1 \\iff x \\in A \\iff f(x) \\in B \\iff \\chi_B(f(x)) = 1$. Jadi keduanya bernilai $1$ tepat di tempat yang sama, dan karena itu juga bernilai $0$ tepat di tempat yang sama. Maka $\\chi_A(x) = \\chi_B(f(x))$ untuk setiap $x$, yaitu $\\chi_A = \\chi_B \\circ f$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Arah Pewarisan dan Kontraposisinya",
+        "tag": "novice",
+        "body": "Catatan tambahan. Proposisi pewarisan berjalan dari $B$ ke $A$: kemudahan $B$ turun ke $A$. Kontraposisinya berjalan dari $A$ ke $B$: bila $A \\le_m B$ dan $A$ tidak terhitung, maka $B$ tidak terhitung; bila $A$ tidak tercacah terhitung, maka $B$ tidak tercacah terhitung. Yang tidak berlaku: dari $A$ terhitung menyimpulkan $B$ terhitung. Untuk membuktikan himpunan baru $B$ tidak terhitung, kita mencari reduksi DARI himpunan yang sudah diketahui tak terhitung KE $B$, bukan sebaliknya. Kesalahan arah ini adalah jebakan paling umum ketika memakai reduksi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: K, K₀, dan Komplemennya",
+        "body": "Dari bagian ketereduksian, $f(x) = \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$, karena $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$. Karena $K$ tidak terhitung, kontraposisi pewarisan memberi: $K_0$ tidak terhitung. Oleh latihan 2, $f$ yang sama mereduksi $\\overline{K}$ ke $\\overline{K_0}$. Sebaliknya, $\\overline{K_0} \\not\\le_m K_0$: bila ada reduksi seperti itu, bagian pertama proposisi pewarisan membuat $\\overline{K_0}$ tercacah terhitung, karena $K_0$ tercacah terhitung, dan ini bertentangan dengan akibat di bagian komplemen.",
+        "formula": "K \\le_m K_0,\\quad \\overline{K} \\le_m \\overline{K_0},\\quad \\overline{K_0} \\not\\le_m K_0"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Praurutan, Bukan Urutan",
+        "tag": "novice",
+        "body": "Pengayaan, bukan dari naskah. Fungsi identitas mereduksi $A$ ke $A$, jadi $\\le_m$ refleksif; bersama transitivitas, $\\le_m$ adalah praurutan pada himpunan-himpunan bilangan asli. Akibatnya $\\equiv_m$ adalah relasi ekuivalensi. Tetapi $\\le_m$ tidak antisimetris: dua himpunan berbeda bisa saling tereduksi, misalnya $K$ dan $K_0$, yang keduanya lengkap (bagian himpunan tercacah lengkap). Jadi \"seperti $\\le$\" hanya berlaku sebagian: $\\le_m$ mengurutkan kelas-kelas ekuivalensi, yang dalam pustaka disebut derajat banyak-satu."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Reduksi Harus Total",
+        "tag": "novice",
+        "body": "Catatan tambahan. Bila reduksi boleh tak terdefinisi di sebuah $x$, kedua proposisi bisa gagal. Untuk pewarisan keterhitungan, prosedur \"hitung $f(x)$, lalu putuskan $f(x) \\in B$\" akan berjalan selamanya di $x$ itu, sehingga kita tak mendapat prosedur keputusan untuk $A$. Untuk pewarisan ketercacahan terhitung, bila $f(x)\\uparrow$ untuk suatu $x \\in A$, maka $g(f(x))\\uparrow$ walaupun $x \\in A$, dan $A$ bukan lagi domain $g \\circ f$. Karena itu naskah meminta $f \\colon \\mathbb{N} \\to \\mathbb{N}$ terhitung, yang dalam bab ini berarti total."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Rantai Hanya Meneruskan",
+        "tag": "novice",
+        "body": "Catatan tambahan. Reduksi banyak-satu bisa dibayangkan sebagai prosedur yang, untuk menjawab \"$x \\in A$?\", menghitung $f(x)$, mengajukan tepat satu pertanyaan \"$f(x) \\in B$?\", lalu meneruskan jawabannya tanpa mengubah apa pun. Dua batasan dalam catatan naskah, satu pertanyaan dan jawaban yang diteruskan, terbaca langsung dari bentuk ini. Karena jawaban diteruskan apa adanya, sebuah prosedur yang hanya bisa berkata \"ya\" tentang $B$ menjadi prosedur yang hanya bisa berkata \"ya\" tentang $A$; inilah inti bagian pertama proposisi pewarisan. Reduksi Turing membuang kedua batasan itu, dan karena itu ia kehilangan pewarisan ketercacahan terhitung."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Rantai pada Kelipatan",
+        "body": "Misalkan $A$ himpunan bilangan genap, $B$ himpunan kelipatan $4$, dan $C$ himpunan kelipatan $8$. Fungsi $f(x) = 2x$ mereduksi $A$ ke $B$, sebab $x$ genap jika dan hanya jika $2x$ kelipatan $4$. Fungsi $g(y) = 2y$ mereduksi $B$ ke $C$, sebab $y$ kelipatan $4$ jika dan hanya jika $2y$ kelipatan $8$. Oleh transitivitas, $(g \\circ f)(x) = 4x$ mereduksi $A$ ke $C$, dan memang $x$ genap jika dan hanya jika $4x$ kelipatan $8$. Karena $C$ terhitung, proposisi pewarisan menjamin $A$ terhitung, sesuatu yang tentu sudah kita ketahui; contoh ini hanya memperlihatkan mekanismenya.",
+        "formula": "x \\in 2\\mathbb{N} \\iff 4x \\in 8\\mathbb{N}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sejarah",
+        "tag": "novice",
+        "body": "Catatan tambahan. Ketereduksian banyak-satu dan satu-satu serta ketereduksian Turing dipelajari secara sistematis oleh Emil Post dalam makalahnya tahun 1944 tentang himpunan tercacah terhitung; ketereduksian Turing sendiri berakar pada gagasan mesin Turing dengan orakel yang diperkenalkan Alan Turing pada 1939. Dalam kompleksitas komputasi, Stephen Cook (1971) memakai reduksi bergaya Turing berwaktu polinomial dalam teoremanya tentang keterpenuhan, dan Richard Karp (1972) memakai reduksi banyak-satu berwaktu polinomial untuk menunjukkan bahwa dua puluh satu masalah kombinatorik adalah NP-lengkap. Dari situlah nama ketereduksian Cook dan Karp berasal."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Tiga Mata Rantai",
+        "body": "Misalkan $f_1, f_2, f_3$ berturut-turut mereduksi $A_1$ ke $A_2$, $A_2$ ke $A_3$, dan $A_3$ ke $A_4$. Tulis reduksi dari $A_1$ ke $A_4$, dan tunjukkan bahwa hasilnya tidak bergantung pada urutan menerapkan proposisi transitivitas (yaitu $(f_3 \\circ f_2) \\circ f_1 = f_3 \\circ (f_2 \\circ f_1)$)."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Arah yang Salah",
+        "body": "Tunjukkan dengan contoh bahwa dari $A \\le_m B$ dan $A$ terhitung tidak bisa disimpulkan $B$ terhitung. (Petunjuk: ambil $A$ himpunan bilangan genap dan $B = K_0$; untuk reduksinya, pilih satu anggota $a \\in K_0$ dan satu bukan anggota $b \\notin K_0$, lalu kirim bilangan genap ke $a$ dan bilangan ganjil ke $b$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Pewarisan dari Komplemen",
+        "body": "Misalkan $A \\le_m \\overline{B}$ dan $B$ terhitung. Tunjukkan bahwa $A$ terhitung. Lalu misalkan $A \\le_m \\overline{K_0}$; apa yang bisa kamu katakan tentang $\\overline{A}$?"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Kilang Sagu di Selatpanjang",
+        "tag": "novice",
+        "body": "Di Bengkel Rekursif cabang Selatpanjang, Si Parut mengubah tual bernomor $x$ menjadi bak aci bernomor $f(x)$, dan tual elok tepat ketika acinya elok: $A \\le_m B$. Si Kering mengubah bak aci $y$ menjadi karung tepung $g(y)$: $B \\le_m C$. Rantai Alih, Si Kering sesudah Si Parut, adalah $g \\circ f$, dan $A \\le_m C$. Meja Uji Atuk Kadir yang selalu menyalakan atau memadamkan lampu kuning adalah $\\chi_C$; di ujung rantai, $\\chi_C \\circ (g \\circ f) = \\chi_A$. Tabung Endap yang hanya berdenting untuk tepung elok adalah prosedur tercacah terhitung untuk $C$; di ujung rantai, ia berdenting tepat untuk tual elok. Cara Ama, bertanya kepada Atuk lalu membalik jawabannya, adalah reduksi Turing, yang berhasil dengan Meja Uji tetapi tidak dengan Tabung Endap."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Properties of Reducibility}\n\nWe write $A \\leq_m B$ if $A$ reduces to~$B$, and this notation\nsuggests that if $A \\leq_m B$, then $A$ is ``no harder than''~$B$ and\nthat $B$ is ``as hard as or harder than''~$A$, and that $\\le_m$, like the\nusual $\\le$ on numbers, orders sets (or decision problems) by their\ncomplexity. The following two propositions support this intuition. The\nfirst one says that $\\le_m$ is transitive.\n\n\\begin{prop}\n\\ollabel{prop:trans-red}\nIf $A \\leq_m B$ and $B \\leq_m C$, then $A \\leq_m C$.\n\\end{prop}\n\n\\begin{proof}\nComposing a reduction of $A$ to~$B$ with a reduction of $B$ to\n$C$ yields a reduction of $A$ to~$C$.\n\\end{proof}\n\n\\begin{prob}\nProve \\olref{prop:trans-red} by showing that if $f$ and~$g$ are\nmany-one reductions of $A$ to~$B$ and $B$ to~$C$, respectively, then\n$\\comp{f}{g}$ is a many-one reduction of $A$ to~$C$.\n\\end{prob}\n\n\\begin{prop}\n\\ollabel{prop:reduce}\nLet $A$ and $B$ be any sets, and suppose $A \\leq_m B$.\n\\begin{enumerate}\n\\item If $B$ is computably enumerable, so is~$A$.\n\\item If $B$ is computable, so is~$A$.\n\\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\nLet $f$ be a many-one reduction from $A$ to~$B$. For the first\nclaim, just check that if $B$ is the domain of a partial computable function~$g$,\nthen $A$ is the domain of~$\\comp{f}{g}$:\n\\begin{align*}\nx \\in A & \\text{ iff } f(x) \\in B \\\\\n& \\text{ iff }  g(f(x)) \\fdefined.\n\\end{align*}\n\nFor the second claim, remember that if $B$~is computable then $B$\nand~$\\Complement{B}$ are computably enumerable\n(\\olref[cmp]{thm:ce-comp}). It is not hard to check that $f$~is also a\nmany-one reduction of $\\Complement{A}$ to $\\Complement{B}$, so, by the\nfirst part of this proof, $A$ and~$\\Complement{A}$ are !!{computably\nenumerable}. So $A$ is computable as well by \\olref[cmp]{thm:ce-comp}.\n(Alternatively, you can check that $\\Char{A} = \\comp{f}{\\Char{B}}$; so\nif $\\Char{B}$ is computable, then so is~$\\Char{A}$.)\n\\end{proof}\n\n\\begin{prob}\nSuppose $f$ is a many-one reduction of $A$ to~$B$. Show that $f$ is\nalso a many-one reduction of $\\Complement{A}$ to $\\Complement{B}$.\n\\end{prob}\n\n\\begin{prob}\nShow that if $f$ is a many-one reduction of $A$ to~$B$, then $\\Char{A}\n= \\comp{f}{\\Char{B}}$.\n\\end{prob}\n\n\\begin{digress}\nA more general notion of reducibility called \\emph{Turing\nreducibility} is useful in other contexts, especially for proving\nundecidability results. Note that by \\olref[cmp]{cor:comp-k}, the\ncomplement of~$K_0$ is not reducible to~$K_0$, since it is not\ncomputably enumerable. But, intuitively, if you knew the answers to\nquestions about $K_0$, you would know the answer to questions about\nits complement as well. A set $A$ is said to be Turing reducible\nto~$B$ if one can determine answers to questions in~$A$ using a\ncomputable procedure that can ask questions about~$B$. This is more\nliberal than many-one reducibility, in which (1)~you are only allowed\nto ask one question about $B$, and (2)~a ``yes'' answer has to\ntranslate to a ``yes'' answer to the question about $A$, and similarly\nfor ``no.'' It is still the case that if $A$~is Turing reducible\nto~$B$ and $B$~is computable then $A$~is computable as well (though,\nas we have seen, the analogous statement does not hold for computable\nenumerability).\n\nYou should think about the various notions of reducibility we have\ndiscussed, and understand the distinctions between them. We will,\nhowever, only deal with many-one reducibility in this chapter.\nIncidentally, both types of reducibility discussed in the last\nparagraph have analogues in computational complexity, with the added\nrequirement that the Turing machines run in polynomial time: the\ncomplexity version of many-one reducibility is known as \\emph{Karp\nreducibility}, while the complexity version of Turing reducibility is\nknown as \\emph{Cook reducibility}.\n\\end{digress}",
+    "sourceExcerpts": [
+      {
+        "heading": "Properties of Reducibility",
+        "text": "The notation A ≤ₘ B suggests that A is no harder than B, and that ≤ₘ, like the usual ≤ on numbers, orders sets or decision problems by their complexity. Two propositions support this intuition.",
+        "formula": "A \\le_m B"
+      },
+      {
+        "heading": "Transitivity",
+        "text": "If A ≤ₘ B and B ≤ₘ C, then A ≤ₘ C: composing a reduction of A to B with a reduction of B to C yields a reduction of A to C.",
+        "formula": "x \\in A \\iff g(f(x)) \\in C"
+      },
+      {
+        "heading": "Inheritance",
+        "text": "If A ≤ₘ B and B is computably enumerable, so is A, since A is the domain of the composition of the reduction with a partial computable function whose domain is B. If B is computable, so is A, via the complements or via the characteristic functions.",
+        "formula": "\\chi_A = \\chi_B \\circ f"
+      },
+      {
+        "heading": "Turing Reducibility",
+        "text": "Turing reducibility lets a computable procedure ask several questions about B and process the answers. The complement of K₀ is Turing reducible to K₀ but not many-one reducible to it. Its polynomial-time versions are known as Karp and Cook reducibility.",
+        "formula": "\\overline{K_0} \\not\\le_m K_0"
+      }
+    ]
+  }
+}

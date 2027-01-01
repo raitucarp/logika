@@ -1,0 +1,1469 @@
+{
+  "sectionId": "cmp-rec-ore",
+  "slug": "rekursi-lainnya",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Gulungan yang Mengingat Setiap Baris",
+  "originalTitle": "Other Recursions",
+  "texPath": "content/computability/recursive-functions/other-recursions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/other-recursions.tex",
+  "concepts": [
+    {
+      "id": "ore-pasangan-barisan",
+      "kind": "Penjelasan",
+      "label": "Pasangan dan Barisan sebagai Alat",
+      "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0 + 1} \\cdot p_1^{a_1 + 1} \\cdots p_k^{a_k + 1}, \\qquad (s)_i, \\quad \\mathrm{len}(s), \\quad \\mathrm{append}(s, a)",
+      "summary": "Dengan memakai pasangan dan barisan bersandi, kita bisa membenarkan bentuk-bentuk rekursi primitif yang lebih eksotis, dan juga berguna. Barisan $\\langle a_0, \\dots, a_k \\rangle$ disandikan sebagai satu bilangan, dan fungsi $(s)_i$, $\\mathrm{len}(s)$, serta $\\mathrm{append}(s, a)$ semuanya rekursif primitif. Pasangan $\\langle a, b \\rangle$ hanyalah barisan sepanjang dua. Alat inilah yang membuat bentuk-bentuk rekursi baru di topik ini tetap berada di dalam kelas fungsi rekursif primitif.",
+      "connectionNote": "Di Bengkel Rekursif, sebuah gudang tua di Kota Lama Kupang, robot tenun Gulung hanya punya satu laci ingatan. Selvi mengajarinya menyimpan banyak bilangan dalam satu laci dengan cara menyandikannya menjadi satu bilangan."
+    },
+    {
+      "id": "ore-serentak",
+      "kind": "Definisi",
+      "label": "Rekursi Serentak",
+      "formula": "\\begin{aligned} h_0(\\vec{x}, 0) &= f_0(\\vec{x}) \\\\ h_1(\\vec{x}, 0) &= f_1(\\vec{x}) \\\\ h_0(\\vec{x}, y + 1) &= g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\\\ h_1(\\vec{x}, y + 1) &= g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\end{aligned}",
+      "summary": "Sering berguna mendefinisikan dua fungsi sekaligus: nilai $h_0$ dan $h_1$ di langkah $y + 1$ sama-sama dihitung dari nilai $h_0$ dan $h_1$ di langkah $y$. Inilah yang disebut rekursi serentak (simultaneous recursion). Setiap fungsi bergantung tidak hanya pada nilainya sendiri sebelumnya, tetapi juga pada nilai pasangannya.",
+      "connectionNote": "Bapa Yos Manafe, pengatur lapak pasar malam Kampung Solor, menghitung jumlah lapak dan jumlah pengunjung malam besok. Keduanya bergantung pada lapak dan pengunjung malam ini sekaligus."
+    },
+    {
+      "id": "ore-serentak-kemas",
+      "kind": "Penjelasan",
+      "label": "Mengemas Dua Fungsi Menjadi Satu",
+      "formula": "h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle, \\qquad h_0(\\vec{x}, y) = (h(\\vec{x}, y))_0, \\quad h_1(\\vec{x}, y) = (h(\\vec{x}, y))_1",
+      "summary": "Rekursi serentak bisa dibenarkan dengan pasangan. Definisikan satu fungsi $h$ yang nilainya pasangan $\\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$. Fungsi $h$ ini bisa didefinisikan dengan rekursi primitif biasa: $h(\\vec{x}, 0) = \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$, dan $h(\\vec{x}, y + 1)$ adalah pasangan $g_0$ dan $g_1$ yang dihitung dari $(h(\\vec{x}, y))_0$ dan $(h(\\vec{x}, y))_1$. Lalu $h_0$ dan $h_1$ diambil kembali dengan fungsi unsur $(\\cdot)_0$ dan $(\\cdot)_1$. Rincian ini adalah pelengkap; naskah hanya menyatakan bahwa pasangan membenarkannya.",
+      "connectionNote": "Gulung menyimpan lapak dan pengunjung sebagai satu bilangan bersandi di lacinya. Setiap malam ia membongkar bilangan itu menjadi dua, menghitung pasangan baru, lalu mengemasnya lagi."
+    },
+    {
+      "id": "ore-serentak-contoh",
+      "kind": "Contoh",
+      "label": "Lapak dan Pengunjung, Malam demi Malam",
+      "formula": "\\begin{array}{c|ccccc} y & 0 & 1 & 2 & 3 & 4 \\\\ \\hline L(y) & 4 & 4 & 5 & 6 & 7 \\\\ P(y) & 30 & 50 & 70 & 95 & 125 \\end{array}",
+      "summary": "Contoh pelengkap. Misalkan $L(0) = 4$, $P(0) = 30$, dan setiap malam $L(y + 1) = L(y) + 1$ bila $P(y) > 10 \\cdot L(y)$, selain itu $L(y + 1) = L(y)$, sedangkan $P(y + 1) = P(y) + 5 \\cdot L(y)$. Keduanya dihitung serentak dari pasangan malam sebelumnya. Hasilnya: lapak $4, 4, 5, 6, 7$ dan pengunjung $30, 50, 70, 95, 125$.",
+      "connectionNote": "Aturan Bapa Yos: bila pengunjung lebih dari sepuluh kali jumlah lapak, besok buka satu lapak lagi; setiap lapak yang buka menarik lima pengunjung baru untuk malam berikutnya."
+    },
+    {
+      "id": "ore-riwayat",
+      "kind": "Definisi",
+      "label": "Rekursi Nilai-Riwayat",
+      "formula": "\\begin{aligned} h(\\vec{x}, 0) &= f(\\vec{x}) \\\\ h(\\vec{x}, y + 1) &= g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle) \\end{aligned}",
+      "summary": "Cara lain yang berguna untuk mendefinisikan fungsi: nilai $h(\\vec{x}, y + 1)$ diberikan berdasarkan semua nilai $h(\\vec{x}, 0), \\dots, h(\\vec{x}, y)$, bukan hanya nilai terakhir. Seluruh riwayat itu diserahkan kepada $g$ sebagai satu barisan bersandi. Ini disebut rekursi nilai-riwayat (course-of-values recursion).",
+      "connectionNote": "Mama Ester, penenun ikat buna, tidak menenun baris baru hanya dengan melihat baris terakhir. Ia membentangkan seluruh gulungan yang sudah jadi, sebab motif baris baru bisa bergantung pada baris mana pun di belakang."
+    },
+    {
+      "id": "ore-riwayat-ringkas",
+      "kind": "Definisi",
+      "label": "Skema Ringkas Nilai-Riwayat",
+      "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)",
+      "summary": "Skema ini menangkap gagasan yang sama dengan lebih ringkas: satu persamaan untuk semua $y$, dengan pengertian bahwa argumen terakhir $g$ adalah barisan kosong $\\Lambda$ bila $y = 0$. Dalam kedua rumusan, gagasannya sama: ketika menghitung langkah penerus, fungsi $h$ boleh memakai seluruh barisan nilai yang sudah dihitung sejauh ini.",
+      "connectionNote": "Di awal gulungan belum ada baris apa pun. Baris pertama ditenun dari gulungan kosong, yaitu hanya dari pola dasar yang dipesan."
+    },
+    {
+      "id": "ore-riwayat-kemas",
+      "kind": "Penjelasan",
+      "label": "Menyimpan Seluruh Riwayat dalam Satu Bilangan",
+      "formula": "\\begin{aligned} H(\\vec{x}, 0) &= \\Lambda \\\\ H(\\vec{x}, y + 1) &= \\mathrm{append}\\bigl(H(\\vec{x}, y),\\; g(\\vec{x}, y, H(\\vec{x}, y))\\bigr) \\\\ h(\\vec{x}, y) &= g(\\vec{x}, y, H(\\vec{x}, y)) \\end{aligned}",
+      "summary": "Pelengkap. Rekursi nilai-riwayat bisa ditiru dengan rekursi primitif biasa. Fungsi bantu $H(\\vec{x}, y) = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ menyimpan seluruh riwayat. $H$ didefinisikan dengan rekursi primitif biasa, sebab langkahnya hanya memakai nilai $H$ sebelumnya: tambahkan nilai baru $g(\\vec{x}, y, H(\\vec{x}, y))$ di ujung barisan. Lalu $h(\\vec{x}, y) = g(\\vec{x}, y, H(\\vec{x}, y))$ rekursif primitif sebagai komposisi.",
+      "connectionNote": "Gulungan ikat itu sendiri adalah satu benda. Gulung tidak perlu mengingat setiap baris secara terpisah; ia cukup memegang gulungan, lalu menambahkan satu baris baru di ujungnya."
+    },
+    {
+      "id": "ore-riwayat-k",
+      "kind": "Contoh",
+      "label": "Merujuk ke Nilai Sebelumnya yang Mana Saja",
+      "formula": "h(\\vec{x}, y) = \\begin{cases} g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y))) & \\text{bila } k(\\vec{x}, y) < y \\\\ f(\\vec{x}) & \\text{selain itu} \\end{cases}",
+      "summary": "Sebagai contoh khusus, rekursi nilai-riwayat bisa membenarkan definisi seperti ini. Dengan kata lain, nilai $h$ di $y$ boleh dihitung dari nilai $h$ di nilai sebelumnya mana saja, yang ditunjuk oleh $k$, asalkan tempat yang ditunjuk itu memang sudah lewat, yaitu $k(\\vec{x}, y) < y$.",
+      "connectionNote": "Motif buna di baris tertentu dibuat sama dengan motif di baris yang ditunjuk oleh pola, beberapa baris ke belakang. Yang penting, baris yang ditunjuk sudah ditenun."
+    },
+    {
+      "id": "ore-riwayat-k-benar",
+      "kind": "Penjelasan",
+      "label": "Mengapa Bentuk k Termasuk Nilai-Riwayat",
+      "formula": "G(\\vec{x}, y, s) = \\begin{cases} g(\\vec{x}, y, (s)_{k(\\vec{x}, y)}) & \\text{bila } k(\\vec{x}, y) < y \\\\ f(\\vec{x}) & \\text{selain itu} \\end{cases}",
+      "summary": "Pelengkap. Bila $s = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ dan $k(\\vec{x}, y) < y$, maka $(s)_{k(\\vec{x}, y)} = h(\\vec{x}, k(\\vec{x}, y))$. Jadi definisi dengan $k$ adalah rekursi nilai-riwayat $h(\\vec{x}, y) = G(\\vec{x}, y, s)$ dengan $G$ di atas, dan $G$ rekursif primitif karena dirakit per kasus dari fungsi-fungsi rekursif primitif.",
+      "connectionNote": "Gulung membentangkan gulungan sampai baris yang ditunjuk pola, membaca motifnya, lalu menenun baris baru dengan motif itu."
+    },
+    {
+      "id": "ore-sisa-soal",
+      "kind": "Latihan",
+      "label": "Soal: Fungsi Sisa Bagi",
+      "formula": "r(x, y) < y, \\qquad x = z \\cdot y + r(x, y) \\text{ untuk suatu } z, \\qquad r(x, 0) = 0",
+      "summary": "Soal naskah: definisikan fungsi sisa $r(x, y)$ dengan rekursi nilai-riwayat. Bila $x$ dan $y$ bilangan asli dan $y > 0$, $r(x, y)$ adalah bilangan yang kurang dari $y$ sehingga $x = z \\cdot y + r(x, y)$ untuk suatu $z$. Supaya pasti, bila $y = 0$, $r(x, 0) = 0$.",
+      "connectionNote": "Motif buna di gulungan Mama Ester berulang setiap empat baris. Untuk tahu motif ke berapa yang dipakai baris ke-x, cukup lihat baris empat langkah di belakangnya."
+    },
+    {
+      "id": "ore-sisa-jawab",
+      "kind": "Contoh",
+      "label": "Satu Jawaban: Sisa dari Sisa",
+      "formula": "r(x, y) = \\begin{cases} 0 & \\text{bila } y = 0 \\\\ x & \\text{bila } 0 < y \\text{ dan } x < y \\\\ r(x \\mathbin{\\dot{-}} y, y) & \\text{bila } 0 < y \\le x \\end{cases}",
+      "summary": "Pengayaan, satu kemungkinan jawaban. Rekursinya berjalan pada $x$, dengan $y$ sebagai parameter. Bila $0 < y \\le x$, nilai di $x$ merujuk ke nilai di $x \\mathbin{\\dot{-}} y$, yang lebih kecil dari $x$, jadi sudah ada di riwayat. Contohnya $r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2$, dan memang $14 = 3 \\cdot 4 + 2$.",
+      "connectionNote": "Baris ke-14 dengan motif berulang tiap empat baris: lihat baris 10, lalu 6, lalu 2. Baris 2 memakai motif kedua, jadi baris 14 juga."
+    },
+    {
+      "id": "ore-sisa-biasa",
+      "kind": "Penjelasan",
+      "label": "Dengan Rekursi Primitif Biasa",
+      "formula": "r(0, y) = 0, \\qquad r(x + 1, y) = \\begin{cases} r(x, y) + 1 & \\text{bila } r(x, y) + 1 < y \\\\ 0 & \\text{selain itu} \\end{cases}",
+      "summary": "Naskah mengajak kita memikirkan bagaimana fungsi-fungsi seperti ini diperoleh dengan rekursi primitif biasa. Untuk sisa bagi ada jalan langsung (pengayaan): naikkan sisa satu demi satu, dan kembalikan ke $0$ setiap kali mencapai $y$. Untuk $y = 0$ syarat $r(x, y) + 1 < 0$ tak pernah berlaku, jadi nilainya tetap $0$, sesuai kesepakatan $r(x, 0) = 0$.",
+      "connectionNote": "Edo, adik Selvi, menghitung motif dengan cara anak-anak: satu, dua, tiga, empat, kembali ke satu. Cara itu hanya melihat baris terakhir, tetapi tetap benar."
+    },
+    {
+      "id": "ore-parameter",
+      "kind": "Definisi",
+      "label": "Rekursi dengan Perubahan Parameter",
+      "formula": "\\begin{aligned} h(\\vec{x}, 0) &= f(\\vec{x}) \\\\ h(\\vec{x}, y + 1) &= g(\\vec{x}, y, h(k(\\vec{x}), y)) \\end{aligned}",
+      "summary": "Satu versi terakhir rekursi primitif lebih lentur: parameter, yaitu nilai samping $\\vec{x}$, boleh berubah di sepanjang jalan. Nilai $h$ di $(\\vec{x}, y + 1)$ dihitung dari nilai $h$ di $(k(\\vec{x}), y)$, dengan parameter yang sudah digeser oleh $k$. Naskah menyatakan bahwa bentuk ini pun bisa ditiru dengan rekursi primitif biasa, dan bahwa menirunya rumit.",
+      "connectionNote": "Om Lukas Riwu, nakhoda kapal perintis dari Pelabuhan Tenau, merencanakan pelayaran dari sebuah pelabuhan. Rencananya bergantung pada rencana pelayaran yang lebih pendek dari pelabuhan singgah berikutnya, bukan dari pelabuhan yang sama."
+    },
+    {
+      "id": "ore-parameter-urai",
+      "kind": "Contoh",
+      "label": "Uraikan Perhitungannya dengan Tangan",
+      "formula": "h(x, 3) = g\\bigl(x, 2, g\\bigl(k(x), 1, g\\bigl(k(k(x)), 0, f(k(k(k(x))))\\bigr)\\bigr)\\bigr)",
+      "summary": "Petunjuk naskah: coba uraikan perhitungannya dengan tangan. Untuk $y = 3$, $h(x, 3)$ butuh $h(k(x), 2)$, yang butuh $h(k(k(x)), 1)$, yang butuh $h(k(k(k(x))), 0) = f(k(k(k(x))))$. Jadi urutan parameternya $x, k(x), k(k(x)), k(k(k(x)))$ bisa didaftar lebih dulu, lalu nilai-nilainya dihitung mundur dari ujung daftar.",
+      "connectionNote": "Om Lukas selalu menulis daftar pelabuhan singgah dulu: Tenau, Seba, Raijua, kembali ke Tenau. Baru sesudah itu ia menghitung muatan mundur dari pelabuhan terakhir."
+    },
+    {
+      "id": "ore-parameter-tiru",
+      "kind": "Penjelasan",
+      "label": "Meniru Perubahan Parameter dengan Rekursi Biasa",
+      "formula": "\\begin{aligned} K(x, 0) &= x, \\quad K(x, i + 1) = k(K(x, i)) \\\\ A(x, y, 0) &= f(K(x, y)) \\\\ A(x, y, j + 1) &= g\\bigl(K(x, y \\mathbin{\\dot{-}} (j + 1)),\\; j,\\; A(x, y, j)\\bigr) \\\\ h(x, y) &= A(x, y, y) \\end{aligned}",
+      "summary": "Pengayaan, untuk satu parameter $x$. $K(x, i)$, hasil menerapkan $k$ sebanyak $i$ kali, didefinisikan dengan rekursi primitif biasa. Lalu $A(x, y, j)$ menghitung $h(K(x, y \\mathbin{\\dot{-}} j), j)$ naik dari $j = 0$: mulai dari ujung daftar parameter dan berjalan kembali ke $x$. Rekursi untuk $A$ biasa, sebab parameternya $x$ dan $y$ tetap. Akhirnya $h(x, y) = A(x, y, y)$.",
+      "connectionNote": "Daftar pelabuhan singgah yang ditulis Om Lukas lebih dulu adalah K; hitungan mundur muatan dari pelabuhan terakhir kembali ke Tenau adalah A."
+    },
+    {
+      "id": "ore-fibonacci",
+      "kind": "Contoh",
+      "label": "Fibonacci, Dua Cara",
+      "formula": "F(0) = 0, \\quad F(1) = 1, \\quad F(y + 2) = F(y + 1) + F(y)",
+      "summary": "Contoh pengayaan. Barisan Fibonacci memakai dua nilai sebelumnya, bukan satu. Ia bisa dibenarkan sebagai rekursi nilai-riwayat, sebab $F(y)$ dihitung dari dua unsur terakhir riwayat, atau sebagai rekursi serentak, dengan $h_0(y) = F(y)$ dan $h_1(y) = F(y + 1)$, sehingga $h_0(y + 1) = h_1(y)$ dan $h_1(y + 1) = h_0(y) + h_1(y)$.",
+      "connectionNote": "Pola anyaman pinggir gulungan Mama Ester melebar mengikuti dua baris terakhir: lebar baris baru sama dengan jumlah lebar dua baris sebelumnya."
+    },
+    {
+      "id": "ore-kokoh",
+      "kind": "Penjelasan",
+      "label": "Kelas yang Kokoh",
+      "formula": "\\text{serentak},\\; \\text{nilai-riwayat},\\; \\text{perubahan parameter} \\;\\Longrightarrow\\; \\text{tetap rekursif primitif}",
+      "summary": "Ketiga bentuk rekursi di topik ini tampak lebih kuat daripada rekursi primitif biasa, tetapi tak satu pun membawa kita keluar dari kelas fungsi rekursif primitif: semuanya bisa ditiru dengan rekursi biasa berkat pasangan dan barisan bersandi. Kelas ini ternyata sangat kokoh. Meski begitu, topik berikutnya menunjukkan bahwa ada fungsi terhitung yang tidak rekursif primitif.",
+      "connectionNote": "Gulung tetap mesin sederhana yang hanya bisa mengulang satu langkah dengan satu laci ingatan. Semua pekerjaan baru malam itu bisa ia kerjakan tanpa diganti mesinnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 13",
+    "headline": "Rekursi yang Boleh Menoleh Jauh ke Belakang",
+    "subheadline": "Rekursi primitif biasa hanya menengok satu langkah ke belakang, untuk satu fungsi, dengan parameter yang tetap. Dengan pasangan dan barisan bersandi, ketiga batasan itu bisa dilonggarkan tanpa keluar dari kelas fungsi rekursif primitif. Di Kota Lama Kupang, seorang mahasiswi ilmu komputer memprogram robot tenun di sebuah gudang tua pelabuhan, seorang pengatur lapak pasar malam Kampung Solor menghitung lapak dan pengunjung sekaligus, seorang penenun ikat membentangkan seluruh gulungannya, dan seorang nakhoda kapal perintis menulis daftar pelabuhan singgah sebelum menghitung. Bersama mereka kamu akan bisa mendefinisikan dua fungsi yang saling bergantung secara serentak, memakai seluruh riwayat nilai sebelumnya di setiap langkah, mendefinisikan sisa bagi dengan merujuk ke nilai yang jauh di belakang, mengenali rekursi yang parameternya berganti, dan menjelaskan mengapa semua bentuk itu tetap rekursif primitif.",
+    "heroImage": "/images/rekursi-lainnya/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pasangan dan barisan sebagai jembatan",
+        "detail": "Barisan $\\langle a_0, \\dots, a_k \\rangle$ disandikan sebagai satu bilangan, dan $(s)_i$, $\\mathrm{len}(s)$, $\\mathrm{append}(s, a)$ rekursif primitif. Dengan alat ini, bentuk-bentuk rekursi yang lebih eksotis bisa dibenarkan: semuanya diubah menjadi rekursi primitif biasa atas satu bilangan bersandi."
+      },
+      {
+        "title": "Rekursi serentak",
+        "detail": "Dua fungsi $h_0$ dan $h_1$ didefinisikan sekaligus: nilai keduanya di $y + 1$ dihitung dari nilai keduanya di $y$. Kemas keduanya menjadi pasangan $\\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$, dan yang tersisa hanyalah rekursi primitif biasa."
+      },
+      {
+        "title": "Rekursi nilai-riwayat",
+        "detail": "Nilai $h(\\vec{x}, y)$ boleh dihitung dari seluruh riwayat $\\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$, dengan barisan kosong bila $y = 0$. Riwayat itu sendiri dibangun dengan rekursi primitif biasa, satu nilai ditambahkan di ujung setiap langkah."
+      },
+      {
+        "title": "Merujuk ke tempat mana pun yang sudah lewat",
+        "detail": "Sebagai kasus khusus, $h(\\vec{x}, y)$ boleh dihitung dari $h(\\vec{x}, k(\\vec{x}, y))$ asalkan $k(\\vec{x}, y) < y$. Sisa bagi $r(x, y)$ bisa didefinisikan begitu: sisa $x$ oleh $y$ sama dengan sisa $x - y$ oleh $y$ bila $0 < y \\le x$."
+      },
+      {
+        "title": "Parameter yang berganti",
+        "detail": "Dalam $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))$, parameter digeser oleh $k$ di setiap langkah. Bentuk ini pun bisa ditiru dengan rekursi primitif biasa; petunjuknya, uraikan perhitungan dengan tangan: daftar dulu $\\vec{x}, k(\\vec{x}), k(k(\\vec{x})), \\dots$, lalu hitung mundur."
+      },
+      {
+        "title": "Kelas yang kokoh",
+        "detail": "Tak satu pun bentuk rekursi di topik ini menghasilkan fungsi di luar kelas rekursif primitif. Kelas itu kokoh, dan kekokohan ini akan sangat berguna ketika kelak kita menyandikan formula dan bukti sebagai bilangan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Guru Sekolah yang Mengurutkan Rekursi",
+      "body": "Pada awal 1930-an, di Budapest, seorang guru matematika sekolah menengah bernama Rózsa Péter mulai menelaah dengan teliti berbagai cara mendefinisikan fungsi dengan rekursi. Ia bertanya: bila sebuah fungsi didefinisikan dengan merujuk ke semua nilai sebelumnya, atau dua fungsi didefinisikan sambil saling merujuk, atau parameternya berubah di setiap langkah, apakah kita mendapat fungsi yang benar-benar baru? Dalam makalah-makalahnya di pertengahan 1930-an ia menunjukkan bahwa banyak bentuk rekursi seperti itu ternyata bisa ditiru dengan rekursi primitif biasa, dan bahwa sebagian bentuk lain, seperti rekursi ganda yang dipakai Wilhelm Ackermann, memang melampauinya.\nPéter sempat dilarang mengajar oleh undang-undang anti-Yahudi pada masa perang, tetapi ia terus bekerja. Pada 1951 ia menerbitkan Rekursive Funktionen, buku pertama yang seluruhnya membahas fungsi rekursif. Ia juga menulis buku populer tentang matematika untuk pembaca awam, yang dalam terjemahan Inggrisnya berjudul Playing with Infinity. Topik ini menelusuri sebagian kecil dari hasil-hasil itu dalam rumusan Open Logic: rekursi serentak, rekursi nilai-riwayat, dan rekursi dengan perubahan parameter. Kita menelusurinya di Kota Lama Kupang, di pasar malam Kampung Solor dan sebuah gudang tua pelabuhan tempat robot tenun belajar mengingat seluruh gulungannya. Catatan sejarah di paragraf ini adalah pengayaan di luar naskah."
+    },
+    "quickDemo": {
+      "swapLabel": "Ubah cara menghitung: serentak dari pasangan lama ↔ lapak dihitung dulu lalu dipakai untuk pengunjung",
+      "initialTex": "(L, P):\\; (4, 30) \\to (4, 50) \\to (5, 70) \\to (6, 95) \\to (7, 125) \\qquad (\\text{serentak: keduanya dari nilai lama})",
+      "swappedTex": "(L, P):\\; (4, 30) \\to (4, 50) \\to (5, 75) \\to (6, 105) \\to (7, 140) \\qquad (\\text{keliru: pengunjung memakai lapak yang baru})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Solor",
+        "title": "Pasar Malam di Kota Lama",
+        "analogy": "Pukul tujuh malam, jalan di Kampung Solor, Kota Lama Kupang, sudah dipenuhi asap ikan bakar dan se'i. Lampu-lampu lapak menyala berderet, Teluk Kupang gelap di balik tembok pantai, dan dari pengeras suara kecil terdengar petikan sasando. Di belakang deretan lapak berdiri sebuah gudang tua berdinding batu karang dan beratap seng tinggi. Orang-orang menyebutnya Bengkel Rekursif. Di dalamnya, Selvi Benu menyalakan Gulung, robot tenun yang rangkanya dari kayu kusambi dan gulungan kainnya sepanjang lorong gudang.",
+        "explanation": "Di topik-topik sebelumnya kita merakit fungsi rekursif primitif dari fungsi nol $\\mathrm{zero}$, fungsi penerus $\\mathrm{succ}$, dan fungsi pemilih $P^n_i$, dengan dua cara merakit: komposisi dan rekursi primitif. Lalu kita mengenal relasi rekursif primitif, minimisasi terbatas, dan bilangan prima, lalu cara menyandikan barisan bilangan, dan kemudian pohon, sebagai satu bilangan.\nTopik ini memetik buah dari penyandian itu. Naskah menunjukkan bahwa, dengan memakai pasangan dan barisan, kita bisa membenarkan bentuk-bentuk rekursi primitif yang lebih eksotis, dan juga berguna. Ada tiga: rekursi serentak, yang mendefinisikan dua fungsi sekaligus; rekursi nilai-riwayat, yang di setiap langkah boleh memakai semua nilai sebelumnya; dan rekursi yang parameternya berubah di sepanjang jalan.\nContoh berjalannya sebuah robot tenun di Kupang. Gulung hanya bisa melakukan satu hal: mengulang langkah yang sama, sekali untuk setiap baris, dengan satu laci ingatan untuk hasil langkah sebelumnya. Itulah rekursi primitif biasa. Malam ini tiga orang datang membawa tiga pekerjaan yang tampaknya menuntut lebih. Topik ini menunjukkan bahwa Gulung sanggup mengerjakan ketiganya tanpa diganti mesinnya.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "formulaCaption": "Rekursi primitif biasa: satu fungsi, satu nilai sebelumnya, parameter tetap. Topik ini melonggarkan ketiga batasan itu.",
+        "image": "/images/rekursi-lainnya/hero.webp",
+        "imageCaption": "Kampung Solor di Kota Lama Kupang pada malam hari: deretan lapak berlampu, asap ikan bakar, tembok pantai Teluk Kupang, dan sebuah gudang tua yang pintunya terbuka memperlihatkan gulungan kain panjang dan robot tenun berangka kayu."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Rekursi Primitif",
+        "title": "Satu Laci, Satu Langkah",
+        "analogy": "Gulung bekerja seperti ini. Di laci dadanya ada satu lempeng kayu, dan di lempeng itu tertulis hasil baris terakhir. Untuk menenun baris berikutnya, Gulung membaca lempeng, membaca nomor baris, membaca pesanan pelanggan, lalu menghitung. Hasilnya ditulis menggantikan isi lempeng yang lama. “Dia cuma ingat satu angka,” kata Edo, adik Selvi, sambil mengetuk laci itu. “Betul,” jawab Selvi. “Dan itu ternyata cukup untuk banyak hal.”",
+        "explanation": "Mari ingat bentuk rekursi primitif. Fungsi $h$ didefinisikan dari $f$ dan $g$ dengan\n$h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$.\nBila $f$ dan $g$ rekursif primitif, $h$ juga rekursif primitif. Contohnya penjumlahan: $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$; dan perkalian: $\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$.\nPerhatikan tiga batasan dalam bentuk ini. Pertama, hanya satu fungsi yang didefinisikan. Kedua, langkah $y + 1$ hanya boleh memakai satu nilai sebelumnya, yaitu $h(\\vec{x}, y)$, bukan $h(\\vec{x}, y - 1)$ atau yang lebih jauh. Ketiga, parameter $\\vec{x}$ sama di kedua ruas: kita memakai $h(\\vec{x}, y)$, bukan $h$ di parameter lain.\nTopik ini melonggarkan ketiga batasan itu satu per satu, dan setiap kali menunjukkan bahwa kelonggaran itu tidak menambah kekuatan: fungsi yang didapat tetap rekursif primitif.",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, \\underbrace{h(\\vec{x}, y)}_{\\text{hanya nilai terakhir}})",
+        "formulaCaption": "Satu fungsi, nilai terakhir saja, parameter yang sama: tiga batasan rekursi primitif biasa."
+      },
+      {
+        "id": "sec-sandi",
+        "badge": "Bekal · Barisan Bersandi",
+        "title": "Banyak Bilangan dalam Satu Laci",
+        "analogy": "Selvi menulis di papan tulis kecil yang tergantung di tiang gudang: dua pangkat lima kali tiga pangkat tiga puluh satu. “Itu satu bilangan,” katanya kepada Edo. “Tapi di dalamnya tersimpan dua: empat dan tiga puluh.” Edo mengerutkan dahi. “Bagaimana keluarnya?” Selvi tersenyum. “Hitung berapa kali bilangan itu bisa dibagi dua, kurangi satu. Lalu berapa kali bisa dibagi tiga, kurangi satu.”",
+        "explanation": "Di topik barisan kita menyandikan barisan bilangan asli berhingga sebagai satu bilangan:\n$\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0 + 1} \\cdot p_1^{a_1 + 1} \\cdots p_k^{a_k + 1}$,\ndengan $p_i$ bilangan prima ke-$i$ ($p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya). Pangkatnya ditambah satu supaya barisan yang berakhir dengan nol tidak tertukar dengan barisan yang lebih pendek. Barisan kosong ditulis $\\Lambda$ dan disandikan sebagai $0$.\nYang penting untuk topik ini adalah bahwa fungsi-fungsi pengolah barisan semuanya rekursif primitif: $\\mathrm{len}(s)$ memberi panjang barisan $s$, $(s)_i$ memberi unsur ke-$i$ (dihitung dari $0$, dan bernilai $0$ bila $i \\ge \\mathrm{len}(s)$), dan $\\mathrm{append}(s, a)$ menambahkan $a$ di ujung $s$.\nPasangan adalah barisan sepanjang dua: $\\langle a, b \\rangle = 2^{a + 1} \\cdot 3^{b + 1}$, dengan $(\\langle a, b \\rangle)_0 = a$ dan $(\\langle a, b \\rangle)_1 = b$. Fungsi yang memetakan $a$ dan $b$ ke $\\langle a, b \\rangle$ rekursif primitif, sebab ia adalah $\\mathrm{append}(\\mathrm{append}(\\Lambda, a), b)$.\nInilah jembatan seluruh topik: apa pun yang ingin diingat sekaligus, entah dua nilai atau seluruh riwayat, bisa dikemas menjadi satu bilangan, dan satu bilangan bisa disimpan di satu laci.",
+        "formula": "\\langle 4, 30 \\rangle = 2^{4 + 1} \\cdot 3^{30 + 1} = 2^{5} \\cdot 3^{31}, \\qquad (\\langle 4, 30 \\rangle)_0 = 4, \\quad (\\langle 4, 30 \\rangle)_1 = 30",
+        "formulaCaption": "Dua bilangan dikemas menjadi satu dengan pangkat dua dan tiga, lalu dibongkar kembali dengan fungsi unsur."
+      },
+      {
+        "id": "sec-serentak",
+        "badge": "Gagasan · Rekursi Serentak",
+        "title": "Lapak dan Pengunjung",
+        "analogy": "Bapa Yos Manafe, pengatur lapak pasar malam Kampung Solor, datang ke gudang membawa buku tulis bergaris. “Beta mau hitung berapa lapak dan berapa pengunjung tiap malam, sampai akhir bulan,” katanya. “Tapi dua-duanya saling tarik. Lapak banyak, pengunjung datang. Pengunjung ramai, beta buka lapak baru.” Ia menunjuk dua kolom di bukunya. “Satu kolom tidak bisa dihitung tanpa kolom lain.”",
+        "explanation": "Bentuk pertama yang dibahas naskah: sering berguna mendefinisikan dua fungsi sekaligus, seperti dalam definisi berikut.\n$h_0(\\vec{x}, 0) = f_0(\\vec{x})$ dan $h_1(\\vec{x}, 0) = f_1(\\vec{x})$,\n$h_0(\\vec{x}, y + 1) = g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$,\n$h_1(\\vec{x}, y + 1) = g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$.\nIni adalah contoh rekursi serentak (simultaneous recursion). Kata kuncinya ada di ruas kanan: untuk menghitung $h_0$ di $y + 1$, kita butuh $h_0$ dan $h_1$ di $y$. Begitu pula untuk $h_1$. Kedua fungsi berjalan bergandengan; tak satu pun bisa dihitung sendirian dengan rekursi primitif biasa, sebab rekursi biasa hanya memberi nilai sebelumnya dari fungsi yang sedang didefinisikan.\nDalam buku Bapa Yos, $h_0(y)$ adalah jumlah lapak di malam ke-$y$ dan $h_1(y)$ jumlah pengunjung di malam ke-$y$, dihitung dari malam pembukaan, $y = 0$. Lapak besok bergantung pada lapak dan pengunjung malam ini; pengunjung besok juga bergantung pada keduanya.",
+        "formula": "\\begin{aligned} h_0(\\vec{x}, y + 1) &= g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\\\ h_1(\\vec{x}, y + 1) &= g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\end{aligned}",
+        "formulaCaption": "Langkah rekursi serentak: setiap fungsi baru memakai nilai lama kedua fungsi.",
+        "image": "/images/rekursi-lainnya/section-lapak.webp",
+        "imageCaption": "Dua deret lapak pasar malam Kampung Solor yang berhadapan, lampu-lampunya menyala, dan arus pengunjung yang mengalir di antaranya, sementara seorang lelaki berkemeja tenun mencatat di buku bergaris dua kolom."
+      },
+      {
+        "id": "sec-kemas",
+        "badge": "Pembenaran · Kemas Jadi Pasangan",
+        "title": "Dua Kolom, Satu Bilangan",
+        "analogy": "Selvi membuka buku Bapa Yos dan menunjuk satu baris. “Bapa, coba lihat baris ini sebagai satu benda, bukan dua angka.” Ia menulis pasangan lapak dan pengunjung malam itu sebagai satu bilangan bersandi, lalu menyimpannya di laci Gulung. Setiap kali Gulung maju satu malam, ia membongkar bilangan itu menjadi dua, menghitung lapak baru dan pengunjung baru dari keduanya, lalu mengemas hasilnya lagi menjadi satu bilangan. “Laci tetap satu,” kata Selvi. “Isinya saja yang lebih pintar.”",
+        "explanation": "Naskah hanya menyatakan bahwa pasangan membenarkan rekursi serentak; berikut rinciannya sebagai pelengkap. Definisikan satu fungsi $h$ yang nilainya pasangan kedua fungsi:\n$h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$.\nFungsi $h$ ini bisa didefinisikan dengan rekursi primitif biasa:\n$h(\\vec{x}, 0) = \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$,\n$h(\\vec{x}, y + 1) = \\langle g_0(\\vec{x}, y, (w)_0, (w)_1),\\; g_1(\\vec{x}, y, (w)_0, (w)_1) \\rangle$ dengan $w = h(\\vec{x}, y)$.\nFungsi dasar $\\vec{x} \\mapsto \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$ rekursif primitif sebagai komposisi pasangan dengan $f_0$ dan $f_1$. Fungsi langkah $(\\vec{x}, y, w) \\mapsto \\langle g_0(\\vec{x}, y, (w)_0, (w)_1), g_1(\\vec{x}, y, (w)_0, (w)_1) \\rangle$ juga rekursif primitif, sebab ia dirakit dengan komposisi dari pasangan, fungsi unsur, $g_0$, dan $g_1$. Dan langkahnya hanya memakai nilai $h$ sebelumnya, $w$. Jadi $h$ rekursif primitif.\nTerakhir, $h_0(\\vec{x}, y) = (h(\\vec{x}, y))_0$ dan $h_1(\\vec{x}, y) = (h(\\vec{x}, y))_1$, keduanya komposisi fungsi rekursif primitif. Dengan induksi pada $y$ mudah dicek bahwa fungsi-fungsi ini memenuhi keempat persamaan rekursi serentak.\nCara yang sama berlaku untuk tiga, empat, atau berapa pun fungsi yang didefinisikan serentak: kemas semuanya menjadi satu barisan.",
+        "formula": "h(\\vec{x}, y + 1) = \\bigl\\langle g_0(\\vec{x}, y, (w)_0, (w)_1),\\; g_1(\\vec{x}, y, (w)_0, (w)_1) \\bigr\\rangle, \\quad w = h(\\vec{x}, y)",
+        "formulaCaption": "Satu rekursi primitif biasa atas pasangan menggantikan dua rekursi yang saling bergantung."
+      },
+      {
+        "id": "sec-jejak-serentak",
+        "badge": "Contoh · Buku Bapa Yos",
+        "title": "Lima Malam Pertama",
+        "analogy": "Bapa Yos membacakan aturannya pelan-pelan. “Malam pembukaan ada empat lapak dan tiga puluh pengunjung. Kalau pengunjung lebih dari sepuluh kali jumlah lapak, besok beta buka satu lapak lagi. Setiap lapak yang buka malam ini, besok bawa lima pengunjung tambahan.” Gulung berdengung, lalu lempeng di lacinya berganti lima kali. Edo membacakan angka-angkanya keras-keras sambil mencatat di telapak tangan.",
+        "explanation": "Contoh pelengkap dengan angka. Di sini tidak ada parameter, jadi nilai awalnya cukup bilangan tetap: $L(0) = 4$ lapak dan $P(0) = 30$ pengunjung. Aturan langkahnya:\n$L(y + 1) = L(y) + 1$ bila $P(y) > 10 \\cdot L(y)$, dan $L(y + 1) = L(y)$ bila tidak;\n$P(y + 1) = P(y) + 5 \\cdot L(y)$.\nIni rekursi serentak dengan $g_0(y, a, b) = a + \\chi_{>}(b, 10 \\cdot a)$ dan $g_1(y, a, b) = b + 5 \\cdot a$, keduanya rekursif primitif ($\\chi_{>}$ adalah fungsi karakteristik relasi “lebih besar dari”).\nMalam $0$: $L = 4$, $P = 30$. Karena $30 > 40$ salah, $L(1) = 4$, dan $P(1) = 30 + 20 = 50$.\nMalam $1$: $50 > 40$ benar, jadi $L(2) = 5$, dan $P(2) = 50 + 20 = 70$.\nMalam $2$: $70 > 50$ benar, jadi $L(3) = 6$, dan $P(3) = 70 + 25 = 95$.\nMalam $3$: $95 > 60$ benar, jadi $L(4) = 7$, dan $P(4) = 95 + 30 = 125$.\nPerhatikan bahwa setiap langkah memakai $L(y)$ dan $P(y)$ yang lama, bukan yang baru. Kesalahan umum adalah menghitung $L(y + 1)$ dulu lalu memakainya untuk $P(y + 1)$. Di dalam pasangan, kedua nilai lama dibongkar dari bilangan yang sama, jadi kesalahan itu tak mungkin terjadi.",
+        "formula": "\\begin{array}{c|ccccc} y & 0 & 1 & 2 & 3 & 4 \\\\ \\hline L(y) & 4 & 4 & 5 & 6 & 7 \\\\ P(y) & 30 & 50 & 70 & 95 & 125 \\\\ \\hline \\text{laci} & \\langle 4, 30 \\rangle & \\langle 4, 50 \\rangle & \\langle 5, 70 \\rangle & \\langle 6, 95 \\rangle & \\langle 7, 125 \\rangle \\end{array}",
+        "formulaCaption": "Lapak dan pengunjung dihitung serentak; laci Gulung menyimpan keduanya sebagai satu pasangan bersandi."
+      },
+      {
+        "id": "sec-riwayat",
+        "badge": "Gagasan · Rekursi Nilai-Riwayat",
+        "title": "Seluruh Gulungan, Bukan Baris Terakhir",
+        "analogy": "Mama Ester, ibu Selvi, menenun ikat buna sejak muda. Malam itu ia duduk di bangku dekat Gulung dan membentangkan gulungan kain di pangkuannya, lipatan demi lipatan, sampai ke baris paling awal. “Motif baris baru tidak cuma lihat baris kemarin,” katanya. “Kadang dia ikut baris lima belas di belakang, kadang ikut pinggiran baris pertama. Penenun harus bisa lihat seluruh kain.”",
+        "explanation": "Bentuk kedua: cara lain yang berguna untuk mendefinisikan fungsi adalah memberikan nilai $h(\\vec{x}, y + 1)$ berdasarkan semua nilai $h(\\vec{x}, 0), \\dots, h(\\vec{x}, y)$, seperti dalam definisi berikut.\n$h(\\vec{x}, 0) = f(\\vec{x})$,\n$h(\\vec{x}, y + 1) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle)$.\nArgumen terakhir $g$ bukan satu nilai, melainkan sandi seluruh barisan nilai yang sudah dihitung. Fungsi $g$ boleh mengambil unsur mana pun dari barisan itu dengan $(s)_i$, menjumlahkan semuanya, mencari yang terbesar, atau apa saja, asalkan $g$ sendiri rekursif primitif.\nBentuk ini disebut rekursi nilai-riwayat (course-of-values recursion). Dalam istilah naskah: ketika menghitung langkah penerus, fungsi $h$ boleh memakai seluruh barisan nilai yang sudah dihitung sejauh ini.\nDi gulungan Mama Ester, $h(y)$ adalah motif baris ke-$y$, dan riwayatnya adalah gulungan kain yang sudah jadi.",
+        "formula": "h(\\vec{x}, y + 1) = g\\bigl(\\vec{x}, y, \\langle h(\\vec{x}, 0), h(\\vec{x}, 1), \\dots, h(\\vec{x}, y) \\rangle\\bigr)",
+        "formulaCaption": "Langkah rekursi nilai-riwayat menerima sandi seluruh riwayat, bukan hanya nilai terakhir.",
+        "image": "/images/rekursi-lainnya/section-gulungan.webp",
+        "imageCaption": "Gulungan kain ikat panjang yang dibentangkan dari alat tenun kayu sampai ke lantai gudang, baris-baris motifnya berlapis, dan seutas benang emas tipis menghubungkan baris yang sedang ditenun dengan sebuah baris jauh di belakang."
+      },
+      {
+        "id": "sec-ringkas",
+        "badge": "Definisi · Skema Ringkas",
+        "title": "Satu Persamaan untuk Semua Baris",
+        "analogy": "Selvi menghapus dua baris di papan tulisnya dan menggantinya dengan satu. “Mama, baris pertama itu sebenarnya juga baris yang lihat gulungan. Cuma gulungannya masih kosong.” Mama Ester tertawa. “Iya. Baris pertama lihat kain kosong, lalu ikut pesanan saja.”",
+        "explanation": "Naskah memberi skema yang menangkap gagasan yang sama dengan lebih ringkas:\n$h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)$,\ndengan pengertian bahwa argumen terakhir $g$ adalah barisan kosong bila $y = 0$.\nDi sini $h(\\vec{x}, y)$ dihitung dari riwayat sebelum $y$, yaitu $y$ nilai pertama. Untuk $y = 0$ riwayatnya $\\Lambda$, jadi $h(\\vec{x}, 0) = g(\\vec{x}, 0, \\Lambda)$; fungsi $g$ sendiri yang menentukan nilai awal.\nKedua rumusan setara (pelengkap). Dari rumusan pertama dengan $f$ dan $g$, ambil $g'(\\vec{x}, y, s) = f(\\vec{x})$ bila $y = 0$, dan $g'(\\vec{x}, y, s) = g(\\vec{x}, y \\mathbin{\\dot{-}} 1, s)$ bila $y > 0$; maka skema ringkas dengan $g'$ memberi fungsi yang sama. Sebaliknya, dari skema ringkas dengan $g$, ambil $f(\\vec{x}) = g(\\vec{x}, 0, \\Lambda)$ dan langkah $g(\\vec{x}, y + 1, s)$.\nDalam kedua rumusan, gagasannya sama: di setiap langkah, seluruh riwayat tersedia.",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle), \\qquad \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, -1) \\rangle = \\Lambda",
+        "formulaCaption": "Skema ringkas: riwayat sebelum y; untuk y = 0 riwayatnya barisan kosong."
+      },
+      {
+        "id": "sec-riwayat-kemas",
+        "badge": "Pembenaran · Riwayat sebagai Satu Bilangan",
+        "title": "Gulungan Itu Satu Benda",
+        "analogy": "Edo bertanya, “Kak, Gulung kan cuma punya satu laci. Bagaimana dia simpan seluruh kain?” Selvi menunjuk gulungan yang melilit silinder kayu di punggung robot itu. “Kain ini satu benda, kan? Gulung tidak simpan baris satu-satu. Dia pegang gulungannya. Setiap malam dia tenun satu baris di ujung, lalu gulungannya jadi sedikit lebih tebal.”",
+        "explanation": "Mengapa rekursi nilai-riwayat tidak keluar dari kelas rekursif primitif? Naskah hanya menyebut bahwa barisan membenarkannya; berikut rinciannya sebagai pelengkap. Definisikan fungsi bantu yang menyimpan seluruh riwayat:\n$H(\\vec{x}, y) = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$.\nFungsi $H$ bisa didefinisikan dengan rekursi primitif biasa:\n$H(\\vec{x}, 0) = \\Lambda$,\n$H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y),\\; g(\\vec{x}, y, H(\\vec{x}, y)))$.\nLangkahnya hanya memakai nilai $H$ sebelumnya, dan fungsi langkah $(\\vec{x}, y, w) \\mapsto \\mathrm{append}(w, g(\\vec{x}, y, w))$ rekursif primitif sebagai komposisi. Jadi $H$ rekursif primitif.\nLalu $h(\\vec{x}, y) = g(\\vec{x}, y, H(\\vec{x}, y))$, komposisi fungsi rekursif primitif. Cara lain: $h(\\vec{x}, y) = (H(\\vec{x}, y + 1))_y$, unsur terakhir riwayat sepanjang $y + 1$.\nDengan induksi pada $y$ bisa dicek bahwa $H(\\vec{x}, y)$ memang sama dengan barisan $\\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$: untuk $y = 0$ keduanya $\\Lambda$, dan bila benar untuk $y$, maka $H(\\vec{x}, y + 1)$ adalah barisan itu ditambah $g(\\vec{x}, y, H(\\vec{x}, y)) = h(\\vec{x}, y)$ di ujungnya.\nTriknya: rekursi biasa hanya mengingat satu nilai sebelumnya, maka kita pilih nilai yang memuat segalanya.",
+        "formula": "\\begin{aligned} H(\\vec{x}, 0) &= \\Lambda \\\\ H(\\vec{x}, y + 1) &= \\mathrm{append}\\bigl(H(\\vec{x}, y),\\; g(\\vec{x}, y, H(\\vec{x}, y))\\bigr) \\\\ h(\\vec{x}, y) &= g(\\vec{x}, y, H(\\vec{x}, y)) \\end{aligned}",
+        "formulaCaption": "Riwayat H dibangun dengan rekursi biasa, satu nilai ditambahkan di ujung setiap langkah; h dibaca dari H."
+      },
+      {
+        "id": "sec-tunjuk",
+        "badge": "Contoh · Merujuk ke Belakang",
+        "title": "Baris yang Ditunjuk Pola",
+        "analogy": "Mama Ester mengambil selembar kertas pola dari saku kebayanya. Di kertas itu, untuk setiap baris tertulis satu petunjuk: “ikut baris sekian”. Untuk beberapa baris, petunjuknya menunjuk ke depan atau ke baris itu sendiri; di baris-baris itu ia tidak ikut apa pun dan memakai motif dasar. “Yang ditunjuk harus sudah ditenun,” katanya. “Kalau belum ada, bagaimana mau ikut?”",
+        "explanation": "Naskah memberi satu contoh khusus yang dibenarkan oleh rekursi nilai-riwayat:\n$h(\\vec{x}, y) = g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y)))$ bila $k(\\vec{x}, y) < y$, dan $h(\\vec{x}, y) = f(\\vec{x})$ selain itu.\nDengan kata lain, nilai $h$ di $y$ bisa dihitung dari nilai $h$ di nilai sebelumnya mana saja, yang ditunjuk oleh $k$. Syarat $k(\\vec{x}, y) < y$ menjamin bahwa yang ditunjuk sudah dihitung. Bila $k$ menunjuk ke $y$ sendiri atau ke depan, kita memakai nilai dasar $f(\\vec{x})$.\nMengapa ini rekursi nilai-riwayat (pelengkap)? Riwayat sebelum $y$ adalah $s = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$, barisan sepanjang $y$. Bila $k(\\vec{x}, y) < y$, maka unsur $(s)_{k(\\vec{x}, y)}$ tidak lain adalah $h(\\vec{x}, k(\\vec{x}, y))$. Jadi $h(\\vec{x}, y) = G(\\vec{x}, y, s)$ dengan\n$G(\\vec{x}, y, s) = g(\\vec{x}, y, (s)_{k(\\vec{x}, y)})$ bila $k(\\vec{x}, y) < y$, dan $f(\\vec{x})$ selain itu.\nFungsi $G$ rekursif primitif sebab didefinisikan per kasus dari fungsi rekursif primitif $g$, $f$, $k$, dan fungsi unsur, dengan syarat $k(\\vec{x}, y) < y$ yang rekursif primitif. Untuk $y = 0$ syarat itu tak mungkin berlaku, jadi $h(\\vec{x}, 0) = f(\\vec{x})$.\nRekursi primitif biasa adalah kasus khusus dengan $k(\\vec{x}, y) = y \\mathbin{\\dot{-}} 1$: untuk $y > 0$ selalu $y - 1 < y$, jadi kita merujuk ke nilai tepat sebelumnya.",
+        "formula": "h(\\vec{x}, y) = \\begin{cases} g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y))) & \\text{bila } k(\\vec{x}, y) < y \\\\ f(\\vec{x}) & \\text{selain itu} \\end{cases}",
+        "formulaCaption": "Nilai di y boleh merujuk ke nilai di tempat mana pun yang sudah lewat, yang ditunjuk oleh k."
+      },
+      {
+        "id": "sec-sisa",
+        "badge": "Soal · Sisa Bagi",
+        "title": "Motif yang Berulang Setiap Empat Baris",
+        "analogy": "Gulungan yang sedang dikerjakan Gulung malam itu adalah pesanan selendang dengan empat motif yang bergiliran: kait, belah ketupat, bunga, dan cecak, lalu kembali ke kait. Baris pertama memakai motif kait, yang Selvi beri nomor nol. “Baris keempat belas pakai motif apa?” tanya Edo. Mama Ester tidak menghitung dari awal. Ia membuka gulungan empat baris ke belakang, lalu empat lagi, lalu empat lagi. “Sama dengan baris dua,” katanya. “Motif bunga.”",
+        "explanation": "Naskah memberi soal: definisikan fungsi sisa $r(x, y)$ dengan rekursi nilai-riwayat.\nBila $x$ dan $y$ bilangan asli dan $y > 0$, $r(x, y)$ adalah bilangan yang kurang dari $y$ sehingga $x = z \\cdot y + r(x, y)$ untuk suatu $z$. Supaya pasti, bila $y = 0$, kita tetapkan $r(x, 0) = 0$.\nContohnya $r(14, 4) = 2$ karena $14 = 3 \\cdot 4 + 2$ dan $2 < 4$; $r(3, 4) = 3$ karena $3 = 0 \\cdot 4 + 3$; $r(8, 4) = 0$; dan $r(5, 0) = 0$ menurut kesepakatan.\nDi gulungan Mama Ester, motif baris ke-$x$ adalah motif nomor $r(x, 4)$: motifnya berulang setiap empat baris, jadi baris $x$ memakai motif yang sama dengan baris $x - 4$, asalkan $x \\ge 4$. Itulah petunjuk rekursi nilai-riwayatnya: nilai di $x$ merujuk ke nilai di $x - y$, yang sudah lewat.\nCobalah sendiri dulu sebelum membaca satu kemungkinan jawaban di blok berikut. Perhatikan bahwa rekursinya sebaiknya berjalan pada $x$, bukan pada $y$.",
+        "formula": "r(x, y) < y \\;\\text{ dan }\\; x = z \\cdot y + r(x, y) \\text{ untuk suatu } z \\quad (y > 0), \\qquad r(x, 0) = 0",
+        "formulaCaption": "Soal naskah: sisa bagi x oleh y, dengan kesepakatan r(x, 0) = 0."
+      },
+      {
+        "id": "sec-sisa-jawab",
+        "badge": "Pengayaan · Jawaban Soal",
+        "title": "Empat Baris ke Belakang",
+        "analogy": "Selvi menulis petunjuk untuk Gulung di lempeng kayu yang baru. “Kalau nomor motifnya nol, pakai nol. Kalau barisnya belum sampai empat, nomor motifnya sama dengan nomor baris. Kalau sudah, buka gulungan empat baris ke belakang, dan ikut motif di sana.” Gulung berdengung, menggulung mundur kainnya beberapa jengkal, membaca, lalu menggulung maju lagi dan mulai menenun.",
+        "explanation": "Satu kemungkinan jawaban (pengayaan, bukan bagian naskah). Rekursi naskah berjalan pada argumen terakhir, jadi kita definisikan dulu $r'(y, x)$ dengan $y$ sebagai parameter dan $x$ sebagai argumen rekursi, lalu $r(x, y) = r'(y, x)$, komposisi dengan fungsi pemilih.\n$r'(y, x) = G(y, x, \\langle r'(y, 0), \\dots, r'(y, x - 1) \\rangle)$, dengan\n$G(y, x, s) = 0$ bila $y = 0$;\n$G(y, x, s) = x$ bila $0 < y$ dan $x < y$;\n$G(y, x, s) = (s)_{x \\mathbin{\\dot{-}} y}$ bila $0 < y \\le x$.\nPada kasus ketiga, $x \\mathbin{\\dot{-}} y = x - y < x$ karena $y > 0$, dan riwayat $s$ panjangnya $x$, jadi $(s)_{x - y} = r'(y, x - y)$, nilai yang sudah dihitung. Fungsi $G$ rekursif primitif karena didefinisikan per kasus dari fungsi-fungsi rekursif primitif dengan syarat-syarat yang rekursif primitif.\nMengapa nilainya benar? Bila $x < y$, maka $x = 0 \\cdot y + x$ dengan $x < y$. Bila $0 < y \\le x$ dan $x - y = z \\cdot y + r$ dengan $r < y$, maka $x = (z + 1) \\cdot y + r$, jadi sisa $x$ sama dengan sisa $x - y$. Dengan induksi kuat pada $x$, $r'(y, x)$ memang sisa bagi $x$ oleh $y$.\nJejak $r(14, 4)$: $14 \\ge 4$, rujuk ke $10$; $10 \\ge 4$, rujuk ke $6$; $6 \\ge 4$, rujuk ke $2$; $2 < 4$, jadi nilainya $2$.\nBentuk ini juga hampir cocok dengan skema $k$ di blok sebelumnya, dengan $k(y, x) = x \\mathbin{\\dot{-}} y$; bedanya, nilai dasar di sini bergantung pada $x$, jadi kita memakai bentuk umum nilai-riwayat.",
+        "formula": "r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2, \\qquad 14 = 3 \\cdot 4 + 2",
+        "formulaCaption": "Sisa dari sisa: setiap langkah merujuk empat baris ke belakang sampai sisa lebih kecil dari empat."
+      },
+      {
+        "id": "sec-parameter",
+        "badge": "Gagasan · Parameter Berganti",
+        "title": "Pelabuhan Singgah Berikutnya",
+        "analogy": "Menjelang tengah malam, Om Lukas Riwu masuk ke gudang dengan topi pet nakhodanya. Ia membawa kapal perintis dari Pelabuhan Tenau ke Seba di Pulau Sabu, lalu ke Raijua, lalu kembali ke Tenau. “Beta perlu tahu berapa jam bongkar-muat untuk pelayaran tiga ruas dari Tenau,” katanya. “Tapi dari Tenau, itu sama dengan jam di Tenau ditambah pelayaran dua ruas dari Seba. Dan dari Seba, itu jam di Seba ditambah pelayaran satu ruas dari Raijua. Pelabuhannya ganti terus.”",
+        "explanation": "Bentuk ketiga: satu versi terakhir rekursi primitif lebih lentur karena parameter, yaitu nilai samping, boleh berubah di sepanjang jalan:\n$h(\\vec{x}, 0) = f(\\vec{x})$,\n$h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))$.\nBandingkan dengan rekursi primitif biasa, yang memakai $h(\\vec{x}, y)$ di ruas kanan. Di sini yang dipakai adalah $h(k(\\vec{x}), y)$: nilai di langkah sebelumnya, tetapi di parameter lain, yaitu parameter yang sudah digeser oleh fungsi $k$. Untuk parameter jamak, $k(\\vec{x})$ dibaca sebagai deretan parameter baru $k_1(\\vec{x}), \\dots, k_n(\\vec{x})$.\nKarena parameternya berganti, kita tidak bisa begitu saja menghitung $h(\\vec{x}, 0), h(\\vec{x}, 1), h(\\vec{x}, 2), \\dots$ berurutan untuk satu $\\vec{x}$ yang tetap: nilai $h(\\vec{x}, 2)$ butuh $h(k(\\vec{x}), 1)$, bukan $h(\\vec{x}, 1)$.\nNaskah menyatakan bahwa bentuk ini pun bisa ditiru dengan rekursi primitif biasa, dan memperingatkan bahwa menirunya rumit. Petunjuknya: coba uraikan perhitungannya dengan tangan. Blok berikut melakukan itu.\nDalam contoh Om Lukas, $x$ adalah nomor pelabuhan, $k(x)$ pelabuhan singgah berikutnya, $y$ banyaknya ruas pelayaran, dan $h(x, y)$ jumlah jam bongkar-muat selama pelayaran $y$ ruas yang dimulai dari $x$.",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\underbrace{k(\\vec{x})}_{\\text{parameter baru}}, y))",
+        "formulaCaption": "Rekursi dengan perubahan parameter: langkah berikutnya merujuk ke nilai sebelumnya di parameter yang sudah digeser.",
+        "image": "/images/rekursi-lainnya/section-singgah.webp",
+        "imageCaption": "Kapal perintis kecil bercat putih di dermaga Pelabuhan Tenau pada malam hari, buruh pelabuhan menurunkan karung, dan di belakangnya jalur pelayaran berupa benang emas tipis yang melompat dari pulau rekaan ke pulau rekaan."
+      },
+      {
+        "id": "sec-urai",
+        "badge": "Petunjuk · Uraikan dengan Tangan",
+        "title": "Daftar Pelabuhan Dulu, Hitung Kemudian",
+        "analogy": "Om Lukas tidak langsung menghitung. Ia merobek selembar kertas dari buku manifesnya dan menulis daftar dari atas ke bawah: Tenau, Seba, Raijua, Tenau. “Ini rute tiga ruas dari Tenau,” katanya. “Sekarang beta hitung dari bawah.” Di pelabuhan terakhir, Tenau, lima jam. Naik satu, Raijua: enam jam ditambah lima, sebelas. Naik lagi, Seba: delapan ditambah sebelas, sembilan belas. Paling atas, Tenau: lima ditambah sembilan belas, dua puluh empat jam.",
+        "explanation": "Mari ikuti petunjuk naskah dan uraikan perhitungan $h(x, 3)$ dengan tangan, untuk satu parameter $x$.\n$h(x, 3) = g(x, 2, h(k(x), 2))$,\n$h(k(x), 2) = g(k(x), 1, h(k(k(x)), 1))$,\n$h(k(k(x)), 1) = g(k(k(x)), 0, h(k(k(k(x))), 0))$,\n$h(k(k(k(x))), 0) = f(k(k(k(x))))$.\nDua pelajaran muncul dari uraian ini. Pertama, parameter yang terlibat membentuk daftar yang bisa dihitung lebih dulu: $x$, $k(x)$, $k(k(x))$, $k(k(k(x)))$, yaitu $k$ diterapkan $0, 1, 2, 3$ kali. Kedua, perhitungannya sebenarnya berjalan dari ujung daftar: mulai dari $f$ di parameter terakhir, lalu $g$ diterapkan berturut-turut sambil kembali ke $x$, dengan argumen kedua $0$, $1$, $2$.\nContoh Om Lukas. Nomori pelabuhan: Tenau $0$, Seba $1$, Raijua $2$, dengan $k(0) = 1$, $k(1) = 2$, $k(2) = 0$. Jam bongkar-muat di tiap pelabuhan $m(0) = 5$, $m(1) = 8$, $m(2) = 6$. Definisikan $h(x, 0) = m(x)$ dan $h(x, y + 1) = m(x) + h(k(x), y)$. Daftar parameternya $0, 1, 2, 0$. Dari ujung: $h(0, 0) = 5$; $h(2, 1) = 6 + 5 = 11$; $h(1, 2) = 8 + 11 = 19$; $h(0, 3) = 5 + 19 = 24$.\nUraian ini adalah resep untuk meniru rekursi dengan perubahan parameter memakai rekursi biasa: satu rekursi biasa untuk membuat daftar parameter, dan satu rekursi biasa lagi untuk menghitung dari ujung daftar.",
+        "formula": "h(x, 3) = g\\bigl(x, 2, g\\bigl(k(x), 1, g\\bigl(k(k(x)), 0, f(k(k(k(x))))\\bigr)\\bigr)\\bigr)",
+        "formulaCaption": "Diuraikan dengan tangan: parameter bergeser ke dalam, perhitungan berjalan dari dalam ke luar."
+      },
+      {
+        "id": "sec-tiru",
+        "badge": "Pengayaan · Meniru dengan Rekursi Biasa",
+        "title": "Dua Rekursi yang Jujur",
+        "analogy": "Selvi menyalin cara Om Lukas ke lempeng Gulung dalam dua tahap. Tahap pertama, Gulung menenun pita kecil berisi daftar pelabuhan: setiap baris pita adalah pelabuhan sesudah pelabuhan di baris sebelumnya. Tahap kedua, Gulung membaca pita itu dari ujung dan menjumlahkan jam bongkar-muat sambil kembali ke awal. “Dua-duanya hanya lihat baris sebelumnya,” kata Selvi. “Tidak ada yang curang.”",
+        "explanation": "Pengayaan, untuk satu parameter $x$; naskah hanya memberi petunjuk. Pertama, daftar parameter. Definisikan dengan rekursi primitif biasa\n$K(x, 0) = x$ dan $K(x, i + 1) = k(K(x, i))$,\nsehingga $K(x, i)$ adalah hasil menerapkan $k$ sebanyak $i$ kali pada $x$.\nKedua, hitung dari ujung. Untuk $y$ tetap, kita ingin $A(x, y, j) = h(K(x, y \\mathbin{\\dot{-}} j), j)$ untuk $j \\le y$. Definisikan dengan rekursi primitif biasa pada $j$, dengan $x$ dan $y$ sebagai parameter yang tetap:\n$A(x, y, 0) = f(K(x, y))$,\n$A(x, y, j + 1) = g(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j))$.\nMengapa benar? Untuk $j = 0$, $h(K(x, y), 0) = f(K(x, y))$. Bila $A(x, y, j) = h(K(x, y - j), j)$ dan $j + 1 \\le y$, tulis $u = K(x, y - (j + 1))$. Maka $k(u) = K(x, y - j)$, sehingga $h(u, j + 1) = g(u, j, h(k(u), j)) = g(u, j, A(x, y, j))$, persis langkah definisi $A$.\nAkhirnya $h(x, y) = A(x, y, y)$, sebab $K(x, 0) = x$. Semua yang dipakai rekursif primitif: $K$ dan $A$ didefinisikan dengan rekursi biasa, dan langkah-langkahnya rakitan komposisi dari $k$, $f$, $g$, dan $\\mathbin{\\dot{-}}$.\nUntuk parameter jamak, daftar parameter bisa disimpan sebagai barisan bersandi, atau $K$ dipecah menjadi beberapa fungsi yang didefinisikan serentak. Di situlah rekursi serentak dan barisan bertemu lagi.",
+        "formula": "\\begin{aligned} K(x, 0) &= x, \\quad K(x, i + 1) = k(K(x, i)) \\\\ A(x, y, 0) &= f(K(x, y)) \\\\ A(x, y, j + 1) &= g\\bigl(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j)\\bigr) \\\\ h(x, y) &= A(x, y, y) \\end{aligned}",
+        "formulaCaption": "Satu rekursi biasa membuat daftar parameter, satu lagi menghitung dari ujung daftar kembali ke x."
+      },
+      {
+        "id": "sec-fibonacci",
+        "badge": "Pengayaan · Dua Nilai Sebelumnya",
+        "title": "Pinggiran yang Melebar",
+        "analogy": "Di pinggir selendang, Mama Ester menenun jalur hiasan yang lebarnya bertambah dengan cara yang aneh. Baris pertama nol helai, baris kedua satu helai, lalu setiap baris berikutnya selebar jumlah dua baris sebelumnya: satu, dua, tiga, lima, delapan. “Dari nenek beta,” katanya. “Katanya biar kainnya kelihatan tumbuh.”",
+        "explanation": "Contoh di luar naskah yang menunjukkan bahwa kedua bentuk baru saling melengkapi. Barisan Fibonacci didefinisikan dengan\n$F(0) = 0$, $F(1) = 1$, $F(y + 2) = F(y + 1) + F(y)$.\nIni bukan rekursi primitif biasa, sebab langkahnya memakai dua nilai sebelumnya.\nCara pertama, nilai-riwayat: $F(y) = G(y, s)$ dengan $s$ riwayat sebelum $y$, dan $G(y, s) = y$ bila $y < 2$, serta $G(y, s) = (s)_{y \\mathbin{\\dot{-}} 1} + (s)_{y \\mathbin{\\dot{-}} 2}$ bila $y \\ge 2$.\nCara kedua, serentak: definisikan $h_0(y) = F(y)$ dan $h_1(y) = F(y + 1)$. Maka $h_0(0) = 0$, $h_1(0) = 1$, $h_0(y + 1) = h_1(y)$, dan $h_1(y + 1) = h_0(y) + h_1(y)$. Ini rekursi serentak, jadi $F = h_0$ rekursif primitif.\nCara kedua lebih hemat: cukup mengingat dua nilai, bukan seluruh riwayat. Tetapi keduanya sah, dan keduanya berakhir di kelas yang sama.",
+        "formula": "\\begin{array}{c|cccccccc} y & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\\\ \\hline F(y) & 0 & 1 & 1 & 2 & 3 & 5 & 8 & 13 \\end{array}",
+        "formulaCaption": "Fibonacci memakai dua nilai sebelumnya: bisa lewat riwayat, bisa lewat pasangan."
+      },
+      {
+        "id": "sec-jebakan",
+        "badge": "Pelengkap · Jebakan Umum",
+        "title": "Empat Kekeliruan di Lempeng Gulung",
+        "analogy": "Malam itu Selvi membuat empat kesalahan, dan Gulung menenun empat baris yang harus dibongkar Mama Ester dengan jarum. Satu baris lapak dihitung dengan angka pengunjung yang sudah baru. Satu baris pertama mencari motif di gulungan yang masih kosong. Satu baris menunjuk ke baris yang belum ditenun. Dan satu pelayaran dihitung dengan Tenau di semua ruas.",
+        "explanation": "Empat kekeliruan yang sering muncul.\nPertama, pada rekursi serentak, memakai nilai baru salah satu fungsi untuk menghitung fungsi lain. Kedua persamaan langkah memakai $h_0(\\vec{x}, y)$ dan $h_1(\\vec{x}, y)$ yang lama. Pengemasan dalam pasangan membuat hal ini otomatis benar.\nKedua, pada skema ringkas nilai-riwayat, lupa bahwa untuk $y = 0$ riwayatnya barisan kosong $\\Lambda$. Fungsi $g$ harus memberi nilai yang masuk akal untuk riwayat kosong. Ingat juga bahwa $(s)_i$ bernilai $0$ bila $i \\ge \\mathrm{len}(s)$, jadi membaca di luar riwayat tidak menghasilkan galat, tetapi menghasilkan nilai yang mungkin keliru tanpa disadari.\nKetiga, pada skema dengan $k$, melupakan syarat $k(\\vec{x}, y) < y$. Tanpa syarat itu, definisinya bisa merujuk ke nilai yang belum ada, atau ke dirinya sendiri, dan tidak lagi mendefinisikan fungsi dengan jelas.\nKeempat, pada perubahan parameter, menghitung $h(\\vec{x}, 0), h(\\vec{x}, 1), \\dots$ untuk $\\vec{x}$ yang tetap. Langkahnya memakai $h(k(\\vec{x}), y)$, bukan $h(\\vec{x}, y)$; daftar parameter harus dibuat dulu.",
+        "formula": "\\underbrace{h_0, h_1 \\text{ lama}}_{\\text{serentak}} \\qquad \\underbrace{y = 0 \\Rightarrow \\Lambda}_{\\text{riwayat}} \\qquad \\underbrace{k(\\vec{x}, y) < y}_{\\text{rujukan}} \\qquad \\underbrace{h(k(\\vec{x}), y)}_{\\text{parameter}}",
+        "formulaCaption": "Empat hal yang perlu diperiksa sebelum mempercayai sebuah definisi rekursif yang eksotis."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal Sambil Menunggu Se'i",
+        "analogy": "Antrean di lapak se'i Kampung Solor panjang, dan Edo menolak menunggu tanpa kerjaan. Selvi menuliskan tiga soal di balik kertas pembungkus. “Kerjakan sebelum se'i-nya matang,” katanya. Asap kayu kusambi mengepul di belakang mereka.",
+        "explanation": "Latihan pelengkap, jawabannya di akhir.\n(a) Dengan aturan Bapa Yos, $L(0) = 4$, $P(0) = 30$, $L(y + 1) = L(y) + \\chi_{>}(P(y), 10 \\cdot L(y))$, $P(y + 1) = P(y) + 5 \\cdot L(y)$, hitung $L(5)$ dan $P(5)$.\n(b) Hitung $r(23, 5)$ dengan rantai rujukan ke belakang seperti di blok jawaban soal.\n(c) Dengan rute Om Lukas ($k(0) = 1$, $k(1) = 2$, $k(2) = 0$; $m(0) = 5$, $m(1) = 8$, $m(2) = 6$; $h(x, 0) = m(x)$, $h(x, y + 1) = m(x) + h(k(x), y)$), hitung $h(1, 4)$ dengan membuat daftar parameter lebih dulu.\nJawaban. (a) Malam $4$: $L = 7$, $P = 125$; karena $125 > 70$, $L(5) = 8$, dan $P(5) = 125 + 35 = 160$. (b) $23 \\to 18 \\to 13 \\to 8 \\to 3$, dan $3 < 5$, jadi $r(23, 5) = 3$; memang $23 = 4 \\cdot 5 + 3$. (c) Daftar parameter $1, 2, 0, 1, 2$; dari ujung: $h(2, 0) = 6$, $h(1, 1) = 8 + 6 = 14$, $h(0, 2) = 5 + 14 = 19$, $h(2, 3) = 6 + 19 = 25$, $h(1, 4) = 8 + 25 = 33$.",
+        "formula": "L(5) = 8, \\;\\; P(5) = 160; \\qquad r(23, 5) = 3; \\qquad h(1, 4) = 33",
+        "formulaCaption": "Jawaban tiga latihan: serentak, nilai-riwayat, dan perubahan parameter."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Kapal Berangkat",
+        "title": "Gulungan yang Terurai ke Laut",
+        "analogy": "Menjelang subuh, pasar malam sudah sepi dan lampu lapak padam satu per satu. Gulung berhenti berdengung. Di lantai gudang terbentang selendang Mama Ester, dengan motif yang berulang setiap empat baris dan pinggiran yang melebar. Di ujung kain, Selvi melihat sesuatu yang membuatnya tersenyum: benang-benang yang belum dipotong menjulur ke pintu gudang, ke arah Teluk Kupang, seperti jalur pelayaran Om Lukas yang esok pagi berangkat dari Tenau.",
+        "explanation": "Mari rangkum. Rekursi primitif biasa punya tiga batasan: satu fungsi, satu nilai sebelumnya, parameter tetap. Naskah menunjukkan bahwa, dengan memakai pasangan dan barisan, ketiganya bisa dilonggarkan.\nRekursi serentak mendefinisikan dua fungsi yang saling bergantung; dibenarkan dengan mengemas keduanya menjadi pasangan. Rekursi nilai-riwayat memakai seluruh riwayat $\\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$; dibenarkan dengan membangun riwayat itu sebagai satu barisan bersandi. Kasus khususnya membolehkan rujukan ke nilai mana pun yang sudah lewat, $k(\\vec{x}, y) < y$, seperti dalam fungsi sisa bagi. Rekursi dengan perubahan parameter memakai $h(k(\\vec{x}), y)$; ia pun bisa ditiru dengan rekursi biasa, dengan mengurai perhitungannya.\nPesan besarnya: kelas fungsi rekursif primitif sangat kokoh. Bentuk-bentuk rekursi yang tampak lebih kuat tidak menghasilkan fungsi baru. Kekokohan ini yang membuat kita bisa menyandikan barisan dan pohon, dan kelak formula dan bukti, sebagai bilangan tanpa cemas keluar dari kelas itu. Tetapi kekokohan ada batasnya: di topik berikutnya kita akan bertemu fungsi yang jelas terhitung, namun tidak rekursif primitif.",
+        "formula": "\\text{serentak} \\;\\xrightarrow{\\langle\\cdot,\\cdot\\rangle}\\; \\text{biasa}, \\qquad \\text{nilai-riwayat} \\;\\xrightarrow{\\mathrm{append}}\\; \\text{biasa}, \\qquad \\text{perubahan parameter} \\;\\xrightarrow{\\text{urai}}\\; \\text{biasa}",
+        "formulaCaption": "Tiga bentuk rekursi, tiga cara mengembalikannya ke rekursi primitif biasa."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Laci Satu, Gulungan Panjang",
+    "subtitle": "Sebuah cerpen tentang mahasiswi yang robot tenunnya hanya punya satu laci ingatan, tiga orang yang datang membawa pekerjaan yang tampaknya menuntut lebih, dan satu malam di pasar malam Kampung Solor, Kota Lama Kupang",
+    "setting": "Kota Lama Kupang, Nusa Tenggara Timur, pada pekan-pekan menjelang musim angin barat: jalan Kampung Solor yang setiap malam berubah menjadi pasar kuliner dengan lapak ikan bakar, se'i yang diasap dengan kayu kusambi, jagung bose, dan sambal lu'at dalam toples kaca; tembok pantai yang menghadap Teluk Kupang yang gelap; seorang pemain sasando di bangku semen; sebuah gudang tua peninggalan masa pelabuhan lama, berdinding batu karang berkapur dan beratap seng tinggi, yang kini menjadi Bengkel Rekursif, koperasi kecil tempat penenun, tukang kayu, dan mahasiswa memperbaiki dan merakit mesin; Gulung, robot tenun berangka kayu kusambi dengan silinder penggulung kain di punggungnya, sisir tenun dari bilah lontar, dan satu laci di dadanya berisi satu lempeng kayu tempat hasil langkah terakhir ditulis; bangku tenun Mama Ester dengan gulungan ikat buna berwarna merah bata, nila, dan kuning kunyit; buku tulis dua kolom Bapa Yos; buku manifes Om Lukas dan kapal perintisnya yang bersandar di Pelabuhan Tenau; dan, dalam mimpi, gulungan kain yang terurai menjadi jalur-jalur pelayaran di atas laut bintang",
+    "backgroundImage": "/images/rekursi-lainnya/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul tujuh malam, asap kayu kusambi dari lapak se'i sudah merayap masuk lewat celah dinding Bengkel Rekursif. Gudang tua itu dulu menyimpan karung kopra dan beras di zaman pelabuhan lama; dindingnya batu karang berkapur, atapnya seng tinggi yang berdetak kalau angin dari teluk datang. Selvi Benu, mahasiswi ilmu komputer tingkat tiga, berjongkok di depan Gulung dan mengencangkan pasak terakhir di kakinya. Gulung setinggi bahu orang dewasa. Rangkanya kayu kusambi, kayu keras yang sama dengan yang dipakai untuk mengasap se'i di luar, sisir tenunnya dari bilah lontar yang dihaluskan, dan di punggungnya berputar silinder kayu tempat kain jadi digulung. Di dadanya ada satu laci kecil. Di dalam laci itu ada satu lempeng kayu, dan di lempeng itu Gulung menulis hasil langkah terakhirnya.",
+      "Cara kerja Gulung sederhana, dan Selvi bangga pada kesederhanaan itu. Untuk setiap baris kain, Gulung membaca tiga hal: nomor baris, pesanan pelanggan, dan isi lempeng di lacinya. Dari ketiganya ia menghitung baris baru, menenunnya, lalu menulis hasilnya di lempeng, menggantikan isi yang lama. Satu langkah, diulang sebanyak baris yang dipesan. Dosen Selvi di kampus Penfui menyebut pola itu rekursi primitif: nilai di langkah berikutnya dihitung dari nilai di langkah sebelumnya, dan jumlah langkahnya diketahui sejak awal. “Satu laci, satu langkah,” kata Selvi kepada siapa pun yang bertanya. Edo, adiknya yang berumur sembilan tahun, menyebut Gulung robot pelupa, sebab ia hanya ingat satu angka.",
+      "Di luar gudang, Kampung Solor sedang ramai-ramainya. Lapak-lapak berderet di sepanjang jalan sampai ke tembok pantai; ikan kakap dan cumi dibakar di atas arang, jagung bose mengepul di panci besar, dan toples-toples sambal lu'at berjejer seperti barisan lampu kecil. Di bangku semen dekat tembok, seorang bapak tua memetik sasando, alat petik berdawai banyak yang tabung resonansinya dari daun lontar, dan lagu-lagu lama mengalun ke arah Teluk Kupang yang gelap. Mama Ester, ibu Selvi, duduk di bangku tenunnya di pintu gudang, menenun ikat buna dengan benang merah bata dan nila. Edo duduk di sebelahnya, menunggu kakaknya selesai supaya boleh ikut menguji robot.",
+      "Orang pertama yang datang malam itu adalah Bapa Yos Manafe, pengatur lapak pasar malam. Ia membawa buku tulis bergaris yang sudah lecek di sudut-sudutnya. “Nona Selvi, beta mau minta tolong lu pung robot,” katanya sambil membuka buku itu di meja kerja. Di dalamnya ada dua kolom: lapak dan pengunjung. “Beta mau hitung sampai akhir bulan. Tapi dua-duanya saling tarik. Pengunjung ramai, beta buka lapak baru. Lapak banyak, besok pengunjung tambah. Kalau beta hitung satu kolom dulu, kolom satunya jadi salah.” Selvi memasukkan aturan Bapa Yos ke lempeng Gulung. Robot itu menghitung lapak malam pertama, menulisnya di lempeng, lalu menghitung pengunjung, tetapi angka pengunjung lama sudah tertimpa. Angka yang keluar salah, dan Bapa Yos menggeleng pelan.",
+      "Selvi menatap laci kecil itu lama. Gulung hanya punya satu laci, dan setiap langkah hanya boleh memakai isi laci itu. Dua angka tidak muat. Mama Ester, yang sejak tadi mendengarkan sambil menenun, mengangkat seikat benang lungsin dari pangkuannya. “Selvi, lihat ini. Waktu mengikat motif, Mama tidak ikat benang satu-satu. Beberapa helai Mama ikat jadi satu ikatan, lalu dicelup bersama. Nanti di alat tenun, dong terurai lagi, masing-masing di tempatnya.” Selvi memandang ikatan benang itu, lalu papan tulis kecil di tiang gudang. Ia menulis: dua pangkat empat tambah satu, kali tiga pangkat tiga puluh tambah satu. “Satu bilangan,” katanya pelan. “Tapi di dalamnya ada empat dan tiga puluh.”",
+      "Ia mengubah lempeng Gulung. Sekarang yang disimpan di laci adalah pasangan lapak dan pengunjung, dikemas menjadi satu bilangan. Setiap langkah, Gulung membongkar bilangan itu menjadi dua dengan menghitung berapa kali ia bisa dibagi dua dan dibagi tiga, menghitung lapak baru dan pengunjung baru dari keduanya yang lama, lalu mengemas hasilnya lagi. Edo membacakan angka-angka yang keluar keras-keras: empat dan tiga puluh, empat dan lima puluh, lima dan tujuh puluh, enam dan sembilan puluh lima, tujuh dan seratus dua puluh lima. Bapa Yos mencocokkan dengan hitungan tangannya, lalu tertawa lebar. “Laci tetap satu,” kata Selvi. “Isinya saja yang lebih pintar.” Bapa Yos menutup bukunya dan membelikan mereka tiga piring jagung bose.",
+      "Pekerjaan kedua datang dari Mama Ester sendiri. Seorang pelanggan dari Soe memesan selendang dengan empat motif yang bergiliran sepanjang kain: kait, belah ketupat, bunga, dan cecak, lalu kembali ke kait. Di pinggirnya ada jalur hiasan yang lebarnya bertambah dengan cara yang diwariskan nenek Mama Ester: setiap baris selebar dua baris sebelumnya dijumlahkan. Selvi memasukkan pola itu ke Gulung. Robot itu menenun motif baris nol sampai baris tiga dengan baik. Di baris bernomor empat ia berhenti, berdengung bingung, lalu menenun motif yang salah. Untuk baris empat, ia perlu tahu motif baris nol, dan lacinya hanya berisi baris tiga. Pinggirannya pun sudah melenceng sejak awal, sebab setiap baris pinggiran butuh dua baris terakhir, bukan satu.",
+      "Mama Ester meletakkan torak dan membentangkan gulungan setengah jadi di pangkuannya, lipatan demi lipatan, sampai ke baris paling awal. “Penenun tidak menenun hanya dengan lihat baris kemarin,” katanya. “Kadang baris baru ikut baris empat di belakang. Kadang ikut pinggiran baris pertama. Penenun harus bisa lihat seluruh kain.” Selvi teringat kalimat dosennya tentang rekursi nilai-riwayat: di setiap langkah, fungsi boleh memakai seluruh barisan nilai yang sudah dihitung. Ia juga teringat bahwa seluruh barisan itu bisa disandikan menjadi satu bilangan. Laci Gulung tidak perlu lebih besar. Yang disimpan di dalamnya cukup diganti: bukan baris terakhir, melainkan seluruh riwayat.",
+      "“Kak, Gulung kan cuma punya satu laci,” kata Edo. “Bagaimana dia simpan seluruh kain?” Selvi menunjuk silinder di punggung robot itu, tempat kain yang sudah jadi melilit tebal. “Kain ini satu benda, to? Gulung tidak simpan baris satu-satu. Dia pegang gulungannya. Setiap langkah dia baca gulungan, tenun satu baris baru, lalu baris itu ditambahkan di ujung, dan gulungannya jadi sedikit lebih tebal.” Edo berpikir. “Terus baris pertama? Gulungannya masih kosong.” Selvi mengangguk. “Betul. Baris pertama ditenun dari gulungan kosong. Dia lihat tidak ada apa-apa, jadi dia ikut pesanan saja.” Mama Ester tertawa kecil. “Sama dengan Mama waktu mulai kain baru.”",
+      "Edo menunjuk kertas pola. “Baris empat belas pakai motif apa?” Mama Ester tidak menghitung dari awal. Ia membuka gulungan empat baris ke belakang, ke baris sepuluh, lalu empat lagi, ke baris enam, lalu empat lagi, ke baris dua. “Sama dengan baris dua,” katanya. “Motif bunga.” Selvi menyalin cara itu ke lempeng Gulung: kalau barisnya belum sampai empat, nomor motifnya sama dengan nomor baris; kalau sudah, buka gulungan empat baris ke belakang dan ikut motif di sana. Ia menambahkan satu baris lagi untuk berjaga-jaga: kalau suatu hari ada pesanan tanpa giliran motif sama sekali, semua baris memakai motif nol. Di buku catatannya ia menulis: sisa empat belas dibagi empat sama dengan sisa sepuluh dibagi empat, dan seterusnya sampai dua.",
+      "Edo tidak mau kalah. “Beta punya cara lain,” katanya. Ia menghitung dengan jari: kait satu, ketupat dua, bunga tiga, cecak empat, kembali ke kait. “Beta cuma lihat baris kemarin. Kalau kemarin cecak, sekarang kait. Kalau bukan, maju satu.” Selvi terdiam sebentar, lalu tersenyum. Cara Edo juga benar, dan cara itu hanya butuh satu laci biasa. Dosennya pernah berkata: pikirkan juga bagaimana fungsi-fungsi seperti ini didapat dengan rekursi primitif biasa. Malam itu Selvi mengerti maksudnya. Rekursi yang menoleh jauh ke belakang tidak membuat apa pun yang mustahil bagi rekursi biasa. Ia hanya membuatnya lebih mudah ditulis.",
+      "Untuk pinggiran yang melebar, Gulung kini membaca dua baris terakhir dari gulungannya dan menjumlahkan lebarnya: nol, satu, satu, dua, tiga, lima, delapan helai. Mama Ester mengelus jalur hiasan itu dengan ujung jari. “Nenek dulu bilang, kain yang baik kelihatan tumbuh,” katanya. Selvi mencatat bahwa pinggiran itu sebenarnya juga bisa ditenun dengan cara Bapa Yos: simpan dua lebar terakhir sebagai pasangan, dan setiap langkah geser keduanya. Dua cara, satu hasil. Gulung berdengung tenang, dan di bawah lampu gudang, selendang itu memanjang baris demi baris, merah bata, nila, dan kuning kunyit.",
+      "Menjelang tengah malam, ketika lapak-lapak mulai membereskan arang, Om Lukas Riwu masuk ke gudang dengan topi pet nakhodanya dan buku manifes di ketiak. Ia kakak Mama Ester, nakhoda kapal perintis yang besok pagi berangkat dari Pelabuhan Tenau ke Seba di Pulau Sabu, lalu ke Raijua, lalu kembali ke Tenau. “Beta perlu tahu total jam bongkar-muat untuk pelayaran tiga ruas,” katanya. “Di Tenau lima jam, di Seba delapan, di Raijua enam. Pelayaran dari Tenau itu jam Tenau ditambah pelayaran dua ruas dari Seba. Dan pelayaran dari Seba itu jam Seba ditambah pelayaran satu ruas dari Raijua.” Selvi langsung memasukkan aturan itu ke Gulung, dengan Tenau sebagai titik awal. Gulung menghitung satu ruas dari Tenau, dua ruas dari Tenau, tiga ruas dari Tenau, dan angka yang keluar salah semua.",
+      "Om Lukas memperhatikan robot itu dengan alis terangkat. “Dia salah karena dia pikir botong selalu di Tenau,” katanya. “Padahal tiap ruas, pelabuhannya ganti.” Ia merobek selembar kertas dari buku manifes dan menulis daftar dari atas ke bawah: Tenau, Seba, Raijua, Tenau. “Nakhoda tulis rute dulu. Baru hitung.” Lalu ia menghitung dari bawah: di pelabuhan terakhir, Tenau, lima jam. Naik satu, Raijua, enam ditambah lima, sebelas. Naik lagi, Seba, delapan ditambah sebelas, sembilan belas. Paling atas, Tenau, lima ditambah sembilan belas, dua puluh empat. “Dua puluh empat jam bongkar-muat,” katanya. “Kalau cuaca baik.”",
+      "Selvi menatap kertas itu dan mengerti mengapa dosennya menyebut bentuk rekursi ini rumit untuk ditiru. Parameternya, pelabuhan tempat pelayaran dimulai, berganti di setiap langkah. Tetapi Om Lukas sudah menunjukkan jalannya: uraikan perhitungan dengan tangan. Selvi memecah pekerjaan Gulung menjadi dua tahap. Tahap pertama, Gulung menenun pita kecil berisi daftar pelabuhan: setiap baris pita adalah pelabuhan sesudah pelabuhan di baris sebelumnya. Tahap kedua, Gulung membaca pita itu dari ujung dan menjumlahkan jam bongkar-muat sambil kembali ke awal. “Dua-duanya hanya lihat baris sebelumnya,” kata Selvi kepada Om Lukas. “Tidak ada yang curang.” Gulung menenun pita, lalu menghitung, dan di lempengnya muncul angka dua puluh empat.",
+      "Lewat pukul satu, Selvi duduk di bangku semen di luar gudang, memandang teluk. Pemain sasando sudah pulang. Ia memikirkan malam itu: tiga pekerjaan yang tampaknya menuntut mesin yang lebih besar, dan Gulung yang tetap sama, satu laci, satu langkah. Lapak dan pengunjung dikemas jadi pasangan. Seluruh gulungan dikemas jadi satu bilangan. Rute yang berganti diuraikan jadi dua rekursi biasa. Dosennya pernah berkata bahwa kelas fungsi rekursif primitif itu kokoh: bentuk-bentuk rekursi yang lebih lentur tidak menambah apa pun yang benar-benar baru. Tetapi dosennya juga berkata, dengan senyum yang Selvi belum mengerti, bahwa minggu depan mereka akan bertemu fungsi yang tidak bisa dikerjakan Gulung, berapa pun lacinya ditata.",
+      "Malam itu Selvi bermimpi. Ia berdiri di ujung selendang Mama Ester, dan selendang itu tidak berhenti di lantai gudang. Kain itu terus terurai keluar pintu, melewati tembok pantai, dan jatuh ke Teluk Kupang yang berubah menjadi laut bintang. Setiap baris kain menjadi sebuah jalur pelayaran, dan setiap jalur menunjuk ke baris lain di belakangnya, empat baris, sepuluh baris, sampai ke baris pertama yang berkilau samar seperti mercusuar. Di atas jalur-jalur itu berlayar perahu-perahu kecil dari daun lontar, masing-masing membawa satu lempeng kayu. Gulung berjalan di depannya di atas air, menggulung kain dari ujung yang satu dan menenun di ujung yang lain, dan tak sekali pun ia lupa baris mana pun.",
+      "Pagi-pagi sekali, Selvi dan Edo ikut Mama Ester mengantar Om Lukas ke Pelabuhan Tenau. Kapal perintis bercat putih itu sudah bersandar, buruh pelabuhan menaikkan karung semen dan kardus mi, dan penumpang dengan tas noken dan ember plastik berbaris di tangga kapal. Om Lukas melambaikan kertas rutenya dari anjungan. Mama Ester membungkus selendang yang sudah jadi dengan kertas koran untuk dikirim ke Soe. Edo menghitung motif di ujung selendang dengan jari: kait, ketupat, bunga, cecak, kait. Di Bengkel Rekursif, Gulung berdiri diam dengan laci tertutup. Di lempengnya tertulis satu bilangan saja, dan bilangan itu, Selvi tahu, mengingat semuanya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/rekursi-lainnya/cerpen-intermezzo-1.webp",
+        "caption": "Seikat benang lungsin yang diikat menjadi satu ikatan di pangkuan seorang penenun, di sebelahnya laci kayu kecil yang terbuka berisi satu lempeng, dan di latar belakang dua deret lampu lapak pasar malam yang berhadapan.",
+        "quote": "Dua angka, satu ikatan, satu laci."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/rekursi-lainnya/cerpen-intermezzo-2.webp",
+        "caption": "Selendang ikat yang dibentangkan panjang di lantai gudang, motifnya berulang setiap empat baris, dan seutas benang emas tipis melengkung dari baris yang sedang ditenun ke sebuah baris jauh di belakang.",
+        "quote": "Penenun harus bisa lihat seluruh kain."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Gulung dengan satu laci dan satu lempeng kayu, mengulang satu langkah untuk setiap baris",
+        "texConcept": "Rekursi primitif biasa: satu fungsi, satu nilai sebelumnya, parameter tetap",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "explanation": "Isi laci adalah nilai sebelumnya. Setiap langkah membaca nomor baris, pesanan, dan isi laci, lalu menulis nilai baru."
+      },
+      {
+        "storyElement": "Dua kolom Bapa Yos: lapak dan pengunjung yang saling tarik",
+        "texConcept": "Rekursi serentak",
+        "formula": "h_i(\\vec{x}, y + 1) = g_i(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)), \\quad i = 0, 1",
+        "explanation": "Lapak besok dan pengunjung besok sama-sama dihitung dari lapak dan pengunjung malam ini."
+      },
+      {
+        "storyElement": "Angka pengunjung tertimpa sebelum sempat dipakai",
+        "texConcept": "Kedua persamaan langkah memakai nilai lama kedua fungsi",
+        "formula": "g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\text{, bukan } h_0(\\vec{x}, y + 1)",
+        "explanation": "Menghitung satu kolom dulu lalu memakainya untuk kolom lain adalah kekeliruan; keduanya harus dihitung dari nilai yang sama."
+      },
+      {
+        "storyElement": "Beberapa helai benang lungsin diikat jadi satu ikatan, lalu terurai lagi di alat tenun",
+        "texConcept": "Pasangan bersandi dan fungsi unsur",
+        "formula": "\\langle a, b \\rangle = 2^{a + 1} \\cdot 3^{b + 1}, \\quad (\\langle a, b \\rangle)_0 = a, \\quad (\\langle a, b \\rangle)_1 = b",
+        "explanation": "Dua bilangan dikemas menjadi satu dan bisa dibongkar kembali tanpa kehilangan apa pun."
+      },
+      {
+        "storyElement": "Laci tetap satu, isinya saja yang lebih pintar",
+        "texConcept": "Rekursi serentak ditiru dengan rekursi primitif biasa atas pasangan",
+        "formula": "h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle",
+        "explanation": "Satu fungsi bernilai pasangan didefinisikan dengan rekursi biasa; kedua fungsi asli diambil kembali dengan fungsi unsur."
+      },
+      {
+        "storyElement": "Gulung macet di baris keempat karena laci hanya berisi baris ketiga",
+        "texConcept": "Batasan rekursi biasa: hanya nilai terakhir yang tersedia",
+        "formula": "h(\\vec{x}, 4) \\text{ butuh } h(\\vec{x}, 0), \\text{ tetapi laci hanya berisi } h(\\vec{x}, 3)",
+        "explanation": "Bila langkah butuh nilai yang lebih jauh, rekursi biasa dengan nilai mentah tidak cukup."
+      },
+      {
+        "storyElement": "Mama Ester membentangkan seluruh gulungan sampai baris pertama",
+        "texConcept": "Rekursi nilai-riwayat",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)",
+        "explanation": "Di setiap langkah, seluruh barisan nilai yang sudah dihitung tersedia."
+      },
+      {
+        "storyElement": "Gulungan itu satu benda; setiap langkah satu baris ditambahkan di ujung",
+        "texConcept": "Riwayat dibangun dengan rekursi biasa memakai append",
+        "formula": "H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))",
+        "explanation": "Rekursi biasa hanya mengingat satu nilai, maka nilai yang diingat dipilih yang memuat segalanya."
+      },
+      {
+        "storyElement": "Baris pertama ditenun dari gulungan kosong, hanya mengikuti pesanan",
+        "texConcept": "Untuk y = 0, argumen terakhir g adalah barisan kosong",
+        "formula": "h(\\vec{x}, 0) = g(\\vec{x}, 0, \\Lambda)",
+        "explanation": "Skema ringkas tidak butuh persamaan dasar terpisah; g sendiri menentukan nilai awal dari riwayat kosong."
+      },
+      {
+        "storyElement": "Baris empat belas: buka empat baris ke belakang, lalu empat lagi, lalu empat lagi",
+        "texConcept": "Fungsi sisa bagi lewat rekursi nilai-riwayat",
+        "formula": "r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2",
+        "explanation": "Bila 0 < y ≤ x, sisa x oleh y sama dengan sisa x − y oleh y, nilai yang sudah ada di riwayat."
+      },
+      {
+        "storyElement": "Kertas pola yang menunjuk baris mana yang diikuti",
+        "texConcept": "Rujukan ke nilai sebelumnya mana saja lewat k",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y))) \\text{ bila } k(\\vec{x}, y) < y",
+        "explanation": "Yang ditunjuk harus sudah ditenun; bila tidak, pakai motif dasar f."
+      },
+      {
+        "storyElement": "Cara Edo: kait, ketupat, bunga, cecak, kembali ke kait, hanya melihat baris kemarin",
+        "texConcept": "Sisa bagi dengan rekursi primitif biasa",
+        "formula": "r(x + 1, y) = r(x, y) + 1 \\text{ bila } r(x, y) + 1 < y, \\text{ selain itu } 0",
+        "explanation": "Naskah mengajak memikirkan cara biasa; untuk sisa bagi, cara itu ada dan sederhana."
+      },
+      {
+        "storyElement": "Pinggiran yang setiap barisnya selebar dua baris sebelumnya dijumlahkan",
+        "texConcept": "Fibonacci, lewat riwayat atau lewat pasangan (pengayaan)",
+        "formula": "F(y + 2) = F(y + 1) + F(y)",
+        "explanation": "Dua nilai sebelumnya bisa dibaca dari riwayat, atau disimpan sebagai pasangan yang digeser setiap langkah."
+      },
+      {
+        "storyElement": "Pelayaran dari Tenau dihitung dari pelayaran yang lebih pendek dari Seba",
+        "texConcept": "Rekursi dengan perubahan parameter",
+        "formula": "h(x, y + 1) = g(x, y, h(k(x), y))",
+        "explanation": "Nilai sebelumnya yang dipakai berada di parameter lain, yaitu pelabuhan singgah berikutnya."
+      },
+      {
+        "storyElement": "Gulung salah karena menghitung seolah selalu di Tenau",
+        "texConcept": "Perubahan parameter tidak bisa dihitung berurutan untuk parameter tetap",
+        "formula": "h(x, 2) \\text{ butuh } h(k(x), 1), \\text{ bukan } h(x, 1)",
+        "explanation": "Menghitung h(x, 0), h(x, 1), h(x, 2) untuk x yang sama memberi angka yang tidak dipakai."
+      },
+      {
+        "storyElement": "Om Lukas menulis rute dulu, lalu menghitung dari bawah",
+        "texConcept": "Uraikan perhitungan dengan tangan: daftar parameter, lalu hitung dari ujung",
+        "formula": "K(x, i + 1) = k(K(x, i)), \\qquad A(x, y, j + 1) = g(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j))",
+        "explanation": "Pita daftar pelabuhan adalah K; hitungan mundur jam bongkar-muat adalah A. Keduanya rekursi biasa."
+      },
+      {
+        "storyElement": "Gulung tetap satu laci, satu langkah, sesudah tiga pekerjaan baru",
+        "texConcept": "Kelas fungsi rekursif primitif kokoh terhadap bentuk-bentuk rekursi ini",
+        "formula": "\\text{serentak, nilai-riwayat, perubahan parameter} \\subseteq \\text{rekursif primitif}",
+        "explanation": "Bentuk yang tampak lebih kuat tidak menghasilkan fungsi baru; yang berubah hanya cara menatanya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lolo dan Lili, Laba-Laba Penenun",
+    "subtitle": "Dongeng riang tentang dua laba-laba bersaudara yang menenun jaring bersama di pohon lontar dekat pantai Kupang, pola nenek yang berulang, dan seekor kakatua yang heran mengapa mereka suka menoleh ke belakang",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Laba-Laba di Pohon Lontar",
+        "text": "Di pohon lontar dekat pantai Kupang, hiduplah dua laba-laba bersaudara, Lolo dan Lili. Setiap sore, ketika matahari turun ke laut, mereka menenun jaring bersama di antara dua pelepah daun. Lolo menenun lingkaran di sebelah dalam, Lili menenun lingkaran di sebelah luar. Satu putaran, lalu satu putaran lagi. “Ayo mulai!” seru Lili sambil melompat ke ujung benang.",
+        "image": "/images/rekursi-lainnya/fabel-1.webp",
+        "parentTip": "Lolo dan Lili bekerja bersama, langkah demi langkah. Tanyakan kepada anak: pernahkah ia membuat sesuatu bersama kakak, adik, atau teman, sedikit demi sedikit?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Saling Melihat",
+        "text": "Sebelum membuat lingkaran baru, Lolo selalu melihat lingkarannya sendiri dan lingkaran Lili. Lili juga begitu. “Kalau aku hanya melihat punyaku, jaring kita jadi miring,” kata Lolo. Suatu sore Lili terburu-buru dan hanya melihat lingkarannya sendiri. Jaringnya menggembung ke satu sisi seperti layang-layang yang tertiup angin. Mereka tertawa, lalu membetulkannya bersama.",
+        "image": "/images/rekursi-lainnya/fabel-2.webp",
+        "parentTip": "Langkah berikutnya Lolo dan Lili bergantung pada hasil kerja mereka berdua, bukan masing-masing saja. Ajak anak menyusun menara balok berdua, dan setiap kali melihat dulu balok teman sebelum menaruh balok sendiri."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pola Nenek",
+        "text": "Nenek mereka mengajari sebuah pola: benang tebal, benang tipis, benang tipis, lalu tebal lagi, tipis, tipis, dan begitu seterusnya. Suatu sore Lili lupa. “Sekarang tebal atau tipis?” tanyanya. Lolo menunjuk ke dalam jaring. “Lihat tiga lingkaran ke belakang. Kalau di sana tebal, sekarang juga tebal.” Lili menoleh, menghitung satu, dua, tiga, dan tersenyum. “Tebal!”",
+        "image": "/images/rekursi-lainnya/fabel-3.webp",
+        "parentTip": "Lili menemukan jawaban dengan melihat jauh ke belakang, bukan hanya ke lingkaran terakhir. Ajak anak membuat pola manik atau kancing yang berulang, lalu tanyakan: untuk tahu warna berikutnya, kita lihat ke mana?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kakatua yang Heran",
+        "text": "Seekor kakatua jambul kuning hinggap di pelepah lontar. “Kalian aneh,” katanya. “Kenapa suka menoleh ke belakang? Aku kalau terbang, lihat ke depan saja.” Lolo menjawab dengan sabar. “Semua lingkaran yang sudah kami buat masih ada di sini. Jaring kami ingat semuanya. Jadi kalau bingung, kami tinggal melihat.” Kakatua memiringkan kepalanya dan mengangguk-angguk.",
+        "image": "/images/rekursi-lainnya/fabel-4.webp",
+        "parentTip": "Apa yang sudah kita buat tidak hilang dan bisa menjadi petunjuk. Tunjukkan kepada anak gambar atau tulisan yang ia buat kemarin, lalu ajak ia melanjutkannya dengan melihat yang lama."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Embun Pagi",
+        "text": "Esok paginya, embun turun di jaring Lolo dan Lili. Setiap lingkaran berkilau seperti kalung manik-manik: tebal, tipis, tipis, tebal, tipis, tipis, dari tengah sampai ke tepi, rapi dan tidak miring sedikit pun. Kakatua jambul kuning lewat lagi dan berhenti terbang. “Wah,” katanya pelan. “Jaring yang ingat semuanya memang paling indah.”",
+        "image": "/images/rekursi-lainnya/fabel-5.webp",
+        "parentTip": "Akhir cerita menunjukkan hasil kerja yang rapi karena dua hal: saling melihat dan berani menoleh ke belakang. Tanyakan kepada anak bagian mana dari jaring itu yang paling ia sukai."
+      }
+    ],
+    "moral": "Kalau bekerja bersama sahabat, lihatlah hasil kerja kalian berdua sebelum melangkah lagi. Dan jangan takut menoleh jauh ke belakang: semua yang sudah kamu buat masih ada di sana, dan ia bisa menuntunmu ke langkah berikutnya."
+  },
+  "poem": {
+    "title": "Pantun Gulungan Kampung Solor",
+    "subtitle": "Sembilan bait pantun tentang satu laci yang menyimpan banyak, dua kolom yang saling menakar, seluruh kain yang dibentangkan, motif yang berulang, dan kapal perintis yang pelabuhan singgahnya berganti",
+    "image": "/images/rekursi-lainnya/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Asap kusambi naik ke atap,",
+          "Ikan dibakar di tepi pantai;",
+          "Satu laci, satu langkah tetap,",
+          "Robot menenun tak pernah lalai."
+        ]
+      },
+      {
+        "lines": [
+          "Jagung bose di panci besar,",
+          "Sambal lu'at di piring kaca;",
+          "Lapak, pengunjung saling menakar,",
+          "Dua kolom dihitung bersama."
+        ]
+      },
+      {
+        "lines": [
+          "Benang lungsin diikat erat,",
+          "Dicelup nila lalu dijemur;",
+          "Dua bilangan dalam satu ikat,",
+          "Dibongkar lagi tiada yang lebur."
+        ]
+      },
+      {
+        "lines": [
+          "Sasando dipetik di tembok pantai,",
+          "Lagu lama mengalun pelan;",
+          "Baris kemarin saja tak sampai,",
+          "Seluruh kain harus dibentangkan."
+        ]
+      },
+      {
+        "lines": [
+          "Gulungan tebal di punggung kayu,",
+          "Bertambah satu setiap malam;",
+          "Mulai dari kain kosong dahulu,",
+          "Riwayat tersimpan rapi di dalam."
+        ]
+      },
+      {
+        "lines": [
+          "Kait, ketupat, bunga, dan cecak,",
+          "Empat motif silih berganti;",
+          "Mundur empat, kepala tegak,",
+          "Sampai sisa tak bisa dikurangi."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal perintis berangkat dari Tenau,",
+          "Ke Seba, Raijua, lalu kembali;",
+          "Tiap ruas pelabuhannya baru,",
+          "Parameter bergeser setiap kali."
+        ]
+      },
+      {
+        "lines": [
+          "Nakhoda menulis rute di kertas,",
+          "Dari atas sampai ke bawah;",
+          "Hitung mundur, langkah pun jelas,",
+          "Dua rekursi biasa, tak ada yang salah."
+        ]
+      },
+      {
+        "lines": [
+          "Subuh datang di Teluk Kupang,",
+          "Lampu lapak padam semua;",
+          "Laci satu, gulungan panjang,",
+          "Kelas yang kokoh tetap sama."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini memakai bentuk pantun, puisi lisan Melayu yang hidup di seluruh pesisir Nusantara, termasuk dalam bahasa Melayu Kupang yang dipakai sehari-hari di Kota Kupang. Setiap bait terdiri atas empat baris berima a-b-a-b. Dua baris pertama adalah sampiran, gambaran dari sekitar yang menyiapkan bunyi; dua baris terakhir adalah isi, tempat maksudnya disampaikan. Di sini semua sampiran diambil dari satu malam di Kampung Solor dan Pelabuhan Tenau: asap kayu kusambi dari lapak se'i, jagung bose, sambal lu'at, benang ikat yang dicelup nila, sasando di tembok pantai, gulungan kain, motif kait dan cecak, kapal perintis, dan subuh di Teluk Kupang. Bentuk pantun kebetulan cocok dengan gagasan topik ini: rimanya menautkan baris pertama dengan baris ketiga, dan baris kedua dengan baris keempat, sehingga setiap baris isi bergantung pada baris yang dua langkah di belakangnya, bukan hanya baris tepat sebelumnya. Berturut-turut, bait-baitnya memuat: rekursi primitif biasa dengan satu laci; rekursi serentak lapak dan pengunjung; pengemasan dua bilangan menjadi satu pasangan bersandi; kebutuhan akan seluruh riwayat; riwayat yang dibangun satu baris demi satu baris dari barisan kosong; fungsi sisa bagi yang mundur empat langkah sampai sisanya lebih kecil dari empat; rekursi dengan perubahan parameter; peniruannya dengan dua rekursi biasa; dan kekokohan kelas fungsi rekursif primitif."
+  },
+  "verse": {
+    "surahTitle": "Gulungan",
+    "subtitle": "Sembilan ayat alegoris tentang laci yang hanya satu, ikatan yang menyimpan dua, kain yang mengingat baris pertamanya, dan perjalanan yang pelabuhannya berganti",
+    "invocation": "Dengan benang yang diikat sebelum dicelup, dan gulungan yang tak pernah melupakan baris pertamanya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Lihatlah penenun yang hanya punya satu laci. Ia mengulang satu langkah sebanyak baris yang dipesan, dan setiap kali ia hanya membaca apa yang ditinggalkan langkah sebelumnya. Dari kesederhanaan itu tumbuh kain yang panjang.",
+        "gloss": "Rekursi primitif biasa: $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$, satu fungsi, satu nilai sebelumnya, parameter tetap."
+      },
+      {
+        "number": 2,
+        "text": "Ada dua yang berjalan bergandengan, dan masing-masing tak bisa melangkah tanpa melihat yang lain. Siapa memisahkan mereka akan tersesat, sebab langkah esok yang satu ditentukan oleh hari ini keduanya.",
+        "gloss": "Rekursi serentak: $h_0(\\vec{x}, y + 1)$ dan $h_1(\\vec{x}, y + 1)$ sama-sama dihitung dari $h_0(\\vec{x}, y)$ dan $h_1(\\vec{x}, y)$."
+      },
+      {
+        "number": 3,
+        "text": "Maka ikatlah yang dua menjadi satu, seperti benang yang diikat sebelum dicelup. Di dalam satu ikatan keduanya tetap utuh, dan di alat tenun keduanya terurai kembali ke tempatnya masing-masing.",
+        "gloss": "Kemas kedua nilai menjadi pasangan $\\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$; ambil kembali dengan $(\\cdot)_0$ dan $(\\cdot)_1$. Satu rekursi biasa atas pasangan sudah cukup."
+      },
+      {
+        "number": 4,
+        "text": "Tetapi ada baris yang tidak cukup memandang kemarin. Ia mencari rupanya pada baris yang jauh di belakang, bahkan pada baris pertama. Celakalah penenun yang telah membuang kainnya sendiri.",
+        "gloss": "Rekursi nilai-riwayat: $h(\\vec{x}, y + 1)$ boleh bergantung pada seluruh $\\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle$."
+      },
+      {
+        "number": 5,
+        "text": "Sesungguhnya kain itu satu, bukan seribu. Peganglah gulungannya, dan setiap malam tambahkan satu baris di ujungnya. Maka laci yang satu itu menyimpan seluruh perjalanan, sejak kain masih kosong.",
+        "gloss": "$H(\\vec{x}, 0) = \\Lambda$ dan $H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))$: riwayat dibangun dengan rekursi primitif biasa."
+      },
+      {
+        "number": 6,
+        "text": "Bila engkau ditanya rupa baris yang keempat belas, jangan menghitung dari awal. Mundurlah empat langkah, lalu empat lagi, sampai yang tersisa lebih kecil daripada empat. Di sana jawabanmu menunggu.",
+        "gloss": "Sisa bagi lewat nilai-riwayat: bila $0 < y \\le x$, $r(x, y) = r(x - y, y)$; bila $x < y$, $r(x, y) = x$. Contohnya $r(14, 4) = 2$."
+      },
+      {
+        "number": 7,
+        "text": "Yang ditunjuk haruslah yang telah lewat. Siapa bersandar pada baris yang belum ditenun, ia bersandar pada angin.",
+        "gloss": "Rujukan $h(\\vec{x}, k(\\vec{x}, y))$ hanya sah bila $k(\\vec{x}, y) < y$; selain itu dipakai nilai dasar $f(\\vec{x})$."
+      },
+      {
+        "number": 8,
+        "text": "Dan ada perjalanan yang pelabuhannya berganti di setiap ruas. Janganlah menghitungnya seakan engkau tak pernah meninggalkan dermaga. Tulislah dahulu nama-nama pelabuhan, lalu hitunglah pulang dari yang terakhir.",
+        "gloss": "Rekursi dengan perubahan parameter $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))$ ditiru dengan dua rekursi biasa: daftar $k$ diterapkan berulang, lalu hitung dari ujung daftar."
+      },
+      {
+        "number": 9,
+        "text": "Maka ketahuilah: penenun itu tidak pernah berganti alat. Yang berganti hanyalah apa yang ia simpan di lacinya. Dan semua kain yang ditenunnya malam itu, sesungguhnya bisa ditenun oleh tangan yang sama sejak semula.",
+        "gloss": "Rekursi serentak, nilai-riwayat, dan perubahan parameter tidak membawa keluar dari kelas fungsi rekursif primitif."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati dalam mesin yang hanya punya satu laci. Ia tidak meminta ingatan yang lebih besar; ia belajar menyimpan dengan lebih cermat. Pasangan, riwayat, daftar pelabuhan: semuanya cara menata, bukan cara menambah. Barangkali itulah sebabnya kelas fungsi rekursif primitif begitu kokoh. Ia bukan kelas yang diperkuat setiap kali muncul kebutuhan baru, melainkan kelas yang ternyata sudah cukup kuat sejak awal, asal kita tahu cara mengemas apa yang ingin diingat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apakah Satu Laci Cukup?",
+    "setting": "Di tembok pantai Kampung Solor, Kota Lama Kupang, lewat tengah malam, ketika lapak-lapak sudah padam dan hanya bau asap kusambi yang tersisa, Teluk Kupang gelap di depan, dan dari pintu gudang tua di belakang terlihat Gulung berdiri diam dengan laci tertutup. Sokrates duduk di bangku semen bekas pemain sasando, dan seorang murid yang baru belajar fungsi rekursif primitif duduk di sebelahnya, memegang kertas rute yang ditinggalkan seorang nakhoda.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, pengatur lapak di pasar ini menghitung lapak dan pengunjung malam demi malam. Lapak besok bergantung pada lapak dan pengunjung malam ini, dan pengunjung besok juga bergantung pada keduanya. Bisakah rekursi primitif biasa mendefinisikan salah satunya sendirian?",
+        "choices": [
+          {
+            "label": "Tidak secara langsung, sebab langkah untuk lapak butuh nilai pengunjung sebelumnya, padahal rekursi biasa hanya memberi nilai sebelumnya dari fungsi yang sedang didefinisikan. Ini rekursi serentak.",
+            "nextId": "t2",
+            "insight": "Tepat. Dalam rekursi serentak, $h_0(\\vec{x}, y + 1) = g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$ dan $h_1(\\vec{x}, y + 1) = g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$. Kedua fungsi harus berjalan bergandengan."
+          },
+          {
+            "label": "Bisa: hitung lapak untuk semua malam dulu, baru pengunjung.",
+            "nextId": "t2",
+            "insight": "Lapak malam kedua sudah butuh pengunjung malam pertama, dan pengunjung malam pertama butuh lapak malam nol. Tak ada kolom yang bisa diselesaikan dulu. Ini rekursi serentak: $h_0$ dan $h_1$ di $y + 1$ sama-sama dihitung dari keduanya di $y$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Robot di gudang itu hanya punya satu laci untuk menyimpan hasil langkah sebelumnya. Bagaimana ia bisa mengerjakan rekursi serentak?",
+        "choices": [
+          {
+            "label": "Simpan lapak dan pengunjung sebagai satu pasangan bersandi, ⟨lapak, pengunjung⟩, lalu bongkar kembali dengan fungsi unsur di setiap langkah.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah berkata bahwa pasangan dan barisan membenarkan bentuk-bentuk rekursi seperti ini. Definisikan $h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$; maka $h_0 = (h)_0$ dan $h_1 = (h)_1$."
+          },
+          {
+            "label": "Beri robot itu laci kedua.",
+            "nextId": "t3",
+            "insight": "Laci kedua berarti mesin baru, dan pertanyaan kita justru apakah mesin lama sudah cukup. Jawabannya ya: pasangan $\\langle a, b \\rangle = 2^{a + 1} \\cdot 3^{b + 1}$ menyimpan dua bilangan dalam satu, dan $(\\cdot)_0$, $(\\cdot)_1$ mengambilnya kembali."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu mengapa fungsi pasangan $h$ itu rekursif primitif?",
+        "choices": [
+          {
+            "label": "Nilai awalnya ⟨f₀(x), f₁(x)⟩ dan langkahnya, yang membongkar pasangan lama lalu mengemas g₀ dan g₁, sama-sama dirakit dengan komposisi, dan langkahnya hanya memakai nilai h sebelumnya. Itu rekursi primitif biasa.",
+            "nextId": "t4",
+            "insight": "Tepat. $h(\\vec{x}, 0) = \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$ dan $h(\\vec{x}, y + 1) = \\langle g_0(\\vec{x}, y, (w)_0, (w)_1), g_1(\\vec{x}, y, (w)_0, (w)_1) \\rangle$ dengan $w = h(\\vec{x}, y)$. Pasangan dan fungsi unsur rekursif primitif, jadi seluruhnya rekursif primitif."
+          },
+          {
+            "label": "Karena pasangan selalu menghasilkan bilangan besar.",
+            "nextId": "t4",
+            "insight": "Besar kecilnya bilangan tidak menentukan apa pun. Yang menentukan adalah bentuk definisinya: $h(\\vec{x}, y + 1)$ hanya memakai $h(\\vec{x}, y)$, dan fungsi dasar serta fungsi langkahnya dirakit dengan komposisi dari pasangan, fungsi unsur, $f_0$, $f_1$, $g_0$, $g_1$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Penenun di pintu gudang itu berkata bahwa motif baris baru bisa mengikuti baris mana pun di belakang. Bila kita ingin $h(\\vec{x}, y + 1)$ bergantung pada semua nilai sebelumnya, apa yang harus diterima $g$?",
+        "choices": [
+          {
+            "label": "Sandi seluruh barisan ⟨h(x, 0), …, h(x, y)⟩, satu bilangan yang memuat semua nilai sebelumnya.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah rekursi nilai-riwayat: $h(\\vec{x}, y + 1) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle)$. Fungsi $g$ boleh mengambil unsur mana pun dengan $(s)_i$."
+          },
+          {
+            "label": "Argumen sebanyak y + 1, satu untuk setiap nilai sebelumnya.",
+            "nextId": "t5",
+            "insight": "Sebuah fungsi punya banyak argumen yang tetap; ia tak bisa menerima argumen yang jumlahnya bertambah dengan $y$. Karena itu riwayat diserahkan sebagai satu bilangan bersandi, $\\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah juga memberi skema ringkas: $h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)$. Apa argumen terakhir $g$ ketika $y = 0$?",
+        "choices": [
+          {
+            "label": "Barisan kosong Λ: belum ada nilai yang dihitung, dan g sendiri yang menentukan nilai awal.",
+            "nextId": "t6",
+            "insight": "Tepat. Naskah menyebut bahwa argumen terakhir $g$ hanyalah barisan kosong bila $y$ adalah $0$. Jadi $h(\\vec{x}, 0) = g(\\vec{x}, 0, \\Lambda)$."
+          },
+          {
+            "label": "Nilai h(x, −1).",
+            "nextId": "t6",
+            "insight": "Tidak ada $h(\\vec{x}, -1)$; bilangan asli tak punya $-1$. Riwayat sebelum $0$ tidak berisi apa pun, jadi argumennya barisan kosong $\\Lambda$, dan $h(\\vec{x}, 0) = g(\\vec{x}, 0, \\Lambda)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Robot itu tetap hanya punya satu laci. Bagaimana rekursi nilai-riwayat bisa dikerjakan dengan rekursi primitif biasa?",
+        "choices": [
+          {
+            "label": "Simpan riwayat itu sendiri di laci: H(x, 0) = Λ, dan setiap langkah tambahkan nilai baru di ujung dengan append. H rekursi biasa, lalu h dibaca dari H.",
+            "nextId": "t7",
+            "insight": "Benar. $H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))$ hanya memakai nilai $H$ sebelumnya. Lalu $h(\\vec{x}, y) = g(\\vec{x}, y, H(\\vec{x}, y))$. Rekursi biasa hanya mengingat satu nilai, maka kita pilih nilai yang memuat segalanya."
+          },
+          {
+            "label": "Tidak bisa; rekursi nilai-riwayat lebih kuat daripada rekursi primitif.",
+            "nextId": "t7",
+            "insight": "Tampaknya begitu, tetapi tidak. Fungsi bantu $H(\\vec{x}, y) = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ didefinisikan dengan rekursi biasa, dengan $\\mathrm{append}$ di setiap langkah, dan $h$ dibaca dari $H$. Riwayat tidak menambah kekuatan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sebuah kasus khusus: $h(\\vec{x}, y) = g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y)))$ bila $k(\\vec{x}, y) < y$, dan $f(\\vec{x})$ selain itu. Mengapa syarat $k(\\vec{x}, y) < y$ penting?",
+        "choices": [
+          {
+            "label": "Supaya nilai yang dirujuk sudah ada di riwayat: unsur ke-k(x, y) dari ⟨h(x, 0), …, h(x, y − 1)⟩ hanya ada bila k(x, y) < y.",
+            "nextId": "t8",
+            "insight": "Tepat. Dengan syarat itu, $h(\\vec{x}, y) = G(\\vec{x}, y, s)$ dengan $G(\\vec{x}, y, s) = g(\\vec{x}, y, (s)_{k(\\vec{x}, y)})$ bila $k(\\vec{x}, y) < y$, dan $f(\\vec{x})$ selain itu. Nilai $h$ di $y$ dihitung dari nilai $h$ di tempat mana pun yang sudah lewat."
+          },
+          {
+            "label": "Supaya k tidak terlalu besar untuk dihitung.",
+            "nextId": "t8",
+            "insight": "Bukan soal ukuran. Bila $k(\\vec{x}, y) \\ge y$, definisinya merujuk ke nilai yang belum dihitung, atau ke dirinya sendiri, dan tidak lagi jelas. Syarat $k(\\vec{x}, y) < y$ menjamin bahwa yang dirujuk sudah ada di riwayat."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Motif selendang itu berulang setiap empat baris. Sisa bagi $r(x, y)$ adalah bilangan kurang dari $y$ dengan $x = z \\cdot y + r(x, y)$, dan $r(x, 0) = 0$. Bila $0 < y \\le x$, ke nilai mana $r(x, y)$ bisa merujuk?",
+        "choices": [
+          {
+            "label": "Ke r(x − y, y): sisa x oleh y sama dengan sisa x − y oleh y, dan x − y < x, jadi nilai itu sudah ada di riwayat bila rekursinya berjalan pada x.",
+            "nextId": "t9",
+            "insight": "Benar. Dengan $y$ sebagai parameter dan rekursi pada $x$: nilainya $0$ bila $y = 0$, $x$ bila $x < y$, dan $(s)_{x - y}$ bila $0 < y \\le x$. Contohnya $r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2$."
+          },
+          {
+            "label": "Ke r(x, y − 1): kurangi pembaginya satu demi satu.",
+            "nextId": "t9",
+            "insight": "Sisa oleh $y - 1$ tidak banyak berkaitan dengan sisa oleh $y$: $r(14, 4) = 2$, tetapi $r(14, 3) = 2$ juga dan $r(14, 5) = 4$. Hubungan yang bisa dipakai adalah $r(x, y) = r(x - y, y)$ bila $0 < y \\le x$, dengan rekursi berjalan pada $x$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Anak kecil di gudang itu menghitung motif dengan cara lain: kait, ketupat, bunga, cecak, kembali ke kait, hanya melihat baris kemarin. Apa yang diajarkan caranya?",
+        "choices": [
+          {
+            "label": "Bahwa sisa bagi juga bisa didapat dengan rekursi primitif biasa: naikkan sisa satu, kembali ke 0 bila mencapai y. Naskah memang mengajak kita memikirkan cara biasa.",
+            "nextId": "t10",
+            "insight": "Tepat. $r(0, y) = 0$ dan $r(x + 1, y) = r(x, y) + 1$ bila $r(x, y) + 1 < y$, selain itu $0$. Rekursi nilai-riwayat tidak membuat yang mustahil menjadi mungkin; ia membuat sebagian definisi lebih mudah ditulis."
+          },
+          {
+            "label": "Bahwa caranya salah karena tidak melihat jauh ke belakang.",
+            "nextId": "t10",
+            "insight": "Caranya benar. $r(x + 1, y) = r(x, y) + 1$ bila $r(x, y) + 1 < y$, dan $0$ bila tidak: hanya nilai terakhir yang dipakai. Naskah sendiri mengajak kita memikirkan bagaimana fungsi-fungsi seperti ini diperoleh dengan rekursi primitif biasa."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kertas rute di tanganmu milik nakhoda yang berlayar dari Tenau ke Seba, ke Raijua, lalu kembali. Untuk $h(x, y + 1) = g(x, y, h(k(x), y))$, mengapa kita tidak bisa menghitung $h(x, 0), h(x, 1), h(x, 2)$ berurutan untuk $x$ yang tetap?",
+        "choices": [
+          {
+            "label": "Karena h(x, 2) butuh h(k(x), 1), bukan h(x, 1). Parameternya berganti di setiap langkah.",
+            "nextId": "t11",
+            "insight": "Benar. Inilah rekursi dengan perubahan parameter. Naskah menyebutnya lebih lentur, dan menyatakan bahwa ia pun bisa ditiru dengan rekursi primitif biasa, meski menirunya rumit."
+          },
+          {
+            "label": "Kita bisa; k hanya hiasan.",
+            "nextId": "t11",
+            "insight": "Bila $k$ diabaikan, hasilnya salah. Pelayaran tiga ruas dari Tenau adalah jam di Tenau ditambah pelayaran dua ruas dari Seba, bukan dari Tenau. Langkahnya memakai $h(k(x), y)$, nilai di parameter yang sudah digeser."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi petunjuk: uraikan perhitungannya dengan tangan. Bila engkau menguraikan $h(x, 3)$, apa yang kau lihat?",
+        "choices": [
+          {
+            "label": "Parameternya x, k(x), k(k(x)), k(k(k(x))) bisa didaftar lebih dulu dengan rekursi biasa, lalu nilainya dihitung dari ujung daftar kembali ke x, juga dengan rekursi biasa.",
+            "nextId": "t12",
+            "insight": "Tepat. $K(x, 0) = x$, $K(x, i + 1) = k(K(x, i))$; lalu $A(x, y, 0) = f(K(x, y))$ dan $A(x, y, j + 1) = g(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j))$, sehingga $h(x, y) = A(x, y, y)$. Dua rekursi biasa, parameternya tetap."
+          },
+          {
+            "label": "Perhitungannya tak pernah berhenti.",
+            "nextId": "t12",
+            "insight": "Setiap uraian berhenti setelah $y$ langkah, di $f(k(k(k(x))))$ untuk $y = 3$. Yang terlihat adalah dua tahap: daftar parameter $x, k(x), k(k(x)), \\dots$, lalu perhitungan dari ujung daftar kembali ke $x$. Keduanya rekursi biasa."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, apakah salah satu dari ketiga bentuk rekursi ini membawa kita keluar dari kelas fungsi rekursif primitif?",
+        "choices": [
+          {
+            "label": "Tidak. Semuanya bisa ditiru dengan rekursi biasa berkat pasangan, barisan, dan penguraian. Kelasnya kokoh, meski kelak kita akan bertemu fungsi terhitung yang tidak rekursif primitif.",
+            "nextId": "t13",
+            "insight": "Benar. Kekokohan ini yang membuat penyandian barisan, pohon, formula, dan bukti nyaman dikerjakan. Tetapi kelas ini bukan segalanya; topik berikutnya menunjukkan fungsi terhitung di luarnya."
+          },
+          {
+            "label": "Ya, rekursi nilai-riwayat jelas lebih kuat.",
+            "nextId": "t13",
+            "insight": "Kita sudah melihat riwayat $H$ didefinisikan dengan rekursi biasa memakai $\\mathrm{append}$. Rekursi serentak dan perubahan parameter juga bisa ditiru. Tak satu pun bentuk ini menghasilkan fungsi di luar kelas rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa robot di gudang itu tak perlu diganti. Dua fungsi yang saling bergantung dikemas menjadi pasangan; seluruh riwayat dikemas menjadi satu barisan dan ditambah satu nilai di setiap langkah; rujukan ke tempat mana pun yang sudah lewat dibaca dari riwayat itu, seperti sisa bagi yang mundur empat baris demi empat baris; dan parameter yang berganti diuraikan menjadi daftar, lalu dihitung dari ujungnya. Yang berubah bukan mesinnya, melainkan apa yang kita simpan di lacinya. Ingatlah itu ketika kelak engkau bertemu fungsi yang tak bisa dikerjakan mesin ini, berapa pun pandainya laci itu ditata."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Selvi · Ilmu Komputer & Tenun",
+    "authorHandle": "@selvi_gulung",
+    "authorBio": "Mahasiswi ilmu komputer di Kupang, relawan di Bengkel Rekursif Kota Lama. Pembuat Gulung, robot tenun dengan satu laci. Anak penenun buna.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam robot tenunku dapat tiga pekerjaan dari tiga orang, dan ketiganya kelihatan butuh mesin yang lebih besar. Ternyata tidak. Robotnya tetap satu laci, satu langkah. Utas soal REKURSI LAINNYA, bab fungsi rekursif:",
+        "likes": "1,8 rb",
+        "reposts": "402"
+      },
+      {
+        "index": 2,
+        "text": "1/ Rekursi primitif biasa itu: nilai di langkah y + 1 dihitung dari nilai di langkah y. Satu fungsi, satu nilai sebelumnya, parameter tetap. Gulung, robotku, persis begitu: satu laci isinya hasil baris terakhir.",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "likes": "960",
+        "reposts": "171"
+      },
+      {
+        "index": 3,
+        "text": "2/ Pekerjaan pertama dari Bapa Yos, pengatur lapak pasar malam Kampung Solor: lapak besok & pengunjung besok dua-duanya bergantung pada lapak DAN pengunjung malam ini. Namanya REKURSI SERENTAK. Robotku sempat salah karena angka pengunjung lama tertimpa duluan.",
+        "formula": "h_i(\\vec{x}, y + 1) = g_i(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))",
+        "likes": "1,1 rb",
+        "reposts": "214",
+        "reply": {
+          "handle": "@yos_lapaksolor",
+          "displayName": "Bapa Yos Manafe",
+          "time": "4 jam lalu",
+          "text": "Nona pung robot su tepat. Malam ke-4 tujuh lapak, seratus dua puluh lima orang. Beta su cek pakai tangan.",
+          "nestedReply": {
+            "handle": "@selvi_gulung",
+            "displayName": "Selvi · Ilmu Komputer & Tenun",
+            "time": "4 jam lalu",
+            "text": "Makasih Bapa, jagung bosenya juga tepat."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Solusinya: kemas lapak & pengunjung jadi SATU bilangan, pasangan bersandi ⟨a, b⟩ = 2^(a+1)·3^(b+1). Tiap langkah: bongkar, hitung dua-duanya dari yang lama, kemas lagi. Itu rekursi biasa atas pasangan. Laci tetap satu, isinya yang lebih pintar.",
+        "formula": "h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle",
+        "likes": "1,3 rb",
+        "reposts": "287"
+      },
+      {
+        "index": 5,
+        "text": "4/ Pekerjaan kedua dari mamaku: selendang yang motifnya berulang tiap 4 baris + pinggiran yang lebarnya jumlah 2 baris sebelumnya. Robot yang cuma ingat baris terakhir langsung macet di baris 4. Ini REKURSI NILAI-RIWAYAT: tiap langkah boleh pakai SELURUH nilai sebelumnya.",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)",
+        "likes": "1,2 rb",
+        "reposts": "260",
+        "reply": {
+          "handle": "@mama_ester_buna",
+          "displayName": "Mama Ester (akun dipegang Selvi)",
+          "time": "3 jam lalu",
+          "text": "Penenun harus bisa lihat seluruh kain. Dari dulu Mama bilang."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Triknya lagi-lagi kemas: simpan SELURUH riwayat sebagai satu barisan bersandi. Awalnya barisan kosong Λ, tiap langkah tambah satu nilai di ujung pakai append. Rekursi biasa cuma ingat satu nilai → pilih nilai yang memuat segalanya. Gulungan kain itu satu benda.",
+        "formula": "H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))",
+        "likes": "1,5 rb",
+        "reposts": "331"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus soal dari buku: sisa bagi r(x, y) pakai nilai-riwayat. Kalau 0 < y ≤ x, sisa x oleh y = sisa x − y oleh y. Baris 14, motif tiap 4: lihat baris 10 → 6 → 2. Jawabannya 2. Adikku malah pakai cara biasa: maju satu, balik ke 0 tiap sampai 4. Juga benar!",
+        "formula": "r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2",
+        "likes": "1,0 rb",
+        "reposts": "198",
+        "reply": {
+          "handle": "@edo_benu9",
+          "displayName": "Edo (akun dipegang kakak)",
+          "time": "2 jam lalu",
+          "text": "Kait ketupat bunga cecak KAIT!!! cara beta lebih cepat"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Pekerjaan ketiga dari omku, nakhoda kapal perintis Tenau–Seba–Raijua: jam bongkar-muat pelayaran dari pelabuhan x = jam di x + pelayaran lebih pendek dari pelabuhan BERIKUTNYA. Parameternya ganti tiap langkah. Kata om: tulis rute dulu, hitung mundur. 5 → 11 → 19 → 24 jam. Dua rekursi biasa, tidak ada yang curang. Kesimpulan: kelas rekursif primitif itu KOKOH. Tapi kata dosen, minggu depan ada fungsi yang tak bisa dikerjakan Gulung sama sekali.",
+        "formula": "h(x, y + 1) = g(x, y, h(k(x), y))",
+        "likes": "2,1 rb",
+        "reposts": "455",
+        "reply": {
+          "handle": "@lukasriwu_perintis",
+          "displayName": "Om Lukas",
+          "time": "1 jam lalu",
+          "text": "Su sampai Seba. Bongkar-muat delapan jam pas. Robot itu boleh jadi mualim."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Kampung Solor, ketika lampu lapak sudah padam dan Gulung berdiri diam dengan laci yang tertutup.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bila laci hanya satu, perbaiki cara menyimpan, bukan jumlah laci.",
+        "resonance": "Pasangan dan barisan bersandi mengemas banyak bilangan menjadi satu, sehingga rekursi primitif biasa tetap cukup."
+      },
+      {
+        "number": "02",
+        "text": "Dua yang saling bergantung harus dihitung dari kemarin yang sama.",
+        "resonance": "Dalam rekursi serentak, h₀ dan h₁ di y + 1 sama-sama dihitung dari h₀ dan h₁ di y, bukan dari nilai baru salah satunya."
+      },
+      {
+        "number": "03",
+        "text": "Ikatlah yang dua sebelum dicelup; di alat tenun mereka terurai sendiri.",
+        "resonance": "Kemas h₀ dan h₁ menjadi pasangan ⟨h₀, h₁⟩, jalankan satu rekursi biasa, lalu ambil kembali dengan fungsi unsur (·)₀ dan (·)₁."
+      },
+      {
+        "number": "04",
+        "text": "Kain yang baik ingat baris pertamanya.",
+        "resonance": "Rekursi nilai-riwayat memberi setiap langkah seluruh barisan nilai sebelumnya, ⟨h(x, 0), …, h(x, y − 1)⟩."
+      },
+      {
+        "number": "05",
+        "text": "Riwayat bukan beban; ia hanya satu bilangan yang bertambah panjang.",
+        "resonance": "Riwayat H dibangun dengan rekursi biasa: mulai dari Λ, setiap langkah satu nilai ditambahkan di ujung dengan append."
+      },
+      {
+        "number": "06",
+        "text": "Bersandarlah hanya pada yang sudah lewat.",
+        "resonance": "Rujukan h(x, k(x, y)) sah hanya bila k(x, y) < y; selain itu dipakai nilai dasar f(x)."
+      },
+      {
+        "number": "07",
+        "text": "Tulis dulu nama pelabuhannya, baru hitung pelayarannya.",
+        "resonance": "Rekursi dengan perubahan parameter ditiru dengan dua rekursi biasa: daftar x, k(x), k(k(x)), … lalu hitung dari ujung daftar."
+      },
+      {
+        "number": "08",
+        "text": "Bentuk yang lebih lentur belum tentu lebih kuat.",
+        "resonance": "Rekursi serentak, nilai-riwayat, dan perubahan parameter semuanya tetap di dalam kelas fungsi rekursif primitif; kelas itu kokoh."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lempeng yang Diganti Tiga Kali",
+    "subtitle": "Catatan batin seorang mahasiswi di Bengkel Rekursif Kota Lama Kupang, dari angka pengunjung yang tertimpa sampai kapal perintis yang berangkat dari Tenau",
+    "paragraphs": [
+      "Angkanya tertimpa, itu saja, satu angka pengunjung yang hilang sebelum sempat dipakai, dan Bapa Yos menggeleng pelan dengan cara yang membuatku ingin menghilang ke balik gulungan, padahal aku sudah bangga sekali pada laci itu, satu laci satu langkah, kalimat yang kuulang-ulang ke semua orang sampai Edo bosan, dan ternyata laci yang satu itu tidak muat dua angka, atau muat, kalau aku mau berhenti memikirkan angka sebagai angka, Mama mengangkat ikatan benang dari pangkuannya, beberapa helai diikat jadi satu, dicelup bersama, terurai lagi di alat tenun, dan aku tiba-tiba ingat dua pangkat sekian kali tiga pangkat sekian, pasangan, barisan, bab yang kemarin kukira cuma latihan menyandikan, ternyata itu kuncinya, bukan laci yang lebih besar tapi isi yang lebih pintar, dan Edo membacakan angka-angkanya keras-keras, empat tiga puluh, empat lima puluh, lima tujuh puluh, seperti orang membaca nomor undian.",
+      "Lalu baris keempat, motif yang salah, Gulung berdengung bingung seperti orang yang lupa nama tetangga, dan aku tahu kenapa, lacinya cuma berisi baris tiga sedangkan baris empat ingin baris nol, dan Mama membentangkan kain di pangkuannya sampai ke awal, penenun harus bisa lihat seluruh kain katanya, dan aku berpikir, ya, kalau satu laci bisa menyimpan dua, kenapa tidak menyimpan semuanya, seluruh gulungan sebagai satu bilangan, barisan kosong di awal, tambah satu di ujung setiap langkah, dan itu tetap rekursi biasa, itu yang membuatku hampir tertawa sendirian, rekursi biasa cuma mengingat satu nilai jadi pilih nilai yang memuat segalanya, dan Edo dengan jarinya, kait ketupat bunga cecak kait, cara yang cuma lihat kemarin dan tetap benar, sisa bagi, dosen bilang pikirkan juga cara biasa, dan aku baru mengerti kenapa, bentuk yang lebih lentur bukan berarti lebih kuat, kadang cuma lebih enak ditulis.",
+      "Om Lukas dengan topi petnya, kertas rute yang dirobek dari buku manifes, Tenau Seba Raijua Tenau, dan Gulung salah lagi karena kusuruh menghitung seolah kapal tak pernah meninggalkan Tenau, padahal setiap ruas pelabuhannya ganti, parameternya ganti, dan om menghitung dari bawah, lima, sebelas, sembilan belas, dua puluh empat, seperti nakhoda yang sudah melakukannya ribuan kali, tulis rute dulu, hitung mundur, dua rekursi biasa, pita daftar pelabuhan dan hitungan dari ujung, tidak ada yang curang, dan sekarang subuh, lampu lapak padam, Gulung diam, lempengnya berisi satu bilangan yang mengingat semuanya, dan dosen bilang minggu depan ada fungsi yang tak bisa dikerjakan mesin ini sama sekali, berapa pun pandainya lacinya kutata, dan anehnya aku tidak takut, aku malah penasaran, seperti kapal perintis yang berangkat dari Tenau pagi ini, tahu persis pelabuhan berikutnya tapi tetap ingin melihat laut di baliknya."
+    ]
+  },
+  "song": {
+    "title": "Satu Laci, Seluruh Kain",
+    "artist": "Kelompok Sasando Kampung Solor",
+    "album": "Almanak Fungsi Rekursif · Lagu Ketiga Belas",
+    "tempo": "84 BPM · petikan sasando yang bergulir seperti torak yang bolak-balik di alat tenun",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/rekursi-lainnya/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Asap kusambi di Kampung Solor,",
+          "Lampu lapak menyala berjejer,",
+          "Robot kecil dengan satu laci,",
+          "Menenun baris, lagi dan lagi."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu laci, seluruh kain,",
+          "Yang lama tak pernah hilang lain,",
+          "Ikat yang dua, simpan semua,",
+          "Rekursi biasa tetap kuasa."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lapak dan pengunjung saling menanti,",
+          "Esok keduanya dari malam ini,",
+          "Kemas berdua jadi sepasang,",
+          "Dibongkar lagi, tak ada yang hilang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mama bentangkan kain di pangkuan,",
+          "Baris pertama masih kelihatan,",
+          "Mundur empat, mundur lagi,",
+          "Sisa yang kecil menunggu di sini."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Om nakhoda dari Tenau,",
+          "Seba, Raijua, pelabuhan baru,",
+          "Tulis rute, hitung dari bawah,",
+          "Pulang ke awal tanpa salah."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Subuh di teluk, laci tertutup rapat,", "Satu bilangan, semua teringat."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan sasando, alat petik dari Pulau Rote yang kini dimainkan dan dibuat di seluruh Kupang, dengan tabung resonansi dari daun lontar yang dilengkungkan seperti kipas. Petikan sasando dibuat bergulir naik-turun dalam pola delapan ketukan, seperti torak yang bolak-balik di antara benang lungsin, dan setiap empat birama satu nada rendah diulang, mengingatkan bahwa yang lama selalu kembali. Bait pertama memperkenalkan robot dengan satu laci, yaitu rekursi primitif biasa. Reff menyimpulkan pesan topik: dengan mengemas yang dua dan menyimpan semua, rekursi biasa tetap berkuasa. Bait kedua menceritakan rekursi serentak lapak dan pengunjung, yang dikemas menjadi pasangan. Bait ketiga menceritakan rekursi nilai-riwayat dan sisa bagi yang mundur empat langkah demi empat langkah. Bridge membawa rekursi dengan perubahan parameter: rute yang ditulis lebih dulu, lalu dihitung dari bawah. Outro menutup dengan satu bilangan di laci yang mengingat semuanya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Gulungan sampai Baris Pertama",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan di pasar malam Kampung Solor di Kota Lama Kupang, masuk ke sebuah gudang tua tempat robot tenun bekerja, membentangkan sebuah gulungan kain sampai ke baris pertamanya, dan berdiri di dermaga Tenau saat kapal berangkat. Ikuti setiap langkah pelan-pelan, dan biarkan gambar-gambarnya muncul sendiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Asap Kusambi di Kampung Solor",
+        "durationSeconds": 30,
+        "prompt": "Rasakan udara malam yang hangat dan sedikit asin dari Teluk Kupang. Di kiri-kananmu lapak-lapak berderet, lampunya kuning, asap kayu kusambi naik pelan dari pemanggang se'i. Di ujung jalan, seorang bapak tua memetik sasando, nadanya bergulir naik-turun. Di depanmu, pintu gudang tua berdinding batu karang terbuka, dan dari dalamnya terdengar ketukan kayu yang teratur.",
+        "sensoryCue": "Dengarkan ketukan sisir tenun yang datang tetap, satu ketukan untuk setiap baris.",
+        "image": "/images/rekursi-lainnya/guided-1.webp",
+        "conceptAnchor": "Rekursi primitif biasa: satu langkah diulang, satu nilai sebelumnya diingat"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Lampu Lapak yang Berhadapan",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan dua deret lapak yang saling berhadapan. Setiap kali satu deret bertambah terang, deret di seberangnya ikut ramai, dan setiap kali pengunjung bertambah, satu lampu baru menyala. Perhatikan bahwa kamu tidak bisa melihat satu deret tanpa melihat deret lainnya. Sekarang bayangkan keduanya diikat dengan seutas benang menjadi satu ikatan kecil di telapak tanganmu.",
+        "sensoryCue": "Rasakan ikatan benang di telapak tangan: kecil, satu, tetapi berisi dua.",
+        "image": "/images/rekursi-lainnya/section-lapak.webp",
+        "conceptAnchor": "Rekursi serentak dan pengemasan dua nilai menjadi satu pasangan"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Gulungan di Pangkuan",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke gudang. Seorang penenun membentangkan gulungan kain ikat di pangkuannya, lipatan demi lipatan. Merah bata, nila, kuning kunyit. Ikuti kain itu dengan matamu, mundur dari baris yang baru selesai, melewati baris-baris yang lebih tua, sampai ke baris pertama di ujung yang paling dalam. Semuanya masih ada di sana, tidak ada yang hilang.",
+        "sensoryCue": "Rasakan tekstur kain yang sedikit kasar di bawah jari, baris demi baris.",
+        "image": "/images/rekursi-lainnya/section-gulungan.webp",
+        "conceptAnchor": "Rekursi nilai-riwayat: seluruh barisan nilai sebelumnya tersedia di setiap langkah"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Empat Baris ke Belakang",
+        "durationSeconds": 35,
+        "prompt": "Sekarang lihat motif-motifnya: kait, belah ketupat, bunga, cecak, lalu kait lagi. Pilih satu baris jauh di ujung kain. Jangan menghitung dari awal. Mundurlah empat baris, lalu empat lagi, lalu empat lagi, sampai kamu tiba di salah satu dari empat baris pertama. Motif di sana adalah motif baris yang kamu pilih. Seutas benang emas tipis menghubungkan keduanya.",
+        "sensoryCue": "Hitung pelan dalam hati: empat, empat, empat, lalu berhenti.",
+        "image": "/images/rekursi-lainnya/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Rujukan ke nilai yang sudah lewat dan fungsi sisa bagi"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dermaga Tenau saat Subuh",
+        "durationSeconds": 40,
+        "prompt": "Langit mulai pucat. Kamu berdiri di dermaga Tenau, dan sebuah kapal perintis bercat putih bersiap berangkat. Di tanganmu ada selembar kertas berisi nama-nama pelabuhan dari atas ke bawah. Bacalah dari bawah ke atas, pelan-pelan, sambil menjumlahkan sesuatu di setiap pelabuhan, sampai kamu tiba kembali di nama paling atas. Lalu lipat kertas itu dan biarkan kapal berangkat. Tarik napas panjang, dan bukalah matamu ketika kamu siap.",
+        "sensoryCue": "Dengarkan peluit kapal yang panjang dan rendah, lalu deru mesinnya menjauh.",
+        "image": "/images/rekursi-lainnya/section-singgah.webp",
+        "conceptAnchor": "Rekursi dengan perubahan parameter: daftar parameter dulu, lalu hitung dari ujung"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang bentuk-bentuk rekursi lain: apa itu rekursi serentak dan rekursi nilai-riwayat, mengapa pasangan dan barisan membenarkannya, bagaimana fungsi sisa bagi didefinisikan dengan merujuk jauh ke belakang, apa yang dimaksud dengan rekursi yang parameternya berubah, dan mengapa semua bentuk itu tetap rekursif primitif.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini membahas tiga bentuk rekursi yang tampak lebih kuat daripada rekursi primitif biasa: rekursi serentak, yang mendefinisikan dua fungsi sekaligus; rekursi nilai-riwayat, yang di setiap langkah boleh memakai semua nilai sebelumnya; dan rekursi dengan perubahan parameter, yang menggeser parameter di setiap langkah. Naskah menyatakan bahwa, dengan memakai pasangan dan barisan bersandi, semua bentuk itu bisa dibenarkan, artinya fungsi yang didefinisikan tetap rekursif primitif."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa batasan rekursi primitif biasa yang dilonggarkan di sini?",
+        "answer": "Dalam rekursi primitif biasa, $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Ada tiga batasan: hanya satu fungsi yang didefinisikan; langkah $y + 1$ hanya memakai satu nilai sebelumnya, $h(\\vec{x}, y)$; dan parameter $\\vec{x}$ sama di kedua ruas. Rekursi serentak melonggarkan yang pertama, rekursi nilai-riwayat yang kedua, dan rekursi dengan perubahan parameter yang ketiga."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu rekursi serentak?",
+        "answer": "Rekursi serentak (simultaneous recursion) mendefinisikan dua fungsi $h_0$ dan $h_1$ sekaligus: $h_0(\\vec{x}, 0) = f_0(\\vec{x})$, $h_1(\\vec{x}, 0) = f_1(\\vec{x})$, dan nilai keduanya di $y + 1$ dihitung dari nilai keduanya di $y$, dengan $g_0$ dan $g_1$. Contohnya jumlah lapak dan jumlah pengunjung pasar malam, yang masing-masing bergantung pada keduanya di malam sebelumnya."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu rekursi nilai-riwayat?",
+        "answer": "Rekursi nilai-riwayat (course-of-values recursion) memberi nilai $h(\\vec{x}, y + 1)$ berdasarkan semua nilai $h(\\vec{x}, 0), \\dots, h(\\vec{x}, y)$, yang diserahkan kepada $g$ sebagai satu barisan bersandi. Dalam skema ringkas: $h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)$, dengan barisan kosong bila $y = 0$. Di setiap langkah, seluruh riwayat tersedia."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu rekursi dengan perubahan parameter?",
+        "answer": "Bentuk $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))$. Langkah berikutnya memakai nilai sebelumnya, tetapi di parameter yang sudah digeser oleh $k$. Naskah menyatakan bahwa bentuk ini pun bisa ditiru dengan rekursi primitif biasa, dan bahwa menirunya rumit; petunjuknya, uraikan perhitungannya dengan tangan."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\langle a_0, \\dots, a_k \\rangle$, $(s)_i$, dan $\\Lambda$?",
+        "answer": "Dari topik barisan: $\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0 + 1} \\cdots p_k^{a_k + 1}$ adalah sandi barisan sebagai satu bilangan. $(s)_i$ adalah unsur ke-$i$ dari $s$, dihitung dari $0$, dan bernilai $0$ bila $i \\ge \\mathrm{len}(s)$. $\\Lambda$ adalah barisan kosong, disandikan sebagai $0$. Fungsi $(s)_i$, $\\mathrm{len}(s)$, dan $\\mathrm{append}(s, a)$ semuanya rekursif primitif."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana rekursi serentak ditiru dengan rekursi biasa?",
+        "answer": "Definisikan $h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$. Maka $h(\\vec{x}, 0) = \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$ dan $h(\\vec{x}, y + 1) = \\langle g_0(\\vec{x}, y, (w)_0, (w)_1), g_1(\\vec{x}, y, (w)_0, (w)_1) \\rangle$ dengan $w = h(\\vec{x}, y)$. Ini rekursi primitif biasa. Lalu $h_0 = (h)_0$ dan $h_1 = (h)_1$. Rincian ini pelengkap; naskah hanya menyebut bahwa pasangan membenarkannya.",
+        "formula": "h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana rekursi nilai-riwayat ditiru dengan rekursi biasa?",
+        "answer": "Definisikan riwayat $H(\\vec{x}, y) = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ dengan rekursi biasa: $H(\\vec{x}, 0) = \\Lambda$ dan $H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))$. Lalu $h(\\vec{x}, y) = g(\\vec{x}, y, H(\\vec{x}, y))$. Rekursi biasa hanya mengingat satu nilai sebelumnya, maka kita pilih nilai yang memuat seluruh riwayat.",
+        "formula": "H(\\vec{x}, y + 1) = \\mathrm{append}\\bigl(H(\\vec{x}, y),\\; g(\\vec{x}, y, H(\\vec{x}, y))\\bigr)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda kedua rumusan rekursi nilai-riwayat di naskah?",
+        "answer": "Rumusan pertama memakai dua persamaan: $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle)$. Rumusan ringkas memakai satu persamaan untuk semua $y$, dengan riwayat sebelum $y$, yang kosong bila $y = 0$; nilai awal ditentukan oleh $g(\\vec{x}, 0, \\Lambda)$. Keduanya setara: dari satu rumusan, fungsi-fungsi untuk rumusan lain mudah disusun per kasus."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa definisi dengan $k(\\vec{x}, y) < y$ termasuk rekursi nilai-riwayat?",
+        "answer": "Bila $s = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ dan $k(\\vec{x}, y) < y$, maka $(s)_{k(\\vec{x}, y)} = h(\\vec{x}, k(\\vec{x}, y))$. Jadi $h(\\vec{x}, y) = G(\\vec{x}, y, s)$ dengan $G$ yang bernilai $g(\\vec{x}, y, (s)_{k(\\vec{x}, y)})$ bila $k(\\vec{x}, y) < y$, dan $f(\\vec{x})$ selain itu. $G$ rekursif primitif karena didefinisikan per kasus dari fungsi-fungsi rekursif primitif."
+      },
+      {
+        "id": "faq-11",
+        "category": "Analogi",
+        "question": "Mengapa analoginya robot tenun dengan satu laci?",
+        "answer": "Karena rekursi primitif biasa persis seperti itu: satu langkah yang diulang, dan satu tempat untuk menyimpan hasil langkah sebelumnya. Pertanyaan topik ini adalah apakah satu laci cukup untuk pekerjaan yang tampak menuntut lebih. Jawabannya ya, asal yang disimpan di laci dipilih dengan cermat: pasangan untuk dua fungsi, seluruh gulungan untuk riwayat."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa padanan rekursi dengan perubahan parameter di cerita?",
+        "answer": "Pelayaran kapal perintis Om Lukas. Jam bongkar-muat pelayaran $y + 1$ ruas dari pelabuhan $x$ sama dengan jam di $x$ ditambah jam pelayaran $y$ ruas dari pelabuhan berikutnya, $k(x)$. Parameternya, pelabuhan awal, berganti di setiap ruas. Om Lukas menulis rute dulu, lalu menghitung dari pelabuhan terakhir: itulah cara meniru bentuk ini dengan rekursi biasa."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Dalam rekursi serentak, bolehkah $h_1(\\vec{x}, y + 1)$ memakai $h_0(\\vec{x}, y + 1)$ yang baru dihitung?",
+        "answer": "Tidak dalam skema naskah: kedua persamaan langkah memakai $h_0(\\vec{x}, y)$ dan $h_1(\\vec{x}, y)$, nilai lama. Menghitung satu dulu lalu memakainya untuk yang lain adalah kekeliruan yang sering terjadi. (Sebenarnya, karena $h_0(\\vec{x}, y + 1)$ bisa dihitung dari nilai-nilai lama, definisi seperti itu pun bisa diubah ke bentuk naskah dengan mengganti $h_0(\\vec{x}, y + 1)$ di ruas kanan dengan ungkapan $g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$; tetapi itu definisi yang berbeda dan harus dinyatakan dengan jelas.)"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila riwayat dibaca di luar panjangnya?",
+        "answer": "Fungsi unsur $(s)_i$ bernilai $0$ bila $i \\ge \\mathrm{len}(s)$. Jadi membaca $h(\\vec{x}, y)$ dari riwayat sebelum $y$ tidak menimbulkan galat; ia diam-diam memberi $0$. Karena itu syarat seperti $k(\\vec{x}, y) < y$ penting: ia menjamin bahwa yang dibaca memang nilai yang sudah dihitung, bukan nol yang kebetulan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Untuk sisa bagi, mengapa rekursinya pada $x$, bukan pada $y$?",
+        "answer": "Karena hubungan yang berguna adalah $r(x, y) = r(x - y, y)$ bila $0 < y \\le x$: pembaginya tetap, yang mengecil adalah bilangan yang dibagi. Rekursi naskah berjalan pada argumen terakhir, jadi kita mendefinisikan $r'(y, x)$ dengan $y$ sebagai parameter, lalu $r(x, y) = r'(y, x)$ dengan komposisi dan fungsi pemilih. Sisa oleh $y - 1$ tidak memberi petunjuk tentang sisa oleh $y$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Untuk rekursi dengan perubahan parameter, mengapa tidak cukup menghitung $h(\\vec{x}, 0), h(\\vec{x}, 1), \\dots$?",
+        "answer": "Karena $h(\\vec{x}, y + 1)$ butuh $h(k(\\vec{x}), y)$, bukan $h(\\vec{x}, y)$. Untuk $\\vec{x}$ yang tetap, nilai-nilai $h(\\vec{x}, 0), h(\\vec{x}, 1), \\dots$ tidak saling membantu. Yang dibutuhkan adalah nilai di sepanjang daftar $\\vec{x}, k(\\vec{x}), k(k(\\vec{x})), \\dots$, dihitung dari ujung daftar."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana tepatnya rekursi dengan perubahan parameter ditiru?",
+        "answer": "Pengayaan, untuk satu parameter. Definisikan $K(x, 0) = x$ dan $K(x, i + 1) = k(K(x, i))$. Lalu $A(x, y, 0) = f(K(x, y))$ dan $A(x, y, j + 1) = g(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j))$. Dengan induksi pada $j$, $A(x, y, j) = h(K(x, y - j), j)$ untuk $j \\le y$, jadi $h(x, y) = A(x, y, y)$. Kedua definisi adalah rekursi primitif biasa dengan parameter tetap.",
+        "formula": "h(x, y) = A(x, y, y)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan parameter jamak dalam rekursi dengan perubahan parameter?",
+        "answer": "Bila $\\vec{x} = x_1, \\dots, x_n$, maka $k(\\vec{x})$ berarti deretan $k_1(\\vec{x}), \\dots, k_n(\\vec{x})$, masing-masing rekursif primitif. Daftar parameter bisa disimpan sebagai barisan bersandi, atau setiap komponennya didefinisikan serentak, satu fungsi untuk setiap $x_i$. Dengan rekursi serentak dan barisan, gagasannya sama dengan kasus satu parameter."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bisakah fungsi sisa didefinisikan dengan rekursi primitif biasa?",
+        "answer": "Bisa, dan naskah mengajak kita memikirkan cara biasa seperti itu. Satu cara (pengayaan): $r(0, y) = 0$ dan $r(x + 1, y) = r(x, y) + 1$ bila $r(x, y) + 1 < y$, selain itu $0$. Sisanya naik satu demi satu dan kembali ke $0$ setiap kali mencapai $y$. Untuk $y = 0$ syaratnya tak pernah berlaku, jadi nilainya tetap $0$, sesuai kesepakatan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah ada bentuk rekursi yang membawa keluar dari kelas rekursif primitif?",
+        "answer": "Ada. Topik ini menunjukkan bahwa rekursi serentak, nilai-riwayat, dan perubahan parameter tidak melakukannya. Tetapi topik berikutnya menunjukkan, dengan versi efektif argumen diagonal Cantor, bahwa ada fungsi terhitung yang tidak rekursif primitif. Naskah di sana juga menyinggung fungsi Ackermann–Péter, contoh klasik yang tumbuh terlalu cepat untuk kelas ini. Rózsa Péter mengkaji dengan teliti bentuk-bentuk rekursi mana yang tetap di dalam kelas dan mana yang tidak (catatan sejarah ini pengayaan)."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Mengapa kekokohan kelas ini penting?",
+        "answer": "Karena di bab-bab berikutnya kita akan mendefinisikan banyak fungsi tentang barisan, pohon, formula, dan bukti yang disandikan sebagai bilangan, dan definisi-definisi itu paling alami ditulis dengan rekursi yang menoleh jauh ke belakang atau yang mendefinisikan beberapa fungsi sekaligus. Topik ini menjamin bahwa kita boleh memakai bentuk-bentuk itu tanpa cemas keluar dari kelas fungsi rekursif primitif."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Latihan: hitung $r(23, 5)$ dan $h(1, 4)$ untuk rute Om Lukas.",
+        "answer": "Untuk $r(23, 5)$: $23 \\to 18 \\to 13 \\to 8 \\to 3$, dan $3 < 5$, jadi $r(23, 5) = 3$; memang $23 = 4 \\cdot 5 + 3$. Untuk rute Om Lukas dengan $k(0) = 1$, $k(1) = 2$, $k(2) = 0$, $m(0) = 5$, $m(1) = 8$, $m(2) = 6$, $h(x, 0) = m(x)$, $h(x, y + 1) = m(x) + h(k(x), y)$: daftar parameternya $1, 2, 0, 1, 2$, dan dari ujung $6, 14, 19, 25, 33$. Jadi $h(1, 4) = 33$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang bentuk-bentuk rekursi lain: rekursi serentak, rekursi nilai-riwayat dalam dua rumusan, definisi yang merujuk ke nilai sebelumnya mana saja, soal fungsi sisa bagi, dan rekursi dengan perubahan parameter; ditambah pelengkap tentang cara membenarkan setiap bentuk dengan pasangan dan barisan, contoh jejak, jawaban soal, peniruan perubahan parameter, dan beberapa pengayaan yang ditandai.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Rekursi Serentak",
+        "body": "Dengan memakai pasangan dan barisan, kita bisa membenarkan bentuk-bentuk rekursi primitif yang lebih eksotis (dan berguna). Misalnya, sering kali berguna mendefinisikan dua fungsi secara serentak, seperti dalam definisi berikut:\n$h_0(\\vec{x}, 0) = f_0(\\vec{x})$\n$h_1(\\vec{x}, 0) = f_1(\\vec{x})$\n$h_0(\\vec{x}, y + 1) = g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$\n$h_1(\\vec{x}, y + 1) = g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))$\nIni adalah contoh rekursi serentak.",
+        "formula": "\\begin{aligned} h_0(\\vec{x}, 0) &= f_0(\\vec{x}) \\\\ h_1(\\vec{x}, 0) &= f_1(\\vec{x}) \\\\ h_0(\\vec{x}, y + 1) &= g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\\\ h_1(\\vec{x}, y + 1) &= g_1(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y)) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Rekursi Nilai-Riwayat",
+        "body": "Cara lain yang berguna untuk mendefinisikan fungsi adalah memberikan nilai $h(\\vec{x}, y + 1)$ berdasarkan semua nilai $h(\\vec{x}, 0), \\dots, h(\\vec{x}, y)$, seperti dalam definisi berikut:\n$h(\\vec{x}, 0) = f(\\vec{x})$\n$h(\\vec{x}, y + 1) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y) \\rangle)$.\nSkema berikut menangkap gagasan ini dengan lebih ringkas:\n$h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)$\ndengan pengertian bahwa argumen terakhir $g$ hanyalah barisan kosong bila $y$ adalah $0$. Dalam kedua rumusan, gagasannya adalah bahwa dalam menghitung “langkah penerus”, fungsi $h$ boleh memakai seluruh barisan nilai yang sudah dihitung sejauh ini. Ini dikenal sebagai rekursi nilai-riwayat (course-of-values recursion).",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)"
+      },
+      {
+        "kind": "explain",
+        "title": "Merujuk ke Nilai Sebelumnya Mana Saja",
+        "body": "Sebagai contoh khusus, rekursi nilai-riwayat bisa dipakai untuk membenarkan jenis definisi berikut:\n$h(\\vec{x}, y) = g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y)))$ bila $k(\\vec{x}, y) < y$, dan $h(\\vec{x}, y) = f(\\vec{x})$ selain itu.\nDengan kata lain, nilai $h$ di $y$ bisa dihitung berdasarkan nilai $h$ di nilai sebelumnya mana saja, yang diberikan oleh $k$.",
+        "formula": "h(\\vec{x}, y) = \\begin{cases} g(\\vec{x}, y, h(\\vec{x}, k(\\vec{x}, y))) & \\text{bila } k(\\vec{x}, y) < y \\\\ f(\\vec{x}) & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Definisikan fungsi sisa $r(x, y)$ dengan rekursi nilai-riwayat. (Bila $x$, $y$ bilangan asli dan $y > 0$, $r(x, y)$ adalah bilangan yang kurang dari $y$ sehingga $x = z \\times y + r(x, y)$ untuk suatu $z$. Supaya pasti, katakanlah bila $y = 0$, $r(x, 0) = 0$.)",
+        "formula": "x = z \\times y + r(x, y), \\quad r(x, y) < y \\quad (y > 0); \\qquad r(x, 0) = 0"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Rekursi dengan Perubahan Parameter",
+        "body": "Kamu sebaiknya memikirkan bagaimana memperoleh fungsi-fungsi ini dengan rekursi primitif biasa. Satu versi terakhir rekursi primitif lebih lentur karena kita boleh mengubah parameter (nilai samping) di sepanjang jalan:\n$h(\\vec{x}, 0) = f(\\vec{x})$\n$h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))$\nIni pun bisa ditiru dengan rekursi primitif biasa. (Melakukannya rumit. Sebagai petunjuk, cobalah menguraikan perhitungannya dengan tangan.)",
+        "formula": "\\begin{aligned} h(\\vec{x}, 0) &= f(\\vec{x}) \\\\ h(\\vec{x}, y + 1) &= g(\\vec{x}, y, h(k(\\vec{x}), y)) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Pasangan dan Barisan",
+        "tag": "novice",
+        "body": "Bekal dari topik barisan. Barisan $\\langle a_0, \\dots, a_k \\rangle$ disandikan sebagai $p_0^{a_0 + 1} \\cdots p_k^{a_k + 1}$, dan barisan kosong $\\Lambda$ sebagai $0$. Fungsi $\\mathrm{len}(s)$, $(s)_i$ (bernilai $0$ bila $i \\ge \\mathrm{len}(s)$), dan $\\mathrm{append}(s, a)$ rekursif primitif. Pasangan $\\langle a, b \\rangle$ adalah barisan sepanjang dua, $2^{a + 1} \\cdot 3^{b + 1}$, dan fungsi $(a, b) \\mapsto \\langle a, b \\rangle = \\mathrm{append}(\\mathrm{append}(\\Lambda, a), b)$ rekursif primitif. Dengan alat ini, berapa pun banyak bilangan yang ingin diingat sekaligus bisa dikemas menjadi satu.",
+        "formula": "\\langle a, b \\rangle = 2^{a + 1} \\cdot 3^{b + 1}, \\qquad (\\langle a, b \\rangle)_0 = a, \\quad (\\langle a, b \\rangle)_1 = b"
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Membenarkan Rekursi Serentak",
+        "tag": "novice",
+        "body": "Definisikan $h(\\vec{x}, y) = \\langle h_0(\\vec{x}, y), h_1(\\vec{x}, y) \\rangle$ dengan rekursi primitif biasa: $h(\\vec{x}, 0) = \\langle f_0(\\vec{x}), f_1(\\vec{x}) \\rangle$ dan $h(\\vec{x}, y + 1) = \\langle g_0(\\vec{x}, y, (w)_0, (w)_1), g_1(\\vec{x}, y, (w)_0, (w)_1) \\rangle$ dengan $w = h(\\vec{x}, y)$. Fungsi dasar dan fungsi langkahnya rekursif primitif sebagai komposisi, dan langkahnya hanya memakai nilai $h$ sebelumnya. Lalu $h_0(\\vec{x}, y) = (h(\\vec{x}, y))_0$ dan $h_1(\\vec{x}, y) = (h(\\vec{x}, y))_1$. Dengan induksi pada $y$, fungsi-fungsi ini memenuhi keempat persamaan rekursi serentak. Cara yang sama berlaku untuk tiga fungsi atau lebih, dengan barisan sebagai ganti pasangan.",
+        "formula": "h(\\vec{x}, y + 1) = \\bigl\\langle g_0(\\vec{x}, y, (w)_0, (w)_1),\\; g_1(\\vec{x}, y, (w)_0, (w)_1) \\bigr\\rangle, \\quad w = h(\\vec{x}, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Jejak Rekursi Serentak",
+        "tag": "novice",
+        "body": "Contoh pelengkap tanpa parameter: $L(0) = 4$, $P(0) = 30$, $L(y + 1) = L(y) + \\chi_{>}(P(y), 10 \\cdot L(y))$, dan $P(y + 1) = P(y) + 5 \\cdot L(y)$. Malam demi malam: $(4, 30)$, $(4, 50)$, $(5, 70)$, $(6, 95)$, $(7, 125)$. Pada malam $0$, $30 > 40$ salah, jadi lapak tetap; pada malam $1$, $50 > 40$ benar, jadi lapak bertambah. Setiap langkah memakai pasangan lama, bukan nilai baru salah satunya.",
+        "formula": "\\begin{array}{c|ccccc} y & 0 & 1 & 2 & 3 & 4 \\\\ \\hline L(y) & 4 & 4 & 5 & 6 & 7 \\\\ P(y) & 30 & 50 & 70 & 95 & 125 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Membenarkan Rekursi Nilai-Riwayat",
+        "tag": "novice",
+        "body": "Untuk skema ringkas $h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)$, definisikan riwayat $H$ dengan rekursi primitif biasa: $H(\\vec{x}, 0) = \\Lambda$ dan $H(\\vec{x}, y + 1) = \\mathrm{append}(H(\\vec{x}, y), g(\\vec{x}, y, H(\\vec{x}, y)))$. Dengan induksi pada $y$, $H(\\vec{x}, y) = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$. Maka $h(\\vec{x}, y) = g(\\vec{x}, y, H(\\vec{x}, y))$ rekursif primitif sebagai komposisi. Rekursi biasa hanya mengingat satu nilai sebelumnya; di sini nilai yang diingat adalah sandi seluruh riwayat.",
+        "formula": "\\begin{aligned} H(\\vec{x}, 0) &= \\Lambda \\\\ H(\\vec{x}, y + 1) &= \\mathrm{append}\\bigl(H(\\vec{x}, y),\\; g(\\vec{x}, y, H(\\vec{x}, y))\\bigr) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Kedua Rumusan Setara",
+        "tag": "novice",
+        "body": "Dari rumusan dua persamaan dengan $f$ dan $g$, skema ringkas dengan $g'(\\vec{x}, y, s) = f(\\vec{x})$ bila $y = 0$ dan $g'(\\vec{x}, y, s) = g(\\vec{x}, y \\mathbin{\\dot{-}} 1, s)$ bila $y > 0$ memberi fungsi yang sama. Sebaliknya, dari skema ringkas dengan $g$, ambil $f(\\vec{x}) = g(\\vec{x}, 0, \\Lambda)$ dan langkah $(\\vec{x}, y, s) \\mapsto g(\\vec{x}, y + 1, s)$. Keduanya definisi per kasus dan komposisi dari fungsi rekursif primitif.",
+        "formula": "g'(\\vec{x}, y, s) = \\begin{cases} f(\\vec{x}) & y = 0 \\\\ g(\\vec{x}, y \\mathbin{\\dot{-}} 1, s) & y > 0 \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Bentuk k sebagai Nilai-Riwayat",
+        "tag": "novice",
+        "body": "Bila $s = \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle$ dan $k(\\vec{x}, y) < y$, maka $(s)_{k(\\vec{x}, y)} = h(\\vec{x}, k(\\vec{x}, y))$. Jadi definisi dengan $k$ adalah skema ringkas dengan $G(\\vec{x}, y, s) = g(\\vec{x}, y, (s)_{k(\\vec{x}, y)})$ bila $k(\\vec{x}, y) < y$, dan $f(\\vec{x})$ selain itu. $G$ rekursif primitif karena relasi $k(\\vec{x}, y) < y$ dan fungsi-fungsi pada kedua kasus rekursif primitif. Rekursi primitif biasa adalah kasus khusus dengan $k(\\vec{x}, y) = y \\mathbin{\\dot{-}} 1$.",
+        "formula": "G(\\vec{x}, y, s) = \\begin{cases} g(\\vec{x}, y, (s)_{k(\\vec{x}, y)}) & k(\\vec{x}, y) < y \\\\ f(\\vec{x}) & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Jawaban Soal Sisa Bagi",
+        "tag": "novice",
+        "body": "Satu kemungkinan jawaban. Rekursinya berjalan pada $x$ dengan $y$ sebagai parameter: definisikan $r'(y, x) = G(y, x, \\langle r'(y, 0), \\dots, r'(y, x - 1) \\rangle)$, dengan $G(y, x, s) = 0$ bila $y = 0$, $G(y, x, s) = x$ bila $0 < y$ dan $x < y$, dan $G(y, x, s) = (s)_{x \\mathbin{\\dot{-}} y}$ bila $0 < y \\le x$. Lalu $r(x, y) = r'(y, x)$. Pada kasus ketiga $x - y < x$, jadi yang dibaca sudah ada di riwayat. Kebenarannya: bila $x - y = z \\cdot y + r$ dengan $r < y$, maka $x = (z + 1) \\cdot y + r$; dengan induksi kuat pada $x$, $r'(y, x)$ adalah sisa bagi $x$ oleh $y$. Jejak: $r(14, 4) = r(10, 4) = r(6, 4) = r(2, 4) = 2$.",
+        "formula": "G(y, x, s) = \\begin{cases} 0 & y = 0 \\\\ x & 0 < y,\\; x < y \\\\ (s)_{x \\mathbin{\\dot{-}} y} & 0 < y \\le x \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Sisa Bagi dengan Rekursi Biasa",
+        "tag": "novice",
+        "body": "Naskah mengajak kita memikirkan cara biasa. Untuk sisa bagi: $r(0, y) = 0$ dan $r(x + 1, y) = r(x, y) + 1$ bila $r(x, y) + 1 < y$, selain itu $r(x + 1, y) = 0$ (rekursinya pada argumen pertama; dengan menukar argumen lewat fungsi pemilih ia menjadi bentuk naskah). Untuk $y > 0$, sisa naik satu demi satu dan kembali ke $0$ setiap kali mencapai $y$; untuk $y = 0$, nilainya selalu $0$. Jejak untuk $y = 4$: $0, 1, 2, 3, 0, 1, 2, 3, \\dots$",
+        "formula": "r(x + 1, y) = \\begin{cases} r(x, y) + 1 & r(x, y) + 1 < y \\\\ 0 & \\text{selain itu} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Meniru Perubahan Parameter",
+        "tag": "novice",
+        "body": "Untuk satu parameter $x$. Daftar parameter: $K(x, 0) = x$, $K(x, i + 1) = k(K(x, i))$. Hitungan dari ujung: $A(x, y, 0) = f(K(x, y))$ dan $A(x, y, j + 1) = g(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j))$. Klaim: untuk $j \\le y$, $A(x, y, j) = h(K(x, y - j), j)$. Untuk $j = 0$ jelas. Bila benar untuk $j$ dan $j + 1 \\le y$, tulis $u = K(x, y - (j + 1))$; maka $k(u) = K(x, y - j)$ dan $h(u, j + 1) = g(u, j, h(k(u), j)) = g(u, j, A(x, y, j)) = A(x, y, j + 1)$. Jadi $h(x, y) = A(x, y, y)$. Kedua definisi adalah rekursi primitif biasa dengan parameter tetap. Untuk parameter jamak, daftar parameter disimpan sebagai barisan bersandi atau didefinisikan serentak.",
+        "formula": "\\begin{aligned} K(x, i + 1) &= k(K(x, i)) \\\\ A(x, y, j + 1) &= g\\bigl(K(x, y \\mathbin{\\dot{-}} (j + 1)), j, A(x, y, j)\\bigr) \\\\ h(x, y) &= A(x, y, y) \\end{aligned}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Menguraikan dengan Tangan",
+        "tag": "novice",
+        "body": "Uraian petunjuk naskah untuk $y = 3$: $h(x, 3) = g(x, 2, h(k(x), 2)) = g(x, 2, g(k(x), 1, h(k(k(x)), 1))) = g(x, 2, g(k(x), 1, g(k(k(x)), 0, f(k(k(k(x)))))))$. Contoh angka: $k(0) = 1$, $k(1) = 2$, $k(2) = 0$, $h(x, 0) = m(x)$, $h(x, y + 1) = m(x) + h(k(x), y)$ dengan $m(0) = 5$, $m(1) = 8$, $m(2) = 6$. Daftar parameter dari $0$: $0, 1, 2, 0$. Dari ujung: $5$, $11$, $19$, $24$, jadi $h(0, 3) = 24$.",
+        "formula": "\\begin{array}{c|cccc} j & 0 & 1 & 2 & 3 \\\\ \\hline K(0, 3 - j) & 0 & 2 & 1 & 0 \\\\ A(0, 3, j) & 5 & 11 & 19 & 24 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Fibonacci, Dua Cara",
+        "tag": "novice",
+        "body": "Contoh di luar naskah. $F(0) = 0$, $F(1) = 1$, $F(y + 2) = F(y + 1) + F(y)$ memakai dua nilai sebelumnya. Sebagai nilai-riwayat: $F(y) = G(y, s)$ dengan $G(y, s) = y$ bila $y < 2$, dan $(s)_{y \\mathbin{\\dot{-}} 1} + (s)_{y \\mathbin{\\dot{-}} 2}$ bila $y \\ge 2$. Sebagai rekursi serentak: $h_0(y) = F(y)$, $h_1(y) = F(y + 1)$, dengan $h_0(0) = 0$, $h_1(0) = 1$, $h_0(y + 1) = h_1(y)$, $h_1(y + 1) = h_0(y) + h_1(y)$.",
+        "formula": "F: \\; 0, 1, 1, 2, 3, 5, 8, 13, \\dots"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Rózsa Péter dan Bentuk-Bentuk Rekursi",
+        "tag": "novice",
+        "body": "Catatan sejarah di luar naskah. Rózsa Péter (1905–1977), matematikawan Hungaria yang lama mengajar di sekolah menengah di Budapest, mengkaji secara sistematis berbagai bentuk rekursi sejak awal 1930-an. Ia menunjukkan bahwa banyak bentuk, termasuk rekursi nilai-riwayat, tetap di dalam kelas fungsi rekursif primitif, sementara rekursi ganda seperti yang dipakai Wilhelm Ackermann bisa melampauinya. Bukunya, Rekursive Funktionen (1951), adalah buku pertama yang seluruhnya membahas fungsi rekursif. Fungsi yang di topik berikutnya disebut fungsi Ackermann–Péter membawa namanya."
+      },
+      {
+        "kind": "explain",
+        "title": "Latihan Mandiri dengan Jawaban",
+        "tag": "novice",
+        "body": "Latihan pelengkap. (a) Dengan aturan lapak di atas, hitung $L(5)$ dan $P(5)$. (b) Hitung $r(23, 5)$ lewat rujukan ke belakang. (c) Dengan rute di atas, hitung $h(1, 4)$. (d) Tulis fungsi $G$ untuk mendefinisikan $S(y) = h(0) + \\dots + h(y - 1)$, jumlah seluruh nilai sebelumnya, sebagai rekursi nilai-riwayat dengan $h = S$ sendiri. Jawaban: (a) $L(5) = 8$, $P(5) = 160$. (b) $23 \\to 18 \\to 13 \\to 8 \\to 3$, jadi $3$. (c) Daftar $1, 2, 0, 1, 2$; dari ujung $6, 14, 19, 25, 33$; jadi $33$. (d) Misalnya $S(0) = 1$ dan $S(y) = \\sum_{i < y} (s)_i$ untuk $y > 0$, dengan jumlah terbatas yang rekursif primitif; nilainya $1, 1, 2, 4, 8, \\dots$",
+        "formula": "L(5) = 8,\\; P(5) = 160; \\quad r(23, 5) = 3; \\quad h(1, 4) = 33"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Kota Lama Kupang",
+        "tag": "novice",
+        "body": "Di Bengkel Rekursif, gudang tua di Kota Lama Kupang dekat pasar malam Kampung Solor, Selvi memprogram Gulung, robot tenun dengan satu laci, yaitu rekursi primitif biasa. Bapa Yos, pengatur lapak, membawa rekursi serentak lapak dan pengunjung; Gulung mengerjakannya dengan pasangan bersandi. Mama Ester, penenun ikat buna, membawa rekursi nilai-riwayat: motif yang berulang setiap empat baris, yaitu sisa bagi, dan pinggiran yang melebar seperti Fibonacci; Gulung mengerjakannya dengan menyimpan seluruh gulungan sebagai satu barisan. Om Lukas, nakhoda kapal perintis Tenau–Seba–Raijua, membawa rekursi dengan perubahan parameter; Gulung mengerjakannya dengan daftar pelabuhan dan hitungan dari ujung.",
+        "formula": "\\begin{array}{l|l} \\text{satu laci} & h(\\vec{x}, y) \\\\ \\text{lapak dan pengunjung} & \\langle h_0, h_1 \\rangle \\\\ \\text{seluruh gulungan} & \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle \\\\ \\text{empat baris ke belakang} & r(x, 4) \\\\ \\text{pelabuhan berikutnya} & k(x) \\end{array}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Other Recursions}\n\nUsing pairing and sequencing, we can justify more exotic (and\nuseful) forms of primitive recursion. For example, it is often useful\nto define two functions simultaneously, such as in the following\ndefinition:\n\\begin{align*}\nh_0(\\vec x, 0) & = f_0(\\vec x) \\\\\nh_1(\\vec x, 0) & = f_1(\\vec x) \\\\\nh_0(\\vec x, y+1) & = g_0(\\vec x, y, h_0(\\vec x, y), h_1(\\vec x, y)) \\\\\nh_1(\\vec x, y+1) & = g_1(\\vec x, y, h_0(\\vec x, y), h_1(\\vec x, y))\n\\end{align*}\nThis is an instance of \\emph{simultaneous recursion}. Another useful\nway of defining functions is to give the value of $h(\\vec x, y+1)$ in\nterms of \\emph{all} the values $h(\\vec x, 0)$, \\dots,~$h(\\vec x, y)$, as in\nthe following definition:\n\\begin{align*}\nh(\\vec x, 0) & = f(\\vec x) \\\\\nh(\\vec x, y+1) & = g(\\vec x, y, \\tuple{h(\\vec x, 0), \\dots, h(\\vec x, y)}).\n\\end{align*}\nThe following schema captures this idea more succinctly:\n\\[\nh(\\vec x, y) = g(\\vec x, y, \\tuple{h(\\vec x, 0), \\dots, h(\\vec x, y-1)})\n\\]\nwith the understanding that the last argument to $g$ is just the\nempty sequence when $y$ is $0$. In either formulation, the idea is\nthat in computing the ``successor step,'' the function $h$ can make\nuse of the entire sequence of values computed so far.\nThis is known as a \\emph{course-of-values} recursion. For a particular\nexample, it can be used to justify the following type of definition:\n\\begin{align*}\nh(\\vec x, y) & = \\begin{cases}\n  g(\\vec x, y, h(\\vec x, k(\\vec x, y))) & \\text{if $k(\\vec x, y) < y$} \\\\\n  f(\\vec x) & \\text{otherwise}\n\\end{cases}\n\\end{align*}\nIn other words, the value of $h$ at $y$ can be computed in terms of\nthe value of $h$ at \\emph{any} previous value, given by~$k$.\n\n\n\\begin{prob}\n  Define the remainder function $r(x,y)$ by course-of-values\n  recursion. (If $x$, $y$ are natural numbers and $y > 0$, $r(x,y)$ is\n  the number less than~$y$ such that $x = z\\times y + r(x,y)$ for\n  some~$z$. For definiteness, let's say that if $y=0$, $r(x,0) = 0$.)\n\\end{prob}\n\nYou should think about how to obtain these functions using ordinary\nprimitive recursion. One final version of primitive recursion is more\nflexible in that one is allowed to change the \\emph{parameters} (side\nvalues) along the way:\n\\begin{align*}\nh(\\vec x, 0) & = f(\\vec x) \\\\\nh(\\vec x, y+1) & = g(\\vec x, y, h(k(\\vec x), y))\n\\end{align*}\nThis, too, can be simulated with ordinary primitive recursion. (Doing\nso is tricky. For a hint, try unwinding the computation by hand.)",
+    "sourceExcerpts": [
+      {
+        "heading": "Justifying Exotic Recursions",
+        "text": "Using pairing and sequencing, more exotic and useful forms of primitive recursion can be justified."
+      },
+      {
+        "heading": "Simultaneous Recursion",
+        "text": "Two functions can be defined at once, each value at y + 1 computed from both values at y.",
+        "formula": "h_0(\\vec{x}, y + 1) = g_0(\\vec{x}, y, h_0(\\vec{x}, y), h_1(\\vec{x}, y))"
+      },
+      {
+        "heading": "Course-of-Values Recursion",
+        "text": "The value at y may be computed from the whole sequence of earlier values, with the empty sequence when y is 0; in particular, h at y may depend on h at any earlier value given by k.",
+        "formula": "h(\\vec{x}, y) = g(\\vec{x}, y, \\langle h(\\vec{x}, 0), \\dots, h(\\vec{x}, y - 1) \\rangle)"
+      },
+      {
+        "heading": "The Remainder Function",
+        "text": "As a problem, define the remainder r(x, y) by course-of-values recursion, with r(x, 0) = 0 for definiteness."
+      },
+      {
+        "heading": "Changing the Parameters",
+        "text": "A last version lets the parameters change along the way; it too can be simulated with ordinary primitive recursion, which is tricky, and unwinding the computation by hand is the hint.",
+        "formula": "h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(k(\\vec{x}), y))"
+      }
+    ]
+  }
+}

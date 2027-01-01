@@ -1,0 +1,1444 @@
+{
+  "sectionId": "cmp-rec-tre",
+  "slug": "pohon-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Dahan yang Bersembunyi di Pangkat",
+  "originalTitle": "Trees",
+  "texPath": "content/computability/recursive-functions/trees.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/trees.tex",
+  "concepts": [
+    {
+      "id": "tre-pohon",
+      "kind": "Penjelasan",
+      "label": "Pohon: Akar dan Subpohon Langsung",
+      "formula": "\\text{pohon} = \\text{satu simpul} \\quad\\text{atau}\\quad \\text{akar} + \\text{subpohon langsung } T_1, \\dots, T_k",
+      "summary": "Sebuah pohon bisa berupa satu simpul saja, mungkin dengan label, atau sebuah simpul, juga mungkin berlabel, yang terhubung ke sejumlah subpohon. Simpul itu disebut akar pohon, dan subpohon yang terhubung langsung kepadanya disebut subpohon langsung. Definisinya rekursif: setiap subpohon langsung adalah pohon lagi.",
+      "connectionNote": "Di Sangkima, Pak Arsyad selalu memulai laporan sebuah pohon dari batangnya. Batang itu akar pohon sandi, dan setiap dahan yang tumbuh langsung dari batang adalah pohon kecil tersendiri, lengkap dengan ranting-rantingnya."
+    },
+    {
+      "id": "tre-kode",
+      "kind": "Definisi",
+      "label": "Sandi Sebuah Pohon",
+      "formula": "\\langle k, d_1, \\dots, d_k \\rangle",
+      "summary": "Pohon disandikan secara rekursif sebagai barisan $\\langle k, d_1, \\dots, d_k \\rangle$, dengan $k$ banyaknya subpohon langsung dan $d_1, \\dots, d_k$ sandi subpohon-subpohon langsung itu. Karena barisan bilangan sudah bisa disandikan sebagai satu bilangan, seluruh pohon pun menjadi satu bilangan.",
+      "connectionNote": "Laporan radio Pak Arsyad selalu dimulai dengan banyaknya dahan, lalu laporan tiap dahan dengan cara yang sama. Kelempiau, robot pemanjat, menyimpan laporan itu sebagai satu bilangan di ingatannya."
+    },
+    {
+      "id": "tre-label",
+      "kind": "Definisi",
+      "label": "Label Ditaruh Sesudah Subpohon",
+      "formula": "\\langle k, d_1, \\dots, d_k, l \\rangle",
+      "summary": "Bila simpul-simpulnya berlabel, label itu bisa disertakan sesudah sandi subpohon-subpohon langsung. Karena $k$ disebut lebih dulu, pembaca sandi tahu persis bahwa $d_1, \\dots, d_k$ adalah sandi subpohon dan anggota sesudahnya adalah label.",
+      "connectionNote": "Label di pohon-pohon Sangkima adalah banyaknya rumpun anggrek yang menempel di potongan batang atau dahan itu. Nama pohon dan hitungan anggreknya selalu disebut paling akhir."
+    },
+    {
+      "id": "tre-daun",
+      "kind": "Contoh",
+      "label": "Pohon Satu Simpul",
+      "formula": "\\langle 0, l \\rangle \\qquad \\text{(tanpa label: } \\langle 0 \\rangle = 2^{1} = 2\\text{)}",
+      "summary": "Pohon yang hanya terdiri atas satu simpul berlabel $l$ disandikan $\\langle 0, l \\rangle$: nol subpohon langsung, lalu labelnya. Tanpa label, sandinya $\\langle 0 \\rangle$, yaitu bilangan $2^{0+1} = 2$. Misalnya $\\langle 0, 0 \\rangle = 2^1 \\cdot 3^1 = 6$ dan $\\langle 0, 1 \\rangle = 2^1 \\cdot 3^2 = 18$.",
+      "connectionNote": "Ranting ujung yang tak bercabang lagi dilaporkan Pak Arsyad dengan dua kata: “nol dahan”, lalu banyaknya anggrek di ranting itu."
+    },
+    {
+      "id": "tre-contoh-naskah",
+      "kind": "Contoh",
+      "label": "Akar dengan Dua Daun",
+      "formula": "\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle",
+      "summary": "Pohon yang terdiri atas akar berlabel $l_1$ yang terhubung ke dua simpul tunggal berlabel $l_2$ dan $l_3$ disandikan $\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle$: dua subpohon, sandi subpohon pertama, sandi subpohon kedua, lalu label akar.",
+      "connectionNote": "Anakan ulin di depan stasiun riset bercabang dua di atas batangnya. Laporan Pak Arsyad: “Dua dahan. Dahan satu, nol dahan, anggrek nol. Dahan dua, nol dahan, anggrek satu. Batang, anggrek satu.”"
+    },
+    {
+      "id": "tre-angka",
+      "kind": "Contoh",
+      "label": "Sandi Pohon sebagai Bilangan",
+      "formula": "\\langle 1, 2 \\rangle = 2^2 \\cdot 3^3 = 108, \\qquad \\langle 2, 2, 2 \\rangle = 2^3 \\cdot 3^3 \\cdot 5^3 = 27\\,000",
+      "summary": "Contoh pelengkap dengan pohon tanpa label. Akar dengan satu daun: $\\langle 1, \\langle 0 \\rangle \\rangle = \\langle 1, 2 \\rangle = 108$. Akar dengan dua daun: $\\langle 2, 2, 2 \\rangle = 27\\,000$. Akar dengan tiga daun: $\\langle 3, 2, 2, 2 \\rangle = 18\\,522\\,000$. Sandi pohon cepat sekali membesar, tetapi besarnya tidak menjadi soal bagi keterhitungan.",
+      "connectionNote": "Fikri, adik Aini, terbelalak ketika Kelempiau menyebut sandi anakan ulin berlabel: dua puluh digit. “Pohon sekecil itu, Kak?”"
+    },
+    {
+      "id": "tre-baca",
+      "kind": "Penjelasan",
+      "label": "Membaca Kembali Sebuah Sandi",
+      "formula": "(t)_0 = k, \\qquad (t)_1, \\dots, (t)_k = \\text{sandi subpohon langsung}",
+      "summary": "Pelengkap. Dari sandi $t$, anggota ke-$0$, yaitu $(t)_0$, memberi banyaknya subpohon langsung, dan anggota ke-$1$ sampai ke-$k$ memberi sandi-sandi subpohon itu, yang bisa dibaca lagi dengan cara yang sama. Misalnya $18\\,522\\,000 = 2^4 \\cdot 3^3 \\cdot 5^3 \\cdot 7^3$ adalah $\\langle 3, 2, 2, 2 \\rangle$: akar dengan tiga daun.",
+      "connectionNote": "Di posko, Aini memutar ulang rekaman radio dan menggambar pohonnya di kertas, dahan demi dahan, hanya dari angka-angka yang disebut Pak Arsyad."
+    },
+    {
+      "id": "tre-prop",
+      "kind": "Proposisi",
+      "label": "Barisan Semua Subpohon Rekursif Primitif",
+      "formula": "\\mathrm{SubtreeSeq}(t)",
+      "summary": "Fungsi $\\mathrm{SubtreeSeq}(t)$, yang mengembalikan sandi sebuah barisan yang anggota-anggotanya adalah sandi semua subpohon dari pohon bersandi $t$, rekursif primitif.",
+      "connectionNote": "Untuk sensus anggrek, Aini butuh daftar semua bagian pohon ulin: batang, setiap dahan, setiap ranting. Kelempiau harus bisa menyusun daftar itu dari sandi pohonnya saja, dan pasti selesai."
+    },
+    {
+      "id": "tre-isub",
+      "kind": "Penjelasan",
+      "label": "Subpohon Langsung dari Sebuah Sandi",
+      "formula": "\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)",
+      "summary": "Fungsi $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ rekursif primitif dan mengembalikan sandi barisan subpohon langsung dari pohon $t$: ambil $(t)_0$ anggota mulai dari anggota ke-$1$. Label di ujung sandi otomatis tertinggal.",
+      "connectionNote": "Dari laporan sebuah pohon, Kelempiau cukup mengambil sepotong di tengah: sesudah angka banyaknya dahan, sebanyak angka itu. Hitungan anggrek di ujung tidak ikut terambil."
+    },
+    {
+      "id": "tre-gf",
+      "kind": "Penjelasan",
+      "label": "Menyambung Hasil untuk Setiap Anggota",
+      "formula": "g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)",
+      "summary": "Bila $f(x)$ fungsi rekursif primitif yang mengembalikan sandi barisan, maka $g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)$ juga rekursif primitif, sebab $g_f(s, 0) = f((s)_0)$ dan $g_f(s, k + 1) = g_f(s, k) \\frown f((s)_{k + 1})$.",
+      "connectionNote": "Kelempiau mendatangi setiap pohon di daftarnya, mengambil daftar dahan langsung pohon itu, lalu menyambung daftar-daftar kecil itu menjadi satu daftar panjang di gulungan pita ingatannya."
+    },
+    {
+      "id": "tre-h",
+      "kind": "Penjelasan",
+      "label": "Satu Lapis ke Bawah",
+      "formula": "h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))",
+      "summary": "Bila $s$ barisan sandi pohon, maka $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ memberi barisan subpohon langsung dari semua anggota $s$. Fungsi ini rekursif primitif sebagai komposisi fungsi-fungsi rekursif primitif.",
+      "connectionNote": "Satu kali naik satu tingkat: dari daftar bagian pohon yang sudah dikenal, Kelempiau membuat daftar semua dahan yang tumbuh langsung dari bagian-bagian itu."
+    },
+    {
+      "id": "tre-hsub",
+      "kind": "Definisi",
+      "label": "Fungsi Pembantu hSubtreeSeq",
+      "formula": "\\begin{aligned} \\mathrm{hSubtreeSeq}(t, 0) &= \\langle t \\rangle \\\\ \\mathrm{hSubtreeSeq}(t, n + 1) &= \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n)) \\end{aligned}",
+      "summary": "Fungsi pembantu $\\mathrm{hSubtreeSeq}(t, n)$ menghitung barisan semua subpohon yang berjarak paling banyak $n$ simpul dari akar. Untuk $n = 0$ barisannya hanya $\\langle t \\rangle$. Untuk $n + 1$, barisan untuk $n$ disambung dengan semua subpohon langsung dari anggota-anggotanya. Ini definisi dengan rekursi primitif.",
+      "connectionNote": "Kelempiau memanjat lapis demi lapis. Sebelum naik, daftarnya hanya berisi pohon utuh. Setiap kali naik satu tingkat, ia menambahkan dahan-dahan yang tumbuh dari semua yang sudah ada di daftar."
+    },
+    {
+      "id": "tre-batas",
+      "kind": "Penjelasan",
+      "label": "Kedalaman Pohon Dibatasi Sandinya",
+      "formula": "\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)",
+      "summary": "Tingkat terdalam subpohon dalam pohon bersandi $t$, yaitu jarak terjauh antara akar dan sebuah daun, dibatasi oleh sandi $t$ itu sendiri. Jadi barisan sandi semua subpohon dari pohon bersandi $t$ diberikan oleh $\\mathrm{hSubtreeSeq}(t, t)$, dan $\\mathrm{SubtreeSeq}$ rekursif primitif. Alasannya (pelengkap): sandi setiap subpohon langsung selalu lebih kecil daripada sandi pohonnya.",
+      "connectionNote": "Pak Arsyad tidak tahu setinggi apa pohon dalam sebuah laporan sebelum membacanya. Tetapi Aini tahu satu hal pasti: banyaknya tingkat tak mungkin melebihi angka sandi itu sendiri. Angka itulah patok panjatnya."
+    },
+    {
+      "id": "tre-jejak",
+      "kind": "Contoh",
+      "label": "Jejak hSubtreeSeq dan Pengulangannya",
+      "formula": "\\mathrm{hSubtreeSeq}(108, 0) = \\langle 108 \\rangle,\\; \\mathrm{hSubtreeSeq}(108, 1) = \\langle 108, 2 \\rangle,\\; \\mathrm{hSubtreeSeq}(108, 2) = \\langle 108, 2, 2 \\rangle",
+      "summary": "Contoh pelengkap. Untuk $t = 108 = \\langle 1, 2 \\rangle$, akar dengan satu daun, setiap lapis menambah satu salinan sandi daun $2$, karena akar dikembangkan ulang setiap kali. Jadi $\\mathrm{SubtreeSeq}(108)$ berisi $108$ lalu $108$ salinan $2$. Semua subpohon memang tercantum, tetapi dengan banyak pengulangan.",
+      "connectionNote": "Fikri tertawa melihat rekaman Kelempiau: robot itu menyebut ranting yang sama berkali-kali, “dua, dua, dua”, karena setiap naik satu tingkat ia memeriksa lagi batang dari bawah."
+    },
+    {
+      "id": "tre-ulang",
+      "kind": "Latihan",
+      "label": "Daftar Subpohon Tanpa Pengulangan",
+      "formula": "\\text{definisikan ulang } \\mathrm{hSubtreeSeq} \\text{ agar setiap sandi subpohon muncul tepat sekali}",
+      "summary": "Soal dari naskah: definisi $\\mathrm{hSubtreeSeq}$ di atas umumnya memuat pengulangan. Berikan definisi lain yang menjamin bahwa sandi sebuah subpohon hanya muncul sekali dalam barisan hasilnya. Petunjuk: sebelum menambahkan sebuah sandi, periksa dulu apakah sandi itu sudah ada di barisan, dengan kuantor terbatas.",
+      "connectionNote": "Bu Ratna, kepala stasiun riset, tak mau basis datanya penuh ranting kembar. Aini harus mengajari Kelempiau menengok dulu daftarnya sebelum mencatat ranting baru."
+    },
+    {
+      "id": "tre-pakai",
+      "kind": "Penjelasan",
+      "label": "Untuk Apa Pohon Disandikan (Pengayaan)",
+      "formula": "\\text{formula, derivasi, ekspresi} \\;\\longrightarrow\\; \\text{pohon} \\;\\longrightarrow\\; \\text{bilangan}",
+      "summary": "Pengayaan di luar naskah. Banyak benda yang dipelajari logika berbentuk pohon: formula dengan subformulanya, derivasi dengan andaian-andaiannya. Begitu pohon bisa disandikan sebagai bilangan dan sifat-sifatnya dihitung dengan fungsi rekursif primitif, benda-benda itu bisa dibicarakan oleh aritmetika. Itulah bahan aritmetisasi sintaks kelak.",
+      "connectionNote": "Bu Ratna punya rencana lebih besar: arsip seluruh hutan dalam satu tabel bilangan, dengan setiap pohon satu angka dan setiap pertanyaan tentang pohon dijawab dengan hitungan yang pasti selesai."
+    },
+    {
+      "id": "tre-sangkima",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Sangkima, Taman Nasional Kutai",
+      "formula": "\\text{batang} = \\text{akar}, \\quad \\text{dahan} = \\text{subpohon langsung}, \\quad \\text{anggrek} = \\text{label}",
+      "summary": "Di Sangkima, Taman Nasional Kutai, Kalimantan Timur, Nur Aini, peneliti muda ekologi hutan, membangun Kelempiau, robot pemanjat dari sisa kayu ulin dan rotan, untuk sensus anggrek epifit. Pak Arsyad, jagawana senior, mengajarinya cara melapor pohon lewat radio. Nek Hamidah, neneknya di Sangatta Lama, mendongeng tentang anak enggang yang menjelaskan pohon rumahnya.",
+      "connectionNote": "Di sana ada pohon ulin raksasa yang dikunjungi orang dari jauh, titian kayu di antara pohon-pohon dipterokarpa, suara enggang di tajuk, dan posko kecil beratap seng tempat Kelempiau dirakit."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 12",
+    "headline": "Seluruh Pohon dalam Satu Bilangan",
+    "subheadline": "Sebuah pohon bisa ditulis sebagai barisan bilangan: banyaknya dahan dulu, lalu sandi tiap dahan, lalu labelnya. Karena barisan sudah bisa disimpan sebagai satu bilangan, seluruh pohon pun menjadi satu bilangan. Di Sangkima, Taman Nasional Kutai, seorang peneliti muda membangun robot pemanjat untuk sensus anggrek, seorang jagawana tua mengajarinya cara melapor pohon lewat radio, dan seorang nenek di Sangatta Lama mendongeng tentang anak enggang yang menjelaskan pohon rumahnya. Bersama mereka kamu akan bisa menuliskan sandi sebuah pohon bercabang dan membacanya kembali, mengambil subpohon langsung dari sebuah sandi, mengumpulkan semua subpohon lapis demi lapis, dan menjelaskan mengapa pengumpulan itu rekursif primitif karena kedalaman pohon tak pernah melebihi sandinya.",
+    "heroImage": "/images/pohon-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pohon itu rekursif",
+        "detail": "Sebuah pohon adalah satu simpul, atau sebuah akar yang terhubung ke beberapa subpohon langsung, dan setiap subpohon langsung adalah pohon lagi. Simpul-simpulnya boleh berlabel."
+      },
+      {
+        "title": "Banyaknya dahan disebut dulu",
+        "detail": "Pohon disandikan sebagai $\\langle k, d_1, \\dots, d_k \\rangle$: banyaknya subpohon langsung, lalu sandi masing-masing. Label, bila ada, ditaruh di ujung. Satu simpul berlabel $l$ bersandi $\\langle 0, l \\rangle$."
+      },
+      {
+        "title": "Sandi di dalam sandi",
+        "detail": "Sandi subpohon adalah bilangan biasa, jadi bisa menjadi anggota barisan lagi. Hasilnya satu bilangan untuk seluruh pohon, misalnya $\\langle 2, 2, 2 \\rangle = 27\\,000$ untuk akar dengan dua daun tanpa label."
+      },
+      {
+        "title": "Subpohon langsung tinggal dipotong",
+        "detail": "$\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ mengambil $(t)_0$ anggota mulai dari anggota ke-$1$. Fungsi ini rekursif primitif karena $\\mathrm{subseq}$ dan $(t)_0$ rekursif primitif."
+      },
+      {
+        "title": "Lapis demi lapis",
+        "detail": "$\\mathrm{hSubtreeSeq}(t, n)$ mengumpulkan semua subpohon yang berjarak paling banyak $n$ dari akar, dengan rekursi primitif yang menyambung subpohon langsung dari semua anggota daftar sejauh ini."
+      },
+      {
+        "title": "Sandinya sekaligus patoknya",
+        "detail": "Kedalaman pohon tak pernah melebihi sandinya, jadi $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$ memuat semua subpohon, dan fungsi itu rekursif primitif. Daftarnya memang bisa berisi pengulangan; soal naskah meminta versi tanpa pengulangan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pohon di Dalam Bilangan",
+      "body": "Pada 1931 Kurt Gödel menunjukkan bahwa formula dan bukti bisa disandikan sebagai bilangan, memakai pangkat bilangan prima, persis seperti sandi barisan yang baru kita pelajari. Bukti dalam makalahnya ia perlakukan sebagai barisan formula. Tetapi begitu barisan bisa disandikan, pohon tinggal selangkah lagi: pohon adalah barisan yang sebagian anggotanya sandi barisan lagi. Hampir tiga puluh tahun kemudian, John McCarthy merancang bahasa pemrograman Lisp di atas gagasan yang serupa. Makalahnya tahun 1960 berjudul “Recursive Functions of Symbolic Expressions and Their Computation by Machine”, dan ekspresi simbolis di dalamnya pada dasarnya pohon yang disusun dari daftar di dalam daftar.\nTopik ini menelusuri cara Open Logic menyandikan pohon sebagai bilangan, dan satu fungsi yang dibangun di atasnya: fungsi yang mengumpulkan semua subpohon dari sebuah pohon. Kita menelusurinya di Sangkima, Taman Nasional Kutai, tempat seorang robot pemanjat belajar melapor pohon dengan cara seorang jagawana: sebut dulu banyaknya dahan. Catatan sejarah di paragraf ini adalah pengayaan di luar naskah."
+    },
+    "quickDemo": {
+      "swapLabel": "Ubah pohonnya: akar dengan dua daun ↔ akar dengan satu daun",
+      "initialTex": "\\langle 2, \\langle 0 \\rangle, \\langle 0 \\rangle \\rangle = \\langle 2, 2, 2 \\rangle = 2^3 \\cdot 3^3 \\cdot 5^3 = 27\\,000 \\qquad \\mathrm{ISubtrees}(27\\,000) = \\langle 2, 2 \\rangle",
+      "swappedTex": "\\langle 1, \\langle 0 \\rangle \\rangle = \\langle 1, 2 \\rangle = 2^2 \\cdot 3^3 = 108 \\qquad \\mathrm{ISubtrees}(108) = \\langle 2 \\rangle"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sangkima",
+        "title": "Pagi di Kaki Ulin Raksasa",
+        "analogy": "Pukul enam pagi, kabut masih menggantung di antara pohon-pohon tinggi di Sangkima, Taman Nasional Kutai. Dari tajuk terdengar kepak sayap enggang yang berat, wus-wus-wus, seperti orang mengibas tikar. Di ujung titian kayu, pohon ulin raksasa berdiri dengan batang sebesar rumah kecil. Di posko riset beratap seng di dekatnya, Aini memasang tali pengaman terakhir pada Kelempiau, robot pemanjat berlengan panjang dari sisa kayu ulin dan anyaman rotan, sementara Pak Arsyad menyetel frekuensi radio genggamnya.",
+        "explanation": "Di topik sebelumnya kita belajar menyandikan barisan bilangan sebagai satu bilangan: barisan $\\langle a_0, a_1, \\dots, a_k \\rangle$ menjadi $p_0^{a_0 + 1} \\cdot p_1^{a_1 + 1} \\cdots p_k^{a_k + 1}$. Kita juga melihat bahwa panjang barisan, anggota ke-$i$, menambah anggota, dan menyambung dua barisan semuanya rekursif primitif.\nTopik ini memakai alat itu untuk benda yang lebih rumit: pohon. Naskah membukanya dengan kalimat sederhana. Kadang berguna menyajikan pohon sebagai bilangan asli, sama seperti kita menyajikan barisan dengan bilangan, dan menyajikan sifat dan operasi pada pohon dengan relasi dan fungsi rekursif primitif pada sandinya.\nKita akan melihat tiga hal. Pertama, bagaimana sebuah pohon, dengan atau tanpa label, ditulis sebagai barisan yang bersarang. Kedua, bagaimana membaca kembali subpohon langsung dari sebuah sandi. Ketiga, sebuah proposisi: fungsi yang mengumpulkan sandi semua subpohon dari sebuah pohon rekursif primitif. Buktinya memakai hampir semua alat dari topik-topik sebelumnya: rekursi primitif, komposisi, sandi barisan, dan sebuah batas yang dipilih dengan cerdik.\nContoh berjalannya sensus anggrek di Sangkima. Kelempiau, robot pemanjat buatan Aini, harus melaporkan bentuk setiap pohon yang ia panjat, dan mencatat banyaknya rumpun anggrek di setiap bagian pohon. Laporan itu disimpan sebagai satu bilangan. Sepanjang topik, “pohon” selalu berarti pohon matematika, yaitu susunan simpul bercabang, dan kita akan berhati-hati membedakannya dari pohon ulin sungguhan.",
+        "formula": "\\text{pohon} \\;\\longmapsto\\; \\langle k, d_1, \\dots, d_k \\rangle \\;\\longmapsto\\; \\text{satu bilangan}",
+        "formulaCaption": "Pohon ditulis sebagai barisan bersarang, dan barisan disimpan sebagai satu bilangan. Topik ini menunjukkan bahwa mengumpulkan semua subpohon dari sandi itu rekursif primitif.",
+        "image": "/images/pohon-rekursif/hero.webp",
+        "imageCaption": "Pagi berkabut di Sangkima: pohon ulin raksasa di ujung titian kayu, enggang melintas di tajuk, dan sebuah robot pemanjat dari kayu dan rotan bersiap di kaki pohon bersama dua orang peneliti."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Sandi Barisan",
+        "title": "Gulungan Pita di Dada Kelempiau",
+        "analogy": "Ingatan Kelempiau tidak bisa menyimpan gambar. Yang ia simpan hanyalah bilangan, satu bilangan untuk satu catatan, di gulungan pita di dadanya. Aini mengajarinya cara Gödel: barisan 3, 0, 1 disimpan sebagai dua pangkat empat kali tiga pangkat satu kali lima pangkat dua. “Tambah satu di setiap pangkat,” kata Aini, “supaya nol di ujung tidak hilang.”",
+        "explanation": "Mari ingat bekal dari topik barisan. Barisan $\\langle a_0, a_1, \\dots, a_k \\rangle$ disandikan sebagai bilangan $p_0^{a_0 + 1} \\cdot p_1^{a_1 + 1} \\cdots p_k^{a_k + 1}$, dengan $p_i$ bilangan prima ke-$i$: $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya. Pangkatnya ditambah satu supaya barisan seperti $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ berbeda sandinya. Barisan kosong $\\langle \\rangle$ disandikan $0$.\nFungsi-fungsi berikut sudah terbukti rekursif primitif. Panjang barisan, $\\mathrm{len}(s)$. Anggota ke-$i$, ditulis $(s)_i$, dengan anggota pertama disebut anggota ke-$0$, dan $(s)_i = 0$ bila $i \\ge \\mathrm{len}(s)$. Menambah anggota $a$ di ujung, $\\mathrm{append}(s, a)$. Menyambung dua barisan, $s \\frown t$. Dan potongan barisan, $\\mathrm{subseq}(s, i, n)$: potongan $s$ sepanjang $n$ yang dimulai dari anggota ke-$i$, atau $0$ bila tak ada.\nSatu hal penting: sandi barisan adalah bilangan biasa. Karena itu sandi sebuah barisan bisa menjadi anggota barisan lain. Barisan yang anggotanya sandi barisan lagi, yang anggotanya sandi barisan lagi, dan seterusnya: itulah bahan untuk menyandikan pohon.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0 + 1} \\cdots p_k^{a_k + 1}, \\qquad \\mathrm{len}(s),\\; (s)_i,\\; s \\frown t,\\; \\mathrm{subseq}(s, i, n) \\text{ rekursif primitif}",
+        "formulaCaption": "Bekal dari topik barisan. Semua alat ini rekursif primitif, dan sandi barisan bisa menjadi anggota barisan lain."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Gagasan · Pohon",
+        "title": "Batang, Dahan, dan Dahan di Atas Dahan",
+        "analogy": "Fikri, adik Aini yang berumur sepuluh tahun, bertanya mengapa di buku kakaknya gambar pohon selalu terbalik: akarnya di atas, daunnya di bawah. Pak Arsyad tertawa. “Bukan terbalik, Nak. Itu cara orang hitung. Yang penting dari mana mulainya. Kalau saya lapor pohon, saya mulai dari batang. Dari batang tumbuh dahan. Dari dahan tumbuh dahan lagi. Setiap dahan itu, kalau kau potong dan tancapkan, sudah seperti pohon kecil sendiri.”",
+        "explanation": "Naskah menggambarkan pohon secara rekursif. Sebuah pohon bisa berupa satu simpul saja, mungkin dengan label, atau sebuah simpul, juga mungkin dengan label, yang terhubung ke sejumlah subpohon. Simpul itu disebut akar pohon, dan subpohon-subpohon yang terhubung kepadanya disebut subpohon langsung.\nPerhatikan bahwa definisinya memakai kata “pohon” di dalam dirinya sendiri: subpohon langsung adalah pohon juga, dengan akar dan subpohon langsungnya sendiri. Simpul yang tak punya subpohon langsung disebut daun. Subpohon sebuah pohon, tidak harus langsung, adalah pohon itu sendiri, subpohon langsungnya, subpohon langsung dari subpohon langsungnya, dan seterusnya sampai ke daun.\nDi Teori Himpunan Naif kamu pernah bertemu pohon sebagai urutan parsial dengan satu akar. Di sini sudut pandangnya lebih sederhana dan lebih konkret: pohon adalah benda yang disusun dari akar dan daftar subpohon, dan kita peduli pada urutan subpohon itu. Subpohon pertama dan kedua dibedakan.\nDalam contoh berjalan, akar pohon sandi adalah batang pohon sungguhan, subpohon langsungnya adalah dahan-dahan yang tumbuh langsung dari batang, dan labelnya banyaknya rumpun anggrek. Matematikawan biasa menggambar akar di atas dan daun di bawah, kebalikan pohon di hutan. Fikri benar bahwa gambarnya terbalik, dan Pak Arsyad benar bahwa itu tak menjadi soal.",
+        "formula": "T \\;=\\; \\text{simpul tunggal} \\quad\\text{atau}\\quad T \\;=\\; \\text{akar} \\text{ dengan subpohon langsung } T_1, T_2, \\dots, T_k",
+        "formulaCaption": "Definisi rekursif pohon: setiap subpohon langsung adalah pohon lagi. Urutan subpohon langsung diperhatikan.",
+        "image": "/images/pohon-rekursif/section-cabang.webp",
+        "imageCaption": "Seorang jagawana menunjuk batang ulin dan dahan-dahannya, sementara seorang anak menggambar pohon yang sama terbalik di buku catatan: akar di atas, ranting di bawah."
+      },
+      {
+        "id": "sec-code",
+        "badge": "Definisi · Sandi Pohon",
+        "title": "Laporan Radio Pak Arsyad",
+        "analogy": "Tiga puluh tahun menjadi jagawana mengajari Pak Arsyad cara melapor lewat radio yang suaranya putus-putus. “Kalau saya sebut dulu ‘dua dahan’, orang di posko tahu akan datang dua laporan dahan, lalu nama pohonnya. Kalau tidak, mereka bingung: angka ini dahan atau anggrek?” Setiap laporan dahan ia sampaikan dengan cara yang sama, dimulai dengan banyaknya dahan di atasnya.",
+        "explanation": "Naskah menyandikan pohon secara rekursif sebagai barisan $\\langle k, d_1, \\dots, d_k \\rangle$, dengan $k$ banyaknya subpohon langsung dan $d_1, \\dots, d_k$ sandi subpohon-subpohon langsung itu.\nKata “rekursif” di sini penting. Untuk menulis sandi sebuah pohon, kita perlu sandi subpohon-subpohon langsungnya lebih dulu, dan untuk itu kita perlu sandi subpohon-subpohon langsung mereka, dan seterusnya sampai daun. Daun tak punya subpohon langsung, jadi sandinya tidak bergantung pada sandi lain: tanpa label, sebuah daun bersandi $\\langle 0 \\rangle$.\nBila simpul-simpulnya berlabel, labelnya bisa disertakan sesudah subpohon-subpohon langsung. Jadi pohon berlabel disandikan $\\langle k, d_1, \\dots, d_k, l \\rangle$, dengan $l$ label akarnya, sementara label simpul-simpul lain tersimpan di dalam sandi subpohon masing-masing.\nMengapa $k$ ditaruh paling depan? Naskah tidak membahasnya, tetapi alasannya terlihat dari laporan Pak Arsyad. Sandi subpohon dan label sama-sama bilangan. Tanpa $k$, pembaca sandi tak tahu di mana daftar subpohon berakhir dan label dimulai. Dengan $k$ di depan, anggota ke-$1$ sampai ke-$k$ pasti sandi subpohon, dan anggota sesudahnya pasti label.",
+        "formula": "\\text{tanpa label: } \\langle k, d_1, \\dots, d_k \\rangle \\qquad \\text{berlabel: } \\langle k, d_1, \\dots, d_k, l \\rangle",
+        "formulaCaption": "Sandi pohon: banyaknya subpohon langsung, sandi masing-masing, lalu label akar bila ada.",
+        "image": "/images/pohon-rekursif/section-sandi.webp",
+        "imageCaption": "Kotak-kotak rotan bersarang di atas meja posko: satu kotak besar memuat dua kotak lebih kecil, masing-masing memuat kotak yang lebih kecil lagi, dengan sehelai daun anggrek terselip di ujung tiap kotak."
+      },
+      {
+        "id": "sec-leaf",
+        "badge": "Contoh · Satu Simpul",
+        "title": "Ranting yang Tak Bercabang Lagi",
+        "analogy": "Di ujung dahan paling rendah ulin raksasa, Kelempiau berhenti di sebuah ranting pendek yang tak bercabang lagi. Di ranting itu menempel sebuah rumpun anggrek kecil berdaun tebal. Dari bawah, Pak Arsyad memandu lewat radio: “Lapor ranting.” Suara datar Kelempiau terdengar di posko: “Nol dahan. Anggrek satu.”",
+        "explanation": "Contoh pertama naskah: pohon yang hanya terdiri atas satu simpul dengan label $l$ disandikan $\\langle 0, l \\rangle$. Nol subpohon langsung, jadi tak ada sandi subpohon, dan langsung disusul labelnya.\nMari hitung bilangannya. Menurut sandi barisan, $\\langle 0, l \\rangle = 2^{0 + 1} \\cdot 3^{l + 1} = 2 \\cdot 3^{l + 1}$. Jadi ranting tanpa anggrek, $\\langle 0, 0 \\rangle$, bersandi $2 \\cdot 3 = 6$, dan ranting dengan satu rumpun anggrek, $\\langle 0, 1 \\rangle$, bersandi $2 \\cdot 9 = 18$. Ranting dengan dua rumpun bersandi $\\langle 0, 2 \\rangle = 2 \\cdot 27 = 54$.\nUntuk pohon tanpa label, satu simpul disandikan $\\langle 0 \\rangle = 2^{0 + 1} = 2$. Bilangan $2$ ini akan sering muncul di contoh-contoh berikutnya: itulah sandi daun tanpa label.\nPerhatikan bahwa kita harus memilih di awal: semua simpul berlabel, atau semua tanpa label. Sandi $\\langle 0, 0 \\rangle = 6$ dan $\\langle 0 \\rangle = 2$ sama-sama daun, tetapi menurut cara baca yang berbeda.",
+        "formula": "\\langle 0, l \\rangle = 2 \\cdot 3^{l + 1}: \\quad \\langle 0, 0 \\rangle = 6, \\;\\; \\langle 0, 1 \\rangle = 18, \\;\\; \\langle 0, 2 \\rangle = 54; \\qquad \\langle 0 \\rangle = 2",
+        "formulaCaption": "Simpul tunggal: nol subpohon langsung, lalu labelnya. Tanpa label, sandi daun adalah 2."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Akar dan Dua Daun",
+        "title": "Anakan Ulin di Depan Posko",
+        "analogy": "Di depan posko tumbuh anakan ulin setinggi orang dewasa, ditanam Bu Ratna sepuluh tahun lalu. Batangnya bercabang dua. Dahan kiri polos, dahan kanan ditempeli satu rumpun anggrek, dan di batangnya sendiri ada satu rumpun lagi. Pak Arsyad memberi contoh lewat radio, pelan-pelan: “Dua dahan. Dahan satu: nol dahan, anggrek nol. Dahan dua: nol dahan, anggrek satu. Batang: anggrek satu.”",
+        "explanation": "Contoh kedua naskah: pohon yang terdiri atas akar berlabel $l_1$ yang terhubung ke dua simpul tunggal berlabel $l_2$ dan $l_3$ disandikan $\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle$.\nBacalah dari kiri. Anggota ke-$0$ adalah $2$: ada dua subpohon langsung. Anggota ke-$1$ adalah sandi subpohon pertama, $\\langle 0, l_2 \\rangle$, yaitu satu simpul berlabel $l_2$. Anggota ke-$2$ adalah sandi subpohon kedua, $\\langle 0, l_3 \\rangle$. Anggota ke-$3$, yang terakhir, adalah label akar, $l_1$.\nLaporan Pak Arsyad tentang anakan ulin cocok persis dengan pola ini: $l_2 = 0$, $l_3 = 1$, $l_1 = 1$. Sandinya $\\langle 2, \\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, 1 \\rangle = \\langle 2, 6, 18, 1 \\rangle$.\nSebagai bilangan, ini $2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2$, yaitu $16\\,351\\,776\\,123\\,046\\,875\\,000$: dua puluh digit untuk pohon dengan tiga simpul. Sandi pohon membesar dengan cepat, karena sandi subpohon masuk ke pangkat. Untuk keterhitungan, besarnya bilangan tidak menjadi soal. Yang penting setiap pohon punya satu sandi, dan dari sandi itu pohonnya bisa dibaca kembali.",
+        "formula": "\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle; \\qquad \\langle 2, 6, 18, 1 \\rangle = 2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2 = 16\\,351\\,776\\,123\\,046\\,875\\,000",
+        "formulaCaption": "Contoh naskah dan anakan ulin di depan posko: dua subpohon, sandi masing-masing, lalu label akar."
+      },
+      {
+        "id": "sec-numbers",
+        "badge": "Contoh · Pohon Tanpa Label",
+        "title": "Angka-Angka Kecil untuk Latihan",
+        "analogy": "Bilangan dua puluh digit membuat Fikri pusing. Aini lalu mengajaknya bermain dengan pohon tanpa anggrek, digambar dengan ranting kering di tanah: satu batang dengan satu ranting, satu batang dengan dua ranting, satu batang dengan tiga ranting. “Daun tanpa label sandinya dua,” kata Aini. “Sisanya tinggal pangkat.”",
+        "explanation": "Contoh pelengkap, supaya kita punya bilangan-bilangan yang cukup kecil untuk dihitung di kepala. Semua pohon di sini tanpa label, dan sandi daunnya $\\langle 0 \\rangle = 2$.\nAkar dengan satu daun: $\\langle 1, \\langle 0 \\rangle \\rangle = \\langle 1, 2 \\rangle = 2^{1 + 1} \\cdot 3^{2 + 1} = 4 \\cdot 27 = 108$. Akar dengan dua daun: $\\langle 2, 2, 2 \\rangle = 2^3 \\cdot 3^3 \\cdot 5^3 = 8 \\cdot 27 \\cdot 125 = 27\\,000$. Akar dengan tiga daun: $\\langle 3, 2, 2, 2 \\rangle = 2^4 \\cdot 3^3 \\cdot 5^3 \\cdot 7^3 = 18\\,522\\,000$.\nBegitu pohonnya bertambah dalam, sandinya melonjak. Rantai tiga simpul, yaitu akar dengan satu anak yang punya satu daun, bersandi $\\langle 1, \\langle 1, \\langle 0 \\rangle \\rangle \\rangle = \\langle 1, 108 \\rangle = 2^2 \\cdot 3^{109}$, bilangan dengan lima puluh tiga digit. Setiap tingkat baru memindahkan sandi lama ke pangkat.\nKetiga sandi pertama akan kita pakai lagi: $2$ untuk daun, $108$ untuk akar dengan satu daun, dan $27\\,000$ untuk akar dengan dua daun.",
+        "formula": "\\langle 0 \\rangle = 2, \\quad \\langle 1, 2 \\rangle = 108, \\quad \\langle 2, 2, 2 \\rangle = 27\\,000, \\quad \\langle 3, 2, 2, 2 \\rangle = 18\\,522\\,000, \\quad \\langle 1, 108 \\rangle = 2^2 \\cdot 3^{109}",
+        "formulaCaption": "Pohon kecil tanpa label dan sandinya. Tiap tingkat tambahan memasukkan sandi lama ke dalam pangkat."
+      },
+      {
+        "id": "sec-decode",
+        "badge": "Pelengkap · Membaca Sandi",
+        "title": "Menggambar Ulang dari Rekaman",
+        "analogy": "Malam harinya di posko, Aini memutar ulang rekaman radio dan menggambar setiap pohon di kertas, hanya dari angka-angka yang disebut Kelempiau. Satu sandi berbunyi delapan belas juta lima ratus dua puluh dua ribu. Ia memecahnya menjadi faktor prima di kertas buram, lalu tersenyum: batang dengan tiga ranting polos.",
+        "explanation": "Pelengkap. Sandi hanya berguna bila bisa dibaca kembali. Dari sandi $t$, anggota ke-$0$, yaitu $(t)_0$, memberi banyaknya subpohon langsung $k$. Anggota ke-$1$ sampai ke-$k$ memberi sandi subpohon langsung, dan masing-masing bisa dibaca lagi dengan cara yang sama. Bila pohonnya berlabel, anggota ke-$(k + 1)$ adalah label akarnya.\nContoh: $t = 18\\,522\\,000$. Faktorisasinya $2^4 \\cdot 3^3 \\cdot 5^3 \\cdot 7^3$, jadi $t = \\langle 3, 2, 2, 2 \\rangle$. Anggota ke-$0$ adalah $3$: tiga subpohon langsung. Ketiganya bersandi $2 = \\langle 0 \\rangle$: daun. Jadi $t$ adalah akar dengan tiga daun.\nContoh lain: $t = 108 = 2^2 \\cdot 3^3 = \\langle 1, 2 \\rangle$. Satu subpohon langsung, bersandi $2$, yaitu daun. Jadi akar dengan satu daun.\nBagi fungsi rekursif primitif, “membaca” berarti menghitung $(t)_0$, $(t)_1$, dan seterusnya. Semua itu rekursif primitif menurut topik barisan, karena $(s)_i$ dihitung dengan minimisasi terbatas. Teorema dasar aritmetika, yang menjamin faktorisasi prima tunggal, menjamin pula bahwa setiap sandi hanya punya satu cara baca.",
+        "formula": "18\\,522\\,000 = 2^4 \\cdot 3^3 \\cdot 5^3 \\cdot 7^3 = \\langle 3, 2, 2, 2 \\rangle: \\quad (t)_0 = 3, \\; (t)_1 = (t)_2 = (t)_3 = 2 = \\langle 0 \\rangle",
+        "formulaCaption": "Pelengkap: dari faktorisasi prima, sandi dibaca kembali menjadi pohon, lapis demi lapis."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Semua Subpohon",
+        "title": "Daftar untuk Sensus Anggrek",
+        "analogy": "Bu Ratna, kepala stasiun riset, menjelaskan tujuan sensus: setiap rumpun anggrek harus tercatat pada bagian pohon tempat ia tumbuh. “Saya butuh daftar semua bagian setiap pohon,” katanya. “Batang, setiap dahan, setiap ranting. Dan Kelempiau harus bisa membuat daftar itu dari sandi pohonnya saja, tanpa memanjat lagi.”",
+        "explanation": "Inilah proposisi pokok topik ini. Fungsi $\\mathrm{SubtreeSeq}(t)$, yang mengembalikan sandi sebuah barisan yang anggota-anggotanya adalah sandi semua subpohon dari pohon bersandi $t$, rekursif primitif.\n“Semua subpohon” berarti pohon $t$ itu sendiri, subpohon-subpohon langsungnya, subpohon langsung dari subpohon langsungnya, dan seterusnya sampai ke daun. Dalam bahasa Bu Ratna: batang beserta seluruh pohon, setiap dahan beserta segala yang tumbuh di atasnya, setiap ranting.\nMengapa proposisi seperti ini berguna? Karena banyak pertanyaan tentang pohon berbentuk “apakah ada subpohon yang begini” atau “apakah semua subpohon begitu”. Dengan daftar semua subpohon, pertanyaan seperti itu menjadi kuantor terbatas atas anggota-anggota sebuah barisan, dan kuantor terbatas mempertahankan sifat rekursif primitif.\nBuktinya dibangun dalam empat langkah: mengambil subpohon langsung dari satu pohon, menyambung hasil untuk setiap anggota sebuah barisan, mengumpulkan subpohon lapis demi lapis, dan memilih berapa lapis yang cukup.",
+        "formula": "\\mathrm{SubtreeSeq}(t) = \\langle \\text{sandi semua subpohon dari pohon bersandi } t \\rangle \\quad \\text{rekursif primitif}",
+        "formulaCaption": "Proposisi naskah: daftar sandi semua subpohon bisa dihitung dari sandi pohonnya dengan fungsi rekursif primitif."
+      },
+      {
+        "id": "sec-isub",
+        "badge": "Bukti · Subpohon Langsung",
+        "title": "Memotong Bagian Tengah Laporan",
+        "analogy": "Untuk setiap laporan, langkah pertama Kelempiau selalu sama: dengar angka pertama, lalu ambil sebanyak itu laporan dahan sesudahnya. Hitungan anggrek batang di ujung laporan ditinggalkan. “Seperti mengambil isi rantang,” kata Fikri, “tutupnya dibuang, pegangannya juga.”",
+        "explanation": "Langkah pertama bukti. Fungsi $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ rekursif primitif, dan ia mengembalikan sandi barisan subpohon langsung dari pohon $t$.\nBacalah dari dalam. $(t)_0$ adalah anggota pertama sandi, yaitu banyaknya subpohon langsung $k$. Lalu $\\mathrm{subseq}(t, 1, k)$ memotong $t$ mulai dari anggota ke-$1$ sepanjang $k$ anggota, yaitu tepat anggota ke-$1$ sampai ke-$k$: sandi-sandi subpohon langsung. Bila pohonnya berlabel, labelnya ada di anggota ke-$(k + 1)$, jadi tidak ikut terpotong.\nFungsi ini rekursif primitif karena disusun dengan komposisi dari $\\mathrm{subseq}$, fungsi anggota $(t)_0$, dan fungsi pemilih, yang semuanya rekursif primitif menurut topik barisan.\nContoh: $\\mathrm{ISubtrees}(27\\,000) = \\langle 2, 2 \\rangle$, $\\mathrm{ISubtrees}(108) = \\langle 2 \\rangle$, dan untuk anakan ulin, $\\mathrm{ISubtrees}(\\langle 2, 6, 18, 1 \\rangle) = \\langle 6, 18 \\rangle$. Untuk daun, $\\mathrm{ISubtrees}(2) = \\mathrm{subseq}(2, 1, 0)$, potongan sepanjang nol, yaitu barisan kosong.",
+        "formula": "\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0): \\quad \\mathrm{ISubtrees}(27\\,000) = \\langle 2, 2 \\rangle, \\;\\; \\mathrm{ISubtrees}(\\langle 2, 6, 18, 1 \\rangle) = \\langle 6, 18 \\rangle",
+        "formulaCaption": "Subpohon langsung: potong (t)₀ anggota mulai dari anggota ke-1. Label di ujung tertinggal."
+      },
+      {
+        "id": "sec-gf",
+        "badge": "Bukti · Menyambung Hasil",
+        "title": "Daftar-Daftar Kecil Menjadi Satu Gulungan",
+        "analogy": "Kelempiau sekarang punya sebuah daftar beberapa bagian pohon. Untuk setiap bagian di daftar itu, ia bisa mengambil daftar dahan langsungnya. Tetapi Bu Ratna minta satu gulungan saja, bukan setumpuk kertas kecil. Jadi Kelempiau menyambungnya: daftar dari bagian pertama, disambung daftar dari bagian kedua, disambung daftar dari bagian ketiga, dan seterusnya.",
+        "explanation": "Langkah kedua adalah alat umum. Misalkan $f(x)$ fungsi rekursif primitif yang mengembalikan sandi barisan. Naskah mencatat bahwa fungsi $g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)$ juga rekursif primitif: terapkan $f$ pada anggota ke-$0$ sampai ke-$k$ dari $s$, lalu sambung semua hasilnya.\nBuktinya rekursi primitif pada $k$: $g_f(s, 0) = f((s)_0)$, dan $g_f(s, k + 1) = g_f(s, k) \\frown f((s)_{k + 1})$. Fungsi langkahnya menerima $s$, $k$, dan nilai sebelumnya, lalu menyambung nilai sebelumnya dengan $f$ dari anggota ke-$(k + 1)$. Fungsi langkah itu komposisi dari $\\frown$, fungsi anggota, penerus, dan $f$, semuanya rekursif primitif.\nPerhatikan peran $f$ di sini. Untuk setiap $f$ rekursif primitif kita mendapat satu $g_f$ rekursif primitif; $f$ bukan masukan fungsi, melainkan bagian dari definisinya. Itulah sebabnya ia ditulis sebagai indeks kecil di bawah $g$.\nDalam cerita, $f$ adalah “ambil daftar dahan langsung”, dan $g_f$ adalah kebiasaan Kelempiau menyambung daftar-daftar kecil itu menjadi satu gulungan.",
+        "formula": "\\begin{aligned} g_f(s, 0) &= f((s)_0) \\\\ g_f(s, k + 1) &= g_f(s, k) \\frown f((s)_{k + 1}) \\end{aligned}",
+        "formulaCaption": "Bila f rekursif primitif dan menghasilkan sandi barisan, menyambung f dari setiap anggota juga rekursif primitif."
+      },
+      {
+        "id": "sec-h",
+        "badge": "Bukti · Satu Lapis ke Atas",
+        "title": "Semua Dahan dari Semua yang Sudah Tercatat",
+        "analogy": "Aini menulis di papan tulis posko: “satu kali naik”. Artinya: ambil daftar bagian pohon yang sudah tercatat, dan untuk setiap bagian di daftar itu, catat dahan-dahan yang tumbuh langsung darinya. Hasilnya daftar semua dahan yang berada satu tingkat di atas bagian-bagian yang sudah dikenal.",
+        "explanation": "Langkah ketiga memasang $f = \\mathrm{ISubtrees}$. Naskah menulis: bila $s$ barisan pohon, maka $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ memberi barisan subpohon langsung dari anggota-anggota $s$.\nFungsi $h$ rekursif primitif karena disusun dari $g_{\\mathrm{ISubtrees}}$ dan $\\mathrm{len}$ dengan komposisi. Isinya: untuk setiap pohon di daftar $s$, ambil subpohon-subpohon langsungnya, lalu sambung semuanya menjadi satu daftar.\nContoh: $h(\\langle 27\\,000 \\rangle) = \\langle 2, 2 \\rangle$, karena satu-satunya pohon di daftar adalah akar dengan dua daun. Dan $h(\\langle 27\\,000, 2, 2 \\rangle) = \\langle 2, 2 \\rangle$ juga, karena dua daun tak punya subpohon langsung. Untuk rantai tiga simpul $c = \\langle 1, 108 \\rangle$, $h(\\langle c \\rangle) = \\langle 108 \\rangle$ dan $h(\\langle c, 108 \\rangle) = \\langle 108, 2 \\rangle$.\nPembaca yang teliti akan melihat bahwa $g_f(s, k)$ memakai anggota ke-$0$ sampai ke-$k$, jadi $g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ menyertakan satu anggota tambahan, $(s)_{\\mathrm{len}(s)}$, yang bernilai $0$. Kelebihan itu tidak merusak apa-apa: $\\mathrm{ISubtrees}(0)$ adalah barisan kosong. Kita kembali ke catatan kecil ini nanti.",
+        "formula": "h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s)) = \\mathrm{ISubtrees}((s)_0) \\frown \\mathrm{ISubtrees}((s)_1) \\frown \\cdots",
+        "formulaCaption": "Satu lapis ke atas: subpohon langsung dari setiap pohon di daftar, disambung menjadi satu daftar."
+      },
+      {
+        "id": "sec-hsub",
+        "badge": "Bukti · Lapis demi Lapis",
+        "title": "Kelempiau Naik Satu Tingkat Lagi",
+        "analogy": "Di papan tulis, Aini menggambar tangga. Anak tangga nol: daftar hanya berisi pohon utuh. Anak tangga satu: daftar tadi ditambah semua dahan yang tumbuh langsung dari batang. Anak tangga dua: daftar tadi ditambah semua dahan yang tumbuh dari apa pun yang sudah ada di daftar. “Begitu terus,” katanya. “Setiap naik satu anak tangga, Kelempiau melihat satu tingkat lebih tinggi.”",
+        "explanation": "Langkah keempat adalah fungsi pembantu $\\mathrm{hSubtreeSeq}(t, n)$, yang menghitung barisan semua subpohon yang berjarak paling banyak $n$ simpul dari akar.\nBarisan subpohon dari $t$ yang berjarak $0$ simpul dari akar, dengan kata lain yang dimulai di akar $t$, adalah barisan yang hanya berisi $t$. Jadi $\\mathrm{hSubtreeSeq}(t, 0) = \\langle t \\rangle$.\nUntuk mendapatkan barisan semua subpohon yang berjarak paling banyak $n + 1$ simpul dari akar, naskah menyambung barisan untuk $n$ dengan barisan semua subpohon langsung dari anggota-anggotanya: $\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))$.\nIni definisi dengan rekursi primitif pada $n$, dengan parameter $t$. Nilai awalnya $\\langle t \\rangle = \\mathrm{append}(0, t)$, rekursif primitif. Fungsi langkahnya menerima $t$, $n$, dan nilai sebelumnya $w$, lalu mengembalikan $w \\frown h(w)$, komposisi fungsi rekursif primitif. Jadi $\\mathrm{hSubtreeSeq}$ rekursif primitif.\nMengapa isinya benar? Setiap subpohon yang berjarak $n + 1$ dari akar adalah subpohon langsung dari sebuah subpohon yang berjarak $n$. Subpohon yang berjarak $n$ sudah ada di $\\mathrm{hSubtreeSeq}(t, n)$, jadi subpohon langsungnya masuk ke $h(\\mathrm{hSubtreeSeq}(t, n))$. Argumen induksi sederhana ini tersirat di naskah.",
+        "formula": "\\begin{aligned} \\mathrm{hSubtreeSeq}(t, 0) &= \\langle t \\rangle \\\\ \\mathrm{hSubtreeSeq}(t, n + 1) &= \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n)) \\end{aligned}",
+        "formulaCaption": "Definisi naskah dengan rekursi primitif: setiap langkah menambahkan subpohon langsung dari semua yang sudah terkumpul.",
+        "image": "/images/pohon-rekursif/section-lapis.webp",
+        "imageCaption": "Dalam mimpi Aini, sebatang ulin sebesar pulau menjulang di atas lautan awan; setiap dahannya pohon utuh yang lebih kecil, dan robot pemanjat berlengan panjang naik tingkat demi tingkat, mengikat pita rotan kecil di setiap tingkat yang sudah ia lewati."
+      },
+      {
+        "id": "sec-bound",
+        "badge": "Bukti · Patok Panjat",
+        "title": "Sandinya Sekaligus Patoknya",
+        "analogy": "Pak Arsyad bertanya pertanyaan yang tepat: “Kau suruh robotmu naik berapa tingkat?” Aini tak tahu tinggi setiap pohon sebelum laporannya dibaca. Lalu ia ingat sesuatu dari pelajaran minggu lalu, tentang patok yang harus ditancap sebelum berangkat. “Pak, banyaknya tingkat tak mungkin melebihi angka sandinya. Jadi suruh saja naik sebanyak angka sandi itu. Berlebih, tapi pasti cukup.”",
+        "explanation": "Langkah terakhir: berapa lapis yang perlu dikumpulkan? Naskah menjawab bahwa tingkat terdalam subpohon dalam pohon bersandi $t$, yaitu jarak terjauh antara akar dan sebuah daun, dibatasi oleh sandi $t$. Jadi barisan sandi semua subpohon dari pohon bersandi $t$ diberikan oleh $\\mathrm{hSubtreeSeq}(t, t)$.\nDengan kata lain, $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$. Ini komposisi $\\mathrm{hSubtreeSeq}$ dengan fungsi pemilih yang memasang $t$ di kedua tempat, jadi rekursif primitif. Proposisi terbukti.\nMengapa kedalamannya dibatasi oleh $t$? Naskah menyatakannya tanpa rincian; berikut alasannya sebagai pelengkap. Bila $d$ sandi sebuah subpohon langsung dari $t$, maka $d$ adalah salah satu anggota barisan $t$, jadi $p_i^{d + 1}$ membagi $t$ untuk suatu $i$. Akibatnya $t \\ge 2^{d + 1} > d$. Sandi setiap subpohon langsung lebih kecil daripada sandi pohonnya.\nSekarang ikuti satu jalan dari akar ke sebuah daun yang berjarak $m$. Sandi-sandi di sepanjang jalan itu turun terus: $t > d^{(1)} > d^{(2)} > \\dots > d^{(m)}$. Ada $m + 1$ bilangan asli berbeda yang semuanya paling besar $t$, dan sandi daun paling kecil $\\langle 0 \\rangle = 2$, jadi $m$ jauh di bawah $t$. Karena itu $t$ lapis selalu cukup.\nInilah pola yang sudah kita kenal dari minimisasi terbatas: kita tidak tahu persis berapa langkah yang diperlukan, tetapi kita tahu sebuah batas yang bisa dihitung sebelum mulai. Batasnya berlebih, sangat berlebih malah, tetapi rekursi primitif tak peduli pada pemborosan, hanya pada kepastian selesai.",
+        "formula": "d \\text{ sandi subpohon langsung dari } t \\;\\Longrightarrow\\; t \\ge 2^{d + 1} > d; \\qquad \\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)",
+        "formulaCaption": "Sandi turun di setiap langkah ke atas pohon, jadi kedalaman pohon tak melebihi sandinya. Batas t berlebih, tetapi pasti cukup."
+      },
+      {
+        "id": "sec-trace",
+        "badge": "Contoh · Jejak Pengumpulan",
+        "title": "Ranting yang Disebut Berkali-kali",
+        "analogy": "Aini menguji Kelempiau di anakan ulin yang paling sederhana: batang dengan satu ranting polos. Fikri membacakan daftar di layar kecil robot itu setiap kali Kelempiau naik satu anak tangga. “Seratus delapan. Seratus delapan, dua. Seratus delapan, dua, dua. Kak, rantingnya disebut lagi!” Aini mengangguk. “Karena setiap naik, ia mengembangkan lagi batangnya dari bawah.”",
+        "explanation": "Contoh pelengkap, untuk melihat $\\mathrm{hSubtreeSeq}$ bekerja. Ambil $t = 108 = \\langle 1, 2 \\rangle$, akar dengan satu daun.\n$\\mathrm{hSubtreeSeq}(108, 0) = \\langle 108 \\rangle$. Lalu $h(\\langle 108 \\rangle) = \\mathrm{ISubtrees}(108) \\frown \\mathrm{ISubtrees}(0) = \\langle 2 \\rangle$, jadi $\\mathrm{hSubtreeSeq}(108, 1) = \\langle 108, 2 \\rangle$. Berikutnya $h(\\langle 108, 2 \\rangle) = \\langle 2 \\rangle \\frown \\langle \\rangle \\frown \\langle \\rangle = \\langle 2 \\rangle$, jadi $\\mathrm{hSubtreeSeq}(108, 2) = \\langle 108, 2, 2 \\rangle$. Setiap lapis menambah satu salinan $2$, sebab akar $108$ ada di daftar dan dikembangkan ulang setiap kali. Hasil akhirnya, $\\mathrm{SubtreeSeq}(108)$, berisi $108$ lalu $108$ salinan $2$.\nUntuk $t = 27\\,000 = \\langle 2, 2, 2 \\rangle$, setiap lapis menambah dua salinan $2$: $\\langle 27\\,000 \\rangle$, lalu $\\langle 27\\,000, 2, 2 \\rangle$, lalu $\\langle 27\\,000, 2, 2, 2, 2 \\rangle$. Di sini ada dua sumber pengulangan: dua daun memang bersandi sama, dan akar dikembangkan ulang di setiap lapis.\nUntuk rantai tiga simpul $c = \\langle 1, 108 \\rangle$: $\\langle c \\rangle$, lalu $\\langle c, 108 \\rangle$, lalu $\\langle c, 108, 108, 2 \\rangle$, lalu $\\langle c, 108, 108, 2, 108, 2, 2 \\rangle$. Semua subpohon, yaitu $c$, $108$, dan $2$, sudah muncul di lapis kedua, dan sesudahnya hanya pengulangan yang bertambah.\nJadi $\\mathrm{SubtreeSeq}$ memenuhi janjinya: setiap subpohon tercantum. Tetapi daftarnya jauh lebih panjang daripada perlu. Naskah mengakuinya dan menjadikannya soal.",
+        "formula": "\\mathrm{hSubtreeSeq}(108, n) = \\langle 108, \\underbrace{2, \\dots, 2}_{n} \\rangle, \\qquad \\mathrm{hSubtreeSeq}(c, 3) = \\langle c, 108, 108, 2, 108, 2, 2 \\rangle",
+        "formulaCaption": "Semua subpohon tercantum, tetapi berulang: akar dikembangkan ulang di setiap lapis, dan subpohon kembar bersandi sama."
+      },
+      {
+        "id": "sec-extra",
+        "badge": "Pelengkap · Satu Suku Lebih",
+        "title": "Laci Kosong di Ujung Gulungan",
+        "analogy": "Saat memeriksa program, Aini menemukan bahwa Kelempiau selalu menengok satu tempat lebih jauh dari ujung daftarnya. Di tempat itu tak ada apa-apa, dan robot itu mencatat daftar dahan dari ketiadaan: kosong. “Tak rugi,” kata Pak Arsyad, “cuma buang napas sedikit.”",
+        "explanation": "Pelengkap untuk pembaca yang teliti. Fungsi $g_f(s, k)$ menyambung $f((s)_0)$ sampai $f((s)_k)$, yaitu $k + 1$ suku. Bila $s$ panjangnya $\\mathrm{len}(s)$, anggota-anggotanya $(s)_0, \\dots, (s)_{\\mathrm{len}(s) - 1}$. Jadi $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ menyertakan satu suku lebih: $\\mathrm{ISubtrees}((s)_{\\mathrm{len}(s)})$.\nSuku itu tidak berbahaya. Menurut topik barisan, $(s)_i = 0$ bila $i \\ge \\mathrm{len}(s)$. Dan $\\mathrm{ISubtrees}(0) = \\mathrm{subseq}(0, 1, (0)_0) = \\mathrm{subseq}(0, 1, 0)$, potongan sepanjang nol, yaitu barisan kosong. Menyambung barisan kosong tidak mengubah apa-apa.\nBila ingin rapi, kita bisa memakai $g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$. Untuk $s$ yang tidak kosong, ini menyambung tepat anggota-anggotanya. Untuk $s$ kosong pun hasilnya tetap barisan kosong, karena satu-satunya suku adalah $\\mathrm{ISubtrees}((s)_0) = \\mathrm{ISubtrees}(0)$. Kedua versi memberi hasil yang sama; naskah memilih yang lebih pendek ditulis.",
+        "formula": "(s)_{\\mathrm{len}(s)} = 0, \\qquad \\mathrm{ISubtrees}(0) = \\mathrm{subseq}(0, 1, 0) = \\langle \\rangle",
+        "formulaCaption": "Suku tambahan di h(s) adalah daftar subpohon dari sandi 0, yaitu barisan kosong, jadi tak mengubah hasil."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Soal · Tanpa Pengulangan",
+        "title": "Basis Data yang Tak Mau Ranting Kembar",
+        "analogy": "Bu Ratna mengeluh setelah melihat daftar dari ulin raksasa: puluhan ribu baris, kebanyakan ranting yang sama disebut berulang-ulang. “Aini, satu ranting satu baris. Kalau dua ranting persis sama bentuk dan anggreknya, cukup satu baris juga. Basis data kita bukan tempat sampah.”",
+        "explanation": "Naskah menutup topik dengan sebuah soal. Definisi $\\mathrm{hSubtreeSeq}$ di bukti tadi umumnya memuat pengulangan. Berikan definisi lain yang menjamin bahwa sandi sebuah subpohon hanya muncul sekali dalam barisan hasilnya.\nPerhatikan dulu dari mana pengulangan datang, karena ada dua sumber. Pertama, $h$ diterapkan pada seluruh daftar sejauh ini, bukan hanya pada lapis terbaru, jadi subpohon-subpohon lama dikembangkan ulang. Kedua, dua subpohon berbeda letak bisa saja persis sama bentuk dan labelnya, sehingga sandinya sama, seperti dua daun polos yang sama-sama bersandi $2$.\nMemperbaiki sumber pertama saja, misalnya dengan hanya mengembangkan lapis terbaru, belum cukup: dua daun kembar tetap akan tercatat dua kali. Soal ini meminta setiap sandi muncul sekali, jadi kita perlu menyaring berdasarkan sandi.\nPetunjuk: relasi “$x$ ada di barisan $s$”, yaitu $(\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)$, rekursif primitif karena memakai kuantor terbatas. Dengan relasi itu, definisikan fungsi yang menambahkan anggota-anggota sebuah barisan ke barisan lain satu per satu, tetapi hanya yang belum ada. Lalu pakai fungsi itu menggantikan $\\frown$ di definisi $\\mathrm{hSubtreeSeq}$. Satu kemungkinan jawaban lengkap ada di bagian Pelajari, sebagai pengayaan. Cobalah dulu sendiri.",
+        "formula": "\\text{soal: } \\mathrm{hSubtreeSeq}'(t, n) \\text{ tanpa pengulangan;} \\qquad \\mathrm{In}(x, s) \\iff (\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)",
+        "formulaCaption": "Soal dari naskah. Petunjuk: saring dengan relasi keanggotaan, yang rekursif primitif karena kuantor terbatas."
+      },
+      {
+        "id": "sec-uses",
+        "badge": "Pengayaan · Pohon di Mana-mana",
+        "title": "Arsip Seluruh Hutan dalam Satu Tabel",
+        "analogy": "Bu Ratna punya mimpi yang lebih besar daripada sensus anggrek. Ia membayangkan arsip seluruh hutan Sangkima dalam satu tabel bilangan: setiap pohon satu angka, dan setiap pertanyaan tentang pohon, berapa dahannya, adakah dahan yang anggreknya lebih dari tiga, dijawab dengan hitungan yang pasti selesai. “Hutan tidak bisa difotokopi,” katanya, “tapi angka bisa.”",
+        "explanation": "Pengayaan di luar naskah. Mengapa repot-repot menyandikan pohon? Karena banyak benda yang dipelajari logika berbentuk pohon.\nSebuah formula, misalnya $(p_0 \\land p_1) \\to p_2$, bisa dibaca sebagai pohon: akarnya penghubung utama $\\to$, subpohon langsungnya formula $p_0 \\land p_1$ dan $p_2$, dan seterusnya sampai variabel proposisi di daun. Label setiap simpul adalah lambangnya. Derivasi dalam deduksi alami juga pohon: kesimpulan di akar, andaian di daun.\nDengan sandi pohon, benda-benda seperti itu menjadi bilangan, dan sifat-sifatnya menjadi relasi pada bilangan. Pertanyaan seperti “apakah setiap simpul derivasi ini mengikuti aturan” menjadi kuantor terbatas atas daftar semua subpohon, dan di sinilah $\\mathrm{SubtreeSeq}$ berguna. Gagasan ini, aritmetisasi sintaks, akan kita temui lagi di bab-bab tentang ketaklengkapan.\nGagasan yang sama hidup di ilmu komputer. Lisp, bahasa pemrograman yang dirancang John McCarthy sekitar 1958, menyimpan program dan data sebagai daftar di dalam daftar, yaitu pohon. Dan sebagian besar penerjemah bahasa pemrograman mengubah program menjadi pohon sintaks sebelum menjalankannya.",
+        "formula": "(p_0 \\land p_1) \\to p_2 \\;\\leadsto\\; \\text{akar } {\\to} \\text{ dengan subpohon } p_0 \\land p_1 \\text{ dan } p_2",
+        "formulaCaption": "Pengayaan: formula dan derivasi berbentuk pohon, jadi bisa disandikan sebagai bilangan."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Soal di Bawah Tajuk",
+        "analogy": "Hujan turun sore itu, dan sensus dihentikan. Di posko, sambil menunggu hujan reda, Aini menulis empat soal di balik lembar data untuk Fikri. Pak Arsyad ikut mengerjakan dengan pensil di balik selembar karcis masuk yang sudah lecek, dan selesai lebih dulu daripada Fikri untuk soal pertama.",
+        "explanation": "Latihan pelengkap. Kerjakan dulu sebelum membaca jawabannya.\nSoal pertama: tulis sandi pohon berlabel berupa satu simpul dengan label $2$, sebagai barisan dan sebagai bilangan. Soal kedua: pohon tanpa label bersandi $540\\,000$; ada berapa subpohon langsung, dan seperti apa bentuknya? Soal ketiga: hitung $\\mathrm{ISubtrees}(18\\,522\\,000)$ dan $\\mathrm{hSubtreeSeq}(18\\,522\\,000, 1)$. Soal keempat: tulis sandi rantai tiga simpul tanpa label sebagai barisan bersarang, dan sebutkan sandi semua subpohonnya tanpa pengulangan.\nJawaban. Soal pertama: $\\langle 0, 2 \\rangle = 2^1 \\cdot 3^3 = 54$. Soal kedua: $540\\,000 = 2^5 \\cdot 3^3 \\cdot 5^4$, jadi barisannya $\\langle 4, 2, 3 \\rangle$. Anggota ke-$0$ menyatakan empat subpohon langsung, tetapi barisannya hanya punya dua anggota lagi, dan $3$ bukan sandi pohon tanpa label yang sah. Jadi $540\\,000$ bukan sandi pohon. Tidak setiap bilangan adalah sandi pohon, sama seperti tidak setiap bilangan adalah sandi barisan.\nSoal ketiga: $18\\,522\\,000 = \\langle 3, 2, 2, 2 \\rangle$, jadi $\\mathrm{ISubtrees}$-nya $\\langle 2, 2, 2 \\rangle$, dan $\\mathrm{hSubtreeSeq}(18\\,522\\,000, 1) = \\langle 18\\,522\\,000, 2, 2, 2 \\rangle$. Soal keempat: $\\langle 1, \\langle 1, \\langle 0 \\rangle \\rangle \\rangle = \\langle 1, 108 \\rangle$; subpohonnya bersandi $\\langle 1, 108 \\rangle$, $108$, dan $2$.",
+        "formula": "\\langle 0, 2 \\rangle = 54, \\quad 540\\,000 = \\langle 4, 2, 3 \\rangle \\text{ bukan sandi pohon}, \\quad \\mathrm{ISubtrees}(18\\,522\\,000) = \\langle 2, 2, 2 \\rangle",
+        "formulaCaption": "Jawaban latihan. Tidak setiap bilangan adalah sandi pohon: banyaknya subpohon yang disebut harus cocok dengan isinya."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Hujan Reda",
+        "title": "Enggang Pulang ke Lubang Sarangnya",
+        "analogy": "Menjelang magrib hujan reda. Seekor enggang terbang rendah melintasi titian dan masuk ke tajuk ulin raksasa, ke lubang sarang di dahan tinggi yang sudah dicatat Kelempiau pagi tadi. Robot itu berdiri di kaki pohon, lengan panjangnya terlipat, gulungan pitanya penuh. Pak Arsyad mematikan radio. “Besok,” katanya kepada Aini, “ajari dia berhitung dengan cara lain. Dosenmu bilang ada rekursi yang lebih aneh lagi, kan?”",
+        "explanation": "Mari kumpulkan yang sudah kita pelajari. Pohon bisa berupa satu simpul, atau akar yang terhubung ke beberapa subpohon langsung, dan simpul-simpulnya boleh berlabel. Pohon disandikan secara rekursif sebagai $\\langle k, d_1, \\dots, d_k \\rangle$, dengan label akar, bila ada, di ujung. Karena sandi barisan adalah bilangan, sandi di dalam sandi juga bilangan, dan seluruh pohon menjadi satu bilangan.\nDari sandi itu, $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ memberi subpohon langsung. Dengan $g_f$, yang menyambung $f$ dari setiap anggota barisan, kita mendapat $h$, yang mengambil subpohon langsung dari semua anggota sebuah daftar. Dengan rekursi primitif, $\\mathrm{hSubtreeSeq}(t, n)$ mengumpulkan subpohon lapis demi lapis. Karena kedalaman pohon tak melebihi sandinya, $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$ memuat semua subpohon, dan fungsi ini rekursif primitif.\nSekarang kamu bisa: menuliskan sandi pohon bercabang, berlabel atau tidak, sebagai barisan bersarang dan sebagai bilangan; membaca kembali pohon dari sandinya; mengambil subpohon langsung dengan $\\mathrm{subseq}$; menelusuri pengumpulan subpohon lapis demi lapis dan menjelaskan dari mana pengulangannya datang; membuktikan bahwa pengumpulan itu rekursif primitif dengan memakai sandi sebagai batas; dan menyusun versi tanpa pengulangan dengan relasi keanggotaan. Di topik berikutnya, kita melihat bahwa sandi barisan juga membenarkan bentuk-bentuk rekursi yang lebih luwes: rekursi serentak dan rekursi yang memakai seluruh riwayat nilai.",
+        "formula": "\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t) \\text{ rekursif primitif}",
+        "formulaCaption": "Hasil topik ini: dari satu bilangan, semua bagian sebuah pohon bisa didaftar dengan hitungan yang pasti selesai."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Sebut Dulu Banyaknya Dahan",
+    "subtitle": "Sebuah cerpen tentang peneliti muda yang robot pemanjatnya harus melapor pohon sebagai satu bilangan, jagawana tua yang mengajarinya cara melapor lewat radio, dan daftar ranting yang terus berulang sampai seseorang menyuruhnya menengok dulu, di Sangkima, Taman Nasional Kutai",
+    "setting": "Sangkima, salah satu kawasan wisata dan penelitian di Taman Nasional Kutai, Kabupaten Kutai Timur, Kalimantan Timur, di tepi jalan poros Bontang–Sangatta, pada musim sensus anggrek epifit: hutan hujan dataran rendah dengan pohon-pohon dipterokarpa yang menjulang, titian kayu yang menembus hutan dan menyeberangi anak sungai, pohon ulin raksasa yang batangnya sebesar rumah kecil dan konon berumur ratusan tahun, anakan ulin di depan posko yang ditanam kepala stasiun sepuluh tahun lalu, suara enggang dan owa di tajuk, kabut pagi dan hujan sore; posko riset kecil beratap seng dengan papan tulis, meja panjang, radio genggam, dan kertas buram penuh gambar pohon terbalik; Kelempiau, robot pemanjat setinggi anak-anak dengan dua lengan panjang seperti owa, rangka dari sisa kayu ulin yang dibuang tukang, sendi-sendi dari rotan yang diikat simpul, lampu kecil di kepala, layar kecil dan gulungan pita ingatan di dada, dan tali pengaman merah; rumah Nek Hamidah di Sangatta Lama, rumah panggung kayu di tepi Sungai Sangatta, dengan teras tempat ia menganyam tikar dan mendongeng; dan, dalam mimpi, sebuah ulin sebesar pulau yang setiap dahannya memuat pohon utuh",
+    "backgroundImage": "/images/pohon-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul enam pagi, kabut di Sangkima masih setebal kain kelambu. Dari tajuk terdengar kepak sayap enggang, wus-wus-wus, berat dan pelan, seperti orang mengibas tikar dari jendela. Nur Aini, yang sejak kecil dipanggil Aini, berlutut di kaki pohon ulin raksasa dan mengencangkan simpul rotan terakhir di bahu Kelempiau. Robot itu setinggi anak sepuluh tahun. Rangkanya dari potongan kayu ulin sisa tukang bangunan di Sangatta, kayu besi yang tak lapuk walau bertahun-tahun kena hujan. Sendi-sendinya diikat rotan dengan simpul yang diajarkan neneknya. Dua lengannya panjang sekali, lebih panjang dari tubuhnya, karena Aini meniru owa kelempiau yang berayun dari dahan ke dahan di tajuk hutan ini. Dari situlah namanya.",
+      "Tugas Kelempiau jelas. Taman nasional sedang menghitung anggrek epifit, anggrek yang menempel di batang dan dahan pohon, tidak di tanah. Untuk setiap pohon contoh, harus tercatat bentuk pohonnya dan banyaknya rumpun anggrek di setiap bagian. Manusia bisa memanjat, tetapi lambat dan berbahaya. Kelempiau bisa memanjat seharian tanpa lelah. Masalahnya satu: ingatan robot itu hanya bisa menyimpan bilangan. Bukan gambar, bukan kata. Satu catatan, satu bilangan.",
+      "Pak Arsyad sudah tiga puluh tahun menjadi jagawana di Taman Nasional Kutai. Ia lahir di Sangatta ketika kota itu masih kampung kecil di tepi sungai, sebelum tambang batu bara datang. Ia hafal setiap pohon besar di sepanjang titian, hafal suara setiap burung, dan hafal satu hal lagi yang ternyata paling penting: cara melapor lewat radio. “Radio itu suaranya putus-putus, Nak,” katanya kepada Aini di minggu pertama. “Kalau kau lapor pohon sembarangan, orang di posko tak bisa menggambarnya. Jadi kami punya cara.”",
+      "Caranya begini. Mulai dari batang. Sebut dulu berapa dahan yang tumbuh langsung dari batang. Lalu laporkan dahan pertama, dengan cara yang sama: berapa dahan yang tumbuh darinya, lalu laporan tiap dahan itu, lalu hitungan anggreknya. Lalu dahan kedua, dan seterusnya. Terakhir, hitungan anggrek di batangnya sendiri. Ranting ujung yang tak bercabang lagi cukup dilaporkan “nol dahan”, lalu anggreknya. Pak Arsyad memberi contoh dengan anakan ulin di depan posko: “Dua dahan. Dahan satu: nol dahan, anggrek nol. Dahan dua: nol dahan, anggrek satu. Batang: anggrek satu.”",
+      "Aini menulis laporan itu di papan tulis dan menatapnya lama. Lalu ia tertawa. Itu barisan! Barisan bilangan yang anggotanya barisan lagi. Banyaknya dahan, sandi dahan pertama, sandi dahan kedua, label. Dua, lalu nol-nol, lalu nol-satu, lalu satu. Minggu lalu di kuliah daringnya ia baru belajar cara Gödel menyimpan barisan sebagai satu bilangan, dengan pangkat bilangan prima. Barisan nol-nol menjadi dua kali tiga, enam. Barisan nol-satu menjadi dua kali sembilan, delapan belas. Dan barisan dua, enam, delapan belas, satu menjadi satu bilangan dengan dua puluh digit.",
+      "“Kenapa ‘dua dahan’ harus disebut duluan, Pak?” tanya Fikri, adik Aini, yang ikut ke Sangkima selama libur sekolah. Pak Arsyad menunjuk radionya. “Kalau tidak, orang di posko dengar angka-angka saja. Nol, satu, nol, satu. Yang mana dahan, yang mana anggrek? Kalau saya bilang dulu ‘dua dahan’, mereka tahu: akan datang dua laporan dahan, sesudah itu baru anggrek batang.” Aini mencatat kalimat itu di bukunya. Bilangan banyaknya dahan di depan bukan hiasan. Tanpa itu, sandi tak bisa dibaca.",
+      "Kelempiau mulai bekerja minggu itu. Setiap pohon yang ia panjat menjadi satu bilangan di gulungan pita ingatannya. Malamnya, Aini memutar ulang rekaman dan menggambar pohon-pohon itu di kertas buram, dahan demi dahan, hanya dari angka-angka. Fikri suka membantu. Ia belajar bahwa daun tanpa label bersandi dua, batang dengan satu ranting polos bersandi seratus delapan, dan batang dengan dua ranting polos bersandi dua puluh tujuh ribu. Ia juga belajar bahwa matematikawan menggambar pohon terbalik, akar di atas. “Pohon matematika tumbuh ke bawah,” katanya kepada Nek Hamidah di rumah. Neneknya mengangguk, seperti orang tua mengangguk pada banyak hal.",
+      "Kesulitan datang dari Bu Ratna, kepala stasiun riset. Ia tidak cukup dengan sandi pohon. “Untuk sensus, saya butuh daftar semua bagian setiap pohon,” katanya. “Batang, setiap dahan, setiap ranting, masing-masing dengan anggreknya. Dan saya mau Kelempiau membuat daftar itu dari sandi pohonnya saja, di posko, tanpa memanjat lagi. Dengan program yang pasti selesai. Saya tidak mau robot yang hang di tengah malam.”",
+      "Aini menghabiskan dua malam di depan papan tulis. Langkah pertama mudah: dari sandi sebuah pohon, dahan-dahan langsungnya tinggal dipotong dari tengah. Ambil angka pertama, misalnya dua, lalu ambil dua anggota sesudahnya. Anggrek batang di ujung tertinggal sendiri. Langkah kedua juga tak sulit: bila punya daftar beberapa bagian pohon, ambil dahan langsung dari setiap bagian, lalu sambung semua daftar kecil itu menjadi satu. Fikri menyebutnya “naik satu tingkat”. Tetapi berapa kali harus naik? Ada pohon yang tingkatnya tiga, ada yang dua puluh. Kelempiau tidak tahu sebelum membaca sandinya sampai habis.",
+      "Pak Arsyad, yang mendengarkan dari pintu sambil menyeruput teh, bertanya dengan polos, “Kau suruh robotmu naik berapa kali?” Aini menggeleng. “Itulah masalahnya, Pak. Kalau saya suruh naik sampai tak ada dahan baru, itu pencarian tanpa batas. Dosen saya bilang, fungsi rekursif primitif harus tahu berapa langkahnya sebelum mulai.” Ia menatap papan tulis. Lalu matanya berhenti pada sebuah bilangan: dua kali tiga pangkat seratus sembilan, sandi rantai tiga simpul. Sandi dahan selalu bersembunyi di pangkat sandi batangnya. Jadi sandi dahan selalu lebih kecil daripada sandi batang.",
+      "“Pak,” katanya pelan, “setiap naik satu tingkat, sandinya turun. Selalu turun. Jadi banyaknya tingkat tak mungkin melebihi angka sandinya sendiri.” Pak Arsyad mengerutkan dahi. “Sandi anakan ulin itu dua puluh digit. Kau mau robotmu naik sebanyak itu?” Aini tertawa. “Di atas kertas, Pak. Berlebih sekali. Tapi pasti cukup, dan angkanya sudah diketahui sebelum mulai. Itu yang penting.” Ia menulis besar-besar: daftar semua bagian sama dengan naik sebanyak sandi, dari sandi itu sendiri.",
+      "Sore itu mereka menguji di pohon paling sederhana: sebatang anakan dengan satu ranting polos, sandi seratus delapan. Fikri membacakan daftar di layar kecil Kelempiau setiap kali robot itu “naik satu tingkat” di dalam ingatannya. “Seratus delapan. Seratus delapan, dua. Seratus delapan, dua, dua. Seratus delapan, dua, dua, dua. Kak, rantingnya disebut lagi! Dan lagi!” Aini menggigit bibir. Di setiap tingkat, Kelempiau mengembangkan lagi seluruh daftar, termasuk batang yang sudah dikembangkan sebelumnya. Ranting yang sama masuk lagi dan lagi. Daftarnya benar, semua bagian tercantum. Tetapi untuk seratus delapan tingkat, rantingnya akan tercatat seratus delapan kali.",
+      "Bu Ratna melihat daftar dari ulin raksasa keesokan harinya dan memijat keningnya. Puluhan ribu baris, kebanyakan ranting yang sama. “Aini, satu ranting satu baris. Kalau ada dua ranting yang persis sama bentuk dan anggreknya, satu baris juga cukup, kita catat jumlahnya di kolom lain. Basis data ini bukan tempat sampah.” Aini mengangguk. Ia tahu daftar itu sah menurut buku. Bukunya sendiri mengakui pengulangan itu, dan menjadikannya soal latihan.",
+      "Malam itu di rumah Nek Hamidah, di Sangatta Lama, Aini menceritakan masalahnya sambil makan ikan baung goreng. Neneknya, yang sedang menganyam tikar di teras, mendengarkan tanpa berhenti menganyam. Lalu ia bercerita, seperti yang sering ia lakukan. Tentang anak enggang yang ingin memberi tahu sahabatnya, si tupai, di mana pohon rumahnya, di antara ribuan pohon di hutan. Orangutan tua mengajarinya: sebut dulu berapa dahan pohonmu, lalu ceritakan tiap dahan dengan cara yang sama, lalu nama pohonnya. Si tupai lalu mencari dari dahan ke dahan, dan setiap dahan yang sudah ia datangi ia tandai dengan sebutir buah kering, supaya tak didatangi dua kali.",
+      "Aini berhenti mengunyah. Menandai yang sudah didatangi. Itu jawabannya. Sebelum mencatat sebuah ranting, Kelempiau harus menengok dulu daftarnya: apakah sandi ini sudah ada? Pertanyaan itu bisa dijawab dengan kuantor terbatas, ada anggota ke-i, dengan i kurang dari panjang daftar, yang sama dengan sandi ini. Kuantor terbatas tetap rekursif primitif. Jadi Kelempiau cukup menambahkan anggota baru satu per satu, hanya yang belum ada. Dua ranting polos yang kembar pun hanya tercatat sekali, karena sandinya sama. “Nek,” kata Aini, “tupai itu pintar sekali.” Nek Hamidah tertawa. “Tupai memang pintar. Yang bodoh itu yang lupa jalan pulang.”",
+      "Malam itu Aini bermimpi. Ia berdiri di kaki sebatang ulin yang sebesar pulau. Batangnya menjulang menembus awan, dan setiap dahannya, ketika ia mendekat, ternyata adalah pohon utuh, dengan batang, dahan, dan anggreknya sendiri. Dan setiap dahan dari dahan itu adalah pohon utuh lagi, makin kecil, makin halus, seperti ukiran yang memuat dirinya sendiri. Kelempiau berayun di antara dahan-dahan itu, menyebut angka-angka yang makin kecil setiap kali ia naik. Di puncak, di ujung ranting terkecil, angka itu dua. Lalu tak ada lagi yang bisa dinaiki. Aini terbangun sebelum subuh dan, entah kenapa, merasa tenang. Setiap pohon, sebesar apa pun, berujung di daun.",
+      "Pada hari terakhir sensus, Kelempiau memanjat ulin raksasa sekali lagi untuk memeriksa sebuah lubang sarang enggang di dahan tinggi. Laporannya masuk lewat radio, dan Pak Arsyad mencatatnya dengan pensil, menggambar pohonnya terbalik di balik lembar data, seperti cara Aini. “Sudah tua begini baru belajar gambar pohon tumbuh ke bawah,” gerutunya. Bu Ratna mengunggah daftar tanpa pengulangan ke basis data stasiun. Untuk ulin raksasa, daftar itu kini cukup panjang untuk semua dahan dan ranting, dan tak satu baris pun kembar.",
+      "Menjelang magrib hujan reda. Seekor enggang terbang rendah melintasi titian dan masuk ke tajuk ulin raksasa, ke lubang sarangnya. Kelempiau berdiri di kaki pohon dengan lengan panjang terlipat dan gulungan pita penuh. Fikri duduk di akar banir yang besar, menggambar pohon terbalik di bukunya. Pak Arsyad mematikan radio. “Besok,” katanya kepada Aini, “dosenmu mau mengajarkan apa lagi?” Aini tersenyum. “Rekursi yang lebih aneh, Pak. Dua fungsi yang saling menunggu.” Di halaman terakhir laporannya ia menulis satu kalimat, tanpa rumus: sebut dulu banyaknya dahan, maka seluruh pohon bisa dibaca kembali."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/pohon-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Seorang jagawana tua berbicara ke radio genggam di kaki anakan ulin yang bercabang dua, sementara seorang anak di sebelahnya menghitung dahan dengan jari, dan seorang peneliti muda mencatat di papan klip.",
+        "quote": "Kalau saya bilang dulu dua dahan, mereka tahu akan datang dua laporan dahan."
+      },
+      {
+        "afterParagraphIndex": 14,
+        "image": "/images/pohon-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Teras rumah panggung kayu di tepi sungai pada malam hari: seorang nenek menganyam tikar di bawah lampu, dan di dekatnya seorang perempuan muda tertegun dengan piring di pangkuannya.",
+        "quote": "Setiap dahan yang sudah didatangi ditandai, supaya tak didatangi dua kali."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Batang ulin, dahan yang tumbuh langsung darinya, dan ranting ujung",
+        "texConcept": "Akar, subpohon langsung, dan daun",
+        "formula": "\\text{akar dengan subpohon langsung } T_1, \\dots, T_k",
+        "explanation": "Setiap dahan beserta segala yang tumbuh di atasnya adalah pohon tersendiri; definisi pohon bersifat rekursif."
+      },
+      {
+        "storyElement": "Banyaknya rumpun anggrek di setiap bagian pohon",
+        "texConcept": "Label simpul",
+        "explanation": "Label adalah bilangan yang menempel pada setiap simpul, dan ditaruh sesudah sandi subpohon-subpohon langsung."
+      },
+      {
+        "storyElement": "Laporan radio Pak Arsyad: “Dua dahan. Dahan satu ... Dahan dua ... Batang: anggrek satu.”",
+        "texConcept": "Sandi pohon berlabel",
+        "formula": "\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle",
+        "explanation": "Banyaknya subpohon langsung, sandi tiap subpohon dengan cara yang sama, lalu label akar: persis contoh naskah."
+      },
+      {
+        "storyElement": "“Kalau tidak disebut dulu, yang mana dahan, yang mana anggrek?”",
+        "texConcept": "Peran k di depan sandi",
+        "formula": "(t)_0 = k",
+        "explanation": "Karena sandi subpohon dan label sama-sama bilangan, k di depan memberi tahu di mana daftar subpohon berakhir dan label dimulai."
+      },
+      {
+        "storyElement": "Ranting ujung dilaporkan “nol dahan, anggrek satu”",
+        "texConcept": "Pohon satu simpul",
+        "formula": "\\langle 0, l \\rangle; \\quad \\langle 0 \\rangle = 2",
+        "explanation": "Simpul tunggal berlabel l bersandi ⟨0, l⟩; tanpa label, sandinya ⟨0⟩ = 2."
+      },
+      {
+        "storyElement": "Ingatan Kelempiau yang hanya menyimpan bilangan; anakan ulin menjadi bilangan dua puluh digit",
+        "texConcept": "Sandi barisan bersarang sebagai satu bilangan",
+        "formula": "\\langle 2, 6, 18, 1 \\rangle = 2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2",
+        "explanation": "Sandi subpohon masuk ke pangkat sandi pohonnya, jadi seluruh pohon menjadi satu bilangan, yang cepat membesar."
+      },
+      {
+        "storyElement": "Aini menggambar ulang pohon dari rekaman angka",
+        "texConcept": "Membaca sandi dengan fungsi anggota",
+        "formula": "(t)_0, (t)_1, \\dots, (t)_k",
+        "explanation": "Faktorisasi prima yang tunggal menjamin setiap sandi punya satu cara baca, dan fungsi anggota rekursif primitif."
+      },
+      {
+        "storyElement": "Daftar semua bagian pohon untuk Bu Ratna",
+        "texConcept": "Proposisi: SubtreeSeq rekursif primitif",
+        "formula": "\\mathrm{SubtreeSeq}(t)",
+        "explanation": "Barisan sandi semua subpohon dari pohon bersandi t dapat dihitung dengan fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "Memotong dahan langsung dari tengah laporan, anggrek batang tertinggal",
+        "texConcept": "Subpohon langsung",
+        "formula": "\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)",
+        "explanation": "Ambil (t)₀ anggota mulai dari anggota ke-1; label di ujung tidak ikut."
+      },
+      {
+        "storyElement": "Menyambung daftar-daftar kecil menjadi satu gulungan",
+        "texConcept": "Fungsi g_f",
+        "formula": "g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)",
+        "explanation": "Bila f rekursif primitif dan menghasilkan sandi barisan, menyambung hasil f untuk setiap anggota juga rekursif primitif."
+      },
+      {
+        "storyElement": "Fikri menyebutnya “naik satu tingkat”",
+        "texConcept": "Fungsi h dan hSubtreeSeq",
+        "formula": "\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))",
+        "explanation": "Setiap langkah menambahkan subpohon langsung dari semua yang sudah terkumpul; itulah rekursi primitif pada n."
+      },
+      {
+        "storyElement": "“Setiap naik satu tingkat, sandinya turun. Jadi banyaknya tingkat tak mungkin melebihi sandinya.”",
+        "texConcept": "Kedalaman dibatasi sandi",
+        "formula": "\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)",
+        "explanation": "Sandi subpohon langsung selalu lebih kecil daripada sandi pohonnya, jadi t lapis selalu cukup; batas itu diketahui sebelum mulai."
+      },
+      {
+        "storyElement": "Fikri membacakan “seratus delapan, dua, dua, dua”",
+        "texConcept": "Pengulangan dalam hSubtreeSeq",
+        "formula": "\\mathrm{hSubtreeSeq}(108, 3) = \\langle 108, 2, 2, 2 \\rangle",
+        "explanation": "Akar dikembangkan ulang di setiap lapis, jadi subpohon yang sama masuk berkali-kali."
+      },
+      {
+        "storyElement": "Bu Ratna: satu ranting satu baris, ranting kembar cukup satu baris",
+        "texConcept": "Soal naskah: definisi tanpa pengulangan",
+        "explanation": "Setiap sandi subpohon harus muncul tepat sekali, termasuk sandi subpohon kembar yang muncul di tempat berbeda."
+      },
+      {
+        "storyElement": "Tupai menandai dahan yang sudah didatangi dengan buah kering",
+        "texConcept": "Penyaringan dengan relasi keanggotaan",
+        "formula": "\\mathrm{In}(x, s) \\iff (\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)",
+        "explanation": "Sebelum menambahkan sebuah sandi, periksa apakah sudah ada; relasi itu rekursif primitif karena kuantor terbatas."
+      },
+      {
+        "storyElement": "Mimpi ulin sebesar pulau yang tiap dahannya pohon utuh, berujung di angka dua",
+        "texConcept": "Struktur rekursif pohon dan sandi yang menurun sampai daun",
+        "explanation": "Setiap subpohon adalah pohon, dan karena sandi terus mengecil, setiap jalan ke atas berakhir di daun."
+      },
+      {
+        "storyElement": "Arsip seluruh hutan sebagai tabel bilangan",
+        "texConcept": "Pengayaan: pohon dalam logika, aritmetisasi sintaks",
+        "explanation": "Formula dan derivasi berbentuk pohon, jadi bisa disandikan, dan sifat-sifatnya dihitung dengan fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "“Dua fungsi yang saling menunggu”",
+        "texConcept": "Topik berikutnya: rekursi lainnya",
+        "explanation": "Sandi barisan juga membenarkan rekursi serentak dan rekursi yang memakai seluruh riwayat nilai."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Engge dan Pohon Rumahnya",
+    "subtitle": "Dongeng riang tentang anak enggang yang ingin memberi tahu sahabatnya, si tupai, di mana pohon rumahnya di hutan Kutai, orangutan tua yang mengajarinya bercerita dahan demi dahan, dan buah kering penanda dahan yang sudah didatangi",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau mau menjelaskan sesuatu yang bercabang-cabang, sebut dulu ada berapa cabangnya, lalu ceritakan tiap cabang dengan cara yang sama. Dan kalau mencari dari cabang ke cabang, tandai yang sudah kamu datangi, supaya tak perlu kembali ke tempat yang sama.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Rumah di Pohon Tinggi",
+        "text": "Di hutan Kutai yang hijau dan lembap, hiduplah anak enggang bernama Engge. Paruhnya besar dan kuning, dan rumahnya di lubang sebatang pohon ulin yang tinggi sekali. Engge punya sahabat, si Tupai, yang tinggal jauh di seberang anak sungai. “Datanglah main ke rumahku!” kata Engge. Tupai mengangguk riang. “Tapi pohonmu yang mana, Engge? Di hutan ada ribuan pohon!”",
+        "image": "/images/pohon-rekursif/fabel-1.webp",
+        "parentTip": "Di hutan, semua pohon tampak mirip. Tanyakan kepada anak: bagaimana caranya menjelaskan rumah kita kepada teman yang belum pernah datang?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Penjelasan yang Kusut",
+        "text": "Engge mencoba menjelaskan. “Pohonku punya dahan, dahannya punya ranting, ada bunga anggrek, ada dua, eh, satu, dahan yang kiri, eh, yang atas.” Tupai menggaruk kepalanya. Ia mencari ke sana kemari, tapi semua pohon kelihatan sama. Sampai sore, ia tak menemukan rumah Engge.",
+        "image": "/images/pohon-rekursif/fabel-2.webp",
+        "parentTip": "Penjelasan yang tidak berurutan membingungkan. Dalam matematika pun, sebuah pohon hanya bisa dibaca kembali bila dijelaskan dengan aturan yang tetap."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Cara Nenek Orangutan",
+        "text": "Nenek Orangutan yang bijak turun pelan dari dahan. “Begini, Cucu,” katanya. “Sebut dulu berapa dahan yang tumbuh dari batang pohonmu. Lalu ceritakan dahan pertama dengan cara yang sama: berapa dahan kecil di atasnya, lalu ada berapa anggreknya. Lalu dahan kedua. Terakhir, berapa anggrek di batangnya.” Engge mencoba lagi. “Dua dahan! Dahan satu: tak bercabang, tak ada anggrek. Dahan dua: tak bercabang, satu anggrek. Batang: satu anggrek.”",
+        "image": "/images/pohon-rekursif/fabel-3.webp",
+        "parentTip": "Nenek Orangutan mengajarkan cara menyandikan pohon: banyaknya cabang dulu, lalu tiap cabang dengan cara yang sama, lalu labelnya. Ajak anak menjelaskan sebuah pohon di halaman dengan cara ini."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Cerita di Dalam Cerita",
+        "text": "Tupai mendengarkan dengan teliti. “Dua dahan, berarti aku cari pohon yang batangnya bercabang dua!” Ia melompat dari pohon ke pohon. Ini bercabang tiga, bukan. Ini bercabang dua, tapi dahannya bercabang lagi, bukan. Ini dia! Bercabang dua, dahan kanan ada satu anggrek, batangnya juga. “Engge!” teriak Tupai. Dari lubang di atas, paruh kuning Engge menyembul. “Kau menemukannya!”",
+        "image": "/images/pohon-rekursif/fabel-4.webp",
+        "parentTip": "Cerita tiap dahan diceritakan dengan cara yang sama seperti cerita pohonnya. Para matematikawan menyebut ini rekursif: sandi sebuah pohon memuat sandi dahan-dahannya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Buah Kering Penanda",
+        "text": "Engge mengajak Tupai berkeliling pohonnya. “Ayo kunjungi semua dahan!” Tupai berlari dari batang ke dahan, dari dahan ke ranting. Tapi ia lupa sudah ke mana saja, dan mendatangi ranting yang sama berkali-kali sampai pusing. Lalu Tupai punya akal. Setiap dahan yang sudah ia datangi, ia beri sebutir buah kering. “Ada buahnya, berarti sudah!” Sekarang setiap dahan cukup didatangi sekali, dan mereka masih sempat bermain sampai matahari terbenam.",
+        "image": "/images/pohon-rekursif/fabel-5.webp",
+        "parentTip": "Mengumpulkan semua bagian pohon bisa membuat kita mendatangi tempat yang sama berulang-ulang. Menandai yang sudah didatangi mencegah pengulangan, persis soal latihan di naskah. Tanyakan kepada anak: apa yang bisa dipakai untuk menandai?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Dahan Sangkima",
+    "subtitle": "Sembilan bait pantun Melayu Kutai tentang pohon yang dilaporkan dahan demi dahan, sandi di dalam sandi, pengumpulan yang naik lapis demi lapis, dan ranting kembar yang cukup dicatat sekali",
+    "image": "/images/pohon-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun di Sangkima,",
+          "Enggang terbang di pucuk ulin,",
+          "Banyak dahan disebut pertama,",
+          "Barulah dahan satu-satu bergilir."
+        ]
+      },
+      {
+        "lines": [
+          "Batang ulin keras dan tua,",
+          "Rotan diikat simpul berpilin,",
+          "Tiap dahan pohon jua,",
+          "Sandi di dalam sandi terjalin."
+        ]
+      },
+      {
+        "lines": [
+          "Ke Sangatta naik perahu,",
+          "Singgah sebentar di tepi kali,",
+          "Ranting ujung engkau tahu,",
+          "Nol dahan lalu label sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Anggrek menempel di dahan tinggi,",
+          "Ditiup angin tiada jatuh,",
+          "Label akar di ujung sekali,",
+          "Sesudah dahan disebut penuh."
+        ]
+      },
+      {
+        "lines": [
+          "Anak sungai airnya jernih,",
+          "Ikan baung di bawah batu,",
+          "Angka terdepan engkau pilih,",
+          "Potong sebanyak itu dahanmu."
+        ]
+      },
+      {
+        "lines": [
+          "Owa berayun dahan ke dahan,",
+          "Satu tingkat demi satu tingkat,",
+          "Dahan dikumpul perlahan-lahan,",
+          "Lapis demi lapis tercatat rapat."
+        ]
+      },
+      {
+        "lines": [
+          "Hujan sore di atas titian,",
+          "Tanah merah licin dan basah,",
+          "Sandi sendiri jadi batasan,",
+          "Pasti cukup, tiada salah."
+        ]
+      },
+      {
+        "lines": [
+          "Tupai melompat membawa buah,",
+          "Ditaruh satu di setiap dahan,",
+          "Tengok dulu sebelum menambah,",
+          "Ranting kembar sekali catatan."
+        ]
+      },
+      {
+        "lines": [
+          "Magrib tiba enggang pun pulang,",
+          "Masuk ke lubang di dahan tinggi,",
+          "Seluruh pohon satu bilangan,",
+          "Dahan demi dahan dibaca lagi."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini meminjam bentuk pantun, puisi lisan Melayu yang juga hidup di tanah Kutai, tempat orang berbalas pantun dalam pertunjukan tingkilan dan dalam upacara adat. Pantun yang lazim terdiri atas empat baris: dua baris pertama adalah sampiran, yang biasanya menggambarkan alam atau kehidupan sehari-hari, dan dua baris terakhir adalah isi, yang membawa maksudnya. Di sini sampiran diambil dari hutan Sangkima dan Sungai Sangatta, kabut, enggang, ulin, rotan, owa, ikan baung, tupai, dan isinya membawa gagasan topik. Bait-bait ini mengikuti pola rima a-b-a-b: baris pertama berima dengan baris ketiga, baris kedua dengan baris keempat, misalnya “Sangkima” dengan “pertama”, “jernih” dengan “pilih”, “titian” dengan “batasan”. Di beberapa bait rimanya longgar, dan jumlah suku katanya tidak selalu delapan sampai dua belas seperti pantun yang ketat, demi menjaga ketepatan isinya. Berturut-turut, bait-baitnya memuat: aturan menyebut banyaknya dahan lebih dulu; sifat rekursif pohon dan sandinya; sandi simpul tunggal; letak label di ujung sandi; pengambilan subpohon langsung dengan memotong sebanyak anggota pertama; pengumpulan subpohon lapis demi lapis; batas lapis berupa sandi itu sendiri, yang menjamin pengumpulan selesai; soal tanpa pengulangan dengan memeriksa dulu sebelum mencatat; dan penutup tentang seluruh pohon yang tersimpan dalam satu bilangan dan bisa dibaca kembali."
+  },
+  "verse": {
+    "surahTitle": "Dahan",
+    "subtitle": "Sembilan ayat alegoris tentang pohon yang tersimpan di dalam bilangan, dahan yang memuat pohon, dan pencatat yang naik lapis demi lapis sampai ke daun",
+    "invocation": "Dengan batang yang menanggung dahan, dan dahan yang menanggung pohon kecil di atasnya, sampai ranting terakhir yang hanya menanggung daunnya sendiri.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Setiap pohon adalah satu batang, atau satu batang yang menanggung beberapa pohon kecil. Dan setiap pohon kecil itu pun pohon, yang menanggung pohon-pohon yang lebih kecil lagi.",
+        "gloss": "Pohon adalah satu simpul, atau akar yang terhubung ke subpohon-subpohon langsung, yang masing-masing pohon juga. Definisinya rekursif."
+      },
+      {
+        "number": 2,
+        "text": "Barangsiapa hendak menyampaikan sebuah pohon, sebutlah dulu berapa dahannya, kemudian dahan demi dahan dengan cara yang sama, dan nama batangnya di akhir. Maka yang mendengar tak akan keliru antara dahan dan nama.",
+        "gloss": "Pohon disandikan $\\langle k, d_1, \\dots, d_k \\rangle$, dengan label akar, bila ada, di ujung. Karena $k$ disebut dulu, sandi subpohon dan label tak tertukar."
+      },
+      {
+        "number": 3,
+        "text": "Ranting yang tak lagi bercabang cukup disebut dengan dua kata: tiada dahan, dan namanya.",
+        "gloss": "Simpul tunggal berlabel $l$ bersandi $\\langle 0, l \\rangle$; tanpa label, sandinya $\\langle 0 \\rangle = 2$."
+      },
+      {
+        "number": 4,
+        "text": "Dan seluruh pohon, betapapun rimbunnya, dapat disimpan dalam satu bilangan, sebab bilangan dahan bersembunyi di dalam pangkat bilangan batangnya.",
+        "gloss": "Sandi subpohon adalah anggota barisan sandi pohonnya, jadi masuk ke pangkat. Seluruh pohon menjadi satu bilangan, misalnya $\\langle 2, 2, 2 \\rangle = 27\\,000$."
+      },
+      {
+        "number": 5,
+        "text": "Bila engkau ingin mengetahui dahan-dahan yang tumbuh langsung dari batang, ambillah bilangan pertama, lalu ambillah sebanyak itu sesudahnya, dan tinggalkan nama di ujungnya.",
+        "gloss": "$\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$, rekursif primitif."
+      },
+      {
+        "number": 6,
+        "text": "Naiklah satu tingkat, dan kumpulkan dahan dari segala yang telah engkau kumpulkan. Naiklah lagi, dan lakukan yang sama. Demikianlah engkau mengenal pohon itu lapis demi lapis.",
+        "gloss": "$\\mathrm{hSubtreeSeq}(t, 0) = \\langle t \\rangle$ dan $\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))$, dengan $h$ mengambil subpohon langsung dari setiap anggota."
+      },
+      {
+        "number": 7,
+        "text": "Jangan bertanya setinggi apa pohon itu sebelum engkau mendaki. Sebab setiap dahan lebih kecil bilangannya daripada batangnya, dan tiada pendakian yang melampaui bilangan pohon itu sendiri.",
+        "gloss": "Sandi subpohon langsung selalu lebih kecil daripada sandi pohonnya, jadi kedalaman pohon tak melebihi $t$, dan $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$ rekursif primitif."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi pencatat yang mendaki tanpa menengok catatannya akan menyebut ranting yang sama berulang kali, dan catatannya penuh dengan gema.",
+        "gloss": "Definisi naskah umumnya memuat pengulangan: akar dikembangkan ulang di setiap lapis, dan subpohon kembar bersandi sama."
+      },
+      {
+        "number": 9,
+        "text": "Maka tengoklah dahulu sebelum mencatat. Yang telah tercatat tak perlu dicatat lagi, dan dua ranting yang serupa benar cukuplah disebut sekali.",
+        "gloss": "Soal naskah: definisi tanpa pengulangan, dengan menyaring memakai relasi keanggotaan $(\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)$, yang rekursif primitif."
+      }
+    ],
+    "closingReflection": "Ada sesuatu yang menenangkan dalam pohon yang disandikan. Serimbun apa pun hutannya, setiap pohon bisa disimpan sebagai satu bilangan, dan bilangan itu sekaligus memberi tahu batas pendakiannya. Tidak ada dahan yang lebih besar dari batangnya, tidak ada pendakian yang tak berujung. Barangkali itulah sebabnya logika sangat menyukai pohon: formula, derivasi, dan bukti semuanya bercabang, dan semuanya, pada akhirnya, berujung di daun."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Menyimpan Pohon dalam Satu Bilangan?",
+    "setting": "Di teras posko riset Sangkima, Taman Nasional Kutai, sesudah hujan sore reda, ketika titian kayu masih basah, suara enggang terdengar pulang ke tajuk ulin raksasa, Kelempiau berdiri diam dengan lengan terlipat, dan di papan tulis masih ada gambar pohon terbalik buatan Fikri",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, Pak Arsyad selalu melapor pohon mulai dari batangnya, lalu dahan-dahan yang tumbuh langsung dari batang. Menurutmu, apakah setiap dahan beserta segala yang tumbuh di atasnya juga pantas disebut pohon?",
+        "choices": [
+          {
+            "label": "Ya. Pohon adalah satu simpul, atau akar yang terhubung ke beberapa subpohon langsung, dan setiap subpohon langsung adalah pohon juga.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menggambarkan pohon secara rekursif: satu simpul, mungkin berlabel, atau simpul, mungkin berlabel, yang terhubung ke sejumlah subpohon. Simpul itu akarnya, dan subpohon yang terhubung kepadanya subpohon langsung."
+          },
+          {
+            "label": "Tidak. Hanya batang yang utuh yang boleh disebut pohon.",
+            "nextId": "t2",
+            "insight": "Dahan yang dipotong dari batangnya tetap punya bentuk pohon: satu simpul di bawah, dengan dahan-dahan kecil di atasnya. Definisi naskah memakai kata pohon di dalam dirinya sendiri: setiap subpohon langsung adalah pohon, dengan akar dan subpohon langsungnya sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila kita ingin menyimpan pohon sebagai barisan bilangan, apa yang sebaiknya disebut paling depan?",
+        "choices": [
+          {
+            "label": "Banyaknya subpohon langsung, k. Lalu sandi setiap subpohon langsung, d₁ sampai dₖ.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menyandikan pohon sebagai $\\langle k, d_1, \\dots, d_k \\rangle$. Sandi subpohon adalah bilangan juga, jadi barisan itu bersarang: sandi di dalam sandi."
+          },
+          {
+            "label": "Label akarnya, misalnya banyaknya anggrek di batang.",
+            "nextId": "t3",
+            "insight": "Label boleh ikut, tetapi naskah menaruhnya di ujung: $\\langle k, d_1, \\dots, d_k, l \\rangle$. Yang paling depan adalah $k$, banyaknya subpohon langsung, supaya pembaca sandi tahu berapa anggota sesudahnya yang merupakan sandi subpohon."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mengapa k harus di depan? Bukankah kita bisa saja menulis sandi subpohon lalu label, tanpa k?",
+        "choices": [
+          {
+            "label": "Tanpa k, kita tak tahu di mana daftar subpohon berakhir dan label dimulai, sebab keduanya sama-sama bilangan.",
+            "nextId": "t4",
+            "insight": "Itulah alasan Pak Arsyad menyebut “dua dahan” lebih dulu. Dengan $k$ di depan, anggota ke-$1$ sampai ke-$k$ pasti sandi subpohon dan anggota sesudahnya pasti label. Naskah tidak membahasnya, tetapi susunan sandinya menjamin hal ini."
+          },
+          {
+            "label": "Tak ada bedanya; k hanya hiasan.",
+            "nextId": "t4",
+            "insight": "Coba baca barisan $\\langle 6, 18, 1 \\rangle$ tanpa $k$: apakah ini dua subpohon dan label $1$, atau tiga subpohon tanpa label? Tak bisa ditentukan. Dengan $k$ di depan, $\\langle 2, 6, 18, 1 \\rangle$ hanya punya satu cara baca."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Ranting ujung yang tak bercabang dan ditempeli satu rumpun anggrek. Bagaimana sandinya, dan berapa bilangannya?",
+        "choices": [
+          {
+            "label": "⟨0, 1⟩, yaitu 2¹ · 3² = 18. Nol subpohon langsung, lalu labelnya.",
+            "nextId": "t5",
+            "insight": "Benar. Simpul tunggal berlabel $l$ bersandi $\\langle 0, l \\rangle = 2 \\cdot 3^{l + 1}$. Tanpa label, simpul tunggal bersandi $\\langle 0 \\rangle = 2$."
+          },
+          {
+            "label": "⟨1⟩, karena ada satu anggrek.",
+            "nextId": "t5",
+            "insight": "Anggota pertama sandi selalu banyaknya subpohon langsung, dan ranting ujung tak punya subpohon. Jadi sandinya dimulai dengan $0$, lalu labelnya: $\\langle 0, 1 \\rangle = 2^1 \\cdot 3^2 = 18$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang anakan ulin di depan posko: batang berlabel l₁ dengan dua ranting berlabel l₂ dan l₃. Bagaimana sandinya?",
+        "choices": [
+          {
+            "label": "⟨2, ⟨0, l₂⟩, ⟨0, l₃⟩, l₁⟩: dua subpohon, sandi masing-masing, lalu label akar.",
+            "nextId": "t6",
+            "insight": "Tepat, ini contoh naskah. Dengan $l_2 = 0$, $l_3 = 1$, $l_1 = 1$, sandinya $\\langle 2, 6, 18, 1 \\rangle = 2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2$, bilangan dua puluh digit."
+          },
+          {
+            "label": "⟨l₁, 2, l₂, l₃⟩: label akar dulu, lalu banyaknya ranting, lalu label ranting.",
+            "nextId": "t6",
+            "insight": "Urutan naskah: banyaknya subpohon langsung, lalu sandi setiap subpohon, yang masing-masing berbentuk $\\langle 0, l \\rangle$, lalu label akar di ujung. Jadi $\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bu Ratna meminta daftar semua bagian pohon dari sandinya. Langkah pertama: dari sandi t, bagaimana mengambil sandi subpohon-subpohon langsungnya?",
+        "choices": [
+          {
+            "label": "ISubtrees(t) = subseq(t, 1, (t)₀): ambil (t)₀ anggota mulai dari anggota ke-1. Label di ujung tertinggal.",
+            "nextId": "t7",
+            "insight": "Benar. Fungsi ini rekursif primitif karena $\\mathrm{subseq}$ dan fungsi anggota rekursif primitif. Misalnya $\\mathrm{ISubtrees}(27\\,000) = \\langle 2, 2 \\rangle$ dan $\\mathrm{ISubtrees}(\\langle 2, 6, 18, 1 \\rangle) = \\langle 6, 18 \\rangle$."
+          },
+          {
+            "label": "Ambil semua anggota t kecuali yang pertama.",
+            "nextId": "t7",
+            "insight": "Itu akan ikut mengambil label di ujung, bila pohonnya berlabel. Naskah memotong tepat $(t)_0$ anggota mulai dari anggota ke-$1$: $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila kita punya sebuah daftar pohon s, bagaimana mendapatkan daftar semua subpohon langsung dari setiap anggotanya?",
+        "choices": [
+          {
+            "label": "Pakai g_f dengan f = ISubtrees: h(s) = g_ISubtrees(s, len(s)), yang menyambung ISubtrees dari setiap anggota.",
+            "nextId": "t8",
+            "insight": "Tepat. Naskah mencatat bahwa bila $f$ rekursif primitif dan menghasilkan sandi barisan, maka $g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)$ rekursif primitif, lewat $g_f(s, 0) = f((s)_0)$ dan $g_f(s, k + 1) = g_f(s, k) \\frown f((s)_{k + 1})$."
+          },
+          {
+            "label": "Itu tak bisa dihitung, karena banyaknya anggota s berbeda-beda.",
+            "nextId": "t8",
+            "insight": "Banyaknya anggota adalah $\\mathrm{len}(s)$, yang rekursif primitif, dan bisa dipakai sebagai banyaknya langkah rekursi. Fungsi $g_f(s, k)$ didefinisikan dengan rekursi primitif pada $k$, lalu $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana Kelempiau mengumpulkan subpohon lapis demi lapis?",
+        "choices": [
+          {
+            "label": "hSubtreeSeq(t, 0) = ⟨t⟩, dan hSubtreeSeq(t, n + 1) = hSubtreeSeq(t, n) ⌢ h(hSubtreeSeq(t, n)).",
+            "nextId": "t9",
+            "insight": "Benar. Ini rekursi primitif pada $n$, dan $\\mathrm{hSubtreeSeq}(t, n)$ memuat semua subpohon yang berjarak paling banyak $n$ simpul dari akar, karena setiap subpohon pada jarak $n + 1$ adalah subpohon langsung dari subpohon pada jarak $n$."
+          },
+          {
+            "label": "Dengan memanjat terus sampai tak ada dahan baru.",
+            "nextId": "t9",
+            "insight": "“Sampai tak ada dahan baru” adalah pencarian tanpa batas, yang tidak dijamin rekursif primitif. Naskah memakai rekursi primitif pada banyaknya lapis $n$: $\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))$. Lalu tinggal memilih $n$ yang cukup."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Berapa lapis yang cukup, padahal kita tak tahu tinggi pohon sebelum membaca sandinya?",
+        "choices": [
+          {
+            "label": "Sebanyak t. Sandi setiap subpohon langsung lebih kecil daripada sandi pohonnya, jadi kedalaman pohon tak melebihi t, dan SubtreeSeq(t) = hSubtreeSeq(t, t).",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah menyatakan bahwa jarak terjauh dari akar ke daun dibatasi oleh sandi $t$. Alasannya: bila $d$ anggota barisan $t$, maka $p_i^{d + 1}$ membagi $t$, jadi $t > d$. Sandi menurun di sepanjang setiap jalan ke atas pohon."
+          },
+          {
+            "label": "Kita harus menghitung tinggi pohon dulu dengan pencarian tanpa batas.",
+            "nextId": "t10",
+            "insight": "Tak perlu. Batasnya sudah tersedia: sandi $t$ itu sendiri. Karena sandi subpohon langsung selalu lebih kecil daripada sandi pohonnya, kedalaman tak melebihi $t$. Batas ini sangat berlebih, tetapi diketahui sebelum mulai, dan itulah yang dibutuhkan rekursi primitif."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mari uji dengan t = 108, akar dengan satu daun. Apa isi hSubtreeSeq(108, n) untuk n = 0, 1, 2?",
+        "choices": [
+          {
+            "label": "⟨108⟩, lalu ⟨108, 2⟩, lalu ⟨108, 2, 2⟩. Daunnya tercatat lagi setiap lapis, karena akar dikembangkan ulang.",
+            "nextId": "t11",
+            "insight": "Benar. Setiap lapis menambah satu salinan $2$, jadi $\\mathrm{SubtreeSeq}(108)$ berisi $108$ lalu $108$ salinan $2$. Semua subpohon tercantum, tetapi berulang."
+          },
+          {
+            "label": "⟨108⟩, lalu ⟨108, 2⟩, lalu ⟨108, 2⟩ lagi, karena daun tak punya subpohon.",
+            "nextId": "t11",
+            "insight": "Daun memang tak punya subpohon, tetapi $h$ diterapkan pada seluruh daftar $\\langle 108, 2 \\rangle$, termasuk akar $108$. Akar itu menyumbang $\\langle 2 \\rangle$ lagi. Jadi lapis kedua menjadi $\\langle 108, 2, 2 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah meminta definisi lain yang menjamin setiap sandi subpohon muncul sekali. Apakah cukup bila kita hanya mengembangkan lapis terbaru?",
+        "choices": [
+          {
+            "label": "Belum cukup. Itu menghapus pengulangan dari pengembangan ulang, tetapi dua subpohon kembar tetap bersandi sama dan tercatat dua kali. Perlu penyaringan berdasarkan sandi.",
+            "nextId": "t12",
+            "insight": "Tepat. Untuk $\\langle 2, 2, 2 \\rangle$, dua daun sama-sama bersandi $2$. Penyaringan memakai relasi $\\mathrm{In}(x, s) \\iff (\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)$, yang rekursif primitif karena kuantor terbatas: tambahkan sebuah sandi hanya bila belum ada."
+          },
+          {
+            "label": "Cukup, karena pengulangan hanya datang dari pengembangan ulang.",
+            "nextId": "t12",
+            "insight": "Ada sumber kedua: subpohon kembar di tempat berbeda bersandi sama. Akar dengan dua daun polos punya dua subpohon langsung yang sama-sama bersandi $2$. Soal naskah meminta setiap sandi muncul sekali, jadi kita perlu memeriksa keanggotaan sebelum menambahkan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir sebelum lampu posko dinyalakan. Untuk apa repot-repot menyandikan pohon?",
+        "choices": [
+          {
+            "label": "Karena formula dan derivasi berbentuk pohon. Dengan sandi, sifat-sifatnya menjadi relasi pada bilangan, dan banyak di antaranya rekursif primitif.",
+            "nextId": "t13",
+            "insight": "Benar, dan ini pengayaan di luar naskah: formula $(p_0 \\land p_1) \\to p_2$ adalah pohon dengan akar $\\to$, derivasi deduksi alami adalah pohon dengan kesimpulan di akar. Daftar semua subpohon membuat pertanyaan seperti “apakah setiap langkah sah” menjadi kuantor terbatas."
+          },
+          {
+            "label": "Hanya untuk latihan; pohon tak muncul di logika.",
+            "nextId": "t13",
+            "insight": "Pohon muncul di mana-mana dalam logika: formula dan subformulanya, derivasi dan andaian-andaiannya. Menyandikannya sebagai bilangan adalah bahan aritmetisasi sintaks, yang kelak dipakai di bab-bab ketaklengkapan."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa Kelempiau bisa membawa seluruh ulin raksasa di gulungan pitanya. Pohon disimpan sebagai barisan bersarang: banyaknya dahan dulu, lalu sandi tiap dahan, lalu labelnya. Dari sandi itu, subpohon langsung tinggal dipotong, lapis demi lapis bisa dikumpulkan dengan rekursi primitif, dan sandi itu sendiri memberi tahu berapa lapis yang cukup, karena setiap dahan lebih kecil sandinya daripada batangnya. Daftar itu memang bisa bergema, tetapi tengoklah dulu sebelum mencatat, dan gema itu hilang. Bawalah pohon-pohonmu ke topik berikutnya, tempat rekursi belajar mengingat seluruh riwayatnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Aini · Ekologi Hutan & Robot",
+    "authorHandle": "@aini_kelempiau",
+    "authorBio": "Peneliti muda ekologi hutan, magang di stasiun riset Sangkima, Taman Nasional Kutai. Pembuat Kelempiau, robot pemanjat dari sisa kayu ulin dan rotan. Cucu penganyam tikar dari Sangatta Lama.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robot pemanjatku cuma bisa menyimpan bilangan. Jadi minggu ini aku harus menyimpan POHON sebagai satu bilangan. Ternyata caranya sudah ada di buku komputabilitas, dan seorang jagawana tua sudah memakainya 30 tahun lewat radio. Utas soal KODE POHON:",
+        "likes": "3,1 rb",
+        "reposts": "702"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pohon itu rekursif: satu simpul, ATAU akar yang terhubung ke beberapa subpohon langsung, yang masing-masing pohon juga. Batang ulin = akar. Dahan yang tumbuh langsung dari batang = subpohon langsung. Dahan + segala yang di atasnya = pohon kecil sendiri.",
+        "likes": "1,2 rb",
+        "reposts": "214"
+      },
+      {
+        "index": 3,
+        "text": "2/ Sandinya: ⟨k, d₁, …, dₖ⟩. k = banyaknya subpohon langsung, d₁…dₖ = sandi tiap subpohon. Kalau berlabel (di kami: jumlah anggrek), labelnya ditaruh di ujung. Ranting ujung berlabel l = ⟨0, l⟩.",
+        "formula": "\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle",
+        "likes": "1,6 rb",
+        "reposts": "355",
+        "reply": {
+          "handle": "@arsyad_jagawana",
+          "displayName": "Pak Arsyad",
+          "time": "4 jam lalu",
+          "text": "Itu laporan saya. Dua dahan, dahan satu, dahan dua, batang. Dari dulu begitu. Baru tahu ada di buku.",
+          "nestedReply": {
+            "handle": "@aini_kelempiau",
+            "displayName": "Aini · Ekologi Hutan & Robot",
+            "time": "4 jam lalu",
+            "text": "Bapak duluan, bukunya belakangan, Pak."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Kenapa k di DEPAN? Karena sandi subpohon dan label sama-sama angka. Tanpa k, orang nggak tahu di mana daftar dahan berakhir dan label mulai. Pak Arsyad: “kalau saya bilang dulu dua dahan, mereka tahu akan datang dua laporan dahan.”",
+        "likes": "1,4 rb",
+        "reposts": "298"
+      },
+      {
+        "index": 5,
+        "text": "4/ Karena sandi barisan = angka biasa, sandi di dalam sandi juga angka. Akar + dua daun polos = ⟨2, 2, 2⟩ = 2³·3³·5³ = 27.000. Anakan ulin depan posko (berlabel) = 20 digit. Pohon tiga tingkat = 53 digit. Sandinya melonjak, tapi nggak masalah buat keterhitungan.",
+        "formula": "\\langle 2, 2, 2 \\rangle = 2^3 \\cdot 3^3 \\cdot 5^3 = 27\\,000",
+        "likes": "1,9 rb",
+        "reposts": "411",
+        "reply": {
+          "handle": "@fikri_naik_pohon",
+          "displayName": "Fikri (akun dipegang kakak)",
+          "time": "3 jam lalu",
+          "text": "aku yang gambar pohon terbaliknya!! akarnya di atas!!"
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Proposisi di buku: SubtreeSeq(t), daftar sandi SEMUA subpohon, itu rekursif primitif. Langkahnya: ISubtrees(t) = subseq(t, 1, (t)₀) ambil dahan langsung. h(s) sambung dahan langsung dari tiap anggota daftar. hSubtreeSeq(t, n) kumpulkan lapis demi lapis.",
+        "formula": "\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))",
+        "likes": "1,1 rb",
+        "reposts": "233"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian favoritku: berapa lapis yang cukup? Sandi dahan selalu lebih kecil dari sandi batangnya (dia ngumpet di pangkat). Jadi kedalaman pohon ≤ sandinya sendiri. SubtreeSeq(t) = hSubtreeSeq(t, t). Berlebih bangeeet, tapi pasti cukup dan diketahui sebelum mulai.",
+        "formula": "\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)",
+        "likes": "2,4 rb",
+        "reposts": "560"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kekurangannya: daftarnya bergema. Untuk ⟨1, 2⟩ = 108 hasilnya 108, 2, 2, 2, … (108 kali!) karena akar dikembangkan ulang tiap lapis. Soal PR: bikin versi tanpa pengulangan. Triknya dari dongeng nenekku: tupai yang menandai dahan yang sudah didatangi. Tengok dulu (∃i < len(s)) ((s)ᵢ = x), baru catat.",
+        "likes": "1,7 rb",
+        "reposts": "389",
+        "reply": {
+          "handle": "@ratna_stasiunkutai",
+          "displayName": "Bu Ratna",
+          "time": "1 jam lalu",
+          "text": "Basis data sudah bersih. Terima kasih, Aini. Salam untuk tupainya."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Sangkima, ketika hujan sore sudah reda dan enggang pulang ke lubang sarangnya di tajuk ulin.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Setiap dahan adalah pohon yang menumpang.",
+        "resonance": "Pohon didefinisikan secara rekursif: setiap subpohon langsung adalah pohon, dengan akar dan subpohon langsungnya sendiri."
+      },
+      {
+        "number": "02",
+        "text": "Sebut dulu banyaknya, baru isinya.",
+        "resonance": "Sandi pohon dimulai dengan k, banyaknya subpohon langsung, supaya sandi subpohon dan label tak tertukar."
+      },
+      {
+        "number": "03",
+        "text": "Nama batang disebut paling akhir.",
+        "resonance": "Label akar ditaruh sesudah sandi semua subpohon langsung: ⟨k, d₁, …, dₖ, l⟩."
+      },
+      {
+        "number": "04",
+        "text": "Seluruh hutan bisa disimpan dalam angka, asal angka bisa menyimpan angka.",
+        "resonance": "Sandi barisan adalah bilangan, jadi sandi pohon yang memuat sandi subpohon juga satu bilangan."
+      },
+      {
+        "number": "05",
+        "text": "Dahan selalu lebih ringan dari batang yang menanggungnya.",
+        "resonance": "Sandi subpohon langsung selalu lebih kecil daripada sandi pohonnya, karena tersimpan di pangkatnya."
+      },
+      {
+        "number": "06",
+        "text": "Pendakian yang dibatasi angkanya sendiri pasti sampai.",
+        "resonance": "Kedalaman pohon tak melebihi sandinya, jadi SubtreeSeq(t) = hSubtreeSeq(t, t) rekursif primitif."
+      },
+      {
+        "number": "07",
+        "text": "Pencatat yang tak menengok catatannya akan bergema.",
+        "resonance": "hSubtreeSeq naskah mengembangkan ulang seluruh daftar di setiap lapis, sehingga subpohon tercatat berulang."
+      },
+      {
+        "number": "08",
+        "text": "Tengok dulu, baru catat; dua ranting kembar cukup satu nama.",
+        "resonance": "Versi tanpa pengulangan menyaring dengan relasi keanggotaan (∃i < len(s)) ((s)ᵢ = x), yang rekursif primitif."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Gulungan Pita yang Bergema",
+    "subtitle": "Catatan batin seorang peneliti muda di posko Sangkima, dari laporan radio seorang jagawana sampai daftar ranting yang akhirnya tak berulang",
+    "paragraphs": [
+      "Dua dahan, dahan satu nol dahan anggrek nol, dahan dua nol dahan anggrek satu, batang anggrek satu, suara Pak Arsyad di radio putus-putus tapi susunannya tak pernah putus, dan aku menulisnya di papan tulis dan menatapnya sampai kopiku dingin, itu barisan, barisan yang anggotanya barisan, dua lalu nol-nol lalu nol-satu lalu satu, dan dosenku bilang barisan bisa jadi satu bilangan dengan pangkat prima, berarti pohon juga, berarti Kelempiau bisa membawa pohon di pitanya, enam, delapan belas, lalu dua puluh digit untuk anakan setinggi aku, Fikri bilang pohon sekecil itu kok angkanya sebesar itu, dan aku tertawa karena memang begitu, sandi dahan masuk ke pangkat sandi batang, setiap tingkat menelan tingkat di bawahnya, dan Pak Arsyad bilang kenapa dua dahan harus duluan, ya karena kalau tidak orang posko tak tahu yang mana dahan yang mana anggrek, sesederhana itu, tiga puluh tahun dia sudah tahu.",
+      "Lalu Bu Ratna minta daftar semua bagian, batang dahan ranting, dari sandinya saja, tanpa memanjat, dan pasti selesai, dan aku dua malam di papan tulis, potong dahan langsung dari tengah, gampang, sambung daftar-daftar kecil, gampang, naik satu tingkat, gampang, tapi berapa kali naik, ada pohon tiga tingkat ada yang dua puluh, kalau kusuruh naik sampai tak ada dahan baru itu pencarian tanpa batas dan dosenku pasti mencoret, lalu mataku jatuh ke dua kali tiga pangkat seratus sembilan dan aku melihatnya, sandi dahan selalu bersembunyi di pangkat sandi batangnya, selalu lebih kecil, jadi setiap naik sandinya turun, jadi tingkatnya tak mungkin lebih dari sandinya sendiri, berlebih sekali, konyol malah, dua puluh digit tingkat untuk pohon tiga simpul, tapi pasti cukup dan diketahui sebelum mulai, seperti patok yang ditancap sebelum berangkat.",
+      "Dan Fikri membacakan seratus delapan, dua, dua, dua, rantingnya disebut lagi Kak, dan lagi, dan aku malu karena daftarnya benar tapi bergema, akar dikembangkan ulang setiap lapis, dan dua ranting kembar bersandi sama, dan Bu Ratna memijat kening, basis data bukan tempat sampah, lalu di teras Nenek di Sangatta Lama, ikan baung, tikar setengah jadi, tupai yang menaruh buah kering di setiap dahan yang sudah didatangi, dan rasanya seperti ada simpul rotan yang terbuka sendiri di kepalaku, tengok dulu, ada anggota ke-i yang sama dengan sandi ini, kuantor terbatas, rekursif primitif, baru catat kalau belum ada, dan malam itu aku bermimpi ulin sebesar pulau yang setiap dahannya pohon utuh, makin kecil, makin halus, dan Kelempiau menyebut angka yang makin kecil sampai dua, lalu berhenti, dan aku bangun dengan tenang, setiap pohon berujung di daun, setiap daftar bisa dibuat tanpa gema."
+    ]
+  },
+  "song": {
+    "title": "Dahan demi Dahan",
+    "artist": "Kelompok Tingkilan Tepian Sangatta",
+    "album": "Almanak Fungsi Rekursif · Lagu Kedua Belas",
+    "tempo": "104 BPM · petikan gambus yang bercabang, ketipung yang menandai setiap tingkat",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/pohon-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut pagi di Sangkima turun,",
+          "Robot kayu memanjat ulin yang anggun,",
+          "Pak Arsyad memegang radio di tangan,",
+          "Melapor pohon dengan aturan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sebut dulu dahannya, berapa banyaknya,",
+          "Lalu tiap dahan dengan cara yang sama,",
+          "Nama batang di ujung, jangan tertukar,",
+          "Seluruh pohon jadi satu angka yang benar."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ranting ujung tak bercabang lagi,",
+          "Nol dahan, lalu anggreknya diberi,",
+          "Sandi dahan di dalam sandi batang,",
+          "Bersembunyi di pangkat, kecil dan tenang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Naik satu tingkat, kumpulkan semua,",
+          "Dahan dari dahan, lapis yang kedua,",
+          "Berapa kali naik? Jangan bimbang,",
+          "Sebanyak sandinya, patok yang terpancang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Seratus delapan, dua, dua, dua,",
+          "Ranting yang sama bergema di udara,",
+          "Tengok dulu, Kelempiau, sebelum mencatat,",
+          "Ranting kembar cukup sekali tercatat."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Enggang pulang ke lubang di dahan tinggi,", "Seluruh pohon dibaca kembali."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan gaya tingkilan, musik tradisional Kutai yang dimainkan dengan gambus, ketipung, dan biola, dan biasa mengiringi pantun yang dilantunkan berbalasan. Petikan gambus pada Bait 1 dibuat bercabang: satu nada pokok, lalu dua nada yang lebih tinggi bergantian, seperti batang yang bercabang dua. Pada Reff, penyanyi menyebut “berapa banyaknya” di atas satu nada yang ditahan, lalu biola memainkan frasa pendek yang diulang untuk setiap dahan, menandai bahwa setiap dahan diceritakan dengan cara yang sama. Ketipung memukul satu kali keras di awal setiap tingkat pada Bait 3, seperti anak tangga. Bridge sengaja dibuat bergema: gambus mengulang motif yang sama berkali-kali, makin pelan, seperti daftar yang menyebut ranting yang sama, lalu berhenti tiba-tiba pada kata “tengok dulu”, dan motif itu dimainkan sekali saja di baris terakhir. Outro ditutup dengan nada dasar yang ditahan panjang di gambus, seperti enggang yang akhirnya diam di sarangnya."
+  },
+  "guidedImagery": {
+    "title": "Memanjat Ulin Lapis demi Lapis",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berdiri di kaki pohon ulin raksasa di Sangkima pada pagi berkabut, memanjatnya tingkat demi tingkat dalam bayangan, menyebut setiap dahan dengan cara yang sama, dan merasakan tenangnya tahu bahwa setiap pendakian berujung di daun.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kaki Ulin Raksasa",
+        "durationSeconds": 30,
+        "prompt": "Rasakan udara hutan yang lembap dan sejuk. Kabut tipis menggantung di antara batang-batang tinggi. Di depanmu, di ujung titian kayu yang basah, berdiri pohon ulin raksasa, batangnya selebar rumah kecil, kulitnya cokelat tua dan kasar. Dari tajuk yang tinggi sekali terdengar kepak sayap enggang, berat dan pelan.",
+        "sensoryCue": "Dengarkan kepak sayap enggang di kejauhan, wus, wus, wus.",
+        "image": "/images/pohon-rekursif/guided-1.webp",
+        "conceptAnchor": "Pohon sebagai akar dengan subpohon-subpohon langsung"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Menyebut Banyaknya Dahan",
+        "durationSeconds": 35,
+        "prompt": "Pandanglah batang itu dan ikuti dengan mata sampai ke tempat ia bercabang. Hitung pelan berapa dahan yang tumbuh langsung dari batang. Sebutkan bilangan itu dalam hati, sebelum hal lain. Rasakan betapa mudahnya mendengarkan sesuatu yang sudah memberi tahu berapa banyak yang akan datang.",
+        "sensoryCue": "Satu ketukan jari di pangkuan untuk setiap dahan yang kau hitung.",
+        "image": "/images/pohon-rekursif/section-cabang.webp",
+        "conceptAnchor": "Sandi pohon dimulai dengan k, banyaknya subpohon langsung"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dahan yang Juga Pohon",
+        "durationSeconds": 35,
+        "prompt": "Pilih satu dahan dan bayangkan kau berdiri di pangkalnya. Dari sini dahan itu tampak seperti pohon tersendiri, dengan dahan-dahan kecilnya sendiri. Sebutkan berapa dahan kecil di atasnya. Lalu pilih satu dahan kecil itu, dan lakukan yang sama. Di setiap tempat, caranya sama. Rasakan pohon itu sebagai cerita di dalam cerita.",
+        "sensoryCue": "Tarik napas setiap kali kau naik ke dahan yang lebih kecil, embuskan ketika kau menyebut banyaknya.",
+        "image": "/images/pohon-rekursif/section-sandi.webp",
+        "conceptAnchor": "Sandi bersarang: setiap dᵢ adalah sandi pohon dengan bentuk yang sama"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Naik Satu Tingkat Lagi",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan dirimu memanjat dengan tenang, satu tingkat setiap kali, seperti owa yang berayun dari dahan ke dahan. Di setiap tingkat, kau mengumpulkan semua dahan yang tumbuh dari apa yang sudah kau kenal. Kau tak tahu setinggi apa pohon ini, tetapi kau tahu satu hal: setiap dahan lebih kecil dari yang menanggungnya, jadi pendakian ini pasti berakhir. Di puncak, ranting terkecil hanya menanggung daunnya sendiri.",
+        "sensoryCue": "Rasakan pegangan tanganmu yang kuat di dahan, lalu lepaskan perlahan di ranting terakhir.",
+        "image": "/images/pohon-rekursif/section-lapis.webp",
+        "conceptAnchor": "hSubtreeSeq(t, n) mengumpulkan lapis demi lapis; kedalaman tak melebihi sandi t"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Buah Kering di Setiap Dahan",
+        "durationSeconds": 40,
+        "prompt": "Dalam perjalanan turun, bayangkan kau membawa sekantong buah kering. Di setiap dahan yang kau lewati, tengok dulu: apakah sudah ada buah di sana? Bila sudah, lewati saja. Bila belum, taruh satu. Tidak ada dahan yang kau datangi dua kali. Ketika kakimu kembali menyentuh tanah, seluruh pohon sudah kau kenal, masing-masing sekali. Embuskan napas panjang. Hujan sore mulai turun, lembut di daun-daun.",
+        "sensoryCue": "Rasakan sebutir buah kering yang ringan di ujung jarimu, lalu kantong yang kosong.",
+        "image": "/images/pohon-rekursif/fabel-5.webp",
+        "conceptAnchor": "Daftar subpohon tanpa pengulangan, dengan memeriksa keanggotaan sebelum menambahkan"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang sandi pohon: apa itu pohon dalam topik ini, bagaimana pohon disandikan sebagai barisan bersarang, bagaimana membaca sandinya kembali, mengapa daftar semua subpohon rekursif primitif, dari mana pengulangan datang, dan bagaimana menghapusnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini menunjukkan cara menyajikan pohon sebagai bilangan asli, memakai sandi barisan dari topik sebelumnya. Pohon disandikan sebagai $\\langle k, d_1, \\dots, d_k \\rangle$, dengan $k$ banyaknya subpohon langsung dan $d_i$ sandi masing-masing, dan label bila ada di ujung. Lalu naskah membuktikan satu proposisi: fungsi $\\mathrm{SubtreeSeq}(t)$, yang memberi sandi barisan semua subpohon dari pohon bersandi $t$, rekursif primitif."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud pohon di sini?",
+        "answer": "Sebuah pohon adalah satu simpul, mungkin berlabel, atau sebuah simpul, mungkin berlabel, yang terhubung ke sejumlah subpohon. Simpul itu akarnya, dan subpohon yang terhubung langsung kepadanya subpohon langsung. Setiap subpohon langsung adalah pohon juga, jadi definisinya rekursif. Urutan subpohon langsung diperhatikan: yang pertama dan yang kedua dibedakan."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan pohon di Teori Himpunan Naif?",
+        "answer": "Di sana pohon didefinisikan sebagai himpunan dengan urutan parsial yang punya satu akar. Di sini pohon dipandang sebagai benda yang disusun dari akar dan daftar subpohon, dengan subpohon yang berurutan dan simpul yang boleh berlabel. Sudut pandang ini lebih cocok untuk disandikan, karena daftar bisa langsung menjadi sandi barisan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa pohon perlu disandikan sebagai bilangan?",
+        "answer": "Fungsi rekursif primitif hanya bekerja pada bilangan asli. Supaya kita bisa membicarakan sifat dan operasi pada pohon, misalnya “ambil subpohon langsungnya” atau “daftar semua subpohonnya”, sebagai fungsi dan relasi rekursif primitif, pohon harus diubah menjadi bilangan lebih dulu. Banyak benda dalam logika, seperti formula dan derivasi, berbentuk pohon, jadi alat ini kelak sangat berguna."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca sandi ⟨k, d₁, …, dₖ⟩?",
+        "answer": "Anggota ke-$0$ adalah $k$, banyaknya subpohon langsung. Anggota ke-$1$ sampai ke-$k$ adalah sandi subpohon-subpohon langsung, masing-masing berbentuk sama. Bila pohonnya berlabel, anggota ke-$(k + 1)$ adalah label akar. Semua anggota itu bilangan, dan seluruh barisan disimpan sebagai satu bilangan dengan pangkat bilangan prima.",
+        "formula": "\\langle k, d_1, \\dots, d_k \\rangle \\quad\\text{atau}\\quad \\langle k, d_1, \\dots, d_k, l \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Berapa sandi pohon satu simpul?",
+        "answer": "Dengan label $l$: $\\langle 0, l \\rangle = 2^1 \\cdot 3^{l + 1}$, misalnya $\\langle 0, 0 \\rangle = 6$ dan $\\langle 0, 1 \\rangle = 18$. Tanpa label: $\\langle 0 \\rangle = 2^1 = 2$. Angka $2$ inilah sandi daun tanpa label, dan akan sering muncul di contoh."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa label ditaruh di ujung, bukan di depan?",
+        "answer": "Naskah memilih begitu, dan pilihan itu membuat bagian depan sandi sama untuk pohon berlabel dan tak berlabel: $k$ lalu sandi subpohon. Akibatnya $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ bekerja untuk keduanya. Label di depan juga mungkin, asalkan kita konsisten dan menyesuaikan rumus pengambilan subpohon."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti (t)₀, subseq, len, dan ⌢?",
+        "answer": "Semuanya dari topik barisan. $(t)_i$ adalah anggota ke-$i$ dari barisan bersandi $t$, dimulai dari anggota ke-$0$, dan bernilai $0$ bila $i \\ge \\mathrm{len}(t)$. $\\mathrm{len}(s)$ adalah panjang barisan. $\\mathrm{subseq}(s, i, n)$ adalah potongan $s$ sepanjang $n$ yang dimulai dari anggota ke-$i$, atau $0$ bila tak ada. $s \\frown t$ adalah sambungan dua barisan. Semuanya rekursif primitif."
+      },
+      {
+        "id": "faq-9",
+        "category": "Analogi",
+        "question": "Apa padanan laporan radio Pak Arsyad dalam matematika?",
+        "answer": "Laporannya persis sandi pohon berlabel. “Dua dahan” adalah $k = 2$. “Dahan satu: nol dahan, anggrek nol” adalah $d_1 = \\langle 0, 0 \\rangle$. “Dahan dua: nol dahan, anggrek satu” adalah $d_2 = \\langle 0, 1 \\rangle$. “Batang: anggrek satu” adalah label akar $l = 1$. Hasilnya $\\langle 2, \\langle 0, 0 \\rangle, \\langle 0, 1 \\rangle, 1 \\rangle$, contoh naskah dengan angka konkret."
+      },
+      {
+        "id": "faq-10",
+        "category": "Analogi",
+        "question": "Mengapa pohon matematika digambar terbalik?",
+        "answer": "Itu kebiasaan saja: akar digambar di atas, dan subpohon ke bawah, karena kita membaca dari atas ke bawah. Dalam contoh berjalan, akar pohon sandi adalah batang pohon sungguhan, di bawah. Arah gambar tidak mengubah apa pun dalam sandi; yang penting hubungan antara simpul dan subpohon langsungnya."
+      },
+      {
+        "id": "faq-11",
+        "category": "Dasar",
+        "question": "Mengapa sandi pohon cepat sekali membesar?",
+        "answer": "Karena sandi subpohon masuk ke pangkat. Sandi $d$ sebuah subpohon langsung muncul sebagai pangkat $d + 1$ dari sebuah bilangan prima di sandi pohonnya. Rantai tiga simpul tanpa label sudah bersandi $2^2 \\cdot 3^{109}$, bilangan dengan lima puluh tiga digit. Untuk keterhitungan, besarnya tidak menjadi soal; yang penting setiap pohon punya sandi, dan sandi itu bisa dibaca kembali."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap bilangan adalah sandi sebuah pohon?",
+        "answer": "Tidak. Misalnya $540\\,000 = 2^5 \\cdot 3^3 \\cdot 5^4 = \\langle 4, 2, 3 \\rangle$ menyatakan empat subpohon langsung, tetapi hanya punya dua anggota sesudahnya, dan $3$ bukan sandi pohon yang sah. Bilangan $3$ sendiri bahkan bukan sandi barisan, karena tidak habis dibagi $2$. Tidak setiap bilangan adalah sandi pohon, sama seperti tidak setiap bilangan adalah sandi barisan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana ISubtrees bekerja?",
+        "answer": "$\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$. Fungsi anggota memberi $(t)_0 = k$, lalu $\\mathrm{subseq}$ memotong $k$ anggota mulai dari anggota ke-$1$, yaitu sandi-sandi subpohon langsung. Label di anggota ke-$(k + 1)$ tertinggal. Fungsi ini rekursif primitif sebagai komposisi fungsi-fungsi rekursif primitif.",
+        "formula": "\\mathrm{ISubtrees}(\\langle 2, 6, 18, 1 \\rangle) = \\langle 6, 18 \\rangle"
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa g_f rekursif primitif, dan mengapa f ditulis sebagai indeks?",
+        "answer": "Karena $g_f(s, 0) = f((s)_0)$ dan $g_f(s, k + 1) = g_f(s, k) \\frown f((s)_{k + 1})$, sebuah rekursi primitif pada $k$ dengan fungsi langkah yang disusun dari $\\frown$, fungsi anggota, penerus, dan $f$. Fungsi $f$ bukan masukan; ia bagian dari definisi. Untuk setiap $f$ rekursif primitif yang menghasilkan sandi barisan, kita mendapat satu $g_f$ rekursif primitif. Itulah sebabnya $f$ ditulis kecil di bawah $g$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa hSubtreeSeq(t, n) memuat semua subpohon yang berjarak paling banyak n?",
+        "answer": "Dengan induksi pada $n$. Untuk $n = 0$, satu-satunya subpohon berjarak $0$ adalah $t$, dan $\\mathrm{hSubtreeSeq}(t, 0) = \\langle t \\rangle$. Bila semua subpohon berjarak paling banyak $n$ ada di $\\mathrm{hSubtreeSeq}(t, n)$, maka setiap subpohon berjarak $n + 1$ adalah subpohon langsung dari salah satunya, jadi masuk ke $h(\\mathrm{hSubtreeSeq}(t, n))$. Naskah menyiratkan argumen ini tanpa menuliskannya."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa kedalaman pohon dibatasi oleh sandinya?",
+        "answer": "Bila $d$ sandi subpohon langsung dari $t$, maka $d$ adalah anggota barisan $t$, jadi $p_i^{d + 1}$ membagi $t$ untuk suatu $i$, dan $t \\ge 2^{d + 1} > d$. Sandi menurun di setiap langkah dari akar menuju daun. Jalan sepanjang $m$ memuat $m + 1$ sandi berbeda, semuanya antara $2$ dan $t$, jadi $m < t$. Karena itu $t$ lapis selalu cukup, dan $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$.",
+        "formula": "t > d^{(1)} > d^{(2)} > \\dots > d^{(m)} \\ge 2"
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bukankah batas t terlalu besar? Apakah itu salah?",
+        "answer": "Batas $t$ memang sangat berlebih: untuk $t = 108$, pohon dengan kedalaman $1$, kita mengumpulkan $108$ lapis. Tetapi itu tidak salah. Lapis-lapis tambahan tidak menambah subpohon baru, hanya pengulangan. Rekursi primitif tidak menuntut batas yang hemat, hanya batas yang bisa dihitung sebelum mulai. Pola ini sama dengan minimisasi terbatas."
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Dari mana pengulangan di SubtreeSeq datang?",
+        "answer": "Dari dua sumber. Pertama, $h$ diterapkan pada seluruh daftar sejauh ini, bukan hanya lapis terbaru, jadi akar dan subpohon lama dikembangkan ulang di setiap lapis. Untuk $t = 108$, hasilnya $108$ lalu $108$ salinan $2$. Kedua, dua subpohon di tempat berbeda bisa persis sama bentuk dan labelnya, jadi sandinya sama, seperti dua daun polos di $\\langle 2, 2, 2 \\rangle$.",
+        "formula": "\\mathrm{hSubtreeSeq}(108, 3) = \\langle 108, 2, 2, 2 \\rangle"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana menjawab soal naskah tentang daftar tanpa pengulangan?",
+        "answer": "Satu kemungkinan. Relasi $\\mathrm{In}(x, s) \\iff (\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)$ rekursif primitif. Definisikan $a(s, u, 0) = s$, dan $a(s, u, j + 1) = a(s, u, j)$ bila $\\mathrm{In}((u)_j, a(s, u, j))$, selain itu $\\mathrm{append}(a(s, u, j), (u)_j)$. Lalu $\\mathrm{addNew}(s, u) = a(s, u, \\mathrm{len}(u))$ menambahkan anggota $u$ yang belum ada di $s$. Akhirnya $\\mathrm{hSubtreeSeq}'(t, 0) = \\langle t \\rangle$ dan $\\mathrm{hSubtreeSeq}'(t, n + 1) = \\mathrm{addNew}(\\mathrm{hSubtreeSeq}'(t, n), h(\\mathrm{hSubtreeSeq}'(t, n)))$. Setiap sandi muncul sekali karena hanya ditambahkan bila belum ada."
+      },
+      {
+        "id": "faq-20",
+        "category": "Jebakan Umum",
+        "question": "Apakah cukup hanya mengembangkan lapis terbaru untuk menghapus pengulangan?",
+        "answer": "Tidak. Itu menghapus pengulangan dari pengembangan ulang, tetapi subpohon kembar tetap bersandi sama. Untuk $\\langle 2, 2, 2 \\rangle$, lapis pertama saja sudah berisi $2$ dua kali. Soal naskah meminta sandi setiap subpohon muncul sekali, jadi penyaringan berdasarkan sandi tetap diperlukan."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Di mana sandi pohon akan dipakai?",
+        "answer": "Pengayaan di luar naskah. Formula adalah pohon: penghubung utama di akar, subformula sebagai subpohon. Derivasi deduksi alami juga pohon, dengan kesimpulan di akar dan andaian di daun. Dengan sandi pohon dan $\\mathrm{SubtreeSeq}$, pertanyaan seperti “apakah setiap langkah derivasi ini sah” menjadi kuantor terbatas atas daftar subpohon. Gagasan ini, aritmetisasi sintaks, adalah bahan pokok bab-bab ketaklengkapan."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Adakah cara lain menyandikan pohon?",
+        "answer": "Ada banyak. Misalnya label bisa ditaruh di depan, atau pohon bisa disandikan sebagai barisan simpul beserta sandi induk masing-masing, atau dengan fungsi pasangan alih-alih pangkat prima. Pengayaan di luar naskah: bahasa Lisp menyimpan pohon sebagai daftar di dalam daftar. Yang penting setiap cara harus bisa dibaca kembali, dan operasi dasarnya harus rekursif primitif. Naskah memilih cara yang memakai ulang alat barisan yang sudah ada."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang pohon: penyajian pohon sebagai bilangan lewat sandi barisan, sandi rekursif ⟨k, d₁, …, dₖ⟩ dengan label di ujung, dua contohnya, proposisi bahwa daftar semua subpohon rekursif primitif beserta buktinya, dan soal tentang daftar tanpa pengulangan; ditambah pelengkap tentang pembacaan sandi, alasan batas kedalaman, suku tambahan, contoh jejak, jawaban soal, dan beberapa pengayaan yang ditandai.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Pohon sebagai Bilangan",
+        "body": "Kadang berguna menyajikan pohon sebagai bilangan asli, sama seperti kita bisa menyajikan barisan dengan bilangan, dan menyajikan sifat dan operasi padanya dengan relasi dan fungsi rekursif primitif pada sandinya. Kita akan memakai barisan dan sandinya untuk melakukan ini.\nSebuah pohon bisa berupa satu simpul saja (mungkin dengan label), atau sebuah simpul (mungkin dengan label) yang terhubung ke sejumlah subpohon. Simpul itu disebut akar pohon, dan subpohon-subpohon yang terhubung kepadanya disebut subpohon langsungnya."
+      },
+      {
+        "kind": "defn",
+        "title": "Sandi Pohon",
+        "body": "Kita menyandikan pohon secara rekursif sebagai barisan $\\langle k, d_1, \\dots, d_k \\rangle$, dengan $k$ banyaknya subpohon langsung dan $d_1$, …, $d_k$ sandi subpohon-subpohon langsung itu. Bila simpul-simpulnya berlabel, label itu bisa disertakan sesudah subpohon-subpohon langsung. Jadi pohon yang hanya terdiri atas satu simpul berlabel $l$ disandikan $\\langle 0, l \\rangle$, dan pohon yang terdiri atas akar (berlabel $l_1$) yang terhubung ke dua simpul tunggal (berlabel $l_2$, $l_3$) disandikan $\\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle$.",
+        "formula": "\\langle 0, l \\rangle, \\qquad \\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Fungsi $\\mathrm{SubtreeSeq}(t)$, yang mengembalikan sandi sebuah barisan yang anggota-anggotanya adalah sandi semua subpohon dari pohon bersandi $t$, rekursif primitif.",
+        "formula": "\\mathrm{SubtreeSeq}(t)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti",
+        "body": "Pertama, perhatikan bahwa $\\mathrm{ISubtrees}(t) = \\mathrm{subseq}(t, 1, (t)_0)$ rekursif primitif dan mengembalikan sandi subpohon-subpohon langsung dari pohon $t$.\nSekarang kita bisa mendefinisikan fungsi pembantu $\\mathrm{hSubtreeSeq}(t, n)$ yang menghitung barisan semua subpohon yang berjarak paling banyak $n$ simpul dari akar. Barisan subpohon $t$ yang berjarak $0$ simpul dari akar, dengan kata lain yang dimulai di akar $t$, adalah barisan yang hanya berisi $t$. Untuk memperoleh barisan semua subpohon $t$ yang berjarak paling banyak $n + 1$ simpul dari akar, kita menyambung barisan untuk $n$ dengan barisan yang berisi semua subpohon langsung dari anggota-anggotanya.\nUntuk mendapatkan daftar semua itu, perhatikan bahwa bila $f(x)$ fungsi rekursif primitif yang mengembalikan sandi barisan, maka $g_f(s, k) = f((s)_0) \\frown \\dots \\frown f((s)_k)$ juga rekursif primitif:\n$g(s, 0) = f((s)_0)$\n$g(s, k + 1) = g(s, k) \\frown f((s)_{k + 1})$\nMisalnya, bila $s$ barisan pohon, maka $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ memberi barisan subpohon langsung dari anggota-anggota $s$. Kita bisa memakainya untuk mendefinisikan $\\mathrm{hSubtreeSeq}$ dengan\n$\\mathrm{hSubtreeSeq}(t, 0) = \\langle t \\rangle$\n$\\mathrm{hSubtreeSeq}(t, n + 1) = \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n))$.\nTingkat maksimum subpohon dalam pohon bersandi $t$, yaitu jarak maksimum antara akar dan sebuah simpul daun, dibatasi oleh sandi $t$. Jadi barisan sandi semua subpohon dari pohon bersandi $t$ diberikan oleh $\\mathrm{hSubtreeSeq}(t, t)$.",
+        "formula": "\\begin{aligned} \\mathrm{hSubtreeSeq}(t, 0) &= \\langle t \\rangle \\\\ \\mathrm{hSubtreeSeq}(t, n + 1) &= \\mathrm{hSubtreeSeq}(t, n) \\frown h(\\mathrm{hSubtreeSeq}(t, n)) \\\\ \\mathrm{SubtreeSeq}(t) &= \\mathrm{hSubtreeSeq}(t, t) \\end{aligned}"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Definisi $\\mathrm{hSubtreeSeq}$ dalam bukti proposisi di atas umumnya memuat pengulangan. Berikan definisi alternatif yang menjamin bahwa sandi sebuah subpohon hanya muncul sekali dalam daftar hasilnya."
+      },
+      {
+        "kind": "ex",
+        "tag": "novice",
+        "title": "Contoh: Sandi Pohon sebagai Bilangan",
+        "body": "Contoh pelengkap. Dengan sandi barisan $\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0 + 1} \\cdots p_k^{a_k + 1}$: daun tanpa label $\\langle 0 \\rangle = 2$; daun berlabel $\\langle 0, 0 \\rangle = 6$, $\\langle 0, 1 \\rangle = 18$, $\\langle 0, 2 \\rangle = 54$; akar dengan satu daun tanpa label $\\langle 1, 2 \\rangle = 108$; dengan dua daun $\\langle 2, 2, 2 \\rangle = 27\\,000$; dengan tiga daun $\\langle 3, 2, 2, 2 \\rangle = 18\\,522\\,000$. Contoh naskah dengan $l_1 = 1$, $l_2 = 0$, $l_3 = 1$ bersandi $\\langle 2, 6, 18, 1 \\rangle = 2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2 = 16\\,351\\,776\\,123\\,046\\,875\\,000$. Rantai tiga simpul tanpa label bersandi $\\langle 1, 108 \\rangle = 2^2 \\cdot 3^{109}$.",
+        "formula": "\\langle 0 \\rangle = 2, \\quad \\langle 1, 2 \\rangle = 108, \\quad \\langle 2, 2, 2 \\rangle = 27\\,000, \\quad \\langle 2, 6, 18, 1 \\rangle = 2^3 \\cdot 3^7 \\cdot 5^{19} \\cdot 7^2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa k di Depan",
+        "body": "Naskah tidak membahasnya, tetapi susunan $\\langle k, d_1, \\dots, d_k, l \\rangle$ menjamin sandi bisa dibaca kembali. Sandi subpohon dan label sama-sama bilangan; tanpa $k$, barisan $\\langle 6, 18, 1 \\rangle$ bisa dibaca sebagai dua subpohon dengan label $1$, atau tiga subpohon tanpa label. Dengan $k$ di depan, anggota ke-$1$ sampai ke-$k$ pasti sandi subpohon. Ditambah ketunggalan faktorisasi prima, setiap sandi pohon punya tepat satu cara baca."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Membaca Sandi Kembali",
+        "body": "Dari sandi $t$: $(t)_0$ memberi banyaknya subpohon langsung $k$, $(t)_1, \\dots, (t)_k$ memberi sandinya, dan $(t)_{k + 1}$ memberi label bila ada. Contoh: $18\\,522\\,000 = 2^4 \\cdot 3^3 \\cdot 5^3 \\cdot 7^3 = \\langle 3, 2, 2, 2 \\rangle$, akar dengan tiga daun. Tidak setiap bilangan adalah sandi pohon: $540\\,000 = 2^5 \\cdot 3^3 \\cdot 5^4 = \\langle 4, 2, 3 \\rangle$ menyebut empat subpohon tetapi hanya memuat dua anggota lagi, dan $3$ bukan sandi pohon.",
+        "formula": "18\\,522\\,000 = \\langle 3, 2, 2, 2 \\rangle, \\qquad 540\\,000 = \\langle 4, 2, 3 \\rangle \\text{ bukan sandi pohon}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Mengapa Semua Fungsinya Rekursif Primitif",
+        "body": "$\\mathrm{ISubtrees}$ adalah komposisi $\\mathrm{subseq}$, fungsi anggota, dan pemilih. $g_f$ didefinisikan dengan rekursi primitif pada $k$, dengan fungsi langkah $(s, k, w) \\mapsto w \\frown f((s)_{k + 1})$, komposisi fungsi rekursif primitif. $h$ adalah komposisi $g_{\\mathrm{ISubtrees}}$ dan $\\mathrm{len}$. $\\mathrm{hSubtreeSeq}$ didefinisikan dengan rekursi primitif pada $n$, dengan nilai awal $\\langle t \\rangle = \\mathrm{append}(0, t)$ dan fungsi langkah $(t, n, w) \\mapsto w \\frown h(w)$. Akhirnya $\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)$ adalah komposisi dengan fungsi pemilih."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Mengapa Kedalaman Dibatasi Sandi",
+        "body": "Bila $d$ sandi subpohon langsung dari $t$, maka $d = (t)_i$ untuk suatu $i \\ge 1$, jadi $p_i^{d + 1}$ membagi $t$, dan $t \\ge 2^{d + 1} > d$. Sepanjang jalan dari akar ke sebuah daun yang berjarak $m$, sandi-sandinya turun ketat: $t > d^{(1)} > \\dots > d^{(m)} \\ge 2$. Ada $m + 1$ bilangan berbeda di antara $2$ dan $t$, jadi $m \\le t - 2 < t$. Karena itu $\\mathrm{hSubtreeSeq}(t, t)$ sudah memuat semua subpohon.",
+        "formula": "t \\ge 2^{d + 1} > d"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Satu Suku Tambahan di h",
+        "body": "$g_f(s, k)$ menyambung $k + 1$ suku, $f((s)_0)$ sampai $f((s)_k)$. Jadi $h(s) = g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s))$ memuat satu suku sesudah anggota terakhir, yaitu $\\mathrm{ISubtrees}((s)_{\\mathrm{len}(s)}) = \\mathrm{ISubtrees}(0)$. Karena $(0)_0 = 0$, ini $\\mathrm{subseq}(0, 1, 0)$, barisan kosong, jadi tidak mengubah hasil. Versi $g_{\\mathrm{ISubtrees}}(s, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$ memberi hasil yang sama."
+      },
+      {
+        "kind": "ex",
+        "tag": "novice",
+        "title": "Contoh: Jejak hSubtreeSeq",
+        "body": "Contoh pelengkap. Untuk $t = 108 = \\langle 1, 2 \\rangle$: $\\langle 108 \\rangle$, $\\langle 108, 2 \\rangle$, $\\langle 108, 2, 2 \\rangle$, …; jadi $\\mathrm{SubtreeSeq}(108)$ berisi $108$ lalu $108$ salinan $2$. Untuk $t = 27\\,000 = \\langle 2, 2, 2 \\rangle$: $\\langle 27\\,000 \\rangle$, $\\langle 27\\,000, 2, 2 \\rangle$, $\\langle 27\\,000, 2, 2, 2, 2 \\rangle$, …. Untuk rantai $c = \\langle 1, 108 \\rangle$: $\\langle c \\rangle$, $\\langle c, 108 \\rangle$, $\\langle c, 108, 108, 2 \\rangle$, $\\langle c, 108, 108, 2, 108, 2, 2 \\rangle$. Semua subpohon tercantum, dengan pengulangan dari pengembangan ulang dan dari subpohon kembar.",
+        "formula": "\\mathrm{hSubtreeSeq}(c, 3) = \\langle c, 108, 108, 2, 108, 2, 2 \\rangle, \\quad c = \\langle 1, 108 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Soal",
+        "body": "Satu kemungkinan jawaban soal naskah. Relasi keanggotaan $\\mathrm{In}(x, s) \\iff (\\exists i < \\mathrm{len}(s))\\, ((s)_i = x)$ rekursif primitif karena kuantor terbatas. Definisikan dengan rekursi primitif pada $j$:\n$a(s, u, 0) = s$; $a(s, u, j + 1) = a(s, u, j)$ bila $\\mathrm{In}((u)_j, a(s, u, j))$, dan $a(s, u, j + 1) = \\mathrm{append}(a(s, u, j), (u)_j)$ selain itu.\nLalu $\\mathrm{addNew}(s, u) = a(s, u, \\mathrm{len}(u))$ menambahkan ke $s$ anggota-anggota $u$ yang belum ada, satu per satu, tanpa menggandakan. Fungsi langkahnya definisi per kasus dari relasi rekursif primitif, jadi rekursif primitif. Akhirnya:\n$\\mathrm{hSubtreeSeq}'(t, 0) = \\langle t \\rangle$; $\\mathrm{hSubtreeSeq}'(t, n + 1) = \\mathrm{addNew}(\\mathrm{hSubtreeSeq}'(t, n), h(\\mathrm{hSubtreeSeq}'(t, n)))$.\nDengan induksi, $\\mathrm{hSubtreeSeq}'(t, n)$ tak pernah memuat sandi yang sama dua kali, dan memuat sandi yang sama dengan $\\mathrm{hSubtreeSeq}(t, n)$, hanya tanpa pengulangan. Contoh: $\\mathrm{hSubtreeSeq}'(27\\,000, 27\\,000) = \\langle 27\\,000, 2 \\rangle$ dan untuk rantai $c$ hasilnya $\\langle c, 108, 2 \\rangle$.",
+        "formula": "\\mathrm{hSubtreeSeq}'(t, n + 1) = \\mathrm{addNew}\\bigl(\\mathrm{hSubtreeSeq}'(t, n),\\, h(\\mathrm{hSubtreeSeq}'(t, n))\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Pohon dalam Logika dan Komputasi",
+        "body": "Di luar naskah. Formula seperti $(p_0 \\land p_1) \\to p_2$ adalah pohon dengan penghubung utama di akar, subformula sebagai subpohon, dan variabel proposisi di daun; labelnya lambang. Derivasi deduksi alami adalah pohon dengan kesimpulan di akar dan andaian di daun. Menyandikan pohon seperti ini adalah bahan aritmetisasi sintaks di bab-bab ketaklengkapan. Di ilmu komputer, Lisp, yang dirancang John McCarthy sekitar 1958 dan dijelaskan dalam makalahnya tahun 1960 “Recursive Functions of Symbolic Expressions and Their Computation by Machine”, menyimpan program dan data sebagai daftar bersarang, yaitu pohon."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Latihan Mandiri dengan Jawaban",
+        "body": "Latihan pelengkap. (a) Sandi satu simpul berlabel $2$: $\\langle 0, 2 \\rangle = 54$. (b) $540\\,000 = \\langle 4, 2, 3 \\rangle$ bukan sandi pohon. (c) $\\mathrm{ISubtrees}(18\\,522\\,000) = \\langle 2, 2, 2 \\rangle$ dan $\\mathrm{hSubtreeSeq}(18\\,522\\,000, 1) = \\langle 18\\,522\\,000, 2, 2, 2 \\rangle$. (d) Rantai tiga simpul tanpa label: $\\langle 1, \\langle 1, \\langle 0 \\rangle \\rangle \\rangle = \\langle 1, 108 \\rangle$, dengan subpohon bersandi $\\langle 1, 108 \\rangle$, $108$, dan $2$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Sangkima, Taman Nasional Kutai",
+        "body": "Di Sangkima, Taman Nasional Kutai, Kalimantan Timur, Aini, peneliti muda ekologi hutan, membangun Kelempiau, robot pemanjat untuk sensus anggrek epifit. Pak Arsyad, jagawana senior, melapor pohon lewat radio dengan pola sandi pohon: banyaknya dahan, laporan tiap dahan, lalu anggrek batang. Batang adalah akar, dahan yang tumbuh langsung dari batang adalah subpohon langsung, dan banyaknya rumpun anggrek adalah label.",
+        "formula": "\\begin{array}{l|l} \\text{batang} & \\text{akar} \\\\ \\text{dahan langsung} & \\text{subpohon langsung} \\\\ \\text{rumpun anggrek} & \\text{label} \\\\ \\text{“dua dahan”} & k = 2 \\\\ \\text{naik satu tingkat} & h \\end{array}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Trees}\n\nSometimes it is useful to represent trees as natural numbers, just\nlike we can represent sequences by numbers and properties of and\noperations on them by primitive recursive relations and functions on\ntheir codes.  We'll use sequences and their codes to do this. A tree\ncan be either a single node (possibly with a label) or else a node\n(possibly with a label) connected to a number of subtrees. The node is\ncalled the \\emph{root} of the tree, and the subtrees it is connected\nto are called its \\emph{immediate subtrees}.\n\nWe code trees recursively as a sequence $\\tuple{k, d_1, \\dots, d_k}$,\nwhere $k$ is the number of immediate subtrees and $d_1$, \\dots,~$d_k$\nthe codes of the immediate subtrees. If the nodes have labels, they\ncan be included after the immediate subtrees. So a tree consisting\njust of a single node with label~$l$ would be coded by $\\tuple{0,l}$,\nand a tree consisting of a root (labelled~$l_1$) connected to two\nsingle nodes (labelled $l_2$, $l_3$) would be coded by $\\tuple{2,\n  \\tuple{0, l_2}, \\tuple{0, l_3}, l_1}$.\n\n\\begin{prop}\n  \\ollabel{prop:subtreeseq}\n  The function $\\fn{SubtreeSeq}(t)$, which returns the code of a\n  sequence the elements of which are the codes of all subtrees of the\n  tree with code~$t$, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  First note that $\\fn{ISubtrees}(t) = \\fn{subseq}(t, 1, (t)_0)$ is\n  primitive recursive and returns the codes of the immediate subtrees\n  of a tree~$t$. Now we can define a helper function\n  $\\fn{hSubtreeSeq}(t,n)$ which computes the sequence of all subtrees\n  which are at most $n$ nodes removed from the root. The sequence of subtrees\n  of~$t$ which is $0$ nodes removed from the root---in other words,\n  begins at the root of~$t$---is the sequence consisting just\n  of~$t$. To obtain a sequence of all subtrees of~$t$ which are at most\n  $n+1$ nodes removed from the root, we concatenate the sequence for~$n$\n  with a sequence consisting of all immediate subtrees of its\n  !!{element}s. To get a list of all these, note that if $f(x)$ is a primitive recursive function\n  returning codes of sequences, then $g_f(s, k) = f((s)_0) \\concat\n  \\dots \\concat f((s)_k)$ is also primitive recursive:\n    \\begin{align*}\n      g(s, 0) & = f((s)_0)\\\\\n      g(s, k+1) & = g(s, k) \\concat f((s)_{k+1})\n    \\end{align*}\n    For instance, if $s$ is a sequence of trees, then\n    $h(s) = g_{\\fn{ISubtrees}}(s, \\len{s})$ gives the sequence of the\n    immediate subtrees of the elements of~$s$. We can use it to define\n    $\\fn{hSubtreeSeq}$ by\n    \\begin{align*}\n      \\fn{hSubtreeSeq}(t, 0) & = \\tuple{t} \\\\\n      \\fn{hSubtreeSeq}(t, n+1) & = \\fn{hSubtreeSeq}(t, n) \\concat\n      h(\\fn{hSubtreeSeq}(t, n)).\n    \\end{align*}\n    The maximum level of subtrees in a tree coded by~$t$, i.e., the\n    maximum distance between the root and a leaf node, is bounded by\n    the code~$t$. So a sequence of codes of all subtrees of the tree\n    coded by~$t$ is given by $\\fn{hSubtreeSeq}(t, t)$.\n\\end{proof}\n\n\\begin{prob}\n  The definition of $\\fn{hSubtreeSeq}$ in the proof of\n  \\olref[cmp][rec][tre]{prop:subtreeseq} in general includes\n  repetitions. Give an alternative definition which guarantees that\n  the code of a subtree occurs only once in the resulting list.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Trees as Numbers",
+        "text": "Trees can be represented by natural numbers, just as sequences are, with properties and operations on them given by primitive recursive relations and functions on their codes. A tree is a single node or a node connected to immediate subtrees."
+      },
+      {
+        "heading": "Coding Trees Recursively",
+        "text": "A tree is coded as the sequence of the number of its immediate subtrees followed by their codes, with labels, if any, after the subtrees.",
+        "formula": "\\langle k, d_1, \\dots, d_k \\rangle, \\quad \\langle 2, \\langle 0, l_2 \\rangle, \\langle 0, l_3 \\rangle, l_1 \\rangle"
+      },
+      {
+        "heading": "All Subtrees Are Primitive Recursive",
+        "text": "The function returning the code of the sequence of codes of all subtrees of a tree is primitive recursive.",
+        "formula": "\\mathrm{SubtreeSeq}(t)"
+      },
+      {
+        "heading": "Level by Level, Bounded by the Code",
+        "text": "Immediate subtrees are cut out with subseq; subtrees are collected level by level with a helper defined by primitive recursion, and since the depth of a tree is bounded by its code, the code itself is enough levels.",
+        "formula": "\\mathrm{SubtreeSeq}(t) = \\mathrm{hSubtreeSeq}(t, t)"
+      },
+      {
+        "heading": "A Problem About Repetitions",
+        "text": "As a problem, give an alternative definition of the helper that guarantees each subtree code occurs only once."
+      }
+    ]
+  }
+}

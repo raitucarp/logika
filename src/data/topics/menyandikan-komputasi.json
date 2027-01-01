@@ -1,0 +1,1501 @@
+{
+  "sectionId": "cmp-thy-cod",
+  "slug": "menyandikan-komputasi",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Seutas Tali, Satu Bilangan",
+  "originalTitle": "Coding Computations",
+  "texPath": "content/computability/computability-theory/coding-computations.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/coding-computations.tex",
+  "concepts": [
+    {
+      "id": "cod-why",
+      "kind": "Penjelasan",
+      "label": "Teori yang Tak Bergantung pada Mesin",
+      "formula": "\\text{mesin Turing}, \\quad \\text{fungsi rekursif}, \\quad \\text{program} \\;\\;\\leadsto\\;\\; \\text{empat kemampuan yang sama}",
+      "summary": "Ada banyak model komputasi: mesin Turing, fungsi rekursif, program dalam bahasa pemrograman. Bab Teori Komputabilitas ingin membuktikan hasil-hasil tentang apa yang bisa dihitung tanpa terikat pada salah satunya. Bagian ini menunjukkan kuncinya: setiap model punya empat kemampuan yang sama, dan keempatnya bisa diterjemahkan ke bilangan.",
+      "connectionNote": "Di Teluk Laikang, koperasi rumput laut ingin satu aturan pembayaran yang berlaku untuk robot Inna di tali bentang maupun robot Ical di rakit bambu."
+    },
+    {
+      "id": "cod-partial",
+      "kind": "Definisi",
+      "label": "Terhitung Parsial dan Terhitung",
+      "formula": "f \\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}, \\qquad f(x) \\downarrow, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)",
+      "summary": "Fungsi $f \\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila ia bisa dihitung dalam suatu model komputasi; bila juga total, ia disebut terhitung. $f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, $f(x) \\uparrow$ berarti tidak, dan $f(x) \\simeq g(x)$ berarti keduanya sama-sama tak terdefinisi atau sama-sama terdefinisi dengan nilai sama.",
+      "connectionNote": "Pekerjaan robot yang selesai memberi hasil; pekerjaan yang tak pernah selesai tidak memberi apa-apa."
+    },
+    {
+      "id": "cod-four",
+      "kind": "Penjelasan",
+      "label": "Empat Kemampuan Setiap Model",
+      "formula": "\\text{(1) definisi} \\quad \\text{(2) rekaman} \\quad \\text{(3) uji rekaman} \\quad \\text{(4) ambil nilai}",
+      "summary": "Dalam setiap model komputasi kita bisa (1) menjabarkan definisi fungsi terhitung secara sistematis, (2) menjabarkan rekaman lengkap komputasinya pada sebuah masukan, (3) menguji apakah sebuah calon rekaman sungguh rekaman komputasi definisi itu pada masukan itu, dan (4) mengambil nilai fungsi dari rekaman lengkap.",
+      "connectionNote": "Kartu kerja robot, rekaman tiap langkah, daftar periksa Kak Rahma, dan hitungan ikatan di tali pada akhir pekerjaan."
+    },
+    {
+      "id": "cod-config",
+      "kind": "Definisi",
+      "label": "Konfigurasi Mesin Turing",
+      "formula": "\\text{konfigurasi} = (\\text{keadaan}, \\; \\text{isi pita}, \\; \\text{posisi kepala})",
+      "summary": "Naskah mencontohkan mesin Turing: pada setiap langkah, mesin dijabarkan oleh konfigurasinya, yaitu keadaan mesin, isi pita, dan posisi kepala. Komputasi utuhnya dijabarkan oleh barisan konfigurasi dari langkah pertama sampai langkah terakhir.",
+      "connectionNote": "Potret Si Bentang: warna lampu mode di haluan, isi tali bentang, dan titik ikat tempat ia berada."
+    },
+    {
+      "id": "cod-robot",
+      "kind": "Contoh",
+      "label": "Si Bentang, Mesin Tali",
+      "formula": "\\langle q, a, q', b, m \\rangle: \\quad \\text{mode } q \\text{ membaca } a \\;\\Rightarrow\\; \\text{tulis } b, \\text{ gerak } m, \\text{ mode } q'",
+      "summary": "Pengayaan: model mainan yang mirip mesin Turing. Tali punya titik ikat $0, 1, 2, \\dots$ yang masing-masing berisi $0$ (kosong) atau $1$ (ikatan bibit). Robot punya mode, membaca satu titik, lalu mengikuti instruksi $\\langle q, a, q', b, m \\rangle$ dengan $m = 0$ mundur, $1$ diam, $2$ maju. Ia berhenti bila tak ada instruksi untuk mode dan isi titik saat itu.",
+      "connectionNote": "Robot perahu Si Bentang menyusuri tali bentang di Teluk Laikang, mengikat atau melepas bibit titik demi titik."
+    },
+    {
+      "id": "cod-run",
+      "kind": "Contoh",
+      "label": "Program Tambah Satu",
+      "formula": "(0, 0, \\mathtt{11}) \\to (0, 1, \\mathtt{11}) \\to (0, 2, \\mathtt{110}) \\to (1, 2, \\mathtt{111})",
+      "summary": "Program dua instruksi $\\langle 0, 1, 0, 1, 2 \\rangle$ dan $\\langle 0, 0, 1, 1, 1 \\rangle$: selama membaca ikatan, maju; begitu bertemu titik kosong, ikat satu bibit lalu pindah ke mode $1$, yang tak punya instruksi. Pada masukan $2$ (dua ikatan), komputasinya punya empat konfigurasi dan berakhir dengan tiga ikatan: program ini menghitung $\\mathrm{succ}$.",
+      "connectionNote": "Pekerjaan paling sering di koperasi: menambah satu ikatan di ujung deretan yang sudah ada."
+    },
+    {
+      "id": "cod-record",
+      "kind": "Definisi",
+      "label": "Rekaman Lengkap Komputasi",
+      "formula": "c_0, \\; c_1, \\; \\dots, \\; c_n \\qquad (c_0 \\text{ awal}, \\; c_{i+1} \\text{ hasil satu langkah dari } c_i, \\; c_n \\text{ berhenti})",
+      "summary": "Rekaman lengkap komputasi definisi $e$ pada masukan $x$ adalah barisan konfigurasi yang dimulai dari konfigurasi awal untuk $x$, setiap konfigurasinya diperoleh dari yang sebelumnya oleh satu langkah menurut $e$, dan berakhir di konfigurasi berhenti. Rekaman seperti itu hanya ada bila komputasinya berhenti.",
+      "connectionNote": "Rangkaian potret dari Si Bentang mulai bekerja sampai lampu modenya padam."
+    },
+    {
+      "id": "cod-seq",
+      "kind": "Penjelasan",
+      "label": "Sandi Barisan, Alat yang Sudah Ada",
+      "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdots p_k^{a_k+1}, \\qquad \\mathrm{len}(s), \\quad (s)_i",
+      "summary": "Dari topik Barisan Rekursif: barisan berhingga bilangan disandikan dengan pangkat bilangan prima, misalnya $\\langle 1, 1 \\rangle = 2^2 \\cdot 3^2 = 36$. Panjang $\\mathrm{len}(s)$ dan unsur ke-$i$, $(s)_i$, bisa dibaca kembali dari sandinya, dan keduanya rekursif primitif. Karena sandi barisan juga bilangan, barisan berisi barisan bisa disandikan berlapis.",
+      "connectionNote": "Inna memakai cara yang sama untuk potret, untuk rekaman, dan untuk kartu kerja."
+    },
+    {
+      "id": "cod-code-config",
+      "kind": "Contoh",
+      "label": "Satu Konfigurasi, Satu Bilangan",
+      "formula": "\\langle 0, 0, \\langle 1, 1 \\rangle \\rangle = \\langle 0, 0, 36 \\rangle = 2^1 \\cdot 3^1 \\cdot 5^{37} = 436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750",
+      "summary": "Konfigurasi $(q, h, t)$ disandikan sebagai $\\langle q, h, \\langle t_0, \\dots, t_{L-1} \\rangle \\rangle$. Konfigurasi awal untuk masukan $2$ menjadi bilangan 27 angka. Untuk masukan $0$, konfigurasi awalnya $\\langle 0, 0, \\langle 0 \\rangle \\rangle = 750$ dan konfigurasi akhirnya $\\langle 1, 0, \\langle 1 \\rangle \\rangle = 37\\,500$.",
+      "connectionNote": "Potret pertama Si Bentang di tali berisi dua ikatan menjadi satu bilangan panjang di buku koperasi."
+    },
+    {
+      "id": "cod-code-record",
+      "kind": "Contoh",
+      "label": "Satu Rekaman, Satu Bilangan",
+      "formula": "s = \\langle 750, \\; 37\\,500 \\rangle = 2^{751} \\cdot 3^{37\\,501}",
+      "summary": "Rekaman lengkap juga barisan, jadi ia disandikan oleh satu bilangan $s = \\langle c_0, \\dots, c_n \\rangle$ dengan setiap $c_i$ sandi konfigurasi. Untuk program Tambah Satu pada masukan $0$, sandi rekamannya punya 18.119 angka. Bilangannya raksasa, tetapi tetap satu bilangan asli, dan seluruh rekaman bisa dibaca kembali darinya.",
+      "connectionNote": "Ical tertawa karena bilangannya lebih panjang daripada talinya; Inna menjawab, panjang tak apa, yang penting satu."
+    },
+    {
+      "id": "cod-index",
+      "kind": "Definisi",
+      "label": "Indeks: Nomor Sebuah Definisi",
+      "formula": "e = \\langle \\langle 0, 1, 0, 1, 2 \\rangle, \\langle 0, 0, 1, 1, 1 \\rangle \\rangle = \\langle 5\\,869\\,710, \\; 889\\,350 \\rangle = 2^{5\\,869\\,711} \\cdot 3^{889\\,351}",
+      "summary": "Dengan penyandian, setiap jabaran fungsi terhitung diberi sebuah indeks berupa bilangan, sedemikian rupa sehingga instruksinya bisa diperoleh kembali dari indeks itu secara terhitung. Untuk Si Bentang: setiap instruksi disandikan sebagai barisan lima bilangan, dan program sebagai barisan sandi instruksinya.",
+      "connectionNote": "Nomor kartu kerja yang wajib dicatat koperasi di samping nomor rekaman."
+    },
+    {
+      "id": "cod-recover",
+      "kind": "Proposisi",
+      "label": "Instruksi Terbaca Kembali dari Indeks",
+      "formula": "(e)_j = \\text{sandi instruksi ke-}j, \\qquad ((e)_j)_k = \\text{komponen ke-}k \\text{ instruksi itu}",
+      "summary": "Karena $\\mathrm{len}$ dan $(s)_i$ rekursif primitif, dari indeks $e$ kita bisa membaca banyaknya instruksi, setiap instruksi, dan setiap komponennya dengan fungsi rekursif primitif. Inilah syarat yang diminta naskah: indeks bukan sekadar nomor urut, tetapi nomor yang menyimpan instruksinya.",
+      "connectionNote": "Kak Rahma tidak menyimpan kartu kerja Inna; ia cukup menyimpan nomornya, karena isi kartu bisa dibaca dari nomor itu."
+    },
+    {
+      "id": "cod-T",
+      "kind": "Definisi",
+      "label": "Relasi Rekaman Sah",
+      "formula": "T(e, x, s) \\iff s \\text{ menyandikan rekaman komputasi fungsi berindeks } e \\text{ pada masukan } x",
+      "summary": "Relasi aritmetis \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ untuk masukan $x$\" berlaku tepat bila $s$ sandi barisan konfigurasi yang dimulai dari konfigurasi awal untuk $x$, setiap langkahnya sah menurut $e$, dan berakhir di konfigurasi berhenti. Di bagian berikutnya relasi ini disebut $T$.",
+      "connectionNote": "Daftar periksa Kak Rahma: awal benar, setiap langkah sah, akhir berhenti."
+    },
+    {
+      "id": "cod-U",
+      "kind": "Definisi",
+      "label": "Fungsi Keluaran",
+      "formula": "U(s) = \\text{nilai yang terbaca pada konfigurasi terakhir dalam rekaman bersandi } s",
+      "summary": "Fungsi \"keluaran barisan komputasi bersandi $s$\" mengambil nilai dari rekaman. Untuk mesin Turing, nilainya adalah isi pita pada langkah paling akhir. Untuk Si Bentang, kita sepakati nilainya banyaknya ikatan di tali pada konfigurasi terakhir. Bila $T(e, x, s)$ berlaku, $U(s)$ adalah nilai fungsi berindeks $e$ di $x$.",
+      "connectionNote": "Upah robot dihitung dari banyaknya ikatan pada potret terakhir."
+    },
+    {
+      "id": "cod-primrec",
+      "kind": "Proposisi",
+      "label": "Keduanya Rekursif Primitif",
+      "formula": "T(e, x, s) \\iff (s)_0 = \\mathrm{Awal}(x) \\;\\land\\; (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)\\, \\mathrm{Langkah}(e, (s)_i, (s)_{i+1}) \\;\\land\\; \\mathrm{Henti}(e, (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})",
+      "summary": "Naskah menyatakan relasi rekaman sah dan fungsi keluaran bukan hanya terhitung, tetapi rekursif primitif. Gagasannya: memeriksa rekaman yang sudah di tangan hanya butuh kuantor terbatas, karena banyaknya langkah dan besarnya setiap konfigurasi dibatasi oleh $s$ sendiri. Uraian di samping untuk Si Bentang adalah sketsa pengayaan; naskah tidak membuktikannya secara rinci.",
+      "connectionNote": "Kak Rahma tak pernah menunggu robot. Panjang daftar periksanya sudah ditentukan oleh rekaman yang ia pegang."
+    },
+    {
+      "id": "cod-halt",
+      "kind": "Penjelasan",
+      "label": "Hanya Komputasi yang Berhenti",
+      "formula": "f(x) \\downarrow \\iff \\exists s \\; T(e, x, s), \\qquad f(x) \\uparrow \\iff \\lnot \\exists s \\; T(e, x, s)",
+      "summary": "Naskah menegaskan bahwa pengujian itu berlaku untuk masukan yang padanya fungsi terdefinisi, yaitu komputasinya berhenti. Rekaman yang terpotong, yang konfigurasi terakhirnya masih punya langkah berikutnya, bukan rekaman lengkap. Bila komputasi tidak pernah berhenti, tidak ada bilangan $s$ yang lolos pemeriksaan.",
+      "connectionNote": "Malam baterai Si Bentang habis di tengah tali: rekamannya ditolak, karena tali yang belum selesai belum boleh dijemur."
+    },
+    {
+      "id": "cod-models",
+      "kind": "Penjelasan",
+      "label": "Model Lain, Empat Kemampuan yang Sama",
+      "formula": "\\text{pohon perhitungan} \\;(\\text{fungsi rekursif}), \\qquad \\text{potret memori} \\;(\\text{program}), \\qquad \\text{barisan konfigurasi} \\;(\\text{mesin Turing})",
+      "summary": "Untuk fungsi rekursif, definisi adalah notasi rekursif dan rekamannya dapat berupa pohon perhitungan, seperti di topik Bentuk Normal. Untuk program, rekamannya barisan potret memori dan nomor baris. Bentuk rekamannya berbeda-beda, tetapi keempat kemampuan selalu ada, dan itulah yang dipakai teori.",
+      "connectionNote": "Robot Ical, Si Rakit, bekerja dengan resep bersarang; rekamannya berbentuk pohon, bukan deretan potret, tetapi tetap bisa diberi nomor, diperiksa, dan dibaca."
+    },
+    {
+      "id": "cod-power",
+      "kind": "Penjelasan",
+      "label": "Fakta Mendasar yang Ampuh",
+      "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s))",
+      "summary": "Naskah menyebut fakta ini sangat ampuh: ia memungkinkan kita membuktikan hasil-hasil penting tentang komputabilitas terlepas dari model yang dipilih. Bagian-bagian berikutnya memakainya untuk teorema bentuk normal, teorema $s$-$m$-$n$, fungsi terhitung parsial universal, dan masalah penghentian.",
+      "connectionNote": "Aturan koperasi cukup ditulis sekali, karena setiap robot di teluk itu bisa diberi nomor, direkam, diperiksa, dan dibaca."
+    },
+    {
+      "id": "cod-latihan",
+      "kind": "Latihan",
+      "label": "Latihan Menyandikan",
+      "formula": "\\langle 0, 1, 0, 1, 2 \\rangle = 2^1 \\cdot 3^2 \\cdot 5^1 \\cdot 7^2 \\cdot 11^3 = 5\\,869\\,710",
+      "summary": "Hitung sandi instruksi $\\langle 0, 0, 0, 0, 2 \\rangle$. Tuliskan rekaman program Tambah Satu pada masukan $1$ sebagai barisan konfigurasi. Jelaskan mengapa $\\langle 750, 750 \\rangle$ bukan rekaman sah. Jawaban dan latihan lain ada di bagian Naskah Asli."
+    },
+    {
+      "id": "cod-laikang",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Teluk Laikang",
+      "summary": "Seluruh topik memakai satu latar: kebun rumput laut tali bentang di Teluk Laikang, Takalar, Sulawesi Selatan. Tali bentang dengan titik ikatnya menjadi pita; robot perahu Si Bentang menjadi mesin; kartu kerja menjadi definisi; rangkaian potret menjadi rekaman; daftar periksa koperasi menjadi relasi rekaman sah; hitungan ikatan terakhir menjadi fungsi keluaran.",
+      "connectionNote": "Daeng Rannu, nenek Inna, sudah empat puluh tahun mengikat bibit dan mengingat setiap tali dari ikatan pertama."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 02",
+    "headline": "Merekam Seluruh Jalannya Hitungan sebagai Satu Bilangan",
+    "subheadline": "Di Teluk Laikang, Takalar, koperasi rumput laut mulai membayar robot per pekerjaan, lalu menerima laporan palsu. Sejak itu Kak Rahma, bendahara koperasi, punya satu syarat: setiap pekerjaan harus datang dengan nomor kartu kerjanya dan rekaman lengkapnya, keduanya berupa satu bilangan. Topik ini mengubah syarat itu menjadi gagasan dasar teori komputabilitas. Sekarang kamu bisa menjabarkan komputasi sebuah mesin sebagai barisan konfigurasi, mengemas setiap konfigurasi, seluruh rekaman, dan seluruh program masing-masing menjadi satu bilangan, membaca kembali instruksi dari nomor programnya, memeriksa langkah demi langkah apakah sebuah bilangan sungguh rekaman sah sebuah program pada sebuah masukan, mengambil hasil hitungan dari rekaman itu, dan menjelaskan mengapa pemeriksaan itu cukup memakai alat rekursif primitif, apa pun model komputasinya.",
+    "heroImage": "/images/menyandikan-komputasi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Empat kemampuan",
+        "detail": "Dalam setiap model komputasi kita bisa menjabarkan definisi fungsi terhitung, menjabarkan rekaman lengkap komputasinya, menguji apakah sebuah calon rekaman sah, dan mengambil nilai fungsi dari rekaman itu."
+      },
+      {
+        "title": "Konfigurasi dan rekaman",
+        "detail": "Komputasi mesin Turing dijabarkan oleh barisan konfigurasi: keadaan mesin, isi pita, dan posisi kepala pada setiap langkah. Rekaman lengkap ada hanya bila komputasinya berhenti."
+      },
+      {
+        "title": "Indeks",
+        "detail": "Setiap jabaran fungsi terhitung diberi sebuah bilangan, indeksnya, sedemikian rupa sehingga instruksinya bisa diperoleh kembali dari indeks itu secara terhitung."
+      },
+      {
+        "title": "Rekaman menjadi bilangan",
+        "detail": "Dengan sandi barisan $\\langle a_0, \\dots, a_k \\rangle$, setiap konfigurasi menjadi bilangan, lalu seluruh barisan konfigurasi menjadi satu bilangan $s$. Bilangannya bisa raksasa, tetapi tetap satu bilangan asli."
+      },
+      {
+        "title": "Pemeriksa dan pembaca",
+        "detail": "Relasi \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ pada masukan $x$\" dan fungsi \"keluaran rekaman bersandi $s$\" terhitung, malah rekursif primitif: memeriksa rekaman yang sudah di tangan cukup dengan kuantor terbatas."
+      },
+      {
+        "title": "Terlepas dari model",
+        "detail": "Karena keempat kemampuan ada di setiap model, teorema-teorema bab ini bisa dibuktikan sekali saja dan berlaku untuk mesin Turing, fungsi rekursif, maupun program."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tali yang Diingat dari Ikatan Pertama",
+      "body": "Di Teluk Laikang, di pesisir selatan Takalar, Sulawesi Selatan, laut pada pagi hari tampak bergaris. Garis-garis itu adalah tali bentang: tali panjang yang direntangkan di antara patok dan jangkar, dengan botol plastik bekas sebagai pelampung. Di sepanjang tali, pada jarak yang hampir sama, diikatkan rumpun bibit rumput laut. Sekitar enam minggu kemudian, rumpun-rumpun itu sudah gemuk dan siap dipanen, lalu dijemur di para-para bambu sampai kering dan putih kekuningan.\nPara pengikat bibit, kebanyakan perempuan, bekerja di bawah naungan di tepi pantai. Ada yang sudah puluhan tahun melakukannya. Mereka tahu tali mana yang baru diikat, mana yang kemarin putus, mana yang ikatannya terlalu rapat. Sebuah tali, bagi mereka, bukan hanya benda. Ia punya riwayat: siapa yang mengikat, berapa rumpun, kapan, dan bagaimana hasilnya.\nBagian ini bertanya hal yang mirip tentang hitungan. Bisakah seluruh riwayat sebuah hitungan, dari langkah pertama sampai hasilnya, disimpan dengan rapi, diperiksa orang lain tanpa harus menonton ulang, dan dibaca hasilnya? Bisakah semua itu, bahkan, dikemas menjadi satu bilangan saja? Jawaban naskah: bisa, dalam model komputasi mana pun. Dan dari jawaban sederhana itu tumbuh hampir seluruh teori komputabilitas."
+    },
+    "quickDemo": {
+      "swapLabel": "Bandingkan: rekaman yang lengkap ↔ rekaman yang terpotong",
+      "initialTex": "\\langle (0, 0, \\mathtt{11}), \\; (0, 1, \\mathtt{11}), \\; (0, 2, \\mathtt{110}), \\; (1, 2, \\mathtt{111}) \\rangle \\qquad (\\text{lengkap: berakhir di mode } 1, \\text{ hasil } 3)",
+      "swappedTex": "\\langle (0, 0, \\mathtt{11}), \\; (0, 1, \\mathtt{11}), \\; (0, 2, \\mathtt{110}) \\rangle \\qquad (\\text{terpotong: mode } 0 \\text{ masih punya langkah, bukan rekaman sah})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Teluk Laikang",
+        "title": "Bengkel di Kolong Rumah Panggung",
+        "analogy": "Di Desa Laikang, di tepi teluk yang garis-garis tali bentangnya terlihat dari bukit, Inna yang berusia tujuh belas tahun membuka bengkel kecil di kolong rumah panggung neneknya. Di antara tiang-tiang kayu, karung bibit, dan jeriken solar, ia merakit Si Bentang: robot perahu sepanjang lengan, berlambung kayu bekas jolloro, berangka bambu, dengan dua roda kuningan yang menjepit tali bentang dan satu lengan pengikat dari kuningan. Di haluannya Inna mengukir perahu kecil yang membawa perahu yang lebih kecil lagi, lelucon untuk bengkel yang ia namai Bengkel Rekursif.\nSi Bentang bekerja malam hari, ketika para pengikat bibit sudah pulang. Ia menyusuri tali titik demi titik, mengikat bibit di titik yang kosong atau melepas rumpun yang busuk, menurut kartu kerja dari bilah bambu yang dipasang di punggungnya. Pagi harinya, koperasi membayar upahnya. Masalahnya mulai ketika koperasi bertanya: bagaimana kami tahu robotmu sungguh mengerjakan kartu itu?",
+        "explanation": "Ini bagian kedua bab Teori Komputabilitas. Bab sebelumnya, Fungsi Rekursif, membangun satu model komputasi secara rinci: fungsi rekursif primitif dari $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$, lalu fungsi rekursif parsial dengan pencarian tak terbatas $\\mu$. Di sana kita juga sudah melihat teorema bentuk normal Kleene untuk fungsi rekursif parsial.\nBab ini berganti sudut pandang. Ia ingin mempelajari apa yang bisa dan tak bisa dihitung tanpa terikat pada satu model tertentu, entah mesin Turing, fungsi rekursif, atau program dalam bahasa pemrograman. Bagian pendek ini meletakkan fondasinya. Naskahnya hanya berisi satu daftar empat kemampuan, dua paragraf tentang penyandian, dan satu kalimat tentang betapa ampuhnya fakta itu.\nKita akan membaca setiap kalimat itu pelan-pelan, dan supaya tidak hanya membayangkan, kita membangun satu model mainan yang mirip mesin Turing, robot tali Si Bentang, lalu mengerjakan keempat kemampuan itu sampai ke bilangan-bilangannya. Bagian yang berasal dari naskah dan bagian pengayaan akan selalu ditandai.",
+        "formula": "\\text{definisi} \\;\\mapsto\\; e \\in \\mathbb{N}, \\qquad \\text{rekaman komputasi} \\;\\mapsto\\; s \\in \\mathbb{N}, \\qquad T(e, x, s), \\;\\; U(s) \\;\\text{ rekursif primitif}",
+        "formulaCaption": "Peta bagian ini: definisi dan rekaman menjadi bilangan, lalu pemeriksaan dan pembacaan hasil menjadi fungsi bilangan yang sederhana.",
+        "image": "/images/menyandikan-komputasi/hero.webp",
+        "imageCaption": "Fajar di Teluk Laikang: garis-garis tali bentang berpelampung botol membentang di laut tenang, para-para bambu di tepi pantai, dan di bawah sebuah rumah panggung, robot perahu kecil Si Bentang dengan roda kuningan yang menjepit tali."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingatan · Terhitung Parsial",
+        "title": "Jadi, Macet, dan Sama-Sama",
+        "analogy": "Kak Rahma, bendahara koperasi, punya tiga cap untuk setiap laporan kerja. Cap panah ke bawah untuk pekerjaan yang selesai. Cap panah ke atas untuk pekerjaan yang tak pernah selesai, misalnya robot yang terus maju karena kartunya tak pernah menyuruh berhenti. Dan cap gelombang di atas garis sama dengan untuk dua cara kerja yang berujung sama: sama-sama selesai dengan hasil sama, atau sama-sama tak pernah selesai.",
+        "explanation": "Pendahuluan bab ini menetapkan istilah yang dipakai sampai akhir bab. Fungsi $f \\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila ia bisa dihitung dalam suatu model komputasi. Bila $f$ juga total, kita menyebutnya terhitung saja. Relasi $R$ disebut terhitung bila fungsi karakteristiknya $\\chi_R$ terhitung.\nUntuk fungsi parsial $f$ dan $g$: $f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$; $f(x) \\uparrow$ berarti sebaliknya; dan $f(x) \\simeq g(x)$ berarti $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan nilainya sama.\nSatu catatan istilah. Di topik ini, terhitung berarti dapat dihitung (computable). Jangan tertukar dengan terbilang (countable), yang berbicara tentang ukuran himpunan.",
+        "formula": "f(x) \\simeq g(x) \\iff \\bigl(f(x) \\uparrow \\text{ dan } g(x) \\uparrow\\bigr) \\text{ atau } \\bigl(f(x) \\downarrow, \\; g(x) \\downarrow, \\; f(x) = g(x)\\bigr)",
+        "formulaCaption": "Kesamaan untuk fungsi parsial: macet sama macet dihitung sama."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Gagasan · Banyak Model",
+        "title": "Dua Robot, Dua Cara Memberi Perintah",
+        "analogy": "Di Teluk Laikang bukan hanya Si Bentang yang bekerja. Ical, anak nelayan dari Galesong di utara Takalar, merakit Si Rakit untuk kebun yang memakai rakit bambu, bukan tali panjang. Si Rakit tidak membaca kartu berisi instruksi langkah demi langkah. Ia membaca resep bersarang: kerjakan petak ini dengan cara itu, yang di dalamnya memanggil cara lain, dan seterusnya. Kak Rahma pusing. Apakah ia harus menulis satu buku aturan untuk Si Bentang, satu lagi untuk Si Rakit, dan satu lagi untuk setiap robot baru yang kelak datang?",
+        "explanation": "Persoalan Kak Rahma adalah persoalan teori komputabilitas. Ada banyak model komputasi yang sudah diusulkan: mesin Turing, fungsi rekursif, kalkulus lambda, program dalam bahasa pemrograman. Semuanya ternyata menghitung fungsi-fungsi yang sama, tetapi cara memberi perintah dan cara bekerjanya sangat berbeda.\nBila setiap teorema tentang komputabilitas harus dibuktikan ulang untuk setiap model, teorinya akan berantakan. Kita ingin hasil yang terlepas dari model: dibuktikan sekali, berlaku untuk semua. Untuk itu kita perlu menemukan apa yang sama dari semua model itu.\nJawaban naskah adalah empat kemampuan yang dimiliki setiap model komputasi. Teori komputabilitas cukup bersandar pada keempatnya, tanpa peduli rinciannya.",
+        "formula": "\\text{mesin Turing} \\;\\;|\\;\\; \\text{fungsi rekursif} \\;\\;|\\;\\; \\text{program} \\quad \\longrightarrow \\quad \\text{empat kemampuan yang sama}",
+        "formulaCaption": "Yang berbeda adalah rinciannya; yang sama adalah empat kemampuan dasar."
+      },
+      {
+        "id": "sec-four",
+        "badge": "Naskah · Empat Kemampuan",
+        "title": "Kartu, Rekaman, Daftar Periksa, Hitungan Akhir",
+        "analogy": "Kak Rahma menulis empat syarat di papan tulis kecil koperasi. Satu: setiap pekerjaan punya kartu kerja yang tertulis rapi. Dua: setiap pekerjaan bisa direkam lengkap, dari langkah pertama sampai robot berhenti. Tiga: koperasi bisa memeriksa apakah sebuah rekaman sungguh rekaman kartu itu pada tali itu. Empat: dari rekaman yang sah, koperasi bisa membaca hasilnya. Robot mana pun yang memenuhi empat syarat ini boleh bekerja di Teluk Laikang.",
+        "explanation": "Naskah membuka bagian ini dengan daftar. Dalam setiap model komputasi, kita dapat:\n(1) Menjabarkan definisi fungsi-fungsi terhitung secara sistematis. Spesifikasi mesin Turing, definisi rekursif, atau program dalam bahasa pemrograman dapat dipandang sebagai definisi-definisi seperti itu.\n(2) Menjabarkan rekaman lengkap komputasi fungsi yang diberikan oleh sebuah definisi pada sebuah masukan. Misalnya, komputasi mesin Turing dapat dijabarkan oleh barisan konfigurasi (keadaan mesin, isi pita, dan posisi kepala) untuk setiap langkah komputasi.\n(3) Menguji apakah sesuatu yang diakui sebagai rekaman komputasi sungguh rekaman bagaimana fungsi terhitung dengan definisi tertentu akan dihitung pada masukan tertentu, yaitu masukan yang padanya fungsi itu terdefinisi, artinya komputasinya berhenti.\n(4) Mengambil, dari jabaran rekaman lengkap seperti itu, nilai fungsi pada masukan tersebut. Misalnya, isi pita pada langkah paling akhir sebuah komputasi mesin Turing yang berhenti adalah nilainya.\nPerhatikan bahwa butir (3) dan (4) bekerja pada rekaman yang sudah ada. Keduanya tidak menjalankan komputasi; keduanya membaca.",
+        "formula": "\\underbrace{\\text{definisi}}_{(1)} \\quad \\underbrace{\\text{rekaman lengkap}}_{(2)} \\quad \\underbrace{\\text{uji rekaman}}_{(3)} \\quad \\underbrace{\\text{ambil nilai}}_{(4)}",
+        "formulaCaption": "Empat kemampuan dari naskah. Butir (3) dan (4) hanya membaca rekaman, tidak menjalankan ulang komputasi."
+      },
+      {
+        "id": "sec-machine",
+        "badge": "Pengayaan · Mesin Tali",
+        "title": "Tali sebagai Pita, Robot sebagai Kepala",
+        "analogy": "Tali bentang Si Bentang punya titik ikat bernomor 0, 1, 2, dan seterusnya, dari patok di pantai ke arah laut. Setiap titik ikat kosong atau berisi satu rumpun bibit. Si Bentang selalu berada di satu titik, dan lampu kecil di haluannya menyala dengan warna yang menunjukkan modenya: hijau untuk mode 0, jingga untuk mode 1, dan seterusnya.\nKartu kerjanya berisi baris-baris seperti ini: bila lampumu hijau dan titikmu berisi ikatan, biarkan ikatan itu, maju satu titik, tetap hijau. Si Bentang membaca titiknya, mencari baris yang cocok, mengerjakannya, lalu mengulang. Bila tak ada baris yang cocok, ia berhenti dan lampunya diam.",
+        "explanation": "Naskah memakai mesin Turing sebagai contoh. Definisi resmi mesin Turing ada di bagian Mesin Turing nanti; di sini kita cukup memakai model mainan yang mirip, yang kita sepakati sendiri. Ini pengayaan, bukan isi naskah.\nPita adalah tali dengan titik $0, 1, 2, \\dots$, masing-masing berisi simbol $0$ (kosong) atau $1$ (ikatan). Robot punya mode $q \\in \\{0, 1, 2, \\dots\\}$ dan berada di satu titik $h$. Sebuah instruksi adalah lima bilangan $\\langle q, a, q', b, m \\rangle$: bila mode $q$ dan simbol yang dibaca $a$, tulis $b$ di titik itu, bergerak menurut $m$ ($0$ mundur satu titik, $1$ diam, $2$ maju satu titik), lalu pindah ke mode $q'$. Bila robot di titik $0$ disuruh mundur, ia diam.\nKesepakatan masukan dan keluaran: masukan $x$ ditulis sebagai $x$ ikatan di titik $0, \\dots, x-1$, robot mulai di titik $0$ dengan mode $0$. Robot berhenti bila tak ada instruksi yang cocok dengan mode dan simbol saat itu. Keluarannya banyaknya ikatan di tali saat berhenti. Bila sebuah program memuat dua instruksi untuk pasangan mode dan simbol yang sama, yang dipakai yang pertama.",
+        "formula": "\\langle q, a, q', b, m \\rangle: \\quad (\\text{mode } q, \\text{ membaca } a) \\;\\Longrightarrow\\; (\\text{tulis } b, \\; \\text{gerak } m, \\; \\text{mode } q'), \\qquad m \\in \\{0 = \\text{mundur}, \\; 1 = \\text{diam}, \\; 2 = \\text{maju}\\}",
+        "formulaCaption": "Instruksi mesin tali, kesepakatan kita sendiri untuk topik ini.",
+        "image": "/images/menyandikan-komputasi/section-tali.webp",
+        "imageCaption": "Si Bentang di tali bentang pada senja: dua roda kuningan menjepit tali, lengan pengikat terjulur ke sebuah titik ikat kosong, lampu mode menyala di haluan, dan deretan botol pelampung memanjang ke laut."
+      },
+      {
+        "id": "sec-config",
+        "badge": "Naskah · Konfigurasi",
+        "title": "Potret Tiga Hal",
+        "analogy": "Inna memasang kamera kecil di tiang bambu di ujung tali. Setiap kali Si Bentang menyelesaikan satu baris kartunya, kamera mengambil satu potret. Ia sadar bahwa satu potret saja sudah cukup untuk melanjutkan pekerjaan dari situ: warna lampu, isi tali, dan titik tempat robot berada. Tak perlu tahu apa yang terjadi sebelumnya. Tiga hal itu memuat seluruh keadaan.",
+        "explanation": "Naskah menyebut tiga komponen konfigurasi mesin Turing: keadaan mesin, isi pita, dan posisi kepala. Untuk mesin tali kita, sebuah konfigurasi adalah tripel $(q, h, t)$ dengan $q$ mode, $h$ titik tempat robot berada, dan $t = t_0 t_1 \\dots t_{L-1}$ isi tali yang ditulis sebagai deret simbol.\nTali sebenarnya panjang, tetapi pada setiap saat hanya berhingga banyak titik yang berisi ikatan. Kita sepakati $t$ mencatat titik $0$ sampai titik terjauh yang berisi ikatan atau yang sedang ditempati robot, mana yang lebih jauh. Titik-titik sesudahnya pasti kosong, jadi tak perlu ditulis.\nInilah kekuatan konfigurasi: ia memuat semua yang dibutuhkan untuk menentukan langkah berikutnya. Dari $(q, h, t)$ kita tahu simbol yang dibaca, yaitu $t_h$, lalu mencari instruksi untuk $(q, t_h)$ dan menghitung konfigurasi sesudahnya.",
+        "formula": "c = (q, h, t), \\qquad \\text{simbol yang dibaca} = t_h, \\qquad L = \\text{panjang catatan tali}",
+        "formulaCaption": "Konfigurasi: mode, posisi, dan isi tali. Simbol yang dibaca ditentukan oleh posisi."
+      },
+      {
+        "id": "sec-run",
+        "badge": "Contoh · Program Tambah Satu",
+        "title": "Empat Potret untuk Dua Ikatan",
+        "analogy": "Pekerjaan yang paling sering diminta koperasi adalah menambah satu ikatan di ujung deretan. Kartunya hanya dua baris. Baris pertama: lampu hijau, titik berisi ikatan, biarkan, maju, tetap hijau. Baris kedua: lampu hijau, titik kosong, ikat satu bibit, diam, lampu jingga. Tak ada baris untuk lampu jingga, jadi begitu jingga, Si Bentang berhenti. Malam itu Inna mencobanya di tali yang berisi dua ikatan, dan kamera di tiang bambu mengambil empat potret.",
+        "explanation": "Program Tambah Satu terdiri atas dua instruksi: $\\langle 0, 1, 0, 1, 2 \\rangle$ dan $\\langle 0, 0, 1, 1, 1 \\rangle$. Pada masukan $x = 2$, tali awalnya $\\mathtt{11}$ dan robot di titik $0$ dengan mode $0$.\nKonfigurasi $c_0 = (0, 0, \\mathtt{11})$: membaca $1$, instruksi pertama berlaku, robot maju. $c_1 = (0, 1, \\mathtt{11})$: membaca $1$ lagi, maju lagi. $c_2 = (0, 2, \\mathtt{110})$: robot kini di titik $2$ yang kosong, jadi catatan tali diperpanjang dengan $0$; membaca $0$, instruksi kedua berlaku: ikat, diam, pindah ke mode $1$. $c_3 = (1, 2, \\mathtt{111})$: tak ada instruksi untuk mode $1$, robot berhenti.\nAda tiga ikatan di tali saat berhenti, jadi keluarannya $3 = \\mathrm{succ}(2)$. Dengan cara yang sama, pada masukan $x$ robot maju $x$ kali, lalu mengikat satu bibit, dan berhenti dengan $x + 1$ ikatan. Program ini menghitung fungsi $\\mathrm{succ}$.",
+        "formula": "c_0 = (0, 0, \\mathtt{11}) \\;\\to\\; c_1 = (0, 1, \\mathtt{11}) \\;\\to\\; c_2 = (0, 2, \\mathtt{110}) \\;\\to\\; c_3 = (1, 2, \\mathtt{111}) \\qquad \\text{keluaran } 3",
+        "formulaCaption": "Rekaman lengkap program Tambah Satu pada masukan 2: empat konfigurasi, yang terakhir berhenti."
+      },
+      {
+        "id": "sec-record",
+        "badge": "Naskah · Rekaman Lengkap",
+        "title": "Rangkaian Potret dari Awal sampai Lampu Diam",
+        "analogy": "Pagi harinya Inna menjajarkan empat potret itu di atas para-para, di antara rumput laut yang sedang dijemur. Neneknya, Daeng Rannu, mengamati dari bangku bambu. Dari potret pertama ke potret kedua, robot maju satu titik. Dari kedua ke ketiga, maju lagi. Dari ketiga ke keempat, satu ikatan baru muncul dan lampunya berganti jingga. Daeng Rannu mengangguk pelan. Ia biasa mengingat tali dengan cara serupa: bukan hanya hasil akhirnya, tetapi urutan tangannya bekerja.",
+        "explanation": "Butir (2) naskah: rekaman lengkap komputasi adalah barisan konfigurasi pada setiap langkah. Untuk mesin tali, rekaman lengkap komputasi program $e$ pada masukan $x$ adalah barisan $c_0, c_1, \\dots, c_n$ yang memenuhi tiga syarat.\nPertama, $c_0$ adalah konfigurasi awal untuk $x$. Kedua, untuk setiap $i < n$, konfigurasi $c_{i+1}$ diperoleh dari $c_i$ dengan satu langkah menurut instruksi $e$ yang berlaku. Ketiga, $c_n$ konfigurasi berhenti: tak ada instruksi $e$ yang berlaku padanya.\nRekaman seperti itu berhingga, karena komputasinya berhenti sesudah $n$ langkah. Bila komputasinya tak pernah berhenti, barisan konfigurasinya tak berujung, dan tidak ada rekaman lengkap. Itulah sebabnya butir (3) naskah menyebut secara khusus masukan yang padanya fungsi terdefinisi.",
+        "formula": "c_0 = \\mathrm{Awal}(x), \\qquad c_i \\xrightarrow{\\;e\\;} c_{i+1} \\;\\; (i < n), \\qquad c_n \\text{ berhenti}",
+        "formulaCaption": "Tiga syarat rekaman lengkap: awal yang benar, setiap langkah sah, akhir yang berhenti.",
+        "image": "/images/menyandikan-komputasi/section-rekaman.webp",
+        "imageCaption": "Empat lempeng potret dijajarkan di atas para-para bambu di antara rumput laut yang dijemur, Inna berjongkok membandingkan dua lempeng, dan Daeng Rannu mengamati dari bangku bambu."
+      },
+      {
+        "id": "sec-seq",
+        "badge": "Ingatan · Sandi Barisan",
+        "title": "Barisan yang Dikemas Bilangan Prima",
+        "analogy": "Inna ingat modul sekolahnya tentang cara menyimpan sederet bilangan dalam satu bilangan. Bilangan pertama menjadi pangkat dari 2, bilangan kedua pangkat dari 3, bilangan ketiga pangkat dari 5, dan seterusnya, masing-masing ditambah satu supaya angka nol tidak hilang. Karena setiap bilangan asli hanya bisa diuraikan atas bilangan prima dengan satu cara, deretnya selalu bisa dibaca kembali.",
+        "explanation": "Dari topik Barisan Rekursif: barisan $\\langle a_0, a_1, \\dots, a_k \\rangle$ disandikan sebagai $p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdots p_k^{a_k+1}$, dengan $p_i$ bilangan prima ke-$i$ ($p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya). Barisan kosong $\\Lambda$ disandikan $0$.\nTeorema dasar aritmetika menjamin sandi ini bisa dibaca kembali. Fungsi panjang $\\mathrm{len}(s)$, fungsi unsur $(s)_i$, dan fungsi $\\mathrm{append}(s, a)$ semuanya rekursif primitif, begitu pula pengecekan apakah sebuah bilangan merupakan sandi barisan.\nContoh: $\\langle 1, 1 \\rangle = 2^2 \\cdot 3^2 = 36$, $\\langle 1, 1, 0 \\rangle = 2^2 \\cdot 3^2 \\cdot 5^1 = 180$, dan $\\langle 1, 1, 1 \\rangle = 2^2 \\cdot 3^2 \\cdot 5^2 = 900$. Karena sandi barisan juga bilangan asli, ia boleh menjadi unsur barisan lain. Sandi berlapis seperti itu akan kita pakai terus.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}, \\qquad \\langle 1, 1 \\rangle = 36, \\quad \\langle 1, 1, 0 \\rangle = 180, \\quad \\langle 1, 1, 1 \\rangle = 900",
+        "formulaCaption": "Sandi barisan dengan pangkat prima: isi tali Si Bentang langsung menjadi bilangan."
+      },
+      {
+        "id": "sec-code-config",
+        "badge": "Contoh · Menyandikan Konfigurasi",
+        "title": "Satu Potret, Dua Puluh Tujuh Angka",
+        "analogy": "Inna mencoba potret pertama. Lampu hijau berarti mode 0, robot di titik 0, tali berisi dua ikatan. Isi tali menjadi 36. Potretnya menjadi barisan tiga bilangan: 0, 0, dan 36. Ia menghitung dengan kalkulator di ponselnya, dan layar penuh angka: dua puluh tujuh digit. Ical, yang ikut menonton dari ambang kolong, bersiul. Satu potret saja sudah sepanjang nomor rekening.",
+        "explanation": "Konfigurasi $(q, h, t)$ dengan $t = t_0 \\dots t_{L-1}$ kita sandikan sebagai sandi barisan berlapis $\\langle q, h, \\langle t_0, \\dots, t_{L-1} \\rangle \\rangle$. Ini pengayaan dengan kesepakatan kita sendiri; naskah tidak menetapkan cara tertentu.\nKonfigurasi awal untuk masukan $2$: $\\langle 0, 0, \\langle 1, 1 \\rangle \\rangle = \\langle 0, 0, 36 \\rangle = 2^{0+1} \\cdot 3^{0+1} \\cdot 5^{36+1} = 2 \\cdot 3 \\cdot 5^{37}$, yaitu $436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750$. Konfigurasi berikutnya, $\\langle 0, 1, 36 \\rangle = 2 \\cdot 3^2 \\cdot 5^{37}$, punya 28 angka; $\\langle 1, 2, 900 \\rangle = 2^2 \\cdot 3^3 \\cdot 5^{901}$ punya 632 angka.\nUntuk masukan $0$ bilangannya jauh lebih kecil. Tali hanya mencatat titik $0$ yang kosong, $\\langle 0 \\rangle = 2$, sehingga konfigurasi awalnya $\\langle 0, 0, 2 \\rangle = 2 \\cdot 3 \\cdot 5^3 = 750$. Robot langsung mengikat dan pindah ke mode $1$: $\\langle 1, 0, \\langle 1 \\rangle \\rangle = \\langle 1, 0, 4 \\rangle = 2^2 \\cdot 3 \\cdot 5^5 = 37\\,500$.",
+        "formula": "\\langle 0, 0, 36 \\rangle = 2 \\cdot 3 \\cdot 5^{37} = 436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750, \\qquad \\langle 0, 0, 2 \\rangle = 750, \\qquad \\langle 1, 0, 4 \\rangle = 37\\,500",
+        "formulaCaption": "Tiga konfigurasi sebagai bilangan. Ukurannya cepat membengkak, tetapi setiap potret tetap satu bilangan asli."
+      },
+      {
+        "id": "sec-code-record",
+        "badge": "Naskah · Rekaman sebagai Bilangan",
+        "title": "Seluruh Malam dalam Satu Bilangan",
+        "analogy": "Kalau satu potret sudah satu bilangan, seluruh rangkaian potret tinggal dikemas sekali lagi dengan cara yang sama. Inna menuliskannya untuk pekerjaan paling kecil, tali kosong yang diberi satu ikatan. Hasilnya dua potret, 750 dan 37.500, lalu dikemas menjadi 2 pangkat 751 dikali 3 pangkat 37.501. Ponselnya menyerah. Inna menulis bentuk pangkatnya saja di buku koperasi. Ical tertawa: bilangannya lebih panjang daripada talinya. Inna menjawab: panjang tak apa, yang penting satu.",
+        "explanation": "Naskah: rekaman lengkap sebuah komputasi juga bisa disandikan oleh satu bilangan. Untuk mesin tali, rekaman $c_0, \\dots, c_n$ disandikan sebagai $s = \\langle \\#c_0, \\dots, \\#c_n \\rangle$, dengan $\\#c_i$ sandi konfigurasi ke-$i$.\nUntuk program Tambah Satu pada masukan $0$: $s = \\langle 750, 37\\,500 \\rangle = 2^{751} \\cdot 3^{37\\,501}$. Bilangan ini punya 18.119 angka, cukup untuk memenuhi beberapa halaman buku. Untuk masukan $2$, sandinya jauh lebih besar lagi, karena pangkatnya sendiri bilangan ratusan angka.\nUkuran itu tidak menjadi masalah bagi teori. Yang penting ada tiga hal: setiap rekaman berhingga mendapat satu bilangan asli; dua rekaman berbeda mendapat bilangan berbeda; dan dari bilangannya, setiap konfigurasi dan setiap komponennya bisa dibaca kembali dengan fungsi rekursif primitif seperti $\\mathrm{len}$ dan $(s)_i$.",
+        "formula": "s = \\langle \\#c_0, \\dots, \\#c_n \\rangle, \\qquad \\langle 750, 37\\,500 \\rangle = 2^{751} \\cdot 3^{37\\,501} \\;\\; (18\\,119 \\text{ angka})",
+        "formulaCaption": "Rekaman lengkap menjadi satu bilangan: sandi barisan dari sandi-sandi konfigurasi."
+      },
+      {
+        "id": "sec-index",
+        "badge": "Naskah · Indeks",
+        "title": "Nomor Kartu Kerja",
+        "analogy": "Kak Rahma juga meminta nomor kartu kerja. Inna menuliskan setiap baris kartu sebagai lima bilangan, mengemas setiap baris menjadi satu bilangan, lalu mengemas daftar barisnya menjadi satu bilangan lagi. Baris pertama kartu Tambah Satu menjadi 5.869.710, baris kedua 889.350, dan nomor kartunya 2 pangkat 5.869.711 dikali 3 pangkat 889.351. Kak Rahma tidak peduli besarnya. Yang ia minta hanya satu: dari nomor itu ia harus bisa membaca kembali isi kartunya sendiri.",
+        "explanation": "Naskah: dengan penyandian, kita dapat memberi setiap jabaran fungsi terhitung sebuah indeks berupa bilangan, sedemikian rupa sehingga instruksinya dapat diperoleh kembali dari indeks itu secara terhitung.\nUntuk mesin tali: instruksi $\\langle q, a, q', b, m \\rangle$ sudah berupa barisan lima bilangan, jadi sandinya sandi barisan biasa. Instruksi pertama Tambah Satu: $\\langle 0, 1, 0, 1, 2 \\rangle = 2^1 \\cdot 3^2 \\cdot 5^1 \\cdot 7^2 \\cdot 11^3 = 5\\,869\\,710$. Instruksi kedua: $\\langle 0, 0, 1, 1, 1 \\rangle = 2^1 \\cdot 3^1 \\cdot 5^2 \\cdot 7^2 \\cdot 11^2 = 889\\,350$.\nProgram adalah barisan instruksi, jadi indeksnya $e = \\langle 5\\,869\\,710, \\; 889\\,350 \\rangle = 2^{5\\,869\\,711} \\cdot 3^{889\\,351}$, bilangan dengan sekitar 2,19 juta angka. Dalam bab ini, bila $e$ indeks sebuah definisi, fungsi yang didefinisikannya akan ditulis $\\varphi_e$.",
+        "formula": "e = \\langle \\langle 0, 1, 0, 1, 2 \\rangle, \\; \\langle 0, 0, 1, 1, 1 \\rangle \\rangle = \\langle 5\\,869\\,710, \\; 889\\,350 \\rangle = 2^{5\\,869\\,711} \\cdot 3^{889\\,351}",
+        "formulaCaption": "Indeks program Tambah Satu: sandi barisan dari sandi-sandi instruksinya."
+      },
+      {
+        "id": "sec-recover",
+        "badge": "Naskah · Membaca Kembali",
+        "title": "Nomor yang Menyimpan Isinya",
+        "analogy": "Kak Rahma mengujinya sendiri. Dari nomor kartu, ia mencari berapa kali 2 membagi nomor itu, lalu berapa kali 3. Dari pangkat-pangkat itu ia mendapat 5.869.710 dan 889.350. Dari 5.869.710 ia mengurai lagi: 2 sekali, 3 dua kali, 5 sekali, 7 dua kali, 11 tiga kali. Dikurangi satu masing-masing: 0, 1, 0, 1, 2. Lampu hijau, membaca ikatan, tetap hijau, biarkan ikatan, maju. Kartu Inna muncul kembali utuh dari sebuah bilangan.",
+        "explanation": "Syarat \"instruksinya dapat diperoleh kembali secara terhitung\" adalah inti penyandian. Nomor urut biasa, misalnya kartu nomor 1, kartu nomor 2, tidak memenuhinya bila daftar kartunya tidak ikut disimpan. Indeks harus menyimpan isinya sendiri.\nUntuk mesin tali, syarat itu terpenuhi dengan fungsi rekursif primitif dari topik Barisan Rekursif. Banyaknya instruksi adalah $\\mathrm{len}(e)$. Sandi instruksi ke-$j$ adalah $(e)_j$. Komponen ke-$k$ instruksi itu adalah $((e)_j)_k$: mode asal untuk $k = 0$, simbol yang dibaca untuk $k = 1$, mode baru untuk $k = 2$, simbol yang ditulis untuk $k = 3$, dan gerak untuk $k = 4$.\nSatu kesepakatan tambahan membuat semuanya rapi: setiap bilangan asli kita anggap indeks sebuah program, walaupun programnya mungkin aneh, misalnya tanpa instruksi atau dengan instruksi yang tak pernah berlaku. Dengan begitu tak ada bilangan yang terbuang. Kesepakatan seperti ini lazim dalam teori komputabilitas, walaupun naskah bagian ini tidak menyebutnya.",
+        "formula": "(e)_0 = 5\\,869\\,710 = 2^1 \\cdot 3^2 \\cdot 5^1 \\cdot 7^2 \\cdot 11^3 \\;\\;\\leadsto\\;\\; \\langle 0, 1, 0, 1, 2 \\rangle, \\qquad ((e)_0)_4 = 2 \\;(\\text{maju})",
+        "formulaCaption": "Dari indeks ke instruksi: setiap komponen terbaca dengan fungsi rekursif primitif."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Naskah · Pemeriksa Rekaman",
+        "title": "Daftar Periksa Kak Rahma",
+        "analogy": "Kak Rahma tidak pernah turun ke laut untuk menonton robot. Ia duduk di meja koperasi dengan nomor kartu, panjang tali yang dilaporkan, dan nomor rekaman, lalu mengerjakan daftar periksanya.\nPertama, apakah potret pertama sungguh potret awal untuk tali itu? Kedua, untuk setiap dua potret berurutan, apakah yang kedua memang hasil satu baris kartu dari yang pertama? Ketiga, apakah potret terakhir adalah potret berhenti, yang tak punya baris kartu yang berlaku? Bila ketiganya ya, rekaman itu sah. Bila satu saja tidak, upahnya ditahan.",
+        "explanation": "Naskah: relasi aritmetis \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ untuk masukan $x$\" terhitung. Di bagian berikutnya, Teorema Bentuk Normal, relasi ini diberi nama $T(e, x, s)$, mengikuti Kleene.\nUntuk mesin tali, $T(e, x, s)$ berlaku tepat bila: $s$ sandi barisan dengan $\\mathrm{len}(s) \\ge 1$; $(s)_0 = \\mathrm{Awal}(x)$, sandi konfigurasi awal untuk $x$; untuk setiap $i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1$, berlaku $\\mathrm{Langkah}(e, (s)_i, (s)_{i+1})$, yaitu konfigurasi $(s)_{i+1}$ adalah hasil satu langkah dari $(s)_i$ menurut $e$; dan $\\mathrm{Henti}(e, (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})$, yaitu tak ada instruksi $e$ yang berlaku pada konfigurasi terakhir.\nPerhatikan bahwa daftar periksa ini tak pernah menjalankan robot. Ia hanya mencocokkan potret-potret yang sudah ada dengan kartunya. Banyaknya pasangan yang perlu dicocokkan sudah tertulis di $s$, yaitu $\\mathrm{len}(s) \\mathbin{\\dot{-}} 1$.",
+        "formula": "T(e, x, s) \\iff \\mathrm{len}(s) \\ge 1 \\;\\land\\; (s)_0 = \\mathrm{Awal}(x) \\;\\land\\; (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)\\, \\mathrm{Langkah}(e, (s)_i, (s)_{i+1}) \\;\\land\\; \\mathrm{Henti}(e, (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})",
+        "formulaCaption": "Relasi rekaman sah untuk mesin tali: awal benar, setiap langkah sah, akhir berhenti."
+      },
+      {
+        "id": "sec-check-trace",
+        "badge": "Contoh · Memeriksa Satu Rekaman",
+        "title": "750, Lalu 37.500",
+        "analogy": "Laporan pertama yang diperiksa Kak Rahma dengan cara baru adalah pekerjaan terkecil: tali kosong, kartu Tambah Satu, dan rekaman 2 pangkat 751 dikali 3 pangkat 37.501. Ia mengurai rekaman itu menjadi dua potret, 750 dan 37.500, lalu mengurai setiap potret. Tiga pertanyaan, tiga jawaban ya. Ia memberi cap panah ke bawah dan menulis upahnya: satu ikatan.",
+        "explanation": "Mari periksa $T(e, 0, s)$ untuk $e$ program Tambah Satu dan $s = \\langle 750, 37\\,500 \\rangle$. Panjang: $\\mathrm{len}(s) = 2 \\ge 1$.\nAwal: $(s)_0 = 750 = 2^1 \\cdot 3^1 \\cdot 5^3$, jadi konfigurasinya $\\langle 0, 0, 2 \\rangle$, dengan $2 = 2^1 = \\langle 0 \\rangle$. Artinya mode $0$, titik $0$, tali $\\mathtt{0}$: tepat konfigurasi awal untuk masukan $0$.\nLangkah: dari $(0, 0, \\mathtt{0})$ simbol yang dibaca $t_0 = 0$. Instruksi pertama yang cocok dengan $(0, 0)$ adalah $\\langle 0, 0, 1, 1, 1 \\rangle$: tulis $1$, diam, mode $1$. Hasilnya $(1, 0, \\mathtt{1})$, bersandi $\\langle 1, 0, \\langle 1 \\rangle \\rangle = \\langle 1, 0, 4 \\rangle = 37\\,500 = (s)_1$. Sah.\nHenti: konfigurasi terakhir bermode $1$, dan tak ada instruksi $e$ yang mode asalnya $1$. Berhenti. Ketiga syarat terpenuhi, jadi $T(e, 0, s)$ berlaku.\nBandingkan dengan $s' = \\langle 750, 750 \\rangle$. Awalnya benar, tetapi langkahnya tidak: dari $(0, 0, \\mathtt{0})$, satu langkah menurut $e$ menghasilkan $37\\,500$, bukan $750$. Maka $T(e, 0, s')$ tidak berlaku.",
+        "formula": "T(e, 0, \\langle 750, 37\\,500 \\rangle) \\text{ benar}, \\qquad T(e, 0, \\langle 750, 750 \\rangle) \\text{ salah}",
+        "formulaCaption": "Pemeriksaan sungguhan: urai, cocokkan, putuskan. Rekaman palsu gagal di langkah yang tak sesuai kartu."
+      },
+      {
+        "id": "sec-truncated",
+        "badge": "Jebakan · Rekaman Terpotong",
+        "title": "Tali yang Belum Selesai Belum Boleh Dijemur",
+        "analogy": "Suatu malam angin barat datang lebih awal, dan baterai Si Bentang habis di tengah tali. Rekaman di kameranya berhenti pada potret dengan lampu hijau, robot di titik ketujuh, dan kartunya jelas masih punya baris yang berlaku. Inna tetap menyerahkannya, berharap dibayar setengah. Kak Rahma menolak: syarat ketiga gagal. Inna kesal, tetapi Daeng Rannu hanya berkata, tali yang belum selesai belum boleh dijemur.",
+        "explanation": "Butir (3) naskah menyebut secara khusus masukan yang padanya fungsi terdefinisi, yaitu komputasinya berhenti. Syarat $\\mathrm{Henti}$ dalam $T$ adalah wujud kalimat itu.\nRekaman terpotong, misalnya $\\langle c_0, c_1, c_2 \\rangle$ untuk program Tambah Satu pada masukan $2$, memenuhi syarat awal dan syarat langkah, tetapi gagal di syarat akhir, karena pada $c_2 = (0, 2, \\mathtt{110})$ instruksi kedua masih berlaku. Jadi $T$ tidak berlaku.\nAkibat pentingnya: bila komputasi program $e$ pada $x$ tidak pernah berhenti, tidak ada satu bilangan pun yang lolos pemeriksaan. Contohnya program Maju Terus, $\\langle 0, 0, 0, 0, 2 \\rangle$ dan $\\langle 0, 1, 0, 1, 2 \\rangle$, yang selalu maju dan tak pernah kehabisan instruksi. Untuk program ini, $T(e, x, s)$ salah untuk setiap $s$. Sebaliknya, bila komputasinya berhenti, rekaman lengkapnya ada. Jadi $\\varphi_e(x) \\downarrow$ tepat bila ada $s$ dengan $T(e, x, s)$.",
+        "formula": "\\varphi_e(x) \\downarrow \\iff \\exists s \\; T(e, x, s), \\qquad \\varphi_e(x) \\uparrow \\iff \\lnot \\exists s \\; T(e, x, s)",
+        "formulaCaption": "Rekaman sah ada tepat bila komputasinya berhenti. Rekaman terpotong tidak dihitung."
+      },
+      {
+        "id": "sec-output",
+        "badge": "Naskah · Mengambil Nilai",
+        "title": "Menghitung Ikatan pada Potret Terakhir",
+        "analogy": "Upah Si Bentang dihitung dari hasilnya, bukan dari lamanya bekerja. Kak Rahma membuka potret terakhir dalam rekaman, mengurai isi talinya, dan menghitung berapa titik yang berisi ikatan. Ia tidak perlu tahu apa-apa lagi. Satu potret, satu hitungan, satu angka di kolom upah.",
+        "explanation": "Butir (4) naskah: dari rekaman lengkap kita bisa mengambil nilai fungsinya. Untuk mesin Turing, kata naskah, isi pita pada langkah paling akhir adalah nilainya. Naskah juga menyatakan bahwa fungsi \"keluaran barisan komputasi bersandi $s$\" terhitung. Di bagian berikutnya fungsi ini diberi nama $U(s)$.\nUntuk mesin tali, dengan kesepakatan keluaran kita, $U(s)$ adalah banyaknya ikatan pada konfigurasi terakhir. Bila $c = (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1}$ konfigurasi terakhir dan $t = (c)_2$ sandi isi talinya, maka $U(s)$ adalah banyaknya $j < \\mathrm{len}(t)$ dengan $(t)_j = 1$. Ini jumlah berbatas, jadi rekursif primitif.\nContoh: untuk $s = \\langle 750, 37\\,500 \\rangle$, konfigurasi terakhir $\\langle 1, 0, 4 \\rangle$, isi talinya $4 = \\langle 1 \\rangle$, satu ikatan, jadi $U(s) = 1 = \\mathrm{succ}(0)$. Perhatikan bahwa $U$ total: ia memberi suatu nilai untuk setiap bilangan $s$, termasuk yang bukan rekaman sah. Nilainya hanya bermakna bila $T(e, x, s)$ berlaku, dan pada saat itu $U(s) = \\varphi_e(x)$.",
+        "formula": "U(s) = \\sum_{j < \\mathrm{len}(t)} \\bigl[(t)_j = 1\\bigr], \\quad t = \\bigl((s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1}\\bigr)_2, \\qquad T(e, x, s) \\Rightarrow U(s) = \\varphi_e(x)",
+        "formulaCaption": "Fungsi keluaran mesin tali: hitung ikatan pada konfigurasi terakhir. Tanda kurung siku bernilai 1 bila syaratnya benar, 0 bila tidak."
+      },
+      {
+        "id": "sec-primrec",
+        "badge": "Naskah · Rekursif Primitif",
+        "title": "Memeriksa Lebih Mudah daripada Menjalankan",
+        "analogy": "Kak Rahma pernah ditanya Ical: bagaimana kalau robot bekerja semalaman dan rekamannya jutaan potret? Ia menjawab bahwa daftar periksanya tetap tiga pertanyaan, hanya pertanyaan kedua diulang sebanyak pasangan potret. Dan banyaknya pasangan itu tertulis di rekaman yang ia pegang. Ia tidak pernah bertanya-tanya kapan selesai. Ia tahu sebelum mulai.",
+        "explanation": "Naskah tidak berhenti pada terhitung. Ia menyatakan bahwa relasi rekaman sah dan fungsi keluaran sebenarnya rekursif primitif. Naskah tidak menuliskan buktinya; berikut sketsa pengayaan untuk mesin tali.\n$\\mathrm{Awal}(x) = \\langle 0, 0, \\tau(x) \\rangle$, dengan $\\tau(0) = \\langle 0 \\rangle$ dan $\\tau(x)$ sandi $x$ buah angka $1$ bila $x > 0$; $\\tau$ didefinisikan dengan rekursi primitif memakai $\\mathrm{append}$. $\\mathrm{Henti}(e, c)$ berarti $\\lnot (\\exists j < \\mathrm{len}(e))\\, \\bigl[((e)_j)_0 = (c)_0 \\land ((e)_j)_1 = ((c)_2)_{(c)_1}\\bigr]$, sebuah kuantor terbatas. $\\mathrm{Langkah}(e, c, c')$ mencari instruksi pertama yang cocok dengan kuantor dan minimisasi terbatas di bawah $\\mathrm{len}(e)$, lalu memeriksa dengan definisi per kasus bahwa mode, posisi, dan setiap titik tali di $c'$ sesuai dengan instruksi itu.\nSemua pencarian dan kuantor itu berbatas: oleh $\\mathrm{len}(e)$, $\\mathrm{len}(s)$, atau panjang catatan tali. Inilah alasan mendalamnya. Menjalankan komputasi bisa tak berhenti, karena kita tak tahu di muka berapa langkahnya. Memeriksa rekaman yang sudah di tangan selalu berhenti, karena semua langkah sudah tertulis di sana.",
+        "formula": "\\mathrm{Henti}(e, c) \\iff \\lnot (\\exists j < \\mathrm{len}(e)) \\bigl[((e)_j)_0 = (c)_0 \\;\\land\\; ((e)_j)_1 = ((c)_2)_{(c)_1}\\bigr]",
+        "formulaCaption": "Contoh potongan pemeriksa: syarat berhenti cukup memakai satu kuantor terbatas."
+      },
+      {
+        "id": "sec-models",
+        "badge": "Naskah · Model Lain",
+        "title": "Si Rakit dan Resep Bersarang",
+        "analogy": "Ical membawa rekaman Si Rakit ke koperasi. Bentuknya berbeda sama sekali: bukan deretan potret, tetapi bagan bercabang. Pekerjaan besar di puncak, lalu cabang-cabang ke pekerjaan yang lebih kecil, sampai ke pekerjaan paling dasar di ujung cabang, masing-masing dengan hasilnya. Kak Rahma membuka buku aturannya, lalu menutupnya lagi. Daftar periksanya untuk Si Bentang tak bisa dipakai di sini. Tetapi Inna menunjukkan bahwa pertanyaannya tetap sama: awal yang benar, setiap cabang sesuai resep, hasil yang terbaca.",
+        "explanation": "Naskah menyebut tiga contoh jabaran definisi: spesifikasi mesin Turing, definisi rekursif, dan program dalam bahasa pemrograman. Setiap model punya bentuk rekamannya sendiri.\nUntuk fungsi rekursif parsial, definisinya adalah notasi rekursif seperti di topik Notasi Rekursif Primitif, dan rekaman komputasinya dapat dicatat sebagai pohon yang menyimpan nilai setiap subperhitungan, disandikan seperti di topik Pohon Rekursif. Inilah jalan yang ditempuh topik Bentuk Normal pada bab sebelumnya. Untuk program dalam bahasa pemrograman, rekamannya bisa berupa barisan potret memori: nomor baris yang sedang dijalankan dan isi setiap variabel.\nBentuknya berbeda, cara memeriksanya berbeda, tetapi keempat kemampuan selalu ada. Dalam setiap kasus, pemeriksaan rekaman cukup memakai alat rekursif primitif, karena alasannya sama: rekaman yang sudah di tangan membatasi semua pencarian.",
+        "formula": "\\underbrace{\\langle c_0, \\dots, c_n \\rangle}_{\\text{mesin Turing}} \\qquad \\underbrace{\\text{pohon perhitungan}}_{\\text{fungsi rekursif}} \\qquad \\underbrace{\\langle (\\ell_0, \\vec m_0), \\dots, (\\ell_n, \\vec m_n) \\rangle}_{\\text{program}}",
+        "formulaCaption": "Tiga bentuk rekaman untuk tiga model. Dalam contoh program, ℓ nomor baris dan m isi memori.",
+        "image": "/images/menyandikan-komputasi/section-dua-model.webp",
+        "imageCaption": "Dua robot di satu teluk: Si Bentang di tali bentang berpelampung botol, dan Si Rakit di rakit bambu berpetak, sementara Kak Rahma di balai koperasi membandingkan rekaman lurus dan rekaman bercabang."
+      },
+      {
+        "id": "sec-power",
+        "badge": "Naskah · Fakta yang Ampuh",
+        "title": "Aturan yang Cukup Ditulis Sekali",
+        "analogy": "Akhirnya koperasi menulis aturan pembayaran yang tidak menyebut robot tertentu. Setiap robot wajib punya kartu bernomor yang isinya bisa dibaca dari nomornya, rekaman bernomor untuk setiap pekerjaan, cara memeriksa rekaman, dan cara membaca hasilnya. Aturan lain, tentang upah, denda, dan siapa yang boleh mengerjakan tali siapa, ditulis berdasarkan empat hal itu saja. Ketika robot baru datang dari Galesong atau Jeneponto, aturan itu tidak perlu diubah satu huruf pun.",
+        "explanation": "Naskah menutup bagian ini dengan kalimat: fakta mendasar ini sangat ampuh, dan memungkinkan kita membuktikan sejumlah hasil yang mencolok dan penting tentang komputabilitas, terlepas dari model komputasi yang dipilih.\nBagian-bagian berikutnya menunjukkan seberapa ampuh. Teorema Bentuk Normal Kleene: setiap fungsi terhitung parsial $f$ punya indeks $e$ dengan $f(x) \\simeq U(\\mu s \\; T(e, x, s))$, cukup satu pencarian tak terbatas. Teorema $s$-$m$-$n$: sebagian masukan sebuah program bisa dikunci menjadi program baru, dan indeksnya dihitung secara rekursif primitif. Fungsi terhitung parsial universal: satu fungsi $\\mathrm{Un}(e, x)$ yang bisa menjalankan program berindeks berapa pun. Dan masalah penghentian: tidak ada fungsi terhitung yang memutuskan apakah $\\varphi_e(x) \\downarrow$.\nSemua itu dibuktikan hanya dengan memakai keberadaan indeks, $T$, dan $U$ beserta sifat-sifatnya. Karena itu hasilnya berlaku untuk mesin Turing, fungsi rekursif, dan model wajar apa pun.",
+        "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s)), \\qquad \\varphi_e(x) \\simeq \\mathrm{Un}(e, x)",
+        "formulaCaption": "Pratinjau bagian-bagian berikutnya: bentuk normal dan fungsi universal dibangun dari T dan U."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Gödel, Turing, Kleene",
+        "title": "Bilangan untuk Formula, Mesin, dan Hitungan",
+        "analogy": "Daeng Rannu bertanya siapa yang pertama kali berpikir untuk menyimpan sebuah pekerjaan sebagai bilangan. Inna menjawab bahwa idenya datang dari beberapa orang hampir bersamaan, sekitar sembilan puluh tahun lalu, dari kota-kota yang jauh dari Laikang. Daeng Rannu tertawa. Di sini, katanya, orang sudah lama mengingat tali dengan menghitung.",
+        "explanation": "Catatan pengayaan, di luar naskah. Gagasan menyandikan objek-objek sintaks sebagai bilangan dipakai Kurt Gödel dalam makalahnya tahun 1931 tentang ketaklengkapan; teknik ini kelak disebut aritmetisasi atau penomoran Gödel, dan akan dibahas rinci di bagian Ketidaklengkapan.\nTahun 1936, Alan Turing dalam makalahnya tentang bilangan terhitung memberi setiap mesinnya sebuah deskripsi baku lalu mengubahnya menjadi bilangan yang ia sebut nomor deskripsi. Pada tahun yang sama, Stephen Kleene merumuskan teorema bentuk normal untuk fungsi rekursif umum dengan sebuah predikat yang kini dikenal sebagai predikat $T$ Kleene.\nBagian ini adalah inti bersama dari ketiganya: definisi, rekaman, pemeriksaan, dan hasil, semuanya diterjemahkan ke bilangan.",
+        "formula": "1931: \\text{ formula} \\mapsto \\text{bilangan}, \\qquad 1936: \\text{ mesin} \\mapsto \\text{bilangan}, \\qquad 1936: \\; T(e, x, s)",
+        "formulaCaption": "Garis waktu singkat gagasan penyandian."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Bagian Berikutnya",
+        "title": "Menyisir Semua Bilangan",
+        "analogy": "Malam itu Inna duduk di para-para, memandangi tali-tali yang bergaris di bawah cahaya bintang. Ia berpikir: kalau setiap rekaman sah adalah satu bilangan, maka untuk tahu hasil sebuah kartu pada sebuah tali, orang tak perlu menjalankan robot. Cukup memeriksa bilangan 0, 1, 2, dan seterusnya dengan daftar periksa Kak Rahma, sampai menemukan yang lolos, lalu membaca hasilnya. Mungkin lama sekali. Mungkin, kalau kartunya tak pernah berhenti, tak pernah selesai. Tapi caranya sama untuk robot apa pun.",
+        "explanation": "Topik ini membaca bagian Menyandikan Komputasi: empat kemampuan setiap model komputasi, konfigurasi dan rekaman lengkap, indeks yang instruksinya terbaca kembali, rekaman yang disandikan satu bilangan, dan relasi serta fungsi rekursif primitif yang memeriksa rekaman dan mengambil nilainya.\nGagasan Inna di para-para adalah isi bagian berikutnya, Teorema Bentuk Normal. Karena $T$ rekursif primitif, kita bisa mencari rekaman sah dengan pencarian tak terbatas, $\\mu s \\; T(e, x, s)$, lalu menerapkan $U$. Hasilnya $U(\\mu s \\; T(e, x, s))$, yang terdefinisi tepat bila komputasinya berhenti, dan bila berhenti nilainya benar. Persamaan itu akan dipakai untuk mendefinisikan $\\varphi_e$ secara resmi.",
+        "formula": "\\mu s \\; T(e, x, s): \\quad T(e, x, 0)? \\;\\; T(e, x, 1)? \\;\\; T(e, x, 2)? \\;\\; \\dots \\qquad \\leadsto \\qquad U(\\mu s \\; T(e, x, s))",
+        "formulaCaption": "Bagian berikutnya: cari rekaman sah pertama, lalu baca hasilnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Daftar Periksa di Meja Koperasi",
+    "subtitle": "Sebuah cerpen tentang gadis perakit robot perahu di kolong rumah panggung, neneknya yang mengingat setiap tali dari ikatan pertama, bendahara koperasi yang tak pernah menonton robot bekerja, anak Galesong dengan robot rakit yang membaca resep bersarang, dan satu malam ketika baterai habis di tengah tali, di Teluk Laikang",
+    "setting": "Desa Laikang di tepi Teluk Laikang, Kecamatan Mangarabombang, Takalar, Sulawesi Selatan, pada musim kemarau ketika rumput laut cepat kering: tali bentang berpelampung botol plastik yang membentang sejajar di laut dangkal, para perempuan pengikat bibit di bawah naungan terpal di tepi pantai, para-para bambu tempat rumput laut dijemur sampai putih kekuningan, perahu jolloro bermesin yang ditambatkan di pasir, balai koperasi pembudidaya dengan meja kayu dan buku besar bersampul biru, rumah panggung kayu yang kolongnya menjadi bengkel, dan sebuah robot perahu kecil berlambung kayu, berangka bambu, dan beroda kuningan yang menyusuri tali pada malam hari",
+    "backgroundImage": "/images/menyandikan-komputasi/cerpen-latar.webp",
+    "paragraphs": [
+      "Dari bukit kecil di belakang Desa Laikang, Teluk Laikang pada pagi hari tampak seperti buku tulis bergaris. Garis-garisnya adalah tali bentang, puluhan jumlahnya, masing-masing puluhan meter, dengan botol plastik bekas yang terapung setiap beberapa jengkal. Di sepanjang tali itu rumpun bibit rumput laut diikat satu per satu, dan enam minggu kemudian dipanen, digotong ke darat, lalu dijemur di para-para bambu sampai putih kekuningan dan berbau laut yang tajam. Daeng Rannu sudah empat puluh tahun mengikat bibit di bawah terpal di tepi pantai. Jarinya lebih cepat daripada mata siapa pun. Dan ia ingat setiap tali yang pernah ia ikat: siapa pemiliknya, berapa rumpun, ikatan mana yang ia ulang karena kendur.",
+      "Cucunya, Inna, tujuh belas tahun, tidak secepat itu. Tetapi Inna punya kolong rumah panggung, sekotak perkakas warisan ayahnya, dan kesabaran yang lain. Di antara tiang-tiang kayu ulin dan karung-karung bibit, ia merakit Si Bentang: robot perahu sepanjang lengan, berlambung kayu dari jolloro tua yang sudah tak bisa berlayar, berangka bambu, dengan dua roda kuningan yang menjepit tali dan sebuah lengan pengikat yang bisa menyimpul rafia. Di haluannya ia mengukir perahu kecil yang membawa perahu yang lebih kecil lagi. Bengkel Rekursif, tulisnya di tiang kolong dengan kapur. Daeng Rannu menganggap itu lelucon. Inna menganggapnya rencana.",
+      "Si Bentang bekerja malam hari. Ia membaca kartu kerja dari bilah bambu yang diselipkan di punggungnya: baris-baris pendek yang masing-masing berbunyi kira-kira, bila lampumu hijau dan titikmu berisi ikatan, biarkan, maju satu titik, tetap hijau. Ia menyusuri tali dari patok di pantai ke arah laut, titik ikat demi titik ikat, mengikat bibit di titik yang kosong atau melepas rumpun yang busuk, sampai tak ada lagi baris kartu yang cocok. Lalu lampunya diam, dan ia menunggu fajar. Selama dua bulan, koperasi pembudidaya membayar upahnya berdasarkan laporan Inna, dan semua orang senang.",
+      "Lalu datang laporan yang aneh. Sebuah robot lain, entah milik siapa, dilaporkan menambah empat puluh ikatan di tali Daeng Tompo, padahal ketika tali itu ditarik ke darat, ikatannya hanya tiga puluh satu. Kak Rahma, bendahara koperasi, yang kacamatanya selalu turun ke ujung hidung, memukul meja kayu balai koperasi dengan pulpen. Mulai minggu depan, katanya, tak ada upah tanpa dua nomor. Nomor kartu kerja, dan nomor rekaman lengkap pekerjaannya. Saya tidak mau menonton robot kalian di laut tengah malam. Saya mau duduk di sini, memegang dua nomor itu, dan tahu dengan pasti apakah pekerjaan itu sungguh terjadi.",
+      "Inna pulang dengan kepala penuh. Nomor rekaman lengkap? Rekaman apa? Malam itu ia duduk di anak tangga rumah panggung dan memperhatikan Si Bentang bekerja di tali paling dekat. Ia sadar, pada setiap saat, yang penting hanya tiga hal: warna lampu di haluan, isi tali, dan titik tempat robot berada. Dari tiga hal itu saja, siapa pun yang memegang kartunya bisa tahu apa yang akan dikerjakan robot selanjutnya. Ia memasang kamera kecil di tiang bambu di ujung tali, dan menyetelnya mengambil satu potret setiap kali Si Bentang menyelesaikan satu baris kartu. Satu pekerjaan, satu rangkaian potret, dari awal sampai lampu diam.",
+      "Mengubah potret menjadi nomor lebih sulit. Inna membuka modul sekolah tentang sandi barisan: deret bilangan disimpan dalam satu bilangan dengan menjadikan setiap anggotanya pangkat bilangan prima, ditambah satu supaya nol tak hilang. Isi tali yang berupa deret kosong dan ikatan menjadi satu bilangan. Satu potret menjadi tiga bilangan, lampu, titik, dan isi tali, lalu dikemas lagi menjadi satu. Seluruh rangkaian potret dikemas sekali lagi. Ketika ia mencobanya untuk tali berisi dua ikatan, potret pertamanya saja sudah dua puluh tujuh angka. Ical, anak Galesong yang sedang menumpang memperbaiki robotnya di kolong itu, bersiul panjang. Bilanganmu lebih panjang daripada talinya, katanya. Panjang tak apa, jawab Inna. Yang penting satu.",
+      "Kartu kerja diperlakukan dengan cara yang sama. Setiap baris kartu adalah lima bilangan: lampu sekarang, isi titik yang dibaca, lampu sesudahnya, isi yang ditulis, dan arah gerak. Lima bilangan dikemas menjadi satu; daftar baris dikemas menjadi satu lagi. Ketika Inna membawa nomor kartu Tambah Satu ke balai koperasi, Kak Rahma tidak mengeluh soal panjangnya. Ia mengambil kertas buram dan mulai menguraikan: berapa kali dua membagi, berapa kali tiga membagi, lalu menguraikan lagi hasilnya. Setengah jam kemudian ia mendorong kertas itu ke Inna. Di sana tertulis ulang dua baris kartu Si Bentang, persis sama. Nomor yang baik, kata Kak Rahma, adalah nomor yang menyimpan isinya sendiri.",
+      "Daftar periksa Kak Rahma ternyata pendek sekali. Apakah potret pertama sungguh potret awal untuk tali yang dilaporkan? Apakah setiap potret adalah hasil satu baris kartu dari potret sebelumnya? Apakah potret terakhir adalah potret berhenti, yang tak punya baris kartu yang berlaku lagi? Tiga pertanyaan. Pertanyaan kedua diulang untuk setiap pasangan potret yang berurutan, dan banyaknya pasangan itu sudah tertulis di dalam nomor rekaman. Kak Rahma tak pernah perlu bertanya kapan pemeriksaannya selesai. Ia tahu sebelum mulai. Robot bisa saja bekerja sampai subuh, tetapi memeriksa rekaman yang sudah jadi tidak pernah menginap.",
+      "Laporan aneh itu muncul lagi pada minggu kedua, kali ini lengkap dengan dua nomor. Kak Rahma mengerjakannya pelan-pelan, satu sore penuh, ditemani teh manis dan pisang epe yang dibawakan Daeng Rannu. Potret pertama benar. Potret kedua benar. Sampai potret ketiga puluh tujuh semuanya benar. Pada potret ketiga puluh delapan, dua ikatan baru muncul sekaligus, padahal tak ada satu baris kartu pun yang bisa menambah dua ikatan dalam satu langkah. Kak Rahma melingkari angka itu dengan pulpen merah. Saya tidak perlu tahu siapa yang membuatnya, katanya. Bilangannya sudah bicara.",
+      "Ical datang ke balai pada minggu yang sama, membawa rekaman Si Rakit, robotnya untuk kebun rakit bambu. Si Rakit tidak membaca kartu baris demi baris. Ia membaca resep bersarang: kerjakan rakit ini dengan cara pertama, yang menyuruhmu mengerjakan setiap petak dengan cara kedua, yang menyuruhmu mengerjakan setiap sudut petak dengan cara ketiga. Rekamannya bukan deretan potret, melainkan bagan bercabang, pekerjaan besar di puncak dan pekerjaan-pekerjaan kecil di cabangnya, masing-masing dengan hasilnya. Kak Rahma membuka buku aturannya, menatap bagan itu, lalu menutup bukunya lagi. Daftar periksa saya untuk Si Bentang, katanya lelah. Apa saya harus menulis buku baru untuk setiap robot yang datang ke teluk ini?",
+      "Inna yang menjawab, walaupun ia sendiri baru memikirkannya malam sebelumnya. Kak Rahma tidak perlu daftar periksa yang sama, katanya. Kakak perlu empat hal yang sama. Kartu yang bisa dibaca dari nomornya. Rekaman yang lengkap. Cara memeriksa rekaman itu tanpa menjalankan robotnya. Cara membaca hasilnya dari rekaman. Si Rakit punya keempatnya, hanya bentuknya lain: memeriksa bagan berarti mengecek setiap cabang sesuai resepnya, dan hasilnya ada di puncak. Aturan pembayaran koperasi cukup ditulis berdasarkan empat hal itu, dan aturan itu akan berlaku untuk robot mana pun, dari Galesong, dari Jeneponto, atau dari tempat yang belum kita kenal.",
+      "Malam berikutnya angin barat datang lebih awal. Gelombang memukul tali, dan baterai Si Bentang habis ketika ia baru sampai di titik ketujuh. Lampunya masih hijau di potret terakhir, dan baris pertama kartunya jelas masih berlaku di situ. Inna tetap membawa rekaman itu ke balai, berharap dibayar separuh. Kak Rahma menggeleng. Pertanyaan ketiga gagal: potret terakhir bukan potret berhenti. Ini bukan rekaman lengkap, katanya, ini rekaman yang terpotong, dan rekaman yang terpotong tidak memberi hasil. Inna pulang dengan muka masam. Di anak tangga, Daeng Rannu sedang menyisir rambut. Tanpa menoleh ia berkata, tali yang belum selesai belum boleh dijemur.",
+      "Inna tidak bisa tidur malam itu. Ia turun ke pantai dan duduk di para-para yang kosong. Laut tenang lagi, dan di bawah cahaya bintang, botol-botol pelampung memantulkan cahaya seperti deretan bintang kecil yang ikut terapung. Ia membayangkan tali-tali itu memanjang terus, melewati ujung teluk, melewati cakrawala, sampai ke laut bintang, dan setiap pekerjaan yang pernah dan akan dikerjakan robot mana pun tergantung di sana sebagai satu titik cahaya: satu bilangan untuk satu rekaman. Ia tiba-tiba mengerti sesuatu. Untuk tahu hasil sebuah kartu pada sebuah tali, orang tidak harus menjalankan robotnya. Ia bisa memeriksa bilangan satu per satu, nol, satu, dua, dan seterusnya, dengan daftar periksa Kak Rahma, sampai menemukan yang lolos. Mungkin lama. Mungkin tak pernah, bila kartunya tak pernah berhenti. Tetapi caranya sama untuk robot apa pun.",
+      "Sebulan kemudian, buku besar koperasi punya dua kolom baru: nomor kartu dan nomor rekaman. Kolomnya lebar sekali, karena banyak nomor yang hanya bisa ditulis dalam bentuk pangkat. Kak Rahma menempel daftar empat syarat di dinding balai, di samping jadwal panen dan harga rumput laut kering minggu itu. Ical memasang kamera di rakitnya. Robot baru dari Jeneponto datang dan langsung tahu apa yang harus disiapkan. Dan laporan aneh itu tak pernah muncul lagi.",
+      "Suatu sore, sambil mengikat bibit, Daeng Rannu bertanya apakah Inna bisa membuat nomor untuk tali pertama yang ia ikat, empat puluh tahun lalu, waktu Laikang belum mengenal rumput laut sebanyak sekarang. Inna berpikir lama. Bisa, katanya akhirnya, kalau Nenek menceritakan setiap ikatannya, dari yang pertama sampai yang terakhir. Daeng Rannu tertawa, lalu mulai bercerita. Inna mencatat. Di luar, garis-garis tali bentang berkilau seperti halaman buku yang menunggu dibaca."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/menyandikan-komputasi/cerpen-intermezzo-1.webp",
+        "caption": "Sore di balai koperasi pembudidaya rumput laut: Kak Rahma berkacamata menunduk di atas buku besar bersampul biru dan kertas buram penuh uraian, Inna berdiri di seberang meja memegang bilah kartu kerja dari bambu, dan di luar jendela para-para bambu penuh rumput laut yang dijemur.",
+        "quote": "Saya tidak mau menonton robot kalian. Saya mau memegang dua nomor dan tahu dengan pasti."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/menyandikan-komputasi/cerpen-intermezzo-2.webp",
+        "caption": "Malam di tepi Teluk Laikang: Inna duduk sendiri di para-para kosong, memandangi tali-tali bentang yang botol pelampungnya berkilau di bawah bintang dan seakan memanjang sampai ke laut bintang.",
+        "quote": "Tali yang belum selesai belum boleh dijemur."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Bentang dan tali bentang bertitik ikat",
+        "texConcept": "Model komputasi seperti mesin Turing (pengayaan)",
+        "formula": "\\text{tali} = \\text{pita}, \\quad \\text{robot} = \\text{kepala}, \\quad \\text{lampu} = \\text{keadaan}",
+        "explanation": "Model mainan untuk contoh mesin Turing di naskah: pita berupa titik-titik berisi simbol, kepala yang membaca dan menulis, dan keadaan yang menentukan instruksi."
+      },
+      {
+        "storyElement": "Kartu kerja dari bilah bambu",
+        "texConcept": "Definisi fungsi terhitung, butir (1) naskah",
+        "formula": "\\langle q, a, q', b, m \\rangle",
+        "explanation": "Jabaran sistematis sebuah fungsi terhitung: daftar instruksi, seperti spesifikasi mesin Turing."
+      },
+      {
+        "storyElement": "Satu potret: warna lampu, isi tali, titik robot",
+        "texConcept": "Konfigurasi",
+        "formula": "(q, h, t)",
+        "explanation": "Keadaan mesin, isi pita, dan posisi kepala: tiga hal yang cukup untuk menentukan langkah berikutnya."
+      },
+      {
+        "storyElement": "Rangkaian potret dari awal sampai lampu diam",
+        "texConcept": "Rekaman lengkap komputasi, butir (2) naskah",
+        "formula": "c_0, c_1, \\dots, c_n",
+        "explanation": "Barisan konfigurasi pada setiap langkah komputasi yang berhenti."
+      },
+      {
+        "storyElement": "Modul sekolah tentang pangkat bilangan prima",
+        "texConcept": "Sandi barisan dari topik Barisan Rekursif",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}",
+        "explanation": "Alat yang membuat isi tali, konfigurasi, dan seluruh rekaman masing-masing menjadi satu bilangan."
+      },
+      {
+        "storyElement": "Potret pertama sepanjang dua puluh tujuh angka",
+        "texConcept": "Sandi sebuah konfigurasi",
+        "formula": "\\langle 0, 0, 36 \\rangle = 2 \\cdot 3 \\cdot 5^{37}",
+        "explanation": "Konfigurasi awal untuk masukan 2 sebagai satu bilangan asli; ukurannya cepat membengkak, tetapi tetap satu bilangan."
+      },
+      {
+        "storyElement": "Nomor rekaman lengkap",
+        "texConcept": "Sandi rekaman komputasi",
+        "formula": "s = \\langle \\#c_0, \\dots, \\#c_n \\rangle",
+        "explanation": "Rekaman lengkap juga disandikan oleh satu bilangan, seperti kata naskah."
+      },
+      {
+        "storyElement": "Nomor kartu kerja yang diurai ulang Kak Rahma",
+        "texConcept": "Indeks yang instruksinya terbaca kembali",
+        "formula": "(e)_j, \\quad ((e)_j)_k",
+        "explanation": "Setiap jabaran fungsi terhitung diberi indeks, dan instruksinya bisa diperoleh kembali dari indeks itu secara terhitung."
+      },
+      {
+        "storyElement": "Daftar periksa tiga pertanyaan",
+        "texConcept": "Relasi rekaman sah, butir (3) naskah",
+        "formula": "T(e, x, s)",
+        "explanation": "Relasi \"s menyandikan rekaman komputasi fungsi berindeks e pada masukan x\": awal benar, setiap langkah sah, akhir berhenti."
+      },
+      {
+        "storyElement": "Kak Rahma tahu panjang pemeriksaannya sebelum mulai",
+        "texConcept": "Rekursif primitif lewat kuantor terbatas",
+        "formula": "(\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)",
+        "explanation": "Banyaknya langkah yang diperiksa dibatasi oleh rekaman itu sendiri, jadi pemeriksaan tak pernah menggantung."
+      },
+      {
+        "storyElement": "Laporan palsu yang gagal di potret ketiga puluh delapan",
+        "texConcept": "Rekaman yang tidak sah",
+        "formula": "\\lnot T(e, x, s')",
+        "explanation": "Calon rekaman yang salah satu langkahnya tak sesuai kartu ditolak oleh pemeriksaan langkah."
+      },
+      {
+        "storyElement": "Malam baterai habis di titik ketujuh",
+        "texConcept": "Rekaman terpotong dan komputasi yang berhenti",
+        "formula": "\\varphi_e(x) \\downarrow \\iff \\exists s \\; T(e, x, s)",
+        "explanation": "Pengujian hanya berlaku untuk komputasi yang berhenti; konfigurasi terakhir rekaman sah harus konfigurasi berhenti."
+      },
+      {
+        "storyElement": "Menghitung ikatan pada potret terakhir untuk upah",
+        "texConcept": "Fungsi keluaran, butir (4) naskah",
+        "formula": "U(s)",
+        "explanation": "Nilai fungsi diambil dari rekaman lengkap; untuk mesin Turing, isi pita pada langkah terakhir."
+      },
+      {
+        "storyElement": "Si Rakit dengan resep bersarang dan rekaman bercabang",
+        "texConcept": "Model komputasi lain: fungsi rekursif",
+        "formula": "\\text{pohon perhitungan}",
+        "explanation": "Definisi rekursif dan rekaman berbentuk pohon, seperti di topik Bentuk Normal. Bentuknya lain, tetapi empat kemampuannya sama."
+      },
+      {
+        "storyElement": "Aturan koperasi yang tak menyebut robot tertentu",
+        "texConcept": "Hasil yang terlepas dari model komputasi",
+        "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s))",
+        "explanation": "Fakta mendasar yang ampuh: teorema-teorema bab ini cukup dibuktikan sekali dari keberadaan indeks, T, dan U."
+      },
+      {
+        "storyElement": "Inna memeriksa bilangan satu per satu di bawah bintang",
+        "texConcept": "Pencarian rekaman sah, pratinjau Teorema Bentuk Normal",
+        "formula": "\\mu s \\; T(e, x, s)",
+        "explanation": "Karena T rekursif primitif, rekaman sah bisa dicari dengan pencarian tak terbatas; pencarian itu berhenti tepat bila komputasinya berhenti."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kiki Kelomang dan Tarian Ombak",
+    "subtitle": "Dongeng ceria tentang kelomang kecil yang mencatat setiap langkah tariannya dengan kerang, nenek penyu yang tahu cara memeriksa catatan, dan ikan baronang yang ingin pura-pura sudah menari, di pantai kebun rumput laut",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kartu Tarian Nenek Penyu",
+        "text": "Di pantai yang penuh tali rumput laut, tinggal Kiki Kelomang yang rumahnya cangkang siput kecil. Suatu pagi Nenek Penyu memberinya sehelai daun lebar bergambar aturan tarian. “Kalau kakimu di atas kerang, lewati kerang itu dan melangkah maju. Kalau kakimu di pasir kosong, taruh satu kerang di situ, lalu berhentilah.” Kiki melompat-lompat girang. “Gampang, Nek! Aku mau menari sekarang!”",
+        "image": "/images/menyandikan-komputasi/fabel-1.webp",
+        "parentTip": "Aturan tarian Nenek Penyu seperti program: daftar perintah yang jelas tentang apa yang dikerjakan dalam setiap keadaan. Ajak anak membuat aturan dua baris untuk permainan sederhana di rumah."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Langkah, Satu Gambar",
+        "text": "Di pasir sudah ada dua kerang berjajar. Kiki berdiri di kerang pertama. Lewati, maju. Kerang kedua. Lewati, maju. Pasir kosong! Taruh kerang, berhenti. Setiap kali selesai satu langkah, Kiki menggambar di pasir basah: di mana ia berdiri, dan berapa kerang di barisan. Gambarnya berjajar empat. “Supaya aku ingat semua,” katanya bangga.",
+        "image": "/images/menyandikan-komputasi/fabel-2.webp",
+        "parentTip": "Gambar-gambar Kiki adalah rekaman: catatan keadaan pada setiap langkah, dari awal sampai berhenti. Coba minta anak menggambar setiap langkah ketika ia menyusun balok."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Baronang yang Pura-Pura",
+        "text": "Bara Baronang, ikan yang suka menggigit rumput laut, berenang mendekat. “Aku juga sudah menari! Lihat gambarku!” Nenek Penyu memeriksa gambar Bara satu per satu, dari yang pertama. Gambar pertama, cocok. Gambar kedua, cocok. Gambar ketiga, tiba-tiba ada dua kerang baru sekaligus! “Aturan tarian tidak pernah menaruh dua kerang dalam satu langkah, Bara,” kata Nenek Penyu lembut. Bara tersipu dan berenang ke balik tali.",
+        "image": "/images/menyandikan-komputasi/fabel-3.webp",
+        "parentTip": "Memeriksa catatan cukup dengan membandingkan setiap gambar dengan gambar sebelumnya. Tidak perlu menonton tariannya lagi. Ajak anak mencari gambar yang tidak cocok dalam sebuah deret."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tarian yang Terputus Ombak",
+        "text": "Besoknya Kiki menari di barisan kerang yang panjang. Di tengah tarian, ombak besar datang, dan Kiki terpaksa lari ke balik batu. Gambarnya berhenti di tengah, ketika kakinya masih di atas kerang. “Nek, ini catatan tarianku!” Nenek Penyu menggeleng pelan. “Tarianmu belum selesai, Kiki. Lihat gambar terakhirmu: kakimu masih di atas kerang, berarti aturanmu masih menyuruh maju. Tarian yang belum selesai belum punya akhir.”",
+        "image": "/images/menyandikan-komputasi/fabel-4.webp",
+        "parentTip": "Catatan baru lengkap bila pekerjaannya sudah berhenti. Pekerjaan yang terputus belum punya hasil. Tanyakan kepada anak: bagaimana tahu sebuah menara balok sudah selesai dibangun?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Membaca Gambar Terakhir",
+        "text": "Sore harinya, Kiki menari lagi sampai berhenti. Kali ini gambarnya lengkap. “Berapa kerang di barisanmu sekarang?” tanya Nenek Penyu. Kiki tidak perlu menghitung ulang di pantai. Ia cukup melihat gambar terakhir. “Tiga, Nek!” Nenek Penyu tersenyum. “Itulah hasil tarianmu. Kalau gambarmu lengkap dan benar, siapa pun bisa membaca hasilnya, tanpa harus melihatmu menari.”",
+        "image": "/images/menyandikan-komputasi/fabel-5.webp",
+        "parentTip": "Hasil sebuah pekerjaan bisa dibaca dari catatan terakhirnya. Ajak anak menebak hasil sebuah permainan hanya dari gambar terakhirnya."
+      }
+    ],
+    "moral": "Kerjakan sesuai aturan, catat setiap langkah, dan selesaikan sampai berhenti. Catatan yang lengkap dan jujur bisa diperiksa siapa saja, dan hasilnya bisa dibaca tanpa mengulang seluruh pekerjaan."
+  },
+  "poem": {
+    "title": "Sajak Tali Bentang di Teluk Laikang",
+    "subtitle": "Sepuluh bait sajak pesisir tentang tali yang menjadi pita, potret yang menjadi bilangan, daftar periksa yang tak pernah menginap, dan rekaman yang hanya ada bila pekerjaan selesai, dari Teluk Laikang",
+    "image": "/images/menyandikan-komputasi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi membuka teluk seperti buku bergaris,",
+          "tali-tali bentang menunggu dibaca,",
+          "botol-botol bekas terapung tanpa tangis,",
+          "menjaga rumpun yang tumbuh perlahan di sana."
+        ]
+      },
+      {
+        "lines": [
+          "Di kolong rumah panggung, sebuah perahu kecil",
+          "belajar membaca kartu dari bilah bambu:",
+          "bila hijau dan berisi, majulah setitik,",
+          "bila kosong, ikatlah, lalu diamlah dulu."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap saat ia hanya tiga perkara:",
+          "warna lampunya, isi tali, dan di mana ia berada.",
+          "Tak perlu masa lalu untuk tahu langkah berikutnya,",
+          "potret yang satu sudah memuat semuanya."
+        ]
+      },
+      {
+        "lines": [
+          "Potret berjajar dari awal sampai lampu diam,",
+          "itulah rekaman, bukan hanya hasil akhir,",
+          "seperti nenek yang mengingat tali semalam",
+          "dari ikatan pertama sampai simpul terakhir."
+        ]
+      },
+      {
+        "lines": [
+          "Dua, tiga, lima, tujuh: pelat-pelat prima",
+          "menyimpan deret dalam satu bilangan,",
+          "satu potret menjadi dua puluh tujuh angka,",
+          "seluruh malam menjadi satu bilangan panjang."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu pun diberi nomor yang menyimpan isinya,",
+          "diurai di kertas buram, kembali utuh barisnya,",
+          "nomor yang baik bukan sekadar urutan,",
+          "ia membawa sendiri seluruh perintahnya."
+        ]
+      },
+      {
+        "lines": [
+          "Di meja koperasi tiga tanya dibacakan:",
+          "awal yang benar, setiap langkah yang sah,",
+          "akhir yang berhenti. Bila satu terlewatkan,",
+          "upah ditahan, bilangan sudah bicara."
+        ]
+      },
+      {
+        "lines": [
+          "Robot boleh bekerja sampai subuh tiba,",
+          "tetapi memeriksa tak pernah menginap:",
+          "panjang daftarnya tertulis di rekaman yang ada,",
+          "sebelum mulai, sudah tahu kapan genap."
+        ]
+      },
+      {
+        "lines": [
+          "Angin barat memotong kerja di titik ketujuh,",
+          "lampu masih hijau, kartu masih berkata maju.",
+          "Tali yang belum selesai belum boleh dijemur,",
+          "rekaman terpotong tak membawa hasil apa pun."
+        ]
+      },
+      {
+        "lines": [
+          "Tali atau rakit, baris atau cabang bersarang,",
+          "empat hal yang sama dimiliki setiap mesin:",
+          "nomor, rekaman, tanya, dan hasil yang terang,",
+          "dan teluk ini cukup menulis aturannya sekali."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis sebagai sajak pesisir yang bebas, dengan bait empat baris yang terinspirasi bentuk kelong Makassar, tanpa mengikuti pola suku katanya secara ketat, dan rima yang longgar. Tali bentang yang dibaca seperti buku bergaris menjadi citra utama. Berturut-turut, sepuluh baitnya membawa gagasan topik ini: tali sebagai pita yang menunggu dibaca; kartu kerja sebagai definisi dengan instruksi $\\langle q, a, q', b, m \\rangle$; konfigurasi $(q, h, t)$ yang memuat semua yang dibutuhkan untuk langkah berikutnya; rekaman lengkap $c_0, \\dots, c_n$; sandi barisan dengan pangkat prima dan konfigurasi $\\langle 0, 0, 36 \\rangle = 2 \\cdot 3 \\cdot 5^{37}$ yang punya dua puluh tujuh angka; indeks yang instruksinya terbaca kembali; tiga syarat relasi rekaman sah $T(e, x, s)$; alasan pemeriksaan itu rekursif primitif; rekaman terpotong yang tidak sah karena komputasi belum berhenti; dan empat kemampuan yang sama di setiap model komputasi."
+  },
+  "verse": {
+    "surahTitle": "Rekaman yang Bisa Diperiksa",
+    "subtitle": "Sembilan ayat alegoris tentang perintah yang diberi nomor, langkah yang dicatat, kejujuran yang bisa diperiksa tanpa menonton ulang, dan pekerjaan yang baru berbuah bila sudah selesai",
+    "invocation": "Dengan ketelitian tangan yang mengikat bibit satu per satu, dan kejujuran catatan yang menyimpan setiap langkah dari yang pertama sampai yang terakhir.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pekerja yang membawa kartu perintahnya. Bila perintahnya tertulis jelas, siapa pun dapat mengetahui apa yang akan ia kerjakan.",
+        "gloss": "Butir (1) naskah: setiap model komputasi bisa menjabarkan definisi fungsi terhitung secara sistematis."
+      },
+      {
+        "number": 2,
+        "text": "Pada setiap saat, keadaannya dapat dilukis dengan sedikit perkara, dan dari lukisan itu langkah berikutnya sudah tertentu.",
+        "gloss": "Konfigurasi mesin Turing: keadaan, isi pita, posisi kepala. Konfigurasi $(q, h, t)$ menentukan langkah berikutnya."
+      },
+      {
+        "number": 3,
+        "text": "Lukisan-lukisan itu, bila dijajarkan dari awal sampai ia berhenti, menjadi riwayat yang utuh. Riwayat itu lebih dari hasil; ia adalah seluruh jalan.",
+        "gloss": "Butir (2) naskah: rekaman lengkap komputasi adalah barisan konfigurasi $c_0, \\dots, c_n$."
+      },
+      {
+        "number": 4,
+        "text": "Perintah dan riwayat, keduanya dapat disimpan dalam satu bilangan, dan dari bilangan itu keduanya dapat dibaca kembali tanpa kehilangan satu baris pun.",
+        "gloss": "Indeks $e$ yang instruksinya terbaca kembali secara terhitung, dan rekaman yang disandikan satu bilangan $s$."
+      },
+      {
+        "number": 5,
+        "text": "Orang yang memeriksa tidak perlu menyaksikan pekerjaan. Ia cukup bertanya: benarkah awalnya, sahkah setiap langkahnya, sudahkah ia berhenti.",
+        "gloss": "Butir (3) naskah: relasi rekaman sah $T(e, x, s)$, yang terhitung, malah rekursif primitif."
+      },
+      {
+        "number": 6,
+        "text": "Pemeriksaan itu tidak pernah tersesat dalam waktu, sebab panjangnya sudah tertulis di dalam riwayat yang diperiksa.",
+        "gloss": "Pemeriksaan cukup memakai kuantor terbatas, misalnya $(\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$, karena rekaman membatasi dirinya sendiri."
+      },
+      {
+        "number": 7,
+        "text": "Riwayat yang terputus di tengah jalan bukanlah riwayat yang utuh. Pekerjaan yang tak pernah berhenti tidak meninggalkan riwayat yang dapat diterima.",
+        "gloss": "Pengujian berlaku untuk komputasi yang berhenti: $\\varphi_e(x) \\downarrow$ tepat bila ada $s$ dengan $T(e, x, s)$."
+      },
+      {
+        "number": 8,
+        "text": "Dari lukisan terakhir dalam riwayat yang utuh, buahnya dapat dipetik dan dihitung, tanpa mengulang pekerjaan dari awal.",
+        "gloss": "Butir (4) naskah: fungsi keluaran $U(s)$ mengambil nilai dari konfigurasi terakhir; bila $T(e, x, s)$, maka $U(s) = \\varphi_e(x)$."
+      },
+      {
+        "number": 9,
+        "text": "Pekerja bermacam-macam rupanya, berbeda cara perintahnya, berbeda bentuk riwayatnya. Tetapi empat hal ada pada mereka semua, dan atas empat hal itu sebuah aturan cukup ditulis sekali.",
+        "gloss": "Fakta mendasar yang ampuh: hasil-hasil komputabilitas dapat dibuktikan terlepas dari model komputasi yang dipilih."
+      }
+    ],
+    "closingReflection": "Ada kejujuran yang menuntut kita hadir dan menyaksikan. Ada kejujuran lain yang lebih tenang: kejujuran sebuah catatan yang lengkap, yang dapat diperiksa siapa saja, kapan saja, tanpa harus mengulang seluruh pekerjaan. Catatan seperti itu hanya mungkin bila pekerjaan sudah selesai, dan hanya berguna bila setiap langkahnya tertulis. Di teluk tempat tali-tali dibaca seperti buku, para pengikat bibit sudah lama tahu bahwa mengingat sebuah tali berarti mengingat urutan tangannya bekerja. Matematika menemukan hal yang sama, lalu menuliskannya dalam bilangan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Seluruh Pekerjaan Disimpan dalam Satu Bilangan?",
+    "setting": "Di balai koperasi pembudidaya rumput laut di Desa Laikang, Takalar, menjelang magrib, di meja kayu dengan buku besar bersampul biru dan kertas buram penuh uraian pangkat prima, ditemani bau rumput laut kering dari para-para di luar, bunyi mesin jolloro yang pulang, dan Si Bentang yang diam di lantai dengan lampu haluan padam",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, ada mesin tali, ada fungsi rekursif, ada program. Bila kita ingin membuktikan sesuatu tentang apa yang bisa dihitung, haruskah kita membuktikannya untuk setiap model satu per satu?",
+        "choices": [
+          {
+            "label": "Tidak perlu, bila kita tahu apa yang sama dari semua model, lalu bersandar hanya pada itu.",
+            "nextId": "t2",
+            "insight": "Itulah jalan naskah. Ia mendaftar empat kemampuan yang dimiliki setiap model komputasi, dan teori bab ini dibangun di atas keempatnya."
+          },
+          {
+            "label": "Ya, karena setiap model bekerja dengan cara yang berbeda.",
+            "nextId": "t2",
+            "insight": "Cara kerjanya memang berbeda, tetapi ada empat kemampuan yang sama di semuanya. Teorema yang hanya memakai keempat kemampuan itu berlaku untuk semua model sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sebutkan keempat kemampuan itu, seperti yang ditulis naskah.",
+        "choices": [
+          {
+            "label": "Menjabarkan definisi fungsi terhitung, menjabarkan rekaman lengkap komputasinya, menguji apakah calon rekaman sah, dan mengambil nilai dari rekaman.",
+            "nextId": "t3",
+            "insight": "Tepat. Dua yang pertama menjabarkan, dua yang terakhir membaca jabaran itu: menguji dan mengambil nilai."
+          },
+          {
+            "label": "Menjalankan program, menghentikannya, mengulanginya, dan mencetak hasilnya.",
+            "nextId": "t3",
+            "insight": "Bukan itu. Daftar naskah sengaja tidak menyebut menjalankan ulang: butir (3) menguji rekaman yang sudah ada, dan butir (4) mengambil nilai dari rekaman itu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lihat robot di lantai itu. Pada satu saat tertentu, apa saja yang perlu kau ketahui supaya bisa meramalkan langkah berikutnya, bila kartunya ada di tanganmu?",
+        "choices": [
+          {
+            "label": "Modenya, isi tali, dan titik tempatnya berada.",
+            "nextId": "t4",
+            "insight": "Benar. Itulah konfigurasi: keadaan mesin, isi pita, posisi kepala. Simbol yang dibaca, $t_h$, ditentukan oleh isi tali dan posisi."
+          },
+          {
+            "label": "Seluruh riwayatnya sejak mulai bekerja.",
+            "nextId": "t4",
+            "insight": "Tidak perlu sebanyak itu. Langkah berikutnya hanya bergantung pada konfigurasi saat ini, $(q, h, t)$. Riwayat dibutuhkan untuk rekaman, bukan untuk meramalkan satu langkah."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Program Tambah Satu punya dua instruksi, $\\langle 0, 1, 0, 1, 2 \\rangle$ dan $\\langle 0, 0, 1, 1, 1 \\rangle$. Pada masukan $2$, berapa konfigurasi dalam rekaman lengkapnya, dan apa keluarannya?",
+        "choices": [
+          {
+            "label": "Empat konfigurasi: $(0, 0, \\mathtt{11})$, $(0, 1, \\mathtt{11})$, $(0, 2, \\mathtt{110})$, $(1, 2, \\mathtt{111})$; keluarannya $3$.",
+            "nextId": "t5",
+            "insight": "Tepat. Dua kali maju melewati ikatan, sekali mengikat di titik kosong, lalu berhenti di mode $1$ yang tak punya instruksi."
+          },
+          {
+            "label": "Tiga konfigurasi, karena ada tiga ikatan di akhir.",
+            "nextId": "t5",
+            "insight": "Banyaknya konfigurasi adalah banyaknya langkah ditambah satu, bukan banyaknya ikatan. Ada tiga langkah, jadi empat konfigurasi: $c_0, c_1, c_2, c_3$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang kemaslah. Dengan sandi barisan $\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}$, berapakah sandi isi tali $\\mathtt{11}$, dan berapakah sandi konfigurasi $\\langle 0, 0, \\langle 0 \\rangle \\rangle$?",
+        "choices": [
+          {
+            "label": "$\\langle 1, 1 \\rangle = 2^2 \\cdot 3^2 = 36$, dan $\\langle 0, 0, 2 \\rangle = 2 \\cdot 3 \\cdot 5^3 = 750$.",
+            "nextId": "t6",
+            "insight": "Benar. Ingat tambahan satu pada setiap pangkat: tanpa itu, angka nol di awal tak bisa dibedakan dari ketiadaan."
+          },
+          {
+            "label": "$\\langle 1, 1 \\rangle = 2^1 \\cdot 3^1 = 6$, dan $\\langle 0, 0, 2 \\rangle = 5^2 = 25$.",
+            "nextId": "t6",
+            "insight": "Pangkatnya harus ditambah satu: $\\langle 1, 1 \\rangle = 2^{1+1} \\cdot 3^{1+1} = 36$. Dan $\\langle 0, 0, 2 \\rangle = 2^{1} \\cdot 3^{1} \\cdot 5^{3} = 750$; kalau tanpa tambahan satu, kedua nol di depan akan hilang."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah meminta lebih dari sekadar nomor untuk setiap definisi. Apa syarat tambahan yang diminta dari indeks?",
+        "choices": [
+          {
+            "label": "Instruksinya harus bisa diperoleh kembali dari indeks itu secara terhitung.",
+            "nextId": "t7",
+            "insight": "Tepat. Untuk mesin tali, $(e)_j$ memberi sandi instruksi ke-$j$ dan $((e)_j)_k$ komponennya, semuanya rekursif primitif."
+          },
+          {
+            "label": "Indeksnya harus sekecil mungkin.",
+            "nextId": "t7",
+            "insight": "Besar kecilnya tidak penting; indeks Tambah Satu punya jutaan angka. Yang penting, dari indeks itu instruksinya bisa dibaca kembali secara terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kak Rahma memegang $e$, $x$, dan sebuah bilangan $s$. Apa yang harus ia periksa untuk memastikan $T(e, x, s)$, yaitu bahwa $s$ menyandikan rekaman komputasi program $e$ pada masukan $x$?",
+        "choices": [
+          {
+            "label": "Bahwa $(s)_0$ konfigurasi awal untuk $x$, setiap $(s)_{i+1}$ hasil satu langkah dari $(s)_i$ menurut $e$, dan konfigurasi terakhir berhenti.",
+            "nextId": "t8",
+            "insight": "Itulah tiga syarat rekaman sah. Tak satu pun menuntut menjalankan robot; semuanya mencocokkan potret yang sudah ada dengan kartunya."
+          },
+          {
+            "label": "Bahwa $U(s)$ sama dengan hasil yang dilaporkan.",
+            "nextId": "t8",
+            "insight": "Itu tidak cukup. Bilangan sembarang juga punya nilai $U$. Hasil hanya bermakna bila rekamannya sudah lolos tiga syarat: awal benar, setiap langkah sah, akhir berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Rekaman $\\langle 750, 750 \\rangle$ diserahkan untuk program Tambah Satu pada masukan $0$. Sahkah ia?",
+        "choices": [
+          {
+            "label": "Tidak. Awalnya benar, tetapi satu langkah dari $750$ menurut program menghasilkan $37\\,500$, bukan $750$.",
+            "nextId": "t9",
+            "insight": "Benar. Dari $(0, 0, \\mathtt{0})$ instruksi $\\langle 0, 0, 1, 1, 1 \\rangle$ berlaku dan menghasilkan $(1, 0, \\mathtt{1})$, bersandi $37\\,500$. Syarat langkah gagal, jadi $T(e, 0, \\langle 750, 750 \\rangle)$ salah."
+          },
+          {
+            "label": "Ya, karena kedua konfigurasinya sama-sama konfigurasi yang mungkin.",
+            "nextId": "t9",
+            "insight": "Mungkin tidak cukup; harus sesuai kartu. Dari $750$ satu langkah menurut program menghasilkan $37\\,500$. Lagi pula konfigurasi terakhir $750$ bermode $0$ dan membaca $0$, jadi masih ada instruksi yang berlaku: ia bukan konfigurasi berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Rekaman yang berakhir di tengah pekerjaan, ketika lampu masih hijau dan kartu masih menyuruh maju, apakah ia rekaman sah?",
+        "choices": [
+          {
+            "label": "Tidak. Konfigurasi terakhirnya bukan konfigurasi berhenti, jadi syarat ketiga gagal.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah menegaskan pengujian itu untuk masukan yang padanya fungsi terdefinisi, yaitu komputasinya berhenti. Rekaman terpotong tidak dihitung."
+          },
+          {
+            "label": "Ya, asal semua langkah yang tercatat benar.",
+            "nextId": "t10",
+            "insight": "Langkah-langkah yang benar belum cukup. Tanpa syarat berhenti, setiap potongan awal komputasi akan lolos, dan kita tak bisa lagi membaca hasil dari konfigurasi terakhir."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan program yang tak pernah berhenti pada masukan $x$, misalnya program Maju Terus? Adakah $s$ dengan $T(e, x, s)$?",
+        "choices": [
+          {
+            "label": "Tidak ada. Setiap potongan rekamannya berakhir di konfigurasi yang masih punya langkah, jadi tak ada yang lolos.",
+            "nextId": "t11",
+            "insight": "Benar. Inilah hubungan pentingnya: $\\varphi_e(x) \\downarrow$ tepat bila ada $s$ dengan $T(e, x, s)$. Bagian berikutnya memakai hubungan ini untuk teorema bentuk normal."
+          },
+          {
+            "label": "Ada, yaitu rekaman yang tak berhingga panjangnya.",
+            "nextId": "t11",
+            "insight": "Bilangan asli hanya bisa menyandikan barisan berhingga. Komputasi yang tak berhenti tak punya rekaman lengkap, jadi tak ada bilangan $s$ yang lolos pemeriksaan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata relasi rekaman sah bukan hanya terhitung, tetapi rekursif primitif. Mengapa memeriksa bisa sesederhana itu, padahal menjalankan komputasi bisa tak berhenti?",
+        "choices": [
+          {
+            "label": "Karena rekaman sudah di tangan: banyaknya langkah dan besarnya setiap konfigurasi dibatasi oleh $s$, jadi cukup kuantor dan pencarian terbatas.",
+            "nextId": "t12",
+            "insight": "Itulah intinya. Misalnya $(\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$ dan $(\\exists j < \\mathrm{len}(e))$. Yang tak terbatas hanya pertanyaan apakah rekaman seperti itu ada."
+          },
+          {
+            "label": "Karena setiap komputasi pada akhirnya berhenti.",
+            "nextId": "t12",
+            "insight": "Tidak setiap komputasi berhenti. Pemeriksaan selalu berhenti bukan karena komputasinya berhenti, tetapi karena yang diperiksa adalah rekaman berhingga yang sudah ada."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir: robot Ical membaca resep bersarang, dan rekamannya berbentuk pohon bercabang, bukan deretan konfigurasi. Apakah teori yang dibangun di atas empat kemampuan masih berlaku untuknya?",
+        "choices": [
+          {
+            "label": "Ya. Bentuk rekamannya lain, tetapi ia tetap punya definisi bernomor, rekaman lengkap, cara memeriksa, dan cara membaca hasil.",
+            "nextId": "t13",
+            "insight": "Tepat. Itulah sebabnya naskah menyebut fakta ini sangat ampuh: hasil-hasilnya terlepas dari model komputasi yang dipilih."
+          },
+          {
+            "label": "Tidak, teorinya harus dibuktikan ulang untuk model pohon.",
+            "nextId": "t13",
+            "insight": "Yang harus disiapkan ulang hanya penyandian dan pemeriksanya, seperti di topik Bentuk Normal. Teorema-teorema yang hanya memakai indeks, $T$, dan $U$ tidak perlu dibuktikan ulang."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Maka kita belajar sesuatu yang sederhana tetapi dalam, sahabatku. Setiap model komputasi dapat menuliskan definisinya, merekam komputasinya, memeriksa rekaman, dan membaca hasilnya. Dengan penyandian, definisi menjadi indeks $e$ yang menyimpan instruksinya, rekaman menjadi satu bilangan $s$, dan pemeriksaan serta pembacaan menjadi relasi dan fungsi rekursif primitif. Bila semua rekaman sah adalah bilangan, untuk tahu hasil sebuah program kita cukup menyisir bilangan satu per satu sampai menemukan yang lolos. Itulah pintu menuju bagian berikutnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Inna · Bengkel Rekursif Laikang",
+    "authorHandle": "@inna_sibentang",
+    "authorBio": "Anak SMK di Laikang, Takalar. Merakit robot perahu dari jolloro tua di kolong rumah panggung nenek. Sedang belajar menyimpan seluruh pekerjaan robot dalam satu bilangan.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Koperasi rumput laut di kampungku sekarang nggak mau bayar robot tanpa DUA NOMOR: nomor kartu kerja dan nomor rekaman lengkap. Gara-gara ada yang lapor 40 ikatan padahal cuma 31. Dari situ aku belajar satu bagian penting teori komputabilitas: MENYANDIKAN KOMPUTASI. Utas:",
+        "likes": "1,4 rb",
+        "reposts": "362"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kata naskahnya, di model komputasi APA PUN kita bisa 4 hal: (1) nulis definisi fungsi secara rapi, (2) nulis rekaman lengkap komputasinya, (3) ngecek apakah sebuah rekaman beneran rekaman definisi itu di masukan itu, (4) ngambil hasilnya dari rekaman. Mesin Turing, fungsi rekursif, program Python, semua bisa.",
+        "likes": "903",
+        "reposts": "188",
+        "reply": {
+          "handle": "@ical_sirakit",
+          "displayName": "Ical Galesong",
+          "time": "5 jam lalu",
+          "text": "Robotku resepnya bersarang, rekamannya bercabang kayak pohon. Tetap bisa 4 hal itu ternyata."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Robotku, Si Bentang, jalan di tali bentang. Tiap saat cukup tiga hal: mode (warna lampu), isi tali (titik mana yang ada ikatan), posisi. Itu namanya KONFIGURASI. Program Tambah Satu di tali isi 2 ikatan: (0,0,11) → (0,1,11) → (0,2,110) → (1,2,111). Berhenti, hasil 3.",
+        "formula": "(0, 0, \\mathtt{11}) \\to (0, 1, \\mathtt{11}) \\to (0, 2, \\mathtt{110}) \\to (1, 2, \\mathtt{111})",
+        "likes": "721",
+        "reposts": "140"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lalu dikemas pakai sandi barisan pangkat prima: ⟨a₀,…,aₖ⟩ = 2^(a₀+1)·3^(a₁+1)·… Isi tali 11 jadi 36. Konfigurasi awal ⟨0,0,36⟩ jadi 2·3·5³⁷ = 27 digit. Satu potret aja udah segitu Seluruh rekaman dikemas lagi jadi satu bilangan. Raksasa, tapi tetap SATU.",
+        "formula": "\\langle 0, 0, 36 \\rangle = 2 \\cdot 3 \\cdot 5^{37} = 436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750",
+        "likes": "1,1 rb",
+        "reposts": "254",
+        "reply": {
+          "handle": "@kak_rahma_koperasi",
+          "displayName": "Kak Rahma (Bendahara)",
+          "time": "5 jam lalu",
+          "text": "Kolom buku besar koperasi sampai harus ditulis bentuk pangkat. Tidak apa-apa. Yang penting bisa diurai lagi."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Kartu kerjanya juga dikasih nomor (INDEKS). Syaratnya: dari nomor itu, isi kartunya harus bisa dibaca balik. Kartu Tambah Satu: ⟨5.869.710, 889.350⟩ = 2^5.869.711 · 3^889.351. Kak Rahma ngurai sendiri pakai kertas buram dan dapet lagi dua baris kartuku. Nomor yang baik nyimpen isinya sendiri.",
+        "likes": "812",
+        "reposts": "167"
+      },
+      {
+        "index": 6,
+        "text": "5/ Daftar periksa koperasi cuma 3: awal bener? tiap langkah sesuai kartu? potret terakhir udah berhenti? Itu relasi T(e, x, s). Dan ini REKURSIF PRIMITIF, karena panjang pemeriksaannya udah ketulis di rekaman. Ngecek itu nggak pernah begadang, yang begadang robotnya.",
+        "formula": "T(e, x, s) \\iff (s)_0 = \\mathrm{Awal}(x) \\land (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)\\, \\mathrm{Langkah}(e, (s)_i, (s)_{i+1}) \\land \\mathrm{Henti}(\\dots)",
+        "likes": "966",
+        "reposts": "201",
+        "reply": {
+          "handle": "@daeng_rannu",
+          "displayName": "Daeng Rannu (akun dibikinin cucu)",
+          "time": "4 jam lalu",
+          "text": "Tali yang belum selesai belum boleh dijemur. Itu saja.",
+          "nestedReply": {
+            "handle": "@inna_sibentang",
+            "displayName": "Inna · Bengkel Rekursif Laikang",
+            "time": "4 jam lalu",
+            "text": "Iya Nek itu syarat ketiga. Rekamanku yang baterainya habis di titik 7 ditolak."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Hasilnya diambil dari potret terakhir: hitung ikatannya. Itu fungsi U(s). Kalau rekamannya sah, U(s) = hasil programnya. Dan kalau programnya nggak pernah berhenti? Nggak ada satu bilangan pun yang lolos pemeriksaan. Jadi φₑ(x) terdefinisi ⟺ ada s dengan T(e, x, s).",
+        "formula": "T(e, x, s) \\Rightarrow U(s) = \\varphi_e(x), \\qquad \\varphi_e(x) \\downarrow \\iff \\exists s \\; T(e, x, s)",
+        "likes": "688",
+        "reposts": "131"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa ini penting? Karena aturan koperasi cukup ditulis SEKALI buat semua robot. Sama kayak teori komputabilitas: teorema bentuk normal, fungsi universal, masalah berhenti, semua dibuktikan dari 4 hal ini, terlepas dari modelnya. Bagian berikutnya: nyari rekaman sah dengan nyisir s = 0, 1, 2, … Selesai.",
+        "likes": "1,3 rb",
+        "reposts": "298"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari balai koperasi di tepi Teluk Laikang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang bisa dihitung, bisa dicatat; yang dicatat dengan rapi, bisa dijadikan bilangan.",
+        "resonance": "Definisi dan rekaman komputasi dalam model apa pun bisa disandikan: indeks $e$ dan sandi rekaman $s$."
+      },
+      {
+        "number": "02",
+        "text": "Satu potret yang lengkap tak butuh masa lalu untuk tahu langkah berikutnya.",
+        "resonance": "Konfigurasi $(q, h, t)$ menentukan langkah berikutnya menurut program."
+      },
+      {
+        "number": "03",
+        "text": "Nomor yang baik menyimpan isinya sendiri.",
+        "resonance": "Instruksi bisa diperoleh kembali dari indeks secara terhitung: $(e)_j$ dan $((e)_j)_k$."
+      },
+      {
+        "number": "04",
+        "text": "Panjang tak apa, yang penting satu.",
+        "resonance": "Sandi rekaman bisa punya ribuan angka, misalnya $2^{751} \\cdot 3^{37\\,501}$, tetapi tetap satu bilangan asli."
+      },
+      {
+        "number": "05",
+        "text": "Memeriksa tak pernah menginap; yang menginap hanya yang bekerja.",
+        "resonance": "Relasi $T(e, x, s)$ rekursif primitif: semua kuantornya dibatasi oleh rekaman itu sendiri."
+      },
+      {
+        "number": "06",
+        "text": "Tali yang belum selesai belum boleh dijemur.",
+        "resonance": "Rekaman sah harus berakhir di konfigurasi berhenti; komputasi yang tak berhenti tak punya rekaman sah."
+      },
+      {
+        "number": "07",
+        "text": "Buah dipetik dari ikatan terakhir, bukan dari lamanya bekerja.",
+        "resonance": "Fungsi keluaran $U(s)$ membaca nilai dari konfigurasi terakhir; bila $T(e, x, s)$, maka $U(s) = \\varphi_e(x)$."
+      },
+      {
+        "number": "08",
+        "text": "Robot boleh bermacam rupa, aturan cukup ditulis sekali.",
+        "resonance": "Hasil-hasil komputabilitas dibuktikan dari empat kemampuan bersama, terlepas dari model komputasi."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tali Pertama Empat Puluh Tahun Lalu",
+    "subtitle": "Catatan batin seorang pengikat bibit di Teluk Laikang pada sore yang terik, dari rafia di jari sampai cucunya yang menuliskan nomor-nomor panjang di buku koperasi",
+    "paragraphs": [
+      "Rafia, bibit, simpul, tarik, rafia, bibit, simpul, tarik, jari ini sudah tahu sendiri, tak perlu mata, mata biar melihat laut saja, garis-garis tali itu, yang ketiga dari kiri punya Daeng Tompo, yang putus minggu lalu karena jangkarnya bergeser, aku yang mengikat ulang, dua puluh enam rumpun, ikatan kesembilan aku ulang karena kendur, aku ingat, aku selalu ingat, dulu ibuku bilang tangan yang mengikat harus ingat urutannya, bukan hanya hasilnya, kalau hanya ingat hasil, kau tak tahu di mana salahnya, rafia, bibit, simpul, tarik, Inna di kolong lagi, bunyi kuningan beradu, robot perahunya itu, Si Bentang, nama yang bagus, aku yang memberi, tali bentang, tali yang dibentangkan, ia bilang robot itu sekarang difoto setiap langkah, potret, potret, potret, seperti aku mengingat ikatan satu per satu, hanya robot itu tak punya ingatan, jadi kameranya yang mengingat.",
+      "Kak Rahma itu teliti sekali, kacamatanya selalu turun, minggu lalu ia menemukan laporan palsu di potret ketiga puluh delapan, dua ikatan muncul sekaligus, mana bisa, tangan secepat apa pun tak bisa mengikat dua dalam satu tarikan, aku tertawa waktu Inna cerita, itu juga yang dulu kulihat pada pengikat yang malas, hitungannya bagus tapi urutannya bohong, yang bohong selalu ketahuan di urutan, bukan di hasil, lalu malam angin barat itu, robotnya mati di titik ketujuh, Inna pulang cemberut, minta dibayar separuh, ah anak ini, tali yang belum selesai belum boleh dijemur, kalau dijemur setengah jadi, busuk semua, ibuku dulu bilang begitu juga, Inna diam lama, lalu turun ke pantai malam-malam, kulihat dari jendela ia duduk di para-para memandangi botol-botol yang berkilau, seperti bintang yang jatuh lalu diikat satu-satu.",
+      "Sekarang buku koperasi penuh angka panjang, dua pangkat sekian kali tiga pangkat sekian, Kak Rahma bilang tidak apa, asal bisa diurai lagi, Inna bilang semua pekerjaan semua robot bisa jadi satu bilangan, robot tali, robot rakit, robot dari Jeneponto, aku tanya, tali pertamaku bagaimana, empat puluh tahun lalu, waktu bibitnya masih dibawa orang dari pulau seberang, waktu Laikang belum bergaris seperti sekarang, bisakah dijadikan nomor, Inna berpikir lama, anak itu kalau berpikir alisnya naik sebelah seperti bapaknya, katanya bisa, kalau Nenek ceritakan setiap ikatannya dari yang pertama, aku tertawa, rafia, bibit, simpul, tarik, baiklah, ikatan pertama, aku masih ingat, rafianya merah, bibitnya kecil sekali, tanganku gemetar, ibuku di sampingku, katanya pelan-pelan saja, yang penting urutannya benar, yang penting selesai, dan aku mulai bercerita, dan cucuku mulai mencatat."
+    ]
+  },
+  "song": {
+    "title": "Satu Tali, Satu Bilangan",
+    "artist": "Kelompok Kacaping Pantai Laikang",
+    "album": "Almanak Teori Komputabilitas · Lagu Kedua",
+    "tempo": "88 BPM · Irama kacaping pesisir",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/menyandikan-komputasi/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi di Laikang, tali bergaris,",
+          "botol terapung berbaris-baris,",
+          "di kolong rumah perahu kecil bekerja,",
+          "membaca kartu baris demi baris."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu tali, satu bilangan,",
+          "dari ikatan pertama sampai penghabisan,",
+          "awal yang benar, langkah yang sah,",
+          "berhenti dulu, baru dibaca hasilnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Lampu, tali, dan di mana berada,",
+          "potret dijajar di para-para,",
+          "dua, tiga, lima, prima menyimpannya,",
+          "panjang tak apa, yang penting satu saja."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kak Rahma di meja tak turun ke laut,",
+          "tiga tanya saja yang ia sebut,",
+          "bila satu langkah tak sesuai kartu,",
+          "bilangan bicara, upah pun ditahan dulu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Angin barat, baterai padam,",
+          "lampu masih hijau di tengah malam,",
+          "tali yang belum selesai, kata nenekku,",
+          "belum boleh dijemur, belum ada hasilmu."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tali atau rakit, baris atau cabang,",
+          "empat perkara sama di setiap gelombang,",
+          "satu tali, satu bilangan,",
+          "aturan ditulis sekali untuk semua zaman."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan kacaping, kecapi petik dua dawai dari tradisi Makassar dan Bugis, diiringi ganrang, gendang Makassar, dan sesekali pui'-pui', alat tiup berlidah yang suaranya melengking seperti angin laut. Kacaping memainkan pola petikan pendek yang berulang dengan sedikit perubahan di setiap putaran, seperti robot yang mengerjakan kartu baris demi baris: setiap putaran hanya bergantung pada putaran sebelumnya. Ganrang menandai setiap akhir baris dengan satu pukulan, seperti kamera yang mengambil satu potret. Pada Bait 3, ganrang berhenti tiba-tiba di tengah frasa ketiga, seperti pemeriksa yang menemukan langkah yang salah. Pada Bridge, kacaping berhenti di nada yang belum selesai dan dibiarkan menggantung, seperti rekaman yang terpotong. Outro kembali ke reff dengan semua alat, dan ditutup oleh pui'-pui' yang memainkan nada panjang yang akhirnya turun ke nada dasar, tanda pekerjaan sudah berhenti."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Tali Bentang di Teluk Laikang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan di tepi Teluk Laikang, mengikuti sebuah robot perahu kecil di sepanjang tali bentang, lalu merasakan bagaimana seluruh pekerjaan bisa dicatat, diperiksa, dan dibaca hasilnya, tanpa harus diulang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pantai yang Bergaris",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bukit kecil di belakang sebuah desa pesisir, pagi-pagi. Di bawahmu laut dangkal yang tenang, dan di atasnya garis-garis panjang tali bentang dengan botol-botol pelampung yang berkilau. Di tepi pantai, para perempuan mengikat bibit rumput laut di bawah naungan. Tariklah napas, cium bau laut dan rumput laut yang dijemur, dan biarkan garis-garis itu terasa seperti halaman buku.",
+        "sensoryCue": "Rasakan angin laut yang hangat di wajah dan dengarkan bunyi mesin perahu yang jauh.",
+        "image": "/images/menyandikan-komputasi/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah seluruh jalannya sebuah hitungan disimpan, diperiksa, dan dibaca, dalam model komputasi apa pun?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Robot di Atas Tali",
+        "durationSeconds": 35,
+        "prompt": "Turunlah ke air dan lihat sebuah perahu kecil berlambung kayu yang menjepit tali dengan dua roda kuningan. Lampu di haluannya menyala hijau. Ia membaca titik di bawahnya, mencari baris yang cocok di kartunya, lalu bergerak. Maju satu titik. Maju lagi. Di titik kosong, lengannya mengikat satu bibit, dan lampunya berganti jingga. Lalu ia diam. Rasakan betapa sederhananya setiap langkah.",
+        "sensoryCue": "Dengarkan derit pelan roda kuningan di tali dan percik air kecil setiap kali ia maju.",
+        "image": "/images/menyandikan-komputasi/section-tali.webp",
+        "conceptAnchor": "Konfigurasi $(q, h, t)$: keadaan, posisi kepala, isi pita. Program Tambah Satu menghitung $\\mathrm{succ}$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Potret di Para-Para",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan setiap langkah robot itu meninggalkan satu potret, dan potret-potret itu kini dijajarkan di atas para-para bambu, di antara rumput laut yang dijemur. Berjalanlah pelan di sepanjangnya. Dari satu potret ke potret berikutnya, hanya satu hal kecil yang berubah. Dari awal sampai lampu diam, seluruh pekerjaan ada di depanmu. Lalu bayangkan semua potret itu mengecil, menyatu, menjadi satu bilangan yang bisa kau genggam.",
+        "sensoryCue": "Rasakan bambu yang hangat oleh matahari di bawah telapak tanganmu.",
+        "image": "/images/menyandikan-komputasi/section-rekaman.webp",
+        "conceptAnchor": "Rekaman lengkap $c_0, \\dots, c_n$ disandikan oleh satu bilangan $s = \\langle \\#c_0, \\dots, \\#c_n \\rangle$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Robot, Satu Meja",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke balai koperasi. Di meja kayu ada dua rekaman: yang satu lurus seperti deretan potret, yang lain bercabang seperti pohon. Seorang perempuan berkacamata memeriksa keduanya dengan tiga pertanyaan yang sama: apakah awalnya benar, apakah setiap langkah sesuai perintah, apakah pekerjaannya sudah berhenti. Ia tak pernah meninggalkan meja. Rasakan ketenangan pemeriksaan yang tahu kapan ia akan selesai.",
+        "sensoryCue": "Dengarkan gesekan pulpen di kertas buram dan desir angin di atap rumbia.",
+        "image": "/images/menyandikan-komputasi/section-dua-model.webp",
+        "conceptAnchor": "Relasi $T(e, x, s)$ rekursif primitif, dan empat kemampuan yang sama ada di setiap model komputasi."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Tali ke Laut Bintang",
+        "durationSeconds": 40,
+        "prompt": "Malam tiba. Duduklah di para-para yang kosong dan pandanglah laut. Botol-botol pelampung memantulkan cahaya bintang, dan tali-tali seakan memanjang melewati cakrawala sampai ke laut bintang. Setiap titik cahaya adalah satu rekaman, satu bilangan. Bayangkan kau menyusuri titik-titik itu satu per satu, nol, satu, dua, mencari yang lolos pemeriksaan. Lalu kembalilah perlahan ke ruanganmu, membawa satu gagasan: pekerjaan yang selesai bisa disimpan seluruhnya dalam satu bilangan.",
+        "sensoryCue": "Rasakan angin malam yang sejuk dan dengarkan ombak kecil yang memukul tiang-tiang tali.",
+        "image": "/images/menyandikan-komputasi/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Pratinjau bagian berikutnya: mencari rekaman sah dengan $\\mu s \\; T(e, x, s)$ lalu membaca hasilnya dengan $U$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang menyandikan komputasi: empat kemampuan setiap model komputasi, konfigurasi dan rekaman lengkap, cara mengemas konfigurasi, rekaman, dan program menjadi bilangan, syarat indeks, relasi rekaman sah dan fungsi keluaran, mengapa keduanya rekursif primitif, jebakan rekaman terpotong, dan mengapa semua ini membuat teori komputabilitas terlepas dari model.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan menyandikan komputasi?",
+        "answer": "Menerjemahkan dua hal ke bilangan asli: definisi sebuah fungsi terhitung (programnya) dan rekaman lengkap komputasinya pada sebuah masukan. Definisi menjadi indeks $e$, rekaman menjadi bilangan $s$. Sesudah itu, pertanyaan tentang komputasi menjadi pertanyaan tentang bilangan."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa saja empat kemampuan yang menurut naskah dimiliki setiap model komputasi?",
+        "answer": "(1) Menjabarkan definisi fungsi terhitung secara sistematis. (2) Menjabarkan rekaman lengkap komputasi sebuah definisi pada sebuah masukan. (3) Menguji apakah sebuah calon rekaman sungguh rekaman komputasi definisi itu pada masukan itu, untuk masukan yang komputasinya berhenti. (4) Mengambil nilai fungsi dari rekaman lengkap."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu konfigurasi mesin Turing?",
+        "answer": "Jabaran keadaan mesin pada satu langkah: keadaan internal mesin, isi pita, dan posisi kepala. Dalam model mainan kita, konfigurasi adalah tripel $(q, h, t)$: mode, titik tempat robot berada, dan isi tali. Konfigurasi memuat semua yang dibutuhkan untuk menentukan langkah berikutnya.",
+        "formula": "c = (q, h, t)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu rekaman lengkap komputasi?",
+        "answer": "Barisan konfigurasi $c_0, c_1, \\dots, c_n$ dengan $c_0$ konfigurasi awal untuk masukan $x$, setiap $c_{i+1}$ hasil satu langkah dari $c_i$ menurut program, dan $c_n$ konfigurasi berhenti. Rekaman lengkap hanya ada bila komputasinya berhenti."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu indeks?",
+        "answer": "Bilangan yang diberikan kepada jabaran sebuah fungsi terhitung, sedemikian rupa sehingga instruksinya bisa diperoleh kembali dari bilangan itu secara terhitung. Fungsi yang didefinisikan oleh jabaran berindeks $e$ ditulis $\\varphi_e$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Analogi",
+        "question": "Dalam cerita Teluk Laikang, apa padanan dari setiap gagasan?",
+        "answer": "Tali bentang adalah pita, Si Bentang adalah kepala mesin, warna lampu adalah keadaan, kartu kerja adalah definisi, nomor kartu adalah indeks, satu potret adalah konfigurasi, rangkaian potret adalah rekaman lengkap, daftar periksa Kak Rahma adalah relasi rekaman sah $T$, dan hitungan ikatan pada potret terakhir adalah fungsi keluaran $U$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Analogi",
+        "question": "Mengapa Kak Rahma tidak perlu menonton robotnya bekerja?",
+        "answer": "Karena rekaman lengkap sudah memuat setiap langkah. Memeriksa cukup dengan mencocokkan setiap dua potret berurutan dengan kartunya. Itulah perbedaan antara butir (3) naskah, menguji rekaman, dan menjalankan ulang komputasi."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menyandikan isi tali $\\mathtt{11}$ dan konfigurasi awal untuk masukan $2$?",
+        "answer": "Dengan sandi barisan pangkat prima: $\\langle 1, 1 \\rangle = 2^2 \\cdot 3^2 = 36$. Konfigurasi awal $(0, 0, \\mathtt{11})$ menjadi $\\langle 0, 0, 36 \\rangle = 2^1 \\cdot 3^1 \\cdot 5^{37} = 436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750$.",
+        "formula": "\\langle 0, 0, \\langle 1, 1 \\rangle \\rangle = 2 \\cdot 3 \\cdot 5^{37}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Berapa indeks program Tambah Satu?",
+        "answer": "Instruksinya $\\langle 0, 1, 0, 1, 2 \\rangle = 5\\,869\\,710$ dan $\\langle 0, 0, 1, 1, 1 \\rangle = 889\\,350$. Indeks programnya sandi barisan kedua bilangan itu: $e = 2^{5\\,869\\,711} \\cdot 3^{889\\,351}$, bilangan dengan sekitar 2,19 juta angka.",
+        "formula": "e = \\langle 5\\,869\\,710, \\; 889\\,350 \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $T(e, x, s)$ dan $U(s)$?",
+        "answer": "$T(e, x, s)$ adalah relasi \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ pada masukan $x$\". $U(s)$ adalah fungsi \"keluaran rekaman bersandi $s$\": nilai yang terbaca pada konfigurasi terakhir. Naskah bagian ini menyebut keduanya tanpa nama; nama $T$ dan $U$ dipakai mulai bagian Teorema Bentuk Normal.",
+        "formula": "T(e, x, s) \\;\\Rightarrow\\; U(s) = \\varphi_e(x)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana instruksi dibaca kembali dari indeks?",
+        "answer": "Dengan fungsi-fungsi rekursif primitif untuk sandi barisan. $\\mathrm{len}(e)$ memberi banyaknya instruksi, $(e)_j$ sandi instruksi ke-$j$, dan $((e)_j)_k$ komponen ke-$k$ instruksi itu: mode asal, simbol yang dibaca, mode baru, simbol yang ditulis, dan gerak."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah bilangan sebesar $2^{5\\,869\\,711} \\cdot 3^{889\\,351}$ tidak masuk akal sebagai nomor?",
+        "answer": "Untuk teori, besarnya tidak penting. Yang penting setiap definisi dan setiap rekaman mendapat satu bilangan asli, bilangan berbeda untuk benda berbeda, dan isinya bisa dibaca kembali dengan fungsi rekursif primitif. Bila ingin bilangan lebih kecil, ada penyandian lain yang lebih hemat, tetapi gagasannya sama."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah indeks berupa nomor urut biasa, misalnya program nomor 1, nomor 2, dan seterusnya?",
+        "answer": "Hanya bila dari nomor itu instruksinya bisa diperoleh kembali secara terhitung. Nomor urut dari sebuah daftar yang disimpan terpisah tidak memenuhi syarat itu, karena isinya ada di daftar, bukan di nomornya. Syarat naskah justru inti penyandian: indeks harus menyimpan instruksinya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah rekaman yang berhenti di tengah, misalnya karena baterai habis, termasuk rekaman sah?",
+        "answer": "Tidak. Konfigurasi terakhir rekaman sah harus konfigurasi berhenti, yang tak punya instruksi berlaku. Rekaman terpotong memenuhi syarat awal dan syarat langkah, tetapi gagal di syarat akhir. Naskah menyebut pengujian itu untuk masukan yang padanya fungsi terdefinisi, yaitu komputasinya berhenti."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Kalau $U$ total, apakah $U(s)$ selalu hasil sebuah komputasi?",
+        "answer": "Tidak. $U$ memberi suatu nilai untuk setiap bilangan $s$, termasuk bilangan yang bukan rekaman sah. Nilai itu hanya bermakna bila $T(e, x, s)$ berlaku; barulah $U(s) = \\varphi_e(x)$. Karena itu $T$ dan $U$ selalu dipakai bersama."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa relasi rekaman sah rekursif primitif, padahal menjalankan komputasi bisa tak berhenti?",
+        "answer": "Karena memeriksa bekerja pada rekaman berhingga yang sudah ada. Banyaknya langkah yang perlu dicocokkan adalah $\\mathrm{len}(s) \\mathbin{\\dot{-}} 1$, banyaknya instruksi yang perlu dicari adalah $\\mathrm{len}(e)$, dan panjang setiap isi tali juga terbaca dari $s$. Semua kuantor dan pencarian menjadi terbatas, dan alat-alat terbatas itu rekursif primitif.",
+        "formula": "(\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1), \\qquad (\\exists j < \\mathrm{len}(e))"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana kaitan rekaman sah dengan apakah fungsi terdefinisi?",
+        "answer": "$\\varphi_e(x) \\downarrow$ tepat bila ada $s$ dengan $T(e, x, s)$. Bila komputasi berhenti, barisan konfigurasinya berhingga dan sandinya lolos pemeriksaan. Bila tidak berhenti, setiap potongan berhingga berakhir di konfigurasi yang masih punya langkah, jadi tak ada $s$ yang lolos.",
+        "formula": "\\varphi_e(x) \\downarrow \\iff \\exists s \\; T(e, x, s)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah semua ini hanya berlaku untuk mesin Turing?",
+        "answer": "Tidak. Naskah menyebut spesifikasi mesin Turing, definisi rekursif, dan program dalam bahasa pemrograman sebagai contoh definisi. Untuk fungsi rekursif, rekamannya bisa berupa pohon perhitungan, seperti di topik Bentuk Normal; untuk program, barisan potret memori. Bentuknya berbeda, tetapi empat kemampuannya sama."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah menyebut fakta ini sangat ampuh?",
+        "answer": "Karena ia memungkinkan pembuktian hasil-hasil penting tentang komputabilitas terlepas dari model komputasi. Bagian-bagian berikutnya memakainya untuk teorema bentuk normal $f(x) \\simeq U(\\mu s \\; T(e, x, s))$, teorema $s$-$m$-$n$, fungsi terhitung parsial universal $\\mathrm{Un}(e, x)$, dan masalah penghentian."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dikerjakan bagian berikutnya dengan semua ini?",
+        "answer": "Bagian Teorema Bentuk Normal memakai $T$ dan $U$ untuk menghitung fungsi berindeks $e$ tanpa model tertentu: cari $s$ terkecil dengan $T(e, x, s)$, lalu terapkan $U$. Persamaan $\\varphi_e(x) \\simeq U(\\mu s \\; T(e, x, s))$ kemudian dijadikan definisi resmi $\\varphi_e$.",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s \\; T(e, x, s))"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang menyandikan komputasi, bagian kedua bab Computability Theory di Open Logic: daftar empat kemampuan setiap model komputasi, contoh konfigurasi mesin Turing, gagasan indeks yang instruksinya terbaca kembali, rekaman yang disandikan satu bilangan, pernyataan bahwa relasi rekaman sah dan fungsi keluaran rekursif primitif, dan catatan tentang betapa ampuhnya fakta ini. Sebelumnya ada ingatan istilah dari pendahuluan bab. Sesudahnya ada catatan tambahan yang ditandai: model mainan mesin tali, contoh penyandian konfigurasi, rekaman, dan program, sketsa mengapa pemeriksaan rekursif primitif, model lain, catatan sejarah, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Istilah dari Pendahuluan Bab",
+        "body": "Dari bagian pendahuluan bab ini: fungsi $f \\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila ia dapat dihitung dalam suatu model komputasi. Bila $f$ total, kita cukup menyebut $f$ terhitung. Relasi $R$ dengan fungsi karakteristik $\\chi_R$ yang terhitung juga disebut terhitung.\nUntuk fungsi parsial $f$ dan $g$, kita menulis $f(x) \\downarrow$ untuk menyatakan bahwa $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$, dan $f(x) \\uparrow$ untuk menyatakan sebaliknya. Kita menulis $f(x) \\simeq g(x)$ untuk menyatakan bahwa $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya.",
+        "formula": "f(x) \\downarrow, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Menyandikan Komputasi",
+        "body": "Dalam setiap model komputasi, kita dapat melakukan hal-hal berikut:\n1. Menjabarkan definisi fungsi-fungsi terhitung secara sistematis. Misalnya, spesifikasi mesin Turing, definisi rekursif, atau program dalam suatu bahasa pemrograman dapat dipandang sebagai penyedia definisi-definisi ini.\n2. Menjabarkan rekaman lengkap komputasi sebuah fungsi yang diberikan oleh suatu definisi untuk suatu masukan. Misalnya, komputasi mesin Turing dapat dijabarkan oleh barisan konfigurasi (keadaan mesin, isi pita, dan posisi kepala) untuk setiap langkah komputasi.\n3. Menguji apakah sesuatu yang diakui sebagai rekaman komputasi sungguh merupakan rekaman bagaimana sebuah fungsi terhitung dengan definisi tertentu akan dihitung untuk masukan tertentu (masukan yang padanya fungsi itu terdefinisi, yaitu komputasinya berhenti).\n4. Mengambil, dari jabaran rekaman lengkap sebuah komputasi seperti itu, nilai fungsi untuk masukan tersebut. Misalnya, isi pita pada langkah paling akhir sebuah komputasi mesin Turing yang berhenti adalah nilainya."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Indeks dan Rekaman sebagai Bilangan",
+        "body": "Dengan penyandian, kita dapat memberi setiap jabaran fungsi terhitung sebuah indeks berupa bilangan, sedemikian rupa sehingga instruksinya dapat diperoleh kembali dari indeks itu secara terhitung. Demikian pula, rekaman lengkap sebuah komputasi juga dapat disandikan oleh satu bilangan. Relasi aritmetis yang dihasilkan, \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ untuk masukan $x$\", dan fungsi \"keluaran barisan komputasi bersandi $s$\", kemudian terhitung; bahkan keduanya rekursif primitif.",
+        "formula": "\\text{\"}s \\text{ menyandikan rekaman komputasi fungsi berindeks } e \\text{ untuk masukan } x\\text{\"}, \\qquad \\text{\"keluaran barisan komputasi bersandi } s\\text{\"}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Fakta yang Ampuh",
+        "body": "Fakta mendasar ini sangat ampuh, dan memungkinkan kita membuktikan sejumlah hasil yang mencolok dan penting tentang komputabilitas, terlepas dari model komputasi yang dipilih."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Empat Butir",
+        "body": "Dua butir pertama menjabarkan: definisi dan rekaman. Dua butir terakhir membaca jabaran itu: menguji dan mengambil nilai. Tak satu pun butir menuntut kita menjalankan komputasi ulang.\nKata kunci butir (3) adalah frasa dalam kurung: pengujian berlaku untuk masukan yang padanya fungsi terdefinisi, artinya komputasinya berhenti. Rekaman lengkap hanya ada untuk komputasi yang berhenti. Dalam relasi rekaman sah, syarat ini muncul sebagai tuntutan bahwa konfigurasi terakhir adalah konfigurasi berhenti.\nKata kunci paragraf penyandian adalah \"secara terhitung\": indeks bukan sekadar label, tetapi bilangan yang darinya instruksi bisa dibaca kembali oleh prosedur mekanis."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Model Mainan Mesin Tali",
+        "body": "Naskah tidak menetapkan model tertentu. Supaya bisa menghitung sungguhan, kita memakai model mainan yang mirip mesin Turing; definisi resmi mesin Turing ada di bagian Mesin Turing.\nPita adalah tali dengan titik $0, 1, 2, \\dots$, masing-masing berisi $0$ (kosong) atau $1$ (ikatan). Instruksi adalah lima bilangan $\\langle q, a, q', b, m \\rangle$: pada mode $q$ dan membaca $a$, tulis $b$, bergerak $m$ ($0$ mundur, $1$ diam, $2$ maju; mundur di titik $0$ berarti diam), lalu pindah ke mode $q'$. Program adalah barisan instruksi; bila dua instruksi cocok dengan pasangan yang sama, yang pertama dipakai.\nMasukan $x$: ikatan di titik $0, \\dots, x - 1$, robot di titik $0$, mode $0$. Robot berhenti bila tak ada instruksi yang cocok. Keluaran: banyaknya ikatan di tali saat berhenti.\nKonfigurasi $(q, h, t)$: mode, posisi, dan isi tali $t = t_0 \\dots t_{L-1}$, dengan $L - 1$ titik terjauh yang berisi ikatan atau ditempati robot, mana yang lebih jauh. Bila sesudah sebuah langkah ada titik kosong di ujung yang melampaui robot dan semua ikatan, titik itu dibuang dari catatan. Dengan aturan ini, setiap keadaan mesin punya tepat satu catatan.",
+        "formula": "\\langle q, a, q', b, m \\rangle, \\qquad (q, h, t), \\qquad m \\in \\{0, 1, 2\\}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Program Tambah Satu",
+        "body": "Program $e$ dengan instruksi $\\langle 0, 1, 0, 1, 2 \\rangle$ dan $\\langle 0, 0, 1, 1, 1 \\rangle$. Pada masukan $2$:\n$c_0 = (0, 0, \\mathtt{11})$; membaca $1$, instruksi pertama: maju. $c_1 = (0, 1, \\mathtt{11})$; membaca $1$: maju. $c_2 = (0, 2, \\mathtt{110})$; membaca $0$, instruksi kedua: tulis $1$, diam, mode $1$. $c_3 = (1, 2, \\mathtt{111})$; tak ada instruksi bermode $1$: berhenti.\nKeluaran: tiga ikatan. Secara umum, pada masukan $x$ robot maju $x$ kali, lalu mengikat, jadi $\\varphi_e(x) = x + 1 = \\mathrm{succ}(x)$.",
+        "formula": "c_0 = (0, 0, \\mathtt{11}) \\to c_1 = (0, 1, \\mathtt{11}) \\to c_2 = (0, 2, \\mathtt{110}) \\to c_3 = (1, 2, \\mathtt{111})"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Menyandikan Konfigurasi dan Rekaman",
+        "body": "Dengan sandi barisan $\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}$, konfigurasi $(q, h, t)$ disandikan sebagai $\\langle q, h, \\langle t_0, \\dots, t_{L-1} \\rangle \\rangle$, dan rekaman $c_0, \\dots, c_n$ sebagai $\\langle \\#c_0, \\dots, \\#c_n \\rangle$.\nMasukan $2$: $\\#c_0 = \\langle 0, 0, 36 \\rangle = 2 \\cdot 3 \\cdot 5^{37} = 436\\,557\\,456\\,851\\,005\\,554\\,199\\,218\\,750$ (27 angka); $\\#c_1 = \\langle 0, 1, 36 \\rangle$ (28 angka); $\\#c_2 = \\langle 0, 2, 180 \\rangle$ (129 angka); $\\#c_3 = \\langle 1, 2, 900 \\rangle$ (632 angka).\nMasukan $0$: $c_0 = (0, 0, \\mathtt{0})$ dan $c_1 = (1, 0, \\mathtt{1})$, dengan $\\#c_0 = \\langle 0, 0, 2 \\rangle = 750$ dan $\\#c_1 = \\langle 1, 0, 4 \\rangle = 37\\,500$. Sandi rekamannya $s = \\langle 750, 37\\,500 \\rangle = 2^{751} \\cdot 3^{37\\,501}$, bilangan dengan 18.119 angka.",
+        "formula": "s = \\langle 750, 37\\,500 \\rangle = 2^{751} \\cdot 3^{37\\,501}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Indeks dan Membaca Kembali",
+        "body": "Instruksi disandikan sebagai sandi barisan lima unsur: $\\langle 0, 1, 0, 1, 2 \\rangle = 2^1 \\cdot 3^2 \\cdot 5^1 \\cdot 7^2 \\cdot 11^3 = 5\\,869\\,710$ dan $\\langle 0, 0, 1, 1, 1 \\rangle = 2^1 \\cdot 3^1 \\cdot 5^2 \\cdot 7^2 \\cdot 11^2 = 889\\,350$. Indeks program Tambah Satu: $e = \\langle 5\\,869\\,710, 889\\,350 \\rangle = 2^{5\\,869\\,711} \\cdot 3^{889\\,351}$.\nMembaca kembali: $\\mathrm{len}(e) = 2$; $(e)_0 = 5\\,869\\,710$; dan $((e)_0)_0, \\dots, ((e)_0)_4 = 0, 1, 0, 1, 2$. Semua fungsi yang dipakai, $\\mathrm{len}$ dan $(s)_i$, rekursif primitif. Inilah wujud syarat naskah bahwa instruksi dapat diperoleh kembali dari indeks secara terhitung.\nKesepakatan tambahan yang lazim: setiap bilangan asli dianggap indeks sebuah program, walaupun programnya mungkin tak bermakna. Bilangan yang unsur-unsurnya tak membentuk instruksi yang berguna tetap mendefinisikan sesuatu, misalnya program yang langsung berhenti.",
+        "formula": "\\mathrm{len}(e) = 2, \\qquad (e)_0 = 5\\,869\\,710, \\qquad ((e)_0)_4 = 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Relasi Rekaman Sah untuk Mesin Tali",
+        "body": "Untuk model mainan kita, relasi \"$s$ menyandikan rekaman komputasi fungsi berindeks $e$ untuk masukan $x$\", yang mulai bagian berikutnya disebut $T(e, x, s)$, berlaku tepat bila keempat syarat ini dipenuhi:\n(a) $s$ sandi barisan dengan $\\mathrm{len}(s) \\ge 1$. (b) $(s)_0 = \\mathrm{Awal}(x) = \\langle 0, 0, \\tau(x) \\rangle$, dengan $\\tau(0) = \\langle 0 \\rangle$ dan $\\tau(x)$ sandi barisan $x$ buah angka $1$ bila $x > 0$. (c) Untuk setiap $i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1$, $\\mathrm{Langkah}(e, (s)_i, (s)_{i+1})$: konfigurasi kedua adalah hasil satu langkah dari konfigurasi pertama menurut instruksi pertama $e$ yang cocok. (d) $\\mathrm{Henti}(e, (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})$: tak ada instruksi $e$ yang cocok dengan konfigurasi terakhir.",
+        "formula": "T(e, x, s) \\iff \\mathrm{len}(s) \\ge 1 \\land (s)_0 = \\mathrm{Awal}(x) \\land (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)\\, \\mathrm{Langkah}(e, (s)_i, (s)_{i+1}) \\land \\mathrm{Henti}(e, (s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Memeriksa Rekaman",
+        "body": "Periksa $T(e, 0, \\langle 750, 37\\,500 \\rangle)$ untuk $e$ program Tambah Satu. (a) Panjangnya $2$. (b) $750 = 2^1 \\cdot 3^1 \\cdot 5^3$ menguraikan ke $\\langle 0, 0, 2 \\rangle$, dan $2 = \\langle 0 \\rangle = \\tau(0)$; jadi $(s)_0 = \\mathrm{Awal}(0)$. (c) Pada $(0, 0, \\mathtt{0})$ dibaca $0$; instruksi pertama yang cocok dengan $(0, 0)$ adalah $\\langle 0, 0, 1, 1, 1 \\rangle$, hasilnya $(1, 0, \\mathtt{1})$ dengan sandi $\\langle 1, 0, 4 \\rangle = 37\\,500 = (s)_1$. (d) Tak ada instruksi bermode asal $1$. Semua syarat terpenuhi.\nCalon $\\langle 750, 750 \\rangle$ gagal di (c), karena satu langkah dari $750$ menghasilkan $37\\,500$, dan juga gagal di (d), karena konfigurasi $750$ masih punya instruksi yang cocok. Calon $\\langle 37\\,500 \\rangle$ gagal di (b): itu bukan konfigurasi awal untuk masukan mana pun, karena modenya $1$.",
+        "formula": "T(e, 0, \\langle 750, 37\\,500 \\rangle), \\qquad \\lnot T(e, 0, \\langle 750, 750 \\rangle), \\qquad \\lnot T(e, 0, \\langle 37\\,500 \\rangle)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rekaman Terpotong dan Komputasi yang Tak Berhenti",
+        "body": "Potongan awal sebuah rekaman, misalnya $\\langle \\#c_0, \\#c_1, \\#c_2 \\rangle$ untuk Tambah Satu pada masukan $2$, lolos syarat (a), (b), dan (c), tetapi gagal di (d). Tanpa syarat berhenti, setiap potongan awal akan dianggap sah, dan konfigurasi terakhirnya tidak lagi memuat hasil.\nProgram Maju Terus, dengan instruksi $\\langle 0, 0, 0, 0, 2 \\rangle$ dan $\\langle 0, 1, 0, 1, 2 \\rangle$, selalu menemukan instruksi yang cocok, sehingga tak pernah berhenti. Setiap barisan konfigurasi yang lolos (a), (b), dan (c) berakhir di konfigurasi bermode $0$, yang masih punya instruksi. Maka tak ada $s$ dengan $T(e, x, s)$, dan $\\varphi_e(x) \\uparrow$ untuk setiap $x$.\nSecara umum: $\\varphi_e(x) \\downarrow$ tepat bila ada $s$ dengan $T(e, x, s)$.",
+        "formula": "\\varphi_e(x) \\downarrow \\iff \\exists s \\; T(e, x, s)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Fungsi Keluaran",
+        "body": "Fungsi \"keluaran barisan komputasi bersandi $s$\", yang mulai bagian berikutnya disebut $U(s)$, untuk model mainan kita menghitung ikatan pada konfigurasi terakhir. Bila $t = ((s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1})_2$, maka $U(s)$ adalah banyaknya $j < \\mathrm{len}(t)$ dengan $(t)_j = 1$.\nIni jumlah berbatas dari fungsi karakteristik relasi rekursif primitif, jadi $U$ rekursif primitif, dan total. Nilainya hanya bermakna bila $s$ rekaman sah: bila $T(e, x, s)$, maka $U(s) = \\varphi_e(x)$. Untuk mesin Turing yang sesungguhnya, naskah menyebut nilainya adalah isi pita pada langkah paling akhir, dibaca menurut kesepakatan keluaran mesin itu.",
+        "formula": "U(s) = \\sum_{j < \\mathrm{len}(t)} \\chi_{=}\\bigl((t)_j, 1\\bigr), \\qquad t = \\bigl((s)_{\\mathrm{len}(s) \\mathbin{\\dot{-}} 1}\\bigr)_2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Pemeriksaan Rekursif Primitif",
+        "body": "Naskah menyatakan, tanpa bukti rinci, bahwa relasi rekaman sah dan fungsi keluaran rekursif primitif. Untuk mesin tali, sketsanya sebagai berikut. $\\tau(x)$ didefinisikan dengan rekursi primitif memakai $\\mathrm{append}$. $\\mathrm{Henti}(e, c)$ adalah $\\lnot (\\exists j < \\mathrm{len}(e))\\, [((e)_j)_0 = (c)_0 \\land ((e)_j)_1 = ((c)_2)_{(c)_1}]$. $\\mathrm{Langkah}(e, c, c')$ memakai minimisasi terbatas di bawah $\\mathrm{len}(e)$ untuk menemukan instruksi pertama yang cocok, lalu memeriksa dengan definisi per kasus bahwa mode, posisi, dan setiap titik catatan tali di $c'$ sesuai instruksi itu; pemeriksaan titik demi titik memakai kuantor terbatas di bawah panjang catatan tali.\nRelasi rekursif primitif tertutup terhadap konjungsi, negasi, kuantor terbatas, dan substitusi fungsi rekursif primitif, jadi $T$ rekursif primitif. Inti gagasannya: semua yang perlu dicari sudah dibatasi oleh $e$ dan $s$. Satu-satunya pertanyaan yang tidak terbatas, apakah ada $s$ sama sekali, berada di luar $T$, dan itulah yang kelak dijawab oleh pencarian $\\mu s$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Model Lain",
+        "body": "Untuk fungsi rekursif parsial, definisinya adalah notasi yang dibangun dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ dengan komposisi, rekursi primitif, dan $\\mu$; sandinya seperti di topik Notasi Rekursif Primitif dan Fungsi Tak Rekursif Primitif. Rekaman komputasinya dapat berupa pohon yang menyimpan nilai setiap subperhitungan, disandikan seperti di topik Pohon Rekursif. Pemeriksaannya mengecek bahwa setiap simpul sesuai aturan pembentukan pada definisi. Inilah jalan topik Bentuk Normal di bab Fungsi Rekursif.\nUntuk program dalam bahasa pemrograman sederhana, rekamannya dapat berupa barisan pasangan $(\\ell_i, \\vec m_i)$: nomor baris yang sedang dijalankan dan isi memori. Pemeriksaannya mengecek bahwa setiap pasangan berikutnya hasil menjalankan baris $\\ell_i$ pada memori $\\vec m_i$.\nRinciannya berbeda-beda, tetapi polanya sama: rekaman berhingga, penyandian dengan sandi barisan, dan pemeriksaan dengan alat terbatas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Catatan Sejarah",
+        "body": "Kurt Gödel memakai penyandian objek sintaks dengan bilangan dalam makalah ketaklengkapannya tahun 1931. Tahun 1936, Alan Turing memberi setiap mesinnya deskripsi baku dan nomor deskripsi, dan Stephen Kleene merumuskan teorema bentuk normal dengan predikat yang kini disebut predikat $T$ Kleene. Bagian ini merangkum gagasan bersama ketiganya dalam bentuk yang tak bergantung pada model."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Menyandikan Instruksi",
+        "body": "Hitung sandi instruksi $\\langle 0, 0, 0, 0, 2 \\rangle$ dengan sandi barisan pangkat prima. Jawaban: $2^1 \\cdot 3^1 \\cdot 5^1 \\cdot 7^1 \\cdot 11^3 = 210 \\cdot 1331 = 279\\,510$.",
+        "formula": "\\langle 0, 0, 0, 0, 2 \\rangle = 2 \\cdot 3 \\cdot 5 \\cdot 7 \\cdot 11^3 = 279\\,510"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Rekaman pada Masukan 1",
+        "body": "Tuliskan rekaman lengkap program Tambah Satu pada masukan $1$ dan sandikan konfigurasi pertamanya. Jawaban: $(0, 0, \\mathtt{1}) \\to (0, 1, \\mathtt{10}) \\to (1, 1, \\mathtt{11})$; keluaran $2$. Konfigurasi pertama: $\\langle 0, 0, \\langle 1 \\rangle \\rangle = \\langle 0, 0, 4 \\rangle = 2 \\cdot 3 \\cdot 5^5 = 18\\,750$.",
+        "formula": "(0, 0, \\mathtt{1}) \\to (0, 1, \\mathtt{10}) \\to (1, 1, \\mathtt{11}), \\qquad \\langle 0, 0, 4 \\rangle = 18\\,750"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Program Satu Instruksi",
+        "body": "Fungsi apa yang dihitung program satu instruksi $\\langle 0, 1, 1, 0, 1 \\rangle$? Jawaban: bila $x > 0$, robot membaca ikatan di titik $0$, melepasnya, diam, dan pindah ke mode $1$ yang tak punya instruksi; sisa ikatannya $x - 1$. Bila $x = 0$, tak ada instruksi yang cocok dengan $(0, 0)$, robot langsung berhenti dengan $0$ ikatan. Jadi program ini menghitung $x \\mathbin{\\dot{-}} 1$.",
+        "formula": "\\varphi_e(x) = x \\mathbin{\\dot{-}} 1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Program yang Tak Berhenti",
+        "body": "Jelaskan mengapa untuk program Maju Terus tidak ada $s$ dengan $T(e, 3, s)$. Jawaban: setiap barisan yang memenuhi syarat awal dan syarat langkah tetap bermode $0$ di setiap konfigurasinya, dan pada mode $0$ selalu ada instruksi yang cocok, entah simbolnya $0$ atau $1$. Maka syarat berhenti selalu gagal, sehingga $\\varphi_e(3) \\uparrow$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Teluk Laikang",
+        "body": "Di Desa Laikang, Takalar, Inna merakit robot perahu Si Bentang yang mengikat bibit rumput laut di tali bentang menurut kartu kerja bambu. Koperasi mewajibkan dua nomor: nomor kartu (indeks $e$) dan nomor rekaman lengkap ($s$). Kak Rahma, bendahara koperasi, memeriksa rekaman dengan tiga pertanyaan, yaitu relasi $T(e, x, s)$, dan menghitung upah dari ikatan pada potret terakhir, yaitu $U(s)$. Rekaman palsu gagal di langkah yang tak sesuai kartu, rekaman yang terpotong karena baterai habis gagal di syarat berhenti, dan robot rakit Ical yang membaca resep bersarang tetap tunduk pada aturan yang sama, karena empat kemampuan dasarnya sama."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Coding Computations}\n\nIn every model of computation, it is possible to do the following:\n\\begin{enumerate}\n\\item Describe the \\emph{definitions} of computable functions in a\n  systematic way. For instance, you can think of Turing machine\n  specifications, recursive definitions, or programs in a programming\n  language as providing these definitions.\n\\item Describe the complete record of the computation of a function\n  given by some definition for a given input. For instance, a Turing\n  machine computation can be described by the sequence of\n  configurations (state of the machine, contents of the tape, and head position) for each\n  step of computation.\n\\item Test whether a putative record of a computation is in fact the\n  record of how a computable function with a given definition would be\n  computed for a given input (on which the function is\n  defined, i.e., the computation halts).\n\\item Extract from such a description of the complete record of a\n  computation the value of the function for a given input. For\n  instance, the contents of the tape in the very last step of a\n  halting Turing machine computation are the value.\n\\end{enumerate}\n\nUsing coding, it is possible to assign to each description of a\ncomputable function a numerical \\emph{index} in such a way that the\ninstructions can be recovered from the index in a computable way.\nSimilarly, the complete record of a computation can be coded by a\nsingle number as well. The resulting arithmetical relation ``$s$~codes\nthe record of computation of the function with index~$e$ for\ninput~$x$'' and the function ``output of computation sequence with\ncode~$s$'' are then computable; in fact, they are primitive recursive.\n\nThis fundamental fact is very powerful, and allows us to prove a\nnumber of striking and important results about computability,\nindependently of the model of computation chosen.",
+    "sourceExcerpts": [
+      {
+        "heading": "Four Things Every Model Can Do",
+        "text": "Any model of computation lets us describe function definitions systematically, describe the complete record of a computation on an input, test whether a claimed record is genuine for a halting computation, and read off the value from such a record."
+      },
+      {
+        "heading": "Turing Machine Records",
+        "text": "A Turing machine computation is described by its sequence of configurations: machine state, tape contents and head position at each step; the tape at the last step of a halting run gives the value.",
+        "formula": "c_0, c_1, \\dots, c_n"
+      },
+      {
+        "heading": "Indices and Codes",
+        "text": "Coding assigns each description a numerical index from which the instructions can be computably recovered, and codes each complete computation record by a single number.",
+        "formula": "e, \\quad s"
+      },
+      {
+        "heading": "Primitive Recursive Checking",
+        "text": "The relation that a number codes the computation record of the function with a given index on a given input, and the output function of a coded record, are computable, indeed primitive recursive; this makes results independent of the chosen model.",
+        "formula": "T(e, x, s), \\quad U(s)"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import { PROPOSITION_TOPIC_CARDS } from "./proposition-topic-cards";
 import { FIRST_ORDER_TOPIC_CARDS } from "./first-order-topic-cards";
 import { MODEL_THEORY_TOPIC_CARDS } from "./model-theory-topic-cards";
+import { COMPUTABILITY_TOPIC_CARDS } from "./computability-topic-cards";
 import type { TopicCards } from "./topic-card-types";
 import ekstensionalitas from "./ekstensionalitas.json";
 import himpunanBagian from "./himpunan-bagian.json";
@@ -89,6 +90,7 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "gelanggang-dan-medan": gelanggangDanMedan,
   ...FIRST_ORDER_TOPIC_CARDS,
   ...MODEL_THEORY_TOPIC_CARDS,
+  ...COMPUTABILITY_TOPIC_CARDS,
 };
 
 export type { TopicCard, TopicCards } from "./topic-card-types";

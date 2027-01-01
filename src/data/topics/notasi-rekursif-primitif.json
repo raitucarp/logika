@@ -1,0 +1,1553 @@
+{
+  "sectionId": "cmp-rec-not",
+  "slug": "notasi-rekursif-primitif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Resep yang Diselipkan di Dalam Resep",
+  "originalTitle": "Primitive Recursive Notations",
+  "texPath": "content/computability/recursive-functions/notation-pr-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/notation-pr-functions.tex",
+  "concepts": [
+    {
+      "id": "nt-why",
+      "kind": "Penjelasan",
+      "label": "Deskripsi Induktif Membuka Jalan",
+      "formula": "\\text{zero}, \\ \\text{succ}, \\ P^n_i \\ \\xrightarrow{\\ \\text{komposisi},\\ \\text{rekursi primitif}\\ } \\ \\text{semua fungsi rekursif primitif}",
+      "summary": "Di topik sebelumnya kita punya deskripsi induktif yang tepat: himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_i$, serta tertutup terhadap komposisi dan rekursi primitif. Salah satu keuntungan deskripsi setepat itu: kita bisa menggambarkan fungsi-fungsi ini secara sistematis. Caranya, kita memberi setiap fungsi sebuah notasi.",
+      "connectionNote": "Mbah Tinah meracik jamu dari ingatan tangannya. Mesin Si Gandik di Lumbung Racik Kiringan hanya mau bekerja bila resepnya ditulis lengkap pada selembar lontar."
+    },
+    {
+      "id": "nt-symbols",
+      "kind": "Definisi",
+      "label": "Tiga Macam Simbol untuk Fungsi Awal",
+      "formula": "\\mathrm{zero}, \\qquad \\mathrm{succ}, \\qquad P^n_i \\ (i < n)",
+      "summary": "Untuk fungsi-fungsi awal kita memakai simbol $\\mathrm{zero}$ untuk fungsi nol $\\mathrm{zero}(x) = 0$, simbol $\\mathrm{succ}$ untuk fungsi penerus $\\mathrm{succ}(x) = x + 1$, dan simbol $P^n_i$ untuk fungsi proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Ketiganya adalah notasi paling sederhana; notasi lain dibangun dari mereka.",
+      "connectionNote": "Di lontar Si Gandik ada tiga tanda pangkal: cangkir kosong, satu sendok tambahan, dan tangan yang memilih satu mangkuk dari deretan mangkuk."
+    },
+    {
+      "id": "nt-comp",
+      "kind": "Definisi",
+      "label": "Notasi untuk Komposisi",
+      "formula": "h = \\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]",
+      "summary": "Misalkan $h$ didefinisikan dengan komposisi dari fungsi $k$-tempat $f$ dan fungsi-fungsi $n$-tempat $g_0, \\dots, g_{k-1}$, dan kita sudah memberi notasi $F$ kepada $f$ serta $G_0, \\dots, G_{k-1}$ kepada $g_0, \\dots, g_{k-1}$. Dengan simbol baru $\\mathrm{Comp}_{k,n}$, fungsi $h$ kita tandai dengan $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$. Fungsi yang ditandainya: $h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.",
+      "connectionNote": "Lontar komposisi berisi satu resep induk dan beberapa resep anak; hasil resep-resep anak dituang ke lubang-lubang resep induk."
+    },
+    {
+      "id": "nt-rec",
+      "kind": "Definisi",
+      "label": "Notasi untuk Rekursi Primitif",
+      "formula": "h = \\mathrm{Rec}_k[F, G]",
+      "summary": "Misalkan fungsi $(k+1)$-ari $h$ didefinisikan dengan rekursi primitif dari fungsi $k$-ari $f$ dan fungsi $(k+2)$-ari $g$, dan notasi untuk $f$ dan $g$ berturut-turut $F$ dan $G$. Maka notasi untuk $h$ adalah $\\mathrm{Rec}_k[F, G]$. Artinya, $h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$ dan $h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$.",
+      "connectionNote": "Lontar rekursi menyebut dua hal: racikan untuk putaran nol, dan racikan yang mengolah hasil putaran sebelumnya menjadi hasil putaran berikutnya."
+    },
+    {
+      "id": "nt-indices",
+      "kind": "Penjelasan",
+      "label": "Indeks yang Mencatat Banyaknya Masukan",
+      "formula": "\\mathrm{Comp}_{k,n}: \\ F \\text{ ber-}k\\text{ tempat}, \\ G_i \\text{ ber-}n\\text{ tempat}; \\qquad \\mathrm{Rec}_k: \\ F \\text{ ber-}k\\text{ tempat}, \\ G \\text{ ber-}(k+2)\\text{ tempat}",
+      "summary": "Angka kecil di bawah $\\mathrm{Comp}$ dan $\\mathrm{Rec}$ bukan hiasan. Pada $\\mathrm{Comp}_{k,n}$, angka $k$ menyebut banyaknya fungsi dalam yang dituang ke $F$ (sekaligus aritas $F$), dan $n$ menyebut aritas setiap $G_i$, yang juga aritas hasilnya. Pada $\\mathrm{Rec}_k$, angka $k$ adalah aritas $F$; hasilnya ber-$(k+1)$ tempat dan $G$ ber-$(k+2)$ tempat. Rincian cara membaca indeks ini adalah penjelasan tambahan dari definisi naskah.",
+      "connectionNote": "Si Gandik menolak lontar pertama Wening karena tak menyebut berapa mangkuk yang disodorkan dan berapa resep anak yang dituang."
+    },
+    {
+      "id": "nt-pitfalls",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Tiga Notasi yang Hampir Benar",
+      "formula": "P^3_3; \\qquad \\mathrm{Rec}_1[P^1_0, \\mathrm{succ}]; \\qquad \\mathrm{Comp}_{3,1}[\\mathrm{succ}, P^3_2]",
+      "summary": "Tiga kekeliruan yang sering terjadi: memakai $P^3_3$ padahal proyeksi dinomori dari nol ($i < n$); menaruh fungsi satu tempat di bagian langkah $\\mathrm{Rec}_1$ yang meminta fungsi tiga tempat; dan menukar urutan indeks $\\mathrm{Comp}_{k,n}$.",
+      "connectionNote": "Lontar-lontar yang ditolak Si Gandik digantung Pak Darto di tiang lumbung sebagai pelajaran."
+    },
+    {
+      "id": "nt-arity",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Membaca Aritas dari Notasi",
+      "formula": "\\mathrm{zero}: 1, \\quad \\mathrm{succ}: 1, \\quad P^n_i: n, \\quad \\mathrm{Comp}_{k,n}[\\dots]: n, \\quad \\mathrm{Rec}_k[\\dots]: k + 1",
+      "summary": "Pengayaan di luar naskah. Dari sebuah notasi kita bisa langsung membaca berapa masukan fungsinya: $\\mathrm{zero}$ dan $\\mathrm{succ}$ satu, $P^n_i$ sebanyak $n$, $\\mathrm{Comp}_{k,n}[\\dots]$ sebanyak $n$, dan $\\mathrm{Rec}_k[\\dots]$ sebanyak $k + 1$. Dengan itu kita juga bisa memeriksa apakah bagian-bagian sebuah notasi cocok satu sama lain.",
+      "connectionNote": "Sebelum menggiling, Si Gandik menghitung lubang mangkuk di tepi lontar dan mencocokkannya dengan lontar-lontar yang diselipkan."
+    },
+    {
+      "id": "nt-add-recall",
+      "kind": "Penjelasan",
+      "label": "Mengingat Definisi Penjumlahan",
+      "formula": "\\mathrm{add}(x_0, 0) = P^1_0(x_0) = x_0, \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y))) = \\mathrm{add}(x_0, y) + 1",
+      "summary": "Penjumlahan didefinisikan dengan rekursi primitif. Nilai awalnya diberikan oleh $P^1_0$, fungsi identitas satu tempat. Langkahnya diberikan oleh fungsi tiga tempat $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, yang mengambil masukan ketiga (hasil sebelumnya) lalu menambahkan satu.",
+      "connectionNote": "Aturan Mbah Tinah untuk gula aren: mulai dari takaran dasar, lalu setiap pembeli yang minta lebih manis mendapat satu sendok lagi."
+    },
+    {
+      "id": "nt-add-g",
+      "kind": "Contoh",
+      "label": "Notasi untuk Fungsi Langkah",
+      "formula": "g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z)) \\quad \\leadsto \\quad \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]",
+      "summary": "Fungsi langkah penjumlahan diperoleh dengan komposisi dari fungsi satu tempat $\\mathrm{succ}$ dan fungsi tiga tempat $P^3_2$. Di sini $k = 1$ (hanya satu fungsi dalam) dan $n = 3$ (fungsi dalamnya bertempat tiga). Jadi notasinya $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$.",
+      "connectionNote": "Lontar kecil pertama Wening: ambil mangkuk ketiga dari tiga mangkuk, lalu tambahkan satu sendok."
+    },
+    {
+      "id": "nt-add",
+      "kind": "Contoh",
+      "label": "Notasi Lengkap Penjumlahan",
+      "formula": "\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+      "summary": "Dalam definisi rekursif penjumlahan, peran $f$ dimainkan oleh $P^1_0$ dan peran $g$ oleh $\\mathrm{succ}(P^3_2(x_0, y, z))$, yang bernotasi $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$. Karena $f$ bertempat satu, $k = 1$. Dengan susunan ini, fungsi penjumlahan ditandai dengan $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$.",
+      "connectionNote": "Lontar penjumlahan: lontar kecil tadi diselipkan ke lontar besar bertanda rekursi, bersama tanda pemilih untuk putaran nol."
+    },
+    {
+      "id": "nt-read-add",
+      "kind": "Contoh",
+      "label": "Pengayaan: Menjalankan Notasi Penjumlahan",
+      "formula": "\\mathrm{add}(2, 0) = P^1_0(2) = 2, \\ \\ \\mathrm{add}(2, 1) = \\mathrm{succ}(P^3_2(2, 0, 2)) = 3, \\ \\ \\mathrm{add}(2, 2) = 4, \\ \\ \\mathrm{add}(2, 3) = 5",
+      "summary": "Pengayaan di luar naskah. Notasi bisa dibaca sebagai petunjuk menghitung. Untuk $\\mathrm{add}(2, 3)$: putaran nol memakai $P^1_0$ dan memberi 2; setiap putaran berikutnya memakai $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, yang memilih hasil sebelumnya lalu menambah satu. Hasil putaran ketiga adalah 5.",
+      "connectionNote": "Wening menyodorkan dua mangkuk ke Si Gandik dan mendengar tiga kali bunyi sendok jatuh sesudah takaran dasar."
+    },
+    {
+      "id": "nt-nested",
+      "kind": "Penjelasan",
+      "label": "Notasi di Dalam Notasi",
+      "formula": "\\mathrm{Rec}_1[\\underbrace{P^1_0}_{F}, \\underbrace{\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]}_{G}]",
+      "summary": "Bagian-bagian di dalam kurung siku $\\mathrm{Comp}$ dan $\\mathrm{Rec}$ sendiri adalah notasi. Karena itu notasi bisa bersarang sedalam yang diperlukan: notasi penjumlahan memuat notasi komposisi, dan notasi komposisi itu memuat simbol $\\mathrm{succ}$ dan $P^3_2$. Pada akhirnya setiap notasi tersusun dari tiga macam simbol pangkal dan dua simbol penyusun.",
+      "connectionNote": "Lontar Si Gandik punya celah untuk menyelipkan lontar lain, dan lontar yang diselipkan boleh punya celah juga."
+    },
+    {
+      "id": "nt-mult",
+      "kind": "Latihan",
+      "label": "Latihan: Notasi Lengkap Perkalian",
+      "formula": "\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]",
+      "summary": "Naskah meminta notasi rekursif primitif lengkap untuk $\\mathrm{mult}$. Karena $\\mathrm{mult}(x_0, 0) = 0 = \\mathrm{zero}(x_0)$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$, fungsi langkahnya $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, bernotasi $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ dengan $\\mathrm{Add}$ notasi penjumlahan. Hasilnya $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$; bila $\\mathrm{Add}$ ditulis penuh, kita dapat notasi di atas.",
+      "connectionNote": "Lontar perkalian kunyit: lontar penjumlahan gula aren diselipkan utuh ke dalamnya."
+    },
+    {
+      "id": "nt-run-mult",
+      "kind": "Contoh",
+      "label": "Pengayaan: Menjalankan Notasi Perkalian",
+      "formula": "\\mathrm{mult}(2, 3): \\ 0 \\to \\mathrm{add}(0, 2) = 2 \\to \\mathrm{add}(2, 2) = 4 \\to \\mathrm{add}(4, 2) = 6",
+      "summary": "Pengayaan di luar naskah. Notasi $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$ pada $(2, 3)$: putaran nol memberi $\\mathrm{zero}(2) = 0$, lalu setiap langkah menjumlahkan nilai sebelumnya dengan $x_0 = 2$. Setiap penjumlahan itu sendiri dijalankan dengan notasi penjumlahan yang terselip.",
+      "connectionNote": "Dua, empat, enam sendok kunyit untuk tiga botol, dengan lontar gula aren berputar di dalam lontar kunyit."
+    },
+    {
+      "id": "nt-comp-examples",
+      "kind": "Contoh",
+      "label": "Notasi untuk Menggandakan dan Menukar Masukan",
+      "formula": "\\mathrm{add}(x, x): \\ \\mathrm{Comp}_{2,1}[\\mathrm{Add}, P^1_0, P^1_0]; \\qquad f(x_1, x_0): \\ \\mathrm{Comp}_{2,2}[F, P^2_1, P^2_0]",
+      "summary": "Contoh dari bagian komposisi, kini ditulis sebagai notasi (penulisan notasinya adalah pengayaan). Fungsi $h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$ punya $k = 2$ dan $n = 1$, jadi notasinya $\\mathrm{Comp}_{2,1}[\\mathrm{Add}, P^1_0, P^1_0]$. Bila $F$ notasi untuk $f(y_0, y_1)$, fungsi $h(x_0, x_1) = f(x_1, x_0)$ bernotasi $\\mathrm{Comp}_{2,2}[F, P^2_1, P^2_0]$.",
+      "connectionNote": "Si Gandik bisa memakai mangkuk yang sama dua kali, atau menukar urutan dua mangkuk, cukup dengan tangan pemilih."
+    },
+    {
+      "id": "nt-const",
+      "kind": "Contoh",
+      "label": "Pengayaan: Notasi untuk Konstanta",
+      "formula": "\\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}] \\text{ menandai } x \\mapsto 1, \\qquad \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]] \\text{ menandai } x \\mapsto 2",
+      "summary": "Pengayaan dari contoh di topik sebelumnya. Fungsi konstan $f(x_0) = 1$ diperoleh dengan komposisi $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$, jadi notasinya $\\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$. Menambah satu lapis $\\mathrm{succ}$ lagi memberi konstanta 2.",
+      "connectionNote": "Cangkir kosong ditambah satu sendok selalu berisi satu sendok, berapa pun mangkuk yang disodorkan."
+    },
+    {
+      "id": "nt-pow",
+      "kind": "Contoh",
+      "label": "Pengayaan: Notasi untuk Perpangkatan Dua",
+      "formula": "h = \\mathrm{Comp}_{2,1}[\\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[G', P^3_2]], P^1_0, P^1_0]",
+      "summary": "Pengayaan: contoh $h(0) = 1$, $h(y+1) = 2 \\cdot h(y)$ dari topik sebelumnya ditulis sebagai notasi. Dengan $C_1 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$, $C_2 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, C_1]$, dan $G' = \\mathrm{Comp}_{2,1}[\\mathrm{Mult}, C_2, P^1_0]$, fungsi bantu $h'$ bernotasi $\\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[G', P^3_2]]$, dan $h(y) = h'(P^1_0(y), P^1_0(y))$.",
+      "connectionNote": "Lontar beras kencur yang tiap putaran menggandakan rebusan memuat lontar perkalian, yang memuat lontar penjumlahan."
+    },
+    {
+      "id": "nt-syntax",
+      "kind": "Penjelasan",
+      "label": "Tautan: Notasi dan Fungsi, Sintaks dan Makna",
+      "formula": "\\text{notasi } F \\ (\\text{untai simbol}) \\quad \\longmapsto \\quad \\text{fungsi yang ditandainya } (\\mathbb{N}^n \\to \\mathbb{N})",
+      "summary": "Tautan dengan logika proposisional: notasi adalah benda sintaksis, seperti formula, sedangkan fungsi yang ditandainya adalah maknanya, seperti nilai kebenaran sebuah formula di bawah valuasi. Notasi $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$ adalah untai simbol; fungsi penjumlahan adalah fungsi dari $\\mathbb{N}^2$ ke $\\mathbb{N}$.",
+      "connectionNote": "Lontar itu daun bertakik; jamu itu yang diminum. Si Gandik membaca daunnya, pembeli merasakan jamunya."
+    },
+    {
+      "id": "nt-many",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Satu Fungsi, Banyak Notasi",
+      "formula": "\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0] \\neq \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2] \\text{ sebagai notasi, tetapi fungsinya sama}",
+      "summary": "Pengayaan yang dibahas naskah di topik fungsi tak rekursif primitif nanti: satu fungsi bisa punya lebih dari satu notasi. Karena penjumlahan komutatif, $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ dan $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]$ adalah dua untai berbeda yang menandai fungsi yang sama. Fungsi nol pun punya banyak notasi.",
+      "connectionNote": "Dua lontar yang takiknya berbeda bisa menghasilkan jamu yang sama persis rasanya."
+    },
+    {
+      "id": "nt-strings",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Notasi adalah Untai Berhingga",
+      "formula": "\\mathrm{zero} \\ \\mid \\ \\mathrm{succ} \\ \\mid \\ P^n_i \\ \\mid \\ \\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}] \\ \\mid \\ \\mathrm{Rec}_k[F, G]",
+      "summary": "Pengayaan. Setiap notasi adalah untai simbol yang panjangnya berhingga, dibentuk menurut lima aturan saja. Karena itu notasi bisa diperiksa, diurai, dan disusun dalam sebuah daftar, persis seperti formula di logika proposisional.",
+      "connectionNote": "Setiap lontar di rak Lumbung Racik selesai ditulis; tak ada lontar yang takiknya tak berujung."
+    },
+    {
+      "id": "nt-enumerate",
+      "kind": "Penjelasan",
+      "label": "Gunanya: Mendaftar Fungsi Rekursif Primitif",
+      "formula": "f_0, \\ f_1, \\ f_2, \\ \\dots \\qquad (\\text{daftar lewat notasinya})",
+      "summary": "Naskah menutup bagian ini dengan catatan: notasi semacam ini kadang berguna, misalnya untuk mendaftar fungsi-fungsi rekursif primitif. Di topik fungsi tak rekursif primitif, setiap notasi $F$ diberi bilangan sandi $\\#(F)$, dan daftar fungsi satu tempat $f_0, f_1, f_2, \\dots$ dibangun dari sandi itu.",
+      "connectionNote": "Rak lontar di Lumbung Racik diberi nomor urut, sehingga setiap resep punya tempat di daftar."
+    },
+    {
+      "id": "nt-tree",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Notasi sebagai Pohon",
+      "formula": "\\mathrm{Rec}_1 \\ \\to \\ \\{ P^1_0, \\ \\mathrm{Comp}_{1,3} \\ \\to \\ \\{ \\mathrm{succ}, P^3_2 \\} \\}",
+      "summary": "Pengayaan. Notasi bersarang bisa digambar sebagai pohon: simbol penyusun paling luar di akar, bagian-bagian di dalam kurung siku sebagai cabang. Daun-daunnya selalu simbol pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, atau $P^n_i$. Pohon ini mencatat persis bagaimana fungsinya dibangun, tahap demi tahap.",
+      "connectionNote": "Bila semua lontar selipan dibentangkan di lantai lumbung, mereka bercabang seperti akar temulawak."
+    },
+    {
+      "id": "nt-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "formula": "\\text{notasi} \\ \\leadsto \\ \\text{menghitung nilai} \\ \\leadsto \\ \\text{sandi } \\#(F) \\ \\leadsto \\ \\text{diagonalisasi}",
+      "summary": "Dengan notasi di tangan, kita siap menunjukkan bahwa setiap fungsi rekursif primitif bisa dihitung tuntas (topik berikutnya), lalu nanti memberi nomor kepada setiap notasi dan memakai daftar itu untuk menemukan fungsi terhitung yang bukan rekursif primitif.",
+      "connectionNote": "Sesudah lontar-lontar itu jadi, pertanyaan berikutnya di Lumbung Racik: apakah Si Gandik pasti selesai menggiling setiap resep?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 05",
+    "headline": "Resep yang Diselipkan di Dalam Resep",
+    "subheadline": "Di Dusun Kiringan, Bantul, Mbah Tinah sudah empat puluh tahun lebih meracik jamu dari ingatan tangannya. Mesin peracik baru di lumbung dusun hanya mau bekerja bila resepnya ditulis lengkap pada selembar lontar: tiga tanda pangkal, dua cara meracik, dan angka yang menyebut berapa mangkuk dipakai. Bersama Wening, cucunya, kita belajar menulis setiap fungsi rekursif primitif sebagai satu ungkapan bersarang dari zero, succ, proyeksi Pⁿᵢ, Comp, dan Rec. Penjumlahan menjadi Rec₁[P¹₀, Comp₁,₃[succ, P³₂]], dan resep penjumlahan itu bisa diselipkan utuh ke dalam resep perkalian.",
+    "heroImage": "/images/notasi-rekursif-primitif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Setiap fungsi rekursif primitif bisa diberi notasi",
+        "detail": "Karena himpunannya dideskripsikan secara induktif dengan tepat, kita bisa memberi setiap fungsi sebuah notasi: untai simbol yang mencatat bagaimana fungsi itu dibangun dari fungsi awal."
+      },
+      {
+        "title": "Tiga simbol pangkal",
+        "detail": "$\\mathrm{zero}$ untuk fungsi nol, $\\mathrm{succ}$ untuk fungsi penerus, dan $P^n_i$ untuk proyeksi yang mengambil masukan ke-$i$ dari $n$ masukan (dihitung mulai dari 0)."
+      },
+      {
+        "title": "Dua simbol penyusun",
+        "detail": "$\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$ menandai komposisi fungsi $k$-tempat dengan $k$ fungsi $n$-tempat. $\\mathrm{Rec}_k[F, G]$ menandai fungsi $(k+1)$-tempat yang didefinisikan dengan rekursi primitif dari $F$ yang $k$-tempat dan $G$ yang $(k+2)$-tempat."
+      },
+      {
+        "title": "Penjumlahan dalam satu ungkapan",
+        "detail": "$\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$: nilai awalnya diambil oleh $P^1_0$, dan setiap langkah memilih hasil sebelumnya lalu menambah satu."
+      },
+      {
+        "title": "Notasi bisa bersarang",
+        "detail": "Isi kurung siku sendiri adalah notasi, jadi notasi penjumlahan bisa diselipkan utuh ke dalam notasi perkalian: $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$."
+      },
+      {
+        "title": "Gunanya: mendaftar",
+        "detail": "Notasi adalah untai berhingga. Naskah mencatat bahwa notasi seperti ini berguna, misalnya untuk mendaftar semua fungsi rekursif primitif, sesuatu yang nanti dipakai untuk menemukan fungsi terhitung yang bukan rekursif primitif."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Garam Secukupnya",
+      "body": "Hampir setiap buku resep keluarga memuat kalimat yang sama: garam secukupnya, gula secukupnya, masak sampai matang. Bagi orang yang sudah puluhan tahun memasak, kalimat itu cukup. Tangan mereka tahu berapa jumput yang pas, mata mereka tahu kapan kuah sudah matang. Tetapi cobalah serahkan resep itu kepada seseorang yang belum pernah memasak, atau kepada sebuah mesin. Berapa itu secukupnya? Kapan itu matang?\nSupaya sebuah resep bisa dijalankan oleh siapa saja, ia harus ditulis dengan bahan yang disebut satu per satu dan langkah yang dirakit dengan cara yang jelas. Lebih baik lagi kalau resep yang rumit bisa memakai resep yang lebih sederhana: adonan dasar, bumbu dasar, kuah dasar, yang cukup disebut namanya lalu dimasukkan utuh.\nFungsi rekursif primitif ternyata bisa ditulis persis seperti itu. Ada tiga bahan pangkal, ada dua cara meracik, dan setiap fungsi bisa dicatat sebagai satu ungkapan yang menyebut semuanya, dengan resep-resep kecil diselipkan di dalam resep besar. Ungkapan itulah yang disebut notasi."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: dua persamaan rekursif ↔ satu notasi bersarang",
+      "initialTex": "\\mathrm{add}(x_0, 0) = P^1_0(x_0), \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))",
+      "swappedTex": "\\mathrm{add} \\ = \\ \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]] \\qquad (\\text{satu untai simbol, tanpa } x_0 \\text{ dan } y)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Jamu Kiringan",
+        "title": "Pagi di Dusun Para Peracik",
+        "analogy": "Dusun Kiringan di Desa Canden, Kecamatan Jetis, Bantul, sudah lama dikenal sebagai kampung jamu gendong. Sebelum subuh, dapur-dapur di dusun itu sudah berbunyi: kunyit diparut, kencur ditumbuk, asam jawa direndam, dan gandik batu digulirkan di atas pipisan sampai rimpang menjadi bubur halus. Menjelang matahari naik, para penjual berangkat dengan bakul berisi botol-botol jamu, dulu digendong dengan selendang, kini kebanyakan dibonceng sepeda atau sepeda motor. Mbah Tinah salah satu yang paling lama. Ia meracik dari ingatan tangannya: segenggam ini, sejumput itu. Tahun ini paguyuban jamu dusun membangun Lumbung Racik, gudang bambu dan kuningan dengan sebuah mesin peracik bernama Si Gandik, buatan sebuah Bengkel Rekursif di Bantul. Si Gandik bisa menggiling dan menakar tanpa lelah, tetapi ia hanya mengerti resep yang ditulis pada lembar lontar dengan bahasanya sendiri. Yang ditugasi menulis lontar-lontar itu adalah Wening, cucu Mbah Tinah, siswi kelas sebelas jurusan rekayasa perangkat lunak.",
+        "explanation": "Bab ini, Fungsi Rekursif, mempelajari fungsi-fungsi bilangan asli yang bisa dibangun dari fungsi-fungsi yang sangat sederhana dengan cara-cara yang jelas bisa dihitung.\nDi topik sebelumnya kita sudah mendapat deskripsi induktif yang tepat. Himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi nol $\\mathrm{zero}$, fungsi penerus $\\mathrm{succ}$, dan semua fungsi proyeksi $P^n_i$, serta tertutup terhadap komposisi dan rekursi primitif.\nTopik ini memakai deskripsi itu untuk sesuatu yang sangat praktis: memberi setiap fungsi rekursif primitif sebuah nama yang mencatat seluruh riwayat pembentukannya. Nama itu disebut notasi. Notasi untuk penjumlahan, misalnya, adalah satu untai simbol yang menyebut fungsi awal apa saja yang dipakai dan bagaimana mereka dirakit.",
+        "formula": "\\mathrm{zero}, \\ \\mathrm{succ}, \\ P^n_i, \\ \\mathrm{Comp}_{k,n}[\\dots], \\ \\mathrm{Rec}_k[\\dots]",
+        "formulaCaption": "Tiga simbol pangkal dan dua simbol penyusun: hanya itu bahan setiap notasi.",
+        "image": "/images/notasi-rekursif-primitif/hero.webp",
+        "imageCaption": "Pagi di Kiringan: dapur jamu dengan pipisan dan gandik batu, bakul botol jamu di atas sepeda, dan di ujung jalan dusun sebuah lumbung bambu tempat mesin peracik bekerja."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Keuntungan Deskripsi Induktif",
+        "title": "Mengapa Resep Perlu Ditulis",
+        "analogy": "Hari pertama, Pak Darto dari Bengkel Rekursif menjelaskan cara kerja Si Gandik di depan para penjual jamu. “Mesin ini tidak bisa menebak,” katanya. “Ia tidak tahu apa itu secukupnya.” Mbah Tinah mengernyit. “Lha, jamu itu kan rasa, Pak.” Pak Darto tersenyum. “Betul, Mbah. Tapi setiap resep Mbah sebenarnya tersusun dari beberapa gerakan dasar dan beberapa cara menggabungkannya. Kalau gerakan dasar dan cara menggabungkannya bisa disebut satu per satu, resep apa pun bisa ditulis.” Wening, yang duduk di belakang sambil mencatat, menggarisbawahi satu kalimat: semua resep dibangun dari yang dasar dengan cara yang sedikit.",
+        "explanation": "Naskah membuka bagian ini dengan satu pengamatan: salah satu keuntungan memiliki deskripsi induktif yang tepat tentang fungsi rekursif primitif adalah bahwa kita bisa sistematis dalam menggambarkannya.\nIngat bentuk deskripsi itu. Fungsi $\\mathrm{zero}$, $\\mathrm{succ}$, dan setiap $P^n_i$ rekursif primitif. Bila $f$ dan $g_0, \\dots, g_{k-1}$ rekursif primitif, komposisinya juga. Bila $f$ dan $g$ rekursif primitif, fungsi yang didefinisikan dengan rekursi primitif dari keduanya juga. Tak ada fungsi rekursif primitif lain.\nKarena setiap fungsi rekursif primitif muncul lewat salah satu aturan itu, setiap fungsi punya riwayat pembentukan: aturan mana yang dipakai terakhir, dari fungsi-fungsi mana, dan seterusnya sampai ke fungsi awal. Notasi adalah cara menuliskan riwayat itu dalam satu baris.",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i, \\qquad S_0 = \\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\}, \\quad S_{i+1} = S_i \\text{ ditambah satu langkah komposisi atau rekursi}",
+        "formulaCaption": "Setiap fungsi rekursif primitif muncul di suatu tahap, jadi riwayat pembentukannya selalu berhingga dan bisa dicatat."
+      },
+      {
+        "id": "sec-base",
+        "badge": "Definisi · Tiga Simbol Pangkal",
+        "title": "Cangkir Kosong, Sesendok Lagi, Tangan Pemilih",
+        "analogy": "Pak Darto memperlihatkan tiga lontar pertama yang sudah tertanam di Si Gandik. Lontar pertama bertakik tanda cangkir kosong: apa pun yang disodorkan, mesin mengeluarkan cangkir tanpa isi. Lontar kedua bertakik tanda sendok: mesin menerima satu takaran, lalu menambahkan tepat satu sendok. Lontar ketiga tak cuma satu, melainkan sederet: tanda tangan pemilih. Di tepinya ada dua deret lubang kecil. Deret pertama menyebut berapa mangkuk yang disodorkan, deret kedua menyebut mangkuk ke berapa yang diambil. Mangkuk lainnya dibiarkan. “Tiga ini saja bahan pangkalnya,” kata Pak Darto. “Semua resep lain dirakit dari sini.”",
+        "explanation": "Naskah menetapkan simbol untuk fungsi-fungsi awal: $\\mathrm{zero}$ untuk fungsi nol, $\\mathrm{succ}$ untuk fungsi penerus, dan $P^n_i$ untuk proyeksi.\nFungsi yang ditandai: $\\mathrm{zero}(x) = 0$ untuk setiap $x$; $\\mathrm{succ}(x) = x + 1$; dan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk setiap bilangan asli $n$ dan $i < n$. Perhatikan bahwa $\\mathrm{zero}$ adalah fungsi satu tempat: ia menerima satu masukan dan mengabaikannya.\nKetiga macam simbol ini adalah notasi yang paling sederhana. Simbol $P^n_i$ sebenarnya satu keluarga simbol, satu untuk setiap pasangan $n$ dan $i$ dengan $i < n$: $P^1_0$, $P^2_0$, $P^2_1$, $P^3_0$, $P^3_1$, $P^3_2$, dan seterusnya.",
+        "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i \\ \\ (i < n)",
+        "formulaCaption": "Tiga macam simbol pangkal dan fungsi yang ditandainya.",
+        "image": "/images/notasi-rekursif-primitif/section-bahan.webp",
+        "imageCaption": "Tiga lontar pangkal di meja Lumbung Racik: satu bertakik cangkir kosong, satu bertakik sendok, satu dengan dua deret lubang di tepinya, di samping pipisan dan gandik batu."
+      },
+      {
+        "id": "sec-proj",
+        "badge": "Penjelasan · Proyeksi Dihitung dari Nol",
+        "title": "Mangkuk Nol, Mangkuk Satu, Mangkuk Dua",
+        "analogy": "Wening sempat bingung ketika pertama kali menyodorkan tiga mangkuk ke Si Gandik dengan lontar pemilih bertanda ambil mangkuk kedua. Yang diambil mesin justru mangkuk paling kanan. Pak Darto tertawa. “Si Gandik mulai menghitung dari nol, Mbak. Mangkuk paling kiri itu mangkuk nol, lalu satu, lalu dua.” Wening mengangguk. Di sekolah, guru pemrogramannya juga selalu berkata begitu tentang larik. Ia menulis di buku catatannya: dari tiga mangkuk, ada tiga tangan pemilih, nol, satu, dua. Tak ada tangan pemilih tiga.",
+        "explanation": "Masukan sebuah fungsi $n$-tempat diberi nomor $x_0, x_1, \\dots, x_{n-1}$, mulai dari nol. Karena itu proyeksi $P^n_i$ hanya ada untuk $i < n$.\nUntuk $n = 3$ ada tepat tiga proyeksi: $P^3_0(x_0, x_1, x_2) = x_0$, $P^3_1(x_0, x_1, x_2) = x_1$, dan $P^3_2(x_0, x_1, x_2) = x_2$. Simbol $P^3_3$ tidak menandai apa-apa.\nProyeksi $P^1_0$ adalah fungsi identitas satu tempat: $P^1_0(x_0) = x_0$. Proyeksi ini akan muncul berulang kali, karena ia cara resmi untuk berkata kembalikan masukannya apa adanya.",
+        "formula": "P^3_0(5, 7, 9) = 5, \\qquad P^3_1(5, 7, 9) = 7, \\qquad P^3_2(5, 7, 9) = 9, \\qquad P^1_0(4) = 4",
+        "formulaCaption": "Indeks atas menyebut banyaknya masukan, indeks bawah menyebut masukan yang diambil, dihitung dari nol."
+      },
+      {
+        "id": "sec-comp",
+        "badge": "Definisi · Notasi Komposisi",
+        "title": "Resep Induk dan Resep-Resep Anak",
+        "analogy": "Jamu beras kencur dibuat dari dua hasil olahan: bubur kencur yang sudah digiling dan air rendaman beras. Keduanya disiapkan dari bahan yang sama, lalu dituang ke dalam satu panci untuk diaduk menjadi jamu. Wening menggambar susunannya di buku: satu resep induk dengan dua lubang, dan dua resep anak yang hasilnya dituang ke lubang-lubang itu. Pak Darto mengangguk. “Itu lontar penyambung. Di Si Gandik tandanya simpul tiga tali. Di tepinya ada dua angka: berapa resep anak yang dituang, dan berapa mangkuk yang diterima setiap resep anak.”",
+        "explanation": "Misalkan $h$ didefinisikan dengan komposisi dari fungsi $k$-tempat $f$ dan fungsi-fungsi $n$-tempat $g_0, \\dots, g_{k-1}$. Artinya, untuk setiap masukan,\n$h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.\nMisalkan pula kita sudah memberi notasi $F$ kepada $f$ dan notasi $G_0, \\dots, G_{k-1}$ kepada $g_0, \\dots, g_{k-1}$. Dengan memakai simbol baru $\\mathrm{Comp}_{k,n}$, fungsi $h$ kita tandai dengan $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$.\nYang pertama di dalam kurung siku adalah notasi untuk fungsi luar $f$; sesudahnya, berurutan, notasi untuk $k$ fungsi dalam. Hasilnya adalah notasi untuk fungsi $n$-tempat.",
+        "formula": "\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}] \\ \\text{ menandai } \\ (x_0, \\dots, x_{n-1}) \\mapsto f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))",
+        "formulaCaption": "Notasi komposisi: notasi fungsi luar, lalu notasi fungsi-fungsi dalam, dengan $k$ dan $n$ dicatat di bawah."
+      },
+      {
+        "id": "sec-rec",
+        "badge": "Definisi · Notasi Rekursi Primitif",
+        "title": "Putaran Nol dan Putaran Berikutnya",
+        "analogy": "Ada jamu yang dibuat bertahap. Rebusan pertama diracik dari bahan yang tersedia. Sesudah itu, setiap putaran mengolah rebusan putaran sebelumnya: ditambah, disaring, dipekatkan. Mbah Tinah menyebutnya nglanjutke, melanjutkan. Di Si Gandik, cara ini punya lontar sendiri bertanda gulungan. Lontar gulungan selalu memuat dua lontar selipan: satu untuk putaran nol, satu untuk setiap putaran sesudahnya. Lontar kedua itu menerima semua mangkuk awal, nomor putaran, dan hasil putaran sebelumnya.",
+        "explanation": "Misalkan fungsi $(k+1)$-ari $h$ didefinisikan dengan rekursi primitif dari fungsi $k$-ari $f$ dan fungsi $(k+2)$-ari $g$:\n$h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$ dan $h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$.\nBila notasi untuk $f$ dan $g$ berturut-turut $F$ dan $G$, maka notasi untuk $h$ adalah $\\mathrm{Rec}_k[F, G]$.\nUrutannya tetap: yang pertama untuk nilai awal, yang kedua untuk langkah. Indeks $k$ adalah aritas $F$, yaitu banyaknya masukan yang dipegang tetap selama rekursi berjalan.",
+        "formula": "\\mathrm{Rec}_k[F, G]: \\quad h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "formulaCaption": "Notasi rekursi: notasi untuk nilai awal, lalu notasi untuk langkah. Di sini $\\vec{x}$ singkatan untuk $x_0, \\dots, x_{k-1}$."
+      },
+      {
+        "id": "sec-indices",
+        "badge": "Penjelasan · Angka-Angka Kecil",
+        "title": "Lontar Pertama yang Ditolak",
+        "analogy": "Lontar pertama yang ditulis Wening sendiri ditolak Si Gandik. Lengan bambunya berhenti di udara, dan lampu minyak kecil di kepalanya berkedip dua kali. Wening memeriksa lontarnya: simpul penyambung, tanda sendok, tanda pemilih. Semuanya benar. “Angkanya, Mbak,” kata Pak Darto. “Simpul penyambung harus menyebut berapa resep anak dan berapa mangkuk. Tanda pemilih harus menyebut dari berapa mangkuk. Si Gandik tidak menebak.” Wening menambahkan takik-takik kecil di tepi lontar. Lengan bambu itu bergerak lagi.",
+        "explanation": "Indeks pada $\\mathrm{Comp}_{k,n}$ dan $\\mathrm{Rec}_k$ menyimpan informasi yang tidak terlihat dari bentuk kurung siku saja. Rincian berikut adalah penjelasan tambahan atas definisi naskah.\nPada $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$: $k$ adalah banyaknya fungsi dalam, dan karena hasil-hasil mereka menjadi masukan $f$, $k$ juga aritas $f$. Angka $n$ adalah aritas setiap $g_i$, dan juga aritas fungsi yang dihasilkan.\nPada $\\mathrm{Rec}_k[F, G]$: $k$ adalah aritas $f$. Fungsi $g$ menerima $k$ masukan tetap, nomor langkah $y$, dan nilai sebelumnya, jadi aritasnya $k + 2$. Fungsi yang dihasilkan menerima $k$ masukan tetap ditambah $y$, jadi aritasnya $k + 1$.\nDengan indeks ini, siapa pun yang membaca notasi tahu berapa masukan setiap bagian, tanpa perlu menebak.",
+        "formula": "\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]: \\ k = 1 \\text{ fungsi dalam}, \\ n = 3 \\text{ masukan}; \\qquad \\mathrm{Rec}_1[F, G]: \\ F \\text{ 1 tempat}, \\ G \\text{ 3 tempat}, \\ \\text{hasil 2 tempat}",
+        "formulaCaption": "Indeks mencatat banyaknya masukan, supaya setiap bagian notasi bisa dicocokkan."
+      },
+      {
+        "id": "sec-add-recall",
+        "badge": "Contoh · Penjumlahan Sebagai Rekursi",
+        "title": "Sesendok Gula Aren untuk Setiap Pembeli",
+        "analogy": "Resep pertama yang ingin ditulis Wening adalah aturan gula aren Mbah Tinah. Setiap botol kunyit asam mendapat takaran dasar gula aren. Lalu, untuk setiap pembeli langganan yang biasa minta lebih manis, Mbah menambah satu sendok, satu per satu. “Jadi kalau takaran dasarnya dua sendok dan yang minta manis tiga orang, totalnya lima,” kata Wening. “Itu penjumlahan, Mbah.” Mbah Tinah tertawa. “Lha iya. Tapi Mbah tidak pernah menjumlah. Mbah cuma nambah sesendok, sesendok, sesendok.” Wening tersenyum. Justru itulah rekursi primitif.",
+        "explanation": "Ingat kembali bahwa fungsi penjumlahan didefinisikan dengan rekursi primitif sebagai berikut:\n$\\mathrm{add}(x_0, 0) = P^1_0(x_0) = x_0$,\n$\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y))) = \\mathrm{add}(x_0, y) + 1$.\nNilai awal diberikan oleh proyeksi $P^1_0$. Langkahnya diberikan oleh fungsi tiga tempat $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, yang mengambil masukan ketiganya, yaitu nilai sebelumnya, lalu menambah satu. Masukan $x_0$ dan $y$ diterima tetapi tidak dipakai.",
+        "formula": "\\mathrm{add}(x_0, 0) = P^1_0(x_0), \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))",
+        "formulaCaption": "Penjumlahan: mulai dari $x_0$, lalu tambah satu sebanyak $y$ kali."
+      },
+      {
+        "id": "sec-add-g",
+        "badge": "Contoh · Notasi Fungsi Langkah",
+        "title": "Lontar Kecil: Ambil Mangkuk Ketiga, Tambah Satu",
+        "analogy": "Wening mulai dari bagian terkecil. Fungsi langkahnya menerima tiga mangkuk: takaran dasar, nomor putaran, dan takaran sesudah putaran sebelumnya. Dari ketiganya hanya yang terakhir yang dipakai, lalu ditambah sesendok. Di lontar kecil, ia mengikat simpul penyambung bertakik satu dan tiga: satu resep anak, tiga mangkuk. Di lubang induk ia menaruh tanda sendok, dan di lubang anak tanda pemilih dari tiga mangkuk, mangkuk nomor dua. Si Gandik menerimanya tanpa berkedip.",
+        "explanation": "Fungsi langkah penjumlahan adalah $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$. Ia diperoleh dengan komposisi dari fungsi satu tempat $\\mathrm{succ}$ dan fungsi tiga tempat $P^3_2$.\nDalam bahasa definisi komposisi: peran $f$ dimainkan oleh $\\mathrm{succ}$, jadi $k = 1$; ada satu fungsi dalam, $g_0 = P^3_2$, yang bertempat tiga, jadi $n = 3$.\nMaka, menurut naskah, fungsi ini diberi notasi $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$.",
+        "formula": "g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z)) \\qquad \\leadsto \\qquad \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]",
+        "formulaCaption": "Fungsi langkah penjumlahan sebagai komposisi dari succ dengan satu proyeksi tiga tempat."
+      },
+      {
+        "id": "sec-add",
+        "badge": "Contoh · Notasi Lengkap Penjumlahan",
+        "title": "Lontar yang Diselipkan",
+        "analogy": "Lontar besar untuk aturan gula aren bertanda gulungan dengan satu takik di tepinya: satu mangkuk dipegang tetap, yaitu takaran dasar. Celah pertama diisi tanda pemilih dari satu mangkuk, mangkuk nol, untuk putaran nol: takaran dasar dipakai apa adanya. Ke celah kedua, Wening menyelipkan lontar kecil yang tadi ia tulis. Sekarang aturan Mbah Tinah utuh dalam satu lontar. Wening memotretnya dan mengirim fotonya ke grup keluarga dengan keterangan: gula aren Mbah, versi lontar.",
+        "explanation": "Sekarang kita bisa merakit semuanya. Dalam definisi rekursif penjumlahan, peran $f$ dimainkan oleh $P^1_0$, dan peran $g$ dimainkan oleh $\\mathrm{succ}(P^3_2(x_0, y, z))$, yang diberi notasi $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$ karena ia hasil komposisi dari fungsi satu tempat $\\mathrm{succ}$ dan fungsi tiga tempat $P^3_2$.\nKarena $f = P^1_0$ bertempat satu, rekursinya memakai $k = 1$. Dengan susunan ini, fungsi penjumlahan bisa ditandai dengan\n$\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$.\nSatu untai simbol ini memuat seluruh definisi penjumlahan: nilai awal, langkah, dan cara langkah itu dirakit dari fungsi awal. Tak ada variabel $x_0$, $y$, atau $z$ di dalamnya; semuanya sudah diwakili oleh proyeksi.",
+        "formula": "\\mathrm{add} \\ = \\ \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+        "formulaCaption": "Notasi rekursif primitif untuk penjumlahan, seperti dalam naskah.",
+        "image": "/images/notasi-rekursif-primitif/section-bilah.webp",
+        "imageCaption": "Lontar gulungan di tangan Wening: dua celah, satu berisi tanda pemilih, satu lagi berisi lontar kecil yang diselipkan, dengan lengan bambu Si Gandik menunggu di belakangnya."
+      },
+      {
+        "id": "sec-run",
+        "badge": "Pengayaan · Menjalankan Notasi",
+        "title": "Tiga Bunyi Sendok",
+        "analogy": "Untuk menguji lontarnya, Wening menyodorkan dua mangkuk ke Si Gandik: mangkuk nol berisi dua sendok gula aren sebagai takaran dasar, dan mangkuk satu berisi tiga butir kemiri sebagai tanda tiga pembeli. Si Gandik membaca celah pertama dan menuang dua sendok. Lalu ia membaca celah kedua tiga kali. Setiap kali ia memilih takaran terakhir dan menambah satu. Tik, tik, tik. Lima sendok di cangkir. Mbah Tinah, yang menonton dari pintu lumbung, berkata pelan, “Persis seperti tangan Mbah.”",
+        "explanation": "Pengayaan di luar naskah: notasi bisa dibaca sebagai petunjuk menghitung. Mari hitung nilai fungsi bernotasi $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$ pada masukan $(2, 3)$.\nPutaran nol memakai $F = P^1_0$: nilai pada $(2, 0)$ adalah $P^1_0(2) = 2$.\nSetiap putaran berikutnya memakai $G = \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, yang menandai $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z)) = z + 1$. Jadi nilai pada $(2, 1)$ adalah $g(2, 0, 2) = 3$, pada $(2, 2)$ adalah $g(2, 1, 3) = 4$, dan pada $(2, 3)$ adalah $g(2, 2, 4) = 5$.\nHasilnya sama dengan $\\mathrm{add}(2, 3) = 5$ yang dihitung di topik rekursi primitif. Notasi tidak mengubah fungsinya; ia hanya menuliskannya.",
+        "formula": "(2,0) \\mapsto 2, \\quad (2,1) \\mapsto g(2,0,2) = 3, \\quad (2,2) \\mapsto g(2,1,3) = 4, \\quad (2,3) \\mapsto g(2,2,4) = 5",
+        "formulaCaption": "Menjalankan notasi penjumlahan pada 2 dan 3, putaran demi putaran."
+      },
+      {
+        "id": "sec-nested",
+        "badge": "Penjelasan · Notasi Bersarang",
+        "title": "Celah di Dalam Celah",
+        "analogy": "Malam itu Wening membentangkan lontar gula aren di lantai lumbung dan melepaskan selipannya satu per satu. Lontar gulungan punya dua celah. Celah pertama berisi tanda pemilih, tanda pangkal yang tidak punya celah lagi. Celah kedua berisi lontar penyambung, yang sendiri punya dua celah: tanda sendok dan tanda pemilih. Di ujung setiap selipan, selalu ada salah satu dari tiga tanda pangkal. “Seperti rimpang,” gumam Wening. “Bercabang, tapi ujungnya selalu ada.”",
+        "explanation": "Perhatikan bentuk definisi naskah: notasi $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$ dan $\\mathrm{Rec}_k[F, G]$ dibentuk dari notasi-notasi $F$, $G_i$, dan $G$ yang sudah ada sebelumnya. Jadi isi setiap kurung siku sendiri adalah notasi, dan notasi itu bisa memuat kurung siku lagi.\nNotasi penjumlahan memuat dua notasi: $P^1_0$ dan $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$. Notasi kedua memuat lagi dua notasi: $\\mathrm{succ}$ dan $P^3_2$.\nKarena setiap fungsi rekursif primitif dibangun dalam berhingga banyak langkah dari fungsi-fungsi awal, sarang ini selalu berhenti. Di bagian terdalam selalu ada simbol pangkal: $\\mathrm{zero}$, $\\mathrm{succ}$, atau suatu $P^n_i$.",
+        "formula": "\\mathrm{Rec}_1[\\underbrace{P^1_0}_{\\text{nilai awal}}, \\underbrace{\\mathrm{Comp}_{1,3}[\\underbrace{\\mathrm{succ}}_{\\text{luar}}, \\underbrace{P^3_2}_{\\text{dalam}}]}_{\\text{langkah}}]",
+        "formulaCaption": "Setiap bagian di dalam kurung siku adalah notasi, sampai ke simbol pangkal."
+      },
+      {
+        "id": "sec-arity",
+        "badge": "Pengayaan · Membaca dan Mencocokkan Aritas",
+        "title": "Menghitung Lubang Mangkuk",
+        "analogy": "Sebelum menggiling, Si Gandik selalu melakukan satu hal yang awalnya membuat Mbah Tinah tak sabar: ia meraba tepi setiap lontar dan menghitung lubang-lubangnya. Pak Darto menjelaskan bahwa mesin itu sedang mencocokkan. Lontar penyambung yang berkata tiga mangkuk harus berisi resep anak yang memang menerima tiga mangkuk. Lontar gulungan yang berkata satu mangkuk tetap harus berisi resep putaran nol yang menerima satu mangkuk, dan resep langkah yang menerima tiga. “Kalau tidak cocok, lebih baik berhenti daripada menggiling yang salah,” katanya.",
+        "explanation": "Pengayaan di luar naskah. Dari notasi kita bisa membaca aritas fungsi yang ditandainya: $\\mathrm{zero}$ dan $\\mathrm{succ}$ bertempat satu; $P^n_i$ bertempat $n$; $\\mathrm{Comp}_{k,n}[\\dots]$ bertempat $n$; $\\mathrm{Rec}_k[\\dots]$ bertempat $k + 1$.\nDefinisi naskah juga memberi syarat kecocokan. $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$ masuk akal bila $F$ bertempat $k$ dan setiap $G_i$ bertempat $n$. $\\mathrm{Rec}_k[F, G]$ masuk akal bila $F$ bertempat $k$ dan $G$ bertempat $k + 2$.\nPeriksa notasi penjumlahan: $\\mathrm{succ}$ bertempat 1 dan $P^3_2$ bertempat 3, cocok dengan $\\mathrm{Comp}_{1,3}$, yang hasilnya bertempat 3. Lalu $P^1_0$ bertempat 1 dan $\\mathrm{Comp}_{1,3}[\\dots]$ bertempat 3 = 1 + 2, cocok dengan $\\mathrm{Rec}_1$, yang hasilnya bertempat 2. Penjumlahan memang fungsi dua tempat.",
+        "formula": "\\underbrace{\\mathrm{succ}}_{1}, \\ \\underbrace{P^3_2}_{3} \\ \\Rightarrow \\ \\underbrace{\\mathrm{Comp}_{1,3}[\\dots]}_{3}; \\qquad \\underbrace{P^1_0}_{1}, \\ \\underbrace{\\mathrm{Comp}_{1,3}[\\dots]}_{3} \\ \\Rightarrow \\ \\underbrace{\\mathrm{Rec}_1[\\dots]}_{2}",
+        "formulaCaption": "Memeriksa aritas notasi penjumlahan dari dalam ke luar."
+      },
+      {
+        "id": "sec-comp-examples",
+        "badge": "Suplemen · Menggandakan dan Menukar Masukan",
+        "title": "Satu Mangkuk Dipakai Dua Kali",
+        "analogy": "Yu Sarni, penjual jamu yang paling muda di paguyuban, meminta resep aneh: takaran gula yang selalu dua kali takaran dasar. Wening berpikir sebentar, lalu tersenyum. Ia tidak perlu resep baru. Lontar gula aren sudah menjumlahkan dua takaran; yang perlu ia lakukan hanya menyodorkan mangkuk yang sama ke kedua lubangnya. Di lontar penyambung ia menaruh lontar gula aren di lubang induk, lalu dua tanda pemilih yang sama persis: dari satu mangkuk, ambil mangkuk nol.",
+        "explanation": "Bagian komposisi di naskah memberi contoh-contoh yang kini bisa ditulis sebagai notasi. Penulisan notasinya adalah pengayaan; fungsinya dari naskah. Tulis $\\mathrm{Add}$ untuk notasi penjumlahan di atas.\nFungsi $h(x) = \\mathrm{add}(x, x)$ didefinisikan oleh $h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$. Di sini $k = 2$, $n = 1$, peran $f$ dimainkan oleh $\\mathrm{add}$, dan $g_0$ serta $g_1$ sama-sama $P^1_0$. Notasinya $\\mathrm{Comp}_{2,1}[\\mathrm{Add}, P^1_0, P^1_0]$.\nBila $f(y_0, y_1)$ sudah bernotasi $F$, fungsi $h(x_0, x_1) = f(x_1, x_0)$ yang menukar urutan masukan didefinisikan oleh $h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$. Notasinya $\\mathrm{Comp}_{2,2}[F, P^2_1, P^2_0]$.\nProyeksi membuat komposisi lentur: dengannya kita bisa membuang, menggandakan, atau menukar masukan, dan semua itu tercatat dalam notasi.",
+        "formula": "x \\mapsto \\mathrm{add}(x, x): \\ \\mathrm{Comp}_{2,1}[\\mathrm{Add}, P^1_0, P^1_0]; \\qquad (x_0, x_1) \\mapsto f(x_1, x_0): \\ \\mathrm{Comp}_{2,2}[F, P^2_1, P^2_0]",
+        "formulaCaption": "Menggandakan dan menukar masukan dengan proyeksi, ditulis sebagai notasi."
+      },
+      {
+        "id": "sec-mult",
+        "badge": "Latihan · Notasi Lengkap Perkalian",
+        "title": "Lontar Kunyit untuk Dua Puluh Botol",
+        "analogy": "Menjelang pesanan besar untuk hajatan di Imogiri, Mbah Tinah butuh kunyit untuk banyak botol sekaligus. Aturannya sederhana: tiap botol perlu takaran yang sama, dan untuk setiap botol tambahan takarannya ditambahkan sekali lagi. “Itu perkalian sebagai penjumlahan berulang,” kata Wening. Ia mengambil lontar baru bertanda gulungan. Untuk putaran nol, belum ada botol, jadi ia menaruh tanda cangkir kosong. Untuk langkah, ia butuh menjumlahkan takaran sebelumnya dengan takaran sebotol. Ia tak menulis ulang aturan penjumlahan. Ia menyelipkan lontar gula aren yang sudah jadi.",
+        "explanation": "Naskah meninggalkan latihan: berikan notasi rekursif primitif lengkap untuk $\\mathrm{mult}$. Berikut satu jawaban.\nPerkalian didefinisikan oleh $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$. Jadi $f(x_0) = 0 = \\mathrm{zero}(x_0)$, bernotasi $\\mathrm{zero}$, dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$.\nSupaya $g$ resmi berbentuk komposisi, tulis $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$. Di sini $k = 2$ dan $n = 3$, jadi notasi $g$ adalah $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$.\nMaka $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$. Dengan $\\mathrm{Add}$ ditulis penuh, notasi lengkapnya $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]$.",
+        "formula": "\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]",
+        "formulaCaption": "Notasi lengkap perkalian: notasi penjumlahan terselip utuh di dalamnya."
+      },
+      {
+        "id": "sec-run-mult",
+        "badge": "Pengayaan · Menjalankan Notasi Perkalian",
+        "title": "Enam Sendok untuk Tiga Botol",
+        "analogy": "Sebelum pesanan hajatan, Wening menguji lontar kunyit dengan pesanan kecil: takaran sebotol dua sendok, untuk tiga botol. Si Gandik membaca celah pertama lontar gulungan dan menaruh cangkir kosong. Lalu tiga kali ia membaca celah kedua. Setiap kali, lontar penyambung di dalamnya menyodorkan dua mangkuk ke lontar gula aren yang terselip: takaran sejauh ini dan takaran sebotol. Lontar gula aren berputar sendiri di dalamnya, menambah sesendok demi sesendok. Dua, empat, enam. Yu Sarni menghitung bunyi tik dengan jarinya dan menyerah di tengah jalan.",
+        "explanation": "Pengayaan di luar naskah: kita jalankan notasi perkalian $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$ pada masukan $(2, 3)$.\nPutaran nol memakai $\\mathrm{zero}$: nilainya pada $(2, 0)$ adalah $\\mathrm{zero}(2) = 0$.\nLangkahnya memakai $G = \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$, yang menandai $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z)) = \\mathrm{add}(z, x_0)$. Jadi nilai pada $(2, 1)$ adalah $g(2, 0, 0) = \\mathrm{add}(0, 2) = 2$; pada $(2, 2)$ adalah $g(2, 1, 2) = \\mathrm{add}(2, 2) = 4$; pada $(2, 3)$ adalah $g(2, 2, 4) = \\mathrm{add}(4, 2) = 6$.\nSetiap pemanggilan $\\mathrm{add}$ sendiri dijalankan dengan notasi penjumlahan, putaran demi putaran. Hasilnya sama dengan perhitungan $\\mathrm{mult}(2, 3)$ di topik rekursi primitif.",
+        "formula": "(2,0) \\mapsto 0, \\quad (2,1) \\mapsto \\mathrm{add}(0, 2) = 2, \\quad (2,2) \\mapsto \\mathrm{add}(2, 2) = 4, \\quad (2,3) \\mapsto \\mathrm{add}(4, 2) = 6",
+        "formulaCaption": "Menjalankan notasi perkalian pada 2 dan 3; setiap langkah memanggil notasi penjumlahan yang terselip."
+      },
+      {
+        "id": "sec-pitfalls",
+        "badge": "Jebakan · Tiga Kekeliruan yang Sering Terjadi",
+        "title": "Lontar yang Hampir Benar",
+        "analogy": "Di minggu pertama, Pak Darto mengumpulkan lontar-lontar yang ditolak Si Gandik dan menggantungnya di tiang lumbung sebagai pelajaran. Ada lontar yang tangan pemilihnya meminta mangkuk nomor tiga dari tiga mangkuk. Ada lontar gulungan yang celah langkahnya berisi tanda sendok saja, padahal celah itu meminta resep tiga mangkuk. Ada simpul penyambung yang angka-angkanya tertukar. Para penjual jamu tertawa melihatnya, tetapi tak ada yang mengejek. Semua pernah membuat setidaknya satu.",
+        "explanation": "Tiga kekeliruan yang paling sering muncul saat menulis notasi. Penjelasan ini adalah tambahan atas definisi naskah.\nPertama, nomor proyeksi dimulai dari nol. Masukan ketiga dari tiga masukan adalah $P^3_2$, bukan $P^3_3$; simbol $P^3_3$ tidak menandai apa-apa karena syaratnya $i < n$.\nKedua, bagian langkah $\\mathrm{Rec}_k$ harus bertempat $k + 2$. Menulis $\\mathrm{Rec}_1[P^1_0, \\mathrm{succ}]$ untuk penjumlahan keliru, karena $\\mathrm{succ}$ bertempat satu. Naskah sendiri menekankan bahwa $g(x_0, y, z) = \\mathrm{succ}(z)$ dan $\\mathrm{succ}$ tidak persis fungsi yang sama; yang benar $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$.\nKetiga, urutan indeks $\\mathrm{Comp}_{k,n}$: $k$ adalah banyaknya fungsi dalam (aritas fungsi luar), $n$ adalah aritas fungsi dalam. Fungsi langkah penjumlahan adalah $\\mathrm{Comp}_{1,3}$, bukan $\\mathrm{Comp}_{3,1}$.",
+        "formula": "P^3_3 \\ \\text{tak ada}; \\qquad \\mathrm{Rec}_1[P^1_0, \\mathrm{succ}] \\ \\text{tak cocok}; \\qquad \\mathrm{Comp}_{3,1}[\\mathrm{succ}, P^3_2] \\ \\text{tak cocok}",
+        "formulaCaption": "Tiga notasi yang hampir benar: nomor proyeksi, aritas bagian langkah, dan urutan indeks."
+      },
+      {
+        "id": "sec-pow",
+        "badge": "Pengayaan · Perpangkatan Dua",
+        "title": "Rebusan yang Berlipat",
+        "analogy": "Untuk kunjungan anak-anak sekolah dasar, Wening ingin memperlihatkan lontar paling panjang yang bisa ia tulis malam itu. Ia memilih aturan rebusan yang berlipat: putaran nol satu takaran, dan setiap putaran berikutnya dua kali putaran sebelumnya. Lontar itu ternyata harus memuat lontar perkalian, yang memuat lontar penjumlahan, yang memuat lontar langkah kecil. Ketika semua selipan dibentangkan, panjangnya hampir selebar tikar. Anak-anak bersorak ketika Si Gandik menuang satu, dua, empat, delapan sendok air ke empat gelas berjajar.",
+        "explanation": "Pengayaan: di topik sebelumnya, naskah menunjukkan bahwa $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$ rekursif primitif. Langkah-langkahnya bisa ditulis sebagai notasi. Tulis $\\mathrm{Mult}$ untuk notasi perkalian.\nFungsi konstan $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0)) = 1$ bernotasi $C_1 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$. Fungsi $g''(z) = \\mathrm{succ}(f(z)) = 2$ bernotasi $C_2 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, C_1]$.\nFungsi $g'(z) = \\mathrm{mult}(g''(z), P^1_0(z)) = 2 \\cdot z$ bernotasi $G' = \\mathrm{Comp}_{2,1}[\\mathrm{Mult}, C_2, P^1_0]$. Fungsi langkah $g(x_0, y, z) = g'(P^3_2(x_0, y, z))$ bernotasi $\\mathrm{Comp}_{1,3}[G', P^3_2]$.\nFungsi bantu dengan masukan semu, $h'(x_0, 0) = 1$ dan $h'(x_0, y + 1) = 2 \\cdot h'(x_0, y)$, bernotasi $H' = \\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[G', P^3_2]]$. Akhirnya $h(y) = h'(P^1_0(y), P^1_0(y))$, jadi $h$ bernotasi $\\mathrm{Comp}_{2,1}[H', P^1_0, P^1_0]$.",
+        "formula": "h = \\mathrm{Comp}_{2,1}\\big[\\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[\\mathrm{Comp}_{2,1}[\\mathrm{Mult}, C_2, P^1_0], P^3_2]], P^1_0, P^1_0\\big]",
+        "formulaCaption": "Notasi untuk $h(y) = 2^y$, dengan $C_1$, $C_2$, dan $\\mathrm{Mult}$ sebagai singkatan notasi yang lebih kecil."
+      },
+      {
+        "id": "sec-syntax",
+        "badge": "Tautan · Sintaks dan Makna",
+        "title": "Daun yang Dibaca, Jamu yang Diminum",
+        "analogy": "Seorang pembeli dari kota bertanya kepada Wening apakah lontar-lontar itu jamu juga. Wening tertawa dan mengangkat satu lontar. “Ini daun, Bu. Ada takiknya, ada simpulnya, ada selipannya. Si Gandik membacanya.” Lalu ia menuang segelas kunyit asam. “Yang ini jamunya. Lontar itu menyebut cara membuatnya. Dua hal yang berbeda.” Pembeli itu meminum jamunya dan berkata, sambil bercanda, bahwa ia lebih suka yang ini.",
+        "explanation": "Tautan dengan Bagian Logika Proposisional. Di sana kita membedakan sintaks dan semantik: formula adalah untai simbol yang dibentuk menurut aturan, sedangkan nilai kebenarannya ditentukan oleh valuasi.\nNotasi fungsi rekursif primitif bekerja dengan cara serupa. Notasi adalah untai simbol yang dibentuk menurut lima aturan: tiga untuk simbol pangkal dan dua untuk $\\mathrm{Comp}$ dan $\\mathrm{Rec}$. Fungsi yang ditandainya adalah maknanya: sebuah fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$.\nNaskah memakai kata yang tepat: kita memberikan notasi kepada fungsi, dan notasi menandai fungsi. Perbedaan antara notasi dan fungsi ini akan penting begitu kita bertanya, misalnya, apakah dua notasi menandai fungsi yang sama.",
+        "formula": "\\underbrace{\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]}_{\\text{notasi: untai simbol}} \\quad \\longmapsto \\quad \\underbrace{(x, y) \\mapsto x + y}_{\\text{fungsi } \\mathbb{N}^2 \\to \\mathbb{N}}",
+        "formulaCaption": "Notasi adalah sintaks; fungsi yang ditandainya adalah maknanya."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Pengayaan · Satu Fungsi, Banyak Notasi",
+        "title": "Dua Lontar, Satu Rasa",
+        "analogy": "Suatu sore Wening menemukan dua lontar perkalian di rak. Yang satu ia tulis sendiri; yang lain ditulis Yu Sarni yang sedang belajar. Bedanya kecil: di lontar Yu Sarni, dua tanda pemilih di dalam penyambung tertukar urutannya. Wening hampir membuang lontar itu karena dianggap salah. Lalu ia mengujinya. Si Gandik menuang takaran yang sama persis untuk setiap pesanan. Mbah Tinah, yang ikut mencicip, mengangkat bahu. “Jalannya beda, jamunya sama. Mbah juga punya dua cara bikin beras kencur.”",
+        "explanation": "Pengayaan yang nanti dibahas naskah di topik fungsi tak rekursif primitif: satu fungsi bisa punya lebih dari satu notasi.\nContohnya, karena $\\mathrm{add}(z, x_0) = \\mathrm{add}(x_0, z)$, fungsi langkah perkalian bisa ditulis $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ atau $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]$. Dua untai simbol yang berbeda, satu fungsi yang sama. Maka $\\mathrm{mult}$ punya sedikitnya dua notasi.\nFungsi konstan nol satu tempat pun punya banyak notasi: $\\mathrm{zero}$ sendiri, dan juga $\\mathrm{Comp}_{1,1}[\\mathrm{zero}, P^1_0]$, $\\mathrm{Comp}_{1,1}[\\mathrm{zero}, \\mathrm{succ}]$, dan seterusnya. Naskah nanti mencatat bahwa tak ada fungsi terhitung yang bisa memutuskan apakah sebuah notasi menandai fungsi konstan nol.",
+        "formula": "\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0] \\ \\text{dan} \\ \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]: \\ \\text{dua notasi}, \\ (x_0, y, z) \\mapsto x_0 + z",
+        "formulaCaption": "Notasi menentukan fungsinya, tetapi fungsi tidak menentukan notasinya."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Pengayaan · Notasi sebagai Pohon",
+        "title": "Bercabang seperti Rimpang Temulawak",
+        "analogy": "Anak-anak sekolah dasar yang berkunjung ke Lumbung Racik paling suka satu permainan: membentangkan lontar perkalian di lantai dan mengatur selipannya seperti rimpang temulawak. Lontar gulungan paling besar di pangkal. Dari situ dua cabang: cangkir kosong, dan simpul penyambung. Dari simpul penyambung tiga cabang: lontar gula aren dan dua tangan pemilih. Lontar gula aren bercabang lagi. Seorang anak berseru bahwa ujung-ujung cabangnya selalu salah satu dari tiga gambar yang sama. Wening tertawa. “Itu rahasianya,” katanya.",
+        "explanation": "Pengayaan di luar naskah. Sebuah notasi bisa digambar sebagai pohon: simbol penyusun paling luar menjadi akar, dan notasi-notasi di dalam kurung sikunya menjadi cabang-cabang, berurutan dari kiri ke kanan. Setiap cabang digambar dengan cara yang sama.\nUntuk notasi penjumlahan: akarnya $\\mathrm{Rec}_1$, dengan dua cabang, $P^1_0$ dan $\\mathrm{Comp}_{1,3}$. Cabang kedua punya dua cabang lagi, $\\mathrm{succ}$ dan $P^3_2$. Daun-daun pohon ini adalah $P^1_0$, $\\mathrm{succ}$, dan $P^3_2$.\nDaun selalu simbol pangkal, dan setiap simpul yang bukan daun selalu $\\mathrm{Comp}$ atau $\\mathrm{Rec}$. Pohon ini mirip pohon pembentukan formula di logika proposisional. Nanti, di topik pohon, kita akan melihat bagaimana pohon semacam ini pun bisa disandikan sebagai bilangan.",
+        "formula": "\\begin{array}{c} \\mathrm{Rec}_1 \\\\ \\swarrow \\qquad \\searrow \\\\ P^1_0 \\qquad \\mathrm{Comp}_{1,3} \\\\ \\qquad\\qquad \\swarrow \\quad \\searrow \\\\ \\qquad\\qquad \\mathrm{succ} \\qquad P^3_2 \\end{array}",
+        "formulaCaption": "Notasi penjumlahan digambar sebagai pohon; daunnya simbol pangkal."
+      },
+      {
+        "id": "sec-list",
+        "badge": "Gagasan · Gunanya Notasi",
+        "title": "Rak Lontar Bernomor",
+        "analogy": "Sebulan kemudian, rak di dinding Lumbung Racik sudah penuh lontar. Pak Darto mengusulkan agar setiap lontar diberi nomor, supaya Si Gandik bisa memanggil resep cukup dengan nomornya. Wening menyusun aturannya: lontar pangkal diberi nomor kecil, dan nomor lontar rakitan dihitung dari nomor-nomor lontar yang diselipkan di dalamnya. Mbah Tinah memandangi rak itu lama sekali. “Jadi semua resep yang bisa dibikin mesin ini bisa dijajarkan satu per satu?” Wening mengangguk. Mbah Tinah tersenyum. “Resep Mbah yang di tangan tidak bisa dijajarkan begitu.”",
+        "explanation": "Naskah menutup bagian ini dengan satu kalimat: notasi-notasi ini kadang terbukti berguna, misalnya ketika kita ingin mendaftar fungsi-fungsi rekursif primitif.\nGagasannya, yang dikerjakan naskah di topik fungsi tak rekursif primitif: setiap notasi $F$ diberi bilangan sandi $\\#(F)$ secara rekursif, misalnya $\\#(\\mathrm{zero}) = \\langle 0 \\rangle$, $\\#(\\mathrm{succ}) = \\langle 1 \\rangle$, $\\#(P^n_i) = \\langle 2, n, i \\rangle$, dan sandi notasi $\\mathrm{Comp}$ serta $\\mathrm{Rec}$ dihitung dari sandi bagian-bagiannya. Hasilnya, fungsi rekursif primitif satu tempat bisa disusun dalam daftar $f_0, f_1, f_2, \\dots$.\nDaftar itu nanti dipakai untuk sebuah argumen diagonal: fungsi $h(x) = f_x(x) + 1$ bisa dihitung, tetapi berbeda dari setiap $f_x$, jadi bukan rekursif primitif. Semua itu dimulai dari langkah kecil di topik ini: memberi setiap fungsi sebuah nama yang bisa ditulis.",
+        "formula": "\\#(\\mathrm{zero}) = \\langle 0 \\rangle, \\quad \\#(\\mathrm{succ}) = \\langle 1 \\rangle, \\quad \\#(P^n_i) = \\langle 2, n, i \\rangle, \\quad \\dots \\quad \\leadsto \\quad f_0, f_1, f_2, \\dots",
+        "formulaCaption": "Sekilas ke depan: notasi diberi nomor, dan fungsi rekursif primitif satu tempat tersusun dalam daftar.",
+        "image": "/images/notasi-rekursif-primitif/section-daftar.webp",
+        "imageCaption": "Rak bambu di dinding Lumbung Racik, penuh lembar lontar yang tergantung berderet, sebagian dengan lontar-lontar kecil terselip di dalamnya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Apakah Si Gandik Pasti Selesai?",
+        "analogy": "Malam terakhir sebelum pesanan hajatan diantar, Wening dan Mbah Tinah duduk di serambi sambil menunggu Si Gandik menyelesaikan lontar kunyit untuk banyak botol. Lengan bambunya bergerak teratur, putaran demi putaran. “Ning,” tanya Mbah Tinah, “mesin itu bisa macet di tengah jalan, ndak? Muter terus ndak selesai-selesai?” Wening berpikir sebentar. “Untuk lontar yang ditulis dengan tiga tanda pangkal dan dua cara meracik itu, Mbah, kayaknya pasti selesai. Tapi aku harus bisa menjelaskan kenapa.”",
+        "explanation": "Kita sudah bisa menulis setiap fungsi rekursif primitif sebagai satu notasi bersarang. Pertanyaan Mbah Tinah adalah pokok topik berikutnya: setiap fungsi rekursif primitif bisa dihitung. Fungsi awal jelas bisa dihitung, dan komposisi serta rekursi primitif mempertahankan sifat itu, jadi menjalankan sebuah notasi selalu selesai dalam berhingga banyak langkah.\nSesudah itu, notasi akan muncul lagi ketika kita memberi nomor kepada setiap notasi, menyusun daftar fungsi rekursif primitif, dan menunjukkan bahwa ada fungsi yang bisa dihitung tetapi tidak ada di daftar itu.\nBekal dari topik ini: tiga simbol pangkal, dua simbol penyusun dengan indeksnya, dan kebiasaan membaca notasi dari dalam ke luar.",
+        "formula": "\\text{notasi } F \\ \\leadsto \\ \\text{nilai } f(\\vec{x}) \\text{ dihitung tuntas} \\ \\leadsto \\ \\#(F) \\ \\leadsto \\ f_0, f_1, f_2, \\dots",
+        "formulaCaption": "Dari notasi ke keterhitungan, lalu ke penomoran dan daftar."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lontar Gula Aren Mbah Tinah",
+    "subtitle": "Sebuah cerpen tentang seorang peracik jamu gendong yang menakar dengan tangan, sebuah mesin peracik yang hanya mengerti resep tertulis, dan seorang cucu yang belajar menyelipkan resep ke dalam resep, di Dusun Kiringan, Bantul",
+    "setting": "Dusun Kiringan, Desa Canden, Kecamatan Jetis, Bantul, Daerah Istimewa Yogyakarta, pada akhir musim hujan: dapur-dapur jamu dengan pipisan dan gandik batu, tampah berisi irisan kunyit dan kencur yang dijemur, botol-botol kaca berisi kunyit asam dan beras kencur yang ditata di bakul, sepeda dan sepeda motor penjual jamu di halaman, sawah dan rumpun bambu di sepanjang jalan dusun, dan di ujung dusun Lumbung Racik, gudang bambu beratap ijuk tempat mesin peracik Si Gandik bekerja dengan lengan bambu, sendi kuningan, dan rak lontar di dindingnya",
+    "backgroundImage": "/images/notasi-rekursif-primitif/cerpen-latar.webp",
+    "paragraphs": [
+      "Sebelum azan subuh selesai, dapur Mbah Tinah sudah berbau kunyit. Ia duduk di dingklik kayu, pipisan batu di depannya, dan gandik batu bergulir di bawah telapak tangannya dengan bunyi yang sama seperti empat puluh tahun lalu. Kunyit yang sudah diparut berubah menjadi bubur jingga, lalu masuk ke panci bersama air asam jawa dan gula aren. Mbah Tinah tidak pernah menimbang. Ia menakar dengan genggaman dan jumputan, dan setiap pelanggannya di pasar dan di kampung-kampung yang ia lewati bersumpah bahwa rasa jamunya tak pernah berubah. Di Dusun Kiringan hampir setiap rumah punya cerita seperti itu. Para perempuannya meracik sebelum subuh dan berangkat menjelang terang, dulu menggendong bakul dengan selendang, kini kebanyakan membonceng bakul di sepeda motor.",
+      "Tahun itu tangan Mbah Tinah mulai sering kesemutan. Paguyuban jamu dusun bermusyawarah di pendapa kelurahan dan memutuskan membangun Lumbung Racik di ujung dusun: gudang bambu beratap ijuk, dengan sebuah mesin peracik yang dipesan dari Bengkel Rekursif, bengkel kecil di pinggir kota yang terkenal karena robot-robotnya dirakit oleh robot. Mesin itu diberi nama Si Gandik oleh anak-anak dusun, karena lengan bambunya memegang gandik batu sungguhan dan menggulirkannya di atas pipisan sungguhan. Sendi-sendinya dari kuningan yang mengilat, dan di kepalanya ada lampu minyak kecil yang berkedip bila ia ragu.",
+      "Pak Darto, teknisi dari bengkel itu, menjelaskan satu hal yang membuat para penjual jamu saling pandang. “Si Gandik tidak bisa menebak,” katanya. “Ia tidak tahu apa itu secukupnya. Setiap resep harus ditulis di lembar lontar dengan bahasanya: tiga tanda pangkal dan dua cara meracik.” Ia mengangkat tiga lontar. Yang pertama bertakik cangkir kosong: apa pun yang disodorkan, keluarannya nol. Yang kedua bertakik sendok: takaran yang masuk ditambah tepat satu sendok. Yang ketiga bertanda tangan pemilih, dengan dua deret lubang di tepinya: dari sekian mangkuk yang disodorkan, ambil mangkuk yang ke sekian, dihitung mulai dari nol.",
+      "“Dua cara merakitnya,” lanjut Pak Darto, “adalah simpul penyambung dan gulungan.” Simpul penyambung menuang hasil beberapa resep anak ke lubang-lubang sebuah resep induk; di tepinya harus tertulis berapa resep anak dan berapa mangkuk yang diterima tiap resep anak. Gulungan dipakai untuk racikan bertahap: satu resep untuk putaran nol, dan satu resep yang mengolah hasil putaran sebelumnya menjadi hasil putaran berikutnya; di tepinya tertulis berapa mangkuk yang dipegang tetap sepanjang putaran. “Resep apa pun yang bisa dibikin Si Gandik,” katanya, “dirakit dari tiga tanda pangkal dengan dua cara itu saja.” Mbah Tinah bergumam bahwa jamu itu rasa, bukan simpul. Tetapi ia menunjuk cucunya. “Wening saja yang nulis. Dia sekolahnya komputer.”",
+      "Wening, kelas sebelas jurusan rekayasa perangkat lunak di sebuah SMK di Bantul, menghabiskan sore pertamanya di dapur, memperhatikan tangan neneknya. Resep pertama yang ingin ia tulis adalah aturan gula aren. Setiap botol kunyit asam mendapat takaran dasar. Lalu, untuk setiap pelanggan yang biasa minta lebih manis, Mbah menambahkan satu sendok, satu per satu, sambil menyebut nama mereka pelan: Bu Lurah, Pak Mantri, Mbak Ratri. “Jadi kalau dasarnya dua sendok dan yang minta manis tiga orang, Mbah, totalnya lima,” kata Wening. Mbah Tinah tertawa. “Mbah ndak pernah menjumlah. Mbah cuma nambah sesendok, sesendok, sesendok.” Wening menulis di bukunya: justru itu cara menjumlah yang paling jujur.",
+      "Di Lumbung Racik, ia memulai dari bagian terkecil. Langkah setiap putaran menerima tiga mangkuk: takaran dasar, nomor putaran, dan takaran sesudah putaran sebelumnya. Hanya mangkuk terakhir yang dipakai, lalu ditambah sesendok. Ia mengikat simpul penyambung, menaruh tanda sendok di lubang induk dan tanda pemilih di lubang anak, lalu menyodorkannya ke Si Gandik. Lengan bambu itu berhenti di udara. Lampu minyak di kepalanya berkedip dua kali. “Angkanya, Mbak,” kata Pak Darto dari balik bangku kerja. “Penyambung harus menyebut satu resep anak dan tiga mangkuk. Pemilih harus menyebut dari tiga mangkuk ambil yang nomor dua.” Wening menambahkan takik-takik kecil di tepi lontar: satu, tiga; tiga, dua. Si Gandik bergerak lagi.",
+      "Lontar besarnya bertanda gulungan, dengan satu takik di tepi: satu mangkuk dipegang tetap. Di celah pertama, untuk putaran nol, Wening menaruh tanda pemilih dari satu mangkuk, mangkuk nol, sebab pada putaran nol takaran dasar dipakai apa adanya. Ke celah kedua ia menyelipkan lontar kecil yang tadi diterima Si Gandik. Malam itu ia memotret lontar itu dan menyalin bentuknya ke buku catatan dalam huruf-huruf yang dipelajarinya dari buku kuliah milik kakak kelasnya: Rec₁[P¹₀, Comp₁,₃[succ, P³₂]]. Di bawahnya ia menulis: gula aren Mbah, dalam satu baris.",
+      "Keesokan paginya ia menguji lontar itu di depan neneknya. Ke mangkuk nol ia menuang dua sendok gula aren, takaran dasar. Ke mangkuk satu ia memasukkan tiga butir kemiri, tanda tiga pelanggan yang minta manis. Si Gandik meraba tepi lontar, menghitung lubang-lubangnya, lalu membaca celah pertama dan menuang dua sendok ke cangkir. Kemudian ia membaca celah kedua, sekali, dua kali, tiga kali, dan setiap kali ia memilih takaran terakhir dan menambah satu sendok. Tik, tik, tik. Lima sendok di cangkir. Mbah Tinah menatap cangkir itu lama. “Persis tangan Mbah,” katanya pelan. “Tapi dia ndak nyebut nama Bu Lurah.”",
+      "Pesanan besar datang dari sebuah hajatan di Imogiri: banyak botol kunyit asam sekaligus. Untuk kunyit, aturannya lain. Setiap botol butuh takaran yang sama, dan untuk setiap botol tambahan takaran itu ditambahkan sekali lagi. “Itu perkalian, Mbah, penjumlahan yang diulang,” kata Wening. Ia mengambil lontar gulungan baru. Untuk putaran nol, belum ada botol, jadi ia menaruh tanda cangkir kosong. Untuk langkahnya ia harus menjumlahkan takaran sejauh ini dengan takaran sebotol. Ia sempat mengambil lontar kosong untuk menulis ulang aturan penjumlahan, lalu berhenti. Lontar gula aren sudah ada. Ia tinggal menyelipkannya.",
+      "Di dalam lontar penyambung bertakik dua dan tiga, ia menaruh lontar gula aren di lubang induk. Ke dua lubang anak ia menyelipkan dua tanda pemilih dari tiga mangkuk: yang pertama mengambil mangkuk nomor dua, takaran sejauh ini; yang kedua mengambil mangkuk nomor nol, takaran sebotol. Lalu seluruh penyambung itu ia selipkan ke celah kedua lontar gulungan. Ketika ia mengangkat lontar kunyit itu, ada lontar di dalam lontar di dalam lontar, seperti rimpang yang bercabang. Di bukunya ia menulis bentuk lengkapnya, yang memanjang hampir satu halaman: Rec₁[zero, Comp₂,₃[Rec₁[P¹₀, Comp₁,₃[succ, P³₂]], P³₂, P³₀]].",
+      "Yu Sarni, penjual paling muda di paguyuban, ikut belajar menulis lontar. Lontar kunyit pertamanya hampir sama dengan milik Wening, kecuali satu hal: dua tanda pemilih di dalam penyambung tertukar urutannya. Wening hampir menyisihkannya sebagai lontar yang salah. Lalu ia mengujinya dengan pesanan hajatan. Si Gandik menuang takaran yang persis sama untuk setiap jumlah botol. Tentu saja, pikir Wening: menjumlahkan takaran sejauh ini dengan takaran sebotol sama saja dengan menjumlahkan takaran sebotol dengan takaran sejauh ini. Mbah Tinah ikut mencicip dan mengangkat bahu. “Jalannya beda, jamunya sama. Mbah juga punya dua cara bikin beras kencur.” Wening menggantung kedua lontar itu bersebelahan di rak.",
+      "Malamnya Wening membentangkan semua lontar selipan di lantai lumbung. Setiap lontar gulungan punya dua celah, setiap lontar penyambung punya satu lubang induk dan beberapa lubang anak, dan setiap celah atau lubang berisi lontar lain. Tetapi seberapa pun dalam ia membuka selipan, ujungnya selalu salah satu dari tiga tanda pangkal: cangkir kosong, sendok, atau tangan pemilih. Tak ada lontar yang selipannya tak berujung. Ia teringat pelajaran tentang formula di logika proposisional, tentang variabel proposisi dan penghubung: untai simbol yang dibangun dari bagian-bagian sederhana dengan aturan yang sedikit. Lontar itu sintaksnya, pikirnya. Jamu di cangkir itu maknanya.",
+      "Sebulan kemudian rak di dinding lumbung sudah penuh. Pak Darto mengusulkan agar setiap lontar diberi nomor, supaya Si Gandik bisa memanggil resep cukup dengan menyebut nomornya. Wening menyusun aturannya sendiri: lontar pangkal diberi nomor kecil, dan nomor sebuah lontar rakitan dihitung dari tanda penyusunnya, angka-angka di tepinya, dan nomor lontar-lontar yang terselip di dalamnya. Dengan begitu setiap lontar punya satu nomor, dan semua lontar yang mungkin ditulis bisa dijajarkan dalam satu deret panjang. “Jadi semua resep yang bisa dibikin mesin ini bisa dijajarkan satu per satu?” tanya Mbah Tinah. Wening mengangguk.",
+      "Mbah Tinah lama memandangi rak itu, lalu memandangi tangannya sendiri. “Resep Mbah yang di tangan ini ndak bisa dijajarkan begitu,” katanya, bukan dengan sedih. Wening tidak menjawab. Ia baru saja membaca, di buku kuliah pinjaman itu, bahwa daftar semua resep semacam ini justru bisa dipakai untuk menemukan cara menghitung yang tidak ada di dalam daftar. Ia belum mengerti caranya. Tetapi ia menulis pertanyaan itu di halaman terakhir bukunya dan menggarisbawahinya dua kali: kalau semua lontar bisa dijajarkan, apa yang tidak bisa ditulis di lontar?",
+      "Malam sebelum pesanan hajatan diantar, mereka duduk di serambi menunggu Si Gandik menyelesaikan lontar kunyit untuk banyak botol. Lengan bambunya bergerak teratur, putaran demi putaran, gandik batunya bergulir dengan bunyi yang hampir sama dengan bunyi di dapur Mbah Tinah. “Ning, mesin itu bisa macet di tengah jalan, ndak? Muter terus ndak selesai-selesai?” Wening menggeleng pelan. “Untuk lontar yang ditulis dengan tiga tanda dan dua cara itu, Mbah, kayaknya pasti selesai. Setiap gulungan berputar sebanyak yang disebut, tidak lebih.” Ia berhenti. “Tapi aku harus bisa menjelaskan kenapa.” Mbah Tinah menepuk lututnya. Besok subuh, seperti biasa, ia akan menggiling kunyit dengan tangannya sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/notasi-rekursif-primitif/cerpen-intermezzo-1.webp",
+        "caption": "Mbah Tinah di dingklik kayu menambahkan sesendok gula aren ke panci kunyit asam, sementara Wening mencatat di bukunya di bawah lampu dapur, dengan pipisan dan gandik batu di lantai.",
+        "quote": "Mbah ndak pernah menjumlah. Mbah cuma nambah sesendok, sesendok, sesendok."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/notasi-rekursif-primitif/cerpen-intermezzo-2.webp",
+        "caption": "Wening mengangkat lontar kunyit yang memuat lontar gula aren di dalamnya, di depan lengan bambu Si Gandik dan rak lontar di dinding Lumbung Racik.",
+        "quote": "Ada lontar di dalam lontar di dalam lontar, seperti rimpang yang bercabang."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mbah Tinah meracik dari ingatan tangan, sedangkan Si Gandik hanya mengerti resep tertulis",
+        "texConcept": "Deskripsi induktif yang tepat memungkinkan kita menggambarkan fungsi secara sistematis",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i",
+        "explanation": "Karena setiap fungsi rekursif primitif punya riwayat pembentukan yang berhingga, riwayat itu bisa dituliskan."
+      },
+      {
+        "storyElement": "Lontar bertakik cangkir kosong",
+        "texConcept": "Simbol zero untuk fungsi nol",
+        "formula": "\\mathrm{zero}(x) = 0",
+        "explanation": "Apa pun masukannya, keluarannya nol. Fungsi ini bertempat satu."
+      },
+      {
+        "storyElement": "Lontar bertakik sendok",
+        "texConcept": "Simbol succ untuk fungsi penerus",
+        "formula": "\\mathrm{succ}(x) = x + 1",
+        "explanation": "Takaran yang masuk ditambah tepat satu."
+      },
+      {
+        "storyElement": "Tangan pemilih dengan dua deret lubang, dihitung dari mangkuk nol",
+        "texConcept": "Simbol proyeksi",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i, \\quad i < n",
+        "explanation": "Indeks atas menyebut banyaknya masukan, indeks bawah masukan yang diambil, mulai dari nol."
+      },
+      {
+        "storyElement": "Simpul penyambung: hasil resep-resep anak dituang ke lubang resep induk",
+        "texConcept": "Notasi komposisi",
+        "formula": "\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]",
+        "explanation": "Notasi untuk fungsi luar, diikuti notasi untuk k fungsi dalam yang masing-masing bertempat n."
+      },
+      {
+        "storyElement": "Gulungan: satu resep untuk putaran nol, satu resep untuk setiap putaran berikutnya",
+        "texConcept": "Notasi rekursi primitif",
+        "formula": "\\mathrm{Rec}_k[F, G]",
+        "explanation": "F memberi nilai awal (k tempat), G memberi langkah (k + 2 tempat); hasilnya fungsi k + 1 tempat."
+      },
+      {
+        "storyElement": "Lontar pertama Wening ditolak karena tak ada angka di tepinya",
+        "texConcept": "Indeks pada Comp dan Rec mencatat aritas",
+        "formula": "\\mathrm{Comp}_{1,3}, \\quad P^3_2",
+        "explanation": "Tanpa indeks, pembaca notasi tidak tahu berapa masukan setiap bagian."
+      },
+      {
+        "storyElement": "Aturan gula aren: takaran dasar, lalu sesendok untuk setiap pelanggan yang minta manis",
+        "texConcept": "Definisi rekursif penjumlahan",
+        "formula": "\\mathrm{add}(x_0, 0) = x_0, \\quad \\mathrm{add}(x_0, y + 1) = \\mathrm{add}(x_0, y) + 1",
+        "explanation": "Menjumlah sebagai menambah satu berulang kali."
+      },
+      {
+        "storyElement": "Lontar kecil: dari tiga mangkuk ambil mangkuk nomor dua, lalu tambah sesendok",
+        "texConcept": "Notasi untuk fungsi langkah penjumlahan",
+        "formula": "\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]",
+        "explanation": "Komposisi dari succ yang bertempat satu dengan P³₂ yang bertempat tiga."
+      },
+      {
+        "storyElement": "Lontar gula aren utuh: pemilih untuk putaran nol, lontar kecil untuk langkah",
+        "texConcept": "Notasi penjumlahan dalam naskah",
+        "formula": "\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+        "explanation": "Seluruh definisi penjumlahan dalam satu untai simbol."
+      },
+      {
+        "storyElement": "Lima sendok di cangkir sesudah tiga bunyi tik",
+        "texConcept": "Pengayaan: menjalankan notasi untuk menghitung nilai",
+        "formula": "\\mathrm{add}(2, 3) = 5",
+        "explanation": "Putaran nol memberi 2, lalu tiga langkah masing-masing menambah satu."
+      },
+      {
+        "storyElement": "Lontar kunyit untuk banyak botol, dengan lontar gula aren terselip di dalamnya",
+        "texConcept": "Latihan naskah: notasi lengkap perkalian",
+        "formula": "\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]",
+        "explanation": "Nilai awal zero, langkah Comp₂,₃ dari penjumlahan dengan P³₂ dan P³₀."
+      },
+      {
+        "storyElement": "Lontar di dalam lontar di dalam lontar, ujungnya selalu tanda pangkal",
+        "texConcept": "Notasi bersarang dan selalu berakhir di simbol pangkal",
+        "formula": "\\mathrm{zero}, \\ \\mathrm{succ}, \\ P^n_i",
+        "explanation": "Isi kurung siku adalah notasi; sarangnya berhingga karena pembentukannya berhingga."
+      },
+      {
+        "storyElement": "Lontar Yu Sarni dengan dua pemilih tertukar, tetapi jamunya sama",
+        "texConcept": "Pengayaan: satu fungsi punya banyak notasi",
+        "formula": "\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]",
+        "explanation": "Penjumlahan komutatif, jadi dua notasi berbeda menandai fungsi langkah yang sama."
+      },
+      {
+        "storyElement": "Lontar itu sintaksnya, jamu di cangkir itu maknanya",
+        "texConcept": "Tautan: notasi sebagai benda sintaksis, fungsi sebagai maknanya",
+        "formula": "F \\longmapsto f \\colon \\mathbb{N}^n \\to \\mathbb{N}",
+        "explanation": "Seperti formula dan nilai kebenarannya di logika proposisional."
+      },
+      {
+        "storyElement": "Rak lontar bernomor dan pertanyaan tentang yang tak bisa ditulis",
+        "texConcept": "Gunanya notasi: mendaftar fungsi rekursif primitif",
+        "formula": "\\#(F), \\quad f_0, f_1, f_2, \\dots",
+        "explanation": "Sekilas ke topik fungsi tak rekursif primitif: notasi diberi nomor, dan daftarnya dipakai untuk argumen diagonal."
+      },
+      {
+        "storyElement": "Apakah Si Gandik pasti selesai?",
+        "texConcept": "Topik berikutnya: setiap fungsi rekursif primitif bisa dihitung",
+        "formula": "h(\\vec{x}, 0), \\ h(\\vec{x}, 1), \\ \\dots, \\ h(\\vec{x}, y)",
+        "explanation": "Setiap rekursi berputar sebanyak yang disebut, jadi perhitungannya berhenti."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Tupai dan Daun Resep Bu Lebah",
+    "subtitle": "Dongeng ceria tentang minuman kunyit madu buatan Bu Lebah, seekor kura-kura yang pelupa, dan tupai kecil yang menulis resep di daun, lalu menyelipkan daun kecil ke dalam daun besar",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Resep yang besar bisa dibuat dari resep-resep kecil. Kalau setiap langkah ditulis dengan jelas, dan resep kecil diselipkan utuh ke dalam resep besar, siapa pun bisa membuatnya, bahkan yang paling pelupa.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Minuman Kunyit Bu Lebah",
+        "text": "Di kebun bambu dekat sungai, Bu Lebah membuat minuman kunyit madu setiap pagi. Hewan-hewan antre membawa gelas kecil. “Manis!” cicit Kutilang. “Hangat!” kata Kodok. Bu Lebah selalu bilang rahasianya cuma tiga: gelas kosong, setetes madu, dan memilih mangkuk yang tepat.",
+        "image": "/images/notasi-rekursif-primitif/fabel-1.webp",
+        "parentTip": "Bu Lebah punya tiga gerakan dasar. Dalam matematika, fungsi-fungsi yang rumit juga bisa dibuat dari beberapa fungsi yang sangat sederhana."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kura-Kura yang Pelupa",
+        "text": "Suatu hari Bu Lebah harus terbang jauh mencari bunga. “Siapa yang membuat minuman besok?” tanyanya. Kura-Kura mengangkat kaki. “Aku! Tapi aku pelupa sekali.” Semua hewan tertawa, termasuk Kura-Kura sendiri. Lalu Tupai kecil melompat turun dari bambu. “Aku akan menuliskan resepnya di daun!”",
+        "image": "/images/notasi-rekursif-primitif/fabel-2.webp",
+        "parentTip": "Resep yang hanya diingat tidak bisa dipinjamkan. Resep yang ditulis lengkap bisa dijalankan oleh siapa saja. Tanyakan kepada anak: apa yang harus ditulis supaya Kura-Kura tidak salah?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Tiga Gambar di Tiga Daun",
+        "text": "Tupai menggambar di daun pisang dengan arang. Daun pertama: gelas kosong. Daun kedua: satu tetes madu. Daun ketiga: tangan kecil yang menunjuk satu mangkuk dari deretan mangkuk. “Mangkuk paling kiri namanya mangkuk nol,” kata Tupai, “lalu satu, lalu dua.” Kura-Kura mengangguk pelan-pelan.",
+        "image": "/images/notasi-rekursif-primitif/fabel-3.webp",
+        "parentTip": "Tiga gambar Tupai seperti tiga fungsi awal: fungsi nol, fungsi tambah satu, dan fungsi pemilih. Ajak anak menghitung mangkuk mulai dari nol."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Daun di Dalam Daun",
+        "text": "“Untuk madu yang lebih manis, tambah setetes, lalu setetes lagi,” kata Tupai. Ia menulis resep tetes-tetes itu di daun kecil. Lalu ia mengambil daun besar untuk resep minuman lengkap. Ia tidak menulis ulang resep tetesnya. Ia cukup menyelipkan daun kecil ke dalam daun besar. “Daun di dalam daun!” seru Kutilang.",
+        "image": "/images/notasi-rekursif-primitif/fabel-4.webp",
+        "parentTip": "Resep besar memakai resep kecil yang sudah jadi. Dalam matematika, notasi sebuah fungsi juga bisa memuat notasi fungsi lain di dalam kurung sikunya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Rasanya Sama!",
+        "text": "Besok paginya Kura-Kura membuka daun besar, lalu daun kecil di dalamnya, dan membuat minuman pelan-pelan, langkah demi langkah. Sore harinya Bu Lebah pulang dan mencicipnya. “Rasanya sama persis dengan buatanku!” Kura-Kura tersenyum malu. Tupai menggantung daun-daun resep itu di dahan bambu, berderet rapi.",
+        "image": "/images/notasi-rekursif-primitif/fabel-5.webp",
+        "parentTip": "Resep yang ditulis lengkap menghasilkan minuman yang sama, siapa pun pembuatnya. Daun-daun yang digantung berderet bisa dihitung satu per satu, seperti daftar."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Parikan Lontar Racikan",
+    "subtitle": "Sepuluh bait parikan bersampiran dapur jamu Kiringan tentang tiga tanda pangkal, dua cara meracik, resep yang diselipkan ke dalam resep, dan rak lontar yang bisa dijajarkan",
+    "image": "/images/notasi-rekursif-primitif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kunyit diparut sebelum subuh,",
+          "Gandik bergulir di pipisan batu;",
+          "Resep yang panjang tersusun utuh,",
+          "Dari tanda-tanda yang sederhana itu."
+        ]
+      },
+      {
+        "lines": [
+          "Cangkir dicuci di bawah pancuran,",
+          "Kosong bersih tak berisi apa;",
+          "Apa pun mangkuk yang disodorkan,",
+          "Nol keluarnya, selalu sama."
+        ]
+      },
+      {
+        "lines": [
+          "Gula aren dipotong kecil,",
+          "Larut perlahan di dalam panci;",
+          "Setiap putaran sesendok diambil,",
+          "Penerus menambah satu lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Beras kencur direndam semalam,",
+          "Pagi ditumbuk di lumpang kayu;",
+          "Dari tiga mangkuk berjajar diam,",
+          "Pemilih memungut nomor dua itu."
+        ]
+      },
+      {
+        "lines": [
+          "Sepeda dikayuh menyusuri pematang,",
+          "Bakul di boncengan, botol berjajar;",
+          "Hasil resep-resep anak pun datang,",
+          "Ke lubang induk yang menunggu sabar."
+        ]
+      },
+      {
+        "lines": [
+          "Sungai Opak mengalir ke selatan,",
+          "Membawa daun ke Parangtritis;",
+          "Putaran nol diberi takaran,",
+          "Putaran berikut meneruskan hasil yang manis."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu minyak berkedip dua kali,",
+          "Lengan bambu berhenti di udara;",
+          "Tulis angka di tepi lontar ini,",
+          "Berapa mangkuk, berapa perkara."
+        ]
+      },
+      {
+        "lines": [
+          "Rimpang temulawak bercabang-cabang,",
+          "Akarnya menjalar di tanah merah;",
+          "Lontar diselipkan di lontar panjang,",
+          "Ujungnya tanda pangkal yang tak berubah."
+        ]
+      },
+      {
+        "lines": [
+          "Dua penjual meracik beras kencur,",
+          "Jalannya beda, rasanya sama;",
+          "Dua lontar berbeda alur,",
+          "Satu fungsi di balik dua nama."
+        ]
+      },
+      {
+        "lines": [
+          "Rak bambu di dinding lumbung,",
+          "Lontar bergantung berderet panjang;",
+          "Semua resep dapat dihitung,",
+          "Satu per satu, nomornya terpasang."
+        ]
+      }
+    ],
+    "literaryNote": "Parikan adalah bentuk sajak lisan Jawa yang dekat dengan pantun: baris-baris awal berisi sampiran yang diambil dari kehidupan sehari-hari, dan baris-baris akhir berisi maksudnya, dengan bunyi akhir yang saling bersahutan. Parikan biasa dilantunkan dalam ludruk, kidungan, atau sekadar senda gurau di pasar. Di sini sampirannya diambil dari dapur jamu gendong di Kiringan: kunyit yang diparut, gandik dan pipisan, gula aren, beras kencur, Sungai Opak, dan rak lontar di Lumbung Racik. Isinya mengikuti urutan topik: tiga simbol pangkal (bait 2 sampai 4), notasi komposisi dan rekursi (bait 5 dan 6), indeks yang mencatat banyaknya masukan (bait 7), notasi bersarang yang selalu berujung di simbol pangkal (bait 8), satu fungsi dengan banyak notasi (bait 9), dan gagasan mendaftar semua notasi (bait 10). Rima akhirnya dibuat longgar, seperti parikan yang dilantunkan, bukan ditulis."
+  },
+  "verse": {
+    "surahTitle": "Lontar yang Diselipkan",
+    "subtitle": "Sembilan ayat alegoris tentang tiga tanda pangkal, dua cara merakit, resep yang memuat resep, dan nama yang menyimpan seluruh riwayat pembentukan",
+    "invocation": "Dengan kesabaran tangan yang menggiling kunyit sebelum subuh, dan ketelitian seorang cucu yang menulis setiap langkah supaya tak ada yang perlu ditebak.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah peracik yang menakar dengan tangannya. Rasanya tak pernah berubah, tetapi resepnya tak dapat dipinjamkan.",
+        "gloss": "Sebuah fungsi bisa dikenal lewat nilainya tanpa kita tahu bagaimana ia dibangun. Notasi menuliskan cara pembentukannya."
+      },
+      {
+        "number": 2,
+        "text": "Sesungguhnya segala racikan berasal dari yang sedikit: cangkir yang kosong, sesendok yang ditambahkan, dan tangan yang memilih satu dari yang berjajar.",
+        "gloss": "Tiga macam simbol pangkal: $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ untuk $i < n$."
+      },
+      {
+        "number": 3,
+        "text": "Dan telah ditetapkan bagi mereka dua cara saja untuk bersatu: menuang hasil yang anak ke dalam yang induk, dan melanjutkan putaran dari putaran sebelumnya.",
+        "gloss": "Dua simbol penyusun: $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$ untuk komposisi dan $\\mathrm{Rec}_k[F, G]$ untuk rekursi primitif."
+      },
+      {
+        "number": 4,
+        "text": "Tuliskanlah di tepi setiap lembar berapa yang diterimanya, agar pembaca tak perlu menebak dan tak ada yang tertuang ke lubang yang salah.",
+        "gloss": "Indeks $k$ dan $n$ mencatat aritas: $F$ di dalam $\\mathrm{Comp}_{k,n}$ bertempat $k$, setiap $G_i$ bertempat $n$; di dalam $\\mathrm{Rec}_k$, $F$ bertempat $k$ dan $G$ bertempat $k + 2$."
+      },
+      {
+        "number": 5,
+        "text": "Lihatlah aturan yang menambah sesendok demi sesendok. Ia ditulis dalam satu lembar, dan lembar itu menyimpan seluruh jalannya.",
+        "gloss": "$\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$, notasi penjumlahan dalam naskah."
+      },
+      {
+        "number": 6,
+        "text": "Maka lembar yang telah jadi diselipkan utuh ke dalam lembar yang lebih besar, dan yang besar tak perlu mengulang apa yang telah tertulis.",
+        "gloss": "Notasi bersarang: notasi penjumlahan muncul utuh di dalam notasi perkalian, $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$."
+      },
+      {
+        "number": 7,
+        "text": "Bukalah selipan demi selipan. Seberapa pun dalam engkau membuka, engkau akan sampai pada tanda yang sederhana, dan di situ selipan berhenti.",
+        "gloss": "Setiap notasi berhingga dan berakar pada simbol pangkal, karena setiap fungsi rekursif primitif dibangun dalam berhingga banyak langkah."
+      },
+      {
+        "number": 8,
+        "text": "Dan ketahuilah, dua lembar yang berbeda dapat menghasilkan rasa yang sama. Maka jangan engkau sangka nama dan yang dinamai adalah satu.",
+        "gloss": "Pengayaan: satu fungsi punya banyak notasi, misalnya $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ dan $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]$. Notasi adalah sintaks; fungsi adalah maknanya."
+      },
+      {
+        "number": 9,
+        "text": "Gantungkanlah lembar-lembar itu berderet di dinding. Yang dapat ditulis dapat dijajarkan, dan dari jajaran itu kelak engkau akan bertanya tentang yang tak dapat ditulis.",
+        "gloss": "Notasi berguna untuk mendaftar fungsi rekursif primitif; nanti setiap notasi diberi nomor $\\#(F)$ dan daftar $f_0, f_1, \\dots$ dipakai dalam argumen diagonal."
+      }
+    ],
+    "closingReflection": "Resep di tangan seorang peracik tua adalah pengetahuan yang hidup, tetapi ia tak dapat diselipkan ke dalam resep lain. Notasi adalah resep yang ditulis sampai habis: setiap bahan disebut, setiap cara merakit dicatat, dan resep yang besar memuat resep kecil secara utuh. Dengan menuliskannya, kita belum kehilangan rasa; kita justru mendapat sesuatu yang baru, yaitu kemampuan untuk menjajarkan semua resep yang mungkin."
+  },
+  "socratic": {
+    "title": "Bisakah Sebuah Fungsi Ditulis Sampai Habis?",
+    "setting": "Di Lumbung Racik di ujung Dusun Kiringan pada malam hari, ketika lengan bambu Si Gandik beristirahat di samping pipisan, lampu minyak kecil di kepalanya padam, dan rak di dinding sudah digantungi beberapa lontar bertakik, sebagian dengan lontar kecil terselip di dalamnya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di topik sebelumnya kita belajar bahwa himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi, serta tertutup terhadap komposisi dan rekursi primitif. Menurutmu, apa untungnya punya deskripsi yang setepat itu?",
+        "choices": [
+          {
+            "label": "Kita bisa sistematis dalam menggambarkan fungsi-fungsi itu, misalnya dengan memberi setiap fungsi sebuah notasi.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah pengamatan pembuka naskah. Karena setiap fungsi rekursif primitif muncul lewat salah satu aturan itu, riwayat pembentukannya bisa dicatat dalam sebuah notasi."
+          },
+          {
+            "label": "Tidak ada untungnya; yang penting kita tahu nilai fungsinya.",
+            "nextId": "t2",
+            "insight": "Nilai fungsi memang penting, tetapi deskripsi induktif memberi lebih: setiap fungsi punya riwayat pembentukan dari fungsi awal, dan riwayat itu bisa ditulis sebagai notasi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mulailah dari yang paling sederhana. Simbol apa yang kita pakai untuk fungsi-fungsi awal?",
+        "choices": [
+          {
+            "label": "$\\mathrm{zero}$ untuk fungsi nol, $\\mathrm{succ}$ untuk fungsi penerus, dan $P^n_i$ untuk proyeksi.",
+            "nextId": "t3",
+            "insight": "Benar. $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Ketiga macam simbol ini adalah notasi yang paling sederhana."
+          },
+          {
+            "label": "$0$, $+1$, dan $x$.",
+            "nextId": "t3",
+            "insight": "Itu lebih mirip nilai dan operasi daripada nama fungsi. Naskah memakai simbol fungsi: $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$. Perhatikan bahwa $\\mathrm{zero}$ adalah fungsi satu tempat, bukan bilangan 0."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Wening menyodorkan tiga mangkuk berisi 5, 7, dan 9 kepada tangan pemilih $P^3_2$. Mangkuk mana yang diambil?",
+        "choices": [
+          {
+            "label": "Yang berisi 9, karena masukan dinomori dari nol: $P^3_2(5, 7, 9) = 9$.",
+            "nextId": "t4",
+            "insight": "Tepat. Masukan sebuah fungsi $n$-tempat dinomori $x_0, \\dots, x_{n-1}$. Karena itu $P^n_i$ hanya ada untuk $i < n$, dan $P^3_3$ tidak menandai apa-apa."
+          },
+          {
+            "label": "Yang berisi 7, karena itu mangkuk kedua.",
+            "nextId": "t4",
+            "insight": "Hitungannya dimulai dari nol: mangkuk nol berisi 5, mangkuk satu berisi 7, mangkuk dua berisi 9. Jadi $P^3_2(5, 7, 9) = 9$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang misalkan $h$ didefinisikan dengan komposisi dari fungsi $k$-tempat $f$ dan fungsi-fungsi $n$-tempat $g_0, \\dots, g_{k-1}$, dan kita sudah punya notasi $F, G_0, \\dots, G_{k-1}$ untuk mereka. Notasi apa yang diberikan kepada $h$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$.",
+            "nextId": "t5",
+            "insight": "Benar. Notasi fungsi luar ditulis pertama, lalu notasi fungsi-fungsi dalam secara berurutan. Indeks $k$ dan $n$ mencatat banyaknya fungsi dalam dan aritas mereka."
+          },
+          {
+            "label": "$F(G_0, \\dots, G_{k-1})$, cukup ditulis seperti fungsi biasa.",
+            "nextId": "t5",
+            "insight": "Itu mirip cara kita menulis nilai $f(g_0(\\vec{x}), \\dots)$, tetapi naskah memakai simbol baru $\\mathrm{Comp}_{k,n}$ dengan kurung siku. Simbol itu menegaskan bahwa yang ditulis adalah cara membentuk fungsi, dan indeksnya mencatat aritas."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Dan bila fungsi $(k+1)$-ari $h$ didefinisikan dengan rekursi primitif dari fungsi $k$-ari $f$ dan fungsi $(k+2)$-ari $g$, yang bernotasi $F$ dan $G$?",
+        "choices": [
+          {
+            "label": "Notasinya $\\mathrm{Rec}_k[F, G]$: yang pertama untuk nilai awal, yang kedua untuk langkah.",
+            "nextId": "t6",
+            "insight": "Tepat. $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Indeksnya $k$, aritas $F$, bukan aritas $h$."
+          },
+          {
+            "label": "Notasinya $\\mathrm{Rec}_{k+1}[F, G]$, karena $h$ bertempat $k + 1$.",
+            "nextId": "t6",
+            "insight": "Hampir, tetapi naskah menulis $\\mathrm{Rec}_k[F, G]$: indeksnya adalah aritas $F$. Fungsi $h$ yang dihasilkan bertempat $k + 1$, dan $G$ bertempat $k + 2$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lontar pertama Wening ditolak Si Gandik karena tak ada angka di tepinya. Mengapa indeks pada $\\mathrm{Comp}$ dan $\\mathrm{Rec}$ perlu ditulis?",
+        "choices": [
+          {
+            "label": "Karena indeks mencatat berapa masukan setiap bagian, sehingga pembaca tak perlu menebak dan bisa memeriksa kecocokannya.",
+            "nextId": "t7",
+            "insight": "Benar. Pada $\\mathrm{Comp}_{k,n}$, $F$ bertempat $k$ dan setiap $G_i$ bertempat $n$. Pada $\\mathrm{Rec}_k$, $F$ bertempat $k$ dan $G$ bertempat $k + 2$. Rincian pemeriksaan ini adalah penjelasan tambahan atas definisi naskah."
+          },
+          {
+            "label": "Hanya supaya notasinya kelihatan rapi.",
+            "nextId": "t7",
+            "insight": "Indeks bukan hiasan. Tanpanya, $\\mathrm{Comp}[\\mathrm{succ}, P^3_2]$ tidak menyebut berapa fungsi dalam dan berapa masukan yang diterima, dan $\\mathrm{Rec}[F, G]$ tidak menyebut berapa masukan yang dipegang tetap."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Ingat definisi penjumlahan: $\\mathrm{add}(x_0, 0) = P^1_0(x_0)$ dan $\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))$. Fungsi langkahnya, $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, diberi notasi apa?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$: satu fungsi dalam yang bertempat tiga, dimasukkan ke $\\mathrm{succ}$.",
+            "nextId": "t8",
+            "insight": "Tepat. Peran $f$ dimainkan oleh $\\mathrm{succ}$ yang bertempat satu, jadi $k = 1$; satu-satunya fungsi dalam, $P^3_2$, bertempat tiga, jadi $n = 3$."
+          },
+          {
+            "label": "$\\mathrm{Comp}_{3,1}[\\mathrm{succ}, P^3_2]$.",
+            "nextId": "t8",
+            "insight": "Urutan indeksnya terbalik. Yang pertama, $k$, adalah banyaknya fungsi dalam, yaitu 1. Yang kedua, $n$, adalah aritas fungsi dalam, yaitu 3. Jadi $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Maka bagaimana fungsi penjumlahan sendiri ditandai?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$.",
+            "nextId": "t9",
+            "insight": "Benar, persis seperti di naskah. Peran $f$ dimainkan oleh $P^1_0$, peran $g$ oleh $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, dan $k = 1$. Satu untai simbol tanpa variabel memuat seluruh definisi."
+          },
+          {
+            "label": "$\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{succ}]$.",
+            "nextId": "t9",
+            "insight": "Dua hal keliru. Nilai awal penjumlahan adalah $x_0$, bukan 0, jadi bagian pertama harus $P^1_0$. Dan bagian kedua harus bertempat tiga, sedangkan $\\mathrm{succ}$ bertempat satu; karena itu kita perlu $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Naskah meninggalkan latihan: notasi lengkap untuk $\\mathrm{mult}$, dengan $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$. Apa bagian-bagiannya?",
+        "choices": [
+          {
+            "label": "Nilai awal $\\mathrm{zero}$; langkah $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$, dengan $\\mathrm{Add}$ notasi penjumlahan yang diselipkan utuh.",
+            "nextId": "t10",
+            "insight": "Tepat. Hasilnya $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]$. Notasi penjumlahan bersarang di dalam notasi perkalian."
+          },
+          {
+            "label": "Nilai awal $P^1_0$; langkah $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, sama seperti penjumlahan.",
+            "nextId": "t10",
+            "insight": "Itu notasi penjumlahan lagi. Untuk perkalian, nilai awalnya 0, jadi $\\mathrm{zero}$; dan langkahnya menjumlahkan nilai sebelumnya dengan $x_0$: $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, bernotasi $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Yu Sarni menulis $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]$ sebagai langkahnya, dengan dua proyeksi tertukar. Apakah lontarnya menandai fungsi lain?",
+        "choices": [
+          {
+            "label": "Tidak. Karena penjumlahan komutatif, keduanya menandai fungsi $(x_0, y, z) \\mapsto x_0 + z$. Notasinya berbeda, fungsinya sama.",
+            "nextId": "t11",
+            "insight": "Benar. Ini pengayaan yang nanti dibahas naskah: satu fungsi bisa punya lebih dari satu notasi. Notasi menentukan fungsi, tetapi fungsi tidak menentukan notasinya."
+          },
+          {
+            "label": "Ya, karena untai simbolnya berbeda.",
+            "nextId": "t11",
+            "insight": "Untai simbolnya memang berbeda, tetapi untuk setiap masukan nilainya sama: $\\mathrm{add}(z, x_0) = \\mathrm{add}(x_0, z)$. Dua notasi berbeda bisa menandai fungsi yang sama, seperti dua formula berbeda bisa ekuivalen."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Terakhir: naskah berkata notasi seperti ini kadang berguna. Untuk apa, misalnya?",
+        "choices": [
+          {
+            "label": "Untuk mendaftar fungsi-fungsi rekursif primitif, karena setiap notasi adalah untai berhingga yang bisa diberi nomor.",
+            "nextId": "t12",
+            "insight": "Tepat. Nanti setiap notasi $F$ diberi sandi $\\#(F)$, fungsi satu tempat disusun dalam daftar $f_0, f_1, f_2, \\dots$, dan daftar itu dipakai untuk menemukan fungsi terhitung yang bukan rekursif primitif."
+          },
+          {
+            "label": "Untuk menghitung nilai fungsi lebih cepat.",
+            "nextId": "t12",
+            "insight": "Notasi memang bisa dibaca sebagai petunjuk menghitung, tetapi tidak membuat perhitungan lebih cepat. Kegunaan yang disebut naskah adalah mendaftar fungsi-fungsi rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menulis sebuah fungsi sampai habis. Tiga simbol pangkal, $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$; dua simbol penyusun, $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$ dan $\\mathrm{Rec}_k[F, G]$, dengan indeks yang mencatat aritas. Penjumlahan menjadi $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$, dan notasi itu bisa diselipkan utuh ke dalam notasi perkalian. Notasi adalah sintaks, fungsi adalah maknanya; satu fungsi bisa punya banyak notasi, dan semua notasi bisa dijajarkan. Malam ini, bila engkau melihat rak lontar di Lumbung Racik, ingatlah bahwa setiap lontar menyimpan seluruh riwayat sebuah racikan, dan bahwa deretan lontar itu kelak akan menunjuk sesuatu yang tak bisa ditulis di sana."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Wening · Lontar & Racikan",
+    "authorHandle": "@wening_kiringan",
+    "authorBio": "Kelas sebelas RPL di Bantul. Cucu peracik jamu gendong Kiringan. Sekarang juru tulis lontar untuk mesin peracik di lumbung dusun.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Dusunku baru punya mesin peracik jamu. Masalahnya: mesinnya nggak ngerti “secukupnya”. Semua resep harus ditulis lengkap di lontar. Ternyata ini persis materi kuliah komputabilitas yang lagi kupelajari: NOTASI FUNGSI REKURSIF PRIMITIF. Utas:",
+        "likes": "612",
+        "reposts": "148"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mesinnya cuma kenal 3 tanda pangkal. Cangkir kosong (apa pun masuk, keluar nol). Sendok (tambah satu). Tangan pemilih (dari n mangkuk ambil yang ke-i, dihitung dari NOL).",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+        "likes": "401",
+        "reposts": "77",
+        "reply": {
+          "handle": "@yusarni_jamu",
+          "displayName": "Yu Sarni",
+          "time": "2 jam lalu",
+          "text": "Mangkuk nol itu yang paling kiri ya Ning. Aku salah terus kemarin"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Terus cuma ada 2 cara merakit. Penyambung: hasil beberapa resep anak dituang ke resep induk. Gulungan: resep buat putaran nol + resep buat tiap putaran berikutnya.",
+        "formula": "\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}], \\qquad \\mathrm{Rec}_k[F, G]",
+        "likes": "356",
+        "reposts": "64"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lontar pertamaku DITOLAK. Lampunya kedip dua kali. Ternyata aku lupa nulis angka di tepi: penyambung harus bilang berapa resep anak (k) dan berapa mangkuk (n). Gulungan harus bilang berapa mangkuk yang dipegang tetap (k). Mesin nggak nebak.",
+        "likes": "528",
+        "reposts": "91",
+        "reply": {
+          "handle": "@darto_bengkelrekursif",
+          "displayName": "Pak Darto",
+          "time": "2 jam lalu",
+          "text": "Lebih baik berhenti daripada menggiling yang salah, Mbak.",
+          "nestedReply": {
+            "handle": "@wening_kiringan",
+            "displayName": "Wening",
+            "time": "1 jam lalu",
+            "text": "Iya Pak, sekarang aku hafal: Rec_k berarti F punya k masukan, G punya k+2."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Aturan gula aren Mbah: takaran dasar, terus tiap pelanggan yang minta manis ditambah SESENDOK. Itu penjumlahan sebagai tambah-satu berulang. Langkahnya: dari 3 mangkuk ambil mangkuk nomor 2 (hasil sebelumnya), tambah satu.",
+        "formula": "g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z)) \\ \\leadsto \\ \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]",
+        "likes": "447",
+        "reposts": "83"
+      },
+      {
+        "index": 6,
+        "text": "5/ Lontar lengkapnya. Celah pertama (putaran nol): pemilih dari 1 mangkuk. Celah kedua: lontar kecil tadi diselipkan. SATU BARIS, nggak ada x, nggak ada y.",
+        "formula": "\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+        "likes": "803",
+        "reposts": "211"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian paling seru: buat perkalian aku nggak nulis ulang penjumlahan. Lontar gula aren diselipkan UTUH ke lontar kunyit. Lontar di dalam lontar di dalam lontar.",
+        "formula": "\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]",
+        "likes": "925",
+        "reposts": "264",
+        "reply": {
+          "handle": "@yusarni_jamu",
+          "displayName": "Yu Sarni",
+          "time": "1 jam lalu",
+          "text": "Punyaku P³₀ sama P³₂-nya ketuker tapi jamunya sama aja lho"
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kata Yu Sarni benar: satu fungsi bisa punya BANYAK notasi (penjumlahan kan bolak-balik sama). Notasi itu sintaks, fungsinya makna. Terus karena semua notasi untai berhingga, semuanya bisa dinomori dan dijajarkan. Kata buku kuliahku, daftar itu nanti dipakai buat nemu fungsi yang BISA dihitung tapi BUKAN rekursif primitif. Penasaran banget.",
+        "formula": "\\#(\\mathrm{zero}) = \\langle 0 \\rangle, \\ \\#(\\mathrm{succ}) = \\langle 1 \\rangle, \\ \\#(P^n_i) = \\langle 2, n, i \\rangle, \\ \\dots",
+        "likes": "684",
+        "reposts": "172"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari dapur jamu Kiringan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Resep yang hanya ada di tangan tak bisa dipinjamkan; resep yang ditulis sampai habis bisa dijalankan siapa saja.",
+        "resonance": "Deskripsi induktif yang tepat memungkinkan setiap fungsi rekursif primitif diberi notasi yang mencatat seluruh pembentukannya."
+      },
+      {
+        "number": "02",
+        "text": "Tiga tanda pangkal dan dua cara merakit sudah cukup untuk menulis setiap racikan.",
+        "resonance": "Simbol $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, lalu $\\mathrm{Comp}_{k,n}$ dan $\\mathrm{Rec}_k$."
+      },
+      {
+        "number": "03",
+        "text": "Mangkuk pertama bernomor nol, dan tak ada tangan yang memungut mangkuk yang tak disodorkan.",
+        "resonance": "$P^n_i$ hanya ada untuk $i < n$; masukan dinomori $x_0, \\dots, x_{n-1}$."
+      },
+      {
+        "number": "04",
+        "text": "Angka kecil di tepi lontar bukan hiasan: ia yang membuat setiap lubang terisi dengan benar.",
+        "resonance": "Pada $\\mathrm{Comp}_{k,n}$, $F$ bertempat $k$ dan setiap $G_i$ bertempat $n$; pada $\\mathrm{Rec}_k$, $F$ bertempat $k$ dan $G$ bertempat $k + 2$."
+      },
+      {
+        "number": "05",
+        "text": "Yang menambah sesendok demi sesendok sedang menjumlah, walau ia tak pernah menyebut kata jumlah.",
+        "resonance": "$\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$."
+      },
+      {
+        "number": "06",
+        "text": "Resep yang sudah jadi tak perlu ditulis ulang; cukup diselipkan utuh.",
+        "resonance": "Notasi penjumlahan terselip di dalam notasi perkalian: $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$."
+      },
+      {
+        "number": "07",
+        "text": "Dua lontar boleh berbeda jalannya dan sama rasanya; jangan mengira nama dan yang dinamai itu satu.",
+        "resonance": "Pengayaan: satu fungsi punya banyak notasi. Notasi adalah sintaks, fungsi yang ditandainya adalah makna."
+      },
+      {
+        "number": "08",
+        "text": "Apa yang bisa ditulis bisa dijajarkan, dan jajaran itu kelak menunjuk apa yang tak tertulis.",
+        "resonance": "Notasi berguna untuk mendaftar fungsi rekursif primitif; dari daftar itu, argumen diagonal menemukan fungsi terhitung yang bukan rekursif primitif."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sesendok, Sesendok, Sesendok",
+    "subtitle": "Catatan batin seorang peracik jamu gendong di Kiringan, dari subuh di depan pipisan sampai malam di serambi menunggu mesin selesai menggiling",
+    "paragraphs": [
+      "Gandik ini sudah halus seperti pipi bayi, empat puluh tahun lebih kugulirkan di batu yang sama, dulu punya simbok, sebelum itu entah punya siapa, kunyit diparut, digiling, airnya diperas, asam direndam, gula aren dipotong, sesendok untuk Bu Lurah, sesendok untuk Pak Mantri, sesendok untuk Mbak Ratri yang selalu bilang kurang manis padahal sudah manis, tanganku tahu semua itu tanpa aku perlu berpikir, dan sekarang Wening duduk di dingklik sebelahku dengan buku dan pulpen, mencatat setiap gerakanku seperti mantri mencatat tekanan darah, apa yang kau tulis, Nduk, katanya resep, Mbah, buat mesin, mesin kok minum jamu, bukan minum, Mbah, meracik, dan aku tertawa sampai gandiknya hampir lepas.",
+      "Di lumbung itu mesinnya berdiri seperti orang kurus yang sabar, lengannya bambu, sendinya kuningan, ia memegang gandik sungguhan, dan Wening menyodorkan lontar yang penuh takik dan simpul, aku tidak bisa membaca takik-takik itu, tapi aku melihat lengan bambu itu berhenti, lampunya berkedip dua kali seperti orang ragu, dan Wening menepuk dahinya, angkanya, katanya, lupa angkanya, lalu ia menambah takik kecil di tepi, dan mesin itu bergerak lagi, tik, tik, tik, lima sendok, persis tanganku, tapi dia tidak menyebut nama Bu Lurah, dan anehnya aku merasa senang sekaligus sedikit cemburu, karena selama ini kupikir sesendok-sesendok itu rahasiaku, ternyata cuma tambah satu, tambah satu, tambah satu, yang bisa ditulis di selembar daun, lalu daun itu diselipkan ke daun yang lebih besar untuk kunyit hajatan.",
+      "Malam ini rak di dinding lumbung sudah penuh, lontar bergantung seperti daun pisang yang dijemur, kata Wening semuanya bisa diberi nomor dan dijajarkan, semua resep yang bisa dibuat mesin itu, satu deret panjang, dan aku memandangi tanganku sendiri yang keriput dan kesemutan, resepku yang di tangan ini tidak bisa dijajarkan begitu, bukan karena lebih hebat, mungkin karena ia tidak pernah selesai ditulis, besok rasa kunyitnya beda sedikit karena hujan, lusa beda lagi, tapi Wening bilang justru dari deretan lontar itu orang bisa menemukan sesuatu yang tidak ada di deretan, aku tidak mengerti, aku hanya tahu mesin itu masih menggiling di sana, putaran demi putaran, dan kata Wening ia pasti selesai, dan besok subuh, mesin atau tidak, gandik ini akan bergulir lagi di batu yang sama."
+    ]
+  },
+  "song": {
+    "title": "Sesendok Lagi",
+    "artist": "Kelompok Gejog Lesung Canden",
+    "album": "Almanak Fungsi Rekursif · Lagu Kelima",
+    "tempo": "84 BPM · Irama gejog lesung",
+    "keySignature": "D Minor",
+    "coverImage": "/images/notasi-rekursif-primitif/lagu-cover.webp",
+    "gradientFrom": "#2A1A0E",
+    "gradientTo": "#D99A2B",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Kiringan, gandik bergulir,",
+          "Kunyit di pipisan halus mengalir,",
+          "Mbah tak pernah menimbang, tak pernah menghitung,",
+          "Tangannya tahu sendiri berapa yang ditanggung."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sesendok lagi, sesendok lagi,",
+          "Ambil yang terakhir, tambah satu lagi,",
+          "Cangkir kosong, sendok, tangan yang memilih,",
+          "Tiga tanda saja, tak perlu yang lebih."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di lumbung bambu lengan berhenti,",
+          "Lampu berkedip, angkanya tak terisi,",
+          "Tulis di tepi berapa mangkuk yang dinanti,",
+          "Berapa resep anak yang dituang ke sini."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sesendok lagi, sesendok lagi,",
+          "Ambil yang terakhir, tambah satu lagi,",
+          "Cangkir kosong, sendok, tangan yang memilih,",
+          "Tiga tanda saja, tak perlu yang lebih."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lontar di dalam lontar di dalam lontar,",
+          "Gula aren terselip di kunyit yang lebar,",
+          "Buka selipan sampai ke ujungnya,",
+          "Selalu tanda pangkal yang menunggu di sana."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rak di dinding, lontar berderet,",
+          "Semua resep bisa dijajar erat,",
+          "Tapi tangan Mbah besok subuh tetap bergerak,",
+          "Sesendok lagi, di batu yang tak retak."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi gejog lesung, permainan memukul lesung kayu dengan alu yang di Jawa dulu dimainkan perempuan sambil menumbuk padi. Beberapa pemain memukul pola yang berbeda, dan polanya saling mengunci menjadi satu irama. Bait 1 dinyanyikan pelan dengan satu alu saja, seperti tangan Mbah yang bekerja sendirian sebelum subuh. Reff dinyanyikan bersama: setiap baris diakhiri satu pukulan tambahan di bibir lesung, seperti sesendok gula yang ditambahkan, dan jumlah pukulan bertambah satu pada setiap ulangan Reff. Bait 2 berhenti mendadak di tengah baris kedua, meniru lengan bambu yang berhenti di udara, lalu masuk lagi setelah dua ketukan kosong. Bridge memakai pola berlapis: alu kedua masuk di dalam pola alu pertama, alu ketiga di dalam pola alu kedua, seperti lontar yang diselipkan di dalam lontar. Outro kembali ke satu alu, lalu berhenti pada pukulan tunggal yang terdengar seperti gandik yang diletakkan di atas pipisan."
+  },
+  "guidedImagery": {
+    "title": "Menyelipkan Lontar ke Dalam Lontar",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan terbuka di pangkuan. Kita akan berjalan dari dapur jamu di Kiringan ke lumbung bambu di ujung dusun, dan merasakan bagaimana resep yang besar tersusun dari resep-resep kecil yang ditulis lengkap.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Dapur Jamu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di dingklik kayu yang rendah. Di depanmu ada pipisan batu yang dingin, dan di telapak tanganmu gandik batu yang halus. Hiruplah bau kunyit yang baru diparut, tajam dan hangat. Dengarkan bunyi gandik yang bergulir maju mundur, pelan dan teratur, seperti napasmu sendiri.",
+        "sensoryCue": "Rasakan berat gandik di tanganmu, dan biarkan tanganmu bergerak tanpa perlu berpikir.",
+        "image": "/images/notasi-rekursif-primitif/guided-1.webp",
+        "conceptAnchor": "Fungsi yang dikenal lewat hasilnya, sebelum kita menuliskan cara pembentukannya"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tiga Tanda Pangkal",
+        "durationSeconds": 35,
+        "prompt": "Sekarang di depanmu terletak tiga lembar lontar. Sentuh yang pertama: tanda cangkir kosong. Apa pun yang kau berikan, ia mengembalikan kosong. Sentuh yang kedua: tanda sendok. Ia menambahkan tepat satu. Sentuh yang ketiga: tangan yang memilih satu mangkuk dari deretan mangkuk, mulai dari mangkuk nol. Hanya tiga. Biarkan kesederhanaannya menenangkanmu.",
+        "sensoryCue": "Tiga tanda yang sederhana sudah cukup sebagai awal.",
+        "image": "/images/notasi-rekursif-primitif/section-bahan.webp",
+        "conceptAnchor": "Simbol pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lontar Kecil, Celah Besar",
+        "durationSeconds": 40,
+        "prompt": "Ambillah lontar kecil yang berkata: dari tiga mangkuk, ambil yang terakhir, lalu tambahkan sesendok. Lalu ambillah lontar besar bertanda gulungan, dengan dua celah. Selipkan tanda pemilih ke celah pertama. Selipkan lontar kecilmu ke celah kedua. Rasakan bunyi pelan ketika daun masuk ke daun, pas dan rapat.",
+        "sensoryCue": "Yang kecil masuk utuh ke dalam yang besar, tanpa perlu ditulis ulang.",
+        "image": "/images/notasi-rekursif-primitif/section-bilah.webp",
+        "conceptAnchor": "$\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Membuka Selipan",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan lontar kunyit yang panjang, yang memuat lontar gula aren, yang memuat lontar kecil tadi. Bukalah selipannya satu per satu, perlahan, seperti mengupas lapisan rimpang. Di setiap ujung, kau selalu menemukan salah satu dari tiga tanda pangkal. Tak ada selipan yang tak berujung. Tarik napas panjang setiap kali kau sampai di ujung.",
+        "sensoryCue": "Seberapa pun dalam, selalu ada dasar yang sederhana.",
+        "image": "/images/notasi-rekursif-primitif/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Notasi bersarang selalu berakhir pada simbol pangkal, karena pembentukannya berhingga"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Rak yang Berderet",
+        "durationSeconds": 40,
+        "prompt": "Gantungkan lontar-lontarmu di rak bambu di dinding lumbung. Lihatlah deretannya memanjang, satu, dua, tiga, terus ke samping. Setiap resep yang bisa ditulis punya tempat di deret itu. Dengarkan dari kejauhan bunyi gandik di dapur, tangan seorang nenek yang tetap bekerja. Biarkan kedua bunyi itu, deretan lontar dan tangan yang hidup, berdampingan dalam dirimu.",
+        "sensoryCue": "Yang bisa ditulis bisa dijajarkan.",
+        "image": "/images/notasi-rekursif-primitif/section-daftar.webp",
+        "conceptAnchor": "Notasi berguna untuk mendaftar fungsi rekursif primitif $f_0, f_1, f_2, \\dots$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang notasi fungsi rekursif primitif: dari apa itu notasi dan tiga simbol pangkalnya, arti indeks pada $\\mathrm{Comp}_{k,n}$ dan $\\mathrm{Rec}_k$, notasi penjumlahan dan perkalian, sampai jebakan nomor proyeksi, notasi yang tidak tunggal, kaitan dengan sintaks dan semantik, dan apa gunanya notasi untuk mendaftar fungsi.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu notasi rekursif primitif?",
+        "answer": "Sebuah untai simbol yang diberikan kepada sebuah fungsi rekursif primitif dan mencatat bagaimana fungsi itu dibangun: dari fungsi awal mana, dengan komposisi atau rekursi primitif, dalam urutan apa. Notasi dibentuk dari tiga macam simbol pangkal ($\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$) dan dua simbol penyusun ($\\mathrm{Comp}_{k,n}$ dan $\\mathrm{Rec}_k$).",
+        "formula": "\\mathrm{zero}, \\ \\mathrm{succ}, \\ P^n_i, \\ \\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}], \\ \\mathrm{Rec}_k[F, G]"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita bisa memberi notasi kepada setiap fungsi rekursif primitif?",
+        "answer": "Karena himpunan fungsi rekursif primitif dideskripsikan secara induktif dengan tepat: setiap fungsi di dalamnya adalah fungsi awal, atau diperoleh dengan komposisi atau rekursi primitif dari fungsi-fungsi yang sudah ada di dalamnya. Jadi setiap fungsi punya riwayat pembentukan yang berhingga, dan notasi menuliskan riwayat itu."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Fungsi apa yang ditandai oleh tiga simbol pangkal?",
+        "answer": "$\\mathrm{zero}$ menandai fungsi nol satu tempat, $\\mathrm{zero}(x) = 0$. $\\mathrm{succ}$ menandai fungsi penerus, $\\mathrm{succ}(x) = x + 1$. $P^n_i$ menandai proyeksi $n$-tempat yang mengembalikan masukan ke-$i$: $P^n_i(x_0, \\dots, x_{n-1}) = x_i$, untuk $i < n$.",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa notasi penjumlahan menurut naskah?",
+        "answer": "$\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$. Nilai awalnya, $\\mathrm{add}(x_0, 0) = x_0$, diberikan oleh $P^1_0$. Langkahnya, $\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))$, diberikan oleh $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$.",
+        "formula": "\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $k$ dan $n$ pada $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$?",
+        "answer": "$k$ adalah banyaknya fungsi dalam $G_0, \\dots, G_{k-1}$, yang sama dengan aritas fungsi luar $F$, karena hasil-hasil fungsi dalam menjadi masukan $F$. $n$ adalah aritas setiap fungsi dalam, dan juga aritas fungsi yang dihasilkan.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $k$ pada $\\mathrm{Rec}_k[F, G]$?",
+        "answer": "$k$ adalah aritas $F$, yaitu banyaknya masukan yang dipegang tetap selama rekursi. Fungsi langkah $G$ bertempat $k + 2$ (masukan tetap, nomor langkah, dan nilai sebelumnya), dan fungsi yang dihasilkan bertempat $k + 1$.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y)), \\qquad \\vec{x} = x_0, \\dots, x_{k-1}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa notasi memakai kurung siku, bukan kurung biasa?",
+        "answer": "Kurung biasa sudah dipakai untuk menerapkan fungsi pada masukan, seperti $f(x_0, y)$. Kurung siku menandai bahwa yang ditulis adalah cara membentuk sebuah fungsi dari fungsi-fungsi lain, bukan nilai fungsi. $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$ adalah nama sebuah fungsi, bukan bilangan."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca aritas fungsi dari notasinya?",
+        "answer": "Pengayaan: $\\mathrm{zero}$ dan $\\mathrm{succ}$ bertempat satu; $P^n_i$ bertempat $n$; $\\mathrm{Comp}_{k,n}[\\dots]$ bertempat $n$; $\\mathrm{Rec}_k[\\dots]$ bertempat $k + 1$. Untuk penjumlahan, $\\mathrm{Rec}_1[\\dots]$ bertempat 2, sesuai dengan $\\mathrm{add}(x, y)$.",
+        "formula": "\\mathrm{Comp}_{k,n}[\\dots]: n, \\qquad \\mathrm{Rec}_k[\\dots]: k + 1"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah $P^3_2$ mengambil masukan kedua?",
+        "answer": "Bukan. Masukan dinomori mulai dari nol, jadi $P^3_2$ mengambil masukan ketiga, $x_2$. Dalam penjumlahan, masukan ketiga fungsi langkah adalah nilai sebelumnya, $\\mathrm{add}(x_0, y)$; itulah sebabnya $P^3_2$ yang dipakai.",
+        "formula": "P^3_2(x_0, y, z) = z"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah menulis $\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{succ}]$?",
+        "answer": "Tidak, karena tidak cocok. $\\mathrm{Rec}_1$ meminta bagian kedua yang bertempat $1 + 2 = 3$, sedangkan $\\mathrm{succ}$ bertempat satu. Itulah gunanya proyeksi: $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$ adalah versi tiga tempat dari menambah satu pada nilai sebelumnya. Naskah sendiri mencatat bahwa $g(x_0, y, z) = \\mathrm{succ}(z)$ dan $\\mathrm{succ}$ bukan fungsi yang sama."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{zero}$ sama dengan bilangan 0?",
+        "answer": "Bukan. $\\mathrm{zero}$ adalah fungsi satu tempat yang selalu bernilai 0: $\\mathrm{zero}(x) = 0$. Karena itu ia bisa dipakai sebagai bagian pertama $\\mathrm{Rec}_1[\\mathrm{zero}, \\dots]$ dalam notasi perkalian, tempat yang meminta fungsi satu tempat."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah urutan dalam $\\mathrm{Comp}_{k,n}$ bisa ditukar menjadi $\\mathrm{Comp}_{n,k}$?",
+        "answer": "Tidak. Naskah menulis $\\mathrm{Comp}_{k,n}$ dengan $k$ untuk aritas fungsi luar dan $n$ untuk aritas fungsi-fungsi dalam. Fungsi langkah penjumlahan adalah $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, bukan $\\mathrm{Comp}_{3,1}$. Catatan: di topik fungsi tak rekursif primitif, naskah memakai huruf lain, $\\mathrm{Comp}_{k,l}[H, G_0, \\dots, G_{k-1}]$ dan $\\mathrm{Rec}_l[G, H]$; maknanya sama, hanya nama hurufnya yang berganti."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa notasi diibaratkan resep jamu?",
+        "answer": "Resep yang ditulis lengkap menyebut bahan dasar dan cara meraciknya, sehingga siapa pun, bahkan sebuah mesin, bisa menjalankannya tanpa menebak. Resep yang sudah jadi bisa diselipkan utuh ke resep yang lebih besar. Notasi bekerja sama: simbol pangkal adalah bahan dasar, $\\mathrm{Comp}$ dan $\\mathrm{Rec}$ adalah cara meracik, dan notasi kecil terselip di dalam notasi besar."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Di mana batas analogi lontar dan resep jamu?",
+        "answer": "Jamu sungguhan bergantung pada rasa, cuaca, dan bahan yang tak pernah persis sama, sedangkan fungsi rekursif primitif selalu memberi nilai yang sama untuk masukan yang sama. Selain itu, resep di cerita memakai takaran sendok; fungsi dalam naskah bekerja pada bilangan asli apa saja, tanpa batas atas."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa notasi lengkap untuk $\\mathrm{mult}$?",
+        "answer": "Salah satu jawabannya: $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$, dengan $\\mathrm{Add}$ notasi penjumlahan. Alasannya: $\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0)$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$ dengan $z = \\mathrm{mult}(x_0, y)$.",
+        "formula": "\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi rekursif primitif punya tepat satu notasi?",
+        "answer": "Tidak; ia punya sedikitnya satu, dan biasanya banyak. Pengayaan yang dibahas naskah nanti: fungsi konstan nol punya notasi $\\mathrm{zero}$, $\\mathrm{Comp}_{1,1}[\\mathrm{zero}, P^1_0]$, $\\mathrm{Comp}_{1,1}[\\mathrm{zero}, \\mathrm{succ}]$, dan seterusnya. Naskah juga mencatat bahwa tak ada fungsi terhitung yang bisa memutuskan apakah sebuah notasi menandai fungsi konstan nol."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa hubungan notasi dengan sintaks dan semantik di logika proposisional?",
+        "answer": "Notasi adalah benda sintaksis: untai simbol yang dibentuk menurut aturan, seperti formula. Fungsi yang ditandainya adalah maknanya, seperti nilai kebenaran formula di bawah sebuah valuasi. Dua notasi berbeda yang menandai fungsi yang sama mirip dua formula berbeda yang ekuivalen."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Untuk apa notasi dipakai nanti?",
+        "answer": "Naskah menyebut satu kegunaan: mendaftar fungsi rekursif primitif. Di topik fungsi tak rekursif primitif, setiap notasi $F$ diberi sandi $\\#(F)$, misalnya $\\#(\\mathrm{zero}) = \\langle 0 \\rangle$ dan $\\#(\\mathrm{Rec}_l[G, H]) = \\langle 4, l, \\#(G), \\#(H) \\rangle$, lalu fungsi satu tempat disusun sebagai $f_0, f_1, f_2, \\dots$ Daftar itu dipakai dalam argumen diagonal.",
+        "formula": "h(x) = f_x(x) + 1"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana menulis notasi untuk $h(y) = 2^y$?",
+        "answer": "Pengayaan dari contoh di topik sebelumnya. Dengan $C_1 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$, $C_2 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, C_1]$, dan $G' = \\mathrm{Comp}_{2,1}[\\mathrm{Mult}, C_2, P^1_0]$, fungsi bantu $h'$ bernotasi $H' = \\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[G', P^3_2]]$, dan $h$ bernotasi $\\mathrm{Comp}_{2,1}[H', P^1_0, P^1_0]$.",
+        "formula": "h(y) = h'(P^1_0(y), P^1_0(y)), \\qquad h'(x_0, 0) = 1, \\quad h'(x_0, y + 1) = 2 \\cdot h'(x_0, y)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Mengapa tidak ada $\\mathrm{Rec}_0$ untuk fungsi satu tempat seperti $2^y$?",
+        "answer": "Karena definisi rekursi primitif di topik sebelumnya mensyaratkan $f$ bertempat $k \\geq 1$. Fungsi seperti $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$ tidak langsung masuk pola itu, jadi naskah menyelipkan masukan semu $x_0$ untuk mendapat $h'$, lalu memakai komposisi $h(y) = h'(P^1_0(y), P^1_0(y))$."
+      },
+      {
+        "id": "faq-21",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menghitung nilai fungsi dari notasinya?",
+        "answer": "Pengayaan: baca dari luar ke dalam. Untuk $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$, hitung dulu nilai setiap $G_i$ pada masukannya, lalu masukkan hasil-hasilnya ke $F$. Untuk $\\mathrm{Rec}_k[F, G]$ pada $(\\vec{x}, y)$, hitung nilai $F$ pada $\\vec{x}$, lalu terapkan $G$ sebanyak $y$ kali, setiap kali dengan nomor langkah dan nilai sebelumnya.",
+        "formula": "\\mathrm{add}(2, 3): \\ 2 \\to 3 \\to 4 \\to 5"
+      },
+      {
+        "id": "faq-22",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Rec}_1[P^2_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$ sebuah notasi yang sah?",
+        "answer": "Tidak menurut definisi naskah, karena $\\mathrm{Rec}_1$ meminta bagian pertama yang bertempat satu, sedangkan $P^2_0$ bertempat dua. Notasi hanya diberikan kepada fungsi yang didefinisikan dengan benar, sehingga bagian-bagiannya selalu cocok aritasnya."
+      },
+      {
+        "id": "faq-23",
+        "category": "Analogi",
+        "question": "Apa padanan lontar yang diselipkan dalam notasi?",
+        "answer": "Notasi yang muncul di dalam kurung siku notasi lain. Lontar gula aren yang terselip di lontar kunyit adalah notasi penjumlahan $\\mathrm{Add}$ yang muncul di dalam $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$, di dalam notasi perkalian."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apakah notasi bisa digambar sebagai pohon?",
+        "answer": "Bisa, sebagai pengayaan. Simbol penyusun terluar menjadi akar, notasi-notasi di dalam kurung sikunya menjadi cabang, dan daunnya selalu simbol pangkal. Ini mirip pohon pembentukan formula, dan nanti, di topik pohon, pohon semacam itu disandikan sebagai bilangan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang notasi fungsi rekursif primitif: keuntungan memiliki deskripsi induktif yang tepat, simbol untuk fungsi nol, penerus, dan proyeksi, notasi untuk fungsi yang didefinisikan dengan komposisi dan rekursi primitif, notasi penjumlahan sebagai contoh, catatan bahwa notasi berguna untuk mendaftar fungsi, dan soal latihan tentang perkalian. Bagian aslinya berasal dari bab Recursive Functions dalam buku Open Logic (bagian komputabilitas). Sesudahnya ada catatan tambahan yang ditandai: cara membaca indeks, menjalankan notasi, notasi bersarang dan aritas, contoh-contoh dari bagian komposisi, jawaban latihan, notasi untuk perpangkatan dua, sintaks dan makna, notasi yang tidak tunggal, serta contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Notasi Rekursif Primitif",
+        "body": "Satu keuntungan memiliki deskripsi induktif yang tepat tentang fungsi-fungsi rekursif primitif adalah bahwa kita dapat bersikap sistematis dalam menggambarkannya. Misalnya, kita dapat memberikan sebuah notasi kepada setiap fungsi semacam itu, sebagai berikut. Pakailah simbol $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ untuk fungsi nol, fungsi penerus, dan proyeksi.",
+        "formula": "\\mathrm{zero}, \\qquad \\mathrm{succ}, \\qquad P^n_i"
+      },
+      {
+        "kind": "defn",
+        "title": "Notasi untuk Komposisi",
+        "body": "Sekarang misalkan $h$ didefinisikan dengan komposisi dari fungsi $k$-tempat $f$ dan fungsi-fungsi $n$-tempat $g_0, \\dots, g_{k-1}$, dan kita telah memberikan notasi $F, G_0, \\dots, G_{k-1}$ kepada fungsi-fungsi tersebut. Maka, dengan memakai simbol baru $\\mathrm{Comp}_{k,n}$, kita dapat menandai fungsi $h$ dengan $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$.",
+        "formula": "\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]"
+      },
+      {
+        "kind": "defn",
+        "title": "Notasi untuk Rekursi Primitif",
+        "body": "Untuk fungsi yang didefinisikan dengan rekursi primitif, kita dapat memakai notasi yang serupa. Misalkan fungsi $(k+1)$-ari $h$ didefinisikan dengan rekursi primitif dari fungsi $k$-ari $f$ dan fungsi $(k+2)$-ari $g$, dan notasi yang diberikan kepada $f$ dan $g$ berturut-turut adalah $F$ dan $G$. Maka notasi yang diberikan kepada $h$ adalah $\\mathrm{Rec}_k[F, G]$.",
+        "formula": "\\mathrm{Rec}_k[F, G]"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Notasi Penjumlahan",
+        "body": "Ingat bahwa fungsi penjumlahan didefinisikan dengan rekursi primitif sebagai\n$\\mathrm{add}(x_0, 0) = P^1_0(x_0) = x_0$ dan $\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y))) = \\mathrm{add}(x_0, y) + 1$.\nDi sini peran $f$ dimainkan oleh $P^1_0$, dan peran $g$ dimainkan oleh $\\mathrm{succ}(P^3_2(x_0, y, z))$, yang diberi notasi $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$ karena ia merupakan hasil pendefinisian sebuah fungsi dengan komposisi dari fungsi 1-ari $\\mathrm{succ}$ dan fungsi 3-ari $P^3_2$. Dengan susunan ini, kita dapat menandai fungsi penjumlahan dengan",
+        "formula": "\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Gunanya Notasi",
+        "body": "Memiliki notasi-notasi ini kadang terbukti berguna, misalnya ketika mendaftar fungsi-fungsi rekursif primitif."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah",
+        "body": "Berikan notasi rekursif primitif yang lengkap untuk $\\mathrm{mult}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca Indeks",
+        "tag": "novice",
+        "body": "Penjelasan tambahan atas definisi naskah. Pada $\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]$, indeks $k$ adalah banyaknya fungsi dalam, sekaligus aritas fungsi luar $f$; indeks $n$ adalah aritas setiap fungsi dalam, sekaligus aritas fungsi yang dihasilkan.\nPada $\\mathrm{Rec}_k[F, G]$, indeks $k$ adalah aritas $f$. Fungsi $g$ bertempat $k + 2$ karena menerima $k$ masukan tetap, nomor langkah, dan nilai sebelumnya. Fungsi yang dihasilkan bertempat $k + 1$.\nIngat pula bahwa masukan dinomori dari nol, sehingga $P^n_i$ hanya ada untuk $i < n$.",
+        "formula": "\\mathrm{Comp}_{k,n}: \\ f \\ k\\text{-tempat}, \\ g_i \\ n\\text{-tempat}, \\ h \\ n\\text{-tempat}; \\qquad \\mathrm{Rec}_k: \\ f \\ k\\text{-tempat}, \\ g \\ (k+2)\\text{-tempat}, \\ h \\ (k+1)\\text{-tempat}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menjalankan Notasi Penjumlahan",
+        "tag": "novice",
+        "body": "Pengayaan. Untuk menghitung nilai fungsi bernotasi $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$ pada $(2, 3)$:\nputaran nol memakai $P^1_0$, jadi nilainya pada $(2, 0)$ adalah $2$;\nsetiap putaran berikutnya memakai $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$, yang menandai $(x_0, y, z) \\mapsto z + 1$, jadi nilainya pada $(2, 1)$, $(2, 2)$, $(2, 3)$ berturut-turut $3$, $4$, $5$.",
+        "formula": "(2, 0) \\mapsto 2, \\quad (2, 1) \\mapsto 3, \\quad (2, 2) \\mapsto 4, \\quad (2, 3) \\mapsto 5"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Notasi Bersarang dan Aritasnya",
+        "tag": "novice",
+        "body": "Isi kurung siku sebuah notasi adalah notasi juga, jadi notasi bisa bersarang. Karena setiap fungsi rekursif primitif dibangun dalam berhingga banyak langkah, sarangnya selalu berhenti di simbol pangkal.\nPengayaan: aritas bisa dibaca dari luar. $\\mathrm{zero}$ dan $\\mathrm{succ}$ bertempat 1, $P^n_i$ bertempat $n$, $\\mathrm{Comp}_{k,n}[\\dots]$ bertempat $n$, $\\mathrm{Rec}_k[\\dots]$ bertempat $k + 1$. Pada notasi penjumlahan, $\\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]$ bertempat 3 dan $\\mathrm{Rec}_1[\\dots]$ bertempat 2."
+      },
+      {
+        "kind": "explain",
+        "title": "Suplemen: Contoh dari Bagian Komposisi",
+        "tag": "novice",
+        "body": "Tulis $\\mathrm{Add}$ untuk notasi penjumlahan. Fungsi $h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$ bernotasi $\\mathrm{Comp}_{2,1}[\\mathrm{Add}, P^1_0, P^1_0]$.\nBila $f(y_0, y_1)$ bernotasi $F$, fungsi $h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$ bernotasi $\\mathrm{Comp}_{2,2}[F, P^2_1, P^2_0]$.\nFungsi konstan $x \\mapsto 1$, yaitu $\\mathrm{succ}(\\mathrm{zero}(x))$, bernotasi $\\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$."
+      },
+      {
+        "kind": "explain",
+        "title": "Jawaban Soal: Notasi Lengkap Perkalian",
+        "tag": "novice",
+        "body": "Perkalian didefinisikan oleh $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$.\nNilai awalnya $f(x_0) = 0 = \\mathrm{zero}(x_0)$, bernotasi $\\mathrm{zero}$. Langkahnya $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, dengan $k = 2$ dan $n = 3$, bernotasi $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$.\nJadi $\\mathrm{mult} = \\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]]$, dan bila $\\mathrm{Add}$ ditulis penuh:",
+        "formula": "\\mathrm{Rec}_1[\\mathrm{zero}, \\mathrm{Comp}_{2,3}[\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]], P^3_2, P^3_0]]"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Notasi untuk Perpangkatan Dua",
+        "tag": "novice",
+        "body": "Dari contoh di topik sebelumnya, $h(0) = 1$ dan $h(y + 1) = 2 \\cdot h(y)$. Tulis $\\mathrm{Mult}$ untuk notasi perkalian.\n$C_1 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$ menandai $x \\mapsto 1$; $C_2 = \\mathrm{Comp}_{1,1}[\\mathrm{succ}, C_1]$ menandai $x \\mapsto 2$; $G' = \\mathrm{Comp}_{2,1}[\\mathrm{Mult}, C_2, P^1_0]$ menandai $z \\mapsto 2 \\cdot z$.\nFungsi bantu $h'$ bernotasi $H' = \\mathrm{Rec}_1[C_1, \\mathrm{Comp}_{1,3}[G', P^3_2]]$, dan $h$ bernotasi $\\mathrm{Comp}_{2,1}[H', P^1_0, P^1_0]$."
+      },
+      {
+        "kind": "explain",
+        "title": "Tautan: Notasi sebagai Sintaks",
+        "tag": "novice",
+        "body": "Seperti formula di logika proposisional, notasi adalah untai simbol yang dibentuk menurut aturan yang sedikit: tiga untuk simbol pangkal dan dua untuk $\\mathrm{Comp}$ dan $\\mathrm{Rec}$. Fungsi yang ditandainya adalah maknanya. Pembedaan ini membuat masuk akal pertanyaan seperti: apakah dua notasi menandai fungsi yang sama?"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Satu Fungsi, Banyak Notasi",
+        "tag": "novice",
+        "body": "Dibahas naskah di topik fungsi tak rekursif primitif. Karena $\\mathrm{add}(z, x_0) = \\mathrm{add}(x_0, z)$, notasi $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ dan $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_0, P^3_2]$ menandai fungsi yang sama. Fungsi konstan nol juga punya banyak notasi, dan naskah mencatat bahwa tak ada fungsi terhitung yang memutuskan apakah sebuah notasi menandai fungsi konstan nol."
+      },
+      {
+        "kind": "explain",
+        "title": "Sekilas ke Depan: Penomoran Notasi",
+        "tag": "novice",
+        "body": "Di topik fungsi tak rekursif primitif, naskah memberi setiap notasi sebuah sandi: $\\#(\\mathrm{zero}) = \\langle 0 \\rangle$, $\\#(\\mathrm{succ}) = \\langle 1 \\rangle$, $\\#(P^n_i) = \\langle 2, n, i \\rangle$, $\\#(\\mathrm{Comp}_{k,l}[H, G_0, \\dots, G_{k-1}]) = \\langle 3, k, l, \\#(H), \\#(G_0), \\dots, \\#(G_{k-1}) \\rangle$, dan $\\#(\\mathrm{Rec}_l[G, H]) = \\langle 4, l, \\#(G), \\#(H) \\rangle$. Di sana huruf-hurufnya berganti ($l$ untuk aritas, $H$ dan $G$ untuk bagian-bagian), tetapi maknanya sama dengan notasi di topik ini."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Konstanta Tiga",
+        "body": "Tuliskan notasi untuk fungsi satu tempat $x \\mapsto 3$. (Petunjuk: mulai dari $\\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]$.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Membaca Notasi",
+        "body": "Fungsi apa yang ditandai oleh $\\mathrm{Comp}_{2,2}[\\mathrm{Add}, P^2_1, P^2_1]$? Berapa aritasnya?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Notasi yang Tidak Cocok",
+        "body": "Jelaskan mengapa $\\mathrm{Rec}_1[P^2_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$ tidak menandai fungsi apa pun menurut definisi naskah."
+      },
+      {
+        "kind": "explain",
+        "title": "Jawaban Latihan 1–3",
+        "tag": "novice",
+        "body": "Latihan 1: $\\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{Comp}_{1,1}[\\mathrm{succ}, \\mathrm{zero}]]]$ menandai $x \\mapsto 3$. (Ada notasi lain untuk fungsi yang sama.)\nLatihan 2: $\\mathrm{Comp}_{2,2}[\\mathrm{Add}, P^2_1, P^2_1]$ menandai fungsi dua tempat $(x_0, x_1) \\mapsto \\mathrm{add}(x_1, x_1) = 2 x_1$; masukan $x_0$ diabaikan.\nLatihan 3: $\\mathrm{Rec}_1$ meminta bagian pertama yang bertempat satu, tetapi $P^2_0$ bertempat dua. Tak ada fungsi yang didefinisikan dengan rekursi primitif dari $f = P^2_0$ dan $g$ tiga tempat dengan $k = 1$, jadi untai itu bukan notasi."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Menjalankan Notasi Perkalian",
+        "tag": "novice",
+        "body": "Pada $(2, 3)$: putaran nol memberi $\\mathrm{zero}(2) = 0$; langkah $\\mathrm{Comp}_{2,3}[\\mathrm{Add}, P^3_2, P^3_0]$ menandai $(x_0, y, z) \\mapsto \\mathrm{add}(z, x_0)$, jadi nilainya berturut-turut $\\mathrm{add}(0, 2) = 2$, $\\mathrm{add}(2, 2) = 4$, $\\mathrm{add}(4, 2) = 6$.",
+        "formula": "\\mathrm{mult}(2, 3) = 6"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Lontar di Lumbung Racik Kiringan",
+        "tag": "novice",
+        "body": "Di cerita topik ini, tanda cangkir kosong adalah $\\mathrm{zero}$, tanda sendok adalah $\\mathrm{succ}$, dan tangan pemilih dengan dua deret lubang adalah $P^n_i$. Simpul penyambung bertakik $k$ dan $n$ adalah $\\mathrm{Comp}_{k,n}$; lontar gulungan bertakik $k$ adalah $\\mathrm{Rec}_k$.\nLontar gula aren Mbah Tinah adalah $\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$, dan lontar kunyit untuk banyak botol adalah notasi perkalian yang memuat lontar gula aren di dalamnya. Lontar Yu Sarni yang tertukar proyeksinya adalah notasi lain untuk fungsi yang sama, dan rak lontar bernomor adalah bayangan awal penomoran notasi."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{cmp}{rec}{not}\n\\olsection{Primitive Recursive Notations}\n\nOne advantage to having the precise inductive description of the primitive\nrecursive functions is that we can be systematic in describing them.\nFor example, we can assign a ``notation'' to each such function, as\nfollows. Use symbols $\\Zero$, $\\Succ$, and $\\Proj{n}{i}$ for zero,\nsuccessor, and the projections. Now suppose $h$ is defined by\ncomposition from a $k$-place function~$f$ and $n$-place functions $g_0$,\n\\dots,~$g_{k-1}$, and we have assigned notations $F$, $G_0$,\n\\dots,~$G_{k-1}$ to the latter functions. Then, using a new symbol\n$\\fn{Comp}_{k,n}$, we can denote the function $h$ by\n$\\fn{Comp}_{k,n}[F,G_0,\\dots,G_{k-1}]$. \n\nFor functions defined by primitive recursion, we can use analogous\nnotations. Suppose the $(k+1)$-ary function~$h$ is defined by\nprimitive recursion from the $k$-ary function~$f$ and the $(k+2)$-ary\nfunction~$g$, and the notations assigned to $f$ and~$g$ are $F$\nand~$G$, respectively. Then the notation assigned to~$h$ is\n$\\fn{Rec}_k[F,G]$. \n\nRecall that the addition function is defined by primitive recursion as\n\\begin{align*}\n  \\Add(x_0, 0) & = \\Proj{1}{0}(x_0) = x_0\\\\\n  \\Add(x_0, y+1) & = \\Succ(\\Proj{3}{2}(x_0, y, \\Add(x_0, y))) = \\Add(x_0, y) +1\n\\end{align*}\nHere the role of~$f$ is played by $\\Proj{1}{0}$, and the role of~$g$\nis played by $\\Succ(\\Proj{3}{2}(x_0, y, z))$, which is assigned the\nnotation $\\fn{Comp}_{1,3}[\\Succ,\\Proj{3}{2}]$ as it is the result of\ndefining a function by composition from the $1$-ary function~$\\Succ$\nand the $3$-ary function~$\\Proj{3}{2}$. With this setup, we can denote\nthe addition function by\n\\[\n\\fn{Rec}_1[\\Proj{1}{0},\\fn{Comp}_{1,3}[\\Succ,\\Proj{3}{2}]].\n\\]\nHaving these notations sometimes proves useful, e.g., when enumerating\nprimitive recursive functions.\n\n\\begin{prob}\n  Give the complete primitive recursive notation for~$\\Mult$.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Why Notations",
+        "text": "Having a precise inductive description of the primitive recursive functions lets us describe them systematically, for instance by assigning a notation to each one."
+      },
+      {
+        "heading": "Composition Notation",
+        "text": "If h is defined by composition from a k-place f and n-place g_0, ..., g_{k-1} with notations F, G_0, ..., G_{k-1}, then h is denoted Comp_{k,n}[F, G_0, ..., G_{k-1}].",
+        "formula": "\\mathrm{Comp}_{k,n}[F, G_0, \\dots, G_{k-1}]"
+      },
+      {
+        "heading": "Recursion Notation",
+        "text": "If the (k+1)-ary h is defined by primitive recursion from the k-ary f and the (k+2)-ary g with notations F and G, then h is denoted Rec_k[F, G].",
+        "formula": "\\mathrm{Rec}_k[F, G]"
+      },
+      {
+        "heading": "Addition",
+        "text": "Addition, defined from the projection P^1_0 and the composition of succ with P^3_2, is denoted as below; such notations are useful, e.g., when enumerating primitive recursive functions.",
+        "formula": "\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]"
+      }
+    ]
+  }
+}

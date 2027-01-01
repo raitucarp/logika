@@ -1,0 +1,1624 @@
+{
+  "sectionId": "cmp-thy-hlt",
+  "slug": "masalah-penghentian",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Gasing yang Tak Bisa Ditilik Rebahnya",
+  "originalTitle": "The Halting Problem",
+  "texPath": "content/computability/computability-theory/halting-problem.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/halting-problem.tex",
+  "concepts": [
+    {
+      "id": "mpt-defined",
+      "kind": "Penjelasan",
+      "label": "Kapan Un(e, x) Terdefinisi",
+      "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\text{perhitungan fungsi bersandi } e \\text{ pada masukan } x \\text{ menghasilkan nilai}",
+      "summary": "Fungsi terhitung parsial universal $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$ dibangun sedemikian rupa sehingga ia terdefinisi tepat ketika perhitungan fungsi yang disandikan oleh $e$ menghasilkan sebuah nilai untuk masukan $x$. Bila perhitungan itu tak pernah selesai, pencarian $\\mu s$ tak pernah menemukan rekaman, dan $\\mathrm{Un}(e, x)\\uparrow$.",
+      "connectionNote": "Di Bengkel Rekursif cabang Karimun, Gelanggang Besar milik Zahra bisa memutar gasing sandi bernomor berapa pun dengan lilitan tali berapa pun. Ia mengeluarkan keping hasil tepat ketika gasing itu sendiri akan rebah dengan membawa keping."
+    },
+    {
+      "id": "mpt-question",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan yang Wajar",
+      "formula": "\\mathrm{Un}(e, x)\\downarrow \\;?\\quad\\text{dapatkah diputuskan secara terhitung?}",
+      "summary": "Sesudah punya $\\mathrm{Un}$, wajar bertanya: dapatkah kita memutuskan, untuk setiap pasangan $(e, x)$, apakah $\\mathrm{Un}(e, x)$ terdefinisi? Naskah menjawab: tidak. Untuk model mesin Turing, ini berarti tak ada prosedur terhitung yang memutuskan apakah sebuah mesin Turing berhenti pada sebuah masukan.",
+      "connectionNote": "Encik Rusli, ketua panitia lomba, meminta satu alat: masukkan pita sandi dan lilitan tali, lalu alat itu menyalakan lampu \"rebah\" atau \"tak rebah\"."
+    },
+    {
+      "id": "mpt-undecidable",
+      "kind": "Penjelasan",
+      "label": "Ketakterputusan Masalah Penghentian",
+      "summary": "Teorema di bagian ini dikenal sebagai ketakterputusan masalah penghentian (bahasa Inggris: undecidability of the halting problem). Terputuskan (decidable) berarti ada prosedur terhitung yang selalu selesai dengan jawaban ya atau tidak. Masalah penghentian tak terputuskan: tak ada prosedur seperti itu untuk semua pasangan $(e, x)$ sekaligus.",
+      "connectionNote": "Alat yang dipesan Encik Rusli adalah alat pemutus. Yang akhirnya dibuktikan Zahra adalah bahwa alat pemutus untuk semua gasing sandi tidak bisa ada."
+    },
+    {
+      "id": "mpt-h",
+      "kind": "Definisi",
+      "label": "Fungsi Berhenti h",
+      "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\mathrm{Un}(e, x) \\text{ terdefinisi} \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Teorema naskah memakai fungsi $h$ yang bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak. Pertanyaan \"apakah berhenti?\" untuk semua pasangan sekaligus menjadi pertanyaan tentang satu fungsi: apakah $h$ terhitung?",
+      "connectionNote": "Penilik pesanan Encik Rusli adalah $h$: lampu emas menyala berarti 1 (gasing kelak rebah), lampu nila menyala berarti 0 (gasing berputar selamanya)."
+    },
+    {
+      "id": "mpt-h-total",
+      "kind": "Penjelasan",
+      "label": "h Selalu Punya Nilai",
+      "formula": "h \\colon \\mathbb{N}^2 \\to \\{0, 1\\}",
+      "summary": "Untuk setiap $e$ dan $x$, $\\mathrm{Un}(e, x)$ terdefinisi atau tidak; tak ada kemungkinan ketiga. Jadi $h$ adalah fungsi total yang sah, bernilai $0$ atau $1$ di setiap pasangan. Yang dipersoalkan bukan apakah $h$ ada, melainkan apakah $h$ terhitung.",
+      "connectionNote": "Setiap gasing sandi pada setiap lilitan tali memang kelak rebah atau memang berputar selamanya. Jawabannya ada; yang tak ada adalah alat yang menghitungnya."
+    },
+    {
+      "id": "mpt-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: h Tidak Terhitung",
+      "formula": "h \\text{ tidak terhitung}",
+      "summary": "Teorema masalah penghentian: fungsi $h$ di atas tidak terhitung. Naskah memberi dua bukti. Bukti pertama melanjutkan bagian sebelumnya, \"tiada fungsi terhitung universal\". Bukti kedua lebih langsung, dengan fungsi yang sengaja membangkang.",
+      "connectionNote": "Zahra menemukan bukti pertama sendirian di bengkel. Bukti kedua datang dari keisengan keponakannya, Amin, yang merakit gasing Si Degil."
+    },
+    {
+      "id": "mpt-unprime",
+      "kind": "Penjelasan",
+      "label": "Bukti 1: Fungsi Un′",
+      "formula": "\\mathrm{Un}'(e, x) = \\begin{cases} \\mathrm{Un}(e, x) & \\text{bila } h(e, x) = 1 \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Andaikan $h$ terhitung. Definisikan $\\mathrm{Un}'(e, x)$: jalankan $\\mathrm{Un}(e, x)$ bila $h$ berkata perhitungannya berhenti, dan beri $0$ bila tidak. Maka $\\mathrm{Un}'$ adalah fungsi total, dan ia terhitung bila $h$ terhitung.",
+      "connectionNote": "Gelanggang Pasti rancangan Zahra: pintu depannya bertanya kepada Penilik dulu. Bila lampu nila, keping kosong langsung keluar tanpa gasing diputar; bila lampu emas, gasing dilepas ke Gelanggang Besar."
+    },
+    {
+      "id": "mpt-g-primrec",
+      "kind": "Penjelasan",
+      "label": "Bukti 1: Rakitan Lewat Rekursi Primitif",
+      "formula": "g(0, e, x) \\simeq 0, \\quad g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x), \\quad \\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)",
+      "summary": "Naskah memberi satu cara merakit $\\mathrm{Un}'$: definisikan $g$ dengan rekursi primitif, $g(0, e, x) \\simeq 0$ dan $g(y+1, e, x) \\simeq \\mathrm{Un}(e, x)$, lalu ambil $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$. Bila $h(e, x) = 0$, hasilnya $0$; bila $h(e, x) = 1$, hasilnya $\\mathrm{Un}(e, x)$, yang pada saat itu terdefinisi.",
+      "connectionNote": "Pintu depan Gelanggang Pasti punya dua jalur. Jalur nol tidak pernah menyentuh Gelanggang Besar; jalur satu baru membukanya setelah Penilik menjamin gasing itu rebah."
+    },
+    {
+      "id": "mpt-why-g",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Tidak Dikalikan Saja",
+      "formula": "h(e, x) \\cdot \\mathrm{Un}(e, x) \\;\\uparrow \\quad \\text{bila } \\mathrm{Un}(e, x)\\uparrow",
+      "summary": "Catatan tambahan di luar naskah: ungkapan yang tampak lebih sederhana, $h(e, x) \\cdot \\mathrm{Un}(e, x)$, tidak bekerja. Dalam komposisi fungsi parsial, hasil tak terdefinisi bila salah satu bahannya tak terdefinisi, sehingga perkalian itu tetap tak terdefinisi ketika $\\mathrm{Un}(e, x)\\uparrow$, walaupun $h(e, x) = 0$. Rakitan $g$ memastikan $\\mathrm{Un}$ hanya dipanggil pada cabang yang aman.",
+      "connectionNote": "Amin bertanya mengapa Gelanggang Pasti tidak memutar saja semua gasing lalu mengalikan hasilnya dengan lampu Penilik. Zahra menjawab: gasing yang tak pernah rebah tak pernah memberi keping untuk dikalikan."
+    },
+    {
+      "id": "mpt-universal-total",
+      "kind": "Penjelasan",
+      "label": "Bukti 1: Un′ Universal untuk Fungsi Total",
+      "formula": "f \\text{ total terhitung} \\implies \\exists e\\; \\forall x\\; (f(x) = \\mathrm{Un}'(e, x))",
+      "summary": "$\\mathrm{Un}'(e, x)$ sama dengan $\\mathrm{Un}(e, x)$ di mana pun yang kedua terdefinisi. Bila $f$ fungsi terhitung yang total, $f(x) \\simeq \\mathrm{Un}(e, x)$ untuk suatu $e$, dan karena $f$ selalu terdefinisi, $\\mathrm{Un}'(e, x) = f(x)$ untuk setiap $x$. Jadi $\\mathrm{Un}'$ universal bagi fungsi terhitung parsial yang kebetulan total.",
+      "connectionNote": "Untuk setiap gasing sandi yang selalu rebah, Gelanggang Pasti mengeluarkan keping yang persis sama dengan keping gasing itu sendiri."
+    },
+    {
+      "id": "mpt-nou",
+      "kind": "Penjelasan",
+      "label": "Bukti 1: Bentrok dengan Tiada Fungsi Universal",
+      "formula": "d(x) = \\mathrm{Un}'(x, x) + 1 \\neq \\mathrm{Un}'(k, k) \\text{ di } x = k",
+      "summary": "Bagian sebelumnya membuktikan bahwa tidak ada fungsi terhitung total yang universal bagi semua fungsi terhitung total: dari calon seperti itu, $d(x) = \\mathrm{Un}'(x, x) + 1$ juga total dan terhitung, tetapi berbeda dari setiap $\\mathrm{Un}'(k, \\cdot)$ tepat di $x = k$. Karena $\\mathrm{Un}'$ total, terhitung, dan universal, kita mendapat kontradiksi. Jadi $h$ tidak terhitung.",
+      "connectionNote": "Zahra teringat Gasing Tambah Satu yang dibahas bersama Tok Leman bulan lalu: gasing yang bertanya kepada gelanggang tentang gasing bernomor $x$ pada tali $x$, lalu menambah satu takik."
+    },
+    {
+      "id": "mpt-g2",
+      "kind": "Penjelasan",
+      "label": "Bukti 2: Fungsi g yang Membangkang",
+      "formula": "g(x) = \\begin{cases} 0 & \\text{bila } h(x, x) = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+      "summary": "Bukti kedua kembali mengandaikan $h(e, x)$ terhitung, lalu mendefinisikan $g(x)$: bernilai $0$ bila $h(x, x) = 0$, dan tak terdefinisi bila tidak. Dengan kata lain, $g$ pada $x$ berbuat kebalikan dari apa yang dilaporkan $h$ tentang perhitungan bernomor $x$ pada masukan $x$.",
+      "connectionNote": "Si Degil, gasing rakitan Amin: diberi tali sepanjang $x$, ia bertanya kepada Penilik tentang gasing nomor $x$ pada tali $x$. Bila lampu nila, ia langsung rebah dengan keping kosong; bila lampu emas, ia berputar selamanya."
+    },
+    {
+      "id": "mpt-mu",
+      "kind": "Penjelasan",
+      "label": "Bukti 2: g Terhitung Parsial Lewat μ",
+      "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)",
+      "summary": "$g$ terhitung parsial. Misalnya, $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$: pencarian $y$ terkecil yang membuat $h(x, x) = 0$ benar. Bila $h(x, x) = 0$, syaratnya benar sejak $y = 0$, jadi $g(x) = 0$. Bila $h(x, x) = 1$, syaratnya tak pernah benar untuk $y$ mana pun, jadi pencarian tak pernah selesai dan $g(x)\\uparrow$.",
+      "connectionNote": "Pita Si Degil hanya punya satu perintah pencarian: \"cari kartu yang membuat lampu Penilik nila\". Bila lampunya memang nila, kartu pertama pun sudah cocok."
+    },
+    {
+      "id": "mpt-index",
+      "kind": "Penjelasan",
+      "label": "Bukti 2: g Punya Indeks e",
+      "formula": "g(x) \\simeq \\mathrm{Un}(e, x) \\text{ untuk setiap } x",
+      "summary": "Karena $g$ terhitung parsial dan $\\mathrm{Un}$ universal, ada bilangan $e$ dengan $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Pertanyaan kuncinya: apakah $g$ terdefinisi di $e$, yaitu pada nomornya sendiri?",
+      "connectionNote": "Zahra melubangi pita Si Degil, dan pita itu, seperti pita lain, punya nomor. Amin bertanya: \"Kalau Si Degil dililit tali sepanjang nomornya sendiri?\""
+    },
+    {
+      "id": "mpt-case-def",
+      "kind": "Penjelasan",
+      "label": "Bukti 2: Kasus g(e) Terdefinisi",
+      "formula": "g(e)\\downarrow \\implies h(e, e) = 0 \\implies \\mathrm{Un}(e, e)\\uparrow \\implies g(e)\\uparrow",
+      "summary": "Bila $g(e)$ terdefinisi, menurut definisi $g$ berlaku $h(e, e) = 0$ ($h$ hanya bisa bernilai $0$ bila ia terdefinisi). Menurut definisi $h$, ini berarti $\\mathrm{Un}(e, e)$ tak terdefinisi. Karena $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$, $g(e)$ tak terdefinisi. Kontradiksi.",
+      "connectionNote": "Bila Si Degil rebah, berarti Penilik menyalakan lampu nila untuk gasing nomor $e$ pada tali $e$, yaitu Si Degil sendiri. Lampu nila berkata Si Degil tak pernah rebah."
+    },
+    {
+      "id": "mpt-case-undef",
+      "kind": "Penjelasan",
+      "label": "Bukti 2: Kasus g(e) Tak Terdefinisi",
+      "formula": "g(e)\\uparrow \\implies h(e, e) = 1 \\implies \\mathrm{Un}(e, e)\\downarrow \\implies g(e)\\downarrow",
+      "summary": "Bila $g(e)$ tak terdefinisi, maka $h(e, e) \\neq 0$, jadi $h(e, e) = 1$. Akibatnya $\\mathrm{Un}(e, e)$ terdefinisi. Karena $g(x) \\simeq \\mathrm{Un}(e, x)$, $g(e)$ juga terdefinisi. Lagi-lagi kontradiksi. Kedua kasus mustahil, jadi andaian bahwa $h$ terhitung salah.",
+      "connectionNote": "Bila Si Degil berputar selamanya, lampu Penilik untuk dirinya pasti emas, dan lampu emas berkata Si Degil kelak rebah."
+    },
+    {
+      "id": "mpt-tm",
+      "kind": "Penjelasan",
+      "label": "Versi Mesin Turing: H dan G",
+      "formula": "G \\text{ berhenti pada indeksnya sendiri} \\iff G \\text{ tidak berhenti pada indeksnya sendiri}",
+      "summary": "Dalam bahasa mesin Turing: andaikan ada mesin $H$ yang, diberi deskripsi mesin $E$ dan masukan $x$, memutuskan apakah $E$ berhenti pada $x$. Rakit mesin $G$ yang, pada masukan $x$, menjalankan $H$ untuk mesin $M_x$ berindeks $x$ pada masukan $x$, lalu berbuat sebaliknya: masuk ke perulangan tanpa akhir bila $H$ melapor \"berhenti\", dan langsung berhenti bila $H$ melapor \"tidak\". $G$ pada indeksnya sendiri berhenti jika dan hanya jika tidak berhenti. Jadi $H$ tidak ada.",
+      "connectionNote": "Penilik adalah $H$, Si Degil adalah $G$, dan gasing sandi bernomor $x$ adalah mesin $M_x$."
+    },
+    {
+      "id": "mpt-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Nilai h untuk Program yang Kita Kenal",
+      "formula": "h(e_1, x) = 1, \\quad h(e_2, x) = 0, \\quad h(e_3, x) = 1 \\iff x \\text{ genap}",
+      "summary": "Contoh tambahan di luar naskah. Misalkan $e_1$ indeks fungsi $x + 1$, $e_2$ indeks fungsi $\\mu y\\,(y \\neq y)$ yang tak pernah terdefinisi, dan $e_3$ indeks $\\mu y\\,(y + y = x)$. Maka $h(e_1, x) = 1$ untuk semua $x$, $h(e_2, x) = 0$ untuk semua $x$, dan $h(e_3, x) = 1$ tepat bila $x$ genap. Untuk indeks tertentu yang kita pahami, nilai $h$ sering bisa dinalar. Teorema hanya melarang satu prosedur terhitung yang benar untuk semua $e$.",
+      "connectionNote": "Tok Leman bisa menebak dengan benar banyak gasing sandi sederhana yang dikenalnya. Yang tak ia punya adalah satu cara yang benar untuk semua pita."
+    },
+    {
+      "id": "mpt-trap",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Satu Program Lawan Semua Program",
+      "summary": "Teorema ini tidak berkata bahwa kita tak pernah tahu apakah sebuah program berhenti. Ia berkata bahwa fungsi $h$ untuk semua pasangan $(e, x)$ tidak terhitung. Untuk setiap pasangan tertentu, jawabannya ada, dan sering kali bisa dibuktikan. Yang mustahil adalah satu prosedur mekanis yang seragam untuk semua.",
+      "connectionNote": "Encik Rusli sempat menyimpulkan bahwa tak ada gasing yang bisa diramal. Zahra meluruskannya: yang mustahil hanya satu Penilik untuk semua gasing."
+    },
+    {
+      "id": "mpt-semi",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Menjalankan Hanya Menjawab Ya",
+      "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\exists s\\; T(e, x, s)",
+      "summary": "Catatan tambahan: menjalankan $\\mathrm{Un}(e, x)$, yaitu mencari $s$ dengan $T(e, x, s)$, akan menemukan rekaman bila perhitungannya berhenti. Jadi jawaban \"ya, berhenti\" selalu bisa ditemukan kelak. Tetapi selama pencarian belum selesai, kita tak tahu apakah ia akan selesai. Prosedur ini menghitung fungsi parsial yang terdefinisi tepat di tempat $h$ bernilai $1$, bukan $h$ sendiri. Himpunan yang anggotanya bisa dikonfirmasi dengan cara ini akan dibahas di bagian himpunan tercacah terhitung.",
+      "connectionNote": "Juri lomba gasing uri tahu persis kapan sebuah gasing rebah. Selama gasing masih berputar, juri hanya bisa menunggu."
+    },
+    {
+      "id": "mpt-bounded",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Pertanyaan Berbatas",
+      "formula": "(\\exists s < t)\\; T(e, x, s)",
+      "summary": "Catatan tambahan: \"apakah perhitungan berhenti dalam batas $t$?\" selalu terputuskan, karena cukup memeriksa rekaman yang lebih kecil dari batas, dan $T$ rekursif primitif. Tetapi jawaban \"tidak\" untuk pertanyaan ini hanya berarti \"belum berhenti\", bukan \"tak akan berhenti\". Pertanyaan berbatas berbeda dari $h$.",
+      "connectionNote": "Tetawak satu jam sebelum feri terakhir: gasing yang masih berputar dicatat \"belum rebah\", bukan \"tak akan rebah\"."
+    },
+    {
+      "id": "mpt-escape",
+      "kind": "Penjelasan",
+      "label": "Tautan: Mengapa Un Lolos dari Diagonal",
+      "formula": "f(x) \\simeq \\mathrm{Un}(x, x) + 1 \\implies f(e)\\uparrow",
+      "summary": "Fungsi $f(x) \\simeq \\mathrm{Un}(x, x) + 1$ punya indeks $e$, tetapi tak ada kontradiksi: $f(e)$ cukup tak terdefinisi. $\\mathrm{Un}$ membayar keuniversalannya dengan menjadi parsial. Bukti pertama menunjukkan bahwa $h$ adalah bahan yang akan menambal semua lubang $\\mathrm{Un}$, dan karena itu $h$ tak bisa terhitung.",
+      "connectionNote": "Gasing Tambah Satu yang bertanya kepada Gelanggang Besar tentang dirinya sendiri hanya berputar selamanya bersama gelanggang itu. Tak ada keping, tak ada takik, tak ada pertentangan."
+    },
+    {
+      "id": "mpt-compare",
+      "kind": "Penjelasan",
+      "label": "Dua Bukti, Dua Jalan",
+      "summary": "Bukti pertama meminjam hasil yang sudah ada: $h$ yang terhitung akan menghasilkan fungsi universal total, dan itu sudah dibantah oleh argumen diagonal. Bukti kedua menjalankan argumen diagonal sendiri, langsung pada $h$. Keduanya bertumpu pada hal yang sama: daftar semua fungsi terhitung parsial $\\mathrm{Un}(e, \\cdot)$ dan sebuah fungsi yang berbeda dari setiap anggota daftar tepat di diagonal.",
+      "connectionNote": "Encik Rusli lebih cepat percaya pada Si Degil daripada pada Gelanggang Pasti. Tok Leman berkata keduanya sama: dua jalan setapak ke puncak Gunung Jantan."
+    },
+    {
+      "id": "mpt-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Paradoks Russell",
+      "summary": "Bagian berikutnya membandingkan argumen-argumen di bab ini dengan Paradoks Russell. Di sana, argumen serupa menyimpulkan bahwa sebuah himpunan tidak ada. Di sini, $h$ tetap fungsi yang sah; kesimpulannya hanya bahwa $h$ tidak terhitung. Tidak ada paradoks, hanya penjelasan.",
+      "connectionNote": "Di akhir cerita, Amin bertanya apakah Si Degil itu gasing yang mustahil. Zahra menjawab: Si Degil bisa dirakit; yang mustahil adalah Penilik."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 07",
+    "headline": "Tak Ada Penilik untuk Setiap Gasing",
+    "subheadline": "Di Tanjung Balai Karimun, lomba gasing uri dinilai dari siapa yang paling lama berputar, dan juri hanya tahu sebuah gasing rebah sesudah ia rebah. Panitia lomba meminta sebuah alat yang menilik setiap gasing sandi lebih dulu: kelak rebah, atau berputar selamanya. Bagian ini membuktikan dengan dua cara bahwa alat seperti itu tak bisa dihitung: fungsi h(e, x), yang bernilai 1 bila Un(e, x) terdefinisi dan 0 bila tidak, tidak terhitung. Sesudahnya kamu bisa menurunkan fungsi universal total dari penentu berhenti mana pun, dan membalik jawaban penentu itu pada nomornya sendiri.",
+    "heroImage": "/images/masalah-penghentian/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pertanyaan tentang Un",
+        "detail": "$\\mathrm{Un}(e, x)$ terdefinisi tepat ketika perhitungan fungsi bersandi $e$ pada masukan $x$ menghasilkan nilai. Fungsi $h(e, x)$ bernilai $1$ bila $\\mathrm{Un}(e, x)\\downarrow$ dan $0$ bila tidak. Pertanyaannya: apakah $h$ terhitung?"
+      },
+      {
+        "title": "h ada, tetapi tak terhitung",
+        "detail": "$h$ adalah fungsi total yang sah, bernilai $0$ atau $1$ di setiap pasangan. Teorema masalah penghentian berkata $h$ tidak terhitung. Untuk mesin Turing: tak ada prosedur yang memutuskan apakah setiap mesin berhenti pada setiap masukan."
+      },
+      {
+        "title": "Bukti pertama: Un′",
+        "detail": "Bila $h$ terhitung, $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$, dengan $g(0, e, x) \\simeq 0$ dan $g(y+1, e, x) \\simeq \\mathrm{Un}(e, x)$, adalah fungsi total, terhitung, dan universal bagi fungsi terhitung total. Fungsi seperti itu mustahil menurut bagian sebelumnya."
+      },
+      {
+        "title": "Bukti kedua: g yang membangkang",
+        "detail": "Bila $h$ terhitung, $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ bernilai $0$ bila $h(x, x) = 0$ dan tak terdefinisi bila tidak. $g$ punya indeks $e$, dan $g(e)$ terdefinisi jika dan hanya jika tak terdefinisi."
+      },
+      {
+        "title": "Satu argumen diagonal, dua wajah",
+        "detail": "Bukti pertama meminjam diagonal dari teorema tiada fungsi universal; bukti kedua menjalankan diagonal itu langsung pada $h$. Mesin $G$ yang menjalankan $H$ pada $M_x$ dan $x$ lalu berbuat sebaliknya adalah versi mesin Turing-nya."
+      },
+      {
+        "title": "Mustahil untuk semua sekaligus",
+        "detail": "Teorema ini tidak melarang kita memeriksa program tertentu. Yang mustahil adalah satu prosedur terhitung yang benar untuk setiap $e$ dan setiap $x$. Menjalankan dan menunggu hanya bisa menjawab \"ya, berhenti\"."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Juri yang Hanya Bisa Menunggu",
+      "body": "Di kampung-kampung Melayu Pulau Karimun, lomba gasing masih ramai menjelang tujuh belasan. Ada dua cara bertanding. Gasing pangkah diadu: satu gasing dilempar untuk memukul gasing lawan. Gasing uri dinilai dari kesabarannya: gasing siapa yang paling lama berputar, dialah pemenangnya.\nJuri gasing uri punya pekerjaan yang aneh. Ia berjongkok di tepi gelanggang dan menatap gasing yang berdesing. Begitu sebuah gasing oleng lalu rebah, juri tahu dan mencatatnya. Tetapi selama gasing itu masih berputar, juri tak tahu apa-apa. Ia tak bisa berkata \"gasing ini tak akan pernah rebah\"; ia hanya bisa terus menunggu.\nTopik ini membahas pertanyaan yang sama tentang perhitungan. Diberi sandi sebuah program $e$ dan sebuah masukan $x$, apakah perhitungannya kelak berhenti dan memberi nilai, atau terus berjalan tanpa akhir? Kita akan membuktikan, dengan dua cara yang berbeda, bahwa tak ada prosedur terhitung yang menjawab pertanyaan itu untuk semua $e$ dan semua $x$."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: Penilik ↔ Si Degil yang dililit tali sepanjang nomornya sendiri",
+      "initialTex": "h(e, x) = \\begin{cases} 1 & \\mathrm{Un}(e, x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases} \\qquad (\\text{andaikan terhitung})",
+      "swappedTex": "g(e)\\downarrow \\iff h(e, e) = 0 \\iff \\mathrm{Un}(e, e)\\uparrow \\iff g(e)\\uparrow \\qquad (\\text{mustahil})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tanjung Balai Karimun",
+        "title": "Gasing yang Masih Berdesing",
+        "analogy": "Di Tanjung Balai Karimun, rumah-rumah panggung berdiri di atas air dan dihubungkan oleh pelantar, jalan papan yang bertiang kayu. Di kolong salah satu rumah itu, Tok Leman sudah empat puluh tahun membubut gasing dari kayu keras, memasang paksi besi, dan meminyaki tali. Di seberang teluk, menara-menara derek galangan fabrikasi baja berdiri seperti pohon besi, dan di belakang semuanya, Gunung Jantan menjadi siluet biru. Cucu Tok Leman, Zahra, baru berhenti bekerja di galangan. Di bekas gudang galangan yang disewanya, ia membuka Bengkel Rekursif cabang Karimun dan merakit gasing sandi: badan kayu bubutan Tok Leman, inti kuningan berisi pita sandi berlubang yang terbaca selama gasing berputar.",
+        "explanation": "Bab ini, Teori Komputabilitas, bekerja tanpa memilih satu model perhitungan tertentu. Bagian-bagian sebelumnya sudah memberi kita alat utamanya. Teorema bentuk normal Kleene memberi setiap fungsi terhitung parsial sebuah indeks, $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$. Dari situ kita mendapat fungsi terhitung parsial universal $\\mathrm{Un}(e, x)$, yang menjalankan fungsi berindeks $e$ pada masukan $x$. Lalu kita melihat bahwa tidak ada fungsi terhitung total yang universal bagi semua fungsi terhitung total.\nBagian ini mengajukan pertanyaan berikutnya yang paling wajar: dapatkah kita memutuskan, secara terhitung, apakah $\\mathrm{Un}(e, x)$ terdefinisi? Jawabannya tidak, dan naskah memberi dua bukti.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\quad \\text{atau} \\quad \\mathrm{Un}(e, x)\\uparrow\\;?",
+        "formulaCaption": "Rebah dengan membawa nilai, atau berputar selamanya?",
+        "image": "/images/masalah-penghentian/hero.webp",
+        "imageCaption": "Senja di pelantar Tanjung Balai Karimun: Tok Leman di kolong rumah panggung dengan bubutan kayunya, gasing-gasing sandi yang berputar di atas papan, menara derek galangan di seberang teluk, dan siluet Gunung Jantan."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Ingatan · Fungsi Universal",
+        "title": "Satu Gelanggang untuk Semua Gasing",
+        "analogy": "Di tengah gudang, Zahra memasang Gelanggang Besar: piring kayu lebar beralas kuningan dengan satu lubang untuk pita sandi dan satu kait untuk tali. Masukkan pita bernomor berapa pun, lilitkan tali sepanjang berapa pun, dan Gelanggang Besar berbuat persis seperti gasing bernomor itu. Bila gasing aslinya kelak rebah dan menjatuhkan keping hasil bertakik, Gelanggang Besar menjatuhkan keping yang sama. Bila gasing aslinya berputar selamanya, Gelanggang Besar juga berputar selamanya.",
+        "explanation": "Teorema fungsi terhitung parsial universal menyatakan bahwa ada fungsi $\\mathrm{Un}(e, x)$ yang terhitung parsial, dan untuk setiap fungsi terhitung parsial $f(x)$ ada bilangan $e$ dengan $f(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Buktinya pendek: ambil $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$.\nIngat juga lambang-lambangnya. $f(x)\\downarrow$ berarti $f$ terdefinisi di $x$; $f(x)\\uparrow$ berarti tidak. $f(x) \\simeq g(x)$ berarti keduanya sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya. Dan kita menulis $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$ untuk fungsi ke-$e$ dalam daftar.",
+        "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "formulaCaption": "Gelanggang Besar: jalankan gasing nomor e pada tali x."
+      },
+      {
+        "id": "sec-defined",
+        "badge": "Penjelasan · Kapan Un Terdefinisi",
+        "title": "Rebah Tepat Ketika Gasing Aslinya Rebah",
+        "analogy": "Zahra menjelaskan kepada Encik Rusli mengapa Gelanggang Besar kadang tak pernah selesai. \"Gelanggang ini membaca pita dan mencari rekaman putaran yang lengkap. Kalau gasing aslinya rebah pada putaran keseribu, rekamannya ada, dan gelanggang menemukannya. Kalau gasing aslinya tak pernah rebah, rekaman lengkapnya tak pernah ada, dan gelanggang terus mencari.\"",
+        "explanation": "Naskah membuka bagian ini dengan satu kalimat penting: menurut cara $\\mathrm{Un}$ dibangun, $\\mathrm{Un}(e, x)$ terdefinisi jika dan hanya jika perhitungan fungsi yang disandikan oleh $e$ menghasilkan nilai untuk masukan $x$.\nAlasannya ada di bentuk normal. $T(e, x, s)$ berlaku tepat ketika $s$ menyandikan rekaman komputasi fungsi berindeks $e$ pada masukan $x$ yang selesai. Bila perhitungannya berhenti, rekaman itu ada dan pencarian $\\mu s$ menemukannya. Bila tidak, tidak ada $s$ yang cocok, dan pencarian tak pernah selesai.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\exists s\\; T(e, x, s)",
+        "formulaCaption": "Un terdefinisi tepat ketika rekaman komputasi yang selesai itu ada."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Gagasan · Pertanyaan yang Wajar",
+        "title": "Bisakah Kita Menilik Lebih Dulu?",
+        "analogy": "Encik Rusli, ketua panitia lomba, datang membawa map berisi jadwal. Tahun ini ada kelas baru: lomba gasing sandi untuk anak-anak sekolah. Setiap peserta menyerahkan pita dan memilih panjang tali. \"Lomba harus selesai sebelum feri malam terakhir berangkat, Dik,\" katanya. \"Saya cuma minta satu alat. Masukkan pita dan tali, alat itu menyalakan lampu: gasing ini kelak rebah, atau berputar terus. Yang berputar terus tak usah diadu.\"",
+        "explanation": "Pertanyaan Encik Rusli adalah pertanyaan yang wajar sesudah kita punya $\\mathrm{Un}$: dapatkah kita memutuskan apakah $\\mathrm{Un}(e, x)$ terdefinisi? Naskah langsung menjawab: tidak.\nPerhatikan apa yang diminta. Bukan jawaban untuk satu pita, melainkan satu prosedur terhitung yang benar untuk semua pita $e$ dan semua tali $x$ sekaligus. Untuk model mesin Turing, ini berarti: dapatkah kita memutuskan secara terhitung apakah sebuah mesin Turing berhenti pada sebuah masukan? Teorema bagian ini berkata tidak, dan karena itu dikenal sebagai ketakterputusan masalah penghentian.",
+        "formula": "(e, x) \\mapsto \\text{berhenti atau tidak?} \\qquad \\text{untuk semua } e, x",
+        "formulaCaption": "Yang diminta: satu jawaban yang benar untuk setiap pasangan."
+      },
+      {
+        "id": "sec-defn-h",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Fungsi h Tidak Terhitung",
+        "analogy": "Zahra menggambar rancangan Penilik di papan tulis gudang: kotak kayu dengan dua celah di atas, satu untuk pita dan satu untuk gulungan tali, dan dua lampu kaca di depan. Lampu emas berarti gasing ini kelak rebah. Lampu nila berarti gasing ini berputar selamanya. Tak boleh ada jawaban ketiga, dan tak boleh ada malam ketika Penilik diam saja.",
+        "explanation": "Naskah merumuskan teoremanya sebagai pernyataan tentang satu fungsi. Misalkan $h(e, x) = 1$ bila $\\mathrm{Un}(e, x)$ terdefinisi, dan $h(e, x) = 0$ bila tidak. Maka $h$ tidak terhitung.\nPenilik yang dipesan Encik Rusli adalah prosedur yang menghitung $h$. Jadi teorema ini berkata: Penilik tidak bisa dibuat, berapa pun pandainya perakitnya.",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\mathrm{Un}(e, x) \\text{ terdefinisi} \\\\ 0 & \\text{bila tidak} \\end{cases} \\qquad h \\text{ tidak terhitung}",
+        "formulaCaption": "Teorema masalah penghentian.",
+        "image": "/images/masalah-penghentian/section-penilik.webp",
+        "imageCaption": "Rancangan Penilik di meja bengkel: kotak kayu bersudut kuningan dengan celah pita dan celah tali, satu lampu emas yang menyala dan satu lampu nila yang padam."
+      },
+      {
+        "id": "sec-h-total",
+        "badge": "Penjelasan · h Selalu Punya Nilai",
+        "title": "Jawabannya Ada, Penghitungnya Tidak",
+        "analogy": "\"Jadi gasing yang tak pernah rebah itu tak punya jawaban?\" tanya Encik Rusli. Tok Leman, yang sedang meminyaki tali, menggeleng. \"Punya. Setiap gasing kelak rebah atau tidak. Itu sudah tertentu sejak tali dilepas. Yang tak ada hanyalah orang yang selalu tahu lebih dulu.\"",
+        "explanation": "Penting untuk memisahkan dua pertanyaan. Pertama: apakah $h$ ada sebagai fungsi? Ya. Untuk setiap $e$ dan $x$, $\\mathrm{Un}(e, x)$ terdefinisi atau tidak; tak ada kemungkinan ketiga. Jadi $h$ memberi setiap pasangan tepat satu nilai, $0$ atau $1$. Ia fungsi total yang sah dari $\\mathbb{N}^2$ ke $\\{0, 1\\}$.\nKedua: apakah $h$ terhitung? Inilah yang dijawab tidak oleh teorema. Fungsi yang ada tidak otomatis terhitung. Bagian perbandingan dengan Paradoks Russell nanti menekankan hal ini: tidak ada paradoks di sini, hanya penjelasan tentang fungsi mana yang bisa dihitung.",
+        "formula": "h \\colon \\mathbb{N}^2 \\to \\{0, 1\\} \\text{ total, tetapi tidak terhitung}",
+        "formulaCaption": "Ada sebagai fungsi; tidak ada sebagai prosedur."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Tiga Pita yang Dikenal",
+        "title": "Yang Bisa Ditebak Tok Leman",
+        "analogy": "Tok Leman mengambil tiga pita dari rak. Pita pertama hanya berisi satu perintah: tambahkan satu takik pada panjang tali. \"Ini pasti rebah,\" katanya. Pita kedua mencari kartu yang tidak sama dengan dirinya sendiri. \"Ini tak akan pernah rebah.\" Pita ketiga mencari kartu yang bila digandakan sama dengan panjang tali. Tok Leman tersenyum. \"Yang ini tergantung talinya. Tali genap, rebah. Tali ganjil, berputar sampai kiamat.\"",
+        "explanation": "Contoh tambahan di luar naskah, untuk merasakan fungsi $h$. Misalkan $e_1$ indeks fungsi $x + 1$, $e_2$ indeks fungsi $\\mu y\\,(y \\neq y)$, dan $e_3$ indeks fungsi $\\mu y\\,(y + y = x)$.\nMaka $h(e_1, x) = 1$ untuk setiap $x$, karena $x + 1$ selalu terdefinisi. $h(e_2, x) = 0$ untuk setiap $x$, karena tak ada $y$ dengan $y \\neq y$. Dan $h(e_3, x) = 1$ tepat bila $x$ genap.\nUntuk ketiga indeks ini, kita bisa menghitung nilai $h$ karena kita memahami programnya. Teorema tidak membantah hal itu. Ia hanya berkata tak ada satu prosedur terhitung yang menghasilkan $h(e, x)$ untuk setiap $e$ dan $x$.",
+        "formula": "h(e_1, x) = 1, \\qquad h(e_2, x) = 0, \\qquad h(e_3, x) = 1 \\iff x \\text{ genap}",
+        "formulaCaption": "Nilai h untuk program yang kita pahami."
+      },
+      {
+        "id": "sec-two-proofs",
+        "badge": "Strategi · Dua Bukti",
+        "title": "Dua Jalan Setapak ke Puncak yang Sama",
+        "analogy": "Tok Leman sering bercerita bahwa ke puncak Gunung Jantan ada lebih dari satu jalan setapak. Yang satu memutar lewat kebun dan menyambung ke jalan yang sudah dikenal semua orang; yang lain menanjak lurus dan curam. Keduanya sampai di tempat yang sama.",
+        "explanation": "Naskah memberi dua bukti. Bukti pertama melanjutkan benang diskusi bagian sebelumnya: bila $h$ terhitung, kita bisa membangun fungsi terhitung total yang universal, dan itu sudah dibuktikan mustahil. Bukti kedua lebih langsung: bila $h$ terhitung, kita bisa membangun fungsi yang berbuat kebalikan dari ramalan $h$ tentang dirinya sendiri.\nKedua bukti memakai pola yang sama: andaikan $h$ terhitung, turunkan kontradiksi, lalu simpulkan bahwa andaian itu salah.",
+        "formula": "h \\text{ terhitung} \\implies \\bot \\qquad\\text{jadi}\\qquad h \\text{ tidak terhitung}",
+        "formulaCaption": "Bukti dengan kontradiksi, ditempuh dua kali."
+      },
+      {
+        "id": "sec-p1-idea",
+        "badge": "Bukti 1 · Gagasan",
+        "title": "Gelanggang yang Selalu Menjatuhkan Keping",
+        "analogy": "Pada malam ketiga, Zahra berhenti mencoba merakit Penilik dan mulai bertanya: seandainya Penilik ada, apa yang bisa kurakit dengannya? Ia menggambar Gelanggang Pasti. Pintu depannya bertanya kepada Penilik lebih dulu. Bila lampu nila, gelanggang langsung menjatuhkan keping kosong, tanpa takik, tanpa memutar gasing apa pun. Bila lampu emas, gasing dilepas ke Gelanggang Besar, dan karena Penilik sudah menjamin gasing itu rebah, kepingnya pasti keluar.",
+        "explanation": "Bukti pertama dimulai dengan andaian: misalkan $h$ terhitung. Dengan $h$ itu, kita definisikan\n$\\mathrm{Un}'(e, x) = \\mathrm{Un}(e, x)$ bila $h(e, x) = 1$, dan $\\mathrm{Un}'(e, x) = 0$ bila tidak.\nSekarang $\\mathrm{Un}'(e, x)$ adalah fungsi total: bila $h(e, x) = 1$, nilainya $\\mathrm{Un}(e, x)$, yang memang terdefinisi; bila $h(e, x) = 0$, nilainya $0$. Dan $\\mathrm{Un}'$ terhitung bila $h$ terhitung.",
+        "formula": "\\mathrm{Un}'(e, x) = \\begin{cases} \\mathrm{Un}(e, x) & \\text{bila } h(e, x) = 1 \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Gelanggang Pasti: tanya Penilik dulu, baru putar."
+      },
+      {
+        "id": "sec-p1-g",
+        "badge": "Bukti 1 · Rakitan Resmi",
+        "title": "Dua Jalur di Pintu Depan",
+        "analogy": "Zahra merakit pintu depan Gelanggang Pasti dari dua jalur rel kayu. Penilik menyalakan lampu, dan lampu itu menggeser wesel kecil. Lampu nila mengarahkan ke jalur nol: sebuah kotak yang selalu menjatuhkan keping kosong. Lampu emas mengarahkan ke jalur satu: pintu Gelanggang Besar. Jalur mana pun yang dipilih, hanya satu jalur yang benar-benar dijalankan.",
+        "explanation": "Naskah memberi contoh cara membuktikan bahwa $\\mathrm{Un}'$ terhitung. Definisikan $g$ dengan rekursi primitif:\n$g(0, e, x) \\simeq 0$ dan $g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)$.\nLalu $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$.\nBacalah langkah demi langkah. Hitung dulu $h(e, x)$, yang menurut andaian terhitung dan selalu bernilai $0$ atau $1$. Bila $0$, $g(0, e, x) \\simeq 0$. Bila $1$, $g(1, e, x) \\simeq \\mathrm{Un}(e, x)$, dan karena $h(e, x) = 1$, nilai itu terdefinisi. Rekursi primitif dan komposisi mempertahankan keterhitungan, jadi $\\mathrm{Un}'$ terhitung.",
+        "formula": "g(0, e, x) \\simeq 0, \\qquad g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x), \\qquad \\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)",
+        "formulaCaption": "Rekursi primitif sebagai wesel dua jalur.",
+        "image": "/images/masalah-penghentian/section-gelanggang.webp",
+        "imageCaption": "Gelanggang Pasti: wesel kayu yang digeser lampu Penilik, jalur kiri menuju kotak keping kosong, jalur kanan menuju piring kuningan Gelanggang Besar tempat sebuah gasing sandi berputar."
+      },
+      {
+        "id": "sec-p1-why-g",
+        "badge": "Bukti 1 · Mengapa Wesel",
+        "title": "Mengapa Tidak Diputar Semua Lalu Dikalikan",
+        "analogy": "Amin, keponakan Zahra yang berumur sembilan tahun, mengamati rakitan itu dengan dahi berkerut. \"Kenapa susah-susah, Kak? Putar saja semua gasing di Gelanggang Besar, terus kalikan kepingnya dengan lampu Penilik. Lampu nila kan nol, jadi hasilnya nol.\" Zahra tertawa. \"Kalau gasingnya tak pernah rebah, kepingnya tak pernah keluar. Apa yang mau dikalikan?\"",
+        "explanation": "Ini catatan tambahan untuk menjelaskan pilihan naskah. Mengapa tidak menulis saja $\\mathrm{Un}'(e, x) = h(e, x) \\cdot \\mathrm{Un}(e, x)$? Karena dalam komposisi fungsi parsial, hasilnya terdefinisi hanya bila semua bahannya terdefinisi. Bila $\\mathrm{Un}(e, x)\\uparrow$, perkalian itu juga tak terdefinisi, walaupun $h(e, x) = 0$. Fungsi hasilnya tidak total.\nRakitan $g$ menghindari masalah ini. Pada cabang $y = 0$, $g$ tidak memanggil $\\mathrm{Un}$ sama sekali. $\\mathrm{Un}$ hanya dipanggil pada cabang $y + 1$, dan $\\mathrm{Un}'$ hanya masuk ke cabang itu ketika $h(e, x) = 1$.",
+        "formula": "h(e, x) \\cdot \\mathrm{Un}(e, x)\\uparrow \\quad \\text{bila } \\mathrm{Un}(e, x)\\uparrow, \\text{ walaupun } h(e, x) = 0",
+        "formulaCaption": "Perkalian memaksa kedua bahan dihitung; wesel tidak."
+      },
+      {
+        "id": "sec-p1-universal",
+        "badge": "Bukti 1 · Universal untuk yang Total",
+        "title": "Meniru Setiap Gasing yang Selalu Rebah",
+        "analogy": "Zahra mengambil gasing-gasing sandi yang ia tahu selalu rebah: penghitung takik, penambah dua, pengali tiga. Untuk masing-masing, ia membandingkan keping dari gasing aslinya dengan keping dari Gelanggang Pasti. Sama, sama, dan sama lagi. Untuk gasing yang selalu rebah, Gelanggang Pasti tak pernah masuk ke jalur nol.",
+        "explanation": "$\\mathrm{Un}'(e, x)$ sama dengan $\\mathrm{Un}(e, x)$ di mana pun yang kedua terdefinisi. Akibatnya, $\\mathrm{Un}'$ universal bagi fungsi terhitung parsial yang kebetulan total.\nTepatnya: misalkan $f$ fungsi terhitung yang total. Karena $\\mathrm{Un}$ universal, ada $e$ dengan $f(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Karena $f(x)$ selalu terdefinisi, $\\mathrm{Un}(e, x)$ juga selalu terdefinisi, jadi $h(e, x) = 1$ dan $\\mathrm{Un}'(e, x) = \\mathrm{Un}(e, x) = f(x)$ untuk setiap $x$.",
+        "formula": "f \\text{ total terhitung} \\implies \\exists e\\; \\forall x\\; (f(x) = \\mathrm{Un}'(e, x))",
+        "formulaCaption": "Un′ total, terhitung, dan universal bagi fungsi terhitung total."
+      },
+      {
+        "id": "sec-p1-contra",
+        "badge": "Bukti 1 · Kontradiksi",
+        "title": "Gasing Tambah Satu",
+        "analogy": "Lalu Zahra teringat percakapan dengan Tok Leman bulan lalu, ketika ia bermimpi membuat gelanggang yang tak pernah macet. Tok Leman mengusulkan Gasing Tambah Satu: dililit tali sepanjang $x$, ia bertanya kepada gelanggang itu tentang gasing nomor $x$ pada tali $x$, lalu menambah satu takik pada kepingnya. Gasing Tambah Satu selalu rebah, jadi ia punya nomor, sebut $k$. Pada tali $k$, kepingnya harus sama dengan kepingnya sendiri ditambah satu takik. Mustahil.",
+        "explanation": "Inilah kontradiksinya. Teorema bagian sebelumnya, tiada fungsi terhitung universal, menyatakan bahwa tidak ada fungsi terhitung yang total dan universal bagi semua fungsi terhitung total. Buktinya adalah diagonalisasi: bila $\\mathrm{Un}'(k, x)$ total dan terhitung, maka $d(x) = \\mathrm{Un}'(x, x) + 1$ juga total dan terhitung, tetapi $d(k) \\neq \\mathrm{Un}'(k, k)$ untuk setiap $k$.\nKita baru saja membangun $\\mathrm{Un}'$ yang total, terhitung, dan universal bagi fungsi terhitung total, hanya dari andaian bahwa $h$ terhitung. Ini bertentangan dengan teorema itu. Jadi $h$ tidak terhitung.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1 \\implies d(k) \\neq \\mathrm{Un}'(k, k) \\text{ untuk setiap } k",
+        "formulaCaption": "Bila Penilik ada, Gelanggang Pasti ada; padahal Gelanggang Pasti mustahil."
+      },
+      {
+        "id": "sec-p2-idea",
+        "badge": "Bukti 2 · Gagasan",
+        "title": "Si Degil",
+        "analogy": "Encik Rusli belum puas. \"Jalan memutar, Dik. Terangkan yang lurus.\" Ternyata jalan lurus itu sudah dirakit diam-diam oleh Amin. Ia kesal karena Tok Leman selalu benar menebak gasing uri mana yang rebah duluan, maka ia membuat gasing pembangkang. Dililit tali sepanjang $x$, Si Degil bertanya kepada Penilik tentang gasing nomor $x$ pada tali $x$. Bila lampu nila (\"tak akan rebah\"), Si Degil langsung rebah dengan keping kosong. Bila lampu emas (\"kelak rebah\"), Si Degil berputar selamanya.",
+        "explanation": "Bukti kedua kembali mengandaikan bahwa $h(e, x)$ terhitung. Definisikan fungsi $g$ dengan\n$g(x) = 0$ bila $h(x, x) = 0$, dan $g(x)$ tak terdefinisi bila tidak.\nPerhatikan diagonalnya: $g$ pada masukan $x$ bertanya tentang perhitungan bernomor $x$ pada masukan $x$, lalu berbuat kebalikannya. Bila $h$ melapor perhitungan itu tidak berhenti, $g$ berhenti. Bila $h$ melapor perhitungan itu berhenti, $g$ tidak berhenti. Catatan: huruf $g$ di sini fungsi baru, bukan $g$ dari bukti pertama.",
+        "formula": "g(x) = \\begin{cases} 0 & \\text{bila } h(x, x) = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi yang membangkang ramalan tentang diagonal.",
+        "image": "/images/masalah-penghentian/section-degil.webp",
+        "imageCaption": "Si Degil: gasing kecil dicat tangan dengan inti kuningan, berdiri di samping Penilik, sementara tangan seorang anak memegang gulungan tali."
+      },
+      {
+        "id": "sec-p2-mu",
+        "badge": "Bukti 2 · Pencarian μ",
+        "title": "Satu Perintah Pencarian",
+        "analogy": "Pita Si Degil ternyata sangat pendek. Amin hanya melubangi satu perintah: \"cari kartu, mulai dari kartu kosong, yang membuat lampu Penilik nila untuk gasing nomor $x$ pada tali $x$\". Bila lampu itu memang nila, kartu kosong pun sudah cocok, dan Si Degil rebah seketika. Bila lampu itu emas, kartu mana pun tidak akan mengubahnya, dan pencarian berjalan selamanya.",
+        "explanation": "Naskah memastikan bahwa $g$ terhitung parsial, misalnya dengan menulis $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$.\nIngat arti $\\mu y\\, R(x, y)$ untuk relasi $R$: $y$ terkecil yang membuat $R(x, y)$ benar, atau tak terdefinisi bila tak ada $y$ seperti itu. Di sini syaratnya, $h(x, x) = 0$, tidak bergantung pada $y$ sama sekali. Bila syarat itu benar, ia sudah benar di $y = 0$, jadi $g(x) = 0$. Bila salah, ia salah untuk setiap $y$, jadi pencarian tak pernah selesai.\nKarena $h$ terhitung menurut andaian, relasi $h(x, x) = 0$ terhitung, dan pencarian tanpa batas atas relasi terhitung menghasilkan fungsi terhitung parsial.",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)",
+        "formulaCaption": "Ketemu di y = 0, atau tak pernah ketemu."
+      },
+      {
+        "id": "sec-p2-index",
+        "badge": "Bukti 2 · Nomor Sendiri",
+        "title": "Pita Si Degil Punya Nomor",
+        "analogy": "Zahra melubangi ulang pita Si Degil dengan rapi, dan seperti semua pita di bengkel, pita itu punya nomor. Ia menuliskannya dengan kapur di papan: $e$. Amin memandangi nomor itu lama sekali, lalu bertanya pelan: \"Kak, kalau Si Degil dililit tali sepanjang nomornya sendiri, gimana?\"",
+        "explanation": "Karena $g$ terhitung parsial dan $\\mathrm{Un}$ universal, ada bilangan $e$ sehingga $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Bilangan $e$ adalah indeks $g$.\nSekarang naskah mengajukan pertanyaan kunci: apakah $g$ terdefinisi di $e$? Hanya ada dua kemungkinan, dan kita akan memeriksa keduanya.",
+        "formula": "g(x) \\simeq \\mathrm{Un}(e, x) \\text{ untuk setiap } x \\qquad g(e)\\downarrow\\;?",
+        "formulaCaption": "Pertanyaan Amin adalah pertanyaan bukti."
+      },
+      {
+        "id": "sec-p2-case1",
+        "badge": "Bukti 2 · Kasus Terdefinisi",
+        "title": "Bila Si Degil Rebah",
+        "analogy": "\"Misalkan Si Degil rebah,\" kata Zahra sambil menulis di papan. \"Ia hanya rebah kalau Penilik menyalakan lampu nila untuk gasing nomor $e$ pada tali $e$. Tapi gasing nomor $e$ itu Si Degil sendiri, dan lampu nila berarti: Si Degil tak akan pernah rebah.\" Amin menggaruk kepala. \"Jadi dia rebah karena dibilang tak akan rebah.\"",
+        "explanation": "Bila $g(e)$ terdefinisi, maka menurut definisi $g$, $h(e, e) = 0$. (Naskah menambahkan: $h$ hanya bisa bernilai $0$ bila ia terdefinisi.) Menurut definisi $h$, $h(e, e) = 0$ berarti $\\mathrm{Un}(e, e)$ tak terdefinisi. Menurut andaian bahwa $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$, kita mendapat bahwa $g(e)$ tak terdefinisi. Kontradiksi.",
+        "formula": "g(e)\\downarrow \\implies h(e, e) = 0 \\implies \\mathrm{Un}(e, e)\\uparrow \\implies g(e)\\uparrow",
+        "formulaCaption": "Rebah memaksa tak rebah."
+      },
+      {
+        "id": "sec-p2-case2",
+        "badge": "Bukti 2 · Kasus Tak Terdefinisi",
+        "title": "Bila Si Degil Berputar Selamanya",
+        "analogy": "\"Sekarang misalkan Si Degil berputar terus,\" lanjut Zahra. \"Itu hanya terjadi kalau lampu Penilik untuk dirinya tidak nila, jadi emas. Lampu emas berarti gasing nomor $e$ pada tali $e$ kelak rebah. Gasing nomor $e$ itu Si Degil.\" Encik Rusli, yang sejak tadi diam di ambang pintu, menyelesaikan kalimatnya: \"Jadi dia rebah karena berputar terus.\"",
+        "explanation": "Sebaliknya, bila $g(e)$ tak terdefinisi, maka $h(e, e) \\neq 0$, sehingga $h(e, e) = 1$. Akibatnya $\\mathrm{Un}(e, e)$ terdefinisi. Tetapi karena $g(x) \\simeq \\mathrm{Un}(e, x)$, $g(e)$ juga terdefinisi. Sekali lagi kontradiksi.",
+        "formula": "g(e)\\uparrow \\implies h(e, e) = 1 \\implies \\mathrm{Un}(e, e)\\downarrow \\implies g(e)\\downarrow",
+        "formulaCaption": "Tak rebah memaksa rebah."
+      },
+      {
+        "id": "sec-p2-conclude",
+        "badge": "Bukti 2 · Kesimpulan",
+        "title": "Yang Mustahil Adalah Penilik",
+        "analogy": "Semua orang di gudang diam. Gasing-gasing sandi di rak berdesing pelan. Akhirnya Encik Rusli tertawa kecil. \"Jadi bukan Dik Zahra yang kurang pandai. Alat itu sendiri yang tak boleh ada.\" Amin protes: \"Si Degil kan cuma gasing biasa!\" \"Betul,\" kata Zahra. \"Si Degil bisa dirakit, asal Penilik ada. Yang salah adalah andaian bahwa Penilik ada.\"",
+        "explanation": "Kedua kemungkinan untuk $g(e)$ berujung pada kontradiksi. Padahal $g(e)$ pasti terdefinisi atau tak terdefinisi. Jadi andaian yang memungkinkan kita merakit $g$ harus salah. Andaian itu adalah bahwa $h$ terhitung.\nPerhatikan bagian mana yang dipakai: $\\mathrm{Un}$ universal (sehingga $g$ punya indeks), pencarian $\\mu$ menghasilkan fungsi terhitung parsial, dan $h$ terhitung. Hanya yang terakhir yang berupa andaian, jadi hanya itu yang bisa disalahkan.",
+        "formula": "g(e)\\downarrow \\iff g(e)\\uparrow \\qquad\\text{jadi}\\qquad h \\text{ tidak terhitung}",
+        "formulaCaption": "Kesimpulan bukti kedua."
+      },
+      {
+        "id": "sec-tm",
+        "badge": "Mesin Turing · H dan G",
+        "title": "Dalam Bahasa Mesin Turing",
+        "analogy": "Di papan, Zahra menulis ulang semuanya dengan nama-nama yang dipakai buku kuliahnya dulu. Penilik menjadi mesin $H$. Si Degil menjadi mesin $G$. Gasing sandi bernomor $x$ menjadi mesin $M_x$ berindeks $x$.",
+        "explanation": "Naskah juga menuturkan argumen ini untuk mesin Turing. Andaikan ada mesin Turing $H$ yang menerima deskripsi sebuah mesin Turing $E$ dan sebuah masukan $x$, lalu memutuskan apakah $E$ berhenti pada masukan $x$.\nMaka kita bisa membangun mesin Turing lain, $G$, yang menerima satu masukan $x$, menjalankan $H$ untuk memutuskan apakah mesin $M_x$ berindeks $x$ berhenti pada masukan $x$, lalu berbuat sebaliknya. Bila $H$ melapor $M_x$ berhenti pada $x$, $G$ masuk ke perulangan tanpa akhir; bila $H$ melapor $M_x$ tidak berhenti pada $x$, $G$ langsung berhenti.\nApakah $G$ berhenti pada indeksnya sendiri? Argumen di atas menunjukkan bahwa ia berhenti jika dan hanya jika tidak berhenti. Kontradiksi, jadi mesin $H$ seperti itu tidak ada.",
+        "formula": "G(x) \\text{ berhenti} \\iff H \\text{ melapor } M_x \\text{ tidak berhenti pada } x",
+        "formulaCaption": "Mesin yang membangkang ramalan tentang dirinya."
+      },
+      {
+        "id": "sec-table",
+        "badge": "Suplemen · Tabel Diagonal",
+        "title": "Menyusuri Diagonal Gelanggang",
+        "analogy": "Amin menggambar tabel besar di lantai semen gudang. Baris-barisnya gasing nomor $0, 1, 2, \\dots$; kolom-kolomnya tali sepanjang $0, 1, 2, \\dots$. Di setiap petak ia menggambar gasing tegak untuk \"berputar selamanya\" atau gasing rebah untuk \"kelak rebah\". Lalu ia menyusuri petak-petak miring dari pojok kiri atas.",
+        "explanation": "Suplemen di luar naskah, untuk membantu melihat bentuk argumennya. Bayangkan tabel tak hingga: baris ke-$e$ memuat status $\\mathrm{Un}(e, 0), \\mathrm{Un}(e, 1), \\mathrm{Un}(e, 2), \\dots$, masing-masing $\\downarrow$ atau $\\uparrow$. Setiap fungsi terhitung parsial muncul sebagai salah satu baris.\nFungsi $g$ dari bukti kedua dibuat dengan membaca diagonal, petak $(x, x)$, lalu membalik status penghentiannya: bila petak $(x, x)$ bertanda $\\uparrow$, $g(x)\\downarrow$; bila $\\downarrow$, $g(x)\\uparrow$. Akibatnya, baris $g$ berbeda dari setiap baris $e$ setidaknya di kolom $e$. Tetapi bila $h$ terhitung, $g$ terhitung parsial dan harus muncul sebagai salah satu baris. Tidak mungkin.",
+        "formula": "g(x)\\downarrow \\iff \\mathrm{Un}(x, x)\\uparrow \\quad \\text{untuk setiap } x",
+        "formulaCaption": "Diagonal yang dibalik tak bisa menjadi baris tabel."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Perbandingan · Dua Bukti",
+        "title": "Meminjam Diagonal atau Menjalankannya Sendiri",
+        "analogy": "Malam itu Tok Leman merangkum semuanya dengan caranya sendiri. \"Gelanggang Pasti dan Si Degil sama saja, Leha. Dua-duanya gasing yang ditanya tentang dirinya, lalu menjawab lain. Bedanya, yang satu kau pinjam dari cerita bulan lalu, yang satu dirakit budak itu sendiri.\"",
+        "explanation": "Bukti pertama bersandar pada teorema sebelumnya: dari $h$ ia membangun $\\mathrm{Un}'$ yang total dan universal bagi fungsi terhitung total, lalu menyerahkan pekerjaan diagonalisasi kepada teorema tiada fungsi universal. Di sana diagonal dibalik dengan menambah satu: $d(x) = \\mathrm{Un}'(x, x) + 1$.\nBukti kedua menjalankan diagonalisasi sendiri, langsung pada daftar fungsi terhitung parsial. Karena fungsi dalam daftar ini boleh tak terdefinisi, diagonal dibalik dengan cara lain: menukar \"berhenti\" dan \"tidak berhenti\". Itu sebabnya bukti kedua membutuhkan $h$; tanpa $h$, kita tak bisa tahu kapan harus berhenti.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1 \\qquad\\text{dan}\\qquad g(x)\\downarrow \\iff h(x, x) = 0",
+        "formulaCaption": "Membalik nilai, atau membalik penghentian."
+      },
+      {
+        "id": "sec-why-un-escapes",
+        "badge": "Lanjutan · Mengapa Un Lolos",
+        "title": "Gelanggang Besar Tidak Ikut Runtuh",
+        "analogy": "Amin bertanya mengapa Gelanggang Besar tidak ikut dibantah oleh Gasing Tambah Satu. Zahra memasang gasing itu dengan Gelanggang Besar sebagai tempat bertanya, lalu melilitnya dengan tali sepanjang nomornya sendiri. Gasing itu bertanya kepada Gelanggang Besar tentang dirinya, Gelanggang Besar memutar gasing yang sama, dan keduanya berputar selamanya bersama. Tak ada keping, jadi tak ada takik yang bisa ditambahkan, dan tak ada yang bertentangan.",
+        "explanation": "Bagian tiada fungsi universal sudah mencatat bahwa diagonalisasi tidak bekerja untuk fungsi parsial. Fungsi $f(x) \\simeq \\mathrm{Un}(x, x) + 1$ memang terhitung parsial, jadi punya indeks $e$. Tetapi $f(e) \\simeq \\mathrm{Un}(e, e) + 1 \\simeq f(e) + 1$ hanya bisa dipenuhi bila $f(e)$ tak terdefinisi. Tak ada kontradiksi; $\\mathrm{Un}$ membayar keuniversalannya dengan menjadi parsial.\nBukti pertama memperlihatkan bahwa $h$ adalah tepat bahan yang hilang: dengan $h$, kita bisa menambal semua lubang $\\mathrm{Un}$ dengan nilai $0$ dan memperoleh fungsi total. Karena fungsi total seperti itu mustahil, $h$ juga mustahil dihitung.",
+        "formula": "f(x) \\simeq \\mathrm{Un}(x, x) + 1, \\quad f(e)\\uparrow \\quad\\text{(tanpa kontradiksi)}",
+        "formulaCaption": "Diagonal lolos karena fungsi boleh tak terdefinisi."
+      },
+      {
+        "id": "sec-trap-specific",
+        "badge": "Jebakan · Untuk Semua Sekaligus",
+        "title": "Tok Leman Masih Boleh Menebak",
+        "analogy": "Esok paginya Encik Rusli menyimpulkan dengan terlalu bersemangat: \"Jadi tak ada gasing sandi yang bisa ditebak!\" Tok Leman menggeleng. \"Pita penghitung takik itu pasti rebah; aku tahu karena aku tahu cara kerjanya. Pita yang mencari kartu yang tak sama dengan dirinya pasti berputar terus. Banyak yang bisa kutebak. Yang tak bisa adalah satu cara untuk semuanya.\"",
+        "explanation": "Jebakan yang paling sering: membaca teorema ini sebagai \"kita tak pernah bisa tahu apakah sebuah program berhenti\". Teorema itu jauh lebih sempit. Ia berkata bahwa fungsi $h$, yang menjawab untuk semua pasangan $(e, x)$ sekaligus, tidak terhitung.\nUntuk pasangan tertentu, jawabannya selalu ada, dan sering kali bisa dibuktikan. Program yang menghitung fungsi rekursif primitif, misalnya, selalu berhenti. Program yang mencari $\\mu y\\,(y \\neq y)$ tak pernah berhenti. Yang mustahil hanyalah satu prosedur terhitung yang benar untuk semuanya.",
+        "formula": "\\text{untuk setiap } (e, x),\\ h(e, x) \\text{ ada} \\quad\\text{tetapi}\\quad \\text{tak ada prosedur terhitung untuk semua } (e, x)",
+        "formulaCaption": "Bukan larangan menebak; larangan menebak semuanya dengan satu cara."
+      },
+      {
+        "id": "sec-trap-wait",
+        "badge": "Jebakan · Menunggu Tidak Cukup",
+        "title": "Juri Gasing Uri",
+        "analogy": "Rancangan Penilik pertama yang dicoba Zahra sederhana sekali: putar gasingnya di Gelanggang Besar, dan nyalakan lampu emas begitu ia rebah. Lampu emas itu memang selalu benar. Masalahnya lampu nila: kapan ia boleh menyala? Setelah seribu putaran? Sejuta? Gasing yang rebah pada putaran sejuta satu akan dituduh salah. Rancangan itu bukan Penilik; ia juri gasing uri.",
+        "explanation": "Catatan tambahan di luar naskah. Menjalankan $\\mathrm{Un}(e, x)$ dan menunggu memang akan menjawab \"ya, berhenti\" bila perhitungannya berhenti, karena pencarian $\\mu s\\; T(e, x, s)$ kelak menemukan rekamannya. Tetapi bila perhitungannya tidak berhenti, menunggu tak pernah memberi jawaban \"tidak\".\nJadi prosedur \"jalankan lalu tunggu\" menghitung fungsi parsial yang terdefinisi tepat di tempat $h$ bernilai $1$, bukan fungsi total $h$. Ketimpangan antara \"ya\" yang bisa dikonfirmasi dan \"tidak\" yang tak bisa akan menjadi pokok bahasan di bagian tentang himpunan tercacah terhitung.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\exists s\\; T(e, x, s)",
+        "formulaCaption": "Rekaman bisa ditemukan bila ada; ketiadaannya tak bisa ditunggu."
+      },
+      {
+        "id": "sec-bounded",
+        "badge": "Tautan · Pertanyaan Berbatas",
+        "title": "Tetawak Sebelum Feri Terakhir",
+        "analogy": "Encik Rusli akhirnya memakai aturan sederhana. Semua gasing sandi diputar bersamaan, dan tetawak dipukul satu jam sebelum feri malam terakhir. Gasing yang rebah sebelum tetawak dinilai menurut kepingnya. Gasing yang masih berputar dicatat \"belum rebah\". Zahra menambahkan satu kalimat di papan pengumuman: kata \"belum\" di sini tidak sama dengan kata \"tak akan\".",
+        "explanation": "Catatan tambahan di luar naskah. Pertanyaan \"apakah perhitungan bernomor $e$ pada $x$ berhenti dalam $t$ langkah?\" selalu bisa dijawab: cukup periksa rekaman $s$ yang lebih kecil dari batas yang sesuai. Ini pencarian terbatas atas relasi $T$ yang rekursif primitif, jadi hasilnya terhitung, bahkan rekursif primitif bila batasnya dihitung dengan wajar.\nTetapi pertanyaan berbatas itu berbeda dari $h$. Jawaban \"tidak\" untuknya hanya berarti \"belum berhenti sebelum batas\". Batas waktu adalah aturan yang adil untuk sebuah lomba, bukan cara menghitung $h$.",
+        "formula": "(\\exists s < t)\\; T(e, x, s) \\quad \\text{terputuskan}, \\qquad h(e, x) \\quad \\text{tidak}",
+        "formulaCaption": "Batas menjawab pertanyaan yang lebih kecil."
+      },
+      {
+        "id": "sec-church",
+        "badge": "Lanjutan · Algoritma Informal",
+        "title": "Bukti Mesin Turing dan Tesis Church",
+        "analogy": "Encik Rusli tak paham pita sandi, tetapi ia paham resep. \"Si Degil itu resepnya cuma tiga langkah, kan, Dik? Tanya Penilik, lihat lampunya, lalu rebah atau terus berputar.\" Zahra mengangguk. Resep sejelas itu, kalau Penilik ada, pasti bisa dilubangi menjadi pita.",
+        "explanation": "Pengantar bab ini menyebut dua cara menunjukkan sebuah fungsi terhitung: secara ketat, dengan merinci mesin Turing atau definisi rekursif parsialnya; atau secara informal, dengan menguraikan algoritmanya lalu bersandar pada tesis Church. Penuturan mesin Turing di naskah memakai cara kedua: mesin $G$ digambarkan sebagai langkah-langkah, \"jalankan $H$ pada $M_x$ dan $x$, lalu berbuat sebaliknya\", bukan sebagai tabel instruksi.\nBukti kedua yang resmi memakai cara pertama: $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ adalah definisi eksplisit dari $h$ dengan pencarian $\\mu$. Kedua penuturan sampai pada kesimpulan yang sama.",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0) \\quad\\leftrightarrow\\quad G: \\text{jalankan } H, \\text{ lalu berbuat sebaliknya}",
+        "formulaCaption": "Definisi eksplisit dan algoritma informal."
+      },
+      {
+        "id": "sec-link-rec",
+        "badge": "Tautan · Bab Fungsi Rekursif",
+        "title": "Masalah yang Sama, Bahan yang Lebih Umum",
+        "analogy": "Zahra membuka catatan lamanya dari bengkel induk. Di sana sudah ada bukti serupa, dengan robot pembalik dan pelita, untuk fungsi rekursif parsial. Bedanya, kini ia tak perlu peduli apakah gasingnya bekerja dengan pita, roda gigi, atau mesin Turing. Ia hanya perlu Gelanggang Besar.",
+        "explanation": "Bab Fungsi Rekursif sudah membuktikan versi masalah penghentian untuk fungsi rekursif parsial, dengan fungsi berhenti $h(e, x)$ yang memakai $\\varphi_e(x)\\downarrow$ dan fungsi pembalik $d$. Bagian ini membuktikan hal yang sama dalam kerangka yang tidak terikat model: yang dipakai hanyalah fungsi universal $\\mathrm{Un}$ dan teorema-teorema umum tentangnya.\nKarena $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$, kedua fungsi $h$ sebenarnya sama. Yang baru di sini adalah bukti pertama, yang menghubungkan masalah penghentian dengan teorema tiada fungsi terhitung universal.",
+        "formula": "\\varphi_e(x)\\downarrow \\iff \\mathrm{Un}(e, x)\\downarrow",
+        "formulaCaption": "Dua bab, satu fungsi berhenti."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Paradoks Russell",
+        "title": "Bukan Paradoks, Hanya Penjelasan",
+        "analogy": "Menjelang tidur, Amin bertanya satu hal lagi. \"Kak, Si Degil itu mirip cerita tukang cukur yang mencukur semua orang yang tak mencukur dirinya sendiri, ya?\" Zahra tersenyum. \"Mirip. Tapi tukang cukur itu tak bisa ada. Si Degil bisa ada, asal Penilik ada. Yang tak bisa ada di cerita kita cuma Penilik.\"",
+        "explanation": "Bagian berikutnya membandingkan argumen-argumen di bab ini dengan Paradoks Russell. Di sana, himpunan $S = \\{x \\mid x \\notin x\\}$ membuat $S \\in S$ jika dan hanya jika $S \\notin S$, dan kesimpulannya adalah bahwa himpunan seperti itu tidak ada.\nDi sini, kesimpulannya lebih lunak. $h$ tetap fungsi yang sah menurut teori himpunan; ia hanya tidak terhitung. Tidak ada paradoks, hanya penjelasan tentang batas apa yang bisa dihitung.",
+        "formula": "S \\in S \\iff S \\notin S \\qquad\\text{dibanding}\\qquad g(e)\\downarrow \\iff g(e)\\uparrow",
+        "formulaCaption": "Bentuk yang sama, kesimpulan yang berbeda."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Penilik untuk Lomba Gasing Sandi",
+    "subtitle": "Sebuah cerpen tentang tukang gasing tua di kolong rumah panggung, cucunya yang merakit gasing berpita sandi di bekas gudang galangan, ketua panitia yang memesan alat penilik, dan seorang bocah yang merakit gasing pembangkang, di Tanjung Balai Karimun",
+    "setting": "Tanjung Balai Karimun, Pulau Karimun, Kepulauan Riau, pada pekan-pekan menjelang tujuh belasan: rumah-rumah panggung di atas air yang dihubungkan pelantar kayu, kolong rumah tempat Tok Leman membubut gasing dari kayu keras dan memasang paksi besi, lapangan kampung tempat lomba gasing uri dan gasing pangkah digelar, pelabuhan feri dengan kapal-kapal cepat yang berangkat ke pulau-pulau sekitar, menara derek galangan fabrikasi baja di seberang teluk, Gunung Jantan yang membiru di belakang kota, dan sebuah bekas gudang galangan yang menjadi Bengkel Rekursif cabang Karimun, berisi rak gasing sandi berinti kuningan, Gelanggang Besar beralas kuningan, dan papan tulis yang penuh coretan kapur",
+    "backgroundImage": "/images/masalah-penghentian/cerpen-latar.webp",
+    "paragraphs": [
+      "Menjelang tujuh belasan, bunyi gasing terdengar di mana-mana di Tanjung Balai Karimun. Anak-anak melilitkan tali di pelantar, melempar, lalu berjongkok menonton gasing mereka berdesing di atas papan. Di kolong rumah panggungnya, Tok Leman membubut gasing pesanan sejak subuh. Kayunya kayu keras yang tua, paksinya besi yang dikikir sendiri, dan talinya dipintal dari serat yang diminyaki. Ia sudah empat puluh tahun menjadi juri gasing uri di lapangan kampung. Dalam gasing uri, yang menang adalah gasing yang paling lama berputar. Pekerjaan juri sederhana dan aneh sekaligus: menunggu. \"Gasing yang rebah, aku tahu,\" kata Tok Leman setiap tahun kepada juri-juri muda. \"Gasing yang masih berputar, aku tak tahu apa-apa. Jangan pernah berlagak tahu.\"",
+      "Cucunya, Zahra, pulang setelah delapan tahun bekerja sebagai juru las dan perancang di galangan fabrikasi baja di seberang teluk. Ia tidak pulang untuk berhenti bekerja. Di bekas gudang galangan yang disewanya murah, ia membuka Bengkel Rekursif cabang Karimun dan mulai merakit gasing sandi. Badan gasingnya dibubut Tok Leman. Intinya kuningan, berisi pita sandi berlubang yang tergulung di sekeliling paksi. Selama gasing berputar, pita itu terbaca lubang demi lubang, dan setiap kali putarannya melambat, sebuah pegas tembaga menyentaknya lagi. Bila perintah di pita selesai, gasing itu rebah dengan sendirinya dan menjatuhkan sebutir keping hasil, keping kayu kecil bertakik. Bila perintahnya tak pernah selesai, gasing itu berputar selamanya.",
+      "Setiap pita di bengkel punya nomor, dan setiap panjang lilitan tali juga sebuah bilangan. Di tengah gudang, Zahra memasang Gelanggang Besar: piring kayu lebar beralas kuningan dengan satu lubang untuk pita dan satu kait untuk tali. Masukkan pita bernomor berapa pun, lilitkan tali sepanjang berapa pun, dan Gelanggang Besar akan berbuat persis seperti gasing bernomor itu. Bila gasing aslinya rebah dan menjatuhkan keping bertakik lima, Gelanggang Besar menjatuhkan keping bertakik lima. Bila gasing aslinya berputar selamanya, Gelanggang Besar pun berputar selamanya. Zahra menyebutnya gelanggang untuk semua gasing.",
+      "Encik Rusli datang pada suatu sore, membawa map tebal dan kipas tangan. Ia ketua panitia lomba tujuh belasan tahun ini, dan ia punya gagasan baru: kelas gasing sandi untuk anak-anak sekolah. Setiap peserta menyerahkan pita yang dilubanginya sendiri dan memilih panjang tali. \"Masalahnya satu, Dik,\" katanya. \"Lomba harus selesai sebelum feri malam terakhir berangkat. Tamu dari pulau seberang harus pulang. Saya mau satu alat: masukkan pita, masukkan tali, alat itu menyalakan lampu. Emas kalau gasingnya kelak rebah, nila kalau ia berputar terus. Yang berputar terus tak usah diadu.\" Ia menyebut alat itu Penilik, seperti orang tua menyebut orang yang bisa menilik nasib.",
+      "Zahra menyanggupi. Tiga malam berturut-turut ia mencoba. Rancangan pertamanya sederhana: putar gasingnya di Gelanggang Besar dan nyalakan lampu emas begitu ia rebah. Lampu emas itu selalu benar. Tetapi kapan lampu nila boleh menyala? Setelah seribu putaran? Sejuta? Setiap batas yang ia pilih, ia bisa melubangi pita yang rebah satu putaran sesudahnya. Rancangan kedua membaca pita tanpa memutarnya, mencari lubang-lubang yang membentuk perulangan. Rancangan itu benar untuk pita-pita sederhana, tetapi selalu ada pita yang membuatnya bingung. Setiap kali ia menambal satu celah, celah lain terbuka, seperti atap gudang galangan di musim utara.",
+      "Pada malam ketiga, Tok Leman turun ke gudang membawa kopi dan dua potong kue bangkit. Ia duduk memandangi papan tulis yang penuh coretan. \"Kau macam juri muda yang tak sabar,\" katanya. \"Mau tahu gasing mana yang tak akan rebah sebelum ia rebah. Aku empat puluh tahun jadi juri, Leha. Yang rebah, aku tahu. Yang belum, aku tak tahu apa-apa.\" Zahra tertawa lelah. Lalu, karena ia sudah terlalu capek untuk merakit, ia mulai bertanya dengan cara lain: seandainya Penilik ada, apa yang bisa kurakit dengannya?",
+      "Jawabannya muncul cepat. Dengan Penilik, ia bisa merakit Gelanggang Pasti. Pintu depannya bertanya kepada Penilik lebih dulu. Bila lampu nila, sebuah wesel kayu mengarahkan ke kotak kecil yang langsung menjatuhkan keping kosong, tanpa takik, tanpa memutar gasing apa pun. Bila lampu emas, wesel mengarahkan ke Gelanggang Besar, dan karena Penilik sudah menjamin gasing itu rebah, kepingnya pasti keluar. Gelanggang Pasti tak pernah macet. Dan untuk setiap gasing yang memang selalu rebah, Gelanggang Pasti menjatuhkan keping yang sama persis dengan keping gasing itu. Zahra menatap gambarnya lama sekali, karena ia pernah melihat gelanggang seperti itu dibantah.",
+      "Bulan lalu, ketika ia pertama kali bermimpi tentang gelanggang yang tak pernah macet, Tok Leman mengusulkan Gasing Tambah Satu. \"Lilit dia dengan tali sepanjang x,\" kata kakeknya waktu itu, \"suruh dia bertanya ke gelanggangmu tentang gasing nomor x pada tali x, lalu tambah satu takik di kepingnya.\" Gasing Tambah Satu selalu rebah, jadi ia punya nomor. Bila nomornya k, maka pada tali k kepingnya harus sama dengan kepingnya sendiri ditambah satu takik. Mustahil. Jadi gelanggang yang tak pernah macet dan meniru semua gasing yang selalu rebah tak bisa ada. Dan bila Gelanggang Pasti tak bisa ada, Penilik pun tak bisa ada, sebab Gelanggang Pasti hanya Penilik ditambah wesel dan Gelanggang Besar.",
+      "Esok sorenya Zahra menjelaskan semua itu kepada Encik Rusli. Ketua panitia itu mendengarkan dengan sopan, mengipas-ngipas, lalu menggeleng. \"Saya ikut, Dik, tapi jalannya memutar. Dari Penilik ke gelanggang, dari gelanggang ke gasing tambah satu, dari gasing tambah satu ke cerita bulan lalu. Saya orang feri, Dik. Saya suka jalur lurus. Terangkan yang lurus.\" Zahra belum sempat menjawab ketika dari pojok gudang terdengar suara gasing jatuh, dan Amin, keponakannya yang berumur sembilan tahun, cepat-cepat menyembunyikan sesuatu di balik punggung.",
+      "Yang disembunyikan Amin adalah gasing kecil bercat merah dan nila, dengan pita sandi yang dilubanginya sendiri dari sisa pita di laci. Ia kesal karena Tok Leman selalu benar menebak gasing uri mana yang rebah duluan, maka ia ingin membuat gasing yang tak bisa ditebak. Namanya Si Degil. \"Kalau Penilik bilang gasing nomor sekian bakal rebah, Si Degil berputar terus,\" jelasnya dengan bangga. \"Kalau Penilik bilang gasing itu berputar terus, Si Degil langsung rebah.\" Zahra memeriksa pita itu. Isinya hanya satu perintah: dililit tali sepanjang x, carilah kartu, mulai dari kartu kosong, yang membuat lampu Penilik nila untuk gasing nomor x pada tali x. Bila lampunya memang nila, kartu kosong pun sudah cocok, dan Si Degil rebah dengan keping kosong. Bila lampunya emas, tak ada kartu yang cocok, dan pencarian itu berjalan selamanya.",
+      "Zahra melubangi ulang pita Si Degil dengan rapi di mesin pelubang, lalu membaca nomornya dan menulisnya dengan kapur di papan. Amin memandangi nomor itu, lalu memandangi gasingnya, lalu memandangi nomor itu lagi. \"Kak,\" katanya pelan, \"kalau Si Degil dililit tali sepanjang nomornya sendiri, gimana?\" Encik Rusli berhenti mengipas. Tok Leman meletakkan cangkir kopinya. Di rak, gasing-gasing sandi berdesing pelan seperti kumbang.",
+      "Zahra menulis dua kemungkinan di papan. Bila Si Degil rebah, berarti Penilik menyalakan lampu nila untuk gasing nomor itu pada tali nomor itu. Tetapi gasing nomor itu adalah Si Degil sendiri, dan lampu nila berarti Si Degil tak akan pernah rebah. Bila Si Degil berputar selamanya, berarti lampu Penilik untuknya tidak nila, jadi emas, dan lampu emas berarti Si Degil kelak rebah. \"Rebah karena dibilang tak rebah,\" gumam Amin. \"Berputar karena dibilang rebah,\" sambung Encik Rusli. Mereka saling pandang. Tak ada kemungkinan ketiga: gasing itu rebah atau tidak. Maka satu-satunya yang bisa disalahkan adalah andaian bahwa Penilik ada.",
+      "Encik Rusli tertawa kecil, lalu tertawa lebih keras. \"Jadi bukan Dik Zahra yang kurang pandai. Alat itu sendiri yang tak boleh ada.\" Amin protes, karena gasingnya dianggap mustahil. \"Si Degil bisa dirakit,\" kata Zahra sambil mengacak rambut keponakannya. \"Asal Penilik ada. Yang mustahil itu Penilik.\" Tok Leman mengangguk pelan, memandangi dua gambar di papan: Gelanggang Pasti di kiri, Si Degil di kanan. \"Dua jalan setapak ke Gunung Jantan,\" katanya. \"Yang satu memutar lewat kebun, yang satu menanjak lurus. Sampainya di puncak yang sama.\"",
+      "Lomba tetap berjalan. Encik Rusli memutuskan aturan yang jujur: setiap gasing sandi diputar sampai tetawak dipukul satu jam sebelum feri malam terakhir. Gasing yang rebah sebelum tetawak dinilai menurut kepingnya. Gasing yang masih berputar dicatat \"belum rebah\", bukan \"tak akan rebah\". Zahra menuliskan aturan itu di papan pengumuman dan menambahkan satu kalimat kecil di bawahnya: pertanyaan berbatas waktu selalu bisa dijawab; pertanyaan tanpa batas waktu tidak. Pada malam lomba, lapangan kampung penuh. Gendang dan biola mengiringi joget dangkong di panggung kecil, anak-anak berjongkok di tepi gelanggang, dan Tok Leman duduk di kursi juri dengan senter di tangan.",
+      "Sesudah feri terakhir berangkat dan lapangan sepi, Tok Leman dan Zahra berjalan pulang lewat pelantar. Lampu-lampu galangan berkelip di seberang teluk, dan Gunung Jantan hanya tinggal bayangan yang lebih gelap dari langit. Dari jendela gudang, mereka masih bisa mendengar satu gasing sandi berdesing: Gasing Tambah Satu yang dipasang Amin untuk bertanya kepada Gelanggang Besar tentang dirinya sendiri, dililit tali sepanjang nomornya sendiri, hanya untuk melihat apa yang terjadi. \"Rebah tak dia nanti?\" tanya Tok Leman. Zahra tersenyum. \"Yang ini tak akan, Tok. Dia menunggu Gelanggang Besar, dan Gelanggang Besar memutar dia. Tak ada keping, jadi tak ada takik yang bisa ditambah, dan tak ada yang bertentangan.\" Tok Leman tertawa, lalu diam sebentar. \"Yang satu itu bisa kau tebak,\" katanya. \"Ada gasing yang rebah dan ada yang tidak. Yang tak ada hanyalah orang yang tahu semuanya lebih dulu.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/masalah-penghentian/cerpen-intermezzo-1.webp",
+        "caption": "Malam ketiga di Bengkel Rekursif cabang Karimun: Tok Leman duduk dengan secangkir kopi di depan papan tulis penuh coretan, sementara Zahra memegang sebuah gasing sandi berinti kuningan dan Gelanggang Besar berputar pelan di belakang mereka.",
+        "quote": "Yang rebah, aku tahu. Yang belum, aku tak tahu apa-apa."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/masalah-penghentian/cerpen-intermezzo-2.webp",
+        "caption": "Amin memegang Si Degil, gasing kecil bercat merah dan nila, di depan kotak Penilik, sementara Encik Rusli berhenti mengipas di ambang pintu gudang.",
+        "quote": "Kalau Si Degil dililit tali sepanjang nomornya sendiri, gimana?"
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Gasing sandi yang rebah dan menjatuhkan keping, atau berputar selamanya",
+        "texConcept": "Perhitungan yang berhenti dengan nilai atau tidak pernah berhenti",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\quad\\text{atau}\\quad \\mathrm{Un}(e, x)\\uparrow",
+        "explanation": "Setiap perhitungan berhenti dengan sebuah nilai atau berjalan tanpa akhir; tak ada kemungkinan ketiga."
+      },
+      {
+        "storyElement": "Nomor pita sandi",
+        "texConcept": "Indeks $e$ sebuah fungsi terhitung parsial",
+        "formula": "\\varphi_e",
+        "explanation": "Pita sandi adalah deskripsi program yang disandikan sebagai bilangan, seperti indeks dari teorema bentuk normal."
+      },
+      {
+        "storyElement": "Panjang lilitan tali",
+        "texConcept": "Masukan $x$",
+        "formula": "x \\in \\mathbb{N}",
+        "explanation": "Satu pita bisa dijalankan pada banyak masukan; tali yang berbeda bisa membuat gasing yang sama rebah atau tidak."
+      },
+      {
+        "storyElement": "Keping hasil bertakik",
+        "texConcept": "Nilai perhitungan, $U(s)$",
+        "formula": "U(\\mu s\\; T(e, x, s))",
+        "explanation": "Keping keluar hanya bila putaran selesai, seperti nilai yang dibaca $U$ dari rekaman komputasi yang selesai."
+      },
+      {
+        "storyElement": "Gelanggang Besar yang bisa memutar pita bernomor berapa pun",
+        "texConcept": "Fungsi terhitung parsial universal",
+        "formula": "\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "explanation": "Satu fungsi terhitung parsial yang meniru setiap fungsi terhitung parsial, termasuk ketidakterdefinisiannya."
+      },
+      {
+        "storyElement": "Gelanggang Besar mencari rekaman putaran yang lengkap",
+        "texConcept": "Un terdefinisi tepat ketika rekaman komputasi yang selesai ada",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\exists s\\; T(e, x, s)",
+        "explanation": "Bila perhitungannya berhenti, pencarian rekaman menemukannya; bila tidak, pencarian tak pernah selesai."
+      },
+      {
+        "storyElement": "Juri gasing uri yang hanya tahu sesudah gasing rebah",
+        "texConcept": "Menjalankan dan menunggu hanya menjawab ya",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\Rightarrow \\text{kelak terlihat}",
+        "explanation": "Pengayaan: penghentian bisa dikonfirmasi dengan menunggu; ketakhentian tidak."
+      },
+      {
+        "storyElement": "Penilik pesanan Encik Rusli, lampu emas dan lampu nila",
+        "texConcept": "Fungsi berhenti $h$",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\mathrm{Un}(e, x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "explanation": "Satu fungsi bernilai 1 atau 0 yang menjawab pertanyaan penghentian untuk setiap pasangan."
+      },
+      {
+        "storyElement": "\"Setiap gasing kelak rebah atau tidak; yang tak ada hanyalah orang yang tahu lebih dulu\"",
+        "texConcept": "$h$ total dan sah, tetapi tidak terhitung",
+        "formula": "h \\colon \\mathbb{N}^2 \\to \\{0, 1\\}",
+        "explanation": "Fungsi $h$ ada dan bernilai di setiap pasangan; yang dibantah hanya keterhitungannya."
+      },
+      {
+        "storyElement": "Tiga malam rancangan yang selalu bocor di satu tempat",
+        "texConcept": "Teorema: $h$ tidak terhitung",
+        "formula": "h \\text{ tidak terhitung}",
+        "explanation": "Kegagalan Zahra bukan soal kurang pandai; teorema menjamin tak ada rancangan yang benar untuk semua pita."
+      },
+      {
+        "storyElement": "\"Seandainya Penilik ada, apa yang bisa kurakit dengannya?\"",
+        "texConcept": "Bukti dengan kontradiksi",
+        "formula": "h \\text{ terhitung} \\implies \\bot",
+        "explanation": "Kedua bukti dimulai dengan mengandaikan $h$ terhitung, lalu merakit sesuatu yang mustahil."
+      },
+      {
+        "storyElement": "Gelanggang Pasti yang tak pernah macet",
+        "texConcept": "Fungsi total $\\mathrm{Un}'$",
+        "formula": "\\mathrm{Un}'(e, x) = \\begin{cases} \\mathrm{Un}(e, x) & h(e, x) = 1 \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "explanation": "Bukti pertama: dari $h$ kita merakit fungsi total yang meniru $\\mathrm{Un}$ di mana pun $\\mathrm{Un}$ terdefinisi."
+      },
+      {
+        "storyElement": "Wesel kayu dua jalur di pintu depan",
+        "texConcept": "Rakitan lewat rekursi primitif",
+        "formula": "g(0, e, x) \\simeq 0, \\quad g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)",
+        "explanation": "$\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$ hanya memanggil $\\mathrm{Un}$ pada cabang yang dijamin aman."
+      },
+      {
+        "storyElement": "Usul Amin: putar semua lalu kalikan dengan lampu",
+        "texConcept": "Komposisi fungsi parsial tak terdefinisi bila satu bahannya tak terdefinisi",
+        "formula": "h(e, x) \\cdot \\mathrm{Un}(e, x)\\uparrow \\text{ bila } \\mathrm{Un}(e, x)\\uparrow",
+        "explanation": "Pengayaan: perkalian memaksa $\\mathrm{Un}$ dihitung walau $h = 0$, sehingga hasilnya tidak total."
+      },
+      {
+        "storyElement": "Gasing Tambah Satu dari cerita bulan lalu",
+        "texConcept": "Teorema tiada fungsi terhitung universal",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1",
+        "explanation": "Fungsi total dan terhitung yang universal bagi semua fungsi terhitung total tidak ada; $\\mathrm{Un}'$ akan menjadi fungsi seperti itu."
+      },
+      {
+        "storyElement": "Si Degil, gasing pembangkang rakitan Amin",
+        "texConcept": "Fungsi $g$ dari bukti kedua",
+        "formula": "g(x) = \\begin{cases} 0 & h(x, x) = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+        "explanation": "Fungsi yang berbuat kebalikan dari laporan $h$ tentang perhitungan bernomor $x$ pada masukan $x$."
+      },
+      {
+        "storyElement": "Satu perintah: cari kartu yang membuat lampu nila, mulai dari kartu kosong",
+        "texConcept": "Pencarian tanpa batas $\\mu$",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)",
+        "explanation": "Bila syaratnya benar, ia benar sejak $y = 0$; bila salah, pencarian tak pernah selesai."
+      },
+      {
+        "storyElement": "Nomor pita Si Degil yang ditulis dengan kapur",
+        "texConcept": "Indeks $e$ dari $g$",
+        "formula": "g(x) \\simeq \\mathrm{Un}(e, x)",
+        "explanation": "Karena $g$ terhitung parsial dan $\\mathrm{Un}$ universal, $g$ punya indeks."
+      },
+      {
+        "storyElement": "Pertanyaan Amin: tali sepanjang nomornya sendiri",
+        "texConcept": "Apakah $g(e)$ terdefinisi?",
+        "formula": "g(e)\\downarrow\\;?",
+        "explanation": "Menerapkan fungsi diagonal pada indeksnya sendiri adalah langkah kunci bukti kedua."
+      },
+      {
+        "storyElement": "\"Rebah karena dibilang tak rebah; berputar karena dibilang rebah\"",
+        "texConcept": "Dua kasus, dua kontradiksi",
+        "formula": "g(e)\\downarrow \\iff h(e, e) = 0 \\iff g(e)\\uparrow",
+        "explanation": "Kedua kemungkinan untuk $g(e)$ mustahil, jadi andaian bahwa $h$ terhitung salah."
+      },
+      {
+        "storyElement": "Penilik, Si Degil, dan gasing bernomor x",
+        "texConcept": "Mesin Turing $H$, $G$, dan $M_x$",
+        "formula": "G(x) \\text{ berhenti} \\iff H \\text{ melapor } M_x \\text{ tak berhenti pada } x",
+        "explanation": "Versi mesin Turing dari bukti kedua yang dituturkan naskah."
+      },
+      {
+        "storyElement": "Dua jalan setapak ke Gunung Jantan",
+        "texConcept": "Dua bukti dengan inti diagonal yang sama",
+        "explanation": "Bukti pertama meminjam diagonal dari teorema sebelumnya; bukti kedua menjalankannya sendiri."
+      },
+      {
+        "storyElement": "Tetawak satu jam sebelum feri terakhir; \"belum rebah\", bukan \"tak akan rebah\"",
+        "texConcept": "Pertanyaan berbatas waktu",
+        "formula": "(\\exists s < t)\\; T(e, x, s)",
+        "explanation": "Pengayaan: berhenti dalam batas tertentu selalu bisa diperiksa, tetapi itu pertanyaan yang berbeda dari $h$."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Gogo si Gonggong dan Tok Tilik",
+    "subtitle": "Dongeng ceria tentang siput gonggong kecil yang suka bertanya, belangkas tua yang mengaku bisa menilik setiap putaran, dan seekor ketam bandel yang selalu berbuat kebalikan dari tilikan",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pesta Putar di Pantai",
+        "text": "Di bawah pelantar kayu, di pantai pasir yang bersih, anak-anak hewan laut sedang berpesta. Mereka berpesta putar-putaran! Gogo, siput gonggong kecil bercangkang runcing, berputar di atas ujung cangkangnya. Wus, wus, wus! Bintang Laut berputar seperti kincir. Si Ketam Bangkang berputar sambil mengangkat dua capitnya tinggi-tinggi. Ada yang berhenti cepat, ada yang berputar lama sekali. \"Siapa yang berhenti duluan, ya?\" tanya Gogo.",
+        "image": "/images/masalah-penghentian/fabel-1.webp",
+        "parentTip": "Berputar lalu berhenti mirip sebuah pekerjaan yang dimulai lalu selesai. Ajak anak memutar koin atau tutup botol, lalu tebak bersama: berapa lama sampai berhenti?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tok Tilik Datang",
+        "text": "Datanglah Tok Belangkas yang sudah sangat tua. Cangkangnya lebar seperti topi, ekornya panjang seperti tongkat. Semua menyebutnya Tok Tilik, karena katanya ia bisa menilik apa saja. \"Bintang Laut akan berhenti sebelum ombak ketiga,\" katanya. Benar! \"Gogo akan berhenti ketika matahari menyentuh tiang pelantar.\" Benar lagi! Semua bersorak. Gogo memandangi Tok Tilik lama sekali. \"Tok, benarkah Tok bisa menilik semua putaran? Semua-muanya?\"",
+        "image": "/images/masalah-penghentian/fabel-2.webp",
+        "parentTip": "Menebak satu atau dua putaran memang bisa. Pertanyaan Gogo lebih besar: bisakah satu penebak selalu benar tentang semua putaran? Biarkan anak menebak, lalu lihat apakah tebakannya benar."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Ketam Bangkang",
+        "text": "Si Ketam Bangkang menyeringai. Ia memang suka membantah. \"Tok, tilik aku!\" serunya. \"Tapi aku punya aturan. Kalau Tok bilang aku akan berhenti, aku berputar terus. Kalau Tok bilang aku berputar terus, aku langsung berhenti!\" Anak-anak hewan terkikik. Tok Tilik mengerutkan alisnya yang berlumut. Ia membuka mulut, lalu menutupnya lagi.",
+        "image": "/images/masalah-penghentian/fabel-3.webp",
+        "parentTip": "Si Ketam Bangkang selalu berbuat kebalikan dari tebakan tentang dirinya. Mainkan bersama anak: kamu menebak \"duduk\" atau \"berdiri\", lalu anak sengaja berbuat sebaliknya. Bisakah tebakanmu benar?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tok Tilik Bingung",
+        "text": "\"Kau akan berhenti,\" kata Tok Tilik akhirnya. Wus, wus, wus! Si Ketam Bangkang berputar terus, tak mau berhenti. \"Baiklah, kau akan berputar terus,\" kata Tok Tilik. Plok! Si Ketam Bangkang langsung berhenti dan tertawa terpingkal-pingkal. Gogo berpikir keras. \"Tok tidak salah karena Tok kurang pintar,\" katanya pelan. \"Tok salah karena Bangkang mendengar tilikan Tok, lalu berbuat sebaliknya.\"",
+        "image": "/images/masalah-penghentian/fabel-4.webp",
+        "parentTip": "Inilah inti gagasannya: penebak mana pun akan salah tentang seseorang yang mendengar tebakannya lalu sengaja melawannya. Tanyakan kepada anak: apa pun yang dikatakan Tok Tilik, bisakah ia benar?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kita Tonton Saja",
+        "text": "Tok Tilik tertawa, cangkangnya bergoyang. \"Gogo benar. Tak ada yang bisa menilik semua putaran. Ada putaran yang hanya bisa kita tonton.\" Maka malam itu tak ada lagi tilik-tilikan. Mereka berputar bersama di bawah bulan, dan setiap kali ada yang berhenti, semua bersorak. Yang masih berputar? Mereka tonton dengan sabar, sampai ombak membawa mereka pulang.",
+        "image": "/images/masalah-penghentian/fabel-5.webp",
+        "parentTip": "Tidak tahu bukan berarti kalah. Ajari anak bahwa ada hal yang bisa kita tunggu dan saksikan, walaupun tak bisa kita tebak lebih dulu."
+      }
+    ],
+    "moral": "Ada putaran yang bisa ditebak, dan ada putaran yang hanya bisa ditonton. Tak ada penilik yang benar tentang semua hal, apalagi tentang seseorang yang mendengar tilikannya lalu sengaja berbuat sebaliknya. Kalau tak bisa ditebak, tontonlah dengan sabar dan bersoraklah bersama."
+  },
+  "poem": {
+    "title": "Syair Gasing di Pelantar",
+    "subtitle": "Sepuluh bait syair Melayu tentang gasing yang tak bisa ditilik rebahnya, gelanggang yang memutar semua pita, penilik yang dipesan panitia, gelanggang yang tak pernah macet, dan gasing degil yang diberi nomornya sendiri, dari Tanjung Balai Karimun",
+    "image": "/images/masalah-penghentian/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di pelantar kayu gasing dilepas,",
+          "berdesing laju di atas papan lepas,",
+          "juri berjongkok menahan napas,",
+          "yang rebah tahu, yang lain tak jelas."
+        ]
+      },
+      {
+        "lines": [
+          "Gasing bersandi berinti kuningan,",
+          "pita berlubang dibaca perlahan,",
+          "bila perintah sampai ke penghabisan,",
+          "rebahlah ia, keping hasil dijatuhkan."
+        ]
+      },
+      {
+        "lines": [
+          "Gelanggang Besar memutar semua,",
+          "pita bernomor berapa saja,",
+          "bila gasingnya rebah, ia pun serupa,",
+          "bila berputar, berputar juga."
+        ]
+      },
+      {
+        "lines": [
+          "Datanglah panitia membawa pesan,",
+          "minta penilik berlampu dua di depan,",
+          "emas bila kelak rebah di papan,",
+          "nila bila berputar tanpa penghabisan."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga malam rancangan dicoba,",
+          "satu ditambal, satu terbuka,",
+          "menunggu hanya menjawab \"ya\",",
+          "\"tidak\" tak pernah datang juga."
+        ]
+      },
+      {
+        "lines": [
+          "Andaikan penilik sungguh ada,",
+          "wesel dipasang di pintu muka,",
+          "nila ke keping kosong segera,",
+          "emas ke gelanggang yang pasti reda."
+        ]
+      },
+      {
+        "lines": [
+          "Gelanggang Pasti tak pernah macet,",
+          "meniru tiap gasing yang selalu rebah selamat,",
+          "tetapi tambah satu takik pun dibuat,",
+          "diagonal dibalik, gelanggang pun tersekat."
+        ]
+      },
+      {
+        "lines": [
+          "Budak merakit gasing yang degil,",
+          "didengarnya tilikan lalu dibalik hasil,",
+          "nila ia rebah, emas ia terus berpusing,",
+          "dililit nomor sendiri, jadilah ia mustahil."
+        ]
+      },
+      {
+        "lines": [
+          "Rebah sebab dikata tak rebah,",
+          "berputar sebab dikata rebah,",
+          "tak ada jalan ketiga yang sah,",
+          "penilik itulah andaian yang salah."
+        ]
+      },
+      {
+        "lines": [
+          "Tetawak dipukul sebelum feri berangkat,",
+          "\"belum rebah\" saja yang boleh dicatat,",
+          "jawaban ada bagi setiap gasing di tempat,",
+          "yang tiada hanyalah penilik serba tepat."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk syair Melayu yang hidup di Kepulauan Riau: bait empat baris yang berima sama, dibacakan dengan lagu yang tenang seperti orang bercerita. Rimanya dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: gasing yang rebah atau berputar selamanya, $\\mathrm{Un}(e, x)\\downarrow$ atau $\\mathrm{Un}(e, x)\\uparrow$; gasing sandi sebagai perhitungan berindeks $e$; Gelanggang Besar sebagai fungsi universal $\\mathrm{Un}$; Penilik sebagai fungsi berhenti $h$; kegagalan rancangan karena menunggu hanya menjawab ya; bukti pertama dengan $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$ dan wesel dua jalurnya; kontradiksi dengan teorema tiada fungsi terhitung universal lewat $d(x) = \\mathrm{Un}'(x, x) + 1$; bukti kedua dengan $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ yang diberi indeksnya sendiri; dua kasus yang sama-sama mustahil; dan penutup tentang batas waktu, yang menjawab pertanyaan berbatas, bukan masalah penghentian."
+  },
+  "verse": {
+    "surahTitle": "Gasing yang Tak Ditilik",
+    "subtitle": "Sembilan ayat alegoris tentang putaran yang berakhir atau tidak, pita bernomor, penilik yang mustahil, gelanggang yang tak pernah macet, dan pembangkang yang diberi nomornya sendiri",
+    "invocation": "Dengan kesabaran juri yang berjongkok di tepi gelanggang tanpa berlagak tahu, dan kejujuran akal yang berani berkata: alat ini tak boleh ada.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah gasing yang dilepas dari tali. Bila ia rebah, engkau mengetahuinya seketika. Bila ia masih berputar, penantianmu tidak mengajarkan apa pun tentang putaran berikutnya.",
+        "gloss": "$\\mathrm{Un}(e, x)\\downarrow$ bisa disaksikan; $\\mathrm{Un}(e, x)\\uparrow$ tak pernah bisa disaksikan dengan menunggu."
+      },
+      {
+        "number": 2,
+        "text": "Setiap pita diberi nomor, dan satu gelanggang memutar semua nomor. Apa yang dikerjakan gasing, dikerjakan pula oleh gelanggang, sampai kepada diamnya yang tak berujung.",
+        "gloss": "$\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$ meniru setiap fungsi terhitung parsial, termasuk di mana ia tak terdefinisi."
+      },
+      {
+        "number": 3,
+        "text": "Lalu datanglah orang yang meminta penilik: satu kotak yang menyalakan emas bagi yang kelak rebah dan nila bagi yang berputar selamanya. Permintaannya jelas, dan jawabannya ada bagi setiap gasing.",
+        "gloss": "$h(e, x) = 1$ bila $\\mathrm{Un}(e, x)\\downarrow$ dan $0$ bila tidak; $h$ total dan sah."
+      },
+      {
+        "number": 4,
+        "text": "Ketahuilah, yang ada belum tentu dapat dihitung. Jawaban bagi setiap gasing telah tertentu, tetapi tak ada satu tangan pun yang menuliskan semuanya dengan satu cara.",
+        "gloss": "Teorema: $h$ tidak terhitung."
+      },
+      {
+        "number": 5,
+        "text": "Andaikan penilik itu ada. Maka dapat dibangun gelanggang yang selalu menjatuhkan keping: bertanya dulu, lalu memutar hanya yang dijamin rebah.",
+        "gloss": "$\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$ dengan $g(0, e, x) \\simeq 0$ dan $g(y+1, e, x) \\simeq \\mathrm{Un}(e, x)$."
+      },
+      {
+        "number": 6,
+        "text": "Tetapi telah diterangkan sebelumnya: gelanggang yang tak pernah macet dan meniru semua yang selalu rebah akan dibantah oleh gasing yang menambah satu takik pada dirinya.",
+        "gloss": "Tiada fungsi terhitung universal: $d(x) = \\mathrm{Un}'(x, x) + 1$."
+      },
+      {
+        "number": 7,
+        "text": "Dan seorang anak merakit gasing yang degil, yang mendengar tilikan tentang putaran di diagonal lalu berbuat sebaliknya: rebah bila dikata berputar, berputar bila dikata rebah.",
+        "gloss": "$g(x) \\simeq \\mu y\\,(h(x, x) = 0)$: $g(x) = 0$ bila $h(x, x) = 0$, tak terdefinisi bila tidak."
+      },
+      {
+        "number": 8,
+        "text": "Berilah ia tali sepanjang namanya sendiri. Bila ia rebah, ia telah dikata tak rebah; bila ia berputar, ia telah dikata rebah. Maka runtuhlah penilik, bukan gasing itu.",
+        "gloss": "$g(e)\\downarrow \\iff h(e, e) = 0 \\iff \\mathrm{Un}(e, e)\\uparrow \\iff g(e)\\uparrow$; jadi $h$ tidak terhitung."
+      },
+      {
+        "number": 9,
+        "text": "Maka pukullah tetawak sebelum feri berangkat, dan catatlah yang belum rebah sebagai yang belum. Batas itu adil, tetapi ia bukan tilikan; ia hanya pertanyaan yang lebih kecil.",
+        "gloss": "Pertanyaan berbatas \"berhenti sebelum $t$ langkah?\" terputuskan, tetapi berbeda dari $h$."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati yang lahir dari sebuah bukti. Kita biasa mengira bahwa setiap pertanyaan yang jelas, yang jawabannya selalu ya atau tidak, pasti bisa dijawab oleh cara yang cukup cerdik. Masalah penghentian berkata lain, dan berkata dua kali: sekali lewat gelanggang yang tak pernah macet, sekali lewat gasing yang membangkang. Jawabannya ada bagi setiap gasing, tetapi tak ada satu cara mekanis yang menemukan semuanya. Kesadaran ini tidak menghentikan pekerjaan. Kita masih menebak satu per satu, menunggu dengan sabar, dan memasang batas yang adil. Yang berubah hanyalah kita berhenti berpura-pura punya penilik."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Satu Alat Menilik Semua Perhitungan?",
+    "setting": "Di pelantar kayu Tanjung Balai Karimun pada malam menjelang tujuh belasan, di depan kolong rumah panggung tempat bubutan gasing berhenti berbunyi, dengan lampu-lampu galangan berkelip di seberang teluk dan sebuah gasing sandi kecil yang masih berdesing di atas papan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah gasing yang masih berputar di papan itu. Andaikan engkau juri gasing uri dan ingin tahu apakah ia kelak rebah. Bila engkau menunggu, jawaban apa yang bisa engkau peroleh?",
+        "choices": [
+          {
+            "label": "Bila ia rebah, aku tahu jawabannya ya. Selama ia masih berputar, aku belum tahu apa-apa.",
+            "nextId": "t2",
+            "insight": "Tepat. Menunggu bisa membuktikan \"ya, berhenti\", tetapi tak pernah membuktikan \"tidak akan berhenti\". Ketimpangan ini muncul lagi untuk perhitungan."
+          },
+          {
+            "label": "Bila aku menunggu cukup lama, aku pasti tahu.",
+            "nextId": "t2",
+            "insight": "Berapa lama yang cukup? Gasing yang belum rebah setelah seribu putaran masih bisa rebah pada putaran keseribu satu. Menunggu hanya bisa menjawab ya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang ganti gasing dengan perhitungan. Kita punya fungsi universal $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$. Kapan $\\mathrm{Un}(e, x)$ terdefinisi?",
+        "choices": [
+          {
+            "label": "Tepat ketika perhitungan fungsi bersandi $e$ pada masukan $x$ menghasilkan nilai.",
+            "nextId": "t3",
+            "insight": "Benar. Bila perhitungan itu selesai, ada rekaman $s$ dengan $T(e, x, s)$ dan pencarian menemukannya. Bila tidak, pencarian berjalan selamanya."
+          },
+          {
+            "label": "Selalu, karena $\\mathrm{Un}$ adalah fungsi universal.",
+            "nextId": "t3",
+            "insight": "Universal tidak berarti total. $\\mathrm{Un}$ meniru setiap fungsi terhitung parsial, termasuk ketidakterdefinisiannya. Ia terdefinisi tepat ketika perhitungan bersandi $e$ pada $x$ menghasilkan nilai."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Definisikan $h(e, x) = 1$ bila $\\mathrm{Un}(e, x)$ terdefinisi, dan $0$ bila tidak. Apakah $h$ benar-benar sebuah fungsi, dengan nilai di setiap pasangan?",
+        "choices": [
+          {
+            "label": "Ya. Setiap $\\mathrm{Un}(e, x)$ terdefinisi atau tidak, jadi $h(e, x)$ selalu $1$ atau $0$.",
+            "nextId": "t4",
+            "insight": "Tepat. $h$ adalah fungsi total yang sah. Pertanyaannya bukan apakah $h$ ada, melainkan apakah $h$ terhitung."
+          },
+          {
+            "label": "Tidak, karena untuk perhitungan yang tak berhenti kita tak pernah tahu nilainya.",
+            "nextId": "t4",
+            "insight": "Tidak tahu bukan berarti tidak ada. Perhitungan itu memang tak berhenti, jadi $h(e, x) = 0$. Yang kita ragukan adalah apakah ada prosedur terhitung yang menemukan nilai itu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Andaikan $h$ terhitung. Bagaimana engkau bisa memakai $h$ untuk membuat versi $\\mathrm{Un}$ yang tak pernah macet?",
+        "choices": [
+          {
+            "label": "Tanya $h(e, x)$ dulu. Bila $1$, hitung $\\mathrm{Un}(e, x)$; bila $0$, berikan $0$.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah $\\mathrm{Un}'(e, x)$. Ia total, karena $\\mathrm{Un}$ hanya dihitung ketika $h$ menjamin nilainya ada."
+          },
+          {
+            "label": "Hitung $h(e, x) \\cdot \\mathrm{Un}(e, x)$.",
+            "nextId": "t5",
+            "insight": "Perkalian memaksa $\\mathrm{Un}(e, x)$ dihitung walaupun $h(e, x) = 0$, dan bila $\\mathrm{Un}(e, x)\\uparrow$, hasilnya ikut tak terdefinisi. Yang kita butuhkan adalah percabangan: tanya $h$ dulu, baru hitung $\\mathrm{Un}$ bila aman."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah merakit percabangan itu dengan rekursi primitif: $g(0, e, x) \\simeq 0$, $g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)$, lalu $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$. Fungsi total apa yang ditiru $\\mathrm{Un}'$?",
+        "choices": [
+          {
+            "label": "Setiap fungsi terhitung yang total: bila $f(x) \\simeq \\mathrm{Un}(e, x)$ dan $f$ total, maka $\\mathrm{Un}'(e, x) = f(x)$ untuk setiap $x$.",
+            "nextId": "t6",
+            "insight": "Tepat. $\\mathrm{Un}'$ sama dengan $\\mathrm{Un}$ di mana pun $\\mathrm{Un}$ terdefinisi, jadi ia universal bagi fungsi terhitung parsial yang kebetulan total."
+          },
+          {
+            "label": "Hanya fungsi yang nilainya selalu $0$.",
+            "nextId": "t6",
+            "insight": "$\\mathrm{Un}'$ bernilai $0$ hanya ketika $h(e, x) = 0$. Untuk $e$ yang merupakan indeks sebuah fungsi total, $h(e, x)$ selalu $1$, dan $\\mathrm{Un}'(e, x)$ sama dengan nilai fungsi itu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bagian sebelumnya membuktikan sesuatu tentang fungsi terhitung yang total dan universal bagi semua fungsi terhitung total. Apa itu, dan apa artinya bagi $h$?",
+        "choices": [
+          {
+            "label": "Fungsi seperti itu tidak ada, karena $d(x) = \\mathrm{Un}'(x, x) + 1$ berbeda dari setiap barisnya. Jadi $h$ tidak terhitung.",
+            "nextId": "t7",
+            "insight": "Benar. Itulah bukti pertama: $h$ terhitung memberi $\\mathrm{Un}'$, dan $\\mathrm{Un}'$ bertentangan dengan teorema tiada fungsi terhitung universal."
+          },
+          {
+            "label": "Fungsi seperti itu ada, yaitu $\\mathrm{Un}$ sendiri.",
+            "nextId": "t7",
+            "insight": "$\\mathrm{Un}$ memang universal, tetapi tidak total. Teorema tiada fungsi universal berkata tak ada fungsi yang total, terhitung, dan universal bagi fungsi terhitung total. $\\mathrm{Un}'$ akan menjadi fungsi seperti itu, jadi $h$ tidak terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mari kita tempuh jalan yang lebih lurus. Andaikan lagi $h$ terhitung, dan definisikan $g(x) = 0$ bila $h(x, x) = 0$, tak terdefinisi bila tidak. Apa yang dikerjakan $g$?",
+        "choices": [
+          {
+            "label": "Ia bertanya kepada $h$ tentang perhitungan bernomor $x$ pada masukan $x$, lalu berbuat sebaliknya.",
+            "nextId": "t8",
+            "insight": "Tepat. Bila $h$ berkata perhitungan itu tak berhenti, $g$ berhenti dengan nilai $0$. Bila $h$ berkata berhenti, $g$ tak berhenti."
+          },
+          {
+            "label": "Ia menyalin $h(x, x)$.",
+            "nextId": "t8",
+            "insight": "Bukan menyalin, melainkan membalik status penghentiannya: $g(x)\\downarrow$ tepat ketika $h(x, x) = 0$, yaitu tepat ketika $\\mathrm{Un}(x, x)\\uparrow$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa $g$ terhitung parsial? Naskah menulis $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$. Bagaimana pencarian ini berjalan?",
+        "choices": [
+          {
+            "label": "Syaratnya tidak bergantung pada $y$. Bila benar, ia benar di $y = 0$; bila salah, pencarian tak pernah selesai.",
+            "nextId": "t9",
+            "insight": "Benar. Jadi $g(x) = 0$ bila $h(x, x) = 0$, dan $g(x)\\uparrow$ bila $h(x, x) = 1$. Pencarian tanpa batas atas relasi terhitung memberi fungsi terhitung parsial."
+          },
+          {
+            "label": "Ia mencari $y$ terbesar yang membuat $h(x, x) = 0$.",
+            "nextId": "t9",
+            "insight": "$\\mu$ selalu mencari yang terkecil. Karena syaratnya tak bergantung pada $y$, yang terkecil adalah $0$ bila syaratnya benar, dan tak ada sama sekali bila salah."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Karena $g$ terhitung parsial, ada $e$ dengan $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Misalkan $g(e)$ terdefinisi. Apa akibatnya?",
+        "choices": [
+          {
+            "label": "$h(e, e) = 0$, jadi $\\mathrm{Un}(e, e)\\uparrow$, jadi $g(e)\\uparrow$. Kontradiksi.",
+            "nextId": "t10",
+            "insight": "Tepat. $g$ hanya terdefinisi ketika $h$ melapor tak berhenti, dan laporan itu, tentang $g$ sendiri, berkata $g(e)$ tak terdefinisi."
+          },
+          {
+            "label": "Tidak ada masalah; $g(e) = 0$.",
+            "nextId": "t10",
+            "insight": "Ikuti rantainya: $g(e) = 0$ hanya bila $h(e, e) = 0$, yang berarti $\\mathrm{Un}(e, e)\\uparrow$. Karena $g(x) \\simeq \\mathrm{Un}(e, x)$, $g(e)\\uparrow$. Itu bertentangan dengan andaian."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan bila $g(e)$ tak terdefinisi?",
+        "choices": [
+          {
+            "label": "Maka $h(e, e) \\neq 0$, jadi $h(e, e) = 1$, jadi $\\mathrm{Un}(e, e)\\downarrow$, jadi $g(e)\\downarrow$. Kontradiksi lagi.",
+            "nextId": "t11",
+            "insight": "Benar. Kedua kemungkinan mustahil, padahal salah satunya pasti terjadi. Satu-satunya andaian dalam rakitan ini adalah bahwa $h$ terhitung, jadi andaian itulah yang salah."
+          },
+          {
+            "label": "Maka $g$ bukan fungsi terhitung parsial.",
+            "nextId": "t11",
+            "insight": "$g$ terhitung parsial asal $h$ terhitung, karena ia dirakit dengan $\\mu$ dari $h$. Yang runtuh bukan cara merakit $g$, melainkan andaian bahwa $h$ terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: \"Kalau begitu, kita tak pernah bisa tahu apakah program apa pun berhenti.\" Setujukah engkau?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk banyak program tertentu kita bisa tahu. Yang mustahil adalah satu prosedur terhitung yang benar untuk semua pasangan $(e, x)$.",
+            "nextId": "t12",
+            "insight": "Tepat. Program yang menghitung $x + 1$ selalu berhenti; program yang mencari $\\mu y\\,(y \\neq y)$ tak pernah berhenti. Teorema ini menolak keseragaman, bukan setiap pengetahuan."
+          },
+          {
+            "label": "Setuju, teorema ini berkata semua pertanyaan penghentian tak terjawab.",
+            "nextId": "t12",
+            "insight": "Itu membaca teorema terlalu jauh. Ia hanya berkata fungsi $h$ untuk semua pasangan tidak terhitung. Untuk pasangan tertentu, jawabannya ada dan sering bisa dibuktikan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang dua bukti untuk satu teorema. Fungsi $h(e, x)$, yang bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Jalan pertama: $h$ yang terhitung akan memberi $\\mathrm{Un}'$ yang total dan universal bagi fungsi terhitung total, padahal fungsi seperti itu sudah dibantah. Jalan kedua: $h$ yang terhitung akan memberi $g$ yang, pada indeksnya sendiri, terdefinisi jika dan hanya jika tak terdefinisi. Di bagian berikutnya kita akan membandingkan semua ini dengan Paradoks Russell, dan melihat mengapa di sini tak ada paradoks, hanya batas tentang apa yang bisa dihitung."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Zahra · Bengkel Rekursif Karimun",
+    "authorHandle": "@zahra_gasingsandi",
+    "authorBio": "Mantan juru las galangan, kini merakit gasing berpita sandi di bekas gudang galangan, Tanjung Balai Karimun. Cucu tukang gasing. Kadang menang uri.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Panitia tujuh belasan pesan alat ke bengkelku: masukkan pita sandi + panjang tali, alat itu nyalakan lampu EMAS kalau gasingnya kelak rebah, NILA kalau berputar selamanya. Namanya Penilik. Tiga malam aku coba. Lalu aku buktikan alat itu MUSTAHIL. Dua kali. Utas tentang MASALAH PENGHENTIAN:",
+        "likes": "1,6 rb",
+        "reposts": "472"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di bengkel ada Gelanggang Besar: masukkan pita nomor e, tali x, ia berbuat PERSIS seperti gasing e pada tali x. Rebah kalau gasingnya rebah, berputar terus kalau gasingnya berputar terus. Di kuliah namanya fungsi universal Un(e, x).",
+        "formula": "\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "likes": "604",
+        "reposts": "121"
+      },
+      {
+        "index": 3,
+        "text": "2/ Penilik = fungsi h(e, x): 1 kalau Un(e, x) terdefinisi, 0 kalau tidak. Catat: h ITU ADA. Setiap gasing memang rebah atau tidak. Pertanyaannya cuma: bisa DIHITUNG nggak?",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\mathrm{Un}(e, x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "likes": "731",
+        "reposts": "164",
+        "reply": {
+          "handle": "@tokleman_gasing",
+          "displayName": "Tok Leman (akun dibuatkan cucu)",
+          "time": "5 jam lalu",
+          "text": "Empat puluh tahun jadi juri uri. Yang rebah aku tahu. Yang belum, aku tunggu. Tak pernah aku berlagak tahu."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ BUKTI 1. Kalau Penilik ada, aku bisa rakit Gelanggang Pasti: tanya Penilik dulu. Nila → langsung keluar keping kosong (0). Emas → putar di Gelanggang Besar, pasti rebah. Hasilnya: gelanggang yang TAK PERNAH MACET dan meniru semua gasing yang selalu rebah.",
+        "formula": "\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x),\\quad g(0, e, x) \\simeq 0,\\quad g(y+1, e, x) \\simeq \\mathrm{Un}(e, x)",
+        "likes": "889",
+        "reposts": "203",
+        "reply": {
+          "handle": "@amin_degil",
+          "displayName": "Amin",
+          "time": "5 jam lalu",
+          "text": "kenapa nggak diputar semua terus dikali lampunya kak",
+          "nestedReply": {
+            "handle": "@zahra_gasingsandi",
+            "displayName": "Zahra · Bengkel Rekursif Karimun",
+            "time": "5 jam lalu",
+            "text": "Karena gasing yang nggak pernah rebah nggak pernah kasih keping buat dikali, Min. Makanya pakai wesel."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Masalahnya, gelanggang kayak gitu sudah TERBUKTI mustahil (bagian sebelumnya di bab ini). Bikin gasing yang bertanya ke gelanggang tentang gasing nomor x pada tali x, lalu tambah 1 takik. Dia selalu rebah, jadi punya nomor k. Di tali k: keping = keping + 1. Bum.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1",
+        "likes": "802",
+        "reposts": "187"
+      },
+      {
+        "index": 6,
+        "text": "5/ BUKTI 2 dirakit keponakanku (9 th) karena kesal Tok selalu benar nebak. Namanya SI DEGIL. Dikasih tali x, dia tanya Penilik soal gasing x di tali x. Nila → dia rebah. Emas → dia berputar terus. Pitanya cuma satu perintah: cari kartu yang bikin lampu nila.",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)",
+        "likes": "1,3 rb",
+        "reposts": "356"
+      },
+      {
+        "index": 7,
+        "text": "6/ Si Degil punya nomor pita, e. Lalu dia nanya: \"kalau Si Degil dililit tali sepanjang nomornya sendiri?\" Kalau rebah → Penilik bilang nila → artinya dia nggak rebah. Kalau berputar terus → Penilik bilang emas → artinya dia rebah. Dua-duanya mustahil. Yang salah: andaian Penilik ada.",
+        "formula": "g(e)\\downarrow \\iff h(e, e) = 0 \\iff g(e)\\uparrow",
+        "likes": "1,8 rb",
+        "reposts": "511",
+        "reply": {
+          "handle": "@rusli_panitia17",
+          "displayName": "Encik Rusli",
+          "time": "4 jam lalu",
+          "text": "Saya minta jalur lurus, dapatnya dari budak sembilan tahun. Terima kasih, Dik. Alat itu saya coret dari anggaran."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Jangan salah baca: ini BUKAN \"kita tak pernah tahu program berhenti atau nggak\". Banyak yang bisa ditebak. Yang mustahil cuma SATU alat untuk SEMUA pita. Solusi lomba: tetawak sejam sebelum feri terakhir, yang masih berputar dicatat \"belum rebah\". Bagian berikutnya: kenapa ini mirip Paradoks Russell tapi bukan paradoks.",
+        "likes": "1,1 rb",
+        "reposts": "298"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pelantar gasing di Tanjung Balai Karimun.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Juri tahu gasing rebah sesudah ia rebah; tak ada juri yang tahu gasing tak akan rebah.",
+        "resonance": "Pencarian $\\mu s\\; T(e, x, s)$ menemukan rekaman bila $\\mathrm{Un}(e, x)\\downarrow$, tetapi tak pernah selesai bila $\\mathrm{Un}(e, x)\\uparrow$."
+      },
+      {
+        "number": "02",
+        "text": "Jawaban yang ada belum tentu jawaban yang bisa dihitung.",
+        "resonance": "$h$ adalah fungsi total yang sah, tetapi $h$ tidak terhitung."
+      },
+      {
+        "number": "03",
+        "text": "Gelanggang yang memutar semua gasing harus ikut berputar selamanya bersama yang tak pernah rebah.",
+        "resonance": "$\\mathrm{Un}$ universal karena ia parsial: ia meniru ketidakterdefinisian setiap $\\varphi_e$."
+      },
+      {
+        "number": "04",
+        "text": "Bertanyalah dulu, baru putar; begitulah gelanggang menjadi tak pernah macet, seandainya penilik ada.",
+        "resonance": "$\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$ memanggil $\\mathrm{Un}$ hanya bila $h(e, x) = 1$."
+      },
+      {
+        "number": "05",
+        "text": "Gelanggang yang tak pernah macet selalu bisa dibantah oleh satu takik tambahan.",
+        "resonance": "Tiada fungsi terhitung universal: $d(x) = \\mathrm{Un}'(x, x) + 1$."
+      },
+      {
+        "number": "06",
+        "text": "Penilik paling pandai pun kalah oleh gasing yang mendengar tilikannya lalu berbuat sebaliknya.",
+        "resonance": "$g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ membalik status penghentian di diagonal."
+      },
+      {
+        "number": "07",
+        "text": "Bila sebuah gasing rebah karena dikata tak rebah, yang runtuh adalah penilik, bukan gasingnya.",
+        "resonance": "$g(e)\\downarrow \\iff g(e)\\uparrow$ membantah andaian bahwa $h$ terhitung, bukan keberadaan $g$ sebagai rakitan."
+      },
+      {
+        "number": "08",
+        "text": "Tetawak sebelum feri menjawab pertanyaan yang lebih kecil; ia adil, tetapi ia bukan tilikan.",
+        "resonance": "\"Berhenti sebelum $t$ langkah?\" terputuskan, tetapi berbeda dari $h$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Menunggu Gasing Rebah",
+    "subtitle": "Catatan batin seorang tukang gasing tua pada malam ketika cucunya membuktikan bahwa alat penilik tak bisa ada, di kolong rumah panggung Tanjung Balai Karimun",
+    "paragraphs": [
+      "Kayu ini sudah kering betul, bunyinya nyaring kalau diketuk, paksinya masuk pas, tinggal dikikir sedikit lagi, dan di atas sana Leha masih di gudang dengan papan tulisnya, tiga malam tak tidur, mau membuat kotak yang tahu gasing mana yang tak akan rebah, aku bilang padanya aku empat puluh tahun jadi juri uri dan tak sekali pun aku tahu itu, yang rebah aku tahu, yang belum ya belum, dulu waktu aku muda aku pernah berlagak, kubilang gasing si Daud tak akan rebah sebelum azan, malu aku waktu dia rebah di depan semua orang, sejak itu aku diam saja dan menunggu, menunggu itu juga pekerjaan, orang tak tahu.",
+      "Lalu Leha bilang andaikan kotak itu ada, dan aku pikir ini anak mau ke mana, dan dia gambar gelanggang yang bertanya dulu baru memutar, dan aku ingat cerita bulan lalu, gasing tambah satu, aku sendiri yang usul, tanya gelanggang tentang gasing nomor sekian di tali sekian lalu tambah satu takik, dan dia tertawa sebab gelanggang yang tak pernah macet itu sudah mati di cerita bulan lalu, jadi kotaknya pun mati, begitu katanya, dan aku mengangguk walau separuhnya aku tak paham, yang kupaham cuma ini: kalau kotak itu ada, sesuatu yang lain jadi ada, dan sesuatu yang lain itu tak bisa ada, macam kalau ada jalan ke puncak Jantan yang tak pernah menanjak, pasti ada yang salah di peta.",
+      "Lalu budak kecil itu, Amin, dengan gasing merah nila yang dicatnya sendiri, Si Degil, katanya, nakal betul, dia mau membantah aku, dan entah bagaimana gasing nakal itu yang menamatkan semuanya, rebah karena dikata tak rebah, berputar karena dikata rebah, aku tertawa sampai batuk, sebab itu juga yang kurasakan empat puluh tahun di tepi gelanggang, setiap kali aku mau menebak, ada saja gasing yang membantah, dan sekarang ada buktinya di papan kapur, bukan salah juri, bukan salah gasing, cuma tak ada yang tahu semuanya lebih dulu, dan malam ini masih ada satu gasing berdesing di rak gudang, aku tak tahu kapan ia rebah, dan untuk pertama kalinya aku tak merasa harus tahu."
+    ]
+  },
+  "song": {
+    "title": "Gasing Degil",
+    "artist": "Kumpulan Joget Pelantar Karimun",
+    "album": "Almanak Teori Komputabilitas · Lagu Ketujuh",
+    "tempo": "112 BPM · Irama joget dangkong",
+    "keySignature": "D Minor",
+    "coverImage": "/images/masalah-penghentian/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di pelantar kayu gasing dilepas,",
+          "juri berjongkok menahan napas,",
+          "yang rebah tahu, ditulis segera,",
+          "yang masih berputar, siapa kira?"
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Panitia datang minta penilik,",
+          "lampu emas, lampu nila, berkelip,",
+          "rebah kelak atau berputar abadi,",
+          "satu kotak menjawab semua janji."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gasing degil, gasing degil,",
+          "ditilik rebah, ia tak mau tergelincir,",
+          "ditilik berputar, ia rebah segera,",
+          "tak ada penilik yang benar selamanya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau penilik sungguh tersedia,",
+          "gelanggang pasti dapat dirakitnya,",
+          "tapi tambah satu takik di diagonal,",
+          "gelanggang runtuh, penilik pun tinggal."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Lilit ia dengan nomornya sendiri,", "rebah dan tak rebah, tak bisa dua kali."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tetawak berbunyi, feri berangkat,",
+          "yang belum rebah dicatat tepat,",
+          "jawaban ada di setiap putaran,",
+          "penilik semuanya tinggal angan."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama joget dangkong, tari pergaulan Melayu yang hidup di Kepulauan Riau: biola memimpin melodi, gendang bermain lincah, dan tetawak, gong kecil Melayu, menandai setiap akhir baris. Bait 1 dan 2 dinyanyikan ringan seperti orang bercerita di pelantar. Reff melompat ke nada yang lebih tinggi, dan pada kata \"degil\" biola menggesek naik lalu tiba-tiba turun, membalik arah seperti gasing yang membantah tilikan. Bait 3 memperlambat gendang pada baris \"tambah satu takik\". Bridge hampir tanpa iringan, hanya suara dan satu gesekan biola panjang. Outro dibuka dengan satu pukulan tetawak yang keras, lalu biola memainkan nada yang dibiarkan menggantung, seperti gasing yang masih berdesing ketika lagu sudah selesai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Pelantar, Gelanggang, dan Gasing yang Membangkang",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari pelantar kayu di Tanjung Balai Karimun ke bekas gudang galangan tempat gasing-gasing sandi berputar, lalu merasakan mengapa tak ada satu alat pun yang bisa menilik semua perhitungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Gasing di Atas Papan",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjongkok di pelantar kayu pada senja hari. Air laut berkilau di bawah papan. Di depanmu sebuah gasing berputar, berdesing pelan, paksinya menggores papan dengan halus. Tariklah napas. Tanyakan dalam hati: apakah gasing ini akan rebah? Lalu sadari bahwa selama ia masih berputar, kau tak tahu apa-apa.",
+        "sensoryCue": "Dengarkan desing gasing dan kecipak air di bawah pelantar.",
+        "image": "/images/masalah-penghentian/guided-1.webp",
+        "conceptAnchor": "Perhitungan bisa berhenti, $\\mathrm{Un}(e, x)\\downarrow$, atau tidak, $\\mathrm{Un}(e, x)\\uparrow$; menunggu hanya bisa menjawab ya."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Gelanggang untuk Semua Pita",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke gudang tua di tepi teluk. Di tengahnya ada piring kayu lebar beralas kuningan. Di rak-rak, ratusan pita berlubang tergulung rapi, masing-masing dengan nomornya. Bayangkan kau memasukkan satu pita dan melilitkan tali. Gelanggang itu berputar persis seperti gasing bernomor itu, dan kau tak tahu apakah ia akan berhenti.",
+        "sensoryCue": "Rasakan dinginnya alas kuningan di ujung jarimu dan bau minyak tali di udara.",
+        "conceptAnchor": "$\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$ menjalankan perhitungan bernomor $e$ pada masukan $x$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kotak Berlampu Dua",
+        "durationSeconds": 40,
+        "prompt": "Di meja bengkel ada rancangan sebuah kotak kayu dengan dua lampu: emas dan nila. Bayangkan kotak itu bekerja. Masukkan pita, masukkan tali, dan lampu menyala seketika. Sekarang bayangkan kau memasang wesel kecil di depan gelanggang: nila ke keping kosong, emas ke gelanggang. Rasakan betapa sempurnanya gelanggang baru itu, tak pernah macet. Lalu ingat satu takik tambahan yang membantahnya.",
+        "sensoryCue": "Rasakan kehangatan lampu emas di telapak tanganmu, lalu dinginnya lampu nila.",
+        "conceptAnchor": "Bila $h$ terhitung, $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$ total dan universal bagi fungsi terhitung total, padahal itu mustahil."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Gasing yang Membangkang",
+        "durationSeconds": 45,
+        "prompt": "Sekarang seorang anak memberimu gasing kecil bercat merah dan nila. Gasing ini selalu bertanya kepada kotak berlampu tentang dirinya, lalu berbuat sebaliknya. Lilitkan tali sepanjang nomornya sendiri. Bayangkan ia rebah, lalu ingat bahwa ia hanya rebah bila dikata tak akan rebah. Bayangkan ia berputar selamanya, lalu ingat bahwa ia hanya berputar bila dikata akan rebah. Biarkan kedua gambaran itu saling meniadakan.",
+        "sensoryCue": "Rasakan tali yang menegang di jarimu, lalu kendur ketika gasing lepas.",
+        "conceptAnchor": "$g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ dengan indeks $e$: $g(e)\\downarrow \\iff h(e, e) = 0 \\iff g(e)\\uparrow$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Tetawak dan Gasing yang Masih Berdesing",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah lagi ke pelantar. Di kejauhan, tetawak dipukul di lapangan kampung, dan feri terakhir membunyikan peluitnya. Orang-orang mencatat gasing yang belum rebah sebagai \"belum\". Itu bukan tilikan, hanya batas. Di belakangmu, satu gasing masih berdesing di rak gudang. Tariklah napas panjang dan terimalah: setiap gasing punya jawabannya, tetapi tak ada satu cara pun untuk mengetahui semuanya lebih dulu. Dan itu tidak apa-apa.",
+        "sensoryCue": "Dengarkan gema tetawak yang jauh dan desing kecil dari jendela gudang.",
+        "conceptAnchor": "$h$ tidak terhitung; pertanyaan berbatas \"berhenti sebelum $t$ langkah?\" terputuskan, tetapi berbeda."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang masalah penghentian di bab Teori Komputabilitas: apa yang sebenarnya ditanyakan, kapan $\\mathrm{Un}(e, x)$ terdefinisi, mengapa $h$ ada tetapi tak terhitung, langkah demi langkah dua bukti naskah, rakitan $\\mathrm{Un}'$ dengan rekursi primitif, fungsi $g$ yang membangkang, versi mesin Turing, jebakan-jebakan yang lazim, dan hubungannya dengan bab Fungsi Rekursif serta Paradoks Russell.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang ditanyakan masalah penghentian di bagian ini?",
+        "answer": "Diberi indeks $e$ dan masukan $x$, apakah $\\mathrm{Un}(e, x)$ terdefinisi, yaitu apakah perhitungan fungsi yang disandikan oleh $e$ menghasilkan nilai untuk masukan $x$? Yang diminta adalah satu prosedur terhitung yang menjawab dengan benar untuk semua $e$ dan semua $x$ sekaligus.",
+        "formula": "(e, x) \\mapsto \\mathrm{Un}(e, x)\\downarrow\\;?"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Bahwa fungsi $h(e, x)$, yang bernilai $1$ bila $\\mathrm{Un}(e, x)$ terdefinisi dan $0$ bila tidak, tidak terhitung. Teorema ini dikenal sebagai ketakterputusan masalah penghentian. Untuk mesin Turing artinya: tak ada prosedur terhitung yang memutuskan apakah sebuah mesin Turing berhenti pada sebuah masukan.",
+        "formula": "h \\text{ tidak terhitung}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa $\\mathrm{Un}(e, x)$ terdefinisi tepat ketika perhitungannya menghasilkan nilai?",
+        "answer": "Karena $\\mathrm{Un}(e, x) \\simeq U(\\mu s\\; T(e, x, s))$, dan $T(e, x, s)$ berlaku tepat ketika $s$ menyandikan rekaman komputasi lengkap fungsi berindeks $e$ pada masukan $x$. Rekaman lengkap hanya ada bila perhitungannya selesai. Bila ada, pencarian $\\mu s$ menemukannya dan $U$ membaca hasilnya; bila tidak, pencarian tak pernah selesai.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\exists s\\; T(e, x, s)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kalau $h$ tidak terhitung, apakah $h$ itu benar-benar ada?",
+        "answer": "Ya. Untuk setiap $e$ dan $x$, $\\mathrm{Un}(e, x)$ terdefinisi atau tidak, jadi $h(e, x)$ punya tepat satu nilai, $0$ atau $1$. $h$ adalah fungsi total yang sah dari $\\mathbb{N}^2$ ke $\\{0, 1\\}$. Teorema hanya berkata bahwa tidak ada prosedur terhitung yang menghitungnya.",
+        "formula": "h \\colon \\mathbb{N}^2 \\to \\{0, 1\\}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\downarrow$, $\\uparrow$, dan $\\simeq$?",
+        "answer": "$f(x)\\downarrow$ dibaca \"$f$ terdefinisi di $x$\", artinya $x$ ada di daerah asal $f$. $f(x)\\uparrow$ dibaca \"$f$ tak terdefinisi di $x$\". $f(x) \\simeq g(x)$ berarti keduanya sama-sama tak terdefinisi, atau sama-sama terdefinisi dan nilainya sama. Lambang-lambang ini diperkenalkan di bagian pengantar bab ini.",
+        "formula": "f(x) \\simeq g(x)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan $\\mathrm{Un}(e, x)$ dengan $\\varphi_e(x)$?",
+        "answer": "Keduanya sama: naskah mendefinisikan $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$, fungsi terhitung parsial unary ke-$e$. Jadi $h(e, x) = 1$ tepat ketika $\\varphi_e(x)\\downarrow$. Bab Fungsi Rekursif menulis fungsi berhenti dengan $\\varphi_e$; bagian ini menulisnya dengan $\\mathrm{Un}$.",
+        "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$?",
+        "answer": "Hitung dulu $h(e, x)$, yang menurut andaian terhitung dan bernilai $0$ atau $1$. Lalu masukkan nilai itu sebagai argumen pertama $g$. Karena $g(0, e, x) \\simeq 0$ dan $g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)$, hasilnya $0$ bila $h(e, x) = 0$ dan $\\mathrm{Un}(e, x)$ bila $h(e, x) = 1$.",
+        "formula": "g(0, e, x) \\simeq 0, \\quad g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mu y\\,(h(x, x) = 0)$ bisa bernilai, padahal syaratnya tidak menyebut $y$?",
+        "answer": "$\\mu y\\, R(x, y)$ adalah $y$ terkecil yang membuat $R(x, y)$ benar, atau tak terdefinisi bila tak ada. Bila syaratnya tidak bergantung pada $y$, hanya ada dua kemungkinan: syarat itu benar untuk semua $y$, sehingga yang terkecil adalah $0$; atau salah untuk semua $y$, sehingga pencarian tak pernah selesai. Jadi $g(x) = 0$ bila $h(x, x) = 0$, dan $g(x)\\uparrow$ bila tidak.",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa huruf $g$ dipakai dua kali?",
+        "answer": "Naskah memakai $g$ untuk dua fungsi yang berbeda di dua bukti yang terpisah. Di bukti pertama, $g(y, e, x)$ adalah fungsi tiga argumen yang didefinisikan dengan rekursi primitif untuk merakit $\\mathrm{Un}'$. Di bukti kedua, $g(x)$ adalah fungsi satu argumen yang membangkang laporan $h$ di diagonal. Jangan dicampur.",
+        "formula": "g(y, e, x) \\quad\\text{dan}\\quad g(x)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak menulis $\\mathrm{Un}'(e, x) = h(e, x) \\cdot \\mathrm{Un}(e, x)$ saja?",
+        "answer": "Catatan di luar naskah: dalam komposisi fungsi parsial, hasilnya tak terdefinisi bila salah satu bahannya tak terdefinisi. Bila $\\mathrm{Un}(e, x)\\uparrow$, perkalian itu ikut tak terdefinisi, walaupun $h(e, x) = 0$. Rakitan $g$ menghindarinya karena cabang $y = 0$ tidak memanggil $\\mathrm{Un}$ sama sekali.",
+        "formula": "h(e, x) \\cdot \\mathrm{Un}(e, x)\\uparrow \\text{ bila } \\mathrm{Un}(e, x)\\uparrow"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti kita tak pernah bisa tahu apakah sebuah program berhenti?",
+        "answer": "Tidak. Untuk banyak pasangan $(e, x)$ tertentu, kita bisa membuktikan apakah perhitungannya berhenti. Misalnya program untuk $x + 1$ selalu berhenti, dan program yang mencari $\\mu y\\,(y \\neq y)$ tak pernah berhenti. Yang mustahil adalah satu prosedur terhitung yang benar untuk semua pasangan sekaligus.",
+        "formula": "\\text{tak ada prosedur seragam untuk semua } (e, x)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah kita bisa menjalankan $\\mathrm{Un}(e, x)$ dan menunggu hasilnya?",
+        "answer": "Menjalankan dan menunggu memang menjawab \"ya\" bila perhitungannya berhenti. Tetapi bila perhitungannya tak berhenti, kita menunggu selamanya tanpa pernah boleh menjawab \"tidak\". Prosedur itu menghitung fungsi parsial, bukan fungsi total $h$. Setiap batas waktu yang dipasang bisa dilampaui oleh perhitungan yang berhenti sesudahnya.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\Rightarrow \\text{kelak terlihat}; \\quad \\mathrm{Un}(e, x)\\uparrow \\Rightarrow \\text{tak pernah terlihat}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Kalau $g(e)$ terdefinisi jika dan hanya jika tak terdefinisi, bukankah $g$ sendiri yang mustahil?",
+        "answer": "Rakitan $g$ sah asal $h$ terhitung: ia hanya pencarian $\\mu$ atas relasi yang dibangun dari $h$. Yang menghasilkan kontradiksi adalah gabungan semua langkah, dan satu-satunya langkah yang berupa andaian adalah \"$h$ terhitung\". Jadi yang disalahkan adalah andaian itu, bukan cara merakit $g$.",
+        "formula": "h \\text{ terhitung} \\implies g \\text{ terhitung parsial} \\implies \\bot"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran Gelanggang Pasti dalam cerita?",
+        "answer": "Gelanggang Pasti adalah $\\mathrm{Un}'$ dari bukti pertama. Pintu depannya bertanya kepada Penilik ($h$): bila lampu nila, ia langsung menjatuhkan keping kosong ($0$); bila lampu emas, ia memutar gasing di Gelanggang Besar ($\\mathrm{Un}$). Wesel dua jalurnya adalah rakitan $g(h(e, x), e, x)$, dan Gasing Tambah Satu yang membantahnya adalah $d(x) = \\mathrm{Un}'(x, x) + 1$.",
+        "formula": "\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa peran Si Degil dan pertanyaan Amin?",
+        "answer": "Si Degil adalah fungsi $g$ dari bukti kedua: ia bertanya kepada Penilik tentang gasing nomor $x$ pada tali $x$, lalu berbuat sebaliknya. Pitanya yang hanya berisi satu pencarian adalah $\\mu y\\,(h(x, x) = 0)$, nomor pitanya adalah indeks $e$, dan pertanyaan Amin tentang tali sepanjang nomornya sendiri adalah pertanyaan apakah $g(e)$ terdefinisi.",
+        "formula": "g(e)\\downarrow\\;?"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa beda kedua bukti?",
+        "answer": "Bukti pertama meminjam diagonalisasi dari teorema tiada fungsi terhitung universal: dari $h$ ia membangun $\\mathrm{Un}'$ yang total dan universal bagi fungsi terhitung total, lalu teorema itu membantahnya dengan $d(x) = \\mathrm{Un}'(x, x) + 1$. Bukti kedua menjalankan diagonalisasi sendiri, langsung pada daftar fungsi terhitung parsial, dengan membalik status penghentian alih-alih menambah satu pada nilai.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1 \\quad\\text{vs}\\quad g(x)\\downarrow \\iff h(x, x) = 0"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana argumen ini dituturkan untuk mesin Turing?",
+        "answer": "Andaikan ada mesin $H$ yang, diberi deskripsi mesin $E$ dan masukan $x$, memutuskan apakah $E$ berhenti pada $x$. Rakit mesin $G$ yang, pada masukan $x$, menjalankan $H$ untuk mesin $M_x$ berindeks $x$ pada masukan $x$, lalu berbuat sebaliknya: berulang tanpa akhir bila $H$ melapor berhenti, berhenti bila $H$ melapor tidak. Pada indeksnya sendiri, $G$ berhenti jika dan hanya jika tidak berhenti. Jadi $H$ tidak ada.",
+        "formula": "G \\text{ berhenti pada indeksnya} \\iff G \\text{ tidak berhenti pada indeksnya}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan masalah penghentian di bab Fungsi Rekursif?",
+        "answer": "Bab Fungsi Rekursif membuktikan versi untuk fungsi rekursif parsial, dengan fungsi pembalik $d$ yang memakai $\\mu x\\,(x \\neq x)$ untuk tak berhenti. Bagian ini bekerja dalam kerangka yang tidak terikat model: yang dipakai hanya $\\mathrm{Un}$ dan teorema-teorema umum tentangnya. Bukti keduanya sejalan dengan bukti di bab itu; bukti pertama, lewat $\\mathrm{Un}'$, adalah sambungan baru dengan teorema tiada fungsi universal.",
+        "formula": "\\varphi_e(x)\\downarrow \\iff \\mathrm{Un}(e, x)\\downarrow"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah ini?",
+        "answer": "Bagian berikutnya membandingkan argumen-argumen ini dengan Paradoks Russell. Di sana, himpunan $\\{x \\mid x \\notin x\\}$ ternyata tidak ada. Di sini, $h$ tetap fungsi yang sah; kesimpulannya hanya bahwa $h$ tidak terhitung. Sesudah itu bab ini membahas himpunan terhitung (terputuskan), himpunan tercacah terhitung, dan ketereduksian.",
+        "formula": "S \\in S \\iff S \\notin S"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama kali membuktikan hasil ini?",
+        "answer": "Catatan sejarah di luar naskah: hasil ini lazim dikaitkan dengan Alan Turing, yang dalam makalahnya tahun 1936 membuktikan bahwa tak ada mesin yang memutuskan perilaku semua mesin lain. Istilah \"halting problem\" sendiri baru populer belakangan. Pada tahun yang sama, Alonzo Church membuktikan hasil ketakterputusan yang sejalan dengan cara lain.",
+        "formula": "h \\text{ tidak terhitung}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang masalah penghentian, bagian dari bab Computability Theory di Open Logic: kalimat pembuka tentang kapan $\\mathrm{Un}(e, x)$ terdefinisi dan ketakterputusan masalah penghentian, teorema bahwa $h$ tidak terhitung, bukti pertama lewat $\\mathrm{Un}'$ dan rekursi primitif, bukti kedua lewat fungsi $g$ yang membangkang, dan penuturan argumennya untuk mesin Turing. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, mengapa rakitan $g$ diperlukan, tabel diagonal, menunggu hanya menjawab ya, perbandingan dua bukti, tautan ke bab Fungsi Rekursif, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Masalah Penghentian",
+        "body": "Menurut cara pembentukannya, fungsi terhitung parsial universal $\\mathrm{Un}(e, x)$ terdefinisi jika dan hanya jika perhitungan fungsi yang disandikan oleh $e$ menghasilkan nilai untuk masukan $x$. Wajar untuk bertanya apakah kita dapat memutuskan apakah hal ini terjadi. Ternyata tidak. Untuk model perhitungan mesin Turing, ini berarti bahwa apakah sebuah mesin Turing tertentu berhenti pada masukan tertentu tidak terputuskan. Karena itu, teorema berikut dikenal sebagai \"ketakterputusan masalah penghentian\". Kami akan memberikan dua bukti di bawah. Bukti pertama melanjutkan benang diskusi sebelumnya, sedangkan bukti kedua lebih langsung.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow \\iff \\text{perhitungan bersandi } e \\text{ pada } x \\text{ menghasilkan nilai}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema: Masalah Penghentian",
+        "body": "Misalkan\n$h(e, x) = 1$ bila $\\mathrm{Un}(e, x)$ terdefinisi, dan $h(e, x) = 0$ bila tidak.\nMaka $h$ tidak terhitung.",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\mathrm{Un}(e, x) \\text{ terdefinisi} \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Pertama (terjemahan naskah)",
+        "body": "Andaikan $h$ terhitung. Kita tunjukkan bahwa ini memungkinkan kita mendefinisikan sebuah fungsi terhitung universal. Definisikan\n$\\mathrm{Un}'(e, x) = \\mathrm{Un}(e, x)$ bila $h(e, x) = 1$, dan $\\mathrm{Un}'(e, x) = 0$ bila tidak.\nSekarang $\\mathrm{Un}'(e, x)$ adalah fungsi total, dan ia terhitung bila $h$ terhitung. Misalnya, kita dapat mendefinisikan $g$ dengan rekursi primitif,\n$g(0, e, x) \\simeq 0$ dan $g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)$;\nmaka $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$.\nKarena $\\mathrm{Un}'(e, x)$ sama dengan $\\mathrm{Un}(e, x)$ di mana pun yang kedua terdefinisi, $\\mathrm{Un}'$ universal bagi fungsi-fungsi terhitung parsial yang kebetulan total. Tetapi ini bertentangan dengan teorema tiada fungsi terhitung universal.",
+        "formula": "\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Kedua (terjemahan naskah)",
+        "body": "Andaikan $h(e, x)$ terhitung. Definisikan fungsi $g$ dengan\n$g(x) = 0$ bila $h(x, x) = 0$, dan $g(x)$ tak terdefinisi bila tidak.\nFungsi $g$ terhitung parsial. Misalnya, kita dapat mendefinisikannya sebagai $\\mu y\\,(h(x, x) = 0)$. Jadi, untuk suatu $e$, $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$. Apakah $g$ terdefinisi di $e$?\nBila ya, maka menurut definisi $g$, $h(e, e) = 0$ ($h$ hanya bisa bernilai $0$ bila ia terdefinisi). Menurut definisi $h$, ini berarti $\\mathrm{Un}(e, e)$ tak terdefinisi. Menurut andaian kita bahwa $g(x) \\simeq \\mathrm{Un}(e, x)$ untuk setiap $x$, kita mendapat bahwa $g(e)$ tak terdefinisi, sebuah kontradiksi.\nSebaliknya, bila $g(e)$ tak terdefinisi, maka $h(e, e) \\neq 0$, sehingga $h(e, e) = 1$. Akibatnya $\\mathrm{Un}(e, e)$ terdefinisi. Tetapi karena $g(x) \\simeq \\mathrm{Un}(e, x)$, $g(e)$ juga akan terdefinisi. Lagi-lagi sebuah kontradiksi.",
+        "formula": "g(e)\\downarrow \\iff h(e, e) = 0 \\iff \\mathrm{Un}(e, e)\\uparrow \\iff g(e)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Versi Mesin Turing",
+        "body": "Kita dapat menuturkan argumen ini dalam bahasa mesin Turing. Andaikan ada mesin Turing $H$ yang menerima sebagai masukan deskripsi sebuah mesin Turing $E$ dan sebuah masukan $x$, lalu memutuskan apakah $E$ berhenti pada masukan $x$ atau tidak. Maka kita bisa membangun mesin Turing lain, $G$, yang menerima satu masukan $x$, menjalankan $H$ untuk memutuskan apakah mesin $M_x$ dengan indeks $x$ berhenti pada masukan $x$, lalu berbuat sebaliknya. Dengan kata lain, bila $H$ melapor bahwa $M_x$ berhenti pada masukan $x$, $G$ masuk ke perulangan tanpa akhir, dan bila $H$ melapor bahwa $M_x$ tidak berhenti pada masukan $x$, $G$ langsung berhenti. Apakah $G$ berhenti pada indeksnya sendiri sebagai masukan? Argumen di atas menunjukkan bahwa ia berhenti jika dan hanya jika ia tidak berhenti, sebuah kontradiksi. Jadi andaian kita bahwa ada mesin Turing $H$ seperti itu pasti salah.",
+        "formula": "G(x) \\text{ berhenti} \\iff H \\text{ melapor } M_x \\text{ tidak berhenti pada } x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\mathrm{Un}(e, x)$ dibaca \"U-en dari $e$ dan $x$\": jalankan fungsi berindeks $e$ pada masukan $x$. $\\mathrm{Un}'$ dibaca \"U-en aksen\", sebuah fungsi baru yang dirakit dari $\\mathrm{Un}$ dan $h$. $f(x)\\downarrow$ dibaca \"$f$ terdefinisi di $x$\" dan $f(x)\\uparrow$ dibaca \"$f$ tak terdefinisi di $x$\". $f(x) \\simeq g(x)$ berarti kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya. $\\mu y\\, R(y)$ dibaca \"$y$ terkecil sehingga $R(y)$\", dan tak terdefinisi bila tak ada $y$ seperti itu. Terakhir, $M_x$ adalah mesin Turing dengan indeks $x$.",
+        "formula": "f(x)\\downarrow, \\quad f(x)\\uparrow, \\quad f(x) \\simeq g(x), \\quad \\mu y\\, R(y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Rakitan g Diperlukan",
+        "body": "Ungkapan $h(e, x) \\cdot \\mathrm{Un}(e, x)$ tampak lebih sederhana, tetapi tidak menghasilkan fungsi total. Dalam komposisi fungsi parsial, hasil terdefinisi hanya bila semua bahan terdefinisi. Bila $\\mathrm{Un}(e, x)\\uparrow$, perkalian itu tak terdefinisi, walaupun $h(e, x) = 0$.\nRekursi primitif memberi percabangan yang aman. $g(0, e, x) \\simeq 0$ tidak menyentuh $\\mathrm{Un}$; $g(y + 1, e, x) \\simeq \\mathrm{Un}(e, x)$ hanya dipakai bila argumen pertamanya positif. Dengan argumen pertama $h(e, x)$, cabang $\\mathrm{Un}$ hanya dimasuki bila $h(e, x) = 1$, yaitu ketika $\\mathrm{Un}(e, x)$ terdefinisi.",
+        "formula": "g(h(e, x), e, x) = \\begin{cases} 0 & h(e, x) = 0 \\\\ \\mathrm{Un}(e, x)\\downarrow & h(e, x) = 1 \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Un′ Bertentangan dengan Teorema Sebelumnya",
+        "body": "Teorema tiada fungsi terhitung universal menyatakan: fungsi apa pun $\\mathrm{Un}'(k, x)$ yang memenuhi \"untuk setiap fungsi terhitung total $f$ ada $k$ dengan $f(x) = \\mathrm{Un}'(k, x)$ untuk setiap $x$\" tidak terhitung. Buktinya diagonalisasi: bila $\\mathrm{Un}'$ total dan terhitung, $d(x) = \\mathrm{Un}'(x, x) + 1$ juga total dan terhitung, jadi $d = \\mathrm{Un}'(k, \\cdot)$ untuk suatu $k$, padahal $d(k) \\neq \\mathrm{Un}'(k, k)$.\n$\\mathrm{Un}'$ dari bukti pertama memenuhi syarat itu: bila $f$ total terhitung dengan indeks $e$, maka $h(e, x) = 1$ untuk setiap $x$, sehingga $\\mathrm{Un}'(e, x) = \\mathrm{Un}(e, x) = f(x)$. Dan $\\mathrm{Un}'$ terhitung bila $h$ terhitung. Jadi $h$ tidak terhitung.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Tabel Diagonal",
+        "body": "Bayangkan tabel tak hingga. Baris ke-$e$ memuat status $\\mathrm{Un}(e, 0), \\mathrm{Un}(e, 1), \\mathrm{Un}(e, 2), \\dots$, masing-masing $\\downarrow$ atau $\\uparrow$. Setiap fungsi terhitung parsial muncul sebagai salah satu baris, karena $\\mathrm{Un}$ universal.\nFungsi $g$ dari bukti kedua membaca petak diagonal $(x, x)$ dan membalik statusnya: $g(x)\\downarrow$ bila $\\mathrm{Un}(x, x)\\uparrow$, dan $g(x)\\uparrow$ bila $\\mathrm{Un}(x, x)\\downarrow$. Maka untuk setiap $e$, baris $g$ berbeda dari baris $e$ setidaknya di kolom $e$. Bila $h$ terhitung, $g$ terhitung parsial dan harus menjadi salah satu baris, katakanlah baris $e$. Di kolom $e$, ia harus berbeda dari dirinya sendiri. Itulah kontradiksinya.",
+        "formula": "g(x)\\downarrow \\iff \\mathrm{Un}(x, x)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menunggu Hanya Menjawab Ya",
+        "body": "Prosedur \"jalankan $\\mathrm{Un}(e, x)$, lalu keluarkan $1$ bila selesai\" memang terhitung parsial, dan ia benar setiap kali menjawab. Tetapi ia tak pernah menjawab $0$: bila $\\mathrm{Un}(e, x)\\uparrow$, prosedur itu ikut berjalan selamanya. Jadi ia menghitung fungsi parsial yang terdefinisi tepat di tempat $h$ bernilai $1$, bukan $h$.\nMengganti \"tunggu sampai selesai\" dengan \"tunggu $t$ langkah\" mengubah pertanyaannya. \"Apakah ada rekaman $s < t$ dengan $T(e, x, s)$?\" selalu bisa diperiksa, karena hanya melibatkan pencarian terbatas atas relasi rekursif primitif. Tetapi jawaban \"tidak\" untuk pertanyaan itu hanya berarti \"belum berhenti dalam $t$ langkah\", bukan \"tak akan berhenti\".",
+        "formula": "(\\exists s < t)\\; T(e, x, s) \\quad\\text{terputuskan, tetapi bukan } h"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Bukti, Satu Inti",
+        "body": "Kedua bukti mengandaikan $h$ terhitung dan menurunkan kontradiksi. Bukti pertama menyerahkan kontradiksinya kepada teorema sebelumnya; di sana diagonal dibalik dengan menambah satu pada nilai. Bukti kedua menjalankan diagonalisasi sendiri; di sini diagonal dibalik dengan menukar berhenti dan tidak berhenti.\nCara kedua diperlukan karena daftar $\\mathrm{Un}(e, \\cdot)$ memuat fungsi parsial. Menambah satu pada $\\mathrm{Un}(x, x)$ tidak membantu, karena $\\mathrm{Un}(x, x) + 1$ tak terdefinisi tepat ketika $\\mathrm{Un}(x, x)$ tak terdefinisi; pada indeksnya sendiri, keduanya cukup sama-sama tak terdefinisi. Untuk menukar berhenti dan tidak berhenti, kita butuh tahu kapan sebuah perhitungan berhenti, dan itulah yang dijanjikan $h$.",
+        "formula": "\\mathrm{Un}(x, x) + 1 \\;\\text{tak menolong}; \\quad g(x)\\downarrow \\iff h(x, x) = 0 \\;\\text{menolong}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Un Sendiri Lolos dari Diagonal",
+        "body": "Pembaca mungkin bertanya: bila $d(x) = \\mathrm{Un}'(x, x) + 1$ membantah $\\mathrm{Un}'$, mengapa $f(x) \\simeq \\mathrm{Un}(x, x) + 1$ tidak membantah $\\mathrm{Un}$? Karena $f$ boleh tak terdefinisi. $f$ terhitung parsial, jadi punya indeks $e$, dan $f(e) \\simeq \\mathrm{Un}(e, e) + 1 \\simeq f(e) + 1$. Persamaan ini tidak mustahil; ia hanya memaksa $f(e)$ tak terdefinisi.\nInilah sebabnya $h$ begitu berharga, seandainya ada. Dengan $h$, setiap lubang $\\mathrm{Un}$ bisa ditambal dengan nilai $0$, dan $\\mathrm{Un}$ berubah menjadi $\\mathrm{Un}'$ yang total. Diagonal yang tadinya lolos menjadi tertutup, dan kontradiksi muncul.",
+        "formula": "f(e) \\simeq f(e) + 1 \\implies f(e)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Algoritma Informal dan Tesis Church",
+        "body": "Pengantar bab ini menyebut dua cara menunjukkan bahwa sebuah fungsi terhitung: secara ketat, dengan merinci mesin Turing atau definisi rekursif parsialnya; atau secara informal, dengan menguraikan algoritma lalu bersandar pada tesis Church. Bukti kedua yang resmi memakai cara pertama: $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$ adalah definisi eksplisit. Penuturan mesin Turing memakai cara kedua: mesin $G$ digambarkan sebagai langkah-langkah, bukan tabel instruksi. Keduanya sah, dan keduanya hanya membutuhkan andaian bahwa $h$, atau mesin $H$, terhitung.",
+        "formula": "g(x) \\simeq \\mu y\\; (h(x, x) = 0)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tautan ke Bab Fungsi Rekursif",
+        "body": "Bab Fungsi Rekursif sudah membuktikan masalah penghentian untuk fungsi rekursif parsial, dengan $h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$ dan fungsi pembalik $d(y)$ yang bernilai $1$ bila $h(y, y) = 0$ dan memakai $\\mu x\\,(x \\neq x)$ untuk tak berhenti. Bukti kedua di sini sejalan dengan bukti itu.\nYang berbeda adalah kerangkanya. Bab Teori Komputabilitas tidak memilih satu model perhitungan; ia hanya memakai keberadaan $T$, $U$, dan $\\mathrm{Un}$. Karena $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$, kedua fungsi berhenti sama, dan hasilnya berlaku untuk model mana pun yang memenuhi teorema bentuk normal.",
+        "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan di luar naskah. Hasil ini lazim dikaitkan dengan Alan Turing, yang dalam makalahnya tahun 1936 tentang bilangan terhitung membuktikan bahwa tak ada mesin yang bisa memutuskan perilaku semua mesin lain. Pada tahun yang sama, Alonzo Church membuktikan hasil ketakterputusan yang sejalan dengan kalkulus lambda. Istilah \"halting problem\" sendiri baru populer belakangan, di tahun 1950-an. Nama \"teori rekursi\" untuk bidang ini, seperti disebut di pengantar bab, mencerminkan pengaruh Stephen Kleene."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Nilai h untuk Tiga Program",
+        "body": "Contoh di luar naskah. Misalkan $e_1$ indeks fungsi $f_1(x) = x + 1$, $e_2$ indeks fungsi $f_2(x) \\simeq \\mu y\\,(y \\neq y)$, dan $e_3$ indeks fungsi $f_3(x) \\simeq \\mu y\\,(y + y = x)$.\n$f_1$ selalu terdefinisi, jadi $h(e_1, x) = 1$ untuk setiap $x$.\nTak ada $y$ dengan $y \\neq y$, jadi $f_2$ tak pernah terdefinisi dan $h(e_2, x) = 0$ untuk setiap $x$.\nAda $y$ dengan $y + y = x$ tepat bila $x$ genap, jadi $h(e_3, x) = 1$ bila $x$ genap dan $0$ bila ganjil.\nUntuk ketiganya, kita bisa menghitung nilai $h$ karena kita memahami programnya. Teorema tidak membantah itu; ia hanya berkata tak ada satu prosedur yang benar untuk semua $e$.",
+        "formula": "h(e_3, x) = 1 \\iff x \\text{ genap}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Membalik dengan Cara Lain",
+        "body": "Andaikan $h$ terhitung, dan definisikan $g'(x) = 7$ bila $h(x, x) = 0$, dan $g'(x)$ tak terdefinisi bila tidak. Tuliskan $g'$ dengan pencarian $\\mu$ dan ulangi bukti kedua dengan $g'$ menggantikan $g$. Lalu jelaskan mengapa $g''(x) = 0$ bila $h(x, x) = 1$, dan tak terdefinisi bila tidak, tidak menghasilkan kontradiksi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Bukti Pertama Tanpa Rekursi Primitif",
+        "body": "Bukti pertama merakit $\\mathrm{Un}'$ dengan rekursi primitif. Jelaskan, dengan algoritma informal dan tesis Church, mengapa $\\mathrm{Un}'$ terhitung bila $h$ terhitung. Pada langkah mana algoritmamu harus berhati-hati agar tidak menjalankan $\\mathrm{Un}(e, x)$ ketika $h(e, x) = 0$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Diagonal yang Tidak Membalik",
+        "body": "Misalkan $f(x) \\simeq \\mathrm{Un}(x, x) + 1$. Fungsi ini terhitung parsial, jadi punya indeks $e$. Apa yang bisa kamu katakan tentang $f(e)$? Bandingkan jawabanmu dengan fungsi $g$ dari bukti kedua, dan jelaskan mengapa $f$ tidak menghasilkan kontradiksi sedangkan $g$, di bawah andaian bahwa $h$ terhitung, menghasilkannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Rekursif di Tanjung Balai Karimun",
+        "body": "Dalam cerita, Tok Leman membubut gasing di kolong rumah panggung di Tanjung Balai Karimun dan menjadi juri gasing uri, yang hanya tahu gasing rebah sesudah ia rebah. Cucunya Zahra merakit gasing sandi di bekas gudang galangan: nomor pita adalah indeks $e$, panjang tali adalah masukan $x$, dan keping bertakik adalah nilai. Gelanggang Besar adalah $\\mathrm{Un}$. Penilik pesanan Encik Rusli, dengan lampu emas dan nila, adalah $h$. Gelanggang Pasti dengan wesel dua jalurnya adalah $\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)$, dan Gasing Tambah Satu yang membantahnya adalah $d(x) = \\mathrm{Un}'(x, x) + 1$. Si Degil rakitan Amin adalah $g(x) \\simeq \\mu y\\,(h(x, x) = 0)$, nomor pitanya adalah $e$, dan pertanyaan Amin adalah apakah $g(e)$ terdefinisi. Tetawak satu jam sebelum feri terakhir adalah pertanyaan berbatas, yang adil tetapi bukan tilikan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Halting Problem}\n\nBy construction, the universal partial computable\nfunction~$\\fn{Un}(e,x)$ is defined if and only if the computation of\nthe function coded by~$e$ produces a value for input~$x$. It is\nnatural to ask if we can decide whether this is the case. In fact, it\nis not. For the Turing machine model of computation, this means that\nwhether a given Turing machine halts on a given input is\ncomputationally undecidable. The following theorem is therefore known\nas the ``undecidability of the halting problem.'' We will provide two\nproofs below. The first continues the thread of our previous\ndiscussion, while the second is more direct.\n\n\\begin{thm}\n\\ollabel{thm:halting-problem}\nLet\n\\[\nh(e, x)  =\n\\begin{cases}\n1 & \\text{if\\/ $\\fn{Un}(e, x)$ is defined} \\\\\n0 & \\text{otherwise.}\n\\end{cases}\n\\]\nThen $h$ is not computable.\n\\end{thm}\n\n\\begin{proof}\nSuppose $h$ is computable. We show that this would let us define a\nuniversal computable function. Define\n\\[\n\\fn{Un'}(e,x) =\n\\begin{cases}\n\\fn{Un}(e,x) & \\text{if $h(e,x) = 1$} \\\\\n0 & \\text{otherwise.}\n\\end{cases}\n\\]\nBut now $\\fn{Un'}(e, x)$ is a total function, and is computable if~$h$\nis. For instance, we could define $g$ using primitive recursion, by\n\\begin{align*}\ng(0, e, x) & \\simeq 0 \\\\\ng(y+1, e, x) & \\simeq \\fn{Un}(e,x);\n\\end{align*}\nthen\n\\[\n\\fn{Un'}(e,x) \\simeq g(h(e,x),e,x).\n\\]\nSince $\\fn{Un'}(e,x)$ agrees with $\\fn{Un}(e,x)$ wherever the latter\nis defined, $\\fn{Un'}$ is universal for those partial computable\nfunctions that happen to be total. But this contradicts\n\\olref[nou]{thm:no-univ}.\n\\end{proof}\n\n\\begin{proof}\nSuppose $h(e,x)$ were computable. Define the function $g$ by\n\\[\ng(x) =\n\\begin{cases}\n  0                & \\text{if $h(x,x) = 0$} \\\\\n  \\fundefined & \\text{otherwise.}\n\\end{cases}\n\\]\nThe function $g$ is partial computable. For example, one can define it\nas $\\umin{y}{h(x,x) = 0}$. So, for some~$e$, $g(x) \\simeq \\fn{Un}(e,\nx)$ for every~$x$. Is $g$ defined at $e$?  If it is, then, by the\ndefinition of~$g$, $h(e,e) = 0$ ($h$~can only take the value~$0$ if it\nis defined). By the definition of~$h$, this means that $\\fn{Un}(e, e)$\nis undefined. By our assumption that $g(x) \\simeq \\fn{Un}(e, x)$\nfor every~$x$, we have that $g(e)$ is undefined, a contradiction.\nOn the other hand, if $g(e)$ is undefined, then $h(e,e) \\neq 0$, and\nso $h(e,e) = 1$. It follows that $\\fn{Un}(e, e)$ is defined. But since\n$g(x) \\simeq \\fn{Un}(e, x)$, then $g(e)$ would also be defined. Again,\na contradiction.\n\\end{proof}\n\n\\begin{tagblock}{TMs}\n\\begin{explain}\nWe can describe this argument in terms of Turing machines.  Suppose\nthere were a Turing machine~$H$ that takes as input a description of a\nTuring machine~$E$ and an input~$x$, and decides whether or not $E$\nhalts on input~$x$. Then we could build another Turing machine~$G$\nwhich takes a single input~$x$, runs $H$ to decide if the machine\n$M_x$ with index~$x$ halts on input~$x$, and does the opposite. In\nother words, if $H$ reports that $M_x$ halts on input~$x$, $G$ goes\ninto an infinite loop, and if $H$ reports that $M_x$ doesn't halt on\ninput~$x$, then $G$ just halts. Does $G$ halt on its own index as\ninput? The argument above shows that it does if and only if it\ndoesn't---a contradiction. So our supposition that there is such a\nTuring machine~$H$ must be false.\n\\end{explain}\n\\end{tagblock}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Halting Problem",
+        "text": "By construction, Un(e, x) is defined exactly when the computation coded by e produces a value for x. Whether this is the case cannot be decided; for Turing machines, whether a machine halts on an input is undecidable.",
+        "formula": "\\mathrm{Un}(e, x)\\downarrow"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "The function h(e, x), equal to 1 if Un(e, x) is defined and 0 otherwise, is not computable. Two proofs are given.",
+        "formula": "h \\text{ not computable}"
+      },
+      {
+        "heading": "First Proof",
+        "text": "If h were computable, Un'(e, x), defined as Un(e, x) when h(e, x) = 1 and 0 otherwise, would be total, computable via primitive recursion, and universal for the total computable functions, contradicting the theorem that no universal computable function exists.",
+        "formula": "\\mathrm{Un}'(e, x) \\simeq g(h(e, x), e, x)"
+      },
+      {
+        "heading": "Second Proof",
+        "text": "If h were computable, g(x), equal to 0 when h(x, x) = 0 and undefined otherwise, would be partial computable with some index e; then g(e) is defined if and only if it is undefined. In Turing machine terms, a machine G that runs H on M_x and x and does the opposite halts on its own index if and only if it does not.",
+        "formula": "g(e)\\downarrow \\iff g(e)\\uparrow"
+      }
+    ]
+  }
+}

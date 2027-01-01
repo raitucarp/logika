@@ -1,0 +1,1575 @@
+{
+  "sectionId": "cmp-rec-cmp",
+  "slug": "rekursif-primitif-terhitung",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Tangga yang Selalu Ada Puncaknya",
+  "originalTitle": "Primitive Recursive Functions are Computable",
+  "texPath": "content/computability/recursive-functions/pr-functions-computable.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/pr-functions-computable.tex",
+  "concepts": [
+    {
+      "id": "pc-setup",
+      "kind": "Penjelasan",
+      "label": "Fungsi yang Dirakit dengan Rekursi Primitif",
+      "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+      "summary": "Naskah mulai dari sebuah fungsi $h$ yang didefinisikan dengan rekursi primitif dari dua fungsi $f$ dan $g$. Persamaan pertama memberi nilai $h$ ketika masukan terakhirnya 0. Persamaan kedua memberi nilai $h$ di $y + 1$ dari masukan lain, dari $y$, dan dari nilai $h$ di $y$, yaitu nilai tepat sebelumnya.",
+      "connectionNote": "Resep Si Undak, robot pengangkut di Bengkel Undak, selalu punya dua baris: apa yang dibawa di teras paling bawah, dan cara mendapat muatan teras berikutnya dari muatan teras yang sekarang."
+    },
+    {
+      "id": "pc-vec",
+      "kind": "Penjelasan",
+      "label": "Singkatan $\\vec{x}$",
+      "formula": "\\vec{x} \\;=\\; x_0, \\dots, x_{k-1}",
+      "summary": "Naskah memakai $\\vec{x}$ untuk menyingkat deretan masukan $x_0, \\dots, x_{k-1}$. Jadi $h(\\vec{x}, y)$ adalah fungsi dengan $k + 1$ masukan: $k$ masukan yang diam selama perhitungan, dan satu masukan $y$ yang menjadi tempat rekursi berjalan.",
+      "connectionNote": "Di layar bengkel, Nawang menulis x dengan panah kecil di atasnya untuk semua pengaturan robot yang tidak berubah selama pendakian: berat keranjang, jenis muatan, dan jalur."
+    },
+    {
+      "id": "pc-computable-meaning",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Arti Terhitung",
+      "summary": "Pengayaan di luar naskah. Seperti di pendahuluan bab ini, terhitung berarti dapat dihitung, dan di bagian ini kata itu dipakai dalam arti sehari-hari: ada cara mekanis, langkah demi langkah, yang untuk setiap masukan berhenti sesudah berhingga banyak langkah dan memberi nilai fungsi. Naskah belum memakai model mesin tertentu. Model yang tepat, seperti mesin Turing, dibahas di bab-bab sesudahnya. Jangan tertukar dengan terbilang, yang berarti sama banyak dengan sebagian bilangan asli.",
+      "connectionNote": "Bagi Mas Danu, resep robot terhitung bila robot itu, apa pun pesanannya, pasti kembali ke bengkel membawa jawaban dan tidak macet di tengah jalan."
+    },
+    {
+      "id": "pc-assume",
+      "kind": "Penjelasan",
+      "label": "Andaikan $f$ dan $g$ Terhitung",
+      "formula": "f, \\, g \\text{ terhitung} \\;\\Longrightarrow\\; h \\text{ terhitung?}",
+      "summary": "Naskah mengandaikan bahwa $f$ dan $g$ terhitung, lalu bertanya apakah $h$ juga terhitung. Ini pertanyaan yang tepat: kita hanya ingin tahu apakah langkah rekursi primitif sendiri menjaga keterhitungan. Bila bahannya sudah tidak bisa dihitung, tak ada yang bisa dijamin.",
+      "connectionNote": "Nawang tidak memeriksa ulang keping-keping yang sudah teruji. Ia hanya ingin tahu apakah cara merakitnya bisa membuat robot macet."
+    },
+    {
+      "id": "pc-base",
+      "kind": "Penjelasan",
+      "label": "Nilai di Nol, Langsung dari $f$",
+      "formula": "h(\\vec{x}, 0) = f(\\vec{x})",
+      "summary": "Nilai $h(\\vec{x}, 0)$ jelas terhitung, sebab nilai itu tak lain adalah $f(\\vec{x})$, dan $f$ kita andaikan terhitung. Untuk langkah pertama ini kita tidak perlu tahu apa pun tentang $g$.",
+      "connectionNote": "Muatan Si Undak di teras paling bawah ditentukan oleh keping awal saja, tanpa pendakian."
+    },
+    {
+      "id": "pc-one",
+      "kind": "Penjelasan",
+      "label": "Nilai di Satu, dari Nilai di Nol",
+      "formula": "h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0)) = g(\\vec{x}, 0, f(\\vec{x}))",
+      "summary": "Karena $1 = 0 + 1$, persamaan kedua memberi $h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0))$. Nilai $h(\\vec{x}, 0)$ sudah kita punya, yaitu $f(\\vec{x})$. Jadi $h(\\vec{x}, 1) = g(\\vec{x}, 0, f(\\vec{x}))$, dan ini terhitung karena $g$ terhitung dan ketiga masukannya sudah di tangan.",
+      "connectionNote": "Untuk naik ke teras pertama, Si Undak menjalankan keping langkah satu kali pada muatan dari teras paling bawah."
+    },
+    {
+      "id": "pc-unfold",
+      "kind": "Penjelasan",
+      "label": "Lipatan yang Makin Dalam",
+      "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))",
+      "summary": "Dengan cara yang sama kita mendapat $h(\\vec{x}, 2) = g(\\vec{x}, 1, h(\\vec{x}, 1))$, lalu $h(\\vec{x}, 3)$, lalu $h(\\vec{x}, 4)$. Bila setiap nilai sebelumnya diganti dengan rumusnya, $g$ bersarang makin dalam: $h(\\vec{x}, 4)$ adalah empat lapis $g$ yang membungkus $f(\\vec{x})$. Di lapis terdalam masukan kedua $g$ adalah 0, di lapis terluar 3.",
+      "connectionNote": "Bila jejak pendakian Si Undak ke teras keempat ditulis dalam satu baris, keping langkah muncul empat kali, saling membungkus, dengan keping awal di tengahnya."
+    },
+    {
+      "id": "pc-procedure",
+      "kind": "Penjelasan",
+      "label": "Hitung dari Bawah sampai Sampai",
+      "formula": "h(\\vec{x}, 0) \\to h(\\vec{x}, 1) \\to h(\\vec{x}, 2) \\to \\cdots \\to h(\\vec{x}, y)",
+      "summary": "Jadi, untuk menghitung $h(\\vec{x}, y)$ secara umum, hitunglah berturut-turut $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya sampai kita tiba di $h(\\vec{x}, y)$. Setiap nilai dihitung dari nilai sebelumnya dengan satu kali menjalankan $g$.",
+      "connectionNote": "Mbah Parmi tidak pernah menghitung semua undak Candi Cetho. Ia hanya tahu undak yang sedang dipijaknya dan cara naik ke undak berikutnya."
+    },
+    {
+      "id": "pc-finite",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Satu Kali $f$, $y$ Kali $g$",
+      "formula": "h(\\vec{x}, y): \\quad 1 \\text{ kali } f \\;+\\; y \\text{ kali } g",
+      "summary": "Pengayaan di luar naskah, yang membuat kata sampai menjadi tegas. Prosedur tadi menjalankan $f$ satu kali dan $g$ tepat $y$ kali, sekali untuk setiap langkah dari 0 ke 1, dari 1 ke 2, sampai dari $y - 1$ ke $y$. Karena $y$ adalah sebuah bilangan asli, banyaknya langkah itu berhingga, dan setiap langkah berhenti karena $f$ dan $g$ terhitung. Jadi prosedurnya selalu selesai.",
+      "connectionNote": "Pesanan ke teras ketujuh berarti tujuh kali naik. Tidak kurang, tidak lebih, dan tidak pernah tak berujung."
+    },
+    {
+      "id": "pc-rec-preserves",
+      "kind": "Proposisi",
+      "label": "Rekursi Primitif Menjaga Keterhitungan",
+      "formula": "f, \\, g \\text{ terhitung} \\;\\Longrightarrow\\; h = \\text{rekursi primitif dari } f, g \\text{ terhitung}",
+      "summary": "Kesimpulan pertama naskah: definisi dengan rekursi primitif menghasilkan fungsi baru yang terhitung, asalkan fungsi $f$ dan $g$ terhitung. Alasannya adalah prosedur naik dari bawah tadi.",
+      "connectionNote": "Robot yang dirakit dengan aturan ulang-undak dari keping-keping yang tak pernah macet juga tak pernah macet."
+    },
+    {
+      "id": "pc-comp-preserves",
+      "kind": "Proposisi",
+      "label": "Komposisi Menjaga Keterhitungan",
+      "formula": "h(\\vec{x}) = f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x})): \\quad y_i = g_i(\\vec{x}), \\;\\; h(\\vec{x}) = f(y_0, \\dots, y_{k-1})",
+      "summary": "Komposisi fungsi juga menghasilkan fungsi yang terhitung bila $f$ dan semua $g_i$ terhitung. Seperti di topik komposisi: hitung dulu nilai $y_i = g_i(\\vec{x})$ untuk setiap $i = 0, \\dots, k - 1$, lalu masukkan nilai-nilai itu ke $f$. Itu $k$ perhitungan ditambah satu, semuanya berhenti.",
+      "connectionNote": "Aturan sambung di Bengkel Undak: jalankan dulu semua keping depan, lalu serahkan hasil mereka ke keping belakang."
+    },
+    {
+      "id": "pc-basic",
+      "kind": "Penjelasan",
+      "label": "Tiga Fungsi Pangkal Terhitung",
+      "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+      "summary": "Naskah mencatat bahwa fungsi-fungsi pangkal terhitung. Fungsi $\\mathrm{zero}$ selalu menjawab 0, fungsi $\\mathrm{succ}$ menambah satu, dan fungsi proyeksi $P^n_i$ memilih masukan ke-$i$ dari $n$ masukan. Masing-masing selesai dalam satu langkah yang jelas.",
+      "connectionNote": "Tiga keping dasar Bengkel Undak: keping kosong yang mengosongkan keranjang, keping tambah yang menaruh satu biji kemiri, dan keping pilih yang mengambil satu dari beberapa keranjang."
+    },
+    {
+      "id": "pc-main",
+      "kind": "Proposisi",
+      "label": "Setiap Fungsi Rekursif Primitif Terhitung",
+      "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terhitung}",
+      "summary": "Karena fungsi-fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung, dan komposisi serta rekursi primitif menghasilkan fungsi yang terhitung dari fungsi yang terhitung, setiap fungsi rekursif primitif terhitung. Inilah isi utama bagian ini.",
+      "connectionNote": "Kesimpulan Nawang di depan Mas Danu: robot apa pun yang dirakit hanya dari tiga keping dasar dengan aturan sambung dan ulang-undak pasti pulang membawa jawaban."
+    },
+    {
+      "id": "pc-smallest",
+      "kind": "Penjelasan",
+      "label": "Mengapa Itu Cukup: Himpunan Terkecil",
+      "formula": "\\mathrm{PR} \\subseteq C \\quad \\text{karena } C \\ni \\mathrm{zero}, \\mathrm{succ}, P^n_i \\text{ dan } C \\text{ tertutup}",
+      "summary": "Penjelasan langkah terakhir naskah. Di topik fungsi rekursif primitif, himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi-fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif. Himpunan $C$ semua fungsi yang terhitung memuat fungsi-fungsi pangkal dan tertutup terhadap kedua aturan itu. Karena yang terkecil termuat di setiap himpunan semacam itu, fungsi rekursif primitif termuat di $C$.",
+      "connectionNote": "Semua robot yang pernah atau akan dirakit di Bengkel Undak berasal dari keping dasar dan dua aturan. Bila keping dan aturan itu aman, seluruh silsilah robotnya aman."
+    },
+    {
+      "id": "pc-stages",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Bukti Tahap demi Tahap",
+      "formula": "S_0 \\subseteq C, \\qquad S_i \\subseteq C \\Rightarrow S_{i+1} \\subseteq C, \\qquad S = \\bigcup_{i \\in \\mathbb{N}} S_i \\subseteq C",
+      "summary": "Pengayaan yang menulis ulang argumen naskah dengan induksi. Fungsi tahap 0, $S_0$, adalah fungsi-fungsi pangkal, jadi terhitung. Bila semua fungsi di $S_i$ terhitung, setiap fungsi di $S_{i+1}$ didapat dengan satu komposisi atau satu rekursi primitif dari fungsi di $S_i$, jadi juga terhitung. Dengan induksi, setiap $S_i$ termuat di $C$, dan begitu pula gabungannya $S$.",
+      "connectionNote": "Robot generasi pertama dirakit dari keping dasar, generasi kedua dari robot generasi pertama, dan seterusnya. Tak ada generasi yang lolos dari pemeriksaan."
+    },
+    {
+      "id": "pc-ex-add",
+      "kind": "Contoh",
+      "label": "Membuka $\\mathrm{add}(2, 3)$",
+      "formula": "\\mathrm{add}(2, 3) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(2))) = 5",
+      "summary": "Contoh penerapan. Penjumlahan didefinisikan dengan $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$, jadi $f = P^1_0$ dan $g(x, y, z) = \\mathrm{succ}(z)$. Prosedur naik dari bawah menghasilkan 2, 3, 4, 5. Bila dibuka seperti lipatan naskah, $\\mathrm{add}(2, 3)$ adalah tiga lapis $\\mathrm{succ}$ yang membungkus 2.",
+      "connectionNote": "Si Undak berangkat membawa 2 biji kemiri dan menambah satu di setiap teras. Di teras ketiga keranjangnya berisi 5."
+    },
+    {
+      "id": "pc-ex-mult",
+      "kind": "Contoh",
+      "label": "Menaiki $\\mathrm{mult}(2, 3)$",
+      "formula": "\\mathrm{mult}(2, 0) = 0, \\;\\; \\mathrm{mult}(2, 1) = 2, \\;\\; \\mathrm{mult}(2, 2) = 4, \\;\\; \\mathrm{mult}(2, 3) = 6",
+      "summary": "Perkalian didefinisikan dengan $\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Untuk $\\mathrm{mult}(2, 3)$ kita menghitung 0, lalu 2, 4, 6. Di setiap langkah, $g$ menjalankan $\\mathrm{add}$, yang sendiri adalah pendakian kecil. Pendakian di dalam pendakian tetap berhingga.",
+      "connectionNote": "Di setiap teras, Si Undak menjalankan robot penjumlah kecil yang ia gendong, dan robot kecil itu pun naik undakannya sendiri."
+    },
+    {
+      "id": "pc-ex-sum",
+      "kind": "Contoh",
+      "label": "Contoh di Luar Naskah: $g$ yang Memakai $y$",
+      "formula": "s(x, 0) = 0, \\qquad s(x, y + 1) = \\mathrm{add}(s(x, y), \\mathrm{succ}(y)); \\qquad s(x, 4) = 10",
+      "summary": "Contoh di luar naskah. Fungsi $s$ menjumlahkan $0 + 1 + \\dots + y$, dengan masukan semu $x$ agar pas dengan pola resmi. Di sini $g(x, y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$ memakai $y$ sendiri, bukan hanya nilai sebelumnya. Prosedur naik dari bawah tetap bekerja: 0, 1, 3, 6, 10.",
+      "connectionNote": "Pesanan Bu Lurah: di teras ke-n, taruh n buah jeruk. Berapa jeruk sampai teras keempat? Si Undak menambah sesuai nomor teras yang sedang dinaikinya."
+    },
+    {
+      "id": "pc-need-fg",
+      "kind": "Penjelasan",
+      "label": "Syarat yang Tak Boleh Hilang",
+      "formula": "h(\\vec{x}, 0) = f(\\vec{x}) \\quad \\Longrightarrow \\quad f \\text{ tidak terhitung} \\Rightarrow h \\text{ tidak terhitung}",
+      "summary": "Penjelasan tambahan. Argumen naskah bersandar pada pengandaian bahwa $f$ dan $g$ terhitung. Tanpa itu, kesimpulannya bisa gagal: bila $f$ tidak terhitung, maka $h$ juga tidak, sebab $h(\\vec{x}, 0) = f(\\vec{x})$. Rekursi primitif menjaga keterhitungan, tetapi tidak menciptakannya dari bahan yang tidak terhitung.",
+      "connectionNote": "Robot yang dirakit dari keping rusak tidak menjadi sehat hanya karena aturan rakitnya rapi."
+    },
+    {
+      "id": "pc-not-fast",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Terhitung, Belum Tentu Cepat",
+      "formula": "\\mathrm{add}(x, y): y \\text{ kali } \\mathrm{succ}; \\qquad \\mathrm{mult}(x, y): xy \\text{ kali } \\mathrm{succ}",
+      "summary": "Pengayaan di luar naskah. Terhitung hanya berarti selesai sesudah berhingga banyak langkah, bukan selesai dengan cepat. Bila setiap $\\mathrm{succ}$ dihitung satu langkah, $\\mathrm{add}(x, y)$ butuh $y$ langkah, dan $\\mathrm{mult}(x, y)$ lewat definisinya butuh $x \\cdot y$ langkah $\\mathrm{succ}$. Fungsi pangkat lewat perkalian lebih boros lagi. Banyaknya langkah bisa luar biasa besar, tetapi selalu berhingga.",
+      "connectionNote": "Si Undak lambat karena hanya bisa menaruh satu kemiri sekali jalan. Lambat tidak sama dengan macet."
+    },
+    {
+      "id": "pc-total",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Selalu Berhenti, Selalu Bernilai",
+      "summary": "Pengayaan di luar naskah. Prosedur tadi berhenti untuk setiap masukan, jadi setiap fungsi rekursif primitif total: punya nilai di setiap masukan. Perhitungannya hanya memakai perulangan yang banyaknya diketahui sebelum mulai, yaitu $y$ kali. Bab ini nanti menambah pencarian tak terbatas, yang mencari nilai terkecil yang memenuhi syarat tanpa tahu kapan ketemu. Pencarian semacam itu bisa tak pernah berhenti, dan dari situ lahir fungsi rekursif parsial.",
+      "connectionNote": "Pesanan Si Undak selalu menyebut nomor teras tujuan sebelum berangkat. Pesanan naik sampai ketemu batu yang cocok tanpa batas teras adalah jenis pesanan lain."
+    },
+    {
+      "id": "pc-converse",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Arah Sebaliknya Tidak Berlaku",
+      "formula": "\\text{rekursif primitif} \\subsetneq \\text{terhitung}",
+      "summary": "Pengayaan di luar naskah, yang menunjuk ke bagian-bagian berikutnya bab ini. Tidak setiap fungsi yang terhitung adalah rekursif primitif. Pendahuluan bab sudah menyebutnya, dan bagian fungsi tak rekursif primitif menunjukkannya lewat diagonalisasi: bila semua fungsi rekursif primitif didaftar $f_0, f_1, \\dots$, fungsi $f_x(x) + 1$ terhitung, tetapi berbeda dari setiap $f_x$. Argumen itu memakai hasil bagian ini.",
+      "connectionNote": "Semua robot rakitan Bengkel Undak pasti pulang, tetapi tidak semua cara yang pasti pulang bisa dirakit di Bengkel Undak."
+    },
+    {
+      "id": "pc-loop",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Rekursi Primitif sebagai Perulangan Terbatas",
+      "formula": "z \\leftarrow f(\\vec{x}); \\quad \\text{untuk } i = 0, \\dots, y - 1: \\; z \\leftarrow g(\\vec{x}, i, z); \\quad \\text{hasil } z",
+      "summary": "Pengayaan di luar naskah. Prosedur naik dari bawah persis sebuah perulangan dengan batas yang ditetapkan di awal: mulai dari $z = f(\\vec{x})$, lalu $y$ kali ganti $z$ dengan $g(\\vec{x}, i, z)$. Albert Meyer dan Dennis Ritchie pada tahun 1967 membuktikan bahwa bahasa pemrograman sederhana yang hanya punya perulangan semacam itu menghitung tepat fungsi-fungsi rekursif primitif.",
+      "connectionNote": "Program Mas Danu untuk Si Undak hanya berisi satu perulangan: ulangi langkah naik sebanyak nomor teras tujuan."
+    },
+    {
+      "id": "pc-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Buka dan Hitung Sendiri",
+      "formula": "h(x, 0) = x, \\quad h(x, y + 1) = \\mathrm{mult}(h(x, y), 2): \\quad h(3, 3) = ?",
+      "summary": "Latihan di luar naskah. Hitung $h(3, 3)$ untuk fungsi di atas dengan naik dari bawah, lalu tulis bentuk bersarangnya. Berapa kali $g$ dijalankan? Jawaban: 3, 6, 12, 24; bentuk bersarangnya $g(3, 2, g(3, 1, g(3, 0, 3)))$ dengan $g(x, y, z) = \\mathrm{mult}(z, 2)$; dan $g$ dijalankan tepat 3 kali.",
+      "connectionNote": "Nawang memberi soal ini kepada adik-adik kelasnya di SMK sebelum mereka boleh menyentuh keping-keping Si Undak."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 06",
+    "headline": "Selama Tujuannya Disebut, Pendakian Pasti Selesai",
+    "subheadline": "Di lereng barat Gunung Lawu, teras-teras Candi Cetho naik undak demi undak di atas kebun teh Kemuning. Di bengkel kecil di bawahnya, robot pengangkut dirakit dari tiga keping dasar dan dua aturan rakit. Seorang pemrogram bertanya: bisakah robot seperti itu macet selamanya? Di topik ini kamu belajar menjawabnya. Fungsi yang dirakit dengan rekursi primitif dihitung dari bawah, h(x, 0), lalu h(x, 1), terus sampai h(x, y), satu kali f dan y kali g. Komposisi pun hanya menjalankan beberapa fungsi lalu satu fungsi lagi. Karena nol, penerus, dan proyeksi jelas terhitung, setiap fungsi rekursif primitif terhitung, dan kamu bisa menunjukkan alasannya sendiri.",
+    "heroImage": "/images/rekursif-primitif-terhitung/hero.webp",
+    "takeaways": [
+      {
+        "title": "Nilai di nol langsung dari f",
+        "detail": "Bila $h(\\vec{x}, 0) = f(\\vec{x})$ dan $f$ terhitung, nilai $h$ di 0 jelas terhitung. Tak perlu $g$ sama sekali."
+      },
+      {
+        "title": "Setiap nilai dari nilai sebelumnya",
+        "detail": "$h(\\vec{x}, 1) = g(\\vec{x}, 0, f(\\vec{x}))$, lalu $h(\\vec{x}, 2) = g(\\vec{x}, 1, h(\\vec{x}, 1))$, dan seterusnya. Bila dibuka, $g$ bersarang makin dalam di sekitar $f(\\vec{x})$."
+      },
+      {
+        "title": "Naik dari bawah sampai tujuan",
+        "detail": "Untuk $h(\\vec{x}, y)$, hitung $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya sampai $h(\\vec{x}, y)$: satu kali $f$ dan tepat $y$ kali $g$, jadi pasti selesai."
+      },
+      {
+        "title": "Dua aturan rakit menjaga keterhitungan",
+        "detail": "Rekursi primitif dan komposisi menghasilkan fungsi yang terhitung, asalkan fungsi-fungsi bahannya terhitung."
+      },
+      {
+        "title": "Tiga fungsi pangkal jelas terhitung",
+        "detail": "$\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ masing-masing selesai dalam satu langkah yang jelas."
+      },
+      {
+        "title": "Jadi setiap fungsi rekursif primitif terhitung",
+        "detail": "Fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap kedua aturan, jadi semuanya ikut terhitung."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tangga Rumah yang Tak Pernah Dihitung",
+      "body": "Coba ingat tangga di rumahmu, di sekolahmu, atau di stasiun yang biasa kamu lewati. Berapa anak tangganya? Kebanyakan orang tidak tahu. Namun mereka naik setiap hari dan selalu sampai di atas. Rahasianya sederhana: untuk naik, kita tidak perlu tahu jumlah semua anak tangga. Kita hanya perlu tahu sedang berdiri di anak tangga mana, dan cara naik satu anak tangga lagi. Selama tujuan kita adalah lantai tertentu, pendakian itu pasti selesai.\nSekarang bayangkan sebuah tangga yang terus naik tanpa ujung, menembus awan. Apakah setiap pendakian di tangga itu masih pasti selesai? Ya, asalkan setiap kali kita berangkat kita menyebut lebih dulu anak tangga ke berapa yang kita tuju. Tangganya boleh tak berujung, tetapi perjalanan ke anak tangga ketujuh tetap hanya tujuh kali naik.\nItulah inti topik ini. Fungsi yang didefinisikan dengan rekursi primitif seperti tangga tak berujung: ia punya nilai untuk setiap bilangan, tanpa batas. Tetapi menghitung satu nilainya, misalnya di 7, hanya berarti memulai dari nilai di 0 lalu naik tujuh kali. Karena itulah kita bisa yakin bahwa setiap fungsi yang dirakit dengan cara itu terhitung."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: definisi dua baris ↔ pendakian yang dibuka",
+      "initialTex": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+      "swappedTex": "h(\\vec{x}, 3) = g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))) \\qquad (1 \\text{ kali } f, \\; 3 \\text{ kali } g)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Lereng Barat Lawu",
+        "title": "Teras di Atas Kebun Teh",
+        "analogy": "Jalan dari Karangpandan naik berkelok di antara kebun teh Kemuning yang dipangkas rapi seperti permadani hijau. Makin tinggi, kabut makin sering turun, dan di ujung jalan berdiri Candi Cetho: punden berundak dari batu andesit yang naik teras demi teras ke arah puncak Lawu, dengan gapura batu terbelah yang menjulang di tengah kabut. Candi ini peninggalan akhir masa Majapahit, abad ke-15, dan sampai sekarang warga Dusun Cetho, banyak di antaranya beragama Hindu, merawat dan bersembahyang di sana. Di bawah kebun sayur yang ikut berundak, ada sebuah bengkel kecil beratap seng dan bambu: Bengkel Undak. Di sana Nawang, siswi SMK mekatronika, membantu merakit robot pengangkut bernama Si Undak, yang membawa keranjang naik turun teras-teras kebun. Neneknya, Mbah Parmi, puluhan tahun menjadi pemetik teh di lereng ini. Dan setiap akhir pekan, Mas Danu, pemrogram dari Solo, datang memeriksa perangkat lunak robot-robot itu.",
+        "explanation": "Bab Fungsi Rekursif membangun fungsi-fungsi bilangan dari bahan yang sangat sedikit. Di topik-topik sebelumnya kita sudah mengenal fungsi-fungsi pangkal, yaitu nol, penerus, dan proyeksi, serta dua aturan untuk merakit fungsi baru, yaitu komposisi dan rekursi primitif. Fungsi yang bisa dirakit dengan cara itu disebut fungsi rekursif primitif.\nTopik ini menjawab satu pertanyaan penting tentang fungsi-fungsi itu: apakah semuanya terhitung? Apakah untuk setiap fungsi rekursif primitif ada cara mekanis yang, untuk masukan apa pun, pasti selesai dan memberi nilainya?\nJawaban naskah adalah ya, dan alasannya pendek. Kita akan memeriksanya pelan-pelan: pertama untuk rekursi primitif, lalu untuk komposisi, lalu untuk fungsi-fungsi pangkal, dan akhirnya untuk semua fungsi rekursif primitif sekaligus.",
+        "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terhitung}",
+        "formulaCaption": "Kalimat yang hendak kita pahami dan buktikan di topik ini.",
+        "image": "/images/rekursif-primitif-terhitung/hero.webp",
+        "imageCaption": "Sore berkabut di lereng barat Lawu: teras-teras batu Candi Cetho naik di atas kebun teh, gapura terbelah menjulang, dan di bawahnya sebuah bengkel kecil tempat robot pengangkut berkeranjang bambu sedang bersiap naik."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Bisakah Macet?",
+        "title": "Resep yang Memanggil Dirinya Sendiri",
+        "analogy": "Mas Danu membuka laptopnya di meja kayu bengkel dan menunjuk satu baris resep Si Undak. “Lihat, Wang. Resep ini memanggil dirinya sendiri. Untuk tahu muatan di teras berikutnya, robot harus tahu muatan di teras sekarang, yang dihitung dengan resep yang sama. Di kantorku, program yang memanggil dirinya sendiri kadang berputar-putar selamanya sampai servernya kepanasan.” Nawang mengelap tangannya yang berminyak. “Tapi resep Si Undak tidak sembarang memanggil dirinya, Mas. Ia hanya bertanya ke teras di bawahnya.”",
+        "explanation": "Kecemasan Mas Danu masuk akal. Definisi dengan rekursi primitif memang menyebut fungsi yang sedang didefinisikan di sisi kanannya: persamaan untuk $h(\\vec{x}, y + 1)$ memakai $h(\\vec{x}, y)$. Dalam pemrograman, fungsi yang memanggil dirinya sendiri dengan sembarangan bisa tak pernah selesai.\nYang membuat rekursi primitif berbeda adalah bentuknya yang ketat. Nilai di $y + 1$ hanya boleh memakai nilai di $y$, yang tepat sebelumnya, dan rantai itu berakhir di 0, tempat nilai diberikan langsung oleh $f$. Tidak ada jalan memutar.\nNaskah memakai bentuk ketat ini untuk menunjukkan bahwa fungsi yang didefinisikan dengan rekursi primitif dari fungsi-fungsi yang terhitung pasti terhitung.",
+        "formula": "h(\\vec{x}, y + 1) \\text{ hanya memakai } h(\\vec{x}, y), \\qquad y + 1 \\to y \\to \\cdots \\to 0",
+        "formulaCaption": "Rekursi primitif hanya menengok satu langkah ke bawah, dan tangga ke bawah selalu berakhir di 0."
+      },
+      {
+        "id": "sec-computable",
+        "badge": "Pengayaan · Arti Terhitung",
+        "title": "Pulang Membawa Jawaban",
+        "analogy": "“Sebenarnya apa maksudmu dengan terhitung?” tanya Nawang. Mas Danu berpikir sebentar. “Kalau aku memberi Si Undak pesanan apa pun, ia pasti pulang ke bengkel membawa jawaban. Tidak tersesat di kabut, tidak naik turun teras selamanya. Mungkin lama, tapi pasti pulang.” Mbah Parmi, yang sedang menuang wedang jahe dari termos, menyela, “Kalau begitu, pemetik teh juga terhitung. Berangkat subuh, pulang sore, keranjangnya penuh.”",
+        "explanation": "Pengayaan di luar naskah, supaya kita sepakat tentang kata yang dipakai.\nSebuah fungsi $F \\colon \\mathbb{N}^n \\to \\mathbb{N}$ disebut terhitung, atau dapat dihitung, bila ada cara mekanis, sebuah prosedur langkah demi langkah tanpa perlu kecerdikan atau tebakan, yang untuk setiap masukan berhenti sesudah berhingga banyak langkah dan menghasilkan nilai $F$ di masukan itu.\nDi bagian ini, naskah memakai pengertian sehari-hari tersebut tanpa menyebut mesin tertentu. Itu sudah cukup, karena prosedur-prosedur yang kita tulis begitu sederhana sehingga siapa pun bisa menjalankannya dengan pensil dan kertas. Model hitung yang tepat, seperti mesin Turing, dibahas di bab-bab sesudah ini, dan fungsi rekursif sendiri adalah salah satu model hitung yang diterima.\nSatu peringatan bahasa. Di bab ini terhitung selalu berarti dapat dihitung oleh sebuah prosedur. Kata ini jangan dicampur dengan terbilang dari bab Ukuran Himpunan, yang berarti bisa didaftar satu-satu dengan bilangan asli. Di topik ini yang ditanyakan selalu hal pertama: apakah nilai sebuah fungsi bisa dihitung sampai selesai.",
+        "formula": "F \\text{ terhitung} \\;:\\Longleftrightarrow\\; \\text{ada prosedur mekanis yang untuk setiap } \\vec{x} \\text{ berhenti dengan hasil } F(\\vec{x})",
+        "formulaCaption": "Pengertian sehari-hari yang dipakai di bagian ini; pengertian formalnya menyusul di bab lain."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Mengingat · Rekursi Primitif",
+        "title": "Dua Baris dalam Setiap Resep",
+        "analogy": "Nawang menyalakan layar di dinding bengkel dan menampilkan resep induk Si Undak. Baris pertama: muatan di teras paling bawah ditentukan keping awal. Baris kedua: muatan di teras berikutnya ditentukan keping langkah, yang membaca pengaturan robot, nomor teras sekarang, dan muatan sekarang. Di atas semua pengaturan robot ia menggambar panah kecil. “Ini x berpanah, Mas. Singkatan untuk semua pengaturan yang tidak berubah selama pendakian: berat keranjang, jenis muatan, jalurnya.”",
+        "explanation": "Naskah mulai dengan mengandaikan sebuah fungsi $h$ yang didefinisikan dengan rekursi primitif:\n$h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$.\nLambang $\\vec{x}$ menyingkat deretan masukan $x_0, \\dots, x_{k-1}$. Jadi $f$ punya $k$ masukan, $h$ punya $k + 1$ masukan, dan $g$ punya $k + 2$ masukan: semua $\\vec{x}$, lalu $y$, lalu nilai $h$ sebelumnya. Inilah persis pola resmi rekursi primitif di topik fungsi rekursif primitif.\nLalu naskah mengandaikan bahwa $f$ dan $g$ terhitung. Pertanyaannya: apakah $h$ juga terhitung?",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y)), \\qquad \\vec{x} = x_0, \\dots, x_{k-1}",
+        "formulaCaption": "Fungsi $h$ dirakit dari $f$ yang berkaki $k$ dan $g$ yang berkaki $k + 2$."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Langkah Pertama · Nilai di Nol",
+        "title": "Teras Paling Bawah",
+        "analogy": "“Mulai dari yang paling gampang,” kata Nawang. “Pesanan ke teras nol. Si Undak tidak perlu naik sama sekali. Ia cukup menjalankan keping awal, dan keping awal sudah kita uji seribu kali.” Ia menekan tombol, dan Si Undak, yang berdiri di pelataran paling bawah dengan keranjang bambu di punggungnya, mengangguk sekali lalu menyerahkan muatannya. Mas Danu tersenyum. “Oke, yang itu aku percaya.”",
+        "explanation": "Mari mulai dari nilai $h$ di 0. Menurut persamaan pertama, $h(\\vec{x}, 0)$ tak lain adalah $f(\\vec{x})$. Karena kita mengandaikan $f$ terhitung, nilai ini jelas terhitung: jalankan saja prosedur untuk $f$ pada $\\vec{x}$.\nPerhatikan bahwa di langkah ini $g$ sama sekali tidak dipakai. Dasar tangga ditentukan oleh $f$ saja.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}) \\qquad (f \\text{ terhitung} \\Rightarrow h(\\vec{x}, 0) \\text{ terhitung})",
+        "formulaCaption": "Nilai di dasar tangga diberikan langsung oleh $f$."
+      },
+      {
+        "id": "sec-one",
+        "badge": "Langkah Kedua · Nilai di Satu",
+        "title": "Satu Undak ke Atas",
+        "analogy": "“Sekarang teras pertama,” lanjut Nawang. “Satu sama dengan nol tambah satu. Jadi Si Undak memakai baris kedua resep dengan y sama dengan nol. Keping langkah membaca tiga hal: pengaturannya, angka nol, dan muatan dari teras paling bawah. Yang terakhir sudah ia pegang.” Si Undak naik satu undak, berhenti, dan lampu kecil di dadanya berkedip. Muatan teras pertama sudah jadi.",
+        "explanation": "Berikutnya $h(\\vec{x}, 1)$. Karena $1 = 0 + 1$, kita bisa memakai persamaan kedua dengan $y = 0$:\n$h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0))$.\nNilai $h(\\vec{x}, 0)$ sudah kita hitung di langkah sebelumnya, dan nilainya $f(\\vec{x})$. Jadi $h(\\vec{x}, 1) = g(\\vec{x}, 0, f(\\vec{x}))$.\nKetiga masukan $g$ sudah di tangan: $\\vec{x}$ diberikan, 0 jelas, dan $f(\\vec{x})$ sudah dihitung. Karena $g$ terhitung, $h(\\vec{x}, 1)$ terhitung.",
+        "formula": "h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0)) = g(\\vec{x}, 0, f(\\vec{x}))",
+        "formulaCaption": "Satu kali menjalankan $g$ pada nilai di dasar tangga."
+      },
+      {
+        "id": "sec-unfold",
+        "badge": "Membuka Lipatan · Sampai Empat",
+        "title": "Keping yang Membungkus Keping",
+        "analogy": "Mas Danu meminta Si Undak naik ke teras keempat, lalu mencetak jejak perjalanannya dalam satu baris panjang. Di layar, nama keping langkah muncul empat kali, masing-masing membungkus yang lain seperti lapisan kulit bawang, dan di tengah-tengahnya keping awal. “Lucu juga,” gumamnya. “Makin tinggi terasnya, makin dalam bungkusnya.” Nawang menunjuk angka kecil di setiap lapis. “Lapis paling dalam membaca nol, lapis berikutnya satu, lalu dua, lalu tiga. Seperti nomor undak yang dilewati.”",
+        "explanation": "Naskah melanjutkan dengan cara yang sama:\n$h(\\vec{x}, 2) = g(\\vec{x}, 1, h(\\vec{x}, 1)) = g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))$,\n$h(\\vec{x}, 3) = g(\\vec{x}, 2, h(\\vec{x}, 2)) = g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))$,\n$h(\\vec{x}, 4) = g(\\vec{x}, 3, h(\\vec{x}, 3)) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))$,\ndan seterusnya.\nPerhatikan polanya. Bentuk di sebelah kiri tanda sama dengan kedua selalu memakai satu langkah saja: $g$ diterapkan pada nilai sebelumnya. Bentuk di sebelah kanan adalah hasil mengganti nilai sebelumnya dengan rumusnya, berulang-ulang, sampai tinggal $f(\\vec{x})$ di tengah. Di sana $g$ muncul tepat sebanyak masukan terakhir $h$: empat kali untuk $h(\\vec{x}, 4)$, dengan masukan kedua $g$ berturut-turut 0, 1, 2, 3 dari dalam ke luar.",
+        "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))",
+        "formulaCaption": "Empat lapis $g$ membungkus $f(\\vec{x})$; lapis terdalam membaca 0, lapis terluar membaca 3.",
+        "image": "/images/rekursif-primitif-terhitung/section-undak.webp",
+        "imageCaption": "Robot pengangkut berkeranjang bambu menaiki teras batu satu per satu; di setiap teras yang sudah dilewati, sebuah lampu kecil kuningan menyala, dan hanya keranjang di punggungnya yang berkilau emas."
+      },
+      {
+        "id": "sec-procedure",
+        "badge": "Prosedur · Hitung dari Bawah",
+        "title": "Tak Perlu Tahu Semua Undak",
+        "analogy": "Mbah Parmi tertawa melihat layar penuh kurung. “Ndhuk, simbah naik undak candi itu sejak masih kecil. Simbah tidak pernah tahu jumlah semua undaknya. Yang simbah tahu cuma undak yang sedang simbah injak, dan cara naik satu lagi. Kalau mau ke pendopo di teras atas, ya naik terus sampai pendopo.” Nawang menoleh ke Mas Danu. “Itu dia, Mas. Itu prosedurnya.”",
+        "explanation": "Dari pola tadi naskah menarik prosedurnya: untuk menghitung $h(\\vec{x}, y)$ secara umum, hitunglah berturut-turut $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya, sampai kita tiba di $h(\\vec{x}, y)$.\nSetiap langkah prosedur ini berbentuk sama: ambil nilai yang baru dihitung, $h(\\vec{x}, i)$, lalu jalankan $g$ pada $\\vec{x}$, $i$, dan nilai itu untuk mendapat $h(\\vec{x}, i + 1)$. Kita tidak perlu menulis bentuk bersarang yang panjang; cukup menyimpan satu nilai terakhir.\nProsedur ini tidak perlu tahu nilai $h$ di bilangan yang lebih besar dari $y$, dan tidak perlu tahu apa pun tentang tak hingga banyaknya bilangan. Ia hanya menaiki undak-undak dari 0 sampai $y$.",
+        "formula": "h(\\vec{x}, 0) \\xrightarrow{\\;g\\;} h(\\vec{x}, 1) \\xrightarrow{\\;g\\;} h(\\vec{x}, 2) \\xrightarrow{\\;g\\;} \\cdots \\xrightarrow{\\;g\\;} h(\\vec{x}, y)",
+        "formulaCaption": "Naik dari bawah: setiap panah adalah satu kali menjalankan $g$."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Penjelasan · Berapa Langkah?",
+        "title": "Tujuh Teras, Tujuh Kali Naik",
+        "analogy": "Mas Danu belum puas. “Tapi bagaimana kalau tangganya tak berujung? Kalian bilang resep ini berlaku untuk semua nomor teras.” Nawang mengambil kapur dan menggambar tangga di papan. “Tangganya boleh tak berujung, Mas. Tapi setiap pesanan menyebut tujuan. Pesanan ke teras tujuh: keping awal sekali, keping langkah tujuh kali. Pesanan ke teras seribu: keping awal sekali, keping langkah seribu kali. Tidak ada pesanan ke teras tak hingga.”",
+        "explanation": "Penjelasan tambahan, yang membuat kata sampai dalam naskah menjadi tegas.\nProsedur naik dari bawah untuk $h(\\vec{x}, y)$ menjalankan $f$ tepat satu kali, untuk mendapat $h(\\vec{x}, 0)$, dan menjalankan $g$ tepat $y$ kali, satu kali untuk setiap langkah dari $i$ ke $i + 1$, dengan $i = 0, 1, \\dots, y - 1$. Karena $y$ adalah bilangan asli tertentu, $y$ kali itu berhingga.\nSetiap kali $f$ atau $g$ dijalankan, perhitungannya berhenti, karena keduanya terhitung. Berhingga banyak perhitungan yang masing-masing berhenti, dijalankan satu sesudah yang lain, juga berhenti. Jadi prosedurnya selalu selesai, untuk setiap $\\vec{x}$ dan setiap $y$.\nFungsi $h$ punya nilai di tak hingga banyak masukan, tetapi setiap perhitungan satu nilainya hanya memakai berhingga banyak langkah.",
+        "formula": "h(\\vec{x}, y): \\quad 1 \\text{ kali } f \\;+\\; y \\text{ kali } g \\;=\\; \\text{berhingga banyak perhitungan yang berhenti}",
+        "formulaCaption": "Tangganya tak berujung, tetapi setiap pendakian berhingga."
+      },
+      {
+        "id": "sec-correct",
+        "badge": "Penjelasan · Mengapa Hasilnya Benar",
+        "title": "Muatan di Setiap Teras Sesuai Resep",
+        "analogy": "Mas Danu mengetuk-ngetuk meja. “Oke, robotnya pasti pulang. Tapi apakah yang dibawanya benar? Bisa saja ia pulang membawa muatan yang salah.” Nawang menunjuk catatan pendakian. “Di teras nol, muatannya dari keping awal, persis baris pertama resep. Setiap kali naik, muatan baru dihitung dari muatan lama dengan keping langkah, persis baris kedua resep. Jadi kalau muatan di suatu teras sudah benar, muatan di teras berikutnya juga benar. Mulai benar, dan setiap langkah menjaga kebenaran.”",
+        "explanation": "Penjelasan tambahan di luar naskah. Naskah menganggap jelas bahwa prosedur naik dari bawah menghasilkan nilai yang benar. Kita bisa memeriksanya dengan induksi pada nomor langkah, seperti induksi di bab bilangan asli.\nMisalkan $z_i$ adalah nilai yang disimpan prosedur sesudah $i$ langkah. Kita tunjukkan bahwa $z_i = h(\\vec{x}, i)$ untuk setiap $i \\leq y$.\nDasar: $z_0 = f(\\vec{x})$, dan menurut persamaan pertama $h(\\vec{x}, 0) = f(\\vec{x})$. Jadi $z_0 = h(\\vec{x}, 0)$.\nLangkah: andaikan $z_i = h(\\vec{x}, i)$. Prosedur menghitung $z_{i+1} = g(\\vec{x}, i, z_i) = g(\\vec{x}, i, h(\\vec{x}, i))$, dan menurut persamaan kedua, itu sama dengan $h(\\vec{x}, i + 1)$.\nJadi sesudah $y$ langkah, $z_y = h(\\vec{x}, y)$: prosedur bukan hanya berhenti, tetapi juga berhenti dengan jawaban yang benar. Di topik rekursi primitif kita sudah melihat bahwa sifat khas bilangan asli menjamin hanya ada satu fungsi $h$ yang memenuhi kedua persamaan, jadi jawaban yang benar itu tunggal.",
+        "formula": "z_0 = f(\\vec{x}) = h(\\vec{x}, 0); \\qquad z_i = h(\\vec{x}, i) \\;\\Rightarrow\\; z_{i+1} = g(\\vec{x}, i, z_i) = h(\\vec{x}, i + 1)",
+        "formulaCaption": "Induksi pada nomor langkah: nilai yang disimpan prosedur selalu sama dengan nilai $h$."
+      },
+      {
+        "id": "sec-top-down",
+        "badge": "Pengayaan · Dari Atas atau dari Bawah",
+        "title": "Bertanya Turun, Menjawab Naik",
+        "analogy": "Mas Danu menunjukkan versi programnya sendiri. Programnya tidak naik dari bawah, melainkan bertanya dari atas: untuk tahu muatan teras empat, ia bertanya muatan teras tiga, yang bertanya teras dua, lalu satu, lalu nol. Teras nol menjawab, lalu jawaban-jawaban mengalir naik kembali. “Ini juga selesai, kan?” tanyanya. Nawang mengangguk. “Selesai, Mas. Pertanyaannya turun empat kali, jawabannya naik empat kali. Bedanya cuma programmu perlu mencatat siapa sedang menunggu siapa.”",
+        "explanation": "Pengayaan di luar naskah, untuk pembaca yang terbiasa memprogram.\nAda dua cara alami menghitung $h(\\vec{x}, y)$. Cara naskah adalah naik dari bawah: hitung $h(\\vec{x}, 0)$, lalu $h(\\vec{x}, 1)$, dan seterusnya. Cara kedua adalah memanggil dari atas, seperti fungsi rekursif dalam bahasa pemrograman: untuk menghitung $h(\\vec{x}, y)$ dengan $y > 0$, panggil dulu $h(\\vec{x}, y - 1)$, lalu jalankan $g$ pada hasilnya; untuk $y = 0$, langsung jalankan $f$.\nCara kedua juga selalu selesai. Setiap panggilan turun satu, dari $y$ ke $y - 1$, jadi sesudah tepat $y$ panggilan kita tiba di 0, yang langsung dijawab oleh $f$. Sesudah itu $y$ kali $g$ dijalankan sambil jawaban-jawaban kembali ke atas. Banyaknya $f$ dan $g$ yang dijalankan sama dengan cara naskah.\nBedanya hanya dalam pembukuan: cara dari atas perlu mengingat $y$ panggilan yang sedang menunggu, sedangkan cara dari bawah cukup menyimpan satu nilai terakhir. Kecemasan Mas Danu di awal berlaku untuk rekursi yang memanggil dirinya pada masukan yang tidak mengecil; rekursi primitif selalu memanggil pada masukan yang lebih kecil satu.",
+        "formula": "h(\\vec{x}, y) \\leadsto h(\\vec{x}, y - 1) \\leadsto \\cdots \\leadsto h(\\vec{x}, 0) = f(\\vec{x}) \\quad \\text{lalu } y \\text{ kali } g \\text{ kembali ke atas}",
+        "formulaCaption": "Memanggil dari atas turun tepat $y$ kali ke 0, lalu naik kembali; jumlah kerjanya sama."
+      },
+      {
+        "id": "sec-rec-closed",
+        "badge": "Kesimpulan Pertama · Rekursi Primitif",
+        "title": "Dari Keping Aman, Robot Aman",
+        "analogy": "Mas Danu menutup laptopnya separuh. “Jadi kalau keping awal dan keping langkah tidak pernah macet, robot yang dirakit dengan aturan ulang-undak juga tidak pernah macet.” “Betul,” kata Nawang. “Aturan ulang-undak tidak menambah bahaya. Ia hanya menjalankan keping-keping yang aman, berapa kali pun, tapi selalu sejumlah yang sudah disebut di pesanan.”",
+        "explanation": "Inilah kesimpulan pertama naskah: definisi dengan rekursi primitif menghasilkan fungsi baru yang terhitung bila fungsi $f$ dan $g$ terhitung.\nDengan kata lain, himpunan fungsi yang terhitung tertutup terhadap rekursi primitif. Aturan rekursi primitif, diterapkan pada bahan yang terhitung, tidak pernah menghasilkan sesuatu yang di luar jangkauan perhitungan.\nKalimat ini adalah separuh pertama bukti utama topik ini. Separuh kedua menyangkut komposisi dan fungsi-fungsi pangkal.",
+        "formula": "f, \\, g \\text{ terhitung} \\;\\Longrightarrow\\; h \\text{ terhitung}, \\quad \\text{dengan } h(\\vec{x}, 0) = f(\\vec{x}), \\; h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "formulaCaption": "Rekursi primitif menjaga keterhitungan."
+      },
+      {
+        "id": "sec-composition",
+        "badge": "Kesimpulan Kedua · Komposisi",
+        "title": "Jalankan yang Depan, Serahkan ke yang Belakang",
+        "analogy": "Di sudut bengkel ada robot lain, lebih kecil, yang dirakit dengan aturan sambung. Di dadanya tiga keping depan berjajar, dan di punggungnya satu keping belakang. Nawang menjelaskan sambil menunjuk. “Ketiga keping depan membaca pesanan yang sama dan masing-masing menghasilkan satu angka. Setelah ketiganya selesai, angka-angka itu diserahkan ke keping belakang. Kalau keempat keping itu tidak pernah macet, robot ini juga tidak.” Mas Danu mengangguk. “Tiga panggilan lalu satu panggilan. Itu jelas selesai.”",
+        "explanation": "Naskah menambahkan bahwa komposisi fungsi juga menghasilkan fungsi yang terhitung, asalkan fungsi $f$ dan semua $g_i$ terhitung.\nAlasannya sudah diberikan di topik komposisi. Bila $h(\\vec{x}) = f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))$, maka untuk menghitung $h(\\vec{x})$ kita lebih dulu menghitung nilai $y_i = g_i(\\vec{x})$ untuk setiap $i = 0, \\dots, k - 1$, lalu memasukkan nilai-nilai itu ke $f$ untuk mendapat $h(\\vec{x}) = f(y_0, \\dots, y_{k-1})$.\nItu $k$ perhitungan ditambah satu perhitungan lagi. Semuanya berhenti, dan banyaknya berhingga, jadi seluruhnya berhenti. Himpunan fungsi yang terhitung juga tertutup terhadap komposisi.",
+        "formula": "y_i = g_i(\\vec{x}) \\;\\; (i = 0, \\dots, k - 1), \\qquad h(\\vec{x}) = f(y_0, \\dots, y_{k-1})",
+        "formulaCaption": "Komposisi: $k$ perhitungan $g_i$, lalu satu perhitungan $f$.",
+        "image": "/images/rekursif-primitif-terhitung/section-sambung.webp",
+        "imageCaption": "Robot kecil di meja bengkel: tiga keping kayu-kuningan berjajar di dadanya meneruskan tiga butir kemiri ke satu keping di punggungnya, digerakkan poros dari kincir air di kanal belakang bengkel."
+      },
+      {
+        "id": "sec-basic",
+        "badge": "Fungsi Pangkal · Nol, Penerus, Proyeksi",
+        "title": "Tiga Keping di Laci Paling Bawah",
+        "analogy": "Nawang menarik laci paling bawah lemari bengkel. Di dalamnya hanya ada tiga macam keping, masing-masing puluhan buah. Keping kosong, yang selalu mengosongkan keranjang. Keping tambah, yang menaruh tepat satu biji kemiri ke keranjang. Keping pilih, yang dari beberapa keranjang mengambil satu keranjang tertentu dan membuang sisanya. “Semua robot di bengkel ini dirakit dari tiga macam keping ini, Mas. Tidak ada yang lain.” Mas Danu mengangkat keping tambah dan memutarnya di antara jari. “Yang ini sih jelas tidak mungkin macet.”",
+        "explanation": "Naskah lalu mencatat bahwa fungsi-fungsi pangkal terhitung. Fungsi-fungsi itu adalah:\n$\\mathrm{zero}(x) = 0$, yang menjawab 0 untuk masukan apa pun;\n$\\mathrm{succ}(x) = x + 1$, fungsi penerus;\n$P^n_i(x_0, \\dots, x_{n-1}) = x_i$, fungsi proyeksi, untuk setiap $n$ dan setiap $i < n$, yang memilih masukan ke-$i$.\nMasing-masing jelas terhitung: menulis 0, menambah satu, dan menyalin salah satu masukan adalah langkah-langkah mekanis yang selesai seketika.",
+        "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i \\;\\; (i < n)",
+        "formulaCaption": "Bahan dasar semua fungsi rekursif primitif, dan ketiganya terhitung.",
+        "image": "/images/rekursif-primitif-terhitung/section-tiga.webp",
+        "imageCaption": "Laci kayu jati terbuka berisi tiga macam keping rakitan: keping berlubang kosong, keping berbiji kemiri, dan keping bercabang pemilih, ditata rapi di atas alas anyaman bambu."
+      },
+      {
+        "id": "sec-main",
+        "badge": "Kesimpulan Akhir · Semua Fungsi Rekursif Primitif",
+        "title": "Seluruh Silsilah Ikut Aman",
+        "analogy": "Nawang menulis tiga kalimat di papan tulis bengkel dengan kapur. Keping dasar aman. Aturan sambung menjaga keamanan. Aturan ulang-undak menjaga keamanan. Lalu di bawahnya, digarisbawahi dua kali: semua robot rakitan Bengkel Undak pasti pulang membawa jawaban. Mas Danu memotret papan itu dengan ponselnya. “Aku tempel di kantor,” katanya. “Biar teman-temanku berhenti takut pada resep yang memanggil dirinya sendiri.”",
+        "explanation": "Sekarang semua bahan sudah lengkap, dan naskah menutup dengan kesimpulannya:\nKarena fungsi-fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung, dan komposisi serta rekursi primitif menghasilkan fungsi yang terhitung dari fungsi-fungsi yang terhitung, maka setiap fungsi rekursif primitif terhitung.\nInilah yang dijanjikan judul naskah: fungsi rekursif primitif terhitung. Untuk setiap fungsi rekursif primitif, cara pembentukannya sendiri sudah memberi prosedur untuk menghitungnya.",
+        "formula": "\\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\} \\text{ terhitung} \\;\\land\\; \\text{komposisi, rekursi primitif menjaga} \\;\\Longrightarrow\\; \\text{setiap fungsi rekursif primitif terhitung}",
+        "formulaCaption": "Bahan dasar aman, aturan rakit menjaga keamanan, jadi semua hasil rakitan aman."
+      },
+      {
+        "id": "sec-smallest",
+        "badge": "Penjelasan · Mengapa Itu Cukup",
+        "title": "Yang Terkecil Muat di Mana-Mana",
+        "analogy": "Mas Danu masih memandangi papan tulis. “Tunggu. Kalian cuma memeriksa tiga keping dan dua aturan. Bagaimana kalian tahu itu meliputi semua robot?” Nawang menunjuk catatan besar yang tertempel di dinding, daftar resmi koperasi. “Di sini tertulis: robot Bengkel Undak adalah yang dirakit dari keping dasar dengan aturan sambung dan ulang-undak, dan tidak ada yang lain. Jadi kalau setiap keping dan setiap aturan aman, tak ada robot yang bisa lolos.”",
+        "explanation": "Penjelasan tambahan tentang mengapa kalimat terakhir naskah sah.\nDi topik fungsi rekursif primitif, himpunan fungsi rekursif primitif didefinisikan secara induktif. Bentuk ringkasnya: himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_i$, dan tertutup terhadap komposisi dan rekursi primitif.\nSekarang ambil $C$, himpunan semua fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$ yang terhitung. Kita sudah menunjukkan bahwa $C$ memuat fungsi-fungsi pangkal, dan bahwa $C$ tertutup terhadap komposisi dan rekursi primitif. Jadi $C$ adalah salah satu himpunan yang memenuhi syarat itu. Himpunan yang terkecil termuat di setiap himpunan yang memenuhi syarat, termasuk $C$. Maka setiap fungsi rekursif primitif ada di $C$.",
+        "formula": "\\mathrm{PR} = \\text{himpunan terkecil yang memuat fungsi pangkal dan tertutup}; \\quad C \\text{ memuat dan tertutup} \\;\\Longrightarrow\\; \\mathrm{PR} \\subseteq C",
+        "formulaCaption": "Bentuk argumen yang sama dengan induksi: periksa bahan dasar, periksa aturan, dan seluruh himpunan induktif ikut."
+      },
+      {
+        "id": "sec-stages",
+        "badge": "Pengayaan · Tahap demi Tahap",
+        "title": "Generasi demi Generasi Robot",
+        "analogy": "Di dinding bengkel tergantung foto-foto robot dari tahun ke tahun. Generasi pertama hanya keping dasar yang dijalankan sendiri-sendiri. Generasi kedua dirakit dari keping-keping itu dengan satu kali sambung atau satu kali ulang-undak. Generasi ketiga dirakit dari generasi kedua, dan seterusnya. “Setiap generasi diperiksa dengan alasan yang sama,” kata Nawang. “Kalau semua generasi sebelumnya aman, satu kali merakit dari mereka juga aman.”",
+        "explanation": "Pengayaan yang menulis ulang argumen naskah memakai pandangan tahap dari topik fungsi rekursif primitif.\nMisalkan $S_0$ himpunan fungsi pangkal, dan $S_{i+1}$ himpunan semua fungsi yang didapat dengan satu kali komposisi atau satu kali rekursi primitif dari fungsi-fungsi di $S_i$. Himpunan semua fungsi rekursif primitif adalah $S = \\bigcup_{i \\in \\mathbb{N}} S_i$.\nKita buktikan dengan induksi pada $i$ bahwa setiap fungsi di $S_i$ terhitung. Dasar: fungsi di $S_0$ adalah fungsi pangkal, dan semuanya terhitung. Langkah: andaikan setiap fungsi di $S_i$ terhitung. Setiap fungsi di $S_{i+1}$ didapat dengan komposisi atau rekursi primitif dari fungsi-fungsi di $S_i$, jadi menurut kedua kesimpulan tadi ia juga terhitung.\nKarena setiap fungsi rekursif primitif berada di suatu $S_i$, setiap fungsi rekursif primitif terhitung.",
+        "formula": "S_0 \\subseteq C; \\qquad S_i \\subseteq C \\;\\Rightarrow\\; S_{i+1} \\subseteq C; \\qquad \\text{jadi } S = \\bigcup_{i \\in \\mathbb{N}} S_i \\subseteq C",
+        "formulaCaption": "Induksi pada tahap pembentukan, dengan $C$ himpunan fungsi yang terhitung."
+      },
+      {
+        "id": "sec-ex-add",
+        "badge": "Contoh · Penjumlahan Dibuka",
+        "title": "Dua Kemiri dan Tiga Undak",
+        "analogy": "Mas Danu memberi pesanan uji: berangkat membawa dua biji kemiri, naik tiga teras, dan di setiap teras tambah satu kemiri. Si Undak menjalankan keping pilih untuk mengambil keranjang berisi dua kemiri, lalu naik. Teras pertama: tiga. Teras kedua: empat. Teras ketiga: lima. Ia berhenti, berbalik, dan turun membawa lima kemiri. Mbah Parmi menghitungnya satu per satu di telapak tangan. “Pas,” katanya.",
+        "explanation": "Contoh dari topik rekursi primitif, dibaca dengan kacamata topik ini. Penjumlahan didefinisikan dengan\n$\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$.\nJadi $f(x) = P^1_0(x) = x$ dan $g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z)) = z + 1$. Keduanya terhitung, karena dirakit dari fungsi pangkal.\nProsedur naik dari bawah untuk $\\mathrm{add}(2, 3)$: $\\mathrm{add}(2, 0) = 2$, $\\mathrm{add}(2, 1) = 3$, $\\mathrm{add}(2, 2) = 4$, $\\mathrm{add}(2, 3) = 5$. Satu kali $f$ dan tiga kali $g$.\nBila dibuka seperti lipatan naskah, $\\mathrm{add}(2, 3) = g(2, 2, g(2, 1, g(2, 0, f(2))))$, yaitu tiga lapis $\\mathrm{succ}$ yang membungkus 2.",
+        "formula": "\\mathrm{add}(2, 3) = g(2, 2, g(2, 1, g(2, 0, f(2)))) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(2))) = 5",
+        "formulaCaption": "Bentuk bersarang dan prosedur naik dari bawah memberi hasil yang sama."
+      },
+      {
+        "id": "sec-ex-sum",
+        "badge": "Contoh di Luar Naskah · g yang Memakai y",
+        "title": "Jeruk Sebanyak Nomor Teras",
+        "analogy": "Bu Lurah memesan sesuatu yang aneh untuk sedekah bumi: di teras pertama taruh satu jeruk, di teras kedua dua jeruk, di teras ketiga tiga, di teras keempat empat. Berapa jeruk yang harus dibawa Si Undak? Nawang menulis resepnya. Keping langkah kali ini tidak hanya membaca muatan sebelumnya, tetapi juga nomor teras yang sedang dinaiki. “Nol, satu, tiga, enam, sepuluh,” kata Si Undak dengan suara datar. Sepuluh jeruk.",
+        "explanation": "Contoh di luar naskah, untuk melihat $g$ yang memakai $y$ sendiri. Definisikan\n$s(x, 0) = 0$ dan $s(x, y + 1) = \\mathrm{add}(s(x, y), \\mathrm{succ}(y))$.\nMasukan $x$ di sini masukan semu, seperti di topik fungsi rekursif primitif, supaya definisinya pas dengan pola resmi yang meminta $k \\geq 1$. Di sini $f(x) = \\mathrm{zero}(x)$ dan $g(x, y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$, keduanya terhitung.\nProsedur naik dari bawah: $s(x, 0) = 0$, $s(x, 1) = 0 + 1 = 1$, $s(x, 2) = 1 + 2 = 3$, $s(x, 3) = 3 + 3 = 6$, $s(x, 4) = 6 + 4 = 10$. Jadi $s(x, y) = 0 + 1 + \\dots + y$.\nPola naskah tetap berlaku: masukan kedua $g$ di setiap langkah adalah nomor undak yang sedang ditinggalkan, 0, 1, 2, 3, dan nilai itu tersedia karena kita menghitung dari bawah.",
+        "formula": "s(x, 4) = g(x, 3, g(x, 2, g(x, 1, g(x, 0, 0)))), \\quad g(x, y, z) = z + (y + 1): \\quad 0, 1, 3, 6, 10",
+        "formulaCaption": "Fungsi langkah boleh membaca nomor langkahnya; prosedur tetap naik dari bawah."
+      },
+      {
+        "id": "sec-ex-pow",
+        "badge": "Contoh · Pangkat Dua",
+        "title": "Pendakian di dalam Pendakian di dalam Pendakian",
+        "analogy": "Robot paling tua di bengkel, Si Undak Sepuh, punya tugas sederhana: di setiap teras, gandakan isi keranjang. Berangkat dengan satu kemiri, di teras ketiga ia membawa delapan. Tetapi Nawang membuka punggungnya dan menunjukkan isinya kepada Mas Danu. Di dalamnya ada robot pengali, dan di dalam robot pengali ada robot penjumlah, dan di dalam robot penjumlah ada keping tambah yang menaruh kemiri satu per satu. “Robot di dalam robot di dalam robot,” kata Mas Danu. “Dan semuanya pasti pulang,” jawab Nawang, “karena setiap lapisnya naik undak yang jumlahnya sudah ditentukan.”",
+        "explanation": "Contoh dari topik fungsi rekursif primitif, dibaca dengan kacamata topik ini. Fungsi $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$, yaitu $h(y) = 2^y$, belum pas dengan pola resmi karena tak punya masukan lain. Naskah menyelipkan masukan semu:\n$h'(x_0, 0) = f(x_0) = 1$ dan $h'(x_0, y + 1) = g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y)$,\ndengan $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$, $g(x_0, y, z) = g'(P^3_2(x_0, y, z))$, $g'(z) = \\mathrm{mult}(g''(z), P^1_0(z))$, dan $g''(z) = \\mathrm{succ}(f(z))$, sehingga $g'(z) = 2 \\cdot z$. Akhirnya $h(y) = h'(P^1_0(y), P^1_0(y))$.\nMenghitung $h(3)$ dengan prosedur topik ini: $h'(3, 0) = 1$, lalu $g$ tiga kali, memberi 2, 4, 8. Setiap $g$ menjalankan $\\mathrm{mult}$, yang dihitung dengan naik dari bawah memakai $\\mathrm{add}$, dan setiap $\\mathrm{add}$ dihitung dengan naik dari bawah memakai $\\mathrm{succ}$. Tiga lapis prosedur bersarang, dan setiap lapis hanya mengulang sebanyak yang sudah ditentukan. Karena itu seluruh perhitungan tetap berhingga.",
+        "formula": "h(3) = h'(3, 3): \\quad 1 \\xrightarrow{\\;2 \\cdot\\;} 2 \\xrightarrow{\\;2 \\cdot\\;} 4 \\xrightarrow{\\;2 \\cdot\\;} 8, \\qquad 2 \\cdot z = \\mathrm{mult}(2, z)",
+        "formulaCaption": "Setiap langkah memanggil perkalian, yang memanggil penjumlahan, yang memanggil penerus: semua berhingga."
+      },
+      {
+        "id": "sec-need",
+        "badge": "Jebakan · Syarat yang Tak Boleh Hilang",
+        "title": "Keping Rusak Tetap Rusak",
+        "analogy": "Seorang pemuda dari kampung sebelah membawa keping buatannya sendiri ke bengkel. Keping itu kadang menjawab, kadang diam berjam-jam tanpa ada yang tahu kapan selesai. “Kalau keping ini dirakit dengan aturan ulang-undak, nanti jadi aman, kan? Aturannya kan aman.” Nawang menggeleng pelan. “Aturannya menjaga, Mas, bukan menyembuhkan. Pesanan ke teras nol saja sudah memanggil keping awal. Kalau keping awalnya macet, robotnya macet di teras paling bawah.”",
+        "explanation": "Penjelasan tambahan. Argumen naskah dimulai dengan pengandaian: $f$ dan $g$ terhitung. Pengandaian ini tidak boleh dilewatkan.\nBila $f$ tidak terhitung, maka $h$ juga tidak, sebab $h(\\vec{x}, 0) = f(\\vec{x})$: cara apa pun untuk menghitung $h$ di 0 akan sekaligus menjadi cara menghitung $f$. Hal serupa bisa terjadi bila $g$ tidak terhitung.\nJadi pernyataan yang benar adalah bahwa rekursi primitif dan komposisi menjaga keterhitungan. Keduanya tidak menciptakan sifat itu dari bahan yang tidak memilikinya. Karena itulah bukti utama perlu memeriksa fungsi-fungsi pangkal secara terpisah.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}): \\quad h \\text{ terhitung} \\;\\Rightarrow\\; f \\text{ terhitung}",
+        "formulaCaption": "Dari $h$ kita bisa membaca $f$, jadi bahan yang tidak terhitung tidak bisa diselamatkan oleh aturan rakit."
+      },
+      {
+        "id": "sec-not-fast",
+        "badge": "Pengayaan · Lambat Bukan Macet",
+        "title": "Satu Kemiri Sekali Jalan",
+        "analogy": "Mas Danu iseng memesan perkalian besar: dua ratus kali tiga ratus. Si Undak berangkat, naik, menjalankan robot penjumlah kecil di punggungnya, naik lagi. Matahari turun, kabut naik dari kebun teh, dan Si Undak masih menaruh kemiri satu demi satu. Mbah Parmi menggeleng. “Robotmu itu kayak simbah waktu baru belajar metik. Pelan sekali, tapi tidak pernah tidak pulang.” Mas Danu tertawa. “Lambat, tapi bukan macet.”",
+        "explanation": "Pengayaan di luar naskah. Terhitung hanya menjamin bahwa perhitungan berhenti sesudah berhingga banyak langkah. Ia tidak menjamin perhitungan itu cepat.\nBila setiap penerapan $\\mathrm{succ}$ kita hitung sebagai satu langkah, menghitung $\\mathrm{add}(x, y)$ lewat definisinya butuh $y$ langkah. Menghitung $\\mathrm{mult}(x, y)$ lewat definisinya menjalankan $\\mathrm{add}(\\cdot, x)$ sebanyak $y$ kali, masing-masing $x$ langkah, jadi $x \\cdot y$ langkah. Untuk $\\mathrm{mult}(200, 300)$ itu 60.000 langkah $\\mathrm{succ}$, sekadar untuk mendapat 60.000. Fungsi pangkat lewat perkalian jauh lebih boros lagi.\nAhli komputer peduli pada kecepatan, dan cabang ilmu yang mengukurnya disebut teori kompleksitas. Komputabilitas mengajukan pertanyaan yang lebih dasar: apakah sebuah perhitungan pasti selesai sama sekali.",
+        "formula": "\\mathrm{add}(x, y): \\; y \\text{ langkah}; \\qquad \\mathrm{mult}(x, y): \\; x \\cdot y \\text{ langkah}; \\qquad \\mathrm{mult}(200, 300): \\; 60.000 \\text{ langkah}",
+        "formulaCaption": "Banyaknya langkah bisa sangat besar, tetapi selalu berhingga."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Pengayaan · Selalu Berhenti",
+        "title": "Pesanan yang Menyebut Teras Tujuan",
+        "analogy": "Sebelum pulang, Mas Danu bertanya lagi. “Bagaimana kalau aku memberi pesanan begini: naik terus sampai ketemu batu teras yang ditumbuhi lumut ungu. Si Undak bisa?” Nawang berpikir. “Itu pesanan jenis lain, Mas. Pesanan kita selalu menyebut nomor teras tujuan sebelum berangkat. Pesananmu tidak. Kalau tidak ada batu berlumut ungu, Si Undak akan naik selamanya.”",
+        "explanation": "Pengayaan di luar naskah, yang menunjuk ke bagian-bagian berikutnya bab ini.\nProsedur untuk fungsi rekursif primitif selalu berhenti, jadi setiap fungsi rekursif primitif total: punya nilai di setiap masukan. Ciri yang membuatnya berhenti adalah bahwa banyaknya pengulangan, $y$, sudah diketahui sebelum perhitungan dimulai.\nPendahuluan bab ini menyebut bahwa cara menghitung yang paling kuat di luar rekursi primitif adalah pencarian tak terbatas: mencari bilangan terkecil yang memenuhi suatu syarat, tanpa tahu di mana pencarian akan berakhir. Pencarian semacam itu bisa tak pernah berhenti bila bilangan yang dicari tidak ada. Dari sinilah bab ini nanti tiba di fungsi rekursif parsial, yang boleh tidak punya nilai di sebagian masukan.",
+        "formula": "\\text{rekursi primitif: ulangi } y \\text{ kali (batas diketahui)}; \\qquad \\text{pencarian tak terbatas: cari sampai ketemu (bisa tak berhenti)}",
+        "formulaCaption": "Batas pengulangan yang diketahui di awal adalah alasan fungsi rekursif primitif selalu berhenti."
+      },
+      {
+        "id": "sec-converse",
+        "badge": "Pengayaan · Arah Sebaliknya",
+        "title": "Pasti Pulang, tetapi Tidak Semua yang Pulang",
+        "analogy": "Malam itu, di grup percakapan koperasi, Mas Danu mengirim pesan. “Pertanyaan terakhir. Kalau semua robot rakitan kalian pasti pulang, apakah semua cara yang pasti pulang bisa dirakit di Bengkel Undak?” Nawang membalas sebelum tidur. “Kata guruku tidak, Mas. Ada cara yang pasti pulang tapi tidak bisa dirakit dari keping dan aturan kita. Itu bab berikutnya.”",
+        "explanation": "Pengayaan di luar naskah. Topik ini membuktikan satu arah: setiap fungsi rekursif primitif terhitung. Arah sebaliknya tidak berlaku.\nPendahuluan bab ini sudah menyebut bahwa fungsi rekursif primitif bukan satu-satunya fungsi bilangan yang terhitung. Bagian fungsi tak rekursif primitif nanti menunjukkannya dengan diagonalisasi. Fungsi rekursif primitif bisa didaftar lewat notasinya, $f_0, f_1, f_2, \\dots$, dan karena bukti di topik ini memberi cara seragam untuk menghitung $f_x(y)$ dari notasinya, fungsi $d(x) = f_x(x) + 1$ terhitung. Tetapi $d$ berbeda dari setiap $f_x$ tepat di masukan $x$, jadi $d$ tidak rekursif primitif.\nContoh terkenal lainnya adalah fungsi Ackermann, yang tumbuh lebih cepat daripada setiap fungsi rekursif primitif.",
+        "formula": "\\text{rekursif primitif} \\subsetneq \\text{terhitung}; \\qquad d(x) = f_x(x) + 1 \\neq f_x(x)",
+        "formulaCaption": "Semua fungsi rekursif primitif terhitung, tetapi tidak sebaliknya."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Soal untuk Adik Kelas",
+        "analogy": "Hari Senin, Nawang membawa tiga soal ke laboratorium SMK. Adik-adik kelasnya boleh menyentuh keping-keping Si Undak hanya setelah bisa menjawab ketiganya. “Kalian tidak perlu robot untuk mengerjakannya,” katanya. “Cukup pensil, kertas, dan kesabaran naik undak.”",
+        "explanation": "Latihan di luar naskah. Cobalah dulu sebelum membaca jawabannya.\nSoal 1. Misalkan $h(x, 0) = x$ dan $h(x, y + 1) = \\mathrm{mult}(h(x, y), 2)$. Hitung $h(3, 3)$ dengan naik dari bawah, tulis bentuk bersarangnya, dan hitung berapa kali $g$ dijalankan. Jawaban: 3, 6, 12, 24. Bentuk bersarangnya $g(3, 2, g(3, 1, g(3, 0, 3)))$ dengan $g(x, y, z) = \\mathrm{mult}(z, 2)$, dan $g$ dijalankan tepat 3 kali.\nSoal 2. Tunjukkan bahwa $\\mathrm{mult}$ terhitung tanpa memakai kesimpulan akhir, hanya dengan dua kesimpulan pertama. Jawaban: $\\mathrm{add}$ terhitung karena dirakit dengan rekursi primitif dari $P^1_0$ dan $\\mathrm{succ}(P^3_2(\\cdot))$, yang terhitung. Lalu $\\mathrm{mult}$ dirakit dengan rekursi primitif dari $\\mathrm{zero}$ dan $g(x, y, z) = \\mathrm{add}(P^3_2(x, y, z), P^3_0(x, y, z))$, yang terhitung karena komposisi.\nSoal 3. Untuk menghitung $h(\\vec{x}, y)$, berapa nilai paling banyak yang perlu disimpan sekaligus selama prosedur naik dari bawah, di luar $\\vec{x}$ dan $y$? Jawaban: cukup dua, yaitu nomor undak $i$ dan nilai terakhir $h(\\vec{x}, i)$.",
+        "formula": "h(3, 0) = 3, \\;\\; h(3, 1) = 6, \\;\\; h(3, 2) = 12, \\;\\; h(3, 3) = 24",
+        "formulaCaption": "Jawaban soal 1: tiga kali menggandakan, dimulai dari 3."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Undakan yang Naik sampai ke Bintang",
+        "analogy": "Malam turun di Kemuning. Dari jendela kamarnya, Nawang memandang ke arah Cetho, tempat lampu-lampu kecil di teras-teras candi tampak samar dalam kabut. Ia membayangkan undakan itu terus naik melewati puncak Lawu, menembus awan, sampai ke laut bintang, tanpa ujung. Lalu ia tersenyum. Setinggi apa pun undakan itu, setiap pendaki yang menyebut tujuannya pasti sampai. Tangga yang tak berujung tetap terdiri dari pendakian-pendakian yang selalu ada puncaknya.",
+        "explanation": "Topik ini menutup satu pertanyaan penting dalam bab Fungsi Rekursif. Ringkasnya:\nBila $h$ didefinisikan dengan rekursi primitif dari $f$ dan $g$ yang terhitung, kita bisa menghitung $h(\\vec{x}, y)$ dengan menghitung $h(\\vec{x}, 0) = f(\\vec{x})$ lalu naik satu langkah demi satu langkah sampai $h(\\vec{x}, y)$. Komposisi dari fungsi-fungsi yang terhitung juga terhitung: hitung fungsi-fungsi dalam dulu, lalu fungsi luarnya. Fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung. Maka setiap fungsi rekursif primitif terhitung.\nTopik berikutnya, tentang contoh-contoh fungsi rekursif primitif, merakit banyak fungsi yang akrab, seperti pangkat, faktorial, pendahulu, dan pengurangan terpotong. Berkat topik ini, setiap fungsi yang berhasil dirakit di sana otomatis terhitung, tanpa perlu diperiksa satu per satu.",
+        "formula": "\\text{fungsi pangkal} \\xrightarrow{\\;\\text{komposisi, rekursi primitif}\\;} \\text{fungsi rekursif primitif} \\;\\subseteq\\; \\text{fungsi yang terhitung}",
+        "formulaCaption": "Setiap fungsi yang dirakit di topik-topik berikutnya membawa jaminan ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pesanan ke Teras Ketujuh",
+    "subtitle": "Sebuah cerpen tentang bengkel robot pengangkut di bawah teras-teras Candi Cetho, seorang pemrogram yang takut pada resep yang memanggil dirinya sendiri, seorang nenek pemetik teh yang tak pernah menghitung undak, dan seorang siswi mekatronika yang membuktikan bahwa setiap pendakian pasti selesai",
+    "setting": "Kemuning dan Dusun Cetho di lereng barat Gunung Lawu, Karanganyar, Jawa Tengah, pada akhir pekan di musim hujan: kebun teh yang dipangkas rapi menuruni bukit, kebun wortel dan kubis berundak, kabut yang turun setiap sore, teras-teras batu andesit Candi Cetho dengan gapura terbelahnya, pendopo kayu di teras atas, warung wedang jahe dan jadah bakar di tepi jalan, dan sebuah bengkel kecil beratap seng dan bambu milik koperasi tani, tempat robot-robot pengangkut berkeranjang bambu dirakit dan diisi daya oleh kincir air di kanal irigasi",
+    "backgroundImage": "/images/rekursif-primitif-terhitung/cerpen-latar.webp",
+    "paragraphs": [
+      "Pagi di Kemuning selalu dimulai dari bunyi gunting petik. Di bukit-bukit yang ditumbuhi teh rapat seperti permadani, para pemetik bergerak pelan di antara barisan perdu dengan keranjang di punggung, dan kabut tipis masih menggantung di sela pohon-pohon pelindung. Di atas kebun teh, lereng Lawu berganti menjadi kebun wortel dan kubis yang berundak, lalu menjadi teras-teras batu Candi Cetho yang naik ke arah puncak. Di antara kebun sayur dan jalan ke candi, koperasi tani setempat mendirikan sebuah bengkel kecil beratap seng dan bambu. Orang-orang menyebutnya Bengkel Undak. Di sana dirakit robot-robot pengangkut berkeranjang bambu yang membawa hasil panen naik turun teras-teras kebun, karena lereng terlalu curam untuk gerobak dan terlalu panjang untuk punggung orang yang mulai menua. Robot pertama, dan yang paling sering dipakai, bernama Si Undak.",
+      "Nawang, enam belas tahun, siswi kelas sebelas jurusan mekatronika di sebuah SMK di Karanganyar, menghabiskan setiap akhir pekannya di bengkel itu. Tangannya selalu berbau minyak mesin dan daun teh sekaligus. Neneknya, Mbah Parmi, empat puluh tahun menjadi pemetik teh di lereng yang sama sebelum lututnya tak kuat lagi, dan kini menjaga warung wedang jahe dan jadah bakar di tepi jalan menuju candi. Sabtu pagi itu, sebuah sepeda motor berlumpur berhenti di depan bengkel. Mas Danu, pemrogram dari Solo yang dibayar koperasi untuk menulis aplikasi pengatur robot, membuka helmnya sambil menggigil. “Dingin sekali di sini,” katanya. “Dan aku membawa satu kekhawatiran.”",
+      "Kekhawatirannya ada di layar laptop. Ia menunjuk satu baris resep induk Si Undak. “Resep ini memanggil dirinya sendiri, Wang. Untuk tahu muatan di teras berikutnya, robot harus tahu muatan di teras sekarang, yang dihitung dengan resep yang sama. Di kantorku, program yang memanggil dirinya sendiri pernah berputar-putar semalaman sampai servernya mati. Aku tidak mau Si Undak tersesat di kabut karena resepnya berputar.” Nawang mengelap tangan dan menarik bangku. “Resep Si Undak tidak sembarang memanggil dirinya, Mas. Ia hanya bertanya ke teras di bawahnya. Dan teras di bawahnya bertanya ke teras di bawahnya lagi, sampai teras paling bawah, yang tidak bertanya ke siapa-siapa.”",
+      "Ia menyalakan layar besar di dinding bengkel. Resep induk hanya dua baris. Baris pertama: muatan di teras nol ditentukan oleh keping awal, membaca pengaturan robot. Baris kedua: muatan di teras berikutnya ditentukan oleh keping langkah, yang membaca tiga hal, yaitu pengaturan robot, nomor teras sekarang, dan muatan sekarang. Di atas huruf x yang mewakili semua pengaturan, Nawang menggambar panah kecil. “Ini singkatan, Mas. Berat keranjang, jenis muatan, jalur. Semua yang tidak berubah selama pendakian. Yang berubah cuma nomor teras dan muatannya.” Mas Danu mengangguk pelan. “Jadi h(x, 0) sama dengan f(x), dan h(x, y + 1) sama dengan g(x, y, h(x, y)). Rekursi primitif.” “Persis,” kata Nawang. “Dan keping awal f serta keping langkah g sudah kita uji ribuan kali. Keduanya tidak pernah macet.”",
+      "“Mulai dari yang gampang,” kata Nawang. Ia memberi pesanan ke teras nol. Si Undak, yang berdiri di pelataran bawah dengan keranjang bambu di punggung dan kaki-kaki kayu bersendi kuningan, tidak naik sama sekali. Ia menjalankan keping awal, lampu di dadanya berkedip sekali, dan muatannya siap. Lalu pesanan ke teras satu. Si Undak menjalankan baris kedua dengan nomor teras nol: keping langkah membaca pengaturan, angka nol, dan muatan teras nol yang sudah ia pegang. Ia naik satu undak dan berhenti. Pada saat itu Mbah Parmi datang membawa termos wedang jahe dan sepiring jadah bakar yang masih berasap. Ia memandang robot itu dengan curiga, seperti memandang menantu baru.",
+      "Mas Danu meminta pesanan ke teras empat, lalu mencetak jejak perjalanan Si Undak dalam satu baris. Di layar, keping langkah muncul empat kali, masing-masing membungkus yang lain, dan di tengah-tengahnya keping awal. Di setiap lapis tertulis nomor kecil: lapis paling dalam membaca nol, lalu satu, dua, tiga. “Seperti kulit bawang,” gumam Mas Danu. “Makin tinggi tujuannya, makin dalam bungkusnya.” Nawang menunjuk bagian tengah. “Tapi lihat, Mas. Bungkusnya cuma empat. Tidak lebih. Karena tujuannya teras empat. Dan robotnya tidak perlu menulis bungkus sepanjang itu. Ia cukup menyimpan muatan terakhir, lalu naik.”",
+      "Mbah Parmi, yang sejak tadi diam, tertawa kecil melihat layar penuh kurung. “Ndhuk, simbah dulu jualan teh di bawah candi sejak umur delapan,” katanya. “Tiap hari simbah naik ke pendopo di teras atas, bawa teko buat orang-orang yang bersih-bersih candi. Simbah tidak pernah tahu jumlah semua undaknya. Yang simbah tahu cuma undak yang sedang simbah injak, dan cara naik satu lagi. Kalau mau ke pendopo, ya naik terus sampai pendopo. Belum pernah simbah tersesat di tangga.” Ia menuang wedang ke tiga gelas seng. “Kalau robotmu tahu mau ke mana, dia pasti sampai.”",
+      "Mas Danu memegang gelasnya dengan dua tangan, mencari hangat. “Tapi tangganya tak berujung, Mbah. Resep ini berlaku untuk semua nomor teras, berapa pun.” Nawang mengambil kapur dan menggambar tangga di papan tulis bengkel, lalu menambahkan titik-titik di atasnya. “Tangganya boleh tak berujung, Mas. Tapi setiap pesanan menyebut tujuan. Pesanan ke teras tujuh: keping awal sekali, keping langkah tujuh kali. Pesanan ke teras seribu: keping awal sekali, keping langkah seribu kali. Tidak ada pesanan ke teras tak hingga.” Ia menulis di bawah gambarnya: untuk h(x, y), hitung h(x, 0), lalu h(x, 1), terus sampai h(x, y). Satu kali f, y kali g. Berhingga banyak langkah yang masing-masing berhenti. “Jadi selesai,” kata Mas Danu, setengah kepada dirinya sendiri.",
+      "Nawang membawanya ke sudut bengkel. Di sana berdiri robot yang lebih kecil, dirakit dengan aturan lain yang mereka sebut aturan sambung. Di dadanya ada tiga keping depan berjajar, dan di punggungnya satu keping belakang. “Ketiga keping depan membaca pesanan yang sama dan masing-masing menghasilkan satu angka,” jelas Nawang. “Setelah ketiganya selesai, angka-angkanya diserahkan ke keping belakang. Kalau keempat keping itu tidak pernah macet, robot ini juga tidak.” Mas Danu menghitung di udara dengan jarinya. “Tiga panggilan, lalu satu panggilan. Empat perhitungan yang masing-masing berhenti. Itu jelas.” Di kanal di belakang bengkel, kincir air berderit pelan, memutar poros yang mengisi daya robot-robot itu.",
+      "Lalu Nawang menarik laci paling bawah lemari bengkel. Isinya hanya tiga macam keping, masing-masing puluhan buah, tersusun di atas alas anyaman bambu. Keping kosong, yang selalu mengosongkan keranjang. Keping tambah, yang menaruh tepat satu biji kemiri ke keranjang. Keping pilih, yang dari beberapa keranjang mengambil satu keranjang tertentu dan membiarkan sisanya. “Semua robot di bengkel ini dirakit dari tiga macam keping ini, Mas,” katanya. “Tidak ada bahan lain. Keping awal dan keping langkah Si Undak pun dirakit dari sini.” Mas Danu memutar keping tambah di antara jari-jarinya. “Yang ini sih mustahil macet. Taruh satu kemiri, selesai.”",
+      "Nawang kembali ke papan tulis dan menulis tiga kalimat: keping dasar aman; aturan sambung menjaga keamanan; aturan ulang-undak menjaga keamanan. Di bawahnya, digarisbawahi dua kali: semua robot rakitan Bengkel Undak pasti pulang membawa jawaban. Mas Danu memandanginya lama. “Kalian cuma memeriksa tiga keping dan dua aturan. Bagaimana kalian yakin itu meliputi semua robot?” Nawang menunjuk lembar besar yang tertempel di dinding, aturan resmi koperasi. Di sana tertulis bahwa robot Bengkel Undak adalah yang dirakit dari keping dasar dengan aturan sambung dan ulang-undak, dan tidak ada yang lain. “Robot generasi pertama dari keping dasar. Generasi kedua dari generasi pertama. Dan seterusnya. Kalau setiap langkah merakit itu aman, tidak ada generasi yang bisa lolos.”",
+      "Siang itu seorang pemuda dari kampung sebelah datang membawa keping buatannya sendiri, kotak kayu kecil yang kadang menjawab dan kadang diam berjam-jam tanpa ada yang tahu kapan selesai. “Kalau keping ini saya rakit dengan aturan ulang-undak, jadi aman, kan, Mbak? Aturannya kan aman.” Nawang menggeleng pelan. “Aturannya menjaga, Mas, bukan menyembuhkan. Pesanan ke teras nol saja sudah memanggil keping awal. Kalau keping awalnya macet, robotnya macet di teras paling bawah.” Pemuda itu pulang dengan kecewa, tetapi berjanji akan merakit ulang kepingnya dari isi laci paling bawah.",
+      "Menjelang sore, Mas Danu iseng memesan perkalian besar: dua ratus kali tiga ratus. Si Undak berangkat, naik, menjalankan robot penjumlah kecil yang digendongnya, naik lagi. Bu Lurah lewat dan ikut menitip pesanan untuk sedekah bumi: di teras pertama satu jeruk, di teras kedua dua jeruk, di teras ketiga tiga, di teras keempat empat. Nawang menulis resepnya, dan untuk pertama kali keping langkah membaca nomor teras yang sedang ditinggalkannya, bukan hanya muatannya. Nol, satu, tiga, enam, sepuluh. Sepuluh jeruk. Sementara itu kabut naik dari kebun teh, dan Si Undak masih menaruh kemiri satu demi satu untuk perkalian Mas Danu. Mbah Parmi menggeleng. “Robotmu kayak simbah waktu baru belajar metik. Pelan sekali, tapi tidak pernah tidak pulang.”",
+      "Sebelum pulang, Mas Danu mencoba satu pesanan terakhir. “Naik terus sampai ketemu batu teras yang ditumbuhi lumut ungu.” Si Undak diam, lampu di dadanya berkedip bingung. Nawang tertawa. “Itu pesanan jenis lain, Mas. Pesanan kita selalu menyebut nomor teras tujuan sebelum berangkat. Pesananmu tidak. Kalau tidak ada batu berlumut ungu, Si Undak akan naik selamanya, dan aplikasi Mas tidak akan pernah tahu apakah ia sedang lambat atau sedang tersesat.” Mas Danu menghapus pesanannya. Ia memotret papan tulis dengan ponselnya. “Aku tempel di kantor,” katanya. “Biar teman-temanku berhenti takut pada semua resep yang memanggil dirinya sendiri, dan mulai takut pada yang benar.”",
+      "Malam turun di Kemuning, dingin dan basah. Di grup percakapan koperasi, Mas Danu mengirim satu pertanyaan lagi: kalau semua robot rakitan Bengkel Undak pasti pulang, apakah semua cara yang pasti pulang bisa dirakit di Bengkel Undak? Nawang menjawab dari kamarnya, “Kata guruku tidak, Mas. Itu bab berikutnya.” Lalu ia mematikan ponsel dan memandang ke arah Cetho. Lampu-lampu kecil di teras candi tampak samar dalam kabut. Ia membayangkan undakan itu terus naik melewati puncak Lawu, menembus awan, sampai ke laut bintang, tanpa ujung, dengan gapura terbelah berdiri di antara bintang-bintang. Setinggi apa pun undakan itu, pikirnya, setiap pendaki yang menyebut tujuannya pasti sampai. Di bawah, kincir air di belakang bengkel terus berderit, mengisi daya Si Undak untuk pendakian besok pagi."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 2,
+        "image": "/images/rekursif-primitif-terhitung/cerpen-intermezzo-1.webp",
+        "caption": "Di dalam bengkel beratap seng dan bambu, Mas Danu yang masih berjaket menunjuk layar laptop, Nawang mendengarkan dengan tangan berminyak, dan Si Undak menunggu dengan keranjang bambu di punggungnya.",
+        "quote": "Ia hanya bertanya ke teras di bawahnya."
+      },
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/rekursif-primitif-terhitung/cerpen-intermezzo-2.webp",
+        "caption": "Mbah Parmi menaiki teras batu Candi Cetho dalam kabut sore, satu undak demi satu undak, dengan teko di tangan, menuju pendopo kayu di teras atas.",
+        "quote": "Yang simbah tahu cuma undak yang sedang simbah injak, dan cara naik satu lagi."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Resep induk Si Undak yang hanya dua baris",
+        "texConcept": "Definisi dengan rekursi primitif",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\quad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "explanation": "Baris pertama memberi nilai di 0, baris kedua memberi nilai berikutnya dari nilai sekarang."
+      },
+      {
+        "storyElement": "Huruf x berpanah untuk semua pengaturan yang tak berubah selama pendakian",
+        "texConcept": "Singkatan $\\vec{x}$",
+        "formula": "\\vec{x} = x_0, \\dots, x_{k-1}",
+        "explanation": "Masukan-masukan yang diam selama rekursi berjalan pada masukan terakhir."
+      },
+      {
+        "storyElement": "Keping awal dan keping langkah yang sudah diuji ribuan kali",
+        "texConcept": "Pengandaian bahwa $f$ dan $g$ terhitung",
+        "explanation": "Naskah bertanya apakah rekursi primitif menjaga keterhitungan, jadi bahannya diandaikan terhitung."
+      },
+      {
+        "storyElement": "Pesanan ke teras nol: Si Undak tak naik sama sekali",
+        "texConcept": "Nilai di 0",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x})",
+        "explanation": "Nilai di dasar tangga langsung diberikan $f$."
+      },
+      {
+        "storyElement": "Pesanan ke teras satu: keping langkah membaca angka nol dan muatan teras nol",
+        "texConcept": "Nilai di 1",
+        "formula": "h(\\vec{x}, 1) = g(\\vec{x}, 0, f(\\vec{x}))",
+        "explanation": "Satu kali $g$ pada nilai di 0."
+      },
+      {
+        "storyElement": "Jejak pendakian ke teras empat seperti kulit bawang",
+        "texConcept": "Bentuk bersarang dalam naskah",
+        "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))",
+        "explanation": "Empat lapis $g$ membungkus $f(\\vec{x})$."
+      },
+      {
+        "storyElement": "Mbah Parmi tak pernah menghitung semua undak, hanya undak yang diinjak dan cara naik satu lagi",
+        "texConcept": "Prosedur naik dari bawah",
+        "formula": "h(\\vec{x}, 0), h(\\vec{x}, 1), \\dots, h(\\vec{x}, y)",
+        "explanation": "Hitung nilai-nilai berturut-turut sampai tiba di $h(\\vec{x}, y)$."
+      },
+      {
+        "storyElement": "Tangga tak berujung, tetapi setiap pesanan menyebut tujuan",
+        "texConcept": "Pengayaan: berhingga banyak langkah",
+        "formula": "1 \\text{ kali } f + y \\text{ kali } g",
+        "explanation": "Fungsi punya tak hingga banyak nilai, tetapi menghitung satu nilai selalu berhingga."
+      },
+      {
+        "storyElement": "Robot kecil dengan tiga keping depan dan satu keping belakang",
+        "texConcept": "Komposisi menjaga keterhitungan",
+        "formula": "y_i = g_i(\\vec{x}), \\quad h(\\vec{x}) = f(y_0, \\dots, y_{k-1})",
+        "explanation": "Hitung semua $g_i$ dulu, lalu $f$."
+      },
+      {
+        "storyElement": "Laci paling bawah berisi keping kosong, keping tambah, dan keping pilih",
+        "texConcept": "Fungsi pangkal",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i",
+        "explanation": "Tiga macam fungsi pangkal yang jelas terhitung."
+      },
+      {
+        "storyElement": "Papan tulis: keping dasar aman, dua aturan menjaga, semua robot pasti pulang",
+        "texConcept": "Setiap fungsi rekursif primitif terhitung",
+        "explanation": "Kesimpulan akhir naskah."
+      },
+      {
+        "storyElement": "Aturan resmi koperasi: robot hanya yang dirakit dari keping dasar dengan dua aturan",
+        "texConcept": "Definisi induktif fungsi rekursif primitif, himpunan terkecil",
+        "formula": "\\mathrm{PR} \\subseteq C",
+        "explanation": "Karena fungsi rekursif primitif adalah himpunan terkecil yang tertutup, ia termuat di himpunan fungsi yang terhitung."
+      },
+      {
+        "storyElement": "Generasi robot demi generasi",
+        "texConcept": "Pengayaan: induksi pada tahap $S_i$",
+        "formula": "S_i \\subseteq C \\Rightarrow S_{i+1} \\subseteq C",
+        "explanation": "Setiap tahap pembentukan diperiksa dengan alasan yang sama."
+      },
+      {
+        "storyElement": "Keping buatan pemuda kampung sebelah yang kadang diam berjam-jam",
+        "texConcept": "Syarat $f$ dan $g$ terhitung tidak boleh hilang",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x})",
+        "explanation": "Aturan rakit menjaga keterhitungan, tetapi tidak menciptakannya."
+      },
+      {
+        "storyElement": "Perkalian dua ratus kali tiga ratus yang lambat sekali",
+        "texConcept": "Pengayaan: terhitung tidak berarti cepat",
+        "formula": "\\mathrm{mult}(200, 300): 60.000 \\text{ langkah } \\mathrm{succ}",
+        "explanation": "Banyak langkah, tetapi berhingga."
+      },
+      {
+        "storyElement": "Jeruk sebanyak nomor teras untuk sedekah bumi",
+        "texConcept": "Contoh di luar naskah: $g$ yang memakai $y$",
+        "formula": "s(x, y + 1) = \\mathrm{add}(s(x, y), \\mathrm{succ}(y))",
+        "explanation": "Fungsi langkah boleh membaca nomor langkahnya."
+      },
+      {
+        "storyElement": "Pesanan naik sampai ketemu batu berlumut ungu",
+        "texConcept": "Pengayaan: pencarian tak terbatas",
+        "explanation": "Pencarian tak terbatas bisa tak berhenti; dari sana bab ini nanti tiba di fungsi rekursif parsial."
+      },
+      {
+        "storyElement": "Pertanyaan malam Mas Danu: apakah semua cara yang pasti pulang bisa dirakit?",
+        "texConcept": "Pengayaan: arah sebaliknya tidak berlaku",
+        "explanation": "Ada fungsi yang terhitung tetapi tidak rekursif primitif, dibahas di bagian fungsi tak rekursif primitif."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kura Kecil dan Undakan Menuju Fajar",
+    "subtitle": "Dongeng ceria tentang seekor kura-kura kecil yang ingin melihat matahari terbit dari teras paling atas, lutung yang suka menghitung, dan jalak lawu yang tahu cara sampai tanpa menghitung semuanya",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kita tidak perlu tahu jumlah semua anak tangga untuk sampai. Cukup tahu di mana kita berdiri, cara naik satu anak tangga lagi, dan ke mana kita mau pergi. Selama tujuannya jelas, setiap langkah kecil pasti membawa kita sampai.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Undakan Batu di Lereng Gunung",
+        "text": "Di lereng gunung yang berkabut ada undakan batu yang panjang sekali. Undakan itu naik, naik, dan naik, sampai ujungnya hilang di balik awan. Di undakan paling bawah tinggal Si Kura, kura-kura kecil bercangkang hijau lumut. “Aku ingin melihat matahari terbit dari teras paling atas,” katanya. “Kata orang, di sana langitnya jingga seperti jeruk.”",
+        "image": "/images/rekursif-primitif-terhitung/fabel-1.webp",
+        "parentTip": "Si Kura mulai dari undakan paling bawah. Dalam matematika, tempat mulai ini seperti angka nol: dari sana semua hitungan dimulai."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lutung yang Suka Menghitung",
+        "text": "Lutung hitam bergelantungan di dahan cemara. “Hah! Kau tak akan sampai,” serunya. “Undaknya banyak sekali. Aku sudah mencoba menghitung semuanya, tapi aku selalu lupa di tengah jalan. Satu, dua, tiga, empat … eh, sampai mana tadi?” Si Kura menunduk sedih. Kalau undaknya tak bisa dihitung, bagaimana ia bisa sampai?",
+        "image": "/images/rekursif-primitif-terhitung/fabel-2.webp",
+        "parentTip": "Lutung mengira kita harus tahu jumlah semua undak sebelum mulai. Tanyakan kepada anak: apakah kita perlu tahu jumlah semua anak tangga di sekolah supaya bisa naik ke kelas?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nasihat Jalak Lawu",
+        "text": "Jalak Lawu, burung berbulu gelap dengan paruh dan kaki jingga, hinggap di batu. “Kura kecil,” kicaunya, “kau tak perlu menghitung semua undak. Kau cukup tahu undak tempatmu berdiri, dan cara naik satu undak lagi. Lalu sebutkan tujuanmu: teras paling atas, tempat matahari terbit.” Si Kura mengangguk dan menaikkan kaki depannya ke undak pertama.",
+        "image": "/images/rekursif-primitif-terhitung/fabel-3.webp",
+        "parentTip": "Dua hal yang cukup untuk sampai: tahu tempat mulai, dan tahu cara melangkah satu kali lagi. Begitulah cara matematikawan menghitung fungsi rekursif: dari nilai di nol, lalu satu langkah demi satu langkah."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Undak, Satu Kicau",
+        "text": "Setiap kali Si Kura naik satu undak, Jalak Lawu berkicau satu kali. Cuit! Undak berikutnya. Cuit! Undak berikutnya lagi. Si Kura lambat sekali, tapi ia tak pernah berhenti dan tak pernah tersesat. Lutung mengikuti dari pohon ke pohon, terheran-heran. “Kau tidak menghitung, tapi kau terus naik!”",
+        "image": "/images/rekursif-primitif-terhitung/fabel-4.webp",
+        "parentTip": "Si Kura lambat, tapi lambat tidak sama dengan tersesat. Setiap undak membawanya lebih dekat ke tujuan, dan jumlah undak menuju teras paling atas tidak tak terbatas."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Fajar di Teras Paling Atas",
+        "text": "Ketika langit mulai jingga, Si Kura tiba di teras paling atas. Matahari muncul pelan-pelan di balik awan, dan semua teras di bawahnya berkilau emas. Lutung melompat ke sampingnya, kehabisan napas. “Berapa undak yang kau naiki?” tanyanya. Si Kura tersenyum. “Aku tidak tahu. Tapi aku tahu tujuanku, jadi aku pasti sampai.” Lalu ketiganya menonton fajar bersama.",
+        "image": "/images/rekursif-primitif-terhitung/fabel-5.webp",
+        "parentTip": "Pendakian Si Kura pasti selesai karena tujuannya disebut sejak awal. Matematikawan memakai alasan yang sama untuk membuktikan bahwa fungsi rekursif primitif selalu bisa dihitung sampai selesai."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Parikan Undak Cetho",
+    "subtitle": "Sepuluh bait parikan berbahasa Indonesia tentang resep dua baris, undak yang dinaiki satu per satu, keping-keping dasar, dan pendakian yang selalu selesai, dari lereng barat Gunung Lawu",
+    "image": "/images/rekursif-primitif-terhitung/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun di kebun teh,",
+          "Pucuk dipetik selagi pagi;",
+          "Resep memanggil dirinya boleh,",
+          "Asal ke bawah, bukan berputar lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Jadah bakar di atas bara,",
+          "Dimakan hangat di warung simbah;",
+          "Nilai di nol tak jadi perkara,",
+          "Cukup f yang dijalankan sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Kincir air di kanal berderit,",
+          "Memutar poros di bengkel kayu;",
+          "Dari nol ke satu satu langkah sedikit,",
+          "g dijalankan, nilai pun tahu."
+        ]
+      },
+      {
+        "lines": [
+          "Wortel dicabut di tanah berundak,",
+          "Kubis dipanen di bawah gerimis;",
+          "Makin tinggi teras dituju pijak,",
+          "Makin dalam g membungkus berlapis."
+        ]
+      },
+      {
+        "lines": [
+          "Gapura Cetho terbelah dua,",
+          "Berdiri tegak di tengah kabut;",
+          "Tak perlu hitung undak semua,",
+          "Naik satu lagi, jangan surut."
+        ]
+      },
+      {
+        "lines": [
+          "Sate kelinci dari Tawangmangu,",
+          "Dibakar harum di tepi jalan;",
+          "Teras ketujuh tujuh kali maju,",
+          "Tangga tak berujung, langkah berbilangan."
+        ]
+      },
+      {
+        "lines": [
+          "Grojogan Sewu airnya jatuh,",
+          "Dingin menyapa sampai ke tulang;",
+          "Keping depan bekerja dahulu,",
+          "Keping belakang menerima pulang."
+        ]
+      },
+      {
+        "lines": [
+          "Jalak Lawu berkicau merdu,",
+          "Hinggap di batu bertabur embun;",
+          "Nol, penerus, pemilih itu,",
+          "Selesai cepat, tiada yang lamun."
+        ]
+      },
+      {
+        "lines": [
+          "Pendopo kayu di teras atas,",
+          "Tempat berteduh kala hujan;",
+          "Bahan aman, aturan pun pantas,",
+          "Semua rakitan pulang membawa jawaban."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di Kemuning dingin dan basah,",
+          "Lampu candi samar di kejauhan;",
+          "Undak naik ke laut bintang tak sudah,",
+          "Tiap pendaki tetap sampai tujuan."
+        ]
+      }
+    ],
+    "literaryNote": "Parikan adalah bentuk pantun Jawa: dua baris sampiran yang berbunyi mirip dengan dua baris isi, sering dipakai dalam tembang, ludruk, dan percakapan sehari-hari. Bait-bait di sini ditulis dalam bahasa Indonesia dengan semangat parikan, bersajak a-b-a-b secara longgar. Sampirannya dari lereng barat Lawu: kebun teh Kemuning, jadah bakar di warung, kincir air di kanal, kebun wortel dan kubis yang berundak, gapura terbelah Candi Cetho, sate kelinci Tawangmangu, Grojogan Sewu, jalak lawu, pendopo di teras atas, dan malam yang dingin. Isinya berturut-turut: rekursi primitif hanya menengok ke bawah, nilai $h(\\vec{x}, 0) = f(\\vec{x})$, satu langkah $g$ dari 0 ke 1, lapisan $g$ yang makin dalam, prosedur naik dari bawah, banyaknya langkah yang berhingga, komposisi yang menghitung fungsi dalam lebih dulu, fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$, kesimpulan bahwa setiap fungsi rekursif primitif terhitung, dan tangga tak berujung yang setiap pendakiannya selesai. Kata lamun di bait kedelapan berarti melamun, berlama-lama tanpa hasil."
+  },
+  "verse": {
+    "surahTitle": "Undakan",
+    "subtitle": "Sembilan ayat alegoris tentang tangga yang tak berujung, langkah yang selalu bertanya ke bawah, bahan yang dapat dipercaya, dan setiap perjalanan yang menyebut tujuannya",
+    "invocation": "Dengan kesabaran seorang pemetik teh yang tak pernah menghitung undak, dan ketelitian seorang tukang rakit yang memeriksa setiap keping sebelum memercayai seluruh mesin.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah tangga yang naik tanpa ujung, menembus kabut dan awan. Tak seorang pun dapat menghitung anak tangganya, namun setiap hari orang naik dan sampai.",
+        "gloss": "Fungsi $h$ punya nilai di tak hingga banyak masukan, tetapi setiap nilainya terhitung."
+      },
+      {
+        "number": 2,
+        "text": "Anak tangga yang paling bawah tidak bertanya kepada siapa pun. Ia berdiri di atas tanah, dan apa yang ada padanya telah diberikan.",
+        "gloss": "$h(\\vec{x}, 0) = f(\\vec{x})$: nilai di 0 diberikan langsung oleh $f$."
+      },
+      {
+        "number": 3,
+        "text": "Dan setiap anak tangga yang lain hanya bertanya kepada anak tangga tepat di bawahnya, tidak kepada yang di atas, tidak kepada yang jauh.",
+        "gloss": "$h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$: rekursi primitif hanya memakai nilai tepat sebelumnya."
+      },
+      {
+        "number": 4,
+        "text": "Barang siapa menuliskan seluruh jalannya, ia akan melihat langkah membungkus langkah, makin dalam makin tinggi, dan di tengahnya pemberian yang pertama.",
+        "gloss": "Bentuk bersarang dalam naskah, misalnya $h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))$."
+      },
+      {
+        "number": 5,
+        "text": "Janganlah menghitung semua anak tangga sebelum berangkat. Ketahuilah tempat kakimu, dan cara naik satu lagi, dan sebutlah tujuanmu.",
+        "gloss": "Prosedur naskah: hitung $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya sampai $h(\\vec{x}, y)$."
+      },
+      {
+        "number": 6,
+        "text": "Sesungguhnya perjalanan ke anak tangga ketujuh hanyalah tujuh kali naik, sekalipun tangganya tak berakhir. Maka setiap perjalanan yang menyebut tujuannya akan selesai.",
+        "gloss": "Pengayaan: satu kali $f$ dan $y$ kali $g$, berhingga banyak langkah, jadi prosedur selalu berhenti."
+      },
+      {
+        "number": 7,
+        "text": "Dan yang bekerja bersama-sama, hendaklah masing-masing menyelesaikan bagiannya lebih dahulu, lalu menyerahkan hasilnya kepada yang menunggu di belakang.",
+        "gloss": "Komposisi: hitung $y_i = g_i(\\vec{x})$ untuk semua $i$, lalu $f(y_0, \\dots, y_{k-1})$."
+      },
+      {
+        "number": 8,
+        "text": "Periksalah bahan yang paling sederhana: yang mengosongkan, yang menambah satu, dan yang memilih. Bila bahan itu dapat dipercaya, dan cara merakitnya tidak mengkhianati, maka seluruh bangunan dapat dipercaya.",
+        "gloss": "$\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung, dan kedua aturan menjaga sifat itu, jadi setiap fungsi rekursif primitif terhitung."
+      },
+      {
+        "number": 9,
+        "text": "Tetapi cara merakit tidak menyembuhkan bahan yang rusak. Dan tidak setiap jalan yang selesai lahir dari bengkel yang sama. Ingatlah keduanya, agar kau tak berbangga melampaui batas.",
+        "gloss": "Syarat $f$ dan $g$ terhitung tidak boleh hilang; dan ada fungsi yang terhitung tetapi tidak rekursif primitif (pengayaan)."
+      }
+    ],
+    "closingReflection": "Banyak hal dalam hidup terasa seperti tangga yang tak terlihat ujungnya. Kita sering merasa harus tahu seluruh jalan sebelum berani melangkah. Undakan di lereng Lawu mengajarkan hal lain: cukup tahu tempat kita berdiri, cara naik satu langkah lagi, dan ke mana kita hendak pergi. Pendakian yang tujuannya jelas tak pernah tersesat, sepanjang apa pun tangganya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Resep yang Memanggil Dirinya Sendiri Pasti Selesai?",
+    "setting": "Di bangku kayu depan Bengkel Undak pada sore berkabut, ketika teras-teras batu Candi Cetho samar di atas kebun sayur, kincir air berderit di kanal, dan robot pengangkut berkeranjang bambu berdiri menunggu pesanan berikutnya",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebuah fungsi $h$ didefinisikan dengan $h(\\vec{x}, 0) = f(\\vec{x})$ dan $h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$. Persamaan kedua menyebut $h$ di sisi kanannya. Apakah itu berarti menghitung $h$ bisa berputar-putar selamanya?",
+        "choices": [
+          {
+            "label": "Tidak harus. Sisi kanan hanya memakai $h$ di $y$, yang lebih kecil dari $y + 1$, dan rantai itu berakhir di 0.",
+            "nextId": "t2",
+            "insight": "Tepat. Rekursi primitif hanya menengok satu langkah ke bawah, dan langkah ke bawah tidak bisa berlangsung selamanya pada bilangan asli."
+          },
+          {
+            "label": "Ya, setiap definisi yang menyebut dirinya sendiri berbahaya.",
+            "nextId": "t2",
+            "insight": "Kecemasan itu wajar untuk program sembarang, tetapi bentuk rekursi primitif sangat ketat: nilai di $y + 1$ hanya memakai nilai di $y$, sampai tiba di 0 yang diberikan langsung oleh $f$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah mengandaikan bahwa $f$ dan $g$ terhitung. Mengapa pengandaian itu dibutuhkan?",
+        "choices": [
+          {
+            "label": "Karena kita ingin tahu apakah rekursi primitif menjaga keterhitungan; bila bahannya sudah tidak terhitung, tak ada yang bisa dijamin.",
+            "nextId": "t3",
+            "insight": "Benar. Misalnya bila $f$ tidak terhitung, $h$ juga tidak, sebab $h(\\vec{x}, 0) = f(\\vec{x})$. Aturan rakit menjaga, bukan menyembuhkan."
+          },
+          {
+            "label": "Tidak dibutuhkan; rekursi primitif selalu menghasilkan fungsi yang terhitung.",
+            "nextId": "t3",
+            "insight": "Tidak demikian. Bila $f$ tidak terhitung, maka $h$ juga tidak, karena nilai $h$ di 0 sama dengan nilai $f$. Pengandaian itu inti argumen."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mulailah dari yang paling mudah. Bagaimana kita menghitung $h(\\vec{x}, 0)$?",
+        "choices": [
+          {
+            "label": "Dengan menghitung $f(\\vec{x})$, karena $h(\\vec{x}, 0) = f(\\vec{x})$ dan $f$ terhitung.",
+            "nextId": "t4",
+            "insight": "Tepat. Langkah pertama ini tidak memakai $g$ sama sekali."
+          },
+          {
+            "label": "Dengan menghitung $h(\\vec{x}, 1)$ dulu lalu mundur.",
+            "nextId": "t4",
+            "insight": "Arahnya terbalik. Nilai di 0 diberikan langsung oleh $f$, dan justru nilai di 1 yang dihitung dari nilai di 0."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Lalu $h(\\vec{x}, 1)$. Persamaan mana yang dipakai, dan apa hasilnya?",
+        "choices": [
+          {
+            "label": "Persamaan kedua dengan $y = 0$, karena $1 = 0 + 1$: $h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0)) = g(\\vec{x}, 0, f(\\vec{x}))$.",
+            "nextId": "t5",
+            "insight": "Benar. Ketiga masukan $g$ sudah tersedia, dan $g$ terhitung, jadi $h(\\vec{x}, 1)$ terhitung."
+          },
+          {
+            "label": "Persamaan pertama, karena 1 dekat dengan 0.",
+            "nextId": "t5",
+            "insight": "Persamaan pertama hanya untuk masukan terakhir 0. Untuk 1, tulis $1 = 0 + 1$ dan pakai persamaan kedua: $h(\\vec{x}, 1) = g(\\vec{x}, 0, f(\\vec{x}))$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila kita terus mengganti nilai sebelumnya dengan rumusnya, seperti apa $h(\\vec{x}, 3)$?",
+        "choices": [
+          {
+            "label": "$g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))$: tiga lapis $g$ membungkus $f(\\vec{x})$.",
+            "nextId": "t6",
+            "insight": "Tepat. Banyaknya lapis $g$ sama dengan masukan terakhir, dan masukan kedua $g$ dari dalam ke luar adalah 0, 1, 2."
+          },
+          {
+            "label": "$g(\\vec{x}, 3, f(\\vec{x}))$, sekali $g$ saja.",
+            "nextId": "t6",
+            "insight": "Itu melompati langkah. Persamaan kedua hanya menghubungkan $y$ dengan $y + 1$, jadi dari 0 ke 3 diperlukan tiga kali $g$: $g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang rumuskan prosedur umum untuk menghitung $h(\\vec{x}, y)$.",
+        "choices": [
+          {
+            "label": "Hitung berturut-turut $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya sampai tiba di $h(\\vec{x}, y)$; setiap nilai didapat dari nilai sebelumnya dengan satu kali $g$.",
+            "nextId": "t7",
+            "insight": "Itulah prosedur dalam naskah. Kita tak perlu menulis bentuk bersarangnya; cukup menyimpan nilai terakhir lalu naik."
+          },
+          {
+            "label": "Tebak nilai $h(\\vec{x}, y)$, lalu periksa apakah cocok dengan persamaan.",
+            "nextId": "t7",
+            "insight": "Menebak bukan prosedur mekanis yang pasti selesai. Naskah memberi cara yang jauh lebih sederhana: naik dari $h(\\vec{x}, 0)$ satu langkah demi satu langkah sampai $h(\\vec{x}, y)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Fungsi $h$ punya nilai di tak hingga banyak bilangan. Mengapa prosedur itu tetap pasti selesai?",
+        "choices": [
+          {
+            "label": "Karena untuk satu masukan $y$ yang tertentu, prosedur itu hanya menjalankan $f$ sekali dan $g$ tepat $y$ kali, dan setiap kali menjalankannya berhenti.",
+            "nextId": "t8",
+            "insight": "Benar. Tangganya tak berujung, tetapi setiap pendakian berhingga. Ini membuat kata sampai dalam naskah menjadi tegas."
+          },
+          {
+            "label": "Karena komputer modern sangat cepat.",
+            "nextId": "t8",
+            "insight": "Kecepatan tidak ada hubungannya. Prosedur ini berhenti karena banyaknya langkah, satu kali $f$ dan $y$ kali $g$, berhingga, dan setiap langkah berhenti. Komputer yang lambat sekalipun akan selesai."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang komposisi: $h(\\vec{x}) = f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))$, dengan $f$ dan semua $g_i$ terhitung. Bagaimana kita menghitung $h(\\vec{x})$?",
+        "choices": [
+          {
+            "label": "Hitung dulu $y_i = g_i(\\vec{x})$ untuk setiap $i$, lalu hitung $f(y_0, \\dots, y_{k-1})$.",
+            "nextId": "t9",
+            "insight": "Tepat. Itu $k$ perhitungan ditambah satu, semuanya berhenti. Jadi komposisi juga menjaga keterhitungan."
+          },
+          {
+            "label": "Hitung $f$ dulu, lalu masukkan hasilnya ke setiap $g_i$.",
+            "nextId": "t9",
+            "insight": "Urutannya terbalik. Masukan $f$ adalah nilai-nilai $g_i(\\vec{x})$, jadi $g_i$ yang dihitung lebih dulu, baru $f$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah fungsi-fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung?",
+        "choices": [
+          {
+            "label": "Ya. Menulis 0, menambah satu, dan menyalin masukan ke-$i$ adalah langkah mekanis yang selesai seketika.",
+            "nextId": "t10",
+            "insight": "Benar. Naskah mencatatnya tanpa perlu bukti panjang."
+          },
+          {
+            "label": "Hanya $\\mathrm{zero}$ dan $\\mathrm{succ}$; proyeksi terlalu umum karena $n$ bisa berapa saja.",
+            "nextId": "t10",
+            "insight": "Untuk setiap $n$ dan $i < n$ yang tertentu, $P^n_i$ hanya menyalin masukan ke-$i$ dari $n$ masukan. Itu juga langkah mekanis yang pasti selesai."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kita punya tiga kenyataan: fungsi pangkal terhitung, komposisi menjaga sifat itu, dan rekursi primitif menjaga sifat itu. Apa yang bisa kita simpulkan, dan mengapa?",
+        "choices": [
+          {
+            "label": "Setiap fungsi rekursif primitif terhitung, sebab himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap kedua aturan, sedangkan himpunan fungsi yang terhitung memuat fungsi pangkal dan tertutup.",
+            "nextId": "t11",
+            "insight": "Tepat. Yang terkecil termuat di setiap himpunan yang memenuhi syarat itu, termasuk himpunan fungsi yang terhitung. Inilah kesimpulan naskah."
+          },
+          {
+            "label": "Hanya fungsi yang sudah kita periksa satu per satu, seperti $\\mathrm{add}$ dan $\\mathrm{mult}$, yang terhitung.",
+            "nextId": "t11",
+            "insight": "Kekuatan argumen ini justru membebaskan kita dari memeriksa satu per satu. Karena setiap fungsi rekursif primitif dirakit dari fungsi pangkal dengan kedua aturan itu, semuanya terhitung sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah sebaliknya juga berlaku: setiap fungsi yang terhitung adalah rekursif primitif?",
+        "choices": [
+          {
+            "label": "Tidak. Pendahuluan bab menyebutnya, dan bagian fungsi tak rekursif primitif menunjukkan fungsi yang terhitung tetapi tidak rekursif primitif.",
+            "nextId": "t12",
+            "insight": "Benar, dan ini pengayaan yang menunjuk ke depan. Diagonalisasi $d(x) = f_x(x) + 1$ memakai hasil topik ini untuk menunjukkan bahwa $d$ terhitung, lalu menunjukkan bahwa $d$ berbeda dari setiap fungsi rekursif primitif."
+          },
+          {
+            "label": "Ya, karena keduanya selalu berhenti.",
+            "nextId": "t12",
+            "insight": "Topik ini hanya membuktikan satu arah. Ada fungsi yang terhitung, selalu berhenti, tetapi tidak rekursif primitif, misalnya fungsi diagonal $d(x) = f_x(x) + 1$ dan fungsi Ackermann. Keduanya dibahas nanti."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang satu jaminan penting. Bila $h$ dirakit dengan rekursi primitif dari $f$ dan $g$ yang terhitung, kita menghitung $h(\\vec{x}, y)$ dengan mulai dari $h(\\vec{x}, 0) = f(\\vec{x})$, lalu naik satu langkah demi satu langkah memakai $g$ sampai $h(\\vec{x}, y)$: satu kali $f$ dan $y$ kali $g$, jadi pasti selesai. Komposisi pun hanya menghitung beberapa fungsi lalu satu fungsi lagi. Fungsi pangkal jelas terhitung. Maka setiap fungsi rekursif primitif terhitung. Sore ini, bila engkau menaiki undak-undak batu di lereng gunung, ingatlah: engkau tak perlu menghitung semua undaknya, cukup tahu tempat kakimu, cara naik satu lagi, dan ke mana engkau menuju."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nawang · Bengkel Undak",
+    "authorHandle": "@nawang_undak",
+    "authorBio": "Kelas sebelas mekatronika, Karanganyar. Akhir pekan merakit robot pengangkut di lereng Lawu. Suka wedang jahe, jadah bakar, dan bukti yang pendek.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tadi Mas pemrogram dari Solo takut robot bengkel kami macet selamanya, gara-gara resepnya memanggil dirinya sendiri. Ternyata jawabannya satu bagian penuh di buku logika: FUNGSI REKURSIF PRIMITIF TERHITUNG. Utas:",
+        "likes": "487",
+        "reposts": "102"
+      },
+      {
+        "index": 2,
+        "text": "1/ Resep robot kami cuma 2 baris. Muatan di teras 0 = keping awal f. Muatan teras berikutnya = keping langkah g, yang baca pengaturan, nomor teras, dan muatan sekarang. Itu rekursi primitif.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\quad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))",
+        "likes": "254",
+        "reposts": "41"
+      },
+      {
+        "index": 3,
+        "text": "2/ Teras 0 gampang: tinggal jalankan f. Teras 1: g(x, 0, f(x)). Teras 2: g(x, 1, g(x, 0, f(x))). Kalau ditulis panjang, g-nya bungkus-membungkus kayak kulit bawang. Teras 4 = 4 lapis g.",
+        "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))",
+        "likes": "331",
+        "reposts": "58",
+        "reply": {
+          "handle": "@danu_ngoding",
+          "displayName": "Mas Danu",
+          "time": "2 jam lalu",
+          "text": "Aku yang bilang kulit bawang. Kredit ya."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Tapi robotnya nggak perlu nulis bungkus sepanjang itu. Cukup naik dari bawah: hitung h(x, 0), h(x, 1), … sampai h(x, y). Simbahku bilang: nggak usah ngitung semua undak, cukup tahu undak yang diinjak dan cara naik satu lagi.",
+        "likes": "612",
+        "reposts": "149",
+        "reply": {
+          "handle": "@mbah_parmi_wedang",
+          "displayName": "Mbah Parmi",
+          "time": "2 jam lalu",
+          "text": "Simbah cuma bilang yang simbah lakukan tiap hari, Ndhuk."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Kenapa PASTI selesai? Pesanan ke teras y = keping awal 1x + keping langkah tepat y kali. Tangganya boleh tak berujung, tapi nggak ada pesanan ke teras tak hingga. Berhingga langkah yang masing-masing berhenti = berhenti.",
+        "formula": "1 \\text{ kali } f \\;+\\; y \\text{ kali } g",
+        "likes": "540",
+        "reposts": "121"
+      },
+      {
+        "index": 6,
+        "text": "5/ Aturan rakit satunya lagi: SAMBUNG (komposisi). Jalankan dulu semua keping depan g_i, terus hasilnya kasih ke keping belakang f. k panggilan + 1 panggilan. Aman juga.",
+        "formula": "y_i = g_i(\\vec{x}), \\qquad h(\\vec{x}) = f(y_0, \\dots, y_{k-1})",
+        "likes": "276",
+        "reposts": "44"
+      },
+      {
+        "index": 7,
+        "text": "6/ Keping dasar cuma 3: kosongkan (zero), tambah satu (succ), pilih (proyeksi). Jelas aman. Semua robot dirakit dari situ pakai dua aturan tadi, dan himpunan rekursif primitif itu yang TERKECIL yang tertutup. Jadi semuanya aman. Tamat.",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i \\text{ terhitung} \\;\\Rightarrow\\; \\text{semua fungsi rekursif primitif terhitung}",
+        "likes": "703",
+        "reposts": "188",
+        "reply": {
+          "handle": "@danu_ngoding",
+          "displayName": "Mas Danu",
+          "time": "1 jam lalu",
+          "text": "Fotonya udah kutempel di kantor. Tim backend langsung debat.",
+          "nestedReply": {
+            "handle": "@nawang_undak",
+            "displayName": "Nawang · Bengkel Undak",
+            "time": "1 jam lalu",
+            "text": "Debat yang sehat, Mas. Asal resepnya menyebut tujuan."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Dua catatan (di luar naskah): terhitung ≠ cepat, perkalian 200 × 300 lewat definisi = 60.000 kali tambah satu, robot kami sampai kemalaman. Dan arah sebaliknya NGGAK berlaku: ada fungsi yang terhitung tapi bukan rekursif primitif. Itu bab depan. Sampai jumpa di utas berikutnya!",
+        "formula": "\\text{rekursif primitif} \\subsetneq \\text{terhitung}",
+        "likes": "498",
+        "reposts": "97"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa turun dari lereng barat Lawu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Tangga boleh tak berujung; pendakian yang menyebut tujuannya selalu selesai.",
+        "resonance": "Fungsi $h$ punya tak hingga banyak nilai, tetapi menghitung $h(\\vec{x}, y)$ hanya butuh satu kali $f$ dan $y$ kali $g$."
+      },
+      {
+        "number": "02",
+        "text": "Yang memanggil dirinya sendiri tidak berbahaya, asalkan ia selalu memanggil ke bawah.",
+        "resonance": "Rekursi primitif: $h(\\vec{x}, y + 1)$ hanya memakai $h(\\vec{x}, y)$, dan rantai itu berakhir di $h(\\vec{x}, 0) = f(\\vec{x})$."
+      },
+      {
+        "number": "03",
+        "text": "Tak perlu tahu semua anak tangga; cukup tahu tempat kakimu dan cara naik satu lagi.",
+        "resonance": "Prosedur naskah: hitung $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya sampai $h(\\vec{x}, y)$."
+      },
+      {
+        "number": "04",
+        "text": "Yang bekerja bersama menyelesaikan bagiannya dulu, baru menyerahkan hasilnya.",
+        "resonance": "Komposisi: hitung $g_i(\\vec{x})$ untuk semua $i$, lalu $f$ dari hasil-hasil itu."
+      },
+      {
+        "number": "05",
+        "text": "Periksa bahan dan cara merakitnya, maka seluruh bangunan ikut terperiksa.",
+        "resonance": "Fungsi pangkal terhitung, kedua aturan menjaga sifat itu, jadi setiap fungsi rekursif primitif terhitung."
+      },
+      {
+        "number": "06",
+        "text": "Aturan yang rapi menjaga kebaikan bahan, tetapi tidak menyembuhkan bahan yang rusak.",
+        "resonance": "Bila $f$ tidak terhitung, $h$ juga tidak, sebab $h(\\vec{x}, 0) = f(\\vec{x})$."
+      },
+      {
+        "number": "07",
+        "text": "Lambat bukan macet.",
+        "resonance": "Terhitung berarti berhenti sesudah berhingga banyak langkah, betapa pun banyaknya; $\\mathrm{mult}(200, 300)$ lewat definisi butuh 60.000 langkah $\\mathrm{succ}$."
+      },
+      {
+        "number": "08",
+        "text": "Semua yang lahir dari bengkel ini pasti pulang, tetapi tidak semua yang pulang lahir dari bengkel ini.",
+        "resonance": "Setiap fungsi rekursif primitif terhitung, tetapi ada fungsi yang terhitung yang tidak rekursif primitif (pengayaan)."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Undak yang Tak Pernah Simbah Hitung",
+    "subtitle": "Catatan batin seorang bekas pemetik teh di Kemuning, dari pagi ketika pemrogram dari kota datang membawa kekhawatiran sampai malam ketika lampu-lampu Cetho samar di dalam kabut",
+    "paragraphs": [
+      "Pagi-pagi sudah dingin begini, lutut simbah sudah bunyi seperti engsel pintu bengkel, dan cucuku sudah di bengkel sejak subuh dengan tangan hitam oli, dan sekarang datang anak muda dari Solo dengan motor berlumpur dan wajah cemas, katanya robot itu bisa berputar-putar selamanya karena resepnya memanggil dirinya sendiri, simbah tidak paham resep, yang simbah paham resep jadah, ketan dikukus, ditumbuk, dipotong, dibakar, tidak ada yang memanggil dirinya sendiri di situ, tapi Nawang bilang resep robot itu cuma bertanya ke teras di bawahnya, dan teras di bawahnya bertanya ke teras di bawahnya lagi, sampai teras paling bawah yang tidak bertanya ke siapa-siapa, dan simbah langsung ingat bapak, yang dulu menggendong simbah naik undak Cetho waktu simbah masih kecil, dan setiap undak bapak berhenti sebentar, napasnya berasap, lalu naik satu lagi.",
+      "Simbah empat puluh tahun metik di bukit ini, pucuk demi pucuk, baris demi baris, dan tidak pernah sekali pun simbah menghitung semua perdu teh di Kemuning, siapa yang bisa, tapi setiap sore keranjang simbah penuh, dan waktu jualan teh di bawah candi, setiap hari simbah naik ke pendopo membawa teko untuk orang-orang yang membersihkan teras, dan simbah tidak pernah tahu jumlah undaknya, yang simbah tahu cuma undak yang sedang simbah injak dan cara naik satu lagi, dan kalau mau ke pendopo ya naik terus sampai pendopo, tidak pernah tersesat, lalu anak muda itu bilang tangganya tak berujung, resepnya berlaku untuk semua nomor teras, dan cucuku menggambar tangga dengan titik-titik di papan dan bilang tidak ada pesanan ke teras tak hingga, dan simbah tertawa dalam hati, tentu saja tidak ada, orang naik tangga selalu mau ke suatu tempat, yang naik tanpa tujuan itu bukan pendaki, itu orang bingung.",
+      "Sore tadi robot itu disuruh mengali dua ratus dengan tiga ratus dan sampai kabut naik ia masih menaruh kemiri satu-satu, simbah sampai kasihan, seperti simbah waktu pertama belajar metik, pelan sekali, dimarahi mandor, tapi tetap pulang dengan keranjang, lalu anak muda itu menyuruhnya naik sampai ketemu batu berlumut ungu, dan robotnya bingung, dan cucuku bilang itu pesanan jenis lain, tanpa tujuan, bisa naik selamanya, nah itu baru yang perlu ditakuti, bukan resep yang bertanya ke bawah, tapi pesanan yang tidak menyebut tujuan, dan sekarang malam, lampu-lampu di teras Cetho samar di dalam kabut, kincir di belakang bengkel masih berderit, Nawang di kamarnya memandang ke candi, mungkin membayangkan undak yang naik terus sampai ke bintang, biar saja, anak itu memang begitu, dan simbah pikir, setinggi apa pun undak itu, orang yang tahu mau ke mana pasti sampai, bapak dulu juga begitu, dan simbah juga, dan besok pagi robot itu akan naik lagi."
+    ]
+  },
+  "song": {
+    "title": "Undak-Undakan",
+    "artist": "Sanggar Campursari Lereng Lawu",
+    "album": "Almanak Fungsi Rekursif · Lagu Keenam",
+    "tempo": "84 BPM · Irama campursari pelan",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/rekursif-primitif-terhitung/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di kebun teh pagi,",
+          "Resep dua baris dibaca lagi,",
+          "Teras paling bawah tak bertanya,",
+          "Keping awal yang memberi isinya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Undak-undakan, naik satu lagi,",
+          "Tak usah dihitung dari pagi ke pagi,",
+          "Sebut tujuanmu, teras ke berapa,",
+          "Pasti sampai, pasti pulang juga."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Teras berikut bertanya ke bawah,",
+          "Langkah dijalankan, muatan bertambah,",
+          "Bungkus-membungkus makin ke dalam,",
+          "Tak ada yang berputar semalam-malam."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kosong, tambah satu, dan memilih,",
+          "Tiga keping kecil yang tak pernah letih,",
+          "Disambung, diulang, dirakit tertata,",
+          "Semua robotnya pulang membawa warta."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua ratus kali tiga ratus lambat sekali,",
+          "Kemiri ditaruh satu demi satu lagi,",
+          "Lambat bukanlah macet di tengah jalan,",
+          "Yang macet hanya pesanan tanpa tujuan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Undak naik sampai ke laut bintang,", "Tiap pendaki tetap sampai dan pulang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai campursari pelan, perpaduan gamelan Jawa dan alat musik modern yang akrab di Karanganyar dan Solo. Bait 1 dibuka dengan siter dan suling yang tipis seperti kabut pagi. Reff masuk bersama kendang dan bonang yang memainkan pola naik setingkat demi setingkat: setiap gatra satu nada lebih tinggi, lalu kembali ke nada dasar sebelum naik lagi, seperti undak yang dinaiki dari bawah. Bait 2 menumpuk satu alat baru di setiap baris, sehingga bunyi saling membungkus seperti lapisan $g$. Bait 3 menghadirkan tiga bunyi pendek dari saron, kenong, dan kempul sebagai tiga keping dasar. Bridge dimainkan sangat pelan, ketukan demi ketukan, seperti robot yang menaruh kemiri satu per satu. Outro kembali ke suling sendirian yang naik perlahan dan berhenti pada gong, tanda bahwa pendakian telah selesai."
+  },
+  "guidedImagery": {
+    "title": "Menaiki Undak Cetho dalam Kabut",
+    "intro": "Duduklah dengan nyaman, kaki menapak lantai, tangan terbuka di pangkuan. Kita akan berjalan dari kebun teh Kemuning ke teras-teras batu di lereng Lawu, dan merasakan bagaimana sebuah pendakian yang tujuannya jelas pasti selesai, satu langkah demi satu langkah.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Kebun Teh",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di jalan setapak di antara barisan perdu teh yang dipangkas rapi. Embun masih menempel di daun, dan kabut tipis bergerak pelan di lereng. Jauh di atas, teras-teras batu naik ke arah gunung, dan sebuah gapura batu terbelah berdiri di tengah kabut. Hiruplah udara yang dingin dan harum daun teh.",
+        "sensoryCue": "Rasakan dingin di ujung jarimu dan tanah yang lembap di bawah kakimu.",
+        "image": "/images/rekursif-primitif-terhitung/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apakah setiap fungsi rekursif primitif terhitung sampai selesai?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Undak Paling Bawah",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke kaki undakan. Berdirilah di undak paling bawah. Undak ini tidak bertanya kepada siapa pun; ia berdiri di atas tanah, dan kau sudah di sini. Rasakan batu andesit yang kasar dan dingin di telapak kakimu. Inilah awal, dan awal ini sudah diberikan.",
+        "sensoryCue": "Tempat mulai tidak perlu dicari; ia sudah ada di bawah kakimu.",
+        "image": "/images/rekursif-primitif-terhitung/guided-1.webp",
+        "conceptAnchor": "$h(\\vec{x}, 0) = f(\\vec{x})$: nilai di 0 diberikan langsung oleh $f$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Undak Lagi",
+        "durationSeconds": 40,
+        "prompt": "Sekarang angkat satu kaki dan naiklah satu undak. Berhenti sebentar. Tarik napas. Kau tidak perlu tahu berapa undak di atasmu. Kau hanya perlu tahu undak yang sedang kau injak, dan cara naik satu lagi. Naik lagi. Berhenti. Tarik napas. Naik lagi. Rasakan irama yang tenang: injak, napas, naik.",
+        "sensoryCue": "Setiap langkah hanya membutuhkan langkah sebelumnya.",
+        "image": "/images/rekursif-primitif-terhitung/section-undak.webp",
+        "conceptAnchor": "$h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$: naik dari bawah, satu kali $g$ per langkah"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Menyebut Tujuan",
+        "durationSeconds": 40,
+        "prompt": "Di atas sana, di salah satu teras, berdiri pendopo kayu beratap gelap. Sebutlah dalam hati: aku menuju pendopo itu. Rasakan betapa ringannya pendakian sekarang. Undakan mungkin terus naik ke balik awan, tetapi perjalananmu punya ujung. Setiap langkah membawamu lebih dekat, dan jumlah langkahmu tidak tak terbatas.",
+        "sensoryCue": "Tangga boleh tak berujung; perjalananmu berujung.",
+        "image": "/images/rekursif-primitif-terhitung/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Satu kali $f$ dan $y$ kali $g$: prosedur selalu berhenti"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Undakan sampai ke Bintang",
+        "durationSeconds": 40,
+        "prompt": "Kau tiba di pendopo. Duduklah di lantai kayunya dan pandang ke atas. Malam mulai turun, dan dalam bayanganmu undakan itu terus naik melewati puncak gunung, menembus awan, sampai ke laut bintang. Tidak menakutkan. Setiap pendaki di undakan itu, setinggi apa pun tujuannya, pasti sampai, karena ia menyebut tujuannya. Tarik napas panjang dan biarkan bunyi kincir air di kejauhan menenangkanmu.",
+        "sensoryCue": "Dari bahan yang dapat dipercaya dan cara merakit yang setia, seluruh bangunan dapat dipercaya.",
+        "image": "/images/rekursif-primitif-terhitung/hero.webp",
+        "conceptAnchor": "Setiap fungsi rekursif primitif terhitung"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang mengapa fungsi rekursif primitif terhitung: dari arti terhitung dan cara menghitung $h(\\vec{x}, y)$ dari bawah, bentuk bersarang $g$, komposisi dan fungsi pangkal, sampai alasan himpunan terkecil, jebakan tentang syarat $f$ dan $g$, kecepatan, pencarian tak terbatas, arah sebaliknya, dan latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di topik ini?",
+        "answer": "Bahwa setiap fungsi rekursif primitif terhitung. Alasannya tiga: fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung; rekursi primitif dari fungsi-fungsi yang terhitung menghasilkan fungsi yang terhitung; dan komposisi dari fungsi-fungsi yang terhitung juga menghasilkan fungsi yang terhitung.",
+        "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terhitung}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti terhitung di sini?",
+        "answer": "Terhitung berarti dapat dihitung. Di bagian ini dipakai pengertian sehari-hari: ada cara mekanis, langkah demi langkah, yang untuk setiap masukan berhenti sesudah berhingga banyak langkah dan menghasilkan nilai fungsi. Naskah belum memakai mesin tertentu, dan kata ini berbeda dari terbilang (countable) di bab Ukuran Himpunan. Pengertian formalnya, misalnya lewat mesin Turing, dibahas di bab-bab sesudahnya. Penjelasan ini pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana menghitung $h(\\vec{x}, y)$ bila $h$ didefinisikan dengan rekursi primitif?",
+        "answer": "Hitung berturut-turut $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya, sampai tiba di $h(\\vec{x}, y)$. Nilai pertama adalah $f(\\vec{x})$. Setiap nilai berikutnya didapat dari nilai sebelumnya dengan satu kali menjalankan $g$: $h(\\vec{x}, i + 1) = g(\\vec{x}, i, h(\\vec{x}, i))$.",
+        "formula": "h(\\vec{x}, 0) \\to h(\\vec{x}, 1) \\to \\cdots \\to h(\\vec{x}, y)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa $h(\\vec{x}, 0)$ jelas terhitung?",
+        "answer": "Karena $h(\\vec{x}, 0) = f(\\vec{x})$ menurut persamaan pertama, dan $f$ diandaikan terhitung. Untuk nilai di 0, fungsi $g$ tidak dipakai sama sekali.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x})"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa komposisi menjaga keterhitungan?",
+        "answer": "Bila $h(\\vec{x}) = f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))$, hitung dulu $y_i = g_i(\\vec{x})$ untuk setiap $i = 0, \\dots, k - 1$, lalu hitung $f(y_0, \\dots, y_{k-1})$. Itu $k + 1$ perhitungan yang masing-masing berhenti, jadi seluruhnya berhenti.",
+        "formula": "y_i = g_i(\\vec{x}), \\qquad h(\\vec{x}) = f(y_0, \\dots, y_{k-1})"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\vec{x}$?",
+        "answer": "Singkatan untuk deretan masukan $x_0, \\dots, x_{k-1}$. Jadi $h(\\vec{x}, y)$ berarti $h(x_0, \\dots, x_{k-1}, y)$, dan $g(\\vec{x}, y, z)$ berarti $g(x_0, \\dots, x_{k-1}, y, z)$. Masukan-masukan $\\vec{x}$ tidak berubah selama rekursi berjalan pada $y$.",
+        "formula": "\\vec{x} = x_0, \\dots, x_{k-1}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca bentuk bersarang $g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))$?",
+        "answer": "Bacalah dari dalam ke luar. Paling dalam, $f(\\vec{x})$ adalah $h(\\vec{x}, 0)$. Lapis berikutnya, $g(\\vec{x}, 0, \\cdot)$, menghasilkan $h(\\vec{x}, 1)$. Lalu $g(\\vec{x}, 1, \\cdot)$ menghasilkan $h(\\vec{x}, 2)$, dan lapis terluar $g(\\vec{x}, 2, \\cdot)$ menghasilkan $h(\\vec{x}, 3)$. Urutan membaca dari dalam ke luar sama dengan urutan prosedur naik dari bawah.",
+        "formula": "h(\\vec{x}, 3) = g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Berapa kali $f$ dan $g$ dijalankan untuk menghitung $h(\\vec{x}, y)$?",
+        "answer": "Penjelasan tambahan di luar naskah: $f$ sekali, untuk $h(\\vec{x}, 0)$, dan $g$ tepat $y$ kali, satu kali untuk setiap langkah dari $i$ ke $i + 1$ dengan $i = 0, \\dots, y - 1$. Dalam bentuk bersarang, $g$ muncul tepat $y$ kali.",
+        "formula": "1 \\text{ kali } f, \\qquad y \\text{ kali } g"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Definisi $h$ memakai $h$ sendiri. Bukankah itu berputar-putar?",
+        "answer": "Tidak, karena bentuknya ketat. Nilai di $y + 1$ hanya memakai nilai di $y$, dan nilai di 0 diberikan langsung oleh $f$. Rantai dari $y$ ke bawah, $y, y - 1, \\dots, 0$, selalu berakhir. Yang bisa berputar adalah definisi yang memanggil dirinya pada masukan yang tidak mengecil, dan itu bukan rekursi primitif."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Fungsi $h$ punya nilai di tak hingga banyak masukan. Bagaimana mungkin ia terhitung?",
+        "answer": "Terhitung tidak berarti menghitung semua nilai sekaligus. Ia berarti setiap nilai, untuk masukan yang diberikan, bisa dihitung dalam berhingga banyak langkah. Untuk $h(\\vec{x}, y)$ dengan $y$ tertentu, prosedur hanya naik sampai $y$. Tangganya tak berujung, tetapi setiap pendakian berhingga."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah rekursi primitif dari sembarang $f$ dan $g$ selalu menghasilkan fungsi yang terhitung?",
+        "answer": "Tidak. Naskah mengandaikan $f$ dan $g$ terhitung, dan pengandaian itu penting. Bila $f$ tidak terhitung, $h$ juga tidak, sebab $h(\\vec{x}, 0) = f(\\vec{x})$. Rekursi primitif menjaga keterhitungan, tetapi tidak menciptakannya.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x})"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau terhitung, apakah berarti cepat dihitung?",
+        "answer": "Tidak. Pengayaan di luar naskah: terhitung hanya menjamin berhenti sesudah berhingga banyak langkah. Bila setiap $\\mathrm{succ}$ dihitung satu langkah, $\\mathrm{mult}(x, y)$ lewat definisinya butuh $x \\cdot y$ langkah; $\\mathrm{mult}(200, 300)$ butuh 60.000 langkah. Kecepatan dipelajari di teori kompleksitas.",
+        "formula": "\\mathrm{mult}(x, y): \\; x \\cdot y \\text{ langkah } \\mathrm{succ}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan Bengkel Undak dan teras-teras Candi Cetho dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Resep dua baris Si Undak adalah rekursi primitif, keping awal adalah $f$, keping langkah adalah $g$, nomor teras adalah $y$, dan pesanan ke teras $y$ adalah perhitungan $h(\\vec{x}, y)$. Aturan sambung adalah komposisi, dan tiga keping di laci paling bawah adalah fungsi pangkal. Analogi berhenti di dua tempat. Teras sungguhan berhingga jumlahnya, sedangkan bilangan asli tidak. Dan robot sungguhan bisa rusak, kehabisan daya, atau tergelincir, sedangkan prosedur matematis dibayangkan tanpa gangguan semacam itu. Bengkel Undak dan Si Undak adalah rekaan; teras-teras Candi Cetho dan kebun teh Kemuning nyata."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk prosedur naik dari bawah?",
+        "answer": "Ada: menghitung saldo tabungan bulan ke-$y$ dari saldo awal dan aturan bulanan. Saldo bulan 0 adalah setoran awal. Saldo bulan berikutnya didapat dari saldo bulan ini ditambah setoran dan bunga. Untuk tahu saldo bulan ke-12, kita tak perlu tahu saldo bulan ke-100; cukup naik dua belas kali dari saldo awal."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa memeriksa fungsi pangkal dan dua aturan sudah cukup untuk semua fungsi rekursif primitif?",
+        "answer": "Karena himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif. Himpunan semua fungsi yang terhitung memuat fungsi pangkal dan tertutup terhadap kedua aturan itu. Himpunan yang terkecil termuat di setiap himpunan yang memenuhi syarat, jadi termuat di himpunan fungsi yang terhitung.",
+        "formula": "\\mathrm{PR} \\subseteq C"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bisakah buktinya ditulis dengan induksi biasa?",
+        "answer": "Bisa, memakai tahap $S_i$ dari topik fungsi rekursif primitif. Fungsi di $S_0$ adalah fungsi pangkal, jadi terhitung. Bila semua fungsi di $S_i$ terhitung, setiap fungsi di $S_{i+1}$ didapat dengan satu kali komposisi atau rekursi primitif dari $S_i$, jadi juga terhitung. Dengan induksi pada $i$, setiap fungsi di $S = \\bigcup_{i} S_i$ terhitung. Penulisan ini pengayaan di luar naskah.",
+        "formula": "S_0 \\subseteq C, \\quad S_i \\subseteq C \\Rightarrow S_{i+1} \\subseteq C"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi rekursif primitif selalu punya nilai?",
+        "answer": "Ya. Pengayaan di luar naskah: karena prosedur di topik ini berhenti untuk setiap masukan, setiap fungsi rekursif primitif total. Kuncinya, banyaknya pengulangan sudah diketahui sebelum perhitungan dimulai. Bab ini nanti menambah pencarian tak terbatas, yang bisa tak berhenti, dan dari sana lahir fungsi rekursif parsial."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi yang terhitung adalah rekursif primitif?",
+        "answer": "Tidak. Pengayaan di luar naskah yang menunjuk ke bagian fungsi tak rekursif primitif. Bila semua fungsi rekursif primitif didaftar lewat notasinya, $f_0, f_1, \\dots$, fungsi $d(x) = f_x(x) + 1$ terhitung, berkat prosedur seragam dari topik ini, tetapi berbeda dari setiap $f_x$ di masukan $x$. Fungsi Ackermann adalah contoh terkenal lainnya.",
+        "formula": "d(x) = f_x(x) + 1"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan rekursi primitif dengan perulangan dalam pemrograman?",
+        "answer": "Pengayaan di luar naskah. Prosedur naik dari bawah adalah sebuah perulangan yang banyaknya ditetapkan sebelum mulai: $z \\leftarrow f(\\vec{x})$, lalu untuk $i = 0, \\dots, y - 1$, $z \\leftarrow g(\\vec{x}, i, z)$. Albert Meyer dan Dennis Ritchie pada tahun 1967 menunjukkan bahwa bahasa sederhana yang hanya punya perulangan semacam itu menghitung tepat fungsi-fungsi rekursif primitif.",
+        "formula": "z \\leftarrow f(\\vec{x}); \\;\\; \\text{untuk } i = 0, \\dots, y - 1: \\; z \\leftarrow g(\\vec{x}, i, z)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa hasil ini dipakai sesudahnya?",
+        "answer": "Pertama, setiap fungsi yang dirakit di topik-topik berikutnya, seperti pangkat, faktorial, pendahulu, pengurangan terpotong, relasi rekursif primitif, dan penyandian barisan, otomatis terhitung. Kedua, hasil ini dipakai dalam argumen diagonal yang menunjukkan bahwa ada fungsi yang terhitung tetapi tidak rekursif primitif."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli: mengapa fungsi yang didefinisikan dengan rekursi primitif dari fungsi-fungsi yang terhitung juga terhitung, lewat perhitungan $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, sampai $h(\\vec{x}, 4)$ dan prosedur umum naik dari bawah; catatan bahwa komposisi juga menjaga keterhitungan; dan kesimpulan bahwa setiap fungsi rekursif primitif terhitung. Naskah ini bagian dari bab Recursive Functions buku Open Logic. Sesudahnya ada catatan tambahan yang ditandai: arti terhitung, banyaknya langkah, alasan himpunan terkecil, bukti lewat tahap, contoh, jebakan, kecepatan, totalitas, perulangan terbatas, arah sebaliknya, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Fungsi Rekursif Primitif Terhitung",
+        "body": "Misalkan sebuah fungsi $h$ didefinisikan dengan rekursi primitif\n$h(\\vec{x}, 0) = f(\\vec{x})$\n$h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))$\ndan misalkan fungsi $f$ dan $g$ terhitung. (Kita memakai $\\vec{x}$ untuk menyingkat $x_0, \\dots, x_{k-1}$.)",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\qquad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Nilai di Nol dan di Satu",
+        "body": "Maka $h(\\vec{x}, 0)$ jelas terhitung, karena nilainya tak lain adalah $f(\\vec{x})$, yang kita andaikan terhitung. $h(\\vec{x}, 1)$ lalu juga terhitung, karena $1 = 0 + 1$, sehingga $h(\\vec{x}, 1)$ tak lain adalah\n$h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0)) = g(\\vec{x}, 0, f(\\vec{x}))$.",
+        "formula": "h(\\vec{x}, 1) = g(\\vec{x}, 0, h(\\vec{x}, 0)) = g(\\vec{x}, 0, f(\\vec{x}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Terus dengan Cara yang Sama",
+        "body": "Kita bisa melanjutkan dengan cara ini dan menghitung\n$h(\\vec{x}, 2) = g(\\vec{x}, 1, h(\\vec{x}, 1)) = g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))$\n$h(\\vec{x}, 3) = g(\\vec{x}, 2, h(\\vec{x}, 2)) = g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x}))))$\n$h(\\vec{x}, 4) = g(\\vec{x}, 3, h(\\vec{x}, 3)) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))$\ndan seterusnya.",
+        "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, h(\\vec{x}, 3)) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))"
+      },
+      {
+        "kind": "explain",
+        "title": "Prosedur Umum",
+        "body": "Jadi, untuk menghitung $h(\\vec{x}, y)$ secara umum, hitunglah berturut-turut $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, dan seterusnya, sampai kita tiba di $h(\\vec{x}, y)$.\nDengan demikian, definisi dengan rekursi primitif menghasilkan fungsi baru yang terhitung bila fungsi $f$ dan $g$ terhitung. Komposisi fungsi juga menghasilkan fungsi yang terhitung bila fungsi $f$ dan $g_i$ terhitung.",
+        "formula": "h(\\vec{x}, 0) \\to h(\\vec{x}, 1) \\to \\cdots \\to h(\\vec{x}, y)"
+      },
+      {
+        "kind": "prop",
+        "title": "Kesimpulan: Setiap Fungsi Rekursif Primitif Terhitung",
+        "body": "Karena fungsi-fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terhitung, dan komposisi serta rekursi primitif menghasilkan fungsi yang terhitung dari fungsi-fungsi yang terhitung, ini berarti bahwa setiap fungsi rekursif primitif terhitung.",
+        "formula": "h \\text{ rekursif primitif} \\;\\Longrightarrow\\; h \\text{ terhitung}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arti Terhitung",
+        "body": "Pengayaan di luar naskah. Terhitung berarti dapat dihitung: di bagian ini, sebuah fungsi $F \\colon \\mathbb{N}^n \\to \\mathbb{N}$ terhitung bila ada prosedur mekanis, tanpa tebakan dan tanpa kecerdikan, yang untuk setiap masukan berhenti sesudah berhingga banyak langkah dengan hasil $F$ di masukan itu. Naskah belum memilih mesin tertentu. Pendahuluan bab menyebut bahwa fungsi rekursif adalah salah satu model hitung yang diterima, dan model-model lain, seperti mesin Turing, dibahas di bab lain."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Prosedurnya Selalu Selesai",
+        "body": "Penjelasan tambahan untuk kata sampai dalam naskah. Prosedur untuk $h(\\vec{x}, y)$ menjalankan $f$ tepat sekali dan $g$ tepat $y$ kali, untuk langkah dari $i$ ke $i + 1$ dengan $i = 0, 1, \\dots, y - 1$. Karena $y$ bilangan asli tertentu, banyaknya langkah berhingga, dan setiap langkah berhenti karena $f$ dan $g$ terhitung. Selama prosedur berjalan, kita cukup menyimpan $\\vec{x}$, $y$, nomor langkah $i$, dan nilai terakhir $h(\\vec{x}, i)$.",
+        "formula": "1 \\text{ kali } f \\;+\\; y \\text{ kali } g"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Komposisi, Dijelaskan Ulang",
+        "body": "Dari topik komposisi: bila $h(\\vec{x}) = f(g_0(\\vec{x}), \\dots, g_{k-1}(\\vec{x}))$, hitung $y_i = g_i(\\vec{x})$ untuk setiap $i = 0, \\dots, k - 1$, lalu $h(\\vec{x}) = f(y_0, \\dots, y_{k-1})$. Itu $k + 1$ perhitungan yang masing-masing berhenti.",
+        "formula": "y_i = g_i(\\vec{x}), \\qquad h(\\vec{x}) = f(y_0, \\dots, y_{k-1})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi Pangkal",
+        "body": "Fungsi pangkal adalah $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk setiap $n$ dan $i < n$. Menulis 0, menambah satu, dan menyalin masukan ke-$i$ jelas langkah mekanis yang selesai.",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Itu Meliputi Semua Fungsi Rekursif Primitif",
+        "body": "Kalimat terakhir naskah bersandar pada definisi induktif dari topik fungsi rekursif primitif: himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua $P^n_i$, dan tertutup terhadap komposisi dan rekursi primitif. Himpunan $C$ semua fungsi yang terhitung memuat fungsi pangkal dan tertutup terhadap kedua aturan itu. Karena yang terkecil termuat di setiap himpunan semacam itu, himpunan fungsi rekursif primitif termuat di $C$.",
+        "formula": "\\mathrm{PR} \\subseteq C"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bukti Lewat Tahap",
+        "body": "Dengan tahap dari topik fungsi rekursif primitif: $S_0$ himpunan fungsi pangkal, dan $S_{i+1}$ himpunan fungsi yang didapat dengan satu kali komposisi atau rekursi primitif dari fungsi di $S_i$. Dasar: $S_0 \\subseteq C$. Langkah: bila $S_i \\subseteq C$, maka $S_{i+1} \\subseteq C$ menurut kedua kesimpulan naskah. Dengan induksi, $S_i \\subseteq C$ untuk setiap $i$, jadi $S = \\bigcup_{i \\in \\mathbb{N}} S_i \\subseteq C$.",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i \\subseteq C"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penjumlahan",
+        "body": "Contoh penerapan. $\\mathrm{add}(x, 0) = x$ dan $\\mathrm{add}(x, y + 1) = \\mathrm{succ}(\\mathrm{add}(x, y))$, jadi $f = P^1_0$ dan $g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))$. Untuk $\\mathrm{add}(2, 3)$: 2, 3, 4, 5. Bentuk bersarangnya $g(2, 2, g(2, 1, g(2, 0, f(2)))) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(2)))$.",
+        "formula": "\\mathrm{add}(2, 3) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(2))) = 5"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Perkalian",
+        "body": "Contoh penerapan. $\\mathrm{mult}(x, 0) = 0$ dan $\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$. Untuk $\\mathrm{mult}(2, 3)$: 0, 2, 4, 6. Di setiap langkah, $g$ menjalankan $\\mathrm{add}$, yang sendiri dihitung dengan prosedur naik dari bawah. Pendakian di dalam pendakian tetap berhingga.",
+        "formula": "\\mathrm{mult}(2, 0) = 0, \\;\\; \\mathrm{mult}(2, 1) = 2, \\;\\; \\mathrm{mult}(2, 2) = 4, \\;\\; \\mathrm{mult}(2, 3) = 6"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh di Luar Naskah: Fungsi Langkah yang Memakai y",
+        "body": "$s(x, 0) = 0$ dan $s(x, y + 1) = \\mathrm{add}(s(x, y), \\mathrm{succ}(y))$, dengan $x$ masukan semu. Di sini $g(x, y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$ membaca $y$. Prosedur naik dari bawah: 0, 1, 3, 6, 10, jadi $s(x, 4) = 0 + 1 + 2 + 3 + 4 = 10$.",
+        "formula": "s(x, 4) = g(x, 3, g(x, 2, g(x, 1, g(x, 0, 0)))) = 10"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Syarat yang Tak Boleh Hilang",
+        "body": "Argumen naskah memerlukan $f$ dan $g$ yang terhitung. Bila $f$ tidak terhitung, $h$ juga tidak, karena $h(\\vec{x}, 0) = f(\\vec{x})$. Jadi kedua aturan rakit menjaga keterhitungan, tetapi tidak menciptakannya; itulah sebabnya fungsi pangkal diperiksa tersendiri."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Terhitung dan Cepat",
+        "body": "Terhitung tidak berarti cepat. Bila setiap $\\mathrm{succ}$ dihitung satu langkah, $\\mathrm{add}(x, y)$ lewat definisinya butuh $y$ langkah dan $\\mathrm{mult}(x, y)$ butuh $x \\cdot y$ langkah, misalnya 60.000 langkah untuk $\\mathrm{mult}(200, 300)$. Kecepatan perhitungan dipelajari di teori kompleksitas; komputabilitas hanya menanyakan apakah perhitungan selesai."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Total, Perulangan Terbatas, dan Pencarian Tak Terbatas",
+        "body": "Prosedur topik ini berhenti untuk setiap masukan, jadi setiap fungsi rekursif primitif total. Prosedurnya adalah perulangan yang banyaknya ditetapkan di awal: $z \\leftarrow f(\\vec{x})$, lalu untuk $i = 0, \\dots, y - 1$, $z \\leftarrow g(\\vec{x}, i, z)$. Meyer dan Ritchie (1967) menunjukkan bahwa bahasa yang hanya punya perulangan semacam ini menghitung tepat fungsi-fungsi rekursif primitif. Pencarian tak terbatas, yang dibahas nanti di bab ini, tidak punya batas yang diketahui di awal dan bisa tak berhenti; dari sanalah fungsi rekursif parsial lahir."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Arah Sebaliknya Tidak Berlaku",
+        "body": "Tidak setiap fungsi yang terhitung adalah rekursif primitif. Bagian fungsi tak rekursif primitif nanti mendaftar semua fungsi rekursif primitif lewat notasinya, $f_0, f_1, \\dots$, dan menunjukkan bahwa $d(x) = f_x(x) + 1$ terhitung tetapi berbeda dari setiap $f_x$. Bahwa $d$ terhitung memakai gagasan topik ini: notasi sebuah fungsi sudah memberi prosedur untuk menghitungnya. Fungsi Ackermann adalah contoh terkenal lainnya.",
+        "formula": "d(x) = f_x(x) + 1 \\neq f_x(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menggandakan Tiga Kali",
+        "body": "Latihan di luar naskah. Misalkan $h(x, 0) = x$ dan $h(x, y + 1) = \\mathrm{mult}(h(x, y), 2)$. Hitung $h(3, 3)$, tulis bentuk bersarangnya, dan sebutkan berapa kali $g$ dijalankan.\nJawaban: 3, 6, 12, 24; $h(3, 3) = g(3, 2, g(3, 1, g(3, 0, 3)))$ dengan $g(x, y, z) = \\mathrm{mult}(z, 2)$; $g$ dijalankan 3 kali.",
+        "formula": "h(3, 3) = 24"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Perkalian Terhitung",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\mathrm{mult}$ terhitung hanya dengan dua kesimpulan pertama naskah dan fakta bahwa fungsi pangkal terhitung.\nJawaban: $\\mathrm{add}$ dirakit dengan rekursi primitif dari $P^1_0$ dan $\\mathrm{succ}(P^3_2(x, y, z))$; yang kedua terhitung karena komposisi, jadi $\\mathrm{add}$ terhitung. Lalu $\\mathrm{mult}$ dirakit dengan rekursi primitif dari $\\mathrm{zero}$ dan $\\mathrm{add}(P^3_2(x, y, z), P^3_0(x, y, z))$, yang terhitung karena komposisi. Jadi $\\mathrm{mult}$ terhitung.",
+        "formula": "\\mathrm{mult}(x, y + 1) = \\mathrm{add}(P^3_2(x, y, \\mathrm{mult}(x, y)), P^3_0(x, y, \\mathrm{mult}(x, y)))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Membuka sampai Dua",
+        "body": "Latihan di luar naskah. Untuk $s(x, 0) = 0$ dan $s(x, y + 1) = \\mathrm{add}(s(x, y), \\mathrm{succ}(y))$, tulis $s(x, 2)$ dalam bentuk bersarang dan hitung nilainya.\nJawaban: $s(x, 2) = g(x, 1, g(x, 0, \\mathrm{zero}(x)))$ dengan $g(x, y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$, jadi $g(x, 0, 0) = 1$ dan $g(x, 1, 1) = 3$; nilainya 3.",
+        "formula": "s(x, 2) = g(x, 1, g(x, 0, 0)) = 3"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Undak di Bawah Candi Cetho",
+        "body": "Di bengkel rekaan di lereng barat Lawu, dekat kebun teh Kemuning dan teras-teras Candi Cetho, robot pengangkut Si Undak menjalankan resep dua baris: keping awal $f$ untuk teras 0 dan keping langkah $g$ untuk naik dari teras $y$ ke teras $y + 1$. Pesanan ke teras $y$ selalu selesai sesudah satu kali $f$ dan $y$ kali $g$. Robot lain dirakit dengan aturan sambung, yaitu komposisi, dan semua keping dirakit dari tiga keping dasar: kosongkan, tambah satu, dan pilih, yaitu $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$. Maka setiap robot rakitan bengkel itu pasti pulang membawa jawaban.",
+        "formula": "\\text{pesanan ke teras } y: \\; 1 \\text{ kali } f, \\; y \\text{ kali } g"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primitive Recursive Functions are Computable}\n\nSuppose a function $h$ is defined by primitive recursion\n\\begin{eqnarray*}\nh(\\vec x, 0)     & = & f(\\vec x) \\\\\nh(\\vec x, y + 1) & = & g(\\vec x, y, h(\\vec x, y))\n\\end{eqnarray*}\nand suppose the functions $f$ and $g$ are computable.  (We use $\\vec x$ to abbreviate $x_0$, \\dots, $x_{k-1}$.) Then $h(\\vec\nx, 0)$ can obviously be computed, since it is just $f(\\vec x)$ which we\nassume is computable.  $h(\\vec x, 1)$ can then also be computed, since\n$1 = 0 + 1$ and so $h(\\vec x, 1)$ is just\n\\begin{align*}\n h(\\vec x, 1) & = g(\\vec x, 0, h(\\vec x, 0)) =  g(\\vec x, 0, f(\\vec x)).\n\\intertext{We can go on in this way and  compute}\nh(\\vec x, 2) & = g(\\vec x, 1, h(\\vec x, 1)) = g(\\vec x, 1, g(\\vec x, 0, f(\\vec x)))\\\\\nh(\\vec x, 3) & = g(\\vec x, 2, h(\\vec x, 2)) = g(\\vec x, 2, g(\\vec x, 1, g(\\vec x, 0, f(\\vec x))))\\\\\nh(\\vec x, 4) & = g(\\vec x, 3, h(\\vec x, 3)) = g(\\vec x, 3, g(\\vec x, 2, g(\\vec x, 1, g(\\vec x, 0, f(\\vec x)))))\\\\\n& \\vdots\n\\end{align*}\nThus, to compute $h(\\vec x, y)$ in general, successively compute\n$h(\\vec x, 0)$, $h(\\vec x, 1)$, \\dots, until we reach $h(\\vec x, y)$.\n\nThus, a primitive recursive definition yields a new computable\nfunction if the functions $f$ and $g$ are computable.  Composition of\nfunctions also results in a computable function if the functions $f$\nand $g_i$ are computable.\n\nSince the basic functions $\\Zero$, $\\Succ$, and $\\Proj{n}{i}$ are\ncomputable, and composition and primitive recursion yield computable\nfunctions from computable functions, this means that every primitive\nrecursive function is computable.",
+    "sourceExcerpts": [
+      {
+        "heading": "The Setup",
+        "text": "Suppose $h$ is defined by primitive recursion from $f$ and $g$, and suppose $f$ and $g$ are computable; $\\vec{x}$ abbreviates $x_0, \\dots, x_{k-1}$.",
+        "formula": "h(\\vec{x}, 0) = f(\\vec{x}), \\quad h(\\vec{x}, y + 1) = g(\\vec{x}, y, h(\\vec{x}, y))"
+      },
+      {
+        "heading": "Unfolding the Recursion",
+        "text": "The value at 0 is just $f(\\vec{x})$; the value at 1 is $g(\\vec{x}, 0, f(\\vec{x}))$; going on in this way, each value is $g$ applied to the one before, nesting deeper and deeper.",
+        "formula": "h(\\vec{x}, 4) = g(\\vec{x}, 3, g(\\vec{x}, 2, g(\\vec{x}, 1, g(\\vec{x}, 0, f(\\vec{x})))))"
+      },
+      {
+        "heading": "Computing Successively",
+        "text": "To compute $h(\\vec{x}, y)$ in general, successively compute $h(\\vec{x}, 0)$, $h(\\vec{x}, 1)$, and so on until reaching $h(\\vec{x}, y)$. So primitive recursion yields a computable function from computable $f$ and $g$, and so does composition."
+      },
+      {
+        "heading": "Every Primitive Recursive Function",
+        "text": "Since the basic functions are computable, and composition and primitive recursion yield computable functions from computable functions, every primitive recursive function is computable.",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i \\text{ computable} \\;\\Rightarrow\\; \\text{every primitive recursive function is computable}"
+      }
+    ]
+  }
+}

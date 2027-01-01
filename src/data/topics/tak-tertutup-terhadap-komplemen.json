@@ -1,0 +1,1657 @@
+{
+  "sectionId": "cmp-thy-cmp",
+  "slug": "tak-tertutup-terhadap-komplemen",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Kotak Peram yang Tak Pernah Tercium Gagalnya",
+  "originalTitle": "Computably Enumerable Sets not Closed under Complement",
+  "texPath": "content/computability/computability-theory/complement-ce.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/complement-ce.tex",
+  "concepts": [
+    {
+      "id": "ttk-question",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan Pembuka",
+      "formula": "A \\text{ tercacah terhitung} \\overset{?}{\\implies} \\overline{A} \\text{ tercacah terhitung}",
+      "summary": "Bagian sebelumnya menunjukkan bahwa himpunan tercacah terhitung tertutup terhadap gabungan dan irisan. Naskah lalu bertanya: bila $A$ tercacah terhitung, apakah komplemennya, $\\overline{A} = \\mathbb{N} \\setminus A$, selalu tercacah terhitung juga? Sebuah teorema dan satu akibatnya menunjukkan bahwa jawabannya tidak.",
+      "connectionNote": "Di Kampung Sanan, Malang, setiap bungkus tempe kelak masuk salah satu dari dua papan kapur: Papan Jadi atau Papan Gagal. Pertanyaannya: bila satu papan bisa ditulis, apakah papan lawannya selalu bisa ditulis?"
+    },
+    {
+      "id": "ttk-complement",
+      "kind": "Definisi",
+      "label": "Komplemen Sebuah Himpunan Bilangan",
+      "formula": "\\overline{A} = \\mathbb{N} \\setminus A = \\{x \\in \\mathbb{N} \\mid x \\notin A\\}",
+      "summary": "Untuk himpunan bilangan asli $A$, komplemen $\\overline{A}$ adalah himpunan semua bilangan asli yang tidak berada di $A$. Setiap bilangan $x$ berada di tepat satu dari $A$ dan $\\overline{A}$, dan komplemen dari komplemen adalah himpunan semula: $\\overline{\\overline{A}} = A$.",
+      "connectionNote": "Setiap bungkus di rak peram Mbah Sum kelak jadi tempe atau gagal, tidak keduanya dan tidak ada kemungkinan ketiga. Papan Gagal adalah komplemen Papan Jadi."
+    },
+    {
+      "id": "ttk-recall-computable",
+      "kind": "Definisi",
+      "label": "Pengingat: Himpunan Terhitung",
+      "formula": "\\chi_A(x) = \\begin{cases} 1 & \\text{bila } x \\in A \\\\ 0 & \\text{bila tidak} \\end{cases} \\quad\\text{terhitung}",
+      "summary": "Dari bagian himpunan terhitung: $A$ terhitung (juga disebut terputuskan) bila fungsi karakteristiknya $\\chi_A$ terhitung. Fungsi itu total; untuk setiap $x$ ia selalu selesai dengan jawaban $1$ atau $0$.",
+      "connectionNote": "Penentu yang diminta Sam Hadi, juragan keripik tempe, adalah $\\chi_A$: sodorkan nomor bungkus, dan mesin itu selalu menjawab, “jadi” atau “gagal”."
+    },
+    {
+      "id": "ttk-recall-ce",
+      "kind": "Definisi",
+      "label": "Pengingat: Tercacah Terhitung sebagai Domain",
+      "formula": "A = \\{x \\mid \\varphi_d(x)\\downarrow\\} \\text{ untuk suatu indeks } d",
+      "summary": "Sebuah himpunan tercacah terhitung bila ia kosong atau jangkauan sebuah fungsi terhitung. Bagian definisi-definisi setara menunjukkan bahwa ini sama dengan: $A$ adalah domain sebuah fungsi terhitung parsial, yaitu $A = \\{x \\mid \\varphi_d(x)\\downarrow\\}$ untuk suatu indeks $d$. Karena itu himpunan tercacah terhitung disebut juga semi-terputuskan: bila $x \\in A$, kelak datang jawaban “ya”, tetapi bila $x \\notin A$, jawaban “tidak” tak pernah datang.",
+      "connectionNote": "Si Mata, robot bambu berlensa di Bengkel Rekursif cabang Sanan, menjalankan program bersandi $d$: ia menatap sebuah bungkus terus-menerus dan berhenti, sambil membunyikan klinting, tepat ketika bungkus itu tampak jadi. Bila bungkusnya gagal, Si Mata menatap selamanya."
+    },
+    {
+      "id": "ttk-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: Terhitung Tepat Bila Ia dan Komplemennya Tercacah Terhitung",
+      "formula": "A \\text{ terhitung} \\iff A \\text{ dan } \\overline{A} \\text{ keduanya tercacah terhitung}",
+      "summary": "Teorema utama bagian ini: untuk himpunan bilangan asli $A$ mana pun, $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Dua prosedur yang masing-masing hanya bisa berkata “ya” cukup untuk memutuskan, asalkan yang satu berkata “ya, di $A$” dan yang lain berkata “ya, di luar $A$”.",
+      "connectionNote": "Dalam bahasa rumah peram: tempe bisa diputuskan jadi atau gagal tepat bila Papan Jadi dan Papan Gagal sama-sama bisa ditulis oleh prosedur mekanis."
+    },
+    {
+      "id": "ttk-forward",
+      "kind": "Penjelasan",
+      "label": "Arah Mudah: Komplemen Himpunan Terhitung",
+      "formula": "\\chi_{\\overline{A}}(x) = 1 \\mathbin{\\dot{-}} \\chi_A(x)",
+      "summary": "Bila $A$ terhitung, $\\overline{A}$ juga terhitung, karena $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$, dengan $\\mathbin{\\dot{-}}$ pengurangan terpotong yang tak pernah turun di bawah nol. Jawaban $1$ menjadi $0$ dan jawaban $0$ menjadi $1$.",
+      "connectionNote": "Bagus, keponakan Ayu, cukup menukar dua kapur: setiap kali penentu berkata “jadi”, bungkus itu tidak ditulis di Papan Gagal, dan sebaliknya."
+    },
+    {
+      "id": "ttk-computable-ce",
+      "kind": "Penjelasan",
+      "label": "Setiap Himpunan Terhitung Tercacah Terhitung",
+      "formula": "f(x) = \\begin{cases} x & \\text{bila } \\chi_S(x) = 1 \\\\ a & \\text{bila tidak} \\end{cases}",
+      "summary": "Bagian himpunan tercacah terhitung sudah menunjukkan bahwa setiap himpunan terhitung $S$ tercacah terhitung: bila $S$ kosong, ia tercacah terhitung menurut definisi; bila tidak, pilih $a \\in S$ dan pakai $f$ di atas, yang terhitung dan berjangkauan $S$. Jadi arah maju selesai: $A$ dan $\\overline{A}$ terhitung, maka keduanya tercacah terhitung.",
+      "connectionNote": "Dengan penentu di tangan, Bagus bisa menulis kedua papan sekaligus: periksa bungkus nomor $0, 1, 2, \\dots$ satu per satu dan tulis setiap nomor di papan yang sesuai."
+    },
+    {
+      "id": "ttk-indices",
+      "kind": "Penjelasan",
+      "label": "Arah Sulit: Dua Indeks",
+      "formula": "A = \\{x \\mid \\varphi_d(x)\\downarrow\\}, \\qquad \\overline{A} = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+      "summary": "Untuk arah sebaliknya, andaikan $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Pilih indeks $d$ sehingga $A$ domain $\\varphi_d$, dan indeks $e$ sehingga $\\overline{A}$ domain $\\varphi_e$. Untuk setiap $x$, tepat satu dari $\\varphi_d(x)$ dan $\\varphi_e(x)$ terdefinisi.",
+      "connectionNote": "Si Mata menjalankan program bersandi $d$ dan berhenti pada bungkus yang jadi; Si Hidung, robot bercorong tembaga, menjalankan program bersandi $e$ dan berhenti pada bungkus yang gagal."
+    },
+    {
+      "id": "ttk-h",
+      "kind": "Definisi",
+      "label": "Fungsi Pencari q",
+      "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)",
+      "summary": "Naskah mendefinisikan $q(x)$ sebagai $s$ terkecil yang merupakan rekaman komputasi yang berhenti, entah untuk $\\varphi_d$ pada masukan $x$, entah untuk $\\varphi_e$ pada masukan $x$. Di sini $T$ adalah predikat Kleene: $T(d, x, s)$ berarti $s$ adalah sandi rekaman komputasi $\\varphi_d$ pada $x$ yang berhenti. Catatan: naskah menamai fungsi pencari ini $h$; di sini kita menulis $q$ agar tidak tertukar dengan fungsi berhenti $h$ dari bagian masalah penghentian.",
+      "connectionNote": "Si Pembaca, robot ketiga yang dirakit Si Mata dan Si Hidung atas arahan Ayu, membalik lembar rekaman nomor $0, 1, 2, \\dots$ dan memeriksa setiap lembar untuk kedua robot sekaligus."
+    },
+    {
+      "id": "ttk-h-total",
+      "kind": "Penjelasan",
+      "label": "q Total dan Terhitung",
+      "formula": "x \\in A \\implies \\exists s\\, T(d, x, s), \\qquad x \\in \\overline{A} \\implies \\exists s\\, T(e, x, s)",
+      "summary": "Bila $x \\in A$, $\\varphi_d(x)\\downarrow$, jadi ada rekaman $s$ dengan $T(d, x, s)$ dan pencarian berhasil di sisi pertama. Bila $x \\in \\overline{A}$, ada rekaman dengan $T(e, x, s)$ dan pencarian berhasil di sisi kedua. Setiap $x$ berada di salah satunya, jadi $q(x)\\downarrow$ untuk setiap $x$. Karena $T$ rekursif primitif dan $q$ dibentuk dengan $\\mu$, $q$ terhitung; karena selalu terdefinisi, $q$ fungsi terhitung yang total.",
+      "connectionNote": "Si Pembaca tak pernah membalik lembar selamanya, sebab setiap bungkus kelak jadi atau gagal, dan salah satu robot pasti punya rekaman yang selesai."
+    },
+    {
+      "id": "ttk-which",
+      "kind": "Penjelasan",
+      "label": "Membaca Siapa yang Selesai",
+      "formula": "x \\in A \\iff T(d, x, q(x))",
+      "summary": "Untuk setiap $x$: $x \\in A$ jika dan hanya jika $T(d, x, q(x))$, yaitu bila rekaman yang ditemukan $q$ adalah rekaman $\\varphi_d$, sehingga $\\varphi_d$-lah yang terdefinisi. Bila $x \\in A$, $\\varphi_e(x)\\uparrow$, jadi tak ada $s$ dengan $T(e, x, s)$, dan rekaman pertama yang ditemukan pasti milik $\\varphi_d$. Bila $x \\notin A$, tak ada $s$ dengan $T(d, x, s)$. Setara dengan itu, $x \\in \\overline{A} \\iff T(e, x, q(x))$.",
+      "connectionNote": "Begitu Si Pembaca berhenti di sebuah lembar, ia cukup melihat stempel siapa di lembar itu: stempel lensa Si Mata berarti “jadi”, stempel corong Si Hidung berarti “gagal”."
+    },
+    {
+      "id": "ttk-chi",
+      "kind": "Penjelasan",
+      "label": "A Terhitung",
+      "formula": "\\chi_A(x) = \\chi_T(d, x, q(x))",
+      "summary": "Relasi $T(d, x, q(x))$ terhitung, karena ia komposisi relasi rekursif primitif $T$ dengan fungsi terhitung total $q$. Fungsi karakteristiknya adalah $\\chi_A$. Jadi $A$ terhitung, dan arah sulit selesai.",
+      "connectionNote": "Si Pembaca menjadi penentu yang diminta Sam Hadi: ia selalu berhenti, lalu menjawab “jadi” atau “gagal” dari stempel di lembar terakhirnya."
+    },
+    {
+      "id": "ttk-informal",
+      "kind": "Penjelasan",
+      "label": "Bacaan Komputasional",
+      "summary": "Penjelasan naskah dalam bahasa komputasi informal: untuk memutuskan $A$, pada masukan $x$ carilah komputasi yang berhenti dari kedua prosedur. Salah satunya pasti berhenti. Bila yang berhenti adalah prosedur untuk $A$, maka $x \\in A$; bila bukan, maka $x \\in \\overline{A}$. (Kedua prosedur itu adalah $\\varphi_d$ dan $\\varphi_e$ dari bukti.)",
+      "connectionNote": "Mbah Sum tertawa ketika melihat Si Pembaca bekerja. “Itu caraku sejak dulu. Lihat sebentar, endus sebentar, lihat lagi, endus lagi.”"
+    },
+    {
+      "id": "ttk-why-parallel",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Harus Berselang-seling",
+      "formula": "\\text{jalankan } \\varphi_d(x) \\text{ dulu} \\implies \\text{macet bila } x \\notin A",
+      "summary": "Catatan tambahan di luar naskah: urutan pencarian itu penting. Bila kita menjalankan $\\varphi_d(x)$ sampai selesai lalu baru $\\varphi_e(x)$, prosedur itu macet selamanya setiap kali $x \\notin A$, karena $\\varphi_d(x)$ tak pernah selesai dan $\\varphi_e(x)$ tak pernah sempat dijalankan. Pencarian $\\mu s$ atas disjungsi memeriksa kedua kemungkinan untuk setiap calon rekaman $s$ sebelum beralih ke $s + 1$, sehingga tak ada sisi yang ditunggu selamanya. Teknik menyelang-nyeling seperti ini sering disebut dovetailing.",
+      "connectionNote": "Malam pertama, Ayu menyuruh Si Mata menatap sebuah bungkus sampai selesai sebelum memanggil Si Hidung. Bungkus itu gagal, dan Si Mata masih menatap ketika azan subuh terdengar."
+    },
+    {
+      "id": "ttk-k0",
+      "kind": "Definisi",
+      "label": "Pengingat: Himpunan Berhenti K₀",
+      "formula": "K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+      "summary": "Dari bagian himpunan tak terhitung: $K_0$ adalah himpunan sandi pasangan $\\langle e, x \\rangle$ sehingga $\\varphi_e(x)$ terdefinisi, yaitu program berindeks $e$ berhenti pada masukan $x$. Di sana dibuktikan bahwa $K_0$ tercacah terhitung tetapi tidak terhitung; ketakterhitungannya adalah ketakterputusan masalah penghentian.",
+      "connectionNote": "Di Bengkel Rekursif cabang Sanan, setiap kotak peram sandi berisi satu kartu program bersandi $e$ dan satu pita masukan sepanjang $x$. Kotak itu matang, tutupnya terbuka, tepat ketika program $e$ berhenti pada $x$."
+    },
+    {
+      "id": "ttk-cor",
+      "kind": "Proposisi",
+      "label": "Akibat: Komplemen K₀ Tidak Tercacah Terhitung",
+      "formula": "\\overline{K_0} \\text{ tidak tercacah terhitung}",
+      "summary": "Akibat langsung teorema: $\\overline{K_0}$, himpunan semua bilangan yang bukan sandi pasangan $\\langle e, x \\rangle$ dengan $\\varphi_e(x)\\downarrow$, tidak tercacah terhitung. Di dalamnya ada semua sandi pasangan yang programnya tak pernah berhenti, juga bilangan yang bukan sandi sebuah pasangan sama sekali.",
+      "connectionNote": "Papan Matang untuk kotak peram sandi bisa ditulis. Papan Tak Pernah Matang tidak bisa ditulis oleh mesin mana pun."
+    },
+    {
+      "id": "ttk-cor-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Akibat",
+      "formula": "\\overline{K_0} \\text{ tercacah terhitung} \\implies K_0 \\text{ terhitung} \\implies \\bot",
+      "summary": "Kita tahu $K_0$ tercacah terhitung tetapi tidak terhitung. Bila $\\overline{K_0}$ juga tercacah terhitung, maka $K_0$ dan komplemennya sama-sama tercacah terhitung, sehingga menurut teorema $K_0$ terhitung. Ini bertentangan dengan teorema bahwa $K_0$ tidak terhitung. Jadi $\\overline{K_0}$ tidak tercacah terhitung.",
+      "connectionNote": "Seandainya ada Si Hidung untuk kotak sandi, Si Pembaca akan bisa memutuskan setiap kotak, matang atau tidak. Itu sama dengan memecahkan masalah penghentian, yang sudah terbukti mustahil."
+    },
+    {
+      "id": "ttk-not-closed",
+      "kind": "Penjelasan",
+      "label": "Tidak Tertutup terhadap Komplemen",
+      "formula": "K_0 \\text{ tercacah terhitung}, \\quad \\overline{K_0} \\text{ tidak}",
+      "summary": "Judul bagian ini kini terbukti. Kelas himpunan tercacah terhitung tertutup terhadap $\\cup$ dan $\\cap$, tetapi tidak terhadap komplemen: $K_0$ adalah himpunan tercacah terhitung yang komplemennya tidak tercacah terhitung. Teorema bahkan memberi gambaran lengkap: komplemen himpunan tercacah terhitung $A$ tercacah terhitung tepat ketika $A$ terhitung.",
+      "connectionNote": "Dua papan jadi bisa dianyam menjadi papan gabungan atau papan irisan. Tetapi dari Papan Matang, tak ada cara mekanis untuk menulis Papan Tak Pernah Matang."
+    },
+    {
+      "id": "ttk-computable-closed",
+      "kind": "Penjelasan",
+      "label": "Himpunan Terhitung Tertutup terhadap Komplemen",
+      "formula": "A \\text{ terhitung} \\implies \\overline{A} \\text{ terhitung}",
+      "summary": "Berbeda dengan himpunan tercacah terhitung, kelas himpunan terhitung tertutup terhadap komplemen, seperti terlihat di arah mudah: $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$. Penentu menjawab kedua pertanyaan sekaligus; pendaftar hanya menjawab satu.",
+      "connectionNote": "Penentu untuk tempe sekaligus penentu untuk tempe gagal: cukup tukar kedua kapurnya."
+    },
+    {
+      "id": "ttk-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Bilangan Genap dari Dua Sisi",
+      "formula": "A = \\{x \\mid x \\text{ genap}\\}, \\quad \\varphi_d(x) \\simeq \\mu y\\,(y + y = x), \\quad \\varphi_e(x) \\simeq \\mu y\\,(y + y + 1 = x)",
+      "summary": "Contoh tambahan di luar naskah. Misalkan $A$ himpunan bilangan genap. Fungsi $\\varphi_d(x) \\simeq \\mu y\\,(y + y = x)$ terdefinisi tepat bila $x$ genap, dan $\\varphi_e(x) \\simeq \\mu y\\,(y + y + 1 = x)$ terdefinisi tepat bila $x$ ganjil. Jadi $A$ dan $\\overline{A}$ sama-sama domain fungsi terhitung parsial, dan teorema menjamin $A$ terhitung. Tentu kita sudah tahu itu langsung; contoh ini hanya memperlihatkan bentuk teoremanya.",
+      "connectionNote": "Bagus menguji Si Pembaca dengan bungkus-bungkus latihan bernomor: yang genap jadi, yang ganjil gagal. Si Pembaca tak pernah salah dan tak pernah macet."
+    },
+    {
+      "id": "ttk-example-k",
+      "kind": "Contoh",
+      "label": "Pengayaan: Komplemen K Juga Tidak Tercacah Terhitung",
+      "formula": "K = \\{e \\mid \\varphi_e(e)\\downarrow\\}, \\quad \\overline{K} \\text{ tidak tercacah terhitung}",
+      "summary": "Contoh tambahan di luar naskah, dengan argumen yang persis sama. Bagian himpunan tak terhitung juga membuktikan bahwa himpunan berhenti-diri $K = \\{e \\mid \\varphi_e(e)\\downarrow\\}$ tercacah terhitung tetapi tidak terputuskan. Bila $\\overline{K}$ tercacah terhitung, teorema membuat $K$ terhitung. Jadi $\\overline{K}$ tidak tercacah terhitung.",
+      "connectionNote": "Kotak-kotak yang diisi kartu program dan pita bernomor sama dengan kartunya sendiri juga tak punya Papan Tak Pernah Matang."
+    },
+    {
+      "id": "ttk-coce",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Ko-tercacah Terhitung",
+      "formula": "\\text{terhitung} = \\text{tercacah terhitung} \\cap \\text{ko-tercacah terhitung}",
+      "summary": "Catatan tambahan: himpunan yang komplemennya tercacah terhitung lazim disebut ko-tercacah terhitung (co-c.e.). Dengan istilah ini, teorema berkata bahwa himpunan terhitung tepat himpunan yang tercacah terhitung sekaligus ko-tercacah terhitung. $K_0$ tercacah terhitung tetapi tidak ko-tercacah terhitung; $\\overline{K_0}$ sebaliknya.",
+      "connectionNote": "Tempe Mbah Sum punya kedua papan; kotak peram sandi hanya punya satu."
+    },
+    {
+      "id": "ttk-trap",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Tak Terdaftar Bukan Berarti Tak Ada",
+      "summary": "$\\overline{K_0}$ adalah himpunan yang sah; banyak anggotanya bisa kita kenali satu per satu, misalnya sandi pasangan yang programnya jelas mencari $\\mu y\\,(y \\neq y)$. Yang mustahil adalah satu prosedur mekanis yang mencacah semua anggotanya. Begitu pula, “tidak tercacah terhitung” lebih kuat daripada “tidak terhitung”: $K_0$ tidak terhitung tetapi tercacah terhitung, sedangkan $\\overline{K_0}$ bahkan tidak tercacah terhitung.",
+      "connectionNote": "Kotak yang tak pernah matang tetap ada di rak, hangat dan berdetak. Yang tak ada hanyalah hidung yang bisa mengendus semuanya."
+    },
+    {
+      "id": "ttk-exercise",
+      "kind": "Latihan",
+      "label": "Pengayaan: Latihan Dua Papan",
+      "summary": "Latihan tambahan di luar naskah. (1) Misalkan $A$ terhitung dan $B$ tercacah terhitung. Apakah $B \\setminus A$ selalu tercacah terhitung? (2) Tunjukkan bahwa bila $A$ tercacah terhitung dan $\\overline{A}$ berhingga, maka $A$ terhitung. (3) Jelaskan mengapa pencarian $\\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ tetap berhenti bila kita hanya tahu $A \\cup B = \\mathbb{N}$ untuk $A = \\mathrm{dom}\\,\\varphi_d$ dan $B = \\mathrm{dom}\\,\\varphi_e$, dan mengapa jawabannya tak lagi menentukan keanggotaan di $A$ bila $A \\cap B \\neq \\emptyset$.",
+      "connectionNote": "Soal-soal ini ditulis Ayu di papan tulis kecil di pintu bengkel untuk Bagus dan kawan-kawannya."
+    },
+    {
+      "id": "ttk-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Ketereduksian",
+      "summary": "Bagian-bagian berikutnya mengembangkan cara membandingkan himpunan: ketereduksian. Pertanyaan “apakah $x \\in A$?” diterjemahkan menjadi pertanyaan “apakah $f(x) \\in B$?” dengan fungsi terhitung $f$. Dengan alat ini, $K_0$ dan komplemennya menjadi patokan untuk mengukur betapa sulitnya himpunan lain.",
+      "connectionNote": "Sam Hadi pulang dengan satu pertanyaan baru: kalau sebuah pertanyaan tentang keripik bisa diterjemahkan menjadi pertanyaan tentang kotak sandi, apakah keripik itu juga tak terputuskan?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 14",
+    "headline": "Dua Papan untuk Memutuskan, Satu Papan yang Tak Bisa Ditulis",
+    "subheadline": "Di Kampung Sanan, Malang, setiap bungkus tempe kelak masuk Papan Jadi atau Papan Gagal, dan Mbah Sum memutuskannya dengan melihat dan mengendus bergantian. Bagian ini membuktikan bahwa sebuah himpunan A terhitung tepat bila A dan komplemennya sama-sama tercacah terhitung, lewat pencarian q(x) = μs (T(d, x, s) ∨ T(e, x, s)) yang menyelang dua prosedur. Akibatnya, komplemen himpunan berhenti K₀ tidak tercacah terhitung: himpunan tercacah terhitung tidak tertutup terhadap komplemen. Sesudahnya kamu bisa merakit penentu dari dua pendaftar yang saling melengkapi, dan menolak kemungkinan bahwa pasangan program-masukan yang tak pernah berhenti bisa didaftar.",
+    "heroImage": "/images/tak-tertutup-terhadap-komplemen/hero.webp",
+    "takeaways": [
+      {
+        "title": "Pertanyaannya",
+        "detail": "Himpunan tercacah terhitung tertutup terhadap $\\cup$ dan $\\cap$. Bila $A$ tercacah terhitung, apakah komplemennya $\\overline{A} = \\mathbb{N} \\setminus A$ selalu tercacah terhitung? Jawabannya tidak."
+      },
+      {
+        "title": "Teorema dua papan",
+        "detail": "Untuk setiap himpunan bilangan asli $A$: $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Dua prosedur yang hanya bisa berkata “ya” cukup untuk memutuskan, asalkan keduanya saling melengkapi."
+      },
+      {
+        "title": "Arah mudah",
+        "detail": "Bila $A$ terhitung, $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$, jadi $\\overline{A}$ juga terhitung; dan setiap himpunan terhitung tercacah terhitung."
+      },
+      {
+        "title": "Arah sulit: menyelang dua pencarian",
+        "detail": "Bila $A = \\mathrm{dom}\\,\\varphi_d$ dan $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$, maka $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ total dan terhitung, dan $x \\in A \\iff T(d, x, q(x))$. Jadi $A$ terhitung."
+      },
+      {
+        "title": "Akibatnya: komplemen K₀",
+        "detail": "$K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$ tercacah terhitung tetapi tidak terhitung. Bila $\\overline{K_0}$ tercacah terhitung, teorema membuat $K_0$ terhitung. Jadi $\\overline{K_0}$ tidak tercacah terhitung."
+      },
+      {
+        "title": "Tidak tertutup terhadap komplemen",
+        "detail": "Kelas himpunan tercacah terhitung tertutup terhadap gabungan dan irisan, tetapi tidak terhadap komplemen. Komplemen himpunan tercacah terhitung $A$ tercacah terhitung tepat ketika $A$ terhitung."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lihat Sebentar, Endus Sebentar",
+      "body": "Di Kampung Sanan, Kota Malang, hampir setiap rumah berbau kedelai rebus sejak subuh. Kedelai direbus, direndam semalam, dikupas, dikukus lagi, didinginkan di atas tampah, ditaburi ragi, lalu dibungkus daun pisang dan dijajarkan di rak bambu. Sehari semalam kemudian, setiap bungkus menunjukkan nasibnya. Yang jadi diselimuti benang jamur putih yang rapat dan hangat. Yang gagal basah, lembek, dan berbau masam.\nMbah Sum sudah lima puluh tahun memeram tempe. Ia punya dua papan kapur di dinding rumah peram: Papan Jadi dan Papan Gagal. Matanya hanya bisa berkata “ini jadi”, dan hidungnya hanya bisa berkata “ini gagal”. Tak satu pun bisa berkata “tidak”. Tetapi karena setiap bungkus kelak jadi atau gagal, Mbah Sum tak pernah bingung: ia melihat sebentar, mengendus sebentar, melihat lagi, mengendus lagi, sampai salah satu indranya berkata “ya”.\nBagian ini mengubah kebiasaan Mbah Sum menjadi teorema. Dua prosedur yang masing-masing hanya bisa mengonfirmasi cukup untuk memutuskan, asalkan yang satu mengonfirmasi keanggotaan dan yang lain mengonfirmasi ketakanggotaan. Lalu kita melihat sisi gelapnya: untuk himpunan berhenti $K_0$, “hidung” seperti itu tak mungkin ada."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: tempe Mbah Sum dengan dua papan ↔ kotak peram sandi dengan satu papan",
+      "initialTex": "A = \\mathrm{dom}\\,\\varphi_d,\\; \\overline{A} = \\mathrm{dom}\\,\\varphi_e \\implies \\chi_A(x) = \\chi_T\\bigl(d, x, \\mu s\\,(T(d, x, s) \\lor T(e, x, s))\\bigr)",
+      "swappedTex": "K_0 \\text{ tercacah terhitung, tak terhitung} \\implies \\overline{K_0} \\text{ tidak tercacah terhitung}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pembuka · Rumah Peram di Sanan",
+        "title": "Dua Papan Kapur di Dinding Rumah Peram",
+        "analogy": "Rumah peram Mbah Sum ada di ujung gang, dindingnya bata yang tak diplester, dan udaranya selalu hangat. Di rak-rak bambu, ratusan bungkus daun pisang berjajar rapi, masing-masing bernomor pensil di daunnya. Di dinding ada dua papan kapur. Setiap bungkus kelak ditulis di salah satunya, tak pernah di keduanya.",
+        "explanation": "Topik ini adalah bagian keempat belas bab Teori Komputabilitas. Bagian-bagian sebelumnya memperkenalkan himpunan terhitung (yang keanggotaannya bisa diputuskan) dan himpunan tercacah terhitung (yang anggotanya bisa didaftar satu per satu), lalu menunjukkan bahwa himpunan tercacah terhitung tertutup terhadap gabungan dan irisan.\nSekarang giliran operasi ketiga: komplemen. Hasilnya tajam. Kita akan membuktikan bahwa sebuah himpunan terhitung tepat bila ia dan komplemennya sama-sama tercacah terhitung, lalu memakai hasil itu untuk menunjukkan bahwa komplemen himpunan berhenti $K_0$ tidak tercacah terhitung.",
+        "formula": "\\overline{A} = \\mathbb{N} \\setminus A",
+        "formulaCaption": "Operasi yang diuji di bagian ini.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/hero.webp",
+        "imageCaption": "Rumah peram di Kampung Sanan menjelang pagi: uap dari dandang kedelai, rak bambu penuh bungkus daun pisang, dua papan kapur kosong di dinding, dan dua robot bambu Bengkel Rekursif yang berjaga di antara rak."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Naskah",
+        "title": "Bila Satu Papan Bisa Ditulis, Bagaimana dengan Lawannya?",
+        "analogy": "Bagus, sepuluh tahun, keponakan Ayu, suka menghapus dan menulis ulang papan neneknya. “Mbah, kalau Papan Jadi bisa ditulis terus, Papan Gagal pasti bisa juga, kan? Tinggal tulis semua yang bukan jadi.” Mbah Sum tertawa. “Tulis semua yang bukan jadi? Kapan kamu tahu sebuah bungkus bukan jadi, Le?”",
+        "explanation": "Naskah membuka bagian ini dengan pertanyaan: misalkan $A$ tercacah terhitung. Apakah komplemen $A$, yaitu $\\overline{A} = \\mathbb{N} \\setminus A$, selalu tercacah terhitung juga?\nNaskah langsung menyebut jawabannya: tidak. Sebuah teorema dan akibatnya akan menunjukkan hal itu. Usul Bagus, “tulis semua yang bukan jadi”, menyimpan kesulitannya: mendaftar $A$ tidak memberi tahu kapan sebuah bilangan tidak akan pernah muncul di daftar.",
+        "formula": "A \\text{ tercacah terhitung} \\overset{?}{\\implies} \\overline{A} \\text{ tercacah terhitung}",
+        "formulaCaption": "Pertanyaan pembuka naskah; jawabannya tidak."
+      },
+      {
+        "id": "sec-complement",
+        "badge": "Definisi · Komplemen",
+        "title": "Semua yang Tidak Masuk",
+        "analogy": "Mbah Sum mengetuk Papan Gagal dengan ujung kapur. “Papan ini isinya semua bungkus yang tidak jadi. Tidak ada bungkus yang setengah jadi setengah gagal. Tidak ada yang jadi dan gagal sekaligus.”",
+        "explanation": "Untuk himpunan bilangan asli $A$, komplemennya $\\overline{A}$ berisi semua bilangan asli yang tidak berada di $A$. Setiap $x \\in \\mathbb{N}$ berada di tepat satu dari $A$ dan $\\overline{A}$.\nDua fakta kecil akan dipakai berulang kali: $\\overline{\\overline{A}} = A$, dan fungsi karakteristik keduanya saling melengkapi, $\\chi_A(x) + \\chi_{\\overline{A}}(x) = 1$ untuk setiap $x$.",
+        "formula": "\\overline{A} = \\{x \\in \\mathbb{N} \\mid x \\notin A\\}, \\qquad \\overline{\\overline{A}} = A",
+        "formulaCaption": "Komplemen relatif terhadap semua bilangan asli."
+      },
+      {
+        "id": "sec-recall-sets",
+        "badge": "Pengingat · Dua Jenis Himpunan",
+        "title": "Memutuskan Lawan Mendaftar",
+        "analogy": "Sam Hadi, juragan keripik tempe yang mengirim truk ke Surabaya setiap malam, tidak butuh daftar. Ia butuh jawaban. “Saya sodorkan nomor bungkus, Mbah jawab jadi atau tidak. Selalu dijawab, tidak boleh ada yang ditunda sampai truk berangkat.”",
+        "explanation": "Pengingat dari bagian sebelumnya. Himpunan $A$ terhitung (terputuskan) bila fungsi karakteristiknya $\\chi_A$ terhitung: ada prosedur yang untuk setiap $x$ selalu selesai, dengan jawaban $1$ bila $x \\in A$ dan $0$ bila tidak.\nHimpunan $A$ tercacah terhitung bila ia kosong atau jangkauan sebuah fungsi terhitung $f$, sehingga $A = \\{f(0), f(1), f(2), \\dots\\}$. Urutannya boleh acak dan boleh berulang. Prosedur seperti ini mendaftar, tetapi tidak memutuskan: bila $x$ belum muncul, kita tak tahu apakah ia akan muncul nanti.",
+        "formula": "\\chi_A \\text{ terhitung} \\qquad\\text{lawan}\\qquad A = \\{f(0), f(1), f(2), \\dots\\}",
+        "formulaCaption": "Penentu menjawab setiap pertanyaan; pendaftar hanya menyebut anggota."
+      },
+      {
+        "id": "sec-recall-domain",
+        "badge": "Pengingat · Setengah-Terputuskan",
+        "title": "Penyeru yang Hanya Bisa Berkata Ya",
+        "analogy": "Ayu, cucu Mbah Sum, merakit dua robot di Bengkel Rekursif cabang Sanan. Si Mata, dari bambu wulung dan lensa kaca, menatap sebuah bungkus terus-menerus dan membunyikan klinting begitu benang jamurnya rapat. Si Hidung, bercorong tembaga dan berpuputan kulit, mengendus terus dan memukul kentongan kecil begitu tercium masam. Selain dua bunyi itu, keduanya diam.",
+        "explanation": "Bagian definisi-definisi setara memberi bentuk yang lebih berguna di sini: $A$ tercacah terhitung jika dan hanya jika $A$ adalah domain sebuah fungsi terhitung parsial. Jadi ada indeks $d$ dengan $A = \\{x \\mid \\varphi_d(x)\\downarrow\\}$.\nProsedur $\\varphi_d$ berhenti tepat pada anggota $A$. Bila $x \\in A$, kelak datang jawaban “ya”; bila $x \\notin A$, prosedur itu berjalan selamanya dan jawaban “tidak” tak pernah datang. Karena itu himpunan tercacah terhitung disebut juga semi-terputuskan.",
+        "formula": "A = \\{x \\mid \\varphi_d(x)\\downarrow\\}",
+        "formulaCaption": "Himpunan tercacah terhitung sebagai himpunan masukan yang membuat sebuah program berhenti."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Terhitung Tepat Bila Dua Papan Bisa Ditulis",
+        "analogy": "Malam itu Ayu menulis satu kalimat di papan tulis bengkel, di bawah gambar daun waru yang uratnya membentuk daun waru yang lebih kecil: “Penentu ada tepat ketika Si Mata dan Si Hidung sama-sama ada.”",
+        "explanation": "Teorema naskah: misalkan $A$ sebarang himpunan bilangan asli. Maka $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ keduanya tercacah terhitung.\nTeorema ini punya dua arah. Dari kiri ke kanan: penentu memberi dua pendaftar. Dari kanan ke kiri: dua pendaftar yang saling melengkapi bisa digabungkan menjadi penentu. Arah kedua inilah yang menarik, dan arah inilah yang nanti dipakai untuk membuktikan bahwa $\\overline{K_0}$ tidak tercacah terhitung.",
+        "formula": "A \\text{ terhitung} \\iff A \\text{ dan } \\overline{A} \\text{ tercacah terhitung}",
+        "formulaCaption": "Teorema utama bagian ini.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/section-papan.webp",
+        "imageCaption": "Dua papan kapur di dinding bata rumah peram: di bawah papan kiri tergantung bungkus-bungkus berselimut jamur putih, di bawah papan kanan bungkus-bungkus yang basah dan gelap, dan di antara keduanya Si Mata serta Si Hidung berdiri berdampingan."
+      },
+      {
+        "id": "sec-forward",
+        "badge": "Bukti · Arah Mudah",
+        "title": "Dari Penentu ke Dua Papan",
+        "analogy": "Bagus mengangkat dua batang kapur. “Kalau Mbah sudah punya penentu, gampang. Penentu bilang jadi, aku tulis di Papan Jadi. Penentu bilang gagal, aku tulis di Papan Gagal. Tinggal tukar tangan.”",
+        "explanation": "Arah maju mudah. Bila $A$ terhitung, $\\overline{A}$ juga terhitung, sebab $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$. Di sini $\\mathbin{\\dot{-}}$ adalah pengurangan terpotong: $1 \\mathbin{\\dot{-}} 1 = 0$ dan $1 \\mathbin{\\dot{-}} 0 = 1$. Komposisi fungsi terhitung dengan fungsi rekursif primitif tetap terhitung.\nJadi $A$ dan $\\overline{A}$ sama-sama terhitung. Langkah tersisa: setiap himpunan terhitung tercacah terhitung.",
+        "formula": "\\chi_{\\overline{A}}(x) = 1 \\mathbin{\\dot{-}} \\chi_A(x)",
+        "formulaCaption": "Menukar dua kapur."
+      },
+      {
+        "id": "sec-forward-ce",
+        "badge": "Bukti · Terhitung Berarti Tercacah Terhitung",
+        "title": "Setiap Himpunan Terhitung Bisa Didaftar",
+        "analogy": "“Terus kalau tak ada bungkus yang jadi sama sekali?” tanya Bagus. Ayu menunjuk Papan Jadi yang kosong. “Papan kosong juga papan yang sah, Gus. Kalau ada satu saja yang jadi, setiap bungkus yang bukan jadi diganti nomor bungkus jadi yang itu. Papannya penuh nomor yang benar, walau ada yang terulang.”",
+        "explanation": "Fakta ini sudah dibuktikan di bagian himpunan tercacah terhitung. Misalkan $S$ terhitung. Bila $S$ kosong, ia tercacah terhitung menurut definisi. Bila tidak, ambil sebarang $a \\in S$ dan definisikan $f(x) = x$ bila $\\chi_S(x) = 1$, dan $f(x) = a$ bila tidak. Maka $f$ terhitung dan jangkauannya tepat $S$.\nTerapkan pada $S = A$ dan $S = \\overline{A}$: keduanya tercacah terhitung. Arah maju selesai.",
+        "formula": "f(x) = \\begin{cases} x & \\text{bila } \\chi_S(x) = 1 \\\\ a & \\text{bila tidak} \\end{cases} \\qquad \\mathrm{ran}(f) = S",
+        "formulaCaption": "Pendaftar dari penentu, dengan anggota cadangan $a$."
+      },
+      {
+        "id": "sec-backward-setup",
+        "badge": "Bukti · Arah Sulit",
+        "title": "Dua Robot, Dua Indeks",
+        "analogy": "Ayu menempelkan dua kartu program berlubang di dinding bengkel. Kartu bersandi $d$ adalah otak Si Mata; kartu bersandi $e$ adalah otak Si Hidung. “Untuk setiap bungkus, tepat satu dari mereka kelak berbunyi,” katanya. “Pertanyaannya, bagaimana menunggu tanpa terjebak.”",
+        "explanation": "Sekarang arah sebaliknya. Andaikan $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Menurut definisi setara sebagai domain, ada indeks $d$ dengan $A = \\mathrm{dom}\\,\\varphi_d$ dan indeks $e$ dengan $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$.\nKarena setiap $x$ berada di tepat satu dari $A$ dan $\\overline{A}$, untuk setiap $x$ tepat satu dari $\\varphi_d(x)$ dan $\\varphi_e(x)$ terdefinisi. Yang perlu dibuktikan: $\\chi_A$ terhitung.",
+        "formula": "A = \\mathrm{dom}\\,\\varphi_d, \\qquad \\overline{A} = \\mathrm{dom}\\,\\varphi_e",
+        "formulaCaption": "Satu indeks untuk setiap papan."
+      },
+      {
+        "id": "sec-why-not-one",
+        "badge": "Penjelasan · Satu Robot Tidak Cukup",
+        "title": "Satu Penyeru Saja Bisa Menunggu Selamanya",
+        "analogy": "Sam Hadi mengusulkan jalan pintas. “Pakai Si Mata saja. Kalau dia bunyi, jadi. Kalau tidak bunyi, ya gagal.” Ayu menggeleng. “Kalau tidak bunyi, kapan saya tahu dia tidak akan bunyi, Sam? Sejam lagi? Besok? Truk Sampean sudah di Porong.”",
+        "explanation": "Mengapa tidak cukup menjalankan $\\varphi_d$ saja? Bila $x \\in A$, $\\varphi_d(x)$ kelak berhenti dan kita tahu jawabannya. Tetapi bila $x \\notin A$, $\\varphi_d(x)$ tak pernah berhenti, dan pada titik mana pun kita tak bisa membedakan “belum berhenti” dari “tak akan berhenti”.\nItulah sebabnya himpunan tercacah terhitung belum tentu terhitung. Kita membutuhkan sumber jawaban “ya” untuk sisi yang lain, dan itulah gunanya $\\varphi_e$.",
+        "formula": "x \\notin A \\implies \\varphi_d(x)\\uparrow",
+        "formulaCaption": "Satu pendaftar tak pernah berkata tidak."
+      },
+      {
+        "id": "sec-why-not-sequential",
+        "badge": "Pengayaan · Urutan yang Salah",
+        "title": "Menunggu Si Mata Dulu, Baru Si Hidung",
+        "analogy": "Malam pertama, Ayu menyuruh Si Mata menatap bungkus nomor sebelas sampai selesai, dan baru sesudahnya Si Hidung boleh mengendus. Bungkus itu gagal. Si Mata menatap sepanjang malam tanpa bunyi, dan Si Hidung, yang sebenarnya akan segera mengendus masam, tak pernah dipanggil. Azan subuh terdengar dari masjid kampung, dan Si Mata masih menatap.",
+        "explanation": "Catatan tambahan di luar naskah. Memakai kedua prosedur saja belum cukup; urutannya juga menentukan. Prosedur “jalankan $\\varphi_d(x)$ sampai selesai, lalu jalankan $\\varphi_e(x)$” macet setiap kali $x \\notin A$, karena langkah pertamanya tak pernah selesai.\nYang dibutuhkan adalah menyelang-nyeling kedua prosedur sehingga tak ada yang ditunggu tanpa batas sebelum yang lain diberi giliran. Teknik ini sering disebut dovetailing. Naskah melakukannya dengan satu pencarian $\\mu$ atas disjungsi, seperti di bagian berikut.",
+        "formula": "\\text{jalankan } \\varphi_d(x) \\text{ sampai selesai, lalu } \\varphi_e(x) \\implies \\text{macet bila } x \\notin A",
+        "formulaCaption": "Urutan berurutan gagal; urutan berselang berhasil."
+      },
+      {
+        "id": "sec-h",
+        "badge": "Bukti · Fungsi Pencari q",
+        "title": "Satu Pencarian yang Menyelang Dua Rekaman",
+        "analogy": "Ayu menyuruh Si Mata dan Si Hidung merakit robot ketiga, Si Pembaca. Tugasnya membalik lembar rekaman bernomor $0, 1, 2, \\dots$ dari setumpuk buku catatan. Untuk setiap lembar, Si Pembaca bertanya dua hal: apakah lembar ini rekaman lengkap Si Mata yang selesai pada bungkus ini? Apakah lembar ini rekaman lengkap Si Hidung yang selesai pada bungkus ini? Baru sesudah kedua pertanyaan dijawab, ia membalik ke lembar berikutnya.",
+        "explanation": "Naskah mendefinisikan\n$q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$.\nDi sini $T$ adalah predikat Kleene dari teorema bentuk normal: $T(d, x, s)$ berarti $s$ adalah sandi rekaman komputasi $\\varphi_d$ pada masukan $x$ yang berhenti. Jadi, pada masukan $x$, $q$ mencari rekaman komputasi yang berhenti dari $\\varphi_d$ atau dari $\\varphi_e$, dan mengembalikan sandi terkecil yang ditemukan.\nAwas nama: naskah menulis fungsi pencari milik bukti ini dengan huruf $h$. Kita menamainya $q$ agar tidak tertukar dengan fungsi berhenti $h$ dari bagian masalah penghentian.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)",
+        "formulaCaption": "Satu pencarian $\\mu$, dua syarat yang diperiksa pada setiap $s$.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/section-selang.webp",
+        "imageCaption": "Si Pembaca, robot bambu dengan dua lengan kuningan, membalik lembar-lembar dua buku catatan secara bergantian: satu buku berstempel lensa, satu buku berstempel corong."
+      },
+      {
+        "id": "sec-h-total",
+        "badge": "Bukti · q Selalu Berhenti",
+        "title": "Si Pembaca Tak Pernah Membalik Lembar Selamanya",
+        "analogy": "“Bagaimana kalau Si Pembaca membalik lembar terus sampai lebaran?” tanya Sam Hadi. Mbah Sum yang menjawab. “Tidak bisa. Setiap bungkus pasti jadi atau gagal. Kalau jadi, Si Mata pasti selesai, dan rekamannya ada di salah satu lembar. Kalau gagal, rekaman Si Hidung yang ada.”",
+        "explanation": "Bila $x \\in A$, maka $\\varphi_d(x)\\downarrow$, sehingga ada $s$ dengan $T(d, x, s)$; pencarian berhasil di kasus pertama. Bila $x \\in \\overline{A}$, maka $\\varphi_e(x)\\downarrow$, sehingga ada $s$ dengan $T(e, x, s)$; pencarian berhasil di kasus kedua.\nKarena setiap $x$ berada di $A$ atau di $\\overline{A}$, syarat dalam $\\mu$ benar untuk suatu $s$, jadi $q(x)\\downarrow$ untuk setiap $x$. Relasi $T$ rekursif primitif dan disjungsi relasi rekursif primitif tetap rekursif primitif, sehingga $q$ terhitung. Kesimpulan naskah: $q$ adalah fungsi terhitung yang total.",
+        "formula": "\\forall x\\; \\exists s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr) \\implies q \\text{ total}",
+        "formulaCaption": "Pencarian $\\mu$ yang selalu menemukan."
+      },
+      {
+        "id": "sec-which",
+        "badge": "Bukti · Siapa yang Selesai",
+        "title": "Stempel di Lembar Terakhir",
+        "analogy": "Ketika Si Pembaca berhenti di sebuah lembar, Ayu tak perlu bertanya apa-apa lagi. Ia cukup melihat stempelnya. Lensa berarti Si Mata yang selesai, jadi bungkusnya jadi. Corong berarti Si Hidung yang selesai, jadi bungkusnya gagal. Tak pernah ada lembar berstempel dua.",
+        "explanation": "Untuk setiap $x$: $x \\in A$ jika dan hanya jika $T(d, x, q(x))$, yaitu bila rekaman yang ditemukan $q$ milik $\\varphi_d$.\nAlasannya: bila $x \\in A$, maka $x \\notin \\overline{A}$, jadi $\\varphi_e(x)\\uparrow$ dan tak ada $s$ dengan $T(e, x, s)$. Rekaman pertama yang ditemukan $q$ pasti memenuhi $T(d, x, q(x))$. Bila $x \\notin A$, maka $\\varphi_d(x)\\uparrow$, jadi $T(d, x, s)$ salah untuk setiap $s$, termasuk $s = q(x)$.\nBentuk yang setara ialah $x \\in \\overline{A} \\iff T(e, x, q(x))$.",
+        "formula": "x \\in A \\iff T(d, x, q(x)), \\qquad x \\in \\overline{A} \\iff T(e, x, q(x))",
+        "formulaCaption": "Membaca hasil dari rekaman yang ditemukan."
+      },
+      {
+        "id": "sec-two-roles",
+        "badge": "Penjelasan · Dua Peran Komplemen",
+        "title": "Menutupi Semua, Tak Pernah Bertumpang",
+        "analogy": "Mbah Sum menghitung dengan jarinya. “Ada dua hal yang membuat robotmu tak pernah salah, Nduk. Pertama, setiap bungkus pasti masuk salah satu papan, jadi bacaannya pasti berhenti. Kedua, tak ada bungkus yang masuk dua papan, jadi stempelnya tak pernah membingungkan.”",
+        "explanation": "Bukti arah sulit memakai komplemen dengan dua cara yang berbeda, dan ada baiknya dipisahkan.\nPertama, $A \\cup \\overline{A} = \\mathbb{N}$: setiap $x$ berada di salah satu dari keduanya, sehingga untuk setiap $x$ salah satu dari $\\varphi_d(x)$ dan $\\varphi_e(x)$ terdefinisi. Inilah yang membuat $q$ total.\nKedua, $A \\cap \\overline{A} = \\emptyset$: tak ada $x$ di keduanya, sehingga tak ada $x$ yang punya rekaman berhenti untuk $\\varphi_d$ dan untuk $\\varphi_e$ sekaligus. Inilah yang membuat $T(d, x, q(x))$ menentukan keanggotaan dengan benar. Bila salah satu syarat ini dilepas, bukti runtuh di tempat yang berbeda.",
+        "formula": "A \\cup \\overline{A} = \\mathbb{N} \\;\\Rightarrow\\; q \\text{ total}, \\qquad A \\cap \\overline{A} = \\emptyset \\;\\Rightarrow\\; \\text{jawabannya benar}",
+        "formulaCaption": "Dua sifat komplemen, dua tugas dalam bukti."
+      },
+      {
+        "id": "sec-chi",
+        "badge": "Bukti · Kesimpulan",
+        "title": "Dari q ke Fungsi Karakteristik",
+        "analogy": "Sam Hadi mencoba Si Pembaca dengan dua puluh bungkus acak. Setiap kali, Si Pembaca berhenti dan menjawab. Sam Hadi mencocokkannya dengan papan Mbah Sum keesokan paginya: dua puluh dari dua puluh.",
+        "explanation": "Relasi $T(d, x, q(x))$ terhitung: ia diperoleh dengan memasukkan fungsi terhitung total $q$ ke relasi rekursif primitif $T$. Fungsi karakteristik relasi itu adalah $\\chi_A$, karena $x \\in A \\iff T(d, x, q(x))$.\nJadi $\\chi_A$ terhitung, dan $A$ terhitung. Kedua arah teorema sudah terbukti.",
+        "formula": "\\chi_A(x) = \\chi_T(d, x, q(x))",
+        "formulaCaption": "Penentu yang dirakit dari dua pendaftar."
+      },
+      {
+        "id": "sec-informal",
+        "badge": "Penjelasan Naskah · Bahasa Komputasi",
+        "title": "Lihat, Endus, Lihat, Endus",
+        "analogy": "Mbah Sum menonton Si Pembaca bekerja sambil mengunyah tempe goreng. “Robotmu itu meniru aku,” katanya. “Lima puluh tahun aku begitu. Lihat sebentar, endus sebentar. Aku tak pernah menunggu satu indra sampai habis sabar.”",
+        "explanation": "Naskah menambahkan penjelasan informal: lebih mudah memahami apa yang terjadi dalam bahasa komputasi. Untuk memutuskan $A$, pada masukan $x$ carilah komputasi yang berhenti dari kedua prosedur. Salah satunya pasti berhenti. Bila yang berhenti adalah prosedur untuk $A$, maka $x$ ada di $A$; bila bukan, $x$ ada di $\\overline{A}$.\nDi penjelasan ini kedua prosedur itu adalah $\\varphi_d$ untuk $A$ dan $\\varphi_e$ untuk $\\overline{A}$, sama seperti di buktinya.",
+        "formula": "\\varphi_d(x)\\downarrow \\;\\text{lebih dulu}\\implies x \\in A, \\qquad \\varphi_e(x)\\downarrow \\;\\text{lebih dulu}\\implies x \\in \\overline{A}",
+        "formulaCaption": "Bacaan informal; “lebih dulu” berarti dalam urutan pencarian $s$."
+      },
+      {
+        "id": "sec-symmetry",
+        "badge": "Penjelasan · Kesimetrian",
+        "title": "Papan Mana pun Boleh Disebut Papan Kiri",
+        "analogy": "Bagus iseng menukar letak kedua papan di dinding. Mbah Sum tak keberatan. “Mau Papan Gagal di kiri, mau di kanan, sama saja. Yang penting dua-duanya ada.”",
+        "explanation": "Teorema ini simetris terhadap pertukaran $A$ dan $\\overline{A}$. Karena $\\overline{\\overline{A}} = A$, syarat “$A$ dan $\\overline{A}$ tercacah terhitung” sama persis dengan syarat untuk $\\overline{A}$. Maka teorema juga berkata: $A$ terhitung jika dan hanya jika $\\overline{A}$ terhitung.\nAkibatnya, untuk himpunan apa pun, ketiga hal berikut setara: $A$ terhitung; $\\overline{A}$ terhitung; $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Dalam bukti, pertukaran ini hanya menukar peran $d$ dan $e$.",
+        "formula": "A \\text{ terhitung} \\iff \\overline{A} \\text{ terhitung} \\iff A, \\overline{A} \\text{ tercacah terhitung}",
+        "formulaCaption": "Teorema tidak membedakan sebuah himpunan dari komplemennya."
+      },
+      {
+        "id": "sec-record-order",
+        "badge": "Catatan · Apa yang Dicari",
+        "title": "Lembar Rekaman, Bukan Detik Jam",
+        "analogy": "Bagus bertanya apakah Si Pembaca menghitung detik. Ayu menggeleng. “Ia tidak melihat jam, Gus. Ia membalik lembar. Setiap lembar adalah satu calon rekaman lengkap, dari awal sampai akhir. Lembar nomor kecil diperiksa lebih dulu, itu saja.”",
+        "explanation": "Penting membaca $q$ dengan tepat. Variabel $s$ bukan nomor langkah atau waktu, melainkan sandi seluruh rekaman komputasi. Pencarian $\\mu s$ memeriksa calon $s = 0, 1, 2, \\dots$; untuk setiap calon, ia memeriksa apakah $s$ menyandikan komputasi $\\varphi_d$ pada $x$ yang lengkap dan berhenti, atau komputasi $\\varphi_e$ pada $x$ yang lengkap dan berhenti. Kedua pemeriksaan itu rekursif primitif, jadi setiap calon diperiksa dalam waktu terbatas.\nGambaran “menjalankan kedua prosedur selangkah demi selangkah” adalah bacaan informal yang setara; yang resmi adalah pencarian atas sandi rekaman.",
+        "formula": "s = 0, 1, 2, \\dots \\quad\\text{diperiksa: } T(d, x, s) \\text{ atau } T(e, x, s)",
+        "formulaCaption": "Pencarian atas sandi rekaman komputasi."
+      },
+      {
+        "id": "sec-cor-setup",
+        "badge": "Pengingat · Himpunan Berhenti",
+        "title": "Kotak Peram Sandi di Rak Bengkel",
+        "analogy": "Di bagian belakang Bengkel Rekursif cabang Sanan ada rak yang jauh lebih tinggi dari rak tempe: deretan kotak kayu jati bersudut kuningan. Setiap kotak berisi satu kartu program bersandi $e$ dan satu pita masukan sepanjang $x$. Bila program itu selesai, tutup kotaknya terbuka dengan bunyi klik dan sehelai kartu hasil terdorong keluar. Ayu menyebutnya kotak peram sandi.",
+        "explanation": "Pengingat dari bagian himpunan tak terhitung. Himpunan berhenti\n$K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$\nberisi sandi pasangan $\\langle e, x \\rangle$ sehingga program berindeks $e$ berhenti pada masukan $x$. Di sana dibuktikan dua hal: $K_0$ tercacah terhitung, karena ia domain $f(z) = \\mu y\\,(z = \\langle (z)_0, (z)_1 \\rangle \\land T((z)_0, (z)_1, y))$; dan $K_0$ tidak terhitung, karena itulah ketakterputusan masalah penghentian.",
+        "formula": "K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "formulaCaption": "Tercacah terhitung, tetapi tidak terhitung."
+      },
+      {
+        "id": "sec-k0-ce",
+        "badge": "Penjelasan · Satu Papan Bisa",
+        "title": "Papan Matang Bisa Ditulis",
+        "analogy": "Sam Hadi ingin menyewa rak kotak peram sandi untuk pesanan program pelanggannya. “Saya cuma mau tahu kotak mana yang matang.” Itu mudah. Si Mata berkeliling rak tanpa henti, memberi setiap kotak satu giliran pendek demi satu giliran pendek, dan setiap kotak yang terbuka ditulisnya di Papan Matang. Setiap kotak yang kelak matang pasti tertulis suatu hari.",
+        "explanation": "Bahwa $K_0$ tercacah terhitung berarti ada prosedur yang berhenti tepat pada sandi pasangan $\\langle e, x \\rangle$ dengan $\\varphi_e(x)\\downarrow$: cari saja rekaman komputasi yang berhenti, $\\mu y\\, T(e, x, y)$. Ekuivalennya, anggota-anggota $K_0$ bisa didaftar satu per satu.\nTetapi daftar itu tidak pernah berkata “kotak ini tak akan matang”. Untuk itu kita butuh prosedur kedua, yang berhenti tepat pada anggota $\\overline{K_0}$.",
+        "formula": "\\langle e, x \\rangle \\in K_0 \\iff \\exists y\\; T(e, x, y)",
+        "formulaCaption": "Kematangan bisa dikonfirmasi dengan mencari rekamannya."
+      },
+      {
+        "id": "sec-k0-list",
+        "badge": "Pengayaan · Berkeliling Rak",
+        "title": "Satu Giliran Pendek untuk Setiap Kotak",
+        "analogy": "Bagus mengikuti Si Mata berkeliling rak semalaman. Robot itu tak pernah berdiri lama di depan satu kotak. Ia memeriksa kotak pertama sebentar, lalu kotak pertama dan kedua lebih lama sedikit, lalu tiga kotak pertama lebih lama lagi, dan seterusnya. “Kenapa nggak nungguin satu kotak sampai buka, Mbak?” tanya Bagus. “Karena kotak itu mungkin tak pernah buka, Gus. Kalau ditunggui, kotak-kotak lain tak pernah ditengok.”",
+        "explanation": "Catatan tambahan, memakai cara dari bagian definisi-definisi setara. Karena $K_0$ tidak kosong, pilih satu anggotanya, $k$. Definisikan\n$g(z) = (z)_0$ bila $\\mathrm{len}((z)_0) = 2$ dan $T(((z)_0)_0, ((z)_0)_1, (z)_1)$, dan $g(z) = k$ bila tidak.\nSetiap $z$ menyandikan satu calon pasangan $(z)_0$ bersama satu calon rekaman $(z)_1$, dan pemeriksaannya rekursif primitif, jadi $g$ total dan bahkan rekursif primitif. Jangkauan $g$ tepat $K_0$: setiap pasangan yang programnya berhenti punya rekaman, dan kelak muncul sebagai nilai $g$. Inilah Papan Matang yang ditulis dengan menyelang semua kotak dan semua rekaman.\nYang tak bisa dilakukan dengan cara apa pun adalah daftar serupa untuk $\\overline{K_0}$.",
+        "formula": "g(z) = \\begin{cases} (z)_0 & \\text{bila } \\mathrm{len}((z)_0) = 2 \\land T(((z)_0)_0, ((z)_0)_1, (z)_1) \\\\ k & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Pendaftar total untuk $K_0$, dengan anggota cadangan $k \\in K_0$."
+      },
+      {
+        "id": "sec-cor",
+        "badge": "Akibat · Naskah",
+        "title": "Komplemen K₀ Tidak Tercacah Terhitung",
+        "analogy": "“Kalau begitu, buatkan saya Papan Tak Pernah Matang,” kata Sam Hadi. “Supaya rak saya tidak dipenuhi kotak yang tak akan pernah selesai.” Ayu memandangi Si Hidung lama sekali. Untuk tempe, ada bau masam. Untuk kotak sandi, tak ada bau apa pun.",
+        "explanation": "Akibat dari teorema: $\\overline{K_0}$ tidak tercacah terhitung.\nPerhatikan isi $\\overline{K_0}$: semua bilangan yang bukan anggota $K_0$, yaitu sandi pasangan $\\langle e, x \\rangle$ dengan $\\varphi_e(x)\\uparrow$, ditambah bilangan yang tidak menyandikan pasangan sama sekali. Tak ada prosedur mekanis yang mendaftar semua bilangan itu.",
+        "formula": "\\overline{K_0} \\text{ tidak tercacah terhitung}",
+        "formulaCaption": "Akibat naskah.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/section-hidung.webp",
+        "imageCaption": "Si Hidung menjulurkan corong tembaganya ke rak kotak peram sandi yang menjulang ke kegelapan; beberapa kotak terbuka dan bercahaya emas, sebagian besar masih tertutup, hangat, dan tak berbau apa pun."
+      },
+      {
+        "id": "sec-cor-proof",
+        "badge": "Bukti · Akibat",
+        "title": "Seandainya Ada Hidung untuk Kotak Sandi",
+        "analogy": "Ayu menulis pembuktiannya di papan tulis untuk Sam Hadi. “Andaikan saya bisa membuat Si Hidung untuk kotak sandi. Maka Si Mata dan Si Hidung bisa merakit Si Pembaca lagi, persis seperti untuk tempe. Si Pembaca itu akan selalu tahu kotak mana yang matang dan mana yang tidak. Bulan lalu kita sudah membuktikan alat seperti itu mustahil.”",
+        "explanation": "Bukti naskah: kita tahu $K_0$ tercacah terhitung tetapi tidak terhitung. Andaikan $\\overline{K_0}$ tercacah terhitung. Maka $K_0$ dan komplemennya sama-sama tercacah terhitung, sehingga menurut teorema tadi $K_0$ terhitung. Ini bertentangan dengan teorema bahwa $K_0$ tidak terhitung. Jadi $\\overline{K_0}$ tidak tercacah terhitung.\nPerhatikan bentuknya: kita tidak membangun apa pun yang baru. Seluruh pekerjaan sudah dilakukan oleh teorema dan oleh ketakterputusan masalah penghentian.",
+        "formula": "\\overline{K_0} \\text{ tercacah terhitung} \\implies K_0 \\text{ terhitung} \\implies \\bot",
+        "formulaCaption": "Kontradiksi dengan ketakterputusan masalah penghentian."
+      },
+      {
+        "id": "sec-not-closed",
+        "badge": "Kesimpulan · Judul Bagian",
+        "title": "Gabungan dan Irisan Ya, Komplemen Tidak",
+        "analogy": "Bagus menggambar di lantai semen: dua papan yang dianyam menjadi satu papan gabungan, dua papan yang dicocokkan menjadi satu papan irisan. Lalu ia menggambar Papan Matang, dan di sebelahnya kotak kosong bertanda tanya. “Yang ini tak bisa dianyam dari apa pun,” katanya.",
+        "explanation": "Kini judul bagian ini terbukti. Bagian sebelumnya menunjukkan bahwa bila $A$ dan $B$ tercacah terhitung, maka $A \\cup B$ dan $A \\cap B$ juga. Tetapi kelas himpunan tercacah terhitung tidak tertutup terhadap komplemen: $K_0$ tercacah terhitung, sedangkan $\\overline{K_0}$ tidak.\nTeorema bahkan memberi gambaran lengkap. Untuk himpunan tercacah terhitung $A$, komplemennya tercacah terhitung tepat ketika $A$ terhitung. Jadi setiap himpunan tercacah terhitung yang tidak terhitung adalah contoh kegagalan ketertutupan ini.",
+        "formula": "A \\text{ tercacah terhitung tetapi tidak terhitung} \\implies \\overline{A} \\text{ tidak tercacah terhitung}",
+        "formulaCaption": "Bentuk kontrapositif teorema, untuk himpunan tercacah terhitung."
+      },
+      {
+        "id": "sec-computable-closed",
+        "badge": "Perbandingan · Himpunan Terhitung",
+        "title": "Penentu Menjawab Dua Pertanyaan Sekaligus",
+        "analogy": "Mbah Sum menjelaskannya dengan caranya. “Kalau kamu tahu sebuah bungkus jadi atau tidak, kamu juga tahu ia gagal atau tidak. Itu satu pengetahuan, bukan dua. Yang dua itu kalau kamu cuma bisa menunggu.”",
+        "explanation": "Kelas himpunan terhitung tertutup terhadap komplemen, seperti dilihat di arah mudah: $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$. Kelas itu juga tertutup terhadap gabungan dan irisan, misalnya lewat $\\chi_{A \\cup B} = \\max(\\chi_A, \\chi_B)$ dan $\\chi_{A \\cap B} = \\chi_A \\cdot \\chi_B$.\nPerbedaannya dengan himpunan tercacah terhitung terletak pada jawaban “tidak”. Penentu memberi jawaban “tidak” secara eksplisit, jadi menukar jawaban sudah cukup. Pendaftar hanya memberi jawaban “ya”, dan jawaban “ya” untuk $A$ tidak bisa diubah menjadi jawaban “ya” untuk $\\overline{A}$.",
+        "formula": "\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A, \\quad \\chi_{A \\cup B} = \\max(\\chi_A, \\chi_B), \\quad \\chi_{A \\cap B} = \\chi_A \\cdot \\chi_B",
+        "formulaCaption": "Pengayaan: himpunan terhitung tertutup terhadap ketiga operasi."
+      },
+      {
+        "id": "sec-coce",
+        "badge": "Pengayaan · Tiga Kelas",
+        "title": "Tercacah, Ko-tercacah, dan Keduanya",
+        "analogy": "Di papan tulis bengkel, Ayu menggambar dua lingkaran yang beririsan. Lingkaran kiri: himpunan yang punya Si Mata. Lingkaran kanan: himpunan yang punya Si Hidung. Di irisannya ia menggambar bungkus tempe. Di bagian kiri saja ia menggambar kotak peram sandi yang terbuka; di bagian kanan saja, kotak yang tertutup.",
+        "explanation": "Catatan tambahan di luar naskah. Himpunan yang komplemennya tercacah terhitung lazim disebut ko-tercacah terhitung (bahasa Inggris: co-c.e.). Dengan istilah ini, teorema berkata: himpunan terhitung tepat himpunan yang tercacah terhitung sekaligus ko-tercacah terhitung.\n$K_0$ ada di bagian kiri saja: tercacah terhitung, tidak ko-tercacah terhitung. $\\overline{K_0}$ ada di bagian kanan saja. Ada pula himpunan di luar kedua lingkaran, misalnya $\\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$, yang tidak tercacah terhitung maupun ko-tercacah terhitung.",
+        "formula": "\\text{terhitung} = \\text{tercacah terhitung} \\cap \\text{ko-tercacah terhitung}",
+        "formulaCaption": "Teorema dalam bahasa kelas-kelas himpunan."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh Tambahan · Bilangan Genap",
+        "title": "Bungkus Genap, Bungkus Ganjil",
+        "analogy": "Untuk menguji Si Pembaca, Bagus menyiapkan bungkus-bungkus latihan: yang bernomor genap berisi kedelai beragi, yang bernomor ganjil berisi kedelai tanpa ragi. Si Mata selalu berbunyi untuk yang genap, Si Hidung selalu untuk yang ganjil, dan Si Pembaca tak pernah macet.",
+        "explanation": "Contoh di luar naskah. Misalkan $A$ himpunan bilangan genap. Ambil $\\varphi_d(x) \\simeq \\mu y\\,(y + y = x)$, yang terdefinisi tepat bila $x$ genap, dan $\\varphi_e(x) \\simeq \\mu y\\,(y + y + 1 = x)$, yang terdefinisi tepat bila $x$ ganjil. Maka $A = \\mathrm{dom}\\,\\varphi_d$ dan $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$.\nTeorema menjamin $A$ terhitung. Tentu kita sudah tahu itu langsung; contoh ini hanya memperlihatkan bentuk teoremanya pada himpunan yang kita kenal. Kekuatan teorema terasa ketika kita tidak punya penentu langsung, tetapi bisa membangun dua pendaftar.",
+        "formula": "\\varphi_d(x) \\simeq \\mu y\\,(y + y = x), \\qquad \\varphi_e(x) \\simeq \\mu y\\,(y + y + 1 = x)",
+        "formulaCaption": "Dua pendaftar untuk genap dan ganjil."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Tak Terdaftar Bukan Tak Ada",
+        "title": "Kotak yang Tak Pernah Matang Tetap Ada",
+        "analogy": "“Jadi kotak yang tak pernah matang itu tidak ada, Mbak?” tanya Bagus. Ayu menariknya ke ujung rak dan menunjuk satu kotak yang kartunya ia lubangi sendiri: program yang mencari bilangan yang tidak sama dengan dirinya sendiri. “Yang ini pasti tak pernah matang. Aku tahu, karena aku tahu isinya. Yang tak ada cuma mesin yang mendaftar semua kotak seperti ini.”",
+        "explanation": "Dua salah baca yang lazim. Pertama, “$\\overline{K_0}$ tidak tercacah terhitung” tidak berarti kita tak pernah bisa tahu bahwa sebuah pasangan tertentu ada di $\\overline{K_0}$. Untuk program yang mencari $\\mu y\\,(y \\neq y)$, jelas $\\varphi_e(x)\\uparrow$. Yang mustahil adalah satu prosedur mekanis yang mencacah semua anggota $\\overline{K_0}$.\nKedua, “tidak tercacah terhitung” lebih kuat daripada “tidak terhitung”. $K_0$ tidak terhitung tetapi masih tercacah terhitung; $\\overline{K_0}$ bahkan tidak tercacah terhitung.",
+        "formula": "\\text{tercacah terhitung} \\supsetneq \\text{terhitung}, \\qquad K_0 \\in \\text{selisihnya}",
+        "formulaCaption": "Tiga tingkat: terhitung, tercacah terhitung, dan di luar keduanya."
+      },
+      {
+        "id": "sec-trap-bounded",
+        "badge": "Pengayaan · Batas Waktu",
+        "title": "Aturan Rak Sam Hadi",
+        "analogy": "Akhirnya Sam Hadi membuat aturannya sendiri: kotak yang belum matang dalam seribu putaran Si Mata dikeluarkan dari rak. “Itu bukan Papan Tak Pernah Matang, Sam,” kata Ayu. “Itu Papan Belum Matang. Ada kotak di situ yang akan matang di putaran keseribu satu.”",
+        "explanation": "Catatan tambahan di luar naskah. Pertanyaan berbatas, “apakah ada rekaman berhenti dengan sandi kurang dari $t$?”, selalu terputuskan, karena $(\\exists y < t)\\; T(e, x, y)$ hanya memeriksa berhingga banyak calon. Tetapi himpunan pasangan yang gagal lolos batas itu bukan $\\overline{K_0}$; di dalamnya ada pasangan yang kelak berhenti dengan rekaman yang lebih besar.\nAturan batas waktu adalah keputusan praktis yang wajar, tetapi ia menjawab pertanyaan yang berbeda.",
+        "formula": "\\lnot (\\exists y < t)\\; T(e, x, y) \\;\\not\\Rightarrow\\; \\langle e, x \\rangle \\in \\overline{K_0}",
+        "formulaCaption": "Belum matang bukan berarti tak akan matang."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Ketereduksian",
+        "title": "Menerjemahkan Pertanyaan",
+        "analogy": "Sam Hadi berdiri di ambang pintu bengkel sambil memandangi truknya yang menunggu. “Mbak, kalau pertanyaan tentang pesanan saya bisa diubah jadi pertanyaan tentang kotak sandi, berarti pesanan saya juga tak terputuskan, ya?” Ayu tersenyum. “Itu pelajaran minggu depan.”",
+        "explanation": "Bagian berikutnya memperkenalkan ketereduksian: menerjemahkan pertanyaan “apakah $x \\in A$?” menjadi “apakah $f(x) \\in B$?” dengan fungsi terhitung $f$. Bila terjemahan seperti itu ada dan $B$ terhitung, maka $A$ juga terhitung; bila $B$ tercacah terhitung, maka $A$ juga tercacah terhitung.\nDengan alat itu, $K_0$ dan komplemennya menjadi patokan. Himpunan yang mampu menerjemahkan $K_0$ tak mungkin terhitung, dan himpunan yang mampu menerjemahkan $\\overline{K_0}$ tak mungkin tercacah terhitung.",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "formulaCaption": "Gagasan ketereduksian, dibahas di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Papan Gagal untuk Kotak Sandi",
+    "subtitle": "Sebuah cerpen tentang perajin tempe tua yang memutuskan dengan mata dan hidung, cucunya yang merakit robot pembaca di bekas rumah peram, juragan keripik yang memesan papan yang mustahil, dan seorang bocah yang bicara walikan, di Kampung Sanan, Malang",
+    "setting": "Kampung Sanan di Kelurahan Purwantoro, Blimbing, Kota Malang, Jawa Timur, pada musim hujan akhir tahun: gang-gang sempit yang berbau kedelai rebus sejak subuh, dandang-dandang besar di atas tungku, keranjang bambu tempat kedelai dikupas dengan diinjak-injak di air, tampah tempat kedelai didinginkan, rak-rak bambu penuh bungkus daun pisang di rumah peram yang hangat, toko-toko keripik tempe di mulut gang, truk malam yang berangkat ke Surabaya, Gunung Arjuno yang membiru di utara kota, dan sebuah bekas rumah peram yang menjadi Bengkel Rekursif cabang Sanan, berisi robot-robot bambu wulung berlensa kaca dan bercorong tembaga, buku-buku catatan rekaman, serta rak kotak peram sandi dari kayu jati bersudut kuningan yang menjulang sampai ke balok atap",
+    "backgroundImage": "/images/tak-tertutup-terhadap-komplemen/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kampung Sanan, pagi dimulai dengan bau kedelai rebus. Uap naik dari dandang-dandang di dapur terbuka, dan di sela suara tungku terdengar kecipak kaki yang menginjak-injak kedelai di keranjang bambu berair, mengupas kulit arinya. Mbah Sumirah, yang seisi gang memanggilnya Mbah Sum, sudah lima puluh tahun memeram tempe. Ia menabur ragi dengan tangan, membungkus dengan daun pisang yang dilayukan di atas api, menulis nomor kecil di setiap bungkus dengan pensil, lalu menjajarkannya di rak bambu di rumah peramnya yang hangat. Sehari semalam kemudian, setiap bungkus menunjukkan nasibnya.",
+      "Di dinding rumah peram ada dua papan kapur. Papan kiri untuk bungkus yang jadi: diselimuti benang jamur putih yang rapat, padat, dan hangat bila ditekan. Papan kanan untuk bungkus yang gagal: basah, lembek, berbau masam. Mbah Sum tidak pernah ragu menulis. Ia berjalan menyusuri rak, membuka sedikit daun sebuah bungkus untuk melihat, lalu mendekatkannya ke hidung, lalu beralih ke bungkus berikutnya, lalu kembali lagi. “Mata cuma bisa bilang jadi,” katanya kepada siapa saja yang mau mendengar. “Hidung cuma bisa bilang gagal. Dua-duanya tak bisa bilang tidak. Makanya jangan pakai satu saja.”",
+      "Cucunya, Rahayu, pulang setelah sembilan tahun menjadi teknisi mekatronika di sebuah pabrik di Pasuruan. Semua orang memanggilnya Ayu. Ia menyewa bekas rumah peram almarhum kakeknya di ujung gang dan memasang papan kayu berukir di pintunya: Bengkel Rekursif cabang Sanan, dengan gambar daun waru yang urat-uratnya membentuk daun waru yang lebih kecil, yang urat-uratnya membentuk daun waru yang lebih kecil lagi. Di dalam, ia merakit robot-robot dari bambu wulung, sambungan kuningan, dan kartu program berlubang. Setiap kartu punya nomor sandi, dan setiap robot menjalankan kartunya sampai selesai, atau selamanya.",
+      "Dua robot pertamanya ia buat untuk neneknya. Si Mata bertubuh bambu dan berkepala lensa kaca; ia menatap sebuah bungkus terus-menerus dan membunyikan klinting kuningan begitu benang jamurnya rapat. Si Hidung bercorong tembaga dan berpuputan kulit kambing; ia mengendus terus dan memukul kentongan kecil begitu tercium masam. Ayu menulis sandi kartu mereka di dinding: d untuk Si Mata, e untuk Si Hidung. Selain klinting dan kentongan, keduanya tak pernah bersuara. Tak satu pun pernah berkata “bukan”.",
+      "Sam Hadi datang pada suatu sore yang gerimis, payungnya meneteskan air di lantai bengkel. Hadi juragan keripik tempe di mulut gang, dan seperti lelaki muda lain di Malang ia dipanggil Sam, kebalikan dari Mas dalam bahasa walikan. Truknya berangkat ke Surabaya setiap malam pukul sepuluh. “Mbak Ayu, saya butuh satu alat,” katanya. “Saya sodorkan nomor bungkus, alat itu jawab jadi atau gagal. Harus selalu menjawab. Saya tak bisa menahan truk karena satu bungkus yang belum ketahuan.” Ia menyebut alat itu penentu, dan ia mau membayar mahal.",
+      "Malam pertama, Ayu mencoba cara yang paling sederhana. Untuk bungkus nomor sebelas, Si Mata disuruh menatap sampai selesai, dan baru sesudah itu Si Hidung boleh mengendus. Bungkus nomor sebelas ternyata gagal. Si Mata menatap tanpa bunyi sepanjang malam. Si Hidung, yang sebenarnya akan segera mencium masam, berdiri menganggur menunggu giliran yang tak pernah datang. Azan subuh terdengar dari masjid kampung, dan Si Mata masih menatap. Ayu tertidur di bangku, kepalanya di atas buku catatan.",
+      "Mbah Sum yang membangunkannya, membawa teh panas dan sepiring tempe goreng. Ia melihat Si Mata yang masih menatap dan tertawa sampai terbatuk. “Kamu suruh dia menunggu sampai habis sabar? Ya tidak akan selesai, Nduk. Aku tak pernah begitu. Lihat sebentar, endus sebentar, lihat lagi, endus lagi. Yang mana duluan bilang ya, itu jawabannya.” Ayu menatap neneknya lama, lalu mengambil kapur.",
+      "Hari itu Ayu menyuruh Si Mata dan Si Hidung merakit robot ketiga. Mereka bekerja seharian, menyambung bambu, memasang dua lengan kuningan, dan memotong kartu program baru. Robot itu dinamai Si Pembaca. Tugasnya bukan menatap atau mengendus, melainkan membaca. Setiap kali Si Mata atau Si Hidung bekerja, semua langkahnya tercatat lengkap di buku rekaman; setiap rekaman yang lengkap punya nomor sandi. Si Pembaca membalik lembar bernomor 0, 1, 2, dan seterusnya dan untuk setiap lembar bertanya dua hal: apakah ini rekaman lengkap Si Mata yang selesai pada bungkus ini? Apakah ini rekaman lengkap Si Hidung yang selesai pada bungkus ini? Baru sesudah keduanya dijawab, ia membalik ke lembar berikutnya. Ayu menulis aturannya di papan: q(x) = μs (T(d, x, s) ∨ T(e, x, s)).",
+      "“Tapi bagaimana kalau dia membalik terus sampai lebaran?” tanya Sam Hadi ketika diberi tahu. Mbah Sum yang menjawab, sambil mengelap tangan di kain. “Tidak bisa. Setiap bungkus pasti jadi atau gagal. Kalau jadi, Si Mata pasti selesai, dan rekamannya ada di salah satu lembar. Kalau gagal, rekaman Si Hidung yang ada. Lembar itu pasti ketemu.” Dan ketika Si Pembaca berhenti, Ayu cukup melihat stempel di lembar terakhir. Stempel lensa berarti jadi. Stempel corong berarti gagal. Tak pernah ada lembar berstempel dua, karena tak ada bungkus yang jadi sekaligus gagal.",
+      "Sam Hadi mengujinya dengan dua puluh bungkus acak. Si Pembaca berhenti dua puluh kali dan menjawab dua puluh kali. Keesokan paginya, Sam Hadi mencocokkannya dengan papan Mbah Sum: dua puluh dari dua puluh. Bagus, keponakan Ayu yang berumur sepuluh tahun, berteriak dari pintu dengan bahasa walikan kesukaannya: “Oyi, Sam! Ayas wis ngomong, robote Mbak Ayu kadit tau salah!” Sam Hadi tertawa dan membayar lunas. Malam itu Ayu menulis satu kalimat di bawah gambar daun waru: penentu ada tepat ketika Si Mata dan Si Hidung sama-sama ada.",
+      "Sore itu Bagus bertanya kebalikannya, sambil memutar-mutar kapur di jarinya. “Mbak, kalau dari awal Mbak sudah punya penentu, bisa bikin Si Mata sama Si Hidung, nggak?” Ayu mengangguk. Si Mata cukup bertanya kepada penentu; bila jawabannya jadi, ia membunyikan klinting, dan bila jawabannya gagal, ia sengaja menatap selamanya tanpa bunyi. Si Hidung sebaliknya. Tukar jawabannya, dan penentu untuk tempe jadi juga penentu untuk tempe gagal. “Ayas paham,” kata Bagus. “Penentu itu Si Mata dan Si Hidung yang sudah akur.” Ayu tertawa dan menulis kata-kata Bagus di pojok papan tulis, tepat di bawah gambar daun waru.",
+      "Seminggu kemudian Sam Hadi kembali dengan pesanan yang lebih besar. Ia sudah melihat rak di bagian belakang bengkel: deretan kotak peram sandi dari kayu jati bersudut kuningan, menjulang sampai ke balok atap. Setiap kotak berisi satu kartu program bersandi e dan satu pita masukan sepanjang x. Bila program itu selesai, tutup kotaknya terbuka dengan bunyi klik dan sehelai kartu hasil terdorong keluar. Bila tidak, kotak itu tetap tertutup, hangat, berdetak pelan, selamanya. Pelanggan Sam Hadi di Surabaya menitipkan ratusan program. “Rak saya penuh, Mbak. Saya mau dua papan seperti punya Mbah Sum: Papan Matang dan Papan Tak Pernah Matang.”",
+      "Papan Matang mudah. Si Mata berkeliling rak tanpa henti, memberi setiap kotak satu giliran pendek demi satu giliran pendek, dan setiap kotak yang terbuka ditulisnya di papan. Setiap kotak yang kelak matang pasti tertulis suatu hari. Tetapi ketika Ayu menyuruh Si Hidung mengendus kotak-kotak sandi, robot itu hanya menjulurkan corongnya dan diam. Untuk tempe yang gagal ada bau masam. Untuk kotak sandi yang tak akan pernah matang, tak ada bau apa pun. Tak ada tanda yang suatu hari muncul dan berkata “yang ini tak akan selesai”.",
+      "Ayu duduk lama di depan papan tulis. Lalu ia menulis untuk Sam Hadi, pelan-pelan. Andaikan ada Si Hidung untuk kotak sandi, robot yang kelak berbunyi tepat pada kotak yang tak pernah matang. Maka Si Mata dan Si Hidung bisa merakit Si Pembaca lagi, persis seperti untuk tempe, dan Si Pembaca itu akan selalu tahu, untuk setiap kotak, apakah ia kelak matang. Itu penentu masalah penghentian. Bengkel-bengkel Rekursif sudah membuktikan bahwa penentu seperti itu tak bisa ada. Jadi Si Hidung untuk kotak sandi juga tak bisa ada. Di bawahnya ia menulis: komplemen K₀ tidak tercacah terhitung.",
+      "Bagus menatap rak yang menjulang itu. “Jadi kotak yang tak pernah matang itu tidak ada, Mbak?” Ayu menariknya ke ujung rak dan menunjuk satu kotak yang kartunya ia lubangi sendiri: program yang mencari bilangan yang tidak sama dengan dirinya sendiri. “Yang ini pasti tak pernah matang. Aku tahu, karena aku tahu isinya. Kotaknya ada, Gus. Yang tak ada cuma mesin yang bisa mendaftar semua kotak seperti ini.” Bagus mengangguk, lalu menggambar di lantai semen dua papan yang dianyam menjadi satu, dan di sebelahnya satu kotak kosong bertanda tanya. “Gabungan bisa, irisan bisa,” katanya. “Kebalikan tidak.”",
+      "Sam Hadi akhirnya membuat aturannya sendiri: kotak yang belum matang dalam seribu putaran dikeluarkan dari rak dan dikembalikan kepada pelanggannya. Ayu tidak melarang, tetapi ia mengganti nama papannya dari Papan Tak Pernah Matang menjadi Papan Belum Matang. Malam itu, sesudah truk keripik berangkat, Mbah Sum duduk di bangku bengkel, memandangi kotak-kotak yang masih tertutup di rak. “Tempe itu jujur,” katanya. “Kalau gagal, ia bilang. Kotakmu itu yang pendiam.” Di luar, gerimis berhenti, dan dari rumah peram di seberang gang tercium bau ragi yang sedang bekerja."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/tak-tertutup-terhadap-komplemen/cerpen-intermezzo-1.webp",
+        "caption": "Subuh di Bengkel Rekursif cabang Sanan: Mbah Sum membawa teh dan sepiring tempe goreng, Ayu baru terbangun di bangku, dan Si Mata masih menatap bungkus nomor sebelas yang tak akan pernah jadi.",
+        "quote": "Lihat sebentar, endus sebentar. Yang mana duluan bilang ya, itu jawabannya."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/tak-tertutup-terhadap-komplemen/cerpen-intermezzo-2.webp",
+        "caption": "Bagus berdiri di depan rak kotak peram sandi yang menjulang sampai ke balok atap, sementara Si Hidung menjulurkan corong tembaganya ke kotak-kotak yang tertutup dan tak berbau apa pun.",
+        "quote": "Untuk tempe yang gagal ada bau masam. Untuk kotak sandi, tak ada bau apa pun."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Bungkus tempe bernomor pensil",
+        "texConcept": "Bilangan asli $x$ yang ditanyakan keanggotaannya",
+        "formula": "x \\in \\mathbb{N}",
+        "explanation": "Setiap pertanyaan teorema adalah pertanyaan tentang satu bilangan: apakah $x \\in A$?"
+      },
+      {
+        "storyElement": "Papan Jadi dan Papan Gagal",
+        "texConcept": "Himpunan $A$ dan komplemennya $\\overline{A}$",
+        "formula": "\\overline{A} = \\mathbb{N} \\setminus A",
+        "explanation": "Setiap bilangan berada di tepat satu dari keduanya, seperti setiap bungkus kelak jadi atau gagal."
+      },
+      {
+        "storyElement": "Penentu pesanan Sam Hadi yang harus selalu menjawab",
+        "texConcept": "Fungsi karakteristik yang terhitung",
+        "formula": "\\chi_A \\text{ terhitung}",
+        "explanation": "Himpunan terhitung punya prosedur yang selalu selesai dengan jawaban $1$ atau $0$."
+      },
+      {
+        "storyElement": "Si Mata, yang hanya berbunyi bila bungkus jadi",
+        "texConcept": "$A$ sebagai domain fungsi terhitung parsial",
+        "formula": "A = \\{x \\mid \\varphi_d(x)\\downarrow\\}",
+        "explanation": "Himpunan tercacah terhitung adalah himpunan masukan yang membuat sebuah program berhenti."
+      },
+      {
+        "storyElement": "Si Hidung, yang hanya berbunyi bila bungkus gagal",
+        "texConcept": "$\\overline{A}$ sebagai domain fungsi terhitung parsial",
+        "formula": "\\overline{A} = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "explanation": "Andaian arah sulit: komplemennya juga tercacah terhitung."
+      },
+      {
+        "storyElement": "“Dua-duanya tak bisa bilang tidak”",
+        "texConcept": "Semi-terputuskan",
+        "formula": "x \\notin A \\implies \\varphi_d(x)\\uparrow",
+        "explanation": "Pendaftar hanya memberi jawaban ya; ketakanggotaan tak pernah diumumkan olehnya."
+      },
+      {
+        "storyElement": "Si Mata disuruh menatap sampai selesai sebelum Si Hidung boleh mengendus",
+        "texConcept": "Menjalankan dua prosedur secara berurutan",
+        "explanation": "Pengayaan: urutan berurutan macet setiap kali $x \\notin A$, karena prosedur pertama tak pernah selesai."
+      },
+      {
+        "storyElement": "“Lihat sebentar, endus sebentar”",
+        "texConcept": "Pencarian yang menyelang dua prosedur",
+        "formula": "\\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)",
+        "explanation": "Kedua kemungkinan diperiksa untuk setiap calon $s$ sebelum beralih ke calon berikutnya."
+      },
+      {
+        "storyElement": "Si Pembaca, dirakit oleh Si Mata dan Si Hidung",
+        "texConcept": "Fungsi pencari $q$",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)",
+        "explanation": "Penentu dibangun dari dua prosedur semi-terputuskan."
+      },
+      {
+        "storyElement": "Lembar-lembar rekaman bernomor di buku catatan",
+        "texConcept": "Sandi rekaman komputasi dan predikat Kleene $T$",
+        "formula": "T(d, x, s)",
+        "explanation": "$T(d, x, s)$ berarti $s$ adalah sandi rekaman komputasi $\\varphi_d$ pada $x$ yang lengkap dan berhenti."
+      },
+      {
+        "storyElement": "“Setiap bungkus pasti jadi atau gagal; lembar itu pasti ketemu”",
+        "texConcept": "$q$ total",
+        "formula": "\\forall x\\; q(x)\\downarrow",
+        "explanation": "Setiap $x$ ada di $A$ atau $\\overline{A}$, jadi salah satu rekaman yang berhenti pasti ada."
+      },
+      {
+        "storyElement": "Stempel lensa atau stempel corong di lembar terakhir",
+        "texConcept": "Membaca keanggotaan dari rekaman yang ditemukan",
+        "formula": "x \\in A \\iff T(d, x, q(x))",
+        "explanation": "Rekaman yang ditemukan milik $\\varphi_d$ tepat ketika $x \\in A$."
+      },
+      {
+        "storyElement": "Tak pernah ada lembar berstempel dua",
+        "texConcept": "Tepat satu dari $\\varphi_d(x)$ dan $\\varphi_e(x)$ terdefinisi",
+        "formula": "A \\cap \\overline{A} = \\emptyset",
+        "explanation": "Karena itu rekaman pertama yang ditemukan menentukan jawaban tanpa ambigu."
+      },
+      {
+        "storyElement": "Dua puluh dari dua puluh",
+        "texConcept": "$A$ terhitung",
+        "formula": "\\chi_A(x) = \\chi_T(d, x, q(x))",
+        "explanation": "Komposisi relasi rekursif primitif dengan fungsi terhitung total menghasilkan fungsi karakteristik yang terhitung."
+      },
+      {
+        "storyElement": "“Penentu ada tepat ketika Si Mata dan Si Hidung sama-sama ada”",
+        "texConcept": "Teorema bagian ini",
+        "formula": "A \\text{ terhitung} \\iff A, \\overline{A} \\text{ tercacah terhitung}",
+        "explanation": "Kalimat Ayu di bawah gambar daun waru adalah teorema utama naskah."
+      },
+      {
+        "storyElement": "Kotak peram sandi berisi kartu bersandi e dan pita sepanjang x",
+        "texConcept": "Pasangan $\\langle e, x \\rangle$ dan himpunan berhenti",
+        "formula": "K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "explanation": "Kotak matang tepat ketika program $e$ berhenti pada masukan $x$."
+      },
+      {
+        "storyElement": "Papan Matang yang ditulis Si Mata berkeliling rak",
+        "texConcept": "$K_0$ tercacah terhitung",
+        "formula": "\\langle e, x \\rangle \\in K_0 \\iff \\exists y\\; T(e, x, y)",
+        "explanation": "Setiap kotak yang kelak matang pasti tercatat; kematangan bisa dikonfirmasi."
+      },
+      {
+        "storyElement": "Si Hidung yang diam di depan kotak sandi",
+        "texConcept": "$\\overline{K_0}$ tidak tercacah terhitung",
+        "formula": "\\overline{K_0}",
+        "explanation": "Tak ada prosedur yang berhenti tepat pada pasangan yang programnya tak pernah berhenti."
+      },
+      {
+        "storyElement": "Tulisan Ayu: seandainya ada Si Hidung untuk kotak sandi",
+        "texConcept": "Bukti akibat",
+        "formula": "\\overline{K_0} \\text{ tercacah terhitung} \\implies K_0 \\text{ terhitung} \\implies \\bot",
+        "explanation": "Dengan teorema, hidung itu akan menghasilkan penentu masalah penghentian, yang mustahil."
+      },
+      {
+        "storyElement": "Kotak yang kartunya mencari bilangan yang tak sama dengan dirinya",
+        "texConcept": "Anggota tertentu $\\overline{K_0}$ yang bisa dikenali",
+        "formula": "\\mu y\\,(y \\neq y)\\uparrow",
+        "explanation": "Satu pasangan tertentu bisa kita ketahui tak berhenti; yang mustahil adalah mencacah semuanya."
+      },
+      {
+        "storyElement": "Gambar Bagus: gabungan bisa, irisan bisa, kebalikan tidak",
+        "texConcept": "Ketertutupan himpunan tercacah terhitung",
+        "formula": "\\cup, \\cap \\text{ ya}; \\quad \\overline{\\;\\cdot\\;} \\text{ tidak}",
+        "explanation": "Judul bagian ini: himpunan tercacah terhitung tidak tertutup terhadap komplemen."
+      },
+      {
+        "storyElement": "Aturan seribu putaran dan Papan Belum Matang",
+        "texConcept": "Pertanyaan berbatas",
+        "formula": "(\\exists y < t)\\; T(e, x, y)",
+        "explanation": "Pengayaan: batas waktu terputuskan, tetapi menjawab pertanyaan yang berbeda dari $\\overline{K_0}$."
+      },
+      {
+        "storyElement": "“Tempe itu jujur; kotakmu itu yang pendiam”",
+        "texConcept": "Terhitung lawan tercacah terhitung yang tak terhitung",
+        "explanation": "Tempe punya dua papan, jadi terputuskan; kotak sandi hanya punya satu, jadi hanya tercacah terhitung."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cimut si Cicak dan Bungkus Batu",
+    "subtitle": "Dongeng ceria tentang cicak kecil di rumah peram tempe, tokek tua bermata besar yang hanya bisa berkata jadi, semut-semut berhidung tajam yang hanya bisa berkata gagal, dan seekor curut jahil yang membungkus sebutir kerikil",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Rumah Peram yang Hangat",
+        "text": "Di sebuah rumah peram di Kampung Sanan, udaranya hangat dan wangi kedelai. Di rak-rak bambu, berjajar bungkus-bungkus daun pisang yang rapi. Cimut, cicak kecil berekor pendek, merayap di balok atap dan memandang ke bawah. “Bungkus mana yang nanti jadi tempe, ya?” tanyanya. “Dan mana yang gagal?” Tak ada yang menjawab. Bungkus-bungkus itu diam saja, menunggu.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/fabel-1.webp",
+        "parentTip": "Tempe jadi atau gagal mirip sebuah pertanyaan yang jawabannya ya atau tidak. Ajak anak menebak: dari luar, bisakah kita tahu isi sebuah bungkus?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Mata Mbah Tokek",
+        "text": "Mbah Tokek, yang matanya besar dan bulat, berkata, “Serahkan padaku!” Ia menatap sebuah bungkus. Ketika benang jamurnya putih rapat, ia berseru, “Tokek! Jadi!” Hebat! Tapi lalu ia menatap bungkus yang lain. Ditatap, ditatap, ditatap terus. Bungkus itu tak pernah memutih. Mbah Tokek menatap sampai matanya berat, lalu tertidur. Krrr. Ia tak pernah bisa berkata, “Yang ini tidak jadi.”",
+        "image": "/images/tak-tertutup-terhadap-komplemen/fabel-2.webp",
+        "parentTip": "Mata Mbah Tokek hanya bisa melihat kabar baik. Ajak anak memikirkan: kalau kita menunggu sesuatu yang tak pernah datang, kapan kita tahu harus berhenti menunggu?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Hidung Mak Semut",
+        "text": "Datanglah Mak Semut bersama barisan anak-anaknya. Hidung mereka tajam sekali. Mereka mengendus sebuah bungkus. “Masam! Gagal!” seru Mak Semut. Hebat juga! Tapi untuk bungkus yang jadi, mereka mengendus dan mengendus, berputar-putar, berbaris naik turun. Tak pernah tercium masam. Mak Semut menggaruk kepala. “Kami cuma bisa bilang gagal. Kami tak bisa bilang jadi.”",
+        "image": "/images/tak-tertutup-terhadap-komplemen/fabel-3.webp",
+        "parentTip": "Setiap penolong di cerita ini hanya bisa memberi satu jenis kabar. Tanyakan kepada anak: apa yang bisa dilakukan Mbah Tokek dan Mak Semut kalau mereka bekerja sama?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bergantian, Yuk!",
+        "text": "Cimut punya ide. “Mbah Tokek lihat sebentar, lalu Mak Semut endus sebentar. Lalu lihat lagi, endus lagi. Bergantian!” Mereka pun mencoba. Lihat, endus, lihat, endus. Tokek! Jadi! Lihat, endus, lihat, endus. Masam! Gagal! Setiap bungkus akhirnya mendapat jawaban, karena setiap bungkus pasti jadi atau gagal. Tak ada lagi yang tertidur menunggu.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/fabel-4.webp",
+        "parentTip": "Inilah inti gagasannya: dua penolong yang masing-masing hanya bisa berkata ya, kalau bergantian, selalu menemukan jawaban. Mainkan bersama anak: satu orang hanya boleh berkata “merah”, satu lagi hanya “biru”, bergantian menebak warna kartu."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bungkus Batu Si Curut",
+        "text": "Si Curut yang jahil terkikik. Ia membungkus sebutir kerikil dengan daun pisang dan menaruhnya di rak. Lihat, endus, lihat, endus. Tak pernah memutih. Tak pernah masam. Bungkus itu tak pernah bisa ditulis di papan mana pun. “Ada bungkus yang tak pernah bilang tidak,” kata Cimut pelan. Lalu ia tersenyum. “Kalau begitu, kita tanya saja yang membungkusnya!” Si Curut tertawa dan mengaku. Malam itu semua makan tempe goreng bersama.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/fabel-5.webp",
+        "parentTip": "Ada pertanyaan yang tak bisa dijawab dengan menunggu tanda. Ajari anak bahwa tidak semua hal mengirim kabar, dan bertanya dengan jujur kadang lebih baik daripada menunggu selamanya."
+      }
+    ],
+    "moral": "Satu penolong yang hanya bisa berkata ya bisa membuat kita menunggu selamanya. Dua penolong yang bergantian, yang satu berkata ya dan yang lain berkata tidak, selalu menemukan jawaban. Tetapi ada hal yang tak pernah mengirim tanda “tidak”, dan untuk hal seperti itu, menunggu saja tidak cukup."
+  },
+  "poem": {
+    "title": "Parikan Rumah Peram",
+    "subtitle": "Sepuluh bait parikan tentang tempe yang jadi atau gagal, mata yang hanya berkata ya, hidung yang hanya berkata tidak, robot pembaca yang menyelang keduanya, dan kotak sandi yang tak pernah mengirim bau, dari Kampung Sanan, Malang",
+    "image": "/images/tak-tertutup-terhadap-komplemen/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kedelai direbus di dandang tua,",
+          "diinjak bersih di keranjang air,",
+          "bungkus berjajar di rak semua,",
+          "jadi atau gagal, pasti berakhir."
+        ]
+      },
+      {
+        "lines": [
+          "Daun pisang dilayukan api,",
+          "nomor pensil di ujung lipatan,",
+          "papan kiri untuk yang jadi,",
+          "papan kanan untuk kegagalan."
+        ]
+      },
+      {
+        "lines": [
+          "Mata menatap benang yang putih,",
+          "berbunyi klinting bila sudah rapat,",
+          "yang gagal ditatap sampai letih,",
+          "kata “tidak” tak pernah didapat."
+        ]
+      },
+      {
+        "lines": [
+          "Hidung mengendus masam di rak,",
+          "memukul kentongan bila terasa,",
+          "yang jadi diendus tiada jejak,",
+          "kata “jadi” tak pernah ia bisa."
+        ]
+      },
+      {
+        "lines": [
+          "Ditunggu satu sampai habis sabar,",
+          "azan subuh sudah berkumandang,",
+          "nenek tertawa membawa kabar:",
+          "lihat sebentar, endus berselang."
+        ]
+      },
+      {
+        "lines": [
+          "Robot ketiga dirakit berdua,",
+          "membalik lembar satu per satu,",
+          "tiap lembar ditanya dua,",
+          "mana yang selesai, itulah tentu."
+        ]
+      },
+      {
+        "lines": [
+          "Stempel lensa berarti jadi,",
+          "stempel corong berarti gagal,",
+          "penentu lahir dari dua janji,",
+          "tiap pertanyaan tak lagi tertinggal."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak sandi di rak menjulang,",
+          "kartu program, pita masukan,",
+          "yang matang terbuka, dicatat terang,",
+          "yang tak matang diam berdetakan."
+        ]
+      },
+      {
+        "lines": [
+          "Hidung dijulur ke kotak sunyi,",
+          "tiada masam, tiada tanda,",
+          "kalau hidung itu ada di sini,",
+          "penentu yang mustahil pun jadi ada."
+        ]
+      },
+      {
+        "lines": [
+          "Gabung dianyam, iris dipadu,",
+          "kebalikan tak bisa didaftar,",
+          "tempe yang gagal memberi tahu,",
+          "kotak sandi diam tak berkabar."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam semangat parikan, bentuk pantun Jawa yang hidup di Jawa Timur dan sering terdengar dalam kidungan jula-juli pertunjukan ludruk: baris-baris pendek yang dilantunkan ringan, dengan rima silang a-b-a-b yang dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: setiap bungkus kelak jadi atau gagal, yaitu setiap $x$ ada di tepat satu dari $A$ dan $\\overline{A}$; Si Mata yang hanya berhenti pada anggota $A = \\mathrm{dom}\\,\\varphi_d$; Si Hidung yang hanya berhenti pada anggota $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$; kegagalan menunggu satu prosedur sampai selesai; pencarian berselang $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$; pembacaan $x \\in A \\iff T(d, x, q(x))$ dari stempel di lembar terakhir; kotak peram sandi sebagai himpunan berhenti $K_0$; hidung yang mustahil, yaitu $\\overline{K_0}$ yang tidak tercacah terhitung; dan penutup tentang ketertutupan terhadap gabungan dan irisan, tetapi tidak terhadap komplemen."
+  },
+  "verse": {
+    "surahTitle": "Dua Papan",
+    "subtitle": "Sembilan ayat alegoris tentang mata yang hanya berkata ya, hidung yang hanya berkata tidak, penantian yang diselang, dan kotak yang tak pernah mengirim kabar",
+    "invocation": "Dengan kesabaran perajin yang melihat dan mengendus bergantian tanpa terburu-buru, dan kejujuran akal yang mau mengakui ketika sebuah papan tak mungkin ditulis.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah bungkus-bungkus di rak yang hangat. Masing-masing kelak menyatakan dirinya, jadi atau gagal, dan tak satu pun menyatakan keduanya.",
+        "gloss": "Setiap $x$ berada di tepat satu dari $A$ dan $\\overline{A} = \\mathbb{N} \\setminus A$."
+      },
+      {
+        "number": 2,
+        "text": "Ada mata yang hanya mengenal kabar baik. Bila kabar itu datang, ia bersaksi; bila tidak, ia menatap tanpa akhir dan tidak pernah berkata bukan.",
+        "gloss": "$A = \\{x \\mid \\varphi_d(x)\\downarrow\\}$: bila $x \\notin A$, $\\varphi_d(x)\\uparrow$ dan jawaban tidak tak pernah datang."
+      },
+      {
+        "number": 3,
+        "text": "Dan ada hidung yang hanya mengenal kabar buruk. Ia pun bersaksi hanya bila kabarnya tiba, dan diam di hadapan yang lain.",
+        "gloss": "$\\overline{A} = \\{x \\mid \\varphi_e(x)\\downarrow\\}$."
+      },
+      {
+        "number": 4,
+        "text": "Barang siapa menunggu satu saksi sampai habis sabarnya, ia bisa menunggu sampai subuh dan seterusnya. Bukan saksinya yang kurang, melainkan caranya menunggu.",
+        "gloss": "Menjalankan $\\varphi_d(x)$ sampai selesai lalu $\\varphi_e(x)$ macet bila $x \\notin A$ (pengayaan)."
+      },
+      {
+        "number": 5,
+        "text": "Maka selangilah penantianmu: tanyai yang satu sebentar, lalu yang lain sebentar, pada setiap lembar sebelum lembar berikutnya. Karena salah satu pasti bersaksi, penantianmu pasti berakhir.",
+        "gloss": "$q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ total, karena setiap $x$ ada di $A$ atau $\\overline{A}$."
+      },
+      {
+        "number": 6,
+        "text": "Lalu lihatlah siapa yang bersaksi lebih dulu. Itulah jawabanmu, dan ia tak bisa keliru, sebab kedua saksi tak pernah bersaksi tentang hal yang sama.",
+        "gloss": "$x \\in A \\iff T(d, x, q(x))$, sehingga $\\chi_A(x) = \\chi_T(d, x, q(x))$ terhitung."
+      },
+      {
+        "number": 7,
+        "text": "Ketahuilah, putusan lahir tepat dari dua kesaksian yang saling melengkapi. Bila putusan ada, kedua kesaksian ada; bila kedua kesaksian ada, putusan pun ada.",
+        "gloss": "$A$ terhitung $\\iff$ $A$ dan $\\overline{A}$ sama-sama tercacah terhitung."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi ada kotak-kotak yang hanya mengirim kabar bila mereka selesai. Yang tak akan selesai tak mengirim apa-apa, tak berbau, tak bercahaya, dan tak ada hidung yang kelak bersaksi tentang mereka semuanya.",
+        "gloss": "$K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$ tercacah terhitung; $\\overline{K_0}$ tidak."
+      },
+      {
+        "number": 9,
+        "text": "Sebab seandainya hidung itu ada, putusan tentang setiap kotak akan ada pula, padahal putusan itu telah terbukti mustahil. Maka yang bisa dianyam dan dicocokkan tidak selalu bisa dibalik.",
+        "gloss": "Bila $\\overline{K_0}$ tercacah terhitung, $K_0$ terhitung, bertentangan dengan masalah penghentian; tertutup terhadap $\\cup, \\cap$, tidak terhadap komplemen."
+      }
+    ],
+    "closingReflection": "Ada pelajaran rendah hati di rumah peram. Kita sering merasa cukup tahu bila bisa mengenali yang benar ketika ia muncul. Teorema ini berkata bahwa memutuskan menuntut lebih: kita juga harus bisa mengenali yang salah ketika ia muncul, dan menyelang kedua kewaspadaan itu dengan sabar. Untuk tempe, keduanya ada, dan perajin yang tekun selalu tahu. Untuk perhitungan yang tak pernah selesai, tanda kegagalan itu tidak ada, dan tak ada kepandaian yang bisa menciptakannya. Mengakui hal ini bukan kekalahan. Ia membuat kita tahu kapan harus memasang batas yang jujur, dan kapan harus bertanya langsung tentang isi kotaknya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Daftar Lawan Selalu Dibuat?",
+    "setting": "Di rumah peram Kampung Sanan pada malam musim hujan, di antara rak-rak bambu yang hangat oleh bungkus tempe yang sedang diperam, dengan dua papan kapur di dinding dan bau ragi yang samar di udara",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihat dua papan di dinding itu. Setiap bungkus kelak ditulis di Papan Jadi atau Papan Gagal. Andaikan engkau hanya punya mata yang berkata “jadi” ketika benang jamurnya rapat. Apa yang engkau ketahui tentang bungkus yang belum memutih?",
+        "choices": [
+          {
+            "label": "Belum ada apa-apa. Mungkin ia akan memutih nanti, mungkin tidak.",
+            "nextId": "t2",
+            "insight": "Tepat. Mata hanya mengonfirmasi keanggotaan. Selama tanda belum muncul, “belum” tak bisa dibedakan dari “tak akan”."
+          },
+          {
+            "label": "Bungkus itu gagal.",
+            "nextId": "t2",
+            "insight": "Terlalu cepat. Bungkus yang belum memutih bisa memutih sejam lagi. Mata hanya bisa berkata ya; ia tak pernah berkata tidak."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang ganti bungkus dengan bilangan. Himpunan $A$ tercacah terhitung bila $A = \\{x \\mid \\varphi_d(x)\\downarrow\\}$ untuk suatu indeks $d$. Apa yang terjadi bila kita menjalankan $\\varphi_d$ pada $x \\notin A$?",
+        "choices": [
+          {
+            "label": "$\\varphi_d(x)$ tak pernah berhenti, jadi kita tak pernah mendapat jawaban.",
+            "nextId": "t3",
+            "insight": "Benar. Karena itu himpunan tercacah terhitung disebut semi-terputuskan: jawaban ya kelak datang, jawaban tidak tidak pernah."
+          },
+          {
+            "label": "$\\varphi_d(x)$ berhenti dengan nilai $0$.",
+            "nextId": "t3",
+            "insight": "Itu akan menjadikannya penentu. Dalam definisi sebagai domain, $x \\notin A$ berarti $\\varphi_d(x)\\uparrow$: prosedurnya berjalan tanpa akhir, tanpa nilai apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Andaikan sekarang komplemennya juga tercacah terhitung: $\\overline{A} = \\{x \\mid \\varphi_e(x)\\downarrow\\}$. Untuk sebuah $x$, berapa banyak dari $\\varphi_d(x)$ dan $\\varphi_e(x)$ yang terdefinisi?",
+        "choices": [
+          {
+            "label": "Tepat satu, karena $x$ ada di tepat satu dari $A$ dan $\\overline{A}$.",
+            "nextId": "t4",
+            "insight": "Tepat. Inilah kunci seluruh bukti: selalu ada satu saksi, dan tak pernah ada dua."
+          },
+          {
+            "label": "Bisa keduanya, bisa juga tak satu pun.",
+            "nextId": "t4",
+            "insight": "Tidak keduanya, karena $A \\cap \\overline{A} = \\emptyset$. Tidak juga tak satu pun, karena $A \\cup \\overline{A} = \\mathbb{N}$. Tepat satu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Seseorang mengusulkan: jalankan $\\varphi_d(x)$ sampai selesai; bila selesai, jawab ya; lalu jalankan $\\varphi_e(x)$. Apakah ini memutuskan $A$?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $x \\notin A$, langkah pertama tak pernah selesai, jadi $\\varphi_e$ tak pernah dijalankan.",
+            "nextId": "t5",
+            "insight": "Benar. Urutan berurutan menggagalkan kedua saksi. Kita harus memberi keduanya giliran secara berselang."
+          },
+          {
+            "label": "Ya, karena salah satu pasti selesai.",
+            "nextId": "t5",
+            "insight": "Salah satu memang selesai, tetapi bila itu $\\varphi_e$, kita tak pernah sampai kepadanya. Menunggu $\\varphi_d(x)$ yang tak berhenti membuat seluruh prosedur macet."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$. Apa yang dicari pencarian ini?",
+        "choices": [
+          {
+            "label": "Sandi terkecil $s$ yang merupakan rekaman komputasi berhenti dari $\\varphi_d$ atau dari $\\varphi_e$ pada masukan $x$.",
+            "nextId": "t6",
+            "insight": "Tepat. Untuk setiap calon $s$, kedua kemungkinan diperiksa sebelum beralih ke $s + 1$. Itulah cara menyelang kedua prosedur."
+          },
+          {
+            "label": "Jumlah langkah yang dibutuhkan $\\varphi_d$ untuk berhenti.",
+            "nextId": "t6",
+            "insight": "Bukan jumlah langkah. $s$ adalah sandi seluruh rekaman komputasi, dan $T(d, x, s)$ memeriksa apakah $s$ adalah rekaman lengkap $\\varphi_d$ pada $x$ yang berhenti. Pencarian memeriksa kedua predikat untuk setiap $s$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah $q$ terdefinisi untuk setiap $x$?",
+        "choices": [
+          {
+            "label": "Ya. Bila $x \\in A$, ada $s$ dengan $T(d, x, s)$; bila $x \\in \\overline{A}$, ada $s$ dengan $T(e, x, s)$. Setiap $x$ ada di salah satunya.",
+            "nextId": "t7",
+            "insight": "Benar. Maka $q$ adalah fungsi terhitung yang total, karena $T$ rekursif primitif dan $q$ dibentuk dengan $\\mu$."
+          },
+          {
+            "label": "Tidak, karena $\\mu$ bisa tak pernah berhenti.",
+            "nextId": "t7",
+            "insight": "Pencarian $\\mu$ memang bisa tak berhenti bila syaratnya tak pernah benar. Di sini syaratnya pasti benar untuk suatu $s$, karena salah satu prosedur pasti berhenti. Jadi $q$ total."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila $q$ sudah berhenti pada $s = q(x)$, bagaimana engkau tahu apakah $x \\in A$?",
+        "choices": [
+          {
+            "label": "Periksa $T(d, x, q(x))$. Bila benar, $x \\in A$; bila tidak, rekaman itu milik $\\varphi_e$ dan $x \\in \\overline{A}$.",
+            "nextId": "t8",
+            "insight": "Tepat. Karena $A$ adalah domain $\\varphi_d$, rekaman milik $\\varphi_d$ ditemukan tepat ketika $x \\in A$. Relasi ini terhitung, jadi $\\chi_A$ terhitung."
+          },
+          {
+            "label": "Jalankan lagi $\\varphi_d(x)$ untuk memastikan.",
+            "nextId": "t8",
+            "insight": "Itu bisa macet lagi bila $x \\notin A$. Kita tak perlu menjalankan apa pun: cukup memeriksa apakah rekaman yang ditemukan memenuhi $T(d, x, q(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang arah sebaliknya. Bila $A$ terhitung, mengapa $A$ dan $\\overline{A}$ sama-sama tercacah terhitung?",
+        "choices": [
+          {
+            "label": "Karena $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$ terhitung, dan setiap himpunan terhitung tercacah terhitung.",
+            "nextId": "t9",
+            "insight": "Benar. Penentu menjawab dua pertanyaan sekaligus; menukar jawabannya sudah cukup untuk komplemen."
+          },
+          {
+            "label": "Karena setiap himpunan tercacah terhitung.",
+            "nextId": "t9",
+            "insight": "Tidak setiap himpunan. Yang benar: setiap himpunan terhitung tercacah terhitung, dan komplemen himpunan terhitung juga terhitung lewat $1 \\mathbin{\\dot{-}} \\chi_A$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Ingatlah $K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$, yang tercacah terhitung tetapi tidak terhitung. Apa kata teorema kita tentang $\\overline{K_0}$?",
+        "choices": [
+          {
+            "label": "$\\overline{K_0}$ tidak tercacah terhitung. Bila ia tercacah terhitung, $K_0$ dan komplemennya sama-sama tercacah terhitung, sehingga $K_0$ terhitung.",
+            "nextId": "t10",
+            "insight": "Tepat. Dan $K_0$ yang terhitung bertentangan dengan ketakterputusan masalah penghentian."
+          },
+          {
+            "label": "$\\overline{K_0}$ juga tercacah terhitung, karena komplemennya tercacah terhitung.",
+            "nextId": "t10",
+            "insight": "Justru itu yang dibantah. Bila $\\overline{K_0}$ tercacah terhitung, teorema memberi penentu untuk $K_0$, padahal $K_0$ tidak terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Himpunan tercacah terhitung tertutup terhadap gabungan dan irisan. Apakah ia tertutup terhadap komplemen?",
+        "choices": [
+          {
+            "label": "Tidak. $K_0$ tercacah terhitung, tetapi $\\overline{K_0}$ tidak.",
+            "nextId": "t11",
+            "insight": "Benar, dan inilah judul bagian ini. Lebih tepatnya: komplemen himpunan tercacah terhitung $A$ tercacah terhitung tepat ketika $A$ terhitung."
+          },
+          {
+            "label": "Ya, karena ia tertutup terhadap gabungan dan irisan.",
+            "nextId": "t11",
+            "insight": "Ketertutupan terhadap $\\cup$ dan $\\cap$ tidak membawa ketertutupan terhadap komplemen. Gabungan dan irisan hanya membutuhkan jawaban ya; komplemen membutuhkan cara mengonfirmasi ketakanggotaan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: “Kalau $\\overline{K_0}$ tidak tercacah terhitung, kita tak pernah bisa tahu bahwa sebuah program tidak berhenti.” Setujukah engkau?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk program tertentu, misalnya yang mencari $\\mu y\\,(y \\neq y)$, kita tahu ia tak berhenti. Yang mustahil adalah satu prosedur yang mencacah semua pasangan seperti itu.",
+            "nextId": "t12",
+            "insight": "Tepat. Teorema ini menolak keseragaman mekanis, bukan setiap pengetahuan tentang program tertentu."
+          },
+          {
+            "label": "Setuju, ketakberhentian tak pernah bisa diketahui.",
+            "nextId": "t12",
+            "insight": "Itu membaca teorema terlalu jauh. Banyak program tertentu jelas tak berhenti. Yang dikatakan teorema hanyalah bahwa tak ada satu prosedur mekanis yang mendaftar semuanya."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang satu teorema dan satu akibat. Himpunan $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ sama-sama tercacah terhitung; buktinya menyelang dua pencarian dengan $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ lalu membaca $T(d, x, q(x))$. Akibatnya, $\\overline{K_0}$ tidak tercacah terhitung, dan himpunan tercacah terhitung tidak tertutup terhadap komplemen. Di bagian berikutnya kita akan belajar menerjemahkan satu pertanyaan keanggotaan menjadi pertanyaan lain, dan memakai $K_0$ sebagai patokan untuk mengukur kesulitan himpunan-himpunan lain."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ayu · Bengkel Rekursif Sanan",
+    "authorHandle": "@ayu_bengkelsanan",
+    "authorBio": "Mantan teknisi mekatronika, kini merakit robot bambu di bekas rumah peram kakek, Kampung Sanan, Malang. Cucu perajin tempe. Hidung tidak setajam Mbah.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Juragan keripik pesan alat ke bengkelku: sodorkan nomor bungkus tempe, alat itu SELALU jawab jadi atau gagal. Aku punya dua robot yang cuma bisa bilang YA. Ternyata itu cukup. Lalu dia pesan alat yang sama untuk kotak program. Ternyata itu MUSTAHIL. Utas tentang KOMPLEMEN himpunan tercacah terhitung:",
+        "likes": "1,4 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 2,
+        "text": "1/ Si Mata cuma berbunyi kalau bungkusnya jadi. Kalau gagal? Dia natap selamanya. Di kuliah: A tercacah terhitung = domain sebuah program. Masuk A, program berhenti. Tidak masuk A, program jalan terus. Jawaban TIDAK tak pernah datang.",
+        "formula": "A = \\{x \\mid \\varphi_d(x)\\downarrow\\}",
+        "likes": "512",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Si Hidung kebalikannya: cuma berbunyi kalau bungkusnya gagal. Artinya komplemen A juga tercacah terhitung. Malam pertama aku tunggu Si Mata sampai selesai dulu, baru Si Hidung. Bungkusnya gagal. Si Mata natap sampai subuh. Jangan ditiru.",
+        "formula": "\\overline{A} = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "likes": "689",
+        "reposts": "143",
+        "reply": {
+          "handle": "@mbahsum_tempesanan",
+          "displayName": "Mbah Sum (akun dibuatkan cucu)",
+          "time": "3 jam lalu",
+          "text": "Lihat sebentar, endus sebentar. Lima puluh tahun begitu. Baru sekarang ada yang bilang itu matematika."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Solusinya: robot ketiga, Si Pembaca. Dia bolak-balik lembar rekaman nomor 0, 1, 2, dst. Tiap lembar dicek DUA kali: rekaman selesai Si Mata? rekaman selesai Si Hidung? Baru pindah lembar. Ini pencarian μ atas disjungsi.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)",
+        "likes": "734",
+        "reposts": "176"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kenapa pasti berhenti? Tiap bungkus PASTI jadi atau gagal, jadi salah satu rekaman selesai pasti ada. q total. Lalu lihat stempel lembarnya: punya Si Mata = jadi. Rekaman milik Si Mata berarti T(d, x, q(x)) benar.",
+        "formula": "x \\in A \\iff T(d, x, q(x))",
+        "likes": "601",
+        "reposts": "121"
+      },
+      {
+        "index": 6,
+        "text": "5/ Jadi teoremanya: A terhitung ⟺ A DAN komplemennya sama-sama tercacah terhitung. Arah satunya gampang: punya penentu, tukar jawabannya, dapat penentu komplemen. Dan yang terhitung pasti tercacah terhitung.",
+        "formula": "A \\text{ terhitung} \\iff A, \\overline{A} \\text{ tercacah terhitung}",
+        "likes": "845",
+        "reposts": "203",
+        "reply": {
+          "handle": "@bagus_kerangalam",
+          "displayName": "Bagus",
+          "time": "2 jam lalu",
+          "text": "Oyi! Tukar kapur doang. Ayas yang nulis papannya."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Pesanan kedua: rak kotak program. Kotak terbuka kalau programnya selesai. Papan Matang gampang, keliling terus. Papan TAK PERNAH MATANG? Kalau bisa dibuat, Si Pembaca jadi penentu masalah penghentian. Itu sudah terbukti mustahil. Jadi komplemen K₀ TIDAK tercacah terhitung.",
+        "formula": "\\overline{K_0} \\text{ tercacah terhitung} \\implies K_0 \\text{ terhitung} \\implies \\bot",
+        "likes": "1,1 rb",
+        "reposts": "287"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: himpunan tercacah terhitung tertutup terhadap gabungan dan irisan, TIDAK terhadap komplemen. Tempe itu jujur, kalau gagal dia bau. Program yang tak pernah selesai? Tidak bau apa-apa. Selesai. Mau goreng tempe dulu.",
+        "formula": "K_0 \\text{ tercacah terhitung}, \\quad \\overline{K_0} \\text{ tidak}",
+        "likes": "927",
+        "reposts": "214",
+        "reply": {
+          "handle": "@samhadi_keripik",
+          "displayName": "Sam Hadi Keripik Sanan",
+          "time": "1 jam lalu",
+          "text": "Rak saya sekarang pakai aturan seribu putaran. Kata Mbak Ayu namanya Papan Belum Matang, bukan Tak Pernah Matang. Siap.",
+          "nestedReply": {
+            "handle": "@ayu_bengkelsanan",
+            "displayName": "Ayu · Bengkel Rekursif Sanan",
+            "time": "58 menit lalu",
+            "text": "Betul, Sam. Belum matang bukan berarti tak akan matang."
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari rumah peram di Kampung Sanan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Mata yang hanya mengenali kabar baik tak pernah tahu kapan harus berhenti menunggu.",
+        "resonance": "Bila $A = \\mathrm{dom}\\,\\varphi_d$ dan $x \\notin A$, maka $\\varphi_d(x)\\uparrow$: jawaban tidak tak pernah datang."
+      },
+      {
+        "number": "02",
+        "text": "Dua saksi yang masing-masing hanya berkata ya cukup untuk memutuskan, asal mereka bersaksi tentang hal yang berlawanan.",
+        "resonance": "$A$ terhitung $\\iff$ $A$ dan $\\overline{A}$ sama-sama tercacah terhitung."
+      },
+      {
+        "number": "03",
+        "text": "Jangan menunggu satu saksi sampai habis sabar; beri keduanya giliran.",
+        "resonance": "$q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ memeriksa kedua kemungkinan untuk setiap calon rekaman $s$."
+      },
+      {
+        "number": "04",
+        "text": "Yang pasti berakhir boleh ditunggu.",
+        "resonance": "Setiap $x$ ada di $A$ atau $\\overline{A}$, jadi $q$ total."
+      },
+      {
+        "number": "05",
+        "text": "Jawaban tertulis pada stempel saksi pertama yang bicara.",
+        "resonance": "$x \\in A \\iff T(d, x, q(x))$, sehingga $\\chi_A(x) = \\chi_T(d, x, q(x))$."
+      },
+      {
+        "number": "06",
+        "text": "Penentu menjawab dua pertanyaan sekaligus; pendaftar hanya menjawab satu.",
+        "resonance": "$\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$, tetapi daftar $A$ tidak otomatis memberi daftar $\\overline{A}$."
+      },
+      {
+        "number": "07",
+        "text": "Yang tak pernah selesai tak pernah mengirim kabar.",
+        "resonance": "$K_0$ tercacah terhitung, tetapi $\\overline{K_0}$ tidak tercacah terhitung."
+      },
+      {
+        "number": "08",
+        "text": "Belum matang bukan tak akan matang.",
+        "resonance": "$\\lnot (\\exists y < t)\\; T(e, x, y)$ terputuskan, tetapi tidak sama dengan $\\langle e, x \\rangle \\in \\overline{K_0}$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lima Puluh Tahun Melihat dan Mengendus",
+    "subtitle": "Catatan batin seorang perajin tempe tua pada malam ketika cucunya membuktikan bahwa sebuah papan tak bisa ditulis, di rumah peram Kampung Sanan",
+    "paragraphs": [
+      "Daunnya sudah layu pas, tidak sobek kalau dilipat, raginya kutabur tipis-tipis seperti dulu Bapak menabur, dan di ujung gang lampu bengkel Ayu masih menyala, sudah tiga malam begini, dia bilang dia mau bikin papan untuk kotak-kotak kayu yang tak pernah terbuka, aku bilang padanya tempe itu gampang, tempe itu jujur, kalau jadi dia putih, kalau gagal dia masam, tak ada tempe yang diam saja selamanya, kecuali yang dibungkus kerikil oleh anak-anak nakal waktu Ayu masih kecil, dia pernah begitu, membungkus batu lalu menunggu aku bingung, dan aku memang bingung, sehari, dua hari, tak putih tak masam, sampai kubuka sendiri dan dia tertawa di balik pintu.",
+      "Lima puluh tahun aku melihat dan mengendus, tak pernah aku menunggu mata sampai habis sabar, Mbokku yang mengajari, lihat sebentar, endus sebentar, kalau kau tunggu satu saja kau bisa menunggu sampai lebaran, dan sekarang Ayu menulis itu di papan dengan huruf-huruf yang tak kukenal, mu, es, te, de, e, katanya itu caraku, katanya robotnya meniru aku, robot bambu dengan dua lengan kuningan yang membolak-balik buku, lucu juga, aku jadi matematika.",
+      "Tapi kotak-kotak kayu itu lain, kubuka satu tadi sore, isinya kartu berlubang dan pita, hangat seperti bungkus yang sedang diperam, berdetak pelan seperti jam dinding, dan Ayu bilang ada yang tak akan pernah terbuka, dan tak akan pernah bau, tak akan pernah bilang aku gagal, dan tak ada hidung di dunia yang bisa mengendusnya semua, katanya kalau hidung itu ada maka ada juga alat yang bulan lalu sudah dibuktikan tak mungkin, aku tak paham semua, tapi aku paham satu, ada yang jujur dan ada yang pendiam.",
+      "Hadi tadi menurut saja, dia bikin aturan seribu putaran, kotak yang belum terbuka dikembalikan, Ayu tidak melarang, cuma mengganti nama papannya, belum matang, bukan tak akan matang, anak itu memang teliti seperti kakeknya, kakeknya juga dulu tak mau menyebut tempe gagal sebelum benar-benar masam, katanya jangan menuduh daun yang masih bekerja.",
+      "Sudah, besok subuh kedelai harus direbus lagi, Bagus pasti datang minta tempe goreng sambil bicara walikan yang tak pernah kumengerti separuhnya, oyi, ayas, kadit, dan di rak itu bungkus-bungkus yang kububuhi nomor malam ini akan menunjukkan nasibnya, semuanya, tak ada yang diam, itu yang kusukai dari tempe, dia selalu memberi tahu."
+    ]
+  },
+  "song": {
+    "title": "Lihat Sebentar, Endus Sebentar",
+    "artist": "Kelompok Jula-Juli Gang Sanan",
+    "album": "Almanak Teori Komputabilitas · Lagu Keempat Belas",
+    "tempo": "104 BPM · Irama jula-juli Jawa Timuran",
+    "keySignature": "A Minor",
+    "coverImage": "/images/tak-tertutup-terhadap-komplemen/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Subuh di Sanan kedelai direbus,",
+          "rak bambu hangat bungkus berjajar,",
+          "ada yang putih ada yang hangus,",
+          "dua papan kapur menunggu kabar."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Si Mata menatap cuma bilang jadi,",
+          "Si Hidung mengendus cuma bilang gagal,",
+          "ditunggu satu sampai pagi,",
+          "jawaban tidak tak pernah tinggal."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lihat sebentar, endus sebentar,",
+          "lembar demi lembar dibalik benar,",
+          "yang duluan bilang ya, itu jawabnya,",
+          "dua papan ada, putusan pun ada."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kotak sandi menjulang ke atap,",
+          "yang matang terbuka, berbunyi klik,",
+          "yang tak matang diam tak berasap,",
+          "hidung tembaga tak dapat menilik."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": [
+          "Kalau hidung itu sungguh ada, penghentian pun terputuskan,",
+          "padahal itu mustahil, maka papannya tak tertuliskan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gabung bisa, iris bisa,",
+          "balikannya tak terdaftar juga,",
+          "tempe yang gagal pasti berkabar,",
+          "kotak yang abadi tak pernah terdengar."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan irama jula-juli, iringan kidungan ludruk Jawa Timuran: kendang memimpin dengan pukulan lincah yang khas, saron dan bonang mengulang pola pendek, dan gong menandai akhir setiap putaran. Bait 1 dan 2 dilantunkan ringan seperti kidungan pembuka. Pada reff, kendang dan saron bersahutan bergantian, meniru Si Mata dan Si Hidung yang diberi giliran secara berselang. Bait 3 memperlambat kendang dan menyisakan bonang yang berdetak pelan seperti kotak sandi di rak. Bridge hampir tanpa iringan, hanya suara dan satu tabuhan kendang yang tertahan. Outro ditutup dengan satu pukulan gong, lalu bonang memainkan satu nada yang dibiarkan menggantung, seperti kotak yang tak pernah terbuka."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rak Peram, Dua Papan, dan Kotak yang Pendiam",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari dapur tempe yang beruap di Kampung Sanan ke rumah peram yang hangat, lalu ke bengkel di ujung gang, dan merasakan mengapa dua cara mengonfirmasi bisa menjadi satu cara memutuskan, dan mengapa ada papan yang tak pernah bisa ditulis.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Rak yang Hangat",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di rumah peram pada pagi yang dingin. Udara di dalam hangat dan berbau ragi. Di depanmu rak bambu dengan bungkus-bungkus daun pisang. Sentuhlah satu bungkus dengan ujung jari. Tariklah napas pelan. Bungkus ini kelak jadi atau gagal, tak ada pilihan ketiga.",
+        "sensoryCue": "Rasakan hangatnya daun pisang di ujung jari dan bau kedelai yang samar.",
+        "image": "/images/tak-tertutup-terhadap-komplemen/guided-1.webp",
+        "conceptAnchor": "Setiap $x$ berada di tepat satu dari $A$ dan $\\overline{A}$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Mata yang Menunggu",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan kau hanya boleh melihat. Kau menunggu benang putih muncul. Bila muncul, kau tahu. Bila belum, kau terus menunggu, dan menunggu. Sadari rasa tak pastinya: belum tak bisa dibedakan dari tak akan.",
+        "sensoryCue": "Perhatikan bagaimana matamu ingin terus menatap, dan bagaimana penantian itu terasa tanpa ujung.",
+        "conceptAnchor": "$A = \\mathrm{dom}\\,\\varphi_d$; bila $x \\notin A$, $\\varphi_d(x)\\uparrow$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lihat, Lalu Endus",
+        "durationSeconds": 45,
+        "prompt": "Kini gantilah caramu. Lihat sebentar. Lalu dekatkan bungkus itu ke hidung dan endus sebentar. Lihat lagi. Endus lagi. Rasakan iramanya, pelan dan teratur. Kau tahu salah satu tanda pasti datang, dan ketika ia datang, kau langsung tahu jawabannya. Perhatikan bahwa kau tak pernah berdiri terlalu lama di satu sisi; setiap indra selalu kembali mendapat giliran.",
+        "sensoryCue": "Ikuti irama napasmu: tarik saat melihat, hembuskan saat mengendus.",
+        "conceptAnchor": "$q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ menyelang dua pencarian dan selalu berhenti."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rak Kotak yang Menjulang",
+        "durationSeconds": 45,
+        "prompt": "Berjalanlah ke bengkel di ujung gang. Di bagian belakang ada rak kotak kayu jati yang menjulang sampai ke atap. Sebagian kotak terbuka, bercahaya hangat. Sebagian besar tertutup dan berdetak pelan. Dekatkan wajahmu ke kotak yang tertutup. Tak ada bau. Tak ada tanda. Tak ada apa pun yang suatu hari akan berkata “aku tak akan terbuka”. Kau boleh menunggu satu kotak sampai pagi, tetapi tak ada pagi yang menjamin ia akan terbuka.",
+        "sensoryCue": "Dengarkan detak pelan kotak-kotak itu, seperti jam yang tak pernah berbunyi.",
+        "conceptAnchor": "$K_0$ tercacah terhitung; $\\overline{K_0}$ tidak tercacah terhitung."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kembali ke Gang",
+        "durationSeconds": 30,
+        "prompt": "Keluarlah dari bengkel ke gang yang basah oleh gerimis. Di kejauhan Gunung Arjuno membiru. Bawalah satu pikiran: memutuskan butuh dua tanda yang saling melengkapi, dan tidak setiap pertanyaan punya keduanya. Tarik napas panjang, lalu bukalah matamu perlahan.",
+        "sensoryCue": "Rasakan udara sejuk Malang di wajahmu dan bau ragi yang tertinggal di bajumu.",
+        "conceptAnchor": "Himpunan tercacah terhitung tertutup terhadap $\\cup$ dan $\\cap$, tetapi tidak terhadap komplemen."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang komplemen himpunan tercacah terhitung di bab Teori Komputabilitas: apa yang ditanyakan, mengapa satu pendaftar tidak cukup untuk memutuskan, bagaimana $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ menyelang dua pencarian, mengapa $\\overline{K_0}$ tidak tercacah terhitung, salah baca yang lazim, dan hubungannya dengan ketertutupan terhadap gabungan dan irisan serta ketereduksian.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang ditanyakan bagian ini?",
+        "answer": "Bila $A$ tercacah terhitung, apakah komplemennya $\\overline{A} = \\mathbb{N} \\setminus A$ selalu tercacah terhitung juga? Bagian sebelumnya menjawab ya untuk gabungan dan irisan. Untuk komplemen, jawabannya tidak.",
+        "formula": "A \\text{ tercacah terhitung} \\overset{?}{\\implies} \\overline{A} \\text{ tercacah terhitung}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa teorema utamanya?",
+        "answer": "Untuk sebarang himpunan bilangan asli $A$: $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Dengan kata lain, memutuskan keanggotaan setara dengan punya dua pendaftar yang saling melengkapi.",
+        "formula": "A \\text{ terhitung} \\iff A, \\overline{A} \\text{ tercacah terhitung}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa akibat yang dibuktikan?",
+        "answer": "Komplemen himpunan berhenti $K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$ tidak tercacah terhitung. Karena $K_0$ sendiri tercacah terhitung, ini menunjukkan bahwa himpunan tercacah terhitung tidak tertutup terhadap komplemen.",
+        "formula": "\\overline{K_0} \\text{ tidak tercacah terhitung}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa satu pendaftar tidak cukup untuk memutuskan?",
+        "answer": "Bila $A = \\mathrm{dom}\\,\\varphi_d$, menjalankan $\\varphi_d(x)$ memberi jawaban ya bila $x \\in A$. Tetapi bila $x \\notin A$, $\\varphi_d(x)$ berjalan selamanya, dan pada titik mana pun kita tak bisa membedakan “belum berhenti” dari “tak akan berhenti”. Jawaban tidak tak pernah datang.",
+        "formula": "x \\notin A \\implies \\varphi_d(x)\\uparrow"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$?",
+        "answer": "$q(x)$ adalah $s$ terkecil sehingga $T(d, x, s)$ atau $T(e, x, s)$ benar. $T$ adalah predikat Kleene: $T(d, x, s)$ berarti $s$ adalah sandi rekaman komputasi $\\varphi_d$ pada masukan $x$ yang lengkap dan berhenti. Jadi $q$ mencari rekaman komputasi berhenti pertama dari salah satu kedua prosedur.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\overline{A}$ dan $\\mathbin{\\dot{-}}$?",
+        "answer": "$\\overline{A} = \\mathbb{N} \\setminus A$ adalah komplemen $A$ relatif terhadap bilangan asli. $\\mathbin{\\dot{-}}$ adalah pengurangan terpotong: $a \\mathbin{\\dot{-}} b = a - b$ bila $a \\ge b$, dan $0$ bila tidak. Maka $1 \\mathbin{\\dot{-}} \\chi_A(x)$ menukar $1$ dan $0$.",
+        "formula": "\\chi_{\\overline{A}}(x) = 1 \\mathbin{\\dot{-}} \\chi_A(x)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa fungsi pencari di sini ditulis $q$, bukan $h$ seperti di naskah?",
+        "answer": "Supaya tidak tertukar. Di bagian masalah penghentian, $h(e, x)$ bernilai $1$ bila $\\varphi_e(x)\\downarrow$ dan $0$ bila tidak, dan fungsi itu tidak terhitung. Di bagian ini, $q(x)$ adalah fungsi pencari milik bukti, yang total dan terhitung di bawah andaian bahwa $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Naskah memakai huruf $h$ untuk kedua fungsi yang berbeda itu; kita menulis yang kedua $q$.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $x \\in A$ tepat bila $T(d, x, q(x))$?",
+        "answer": "Bila $x \\in A$, maka $\\varphi_e(x)\\uparrow$, jadi tak ada $s$ dengan $T(e, x, s)$, dan rekaman yang ditemukan $q$ pasti memenuhi $T(d, x, q(x))$. Bila $x \\notin A$, maka $\\varphi_d(x)\\uparrow$, jadi $T(d, x, s)$ salah untuk setiap $s$. Jadi $T(d, x, q(x))$ benar tepat ketika $x \\in A$.",
+        "formula": "x \\in A \\iff T(d, x, q(x))"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\chi_A$ terhitung pada akhirnya?",
+        "answer": "Karena $\\chi_A(x) = \\chi_T(d, x, q(x))$. Fungsi karakteristik $T$ rekursif primitif, $q$ terhitung dan total, dan komposisi fungsi terhitung total tetap terhitung total.",
+        "formula": "\\chi_A(x) = \\chi_T(d, x, q(x))"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup menjalankan $\\varphi_d(x)$ dulu, lalu $\\varphi_e(x)$?",
+        "answer": "Tidak. Bila $x \\notin A$, $\\varphi_d(x)$ tak pernah selesai, sehingga $\\varphi_e(x)$ tak pernah sempat dijalankan. Kedua prosedur harus diselang, misalnya dengan memeriksa kedua predikat untuk setiap calon rekaman $s$ sebelum beralih ke $s + 1$, seperti yang dilakukan $q$. Teknik ini sering disebut dovetailing.",
+        "formula": "\\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $s$ dalam $q(x)$ adalah jumlah langkah komputasi?",
+        "answer": "Bukan. $s$ adalah sandi seluruh rekaman komputasi. Pencarian memeriksa calon $s = 0, 1, 2, \\dots$, dan untuk setiap calon memeriksa secara rekursif primitif apakah $s$ menyandikan komputasi lengkap yang berhenti dari $\\varphi_d$ atau $\\varphi_e$ pada $x$. Gambaran “menjalankan keduanya selangkah demi selangkah” adalah bacaan informal yang setara.",
+        "formula": "T(d, x, s) \\text{ rekursif primitif}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau $\\overline{K_0}$ tidak tercacah terhitung, apakah kita tak pernah bisa tahu bahwa sebuah program tidak berhenti?",
+        "answer": "Tidak begitu. Untuk program tertentu kita sering tahu, misalnya program yang mencari $\\mu y\\,(y \\neq y)$ jelas tak pernah berhenti. Yang mustahil adalah satu prosedur mekanis yang mencacah semua pasangan $\\langle e, x \\rangle$ dengan $\\varphi_e(x)\\uparrow$.",
+        "formula": "\\mu y\\,(y \\neq y)\\uparrow"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apa bedanya “tidak terhitung” dan “tidak tercacah terhitung”?",
+        "answer": "“Tidak tercacah terhitung” lebih kuat. Setiap himpunan terhitung tercacah terhitung, jadi himpunan yang tidak tercacah terhitung pasti tidak terhitung. Sebaliknya tidak berlaku: $K_0$ tidak terhitung tetapi tercacah terhitung. $\\overline{K_0}$ jatuh di tingkat yang lebih jauh: bahkan tidak tercacah terhitung.",
+        "formula": "\\text{terhitung} \\subsetneq \\text{tercacah terhitung}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran Si Mata, Si Hidung, dan Si Pembaca dalam cerita?",
+        "answer": "Si Mata adalah prosedur $\\varphi_d$ yang berhenti tepat pada anggota $A$ (tempe yang jadi). Si Hidung adalah $\\varphi_e$ yang berhenti tepat pada anggota $\\overline{A}$ (tempe yang gagal). Si Pembaca adalah fungsi $q$ yang membalik lembar rekaman dan memeriksa kedua robot pada setiap lembar, lalu membaca stempel di lembar terakhir.",
+        "formula": "A = \\mathrm{dom}\\,\\varphi_d, \\quad \\overline{A} = \\mathrm{dom}\\,\\varphi_e"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa tempe punya dua papan, tetapi kotak peram sandi hanya satu?",
+        "answer": "Tempe yang gagal mengirim tanda, bau masam, yang kelak pasti muncul; jadi ketakanggotaan juga bisa dikonfirmasi. Kotak sandi yang programnya tak pernah berhenti tidak mengirim tanda apa pun. Bila ada prosedur yang mengonfirmasi ketakberhentian untuk semua kotak, teorema akan memberi penentu masalah penghentian, padahal penentu seperti itu mustahil.",
+        "formula": "K_0 \\text{ tercacah terhitung}, \\quad \\overline{K_0} \\text{ tidak}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa itu himpunan ko-tercacah terhitung?",
+        "answer": "Istilah di luar naskah: himpunan yang komplemennya tercacah terhitung (bahasa Inggris: co-c.e.). Teorema bagian ini berkata bahwa himpunan terhitung tepat himpunan yang tercacah terhitung sekaligus ko-tercacah terhitung. $\\overline{K_0}$ ko-tercacah terhitung tetapi tidak tercacah terhitung.",
+        "formula": "\\text{terhitung} = \\text{tercacah terhitung} \\cap \\text{ko-tercacah terhitung}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa gabungan dan irisan aman, sedangkan komplemen tidak?",
+        "answer": "Gabungan dan irisan hanya membutuhkan jawaban ya: $x \\in A \\cup B$ dikonfirmasi oleh salah satu konfirmasi, dan $x \\in A \\cap B$ oleh keduanya. Komplemen membutuhkan konfirmasi bahwa $x \\notin A$, padahal pendaftar $A$ tak pernah memberi jawaban tidak. Teorema menunjukkan bahwa konfirmasi seperti itu tersedia tepat ketika $A$ terhitung.",
+        "formula": "\\mathrm{dom}\\,\\varphi_d \\cap \\mathrm{dom}\\,\\varphi_e = \\mathrm{dom}\\,(\\varphi_d + \\varphi_e)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah himpunan berhenti-diri $K$ juga punya komplemen yang tidak tercacah terhitung?",
+        "answer": "Ya, dengan argumen yang sama (pengayaan di luar naskah). $K = \\{e \\mid \\varphi_e(e)\\downarrow\\}$ tercacah terhitung tetapi tidak terputuskan. Bila $\\overline{K}$ tercacah terhitung, teorema membuat $K$ terhitung, sebuah kontradiksi.",
+        "formula": "\\overline{K} \\text{ tidak tercacah terhitung}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Adakah himpunan yang tidak tercacah terhitung dan komplemennya juga tidak?",
+        "answer": "Ada (pengayaan di luar naskah). Misalnya $S = \\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$. Bila $S$ tercacah terhitung, maka $\\{x \\mid 2x + 1 \\in S\\} = \\overline{K_0}$ juga tercacah terhitung. Bila $\\overline{S}$ tercacah terhitung, maka $\\{x \\mid 2x \\in \\overline{S}\\} = \\overline{K_0}$ juga. Keduanya mustahil.",
+        "formula": "S = \\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Ke mana bagian ini mengarah?",
+        "answer": "Ke ketereduksian. Bagian berikutnya menerjemahkan pertanyaan “apakah $x \\in A$?” menjadi “apakah $f(x) \\in B$?” dengan fungsi terhitung $f$. Bila $K_0$ bisa diterjemahkan ke $B$, maka $B$ tak terhitung; bila $\\overline{K_0}$ bisa diterjemahkan ke $B$, maka $B$ bahkan tidak tercacah terhitung.",
+        "formula": "x \\in A \\iff f(x) \\in B"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang komplemen himpunan tercacah terhitung, bagian dari bab Computability Theory di Open Logic: pertanyaan pembuka, teorema bahwa $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ sama-sama tercacah terhitung beserta buktinya, penjelasan naskah dalam bahasa komputasi, serta akibat bahwa $\\overline{K_0}$ tidak tercacah terhitung beserta buktinya. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, dua cara membaca rekaman, mengapa pencarian harus berselang, apa yang sebenarnya dicari $\\mu s$, dua fungsi bernama $q$, ketertutupan, tiga kelas himpunan, contoh, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Himpunan Tercacah Terhitung Tidak Tertutup terhadap Komplemen",
+        "body": "Misalkan $A$ tercacah terhitung. Apakah komplemen $A$, yaitu $\\overline{A} = \\mathbb{N} \\setminus A$, selalu tercacah terhitung juga? Teorema dan akibat berikut menunjukkan bahwa jawabannya “tidak”."
+      },
+      {
+        "kind": "defn",
+        "tag": "novice",
+        "title": "Pengingat: Definisi yang Dipakai",
+        "body": "Dari bagian-bagian sebelumnya bab ini. Himpunan $S$ terhitung (terputuskan) bila fungsi karakteristiknya $\\chi_S$, yang bernilai $1$ bila $x \\in S$ dan $0$ bila tidak, terhitung.\nHimpunan $S$ tercacah terhitung bila ia kosong atau jangkauan sebuah fungsi terhitung. Menurut teorema definisi-definisi setara, ini sama dengan: $S$ adalah domain sebuah fungsi terhitung parsial, yaitu $S = \\{x \\mid \\varphi_k(x)\\downarrow\\}$ untuk suatu indeks $k$. Setiap himpunan terhitung tercacah terhitung.\nHimpunan berhenti $K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}$ tercacah terhitung, karena ia domain $f(z) = \\mu y\\,(z = \\langle (z)_0, (z)_1 \\rangle \\land T((z)_0, (z)_1, y))$, tetapi tidak terhitung, karena itulah ketakterputusan masalah penghentian.",
+        "formula": "S = \\{x \\mid \\varphi_k(x)\\downarrow\\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Misalkan $A$ sebarang himpunan bilangan asli. Maka $A$ terhitung jika dan hanya jika $A$ dan $\\overline{A}$ keduanya tercacah terhitung.",
+        "formula": "A \\text{ terhitung} \\iff A \\text{ dan } \\overline{A} \\text{ tercacah terhitung}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Arah maju mudah: bila $A$ terhitung, maka $\\overline{A}$ juga terhitung ($\\chi_A = 1 \\mathbin{\\dot{-}} \\chi_{\\overline{A}}$), sehingga keduanya tercacah terhitung.\nUntuk arah sebaliknya, andaikan $A$ dan $\\overline{A}$ keduanya tercacah terhitung. Misalkan $A$ adalah domain $\\varphi_d$, dan $\\overline{A}$ adalah domain $\\varphi_e$. Definisikan $q$ dengan\n$q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$.\nDengan kata lain, pada masukan $x$, $q$ mencari komputasi $\\varphi_d$ yang berhenti atau komputasi $\\varphi_e$ yang berhenti. Nah, bila $x \\in A$, pencarian berhasil di kasus pertama, dan bila $x \\in \\overline{A}$, pencarian berhasil di kasus kedua. Jadi $q$ adalah fungsi terhitung yang total. Tetapi sekarang, untuk setiap $x$, $x \\in A$ jika dan hanya jika $T(d, x, q(x))$, yaitu bila $\\varphi_d$-lah yang terdefinisi. Karena $T(d, x, q(x))$ adalah relasi yang terhitung, $A$ terhitung.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah: Bahasa Komputasi",
+        "body": "Lebih mudah memahami apa yang terjadi dalam istilah komputasi informal: untuk memutuskan $A$, pada masukan $x$ carilah komputasi yang berhenti dari kedua prosedur. Salah satunya pasti berhenti; bila itu prosedur untuk $A$, maka $x$ ada di $A$, dan bila bukan, $x$ ada di $\\overline{A}$."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat",
+        "body": "$\\overline{K_0}$ tidak tercacah terhitung.",
+        "formula": "\\overline{K_0} \\text{ tidak tercacah terhitung}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Akibat (terjemahan naskah)",
+        "body": "Kita tahu bahwa $K_0$ tercacah terhitung, tetapi tidak terhitung. Bila $\\overline{K_0}$ tercacah terhitung, maka $K_0$ akan terhitung menurut teorema di atas, bertentangan dengan teorema di bagian himpunan tak terhitung bahwa $K_0$ tidak terhitung.",
+        "formula": "K_0 = \\{\\langle e, x \\rangle \\mid \\varphi_e(x)\\downarrow\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\overline{A}$ dibaca “komplemen $A$”: semua bilangan asli yang tidak di $A$. $\\chi_A$ dibaca “fungsi karakteristik $A$”. $1 \\mathbin{\\dot{-}} \\chi_A(x)$ dibaca “satu dikurangi-terpotong chi-$A$ dari $x$”, dan hasilnya menukar $0$ dengan $1$.\n$\\varphi_d$ adalah fungsi terhitung parsial berindeks $d$; $\\varphi_d(x)\\downarrow$ dibaca “$\\varphi_d$ terdefinisi (berhenti) di $x$” dan $\\varphi_d(x)\\uparrow$ dibaca “tak terdefinisi di $x$”. $\\mathrm{dom}\\,\\varphi_d$ adalah himpunan $x$ dengan $\\varphi_d(x)\\downarrow$.\n$\\mu s\\,P(s)$ dibaca “$s$ terkecil sehingga $P(s)$”. $T(d, x, s)$ adalah predikat Kleene: $s$ adalah sandi rekaman komputasi $\\varphi_d$ pada $x$ yang berhenti. $\\langle e, x \\rangle$ adalah sandi pasangan $e$ dan $x$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Cara Membaca Rekaman",
+        "body": "Dalam bukti, naskah menetapkan $A = \\mathrm{dom}\\,\\varphi_d$ dan $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$, lalu menyatakan $x \\in A$ jika dan hanya jika $T(d, x, q(x))$, yaitu bila $\\varphi_d$ yang terdefinisi. Bentuk yang setara ialah $x \\in \\overline{A} \\iff T(e, x, q(x))$. Kedua relasi itu sama-sama terhitung dan saling menentukan.\nPenjelasan informal sesudahnya memakai nama yang sama: $\\varphi_d$ untuk $A$ dan $\\varphi_e$ untuk $\\overline{A}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Pencarian Harus Berselang",
+        "body": "Prosedur “jalankan $\\varphi_d(x)$ sampai selesai, lalu $\\varphi_e(x)$” tidak memutuskan $A$: bila $x \\notin A$, langkah pertama tak pernah selesai. Begitu pula urutan sebaliknya macet bila $x \\in A$.\nPencarian $\\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ menghindari masalah ini dengan memeriksa kedua kemungkinan untuk setiap calon $s$ sebelum beralih ke $s + 1$. Setiap pemeriksaan selesai dalam waktu terbatas karena $T$ rekursif primitif. Teknik menyelang beberapa pencarian seperti ini sering disebut dovetailing; bagian sebelumnya memakainya untuk membuktikan bahwa gabungan dua himpunan tercacah terhitung tercacah terhitung, dengan fungsi $p(x) = \\mu y\\,(T(d, x, y) \\lor T(e, x, y))$ yang bentuknya sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Yang Dicari adalah Sandi Rekaman",
+        "body": "Dalam teorema bentuk normal, $T(e, x, s)$ menyatakan bahwa $s$ menyandikan seluruh rekaman komputasi $\\varphi_e$ pada masukan $x$, dari awal sampai berhenti. Jadi $q(x)$ bukan “waktu berhenti” dalam arti jumlah langkah, melainkan sandi rekaman berhenti terkecil, entah milik $\\varphi_d$ entah milik $\\varphi_e$.\nKarena rekaman komputasi yang berhenti untuk $\\varphi_d$ pada $x$ ada tepat ketika $\\varphi_d(x)\\downarrow$, pencarian ini berhasil tepat ketika salah satu prosedur berhenti. Bacaan “jalankan keduanya bergantian selangkah demi selangkah” adalah gambaran informal yang memberi kesimpulan yang sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Ditulis q, Bukan h",
+        "body": "Di bagian masalah penghentian, $h(e, x)$ adalah fungsi berhenti: $1$ bila $\\varphi_e(x)\\downarrow$ dan $0$ bila tidak; fungsi itu total tetapi tidak terhitung. Di bagian ini, $q(x)$ adalah fungsi pencari yang dibangun dalam bukti; ia total dan terhitung di bawah andaian bahwa $A$ dan $\\overline{A}$ sama-sama tercacah terhitung. Keduanya kebetulan memakai huruf $h$ yang sama di naskah; di sini fungsi pencari ditulis $q$. Jangan mengira bukti ini memakai fungsi berhenti."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Ketertutupan terhadap Tiga Operasi",
+        "body": "Bagian sebelumnya membuktikan bahwa bila $A$ dan $B$ tercacah terhitung, maka $A \\cup B$ dan $A \\cap B$ juga. Misalnya, bila $A = \\mathrm{dom}\\,m$ dan $B = \\mathrm{dom}\\,n$, maka $A \\cap B = \\mathrm{dom}\\,(m + n)$.\nAkibat di bagian ini menunjukkan bahwa komplemen berbeda: $K_0$ tercacah terhitung, $\\overline{K_0}$ tidak. Teorema bahkan memberi syarat yang tepat: komplemen himpunan tercacah terhitung $A$ tercacah terhitung jika dan hanya jika $A$ terhitung.\nSebagai pembanding, himpunan terhitung tertutup terhadap ketiga operasi: $\\chi_{\\overline{A}} = 1 \\mathbin{\\dot{-}} \\chi_A$, $\\chi_{A \\cup B} = \\max(\\chi_A, \\chi_B)$, dan $\\chi_{A \\cap B} = \\chi_A \\cdot \\chi_B$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Kelas Himpunan",
+        "body": "Catatan di luar naskah. Himpunan yang komplemennya tercacah terhitung lazim disebut ko-tercacah terhitung (co-c.e.). Teorema bagian ini dapat dibaca sebagai: terhitung = tercacah terhitung $\\cap$ ko-tercacah terhitung.\nGambarlah dua lingkaran beririsan. Irisannya berisi himpunan terhitung, misalnya himpunan bilangan genap. Bagian kiri saja berisi himpunan seperti $K_0$ dan $K$. Bagian kanan saja berisi $\\overline{K_0}$ dan $\\overline{K}$. Di luar kedua lingkaran ada himpunan seperti $\\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$, yang tidak tercacah terhitung dan komplemennya juga tidak."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Bilangan Genap",
+        "body": "Contoh di luar naskah. Misalkan $A$ himpunan bilangan genap. Fungsi $\\varphi_d(x) \\simeq \\mu y\\,(y + y = x)$ terdefinisi tepat bila $x$ genap, dan $\\varphi_e(x) \\simeq \\mu y\\,(y + y + 1 = x)$ terdefinisi tepat bila $x$ ganjil. Jadi $A = \\mathrm{dom}\\,\\varphi_d$ dan $\\overline{A} = \\mathrm{dom}\\,\\varphi_e$.\nUntuk $x = 6$, pencarian $q(6)$ menemukan rekaman berhenti $\\varphi_d$ pada $6$ (yang menghasilkan $3$), dan tak pernah menemukan rekaman $\\varphi_e$ pada $6$; jadi $T(d, 6, q(6))$ benar dan $6 \\in A$. Untuk $x = 7$, hanya rekaman $\\varphi_e$ yang ada; jadi $T(d, 7, q(7))$ salah dan $7 \\in \\overline{A}$.",
+        "formula": "\\varphi_d(6) = 3, \\quad \\varphi_d(7)\\uparrow, \\quad \\varphi_e(7) = 3, \\quad \\varphi_e(6)\\uparrow"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Komplemen K",
+        "body": "Contoh di luar naskah. Bagian himpunan tak terhitung juga membuktikan bahwa himpunan berhenti-diri $K = \\{e \\mid \\varphi_e(e)\\downarrow\\}$ tercacah terhitung (ia domain $f(x) = \\mu y\\,T(x, x, y)$) tetapi tidak terputuskan. Dengan argumen yang sama seperti akibat di atas: bila $\\overline{K}$ tercacah terhitung, teorema membuat $K$ terhitung, sebuah kontradiksi. Jadi $\\overline{K}$ tidak tercacah terhitung.",
+        "formula": "K = \\{e \\mid \\varphi_e(e)\\downarrow\\}, \\quad \\overline{K} \\text{ tidak tercacah terhitung}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan di luar naskah. Hasil bahwa sebuah himpunan terhitung tepat bila ia dan komplemennya tercacah terhitung lazim dikaitkan dengan karya Emil Post dan Stephen Kleene pada 1940-an, ketika teori himpunan tercacah rekursif dikembangkan; di banyak buku ia disebut teorema komplemen. Istilah asli untuk himpunan tercacah terhitung adalah recursively enumerable (r.e.); kini istilah computably enumerable (c.e.) juga lazim, dan keduanya dipakai berdampingan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Selisih dengan Himpunan Terhitung",
+        "body": "Misalkan $A$ terhitung dan $B$ tercacah terhitung. Tunjukkan bahwa $B \\setminus A$ tercacah terhitung. Petunjuk: $B \\setminus A = B \\cap \\overline{A}$. Lalu jelaskan mengapa argumen ini gagal bila $A$ hanya diketahui tercacah terhitung."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Komplemen Berhingga",
+        "body": "Misalkan $A$ tercacah terhitung dan $\\overline{A}$ berhingga. Tunjukkan bahwa $\\overline{A}$ tercacah terhitung, lalu simpulkan dengan teorema bahwa $A$ terhitung. Apakah kesimpulan yang sama berlaku bila $A$ sendiri berhingga?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Dua Domain yang Menutupi Semua",
+        "body": "Misalkan $A = \\mathrm{dom}\\,\\varphi_d$ dan $B = \\mathrm{dom}\\,\\varphi_e$ dengan $A \\cup B = \\mathbb{N}$, tetapi $A \\cap B$ mungkin tidak kosong. Tunjukkan bahwa $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$ tetap total. Jelaskan mengapa $T(d, x, q(x))$ tidak lagi menentukan keanggotaan di $A$ dengan benar, dan pada langkah mana bukti teorema memakai $A \\cap \\overline{A} = \\emptyset$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Di Luar Kedua Kelas",
+        "body": "Misalkan $S = \\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$. Tunjukkan bahwa $S$ tidak tercacah terhitung dan $\\overline{S}$ juga tidak tercacah terhitung. Petunjuk: bila $S = \\mathrm{dom}\\,\\varphi_k$, perhatikan fungsi $x \\mapsto \\varphi_k(2x + 1)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Rumah Peram di Kampung Sanan",
+        "body": "Dalam cerita, Mbah Sum memeram tempe di Kampung Sanan, Malang, dan setiap bungkus kelak ditulis di Papan Jadi ($A$) atau Papan Gagal ($\\overline{A}$). Cucunya, Ayu, merakit Si Mata, yang berhenti tepat pada bungkus yang jadi ($\\varphi_d$), dan Si Hidung, yang berhenti tepat pada bungkus yang gagal ($\\varphi_e$). Menunggu Si Mata sampai selesai gagal pada bungkus yang gagal. Si Pembaca, dirakit oleh kedua robot itu, membalik lembar rekaman dan memeriksa keduanya pada setiap lembar: itulah $q(x) = \\mu s\\,(T(d, x, s) \\lor T(e, x, s))$. Stempel di lembar terakhir memberi $T(d, x, q(x))$, dan penentu Sam Hadi pun jadi.\nKotak peram sandi, yang matang tepat ketika program $e$ berhenti pada pita $x$, adalah $K_0$. Papan Matang bisa ditulis, tetapi Si Hidung untuk kotak sandi akan menghasilkan penentu masalah penghentian. Jadi $\\overline{K_0}$ tidak tercacah terhitung, dan aturan seribu putaran Sam Hadi hanya menghasilkan Papan Belum Matang."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Computably Enumerable Sets not Closed under Complement}\n\nSuppose $A$ is computably enumerable. Is the complement of~$A$,\n$\\Complement{A} = \\Nat \\setminus A$, always computably enumerable\nas well? The following theorem and corollary show that the answer is\n``no.''\n\n\\begin{thm}\n\\ollabel{thm:ce-comp}\nLet $A$ be any set of natural numbers. Then $A$ is computable if and\nonly if both $A$ and $\\Complement{A}$ are computably enumerable.\n\\end{thm}\n\n\\begin{proof}\nThe forwards direction is easy: if $A$ is computable, then\n$\\Complement{A}$ is computable as well ($\\Char{A} = 1 \\tsub\n\\Char{\\Complement{A}}$), and so both are computably enumerable.\n\nIn the other direction, suppose $A$ and~$\\Complement{A}$ are both\ncomputably enumerable. Let $A$ be the domain of~$\\cfind{d}$, and let\n$\\Complement{A}$ be the domain of~$\\cfind{e}$. Define $h$ by\n\\[\nh(x) = \\umin{s}{(T(d,x,s) \\lor T(e,x,s))}.\n\\]\nIn other words, on input~$x$, $h$~searches for either a halting\ncomputation of~$\\cfind{d}$ or a halting computation of~$\\cfind{e}$.\nNow, if $x \\in A$, it will succeed in the first case, and if $x \\in\n\\Complement{A}$, it will succeed in the second case. So, $h$~is a\ntotal computable function. But now we have that for every~$x$, $x \\in\nA$ if and only if $T(d, x, h(x))$, i.e., if $\\cfind{d}$ is the one\nthat is defined. Since $T(d, x, h(x))$ is a computable relation,\n$A$~is computable.\n\\end{proof}\n\n\\begin{explain}\nIt is easier to understand what is going on in informal computational\nterms: to decide $A$, on input $x$ search for halting computations of\n$\\cfind{d}$ and $\\cfind{e}$. One of them is bound to halt; if it is $\\cfind{d}$,\nthen $x$ is in~$A$, and otherwise, $x$ is in~$\\Complement{A}$.\n\\end{explain}\n\n\\begin{cor}\n\\ollabel{cor:comp-k}\n$\\Complement{K_0}$ is not computably enumerable.\n\\end{cor}\n\n\\begin{proof}\nWe know that $K_0$ is computably enumerable, but not computable. If\n$\\Complement{K_0}$ were computably enumerable, then $K_0$ would be\ncomputable by \\olref{thm:ce-comp}, contradicting \\olref[ncp]{thm:K-0}.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Question",
+        "text": "Suppose A is computably enumerable. Is its complement, the set of natural numbers not in A, always computably enumerable as well? The theorem and corollary show the answer is no.",
+        "formula": "\\overline{A} = \\mathbb{N} \\setminus A"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "A set A of natural numbers is computable if and only if both A and its complement are computably enumerable.",
+        "formula": "A \\text{ computable} \\iff A, \\overline{A} \\text{ c.e.}"
+      },
+      {
+        "heading": "The Proof",
+        "text": "Forwards: the characteristic function of the complement is 1 minus that of A. Backwards: with A the domain of one index and its complement the domain of another, a search for the least halting computation record of either is total and computable, and checking which record it found decides A.",
+        "formula": "q(x) = \\mu s\\; \\bigl(T(d, x, s) \\lor T(e, x, s)\\bigr)"
+      },
+      {
+        "heading": "The Corollary",
+        "text": "The complement of K0 is not computably enumerable, since otherwise K0, which is computably enumerable but not computable, would be computable by the theorem.",
+        "formula": "\\overline{K_0} \\text{ not c.e.}"
+      }
+    ]
+  }
+}

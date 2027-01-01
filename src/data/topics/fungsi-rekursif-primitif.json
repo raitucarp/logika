@@ -1,0 +1,1539 @@
+{
+  "sectionId": "cmp-rec-prf",
+  "slug": "fungsi-rekursif-primitif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Setiap Ukuran Punya Silsilah",
+  "originalTitle": "Primitive Recursive Functions",
+  "texPath": "content/computability/recursive-functions/pr-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/pr-functions.tex",
+  "concepts": [
+    {
+      "id": "prf-recap",
+      "kind": "Penjelasan",
+      "label": "Mencatat Ulang Dua Cara Membuat Fungsi",
+      "summary": "Naskah membuka bagian ini dengan mencatat lagi dua cara membuat fungsi baru dari fungsi yang sudah ada: rekursi primitif dan komposisi. Keduanya sudah dikenal dari dua topik sebelumnya. Kini keduanya dirumuskan dengan tepat, karena sebentar lagi keduanya menjadi satu-satunya alat yang boleh dipakai untuk membangun seluruh keluarga fungsi rekursif primitif.",
+      "connectionNote": "Di Bengkel Rekursif Desa Mas, Komang menyalin lagi dua aturan bengkel ke halaman pertama buku kerjanya: gerak baru hanya boleh dibuat dengan menyambung atau dengan mengulang-hitung."
+    },
+    {
+      "id": "prf-defn-rec",
+      "kind": "Definisi",
+      "label": "Rekursi Primitif dari f dan g",
+      "formula": "h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1}), \\qquad h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))",
+      "summary": "Misalkan $f$ fungsi $k$-tempat dengan $k \\ge 1$ dan $g$ fungsi $(k+2)$-tempat. Fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ adalah fungsi $(k+1)$-tempat $h$ yang ditentukan oleh dua persamaan: nilai di $y = 0$ diberikan oleh $f$, dan nilai di $y + 1$ diberikan oleh $g$ dari masukan tetap, penghitung $y$, dan nilai sebelumnya $h(x_0, \\dots, x_{k-1}, y)$.",
+      "connectionNote": "Kartu ulang-hitung Si Tampak punya kolom tetap, satu kolom penghitung, dan satu kolom untuk hasil putaran sebelumnya."
+    },
+    {
+      "id": "prf-defn-comp",
+      "kind": "Definisi",
+      "label": "Komposisi dari f dan g₀, …, g₍ₖ₋₁₎",
+      "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))",
+      "summary": "Misalkan $f$ fungsi $k$-tempat dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$-tempat. Fungsi yang didefinisikan dengan komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$ adalah fungsi $n$-tempat $h$: setiap $g_i$ menerima semua masukan $x_0, \\dots, x_{n-1}$, lalu $k$ hasilnya diumpankan ke $f$.",
+      "connectionNote": "Menyambung gerak berarti beberapa lengan kecil bekerja serempak pada ukuran yang sama, lalu hasil mereka diserahkan kepada satu lengan penutup."
+    },
+    {
+      "id": "prf-basic",
+      "kind": "Penjelasan",
+      "label": "Tiga Fungsi Pangkal",
+      "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i \\;\\; (i < n)",
+      "summary": "Selain fungsi penerus $\\mathrm{succ}$ dan fungsi proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$, untuk setiap bilangan asli $n$ dan setiap $i < n$, naskah memasukkan satu fungsi lagi ke dalam fungsi rekursif primitif: fungsi nol $\\mathrm{zero}(x) = 0$. Ketiga jenis fungsi inilah bahan pangkal yang tidak perlu dibuat dari apa pun.",
+      "connectionNote": "Si Tampak hanya tahu tiga gerak bawaan: mengosongkan, menambah satu takik, dan mengambil satu ukuran dari deretan ukuran yang diserahkan kepadanya."
+    },
+    {
+      "id": "prf-defn",
+      "kind": "Definisi",
+      "label": "Himpunan Fungsi Rekursif Primitif",
+      "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i \\in \\mathrm{PR}; \\qquad f, g_0, \\dots, g_{k-1} \\in \\mathrm{PR} \\Rightarrow \\text{komposisinya} \\in \\mathrm{PR}; \\qquad f, g \\in \\mathrm{PR} \\Rightarrow \\text{rekursi primitifnya} \\in \\mathrm{PR}",
+      "summary": "Himpunan fungsi rekursif primitif adalah himpunan fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$ yang didefinisikan secara induktif oleh lima klausa: (1) $\\mathrm{zero}$ rekursif primitif; (2) $\\mathrm{succ}$ rekursif primitif; (3) setiap proyeksi $P^n_i$ rekursif primitif; (4) bila $f$ rekursif primitif $k$-tempat dan $g_0, \\dots, g_{k-1}$ rekursif primitif $n$-tempat, komposisi $f$ dengan $g_0, \\dots, g_{k-1}$ rekursif primitif; (5) bila $f$ rekursif primitif $k$-tempat dan $g$ rekursif primitif $(k+2)$-tempat, fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ rekursif primitif. Lambang $\\mathrm{PR}$ di rumus hanyalah singkatan di topik ini.",
+      "connectionNote": "Lemari gerak Si Tampak hanya mau menerima gerak yang silsilahnya bisa ditelusuri sampai ke tiga gerak bawaan lewat sambung dan ulang-hitung."
+    },
+    {
+      "id": "prf-smallest",
+      "kind": "Penjelasan",
+      "label": "Himpunan Terkecil yang Tertutup",
+      "formula": "\\mathrm{PR} = \\text{himpunan terkecil yang memuat } \\mathrm{zero}, \\mathrm{succ}, P^n_j \\text{ dan tertutup terhadap komposisi dan rekursi primitif}",
+      "summary": "Diringkas, himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_j$, dan yang tertutup terhadap komposisi dan rekursi primitif. Tertutup berarti menerapkan kedua cara itu pada anggotanya tak pernah membawa keluar. Terkecil berarti tak ada fungsi lain yang ikut masuk: setiap anggotanya punya silsilah sampai ke fungsi pangkal.",
+      "connectionNote": "Kata Pekak, setiap ukuran bale yang sah harus bisa ditelusuri sampai ke tubuh pemilik rumah. Ukuran yang datang entah dari mana tidak dipakai."
+    },
+    {
+      "id": "prf-stages",
+      "kind": "Penjelasan",
+      "label": "Tahap demi Tahap",
+      "formula": "S_0 = \\{\\mathrm{zero}, \\mathrm{succ}\\} \\cup \\{P^n_i\\}, \\qquad S_{i+1} = \\text{hasil satu komposisi atau satu rekursi primitif dari fungsi di } S_i, \\qquad S = \\bigcup_{i \\in \\mathbb{N}} S_i",
+      "summary": "Cara lain melukiskan himpunan ini adalah dengan tahap. $S_0$ adalah himpunan fungsi awal: $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi; inilah fungsi rekursif primitif tahap 0. Setelah $S_i$ ada, $S_{i+1}$ adalah himpunan semua fungsi yang didapat dengan menerapkan satu kali komposisi atau rekursi primitif pada fungsi-fungsi yang sudah ada di $S_i$. Gabungan $S = \\bigcup_{i \\in \\mathbb{N}} S_i$ adalah himpunan semua fungsi rekursif primitif.",
+      "connectionNote": "Rak tahap di Bengkel Rekursif bertingkat: tiga gerak bawaan di lantai dasar, dan setiap gerak baru diletakkan satu lantai di atas lantai bahan-bahannya."
+    },
+    {
+      "id": "prf-stage-grow",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Tahap Tak Kehilangan Isinya",
+      "formula": "f \\in S_i,\\; f \\; n\\text{-tempat} \\;\\Longrightarrow\\; f(P^n_0(\\vec x), \\dots, P^n_{n-1}(\\vec x)) = f(\\vec x), \\;\\text{jadi } f \\in S_{i+1}",
+      "summary": "Pengayaan di luar naskah. Rumusan naskah tidak berkata terang bahwa $S_{i+1}$ memuat $S_i$, padahal komposisi butuh semua bahannya di tahap yang sama. Untunglah setiap $f$ di $S_i$ muncul lagi di $S_{i+1}$: komposisikan $f$ dengan proyeksi $P^n_0, \\dots, P^n_{n-1}$, dan hasilnya fungsi yang sama. Dengan bernalar seperti ini mulai dari tahap 0, proyeksi pun selalu tersedia di setiap tahap. Jadi $S_0 \\subseteq S_1 \\subseteq S_2 \\subseteq \\cdots$.",
+      "connectionNote": "Gerak lama boleh disalin ke lantai di atasnya cukup dengan menyambungnya pada gerak ambil, tanpa mengubah hasilnya."
+    },
+    {
+      "id": "prf-add",
+      "kind": "Proposisi",
+      "label": "Penjumlahan Rekursif Primitif",
+      "formula": "\\mathrm{add}(x_0, 0) = P^1_0(x_0) = x_0, \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))",
+      "summary": "Fungsi penjumlahan $\\mathrm{add}(x, y) = x + y$ rekursif primitif. Bukti: definisinya sudah berpola rekursi primitif dengan $f(x_0) = x_0 = P^1_0(x_0)$ dan $g(x_0, y, z) = \\mathrm{succ}(z)$. Proyeksi rekursif primitif, jadi $f$ juga. Fungsi $g$ harus tiga tempat, sedangkan $\\mathrm{succ}$ satu tempat, maka $g$ didefinisikan secara resmi dengan komposisi: $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$. Karena $\\mathrm{succ}$ dan $P^3_2$ rekursif primitif, $g$ juga, dan karena itu $\\mathrm{add}$ juga.",
+      "connectionNote": "Panjang dinding dari x tampak dan y tampak: mulai dari x, lalu tambah satu tampak sebanyak y kali."
+    },
+    {
+      "id": "prf-arity",
+      "kind": "Penjelasan",
+      "label": "Mengapa g Tak Boleh Langsung succ",
+      "formula": "g \\colon \\mathbb{N}^3 \\to \\mathbb{N}, \\qquad \\mathrm{succ} \\colon \\mathbb{N} \\to \\mathbb{N}, \\qquad g = \\text{komposisi } \\mathrm{succ} \\text{ dengan } P^3_2",
+      "summary": "Rumus $g(x_0, y, z) = \\mathrm{succ}(z)$ belum cukup untuk menyimpulkan bahwa $g$ rekursif primitif, karena $g$ dan $\\mathrm{succ}$ bukan fungsi yang sama: $\\mathrm{succ}$ satu tempat, sedangkan pola rekursi primitif menuntut $g$ tiga tempat. Proyeksi $P^3_2$ menjembatani keduanya: ia menerima tiga masukan dan meneruskan yang ketiga saja.",
+      "connectionNote": "Lengan tambah-satu hanya punya satu tangan. Kartu ulang-hitung menyerahkan tiga ukuran, jadi lengan ambil memilih ukuran ketiga dulu."
+    },
+    {
+      "id": "prf-mult",
+      "kind": "Proposisi",
+      "label": "Perkalian Rekursif Primitif",
+      "formula": "\\mathrm{mult}(x, y) = x \\cdot y",
+      "summary": "Fungsi perkalian $\\mathrm{mult}(x, y) = x \\cdot y$ rekursif primitif. Naskah menyerahkan buktinya sebagai latihan: tunjukkan bahwa definisi rekursif primitif $\\mathrm{mult}$ bisa dibawa ke bentuk yang dituntut definisi rekursi primitif, dan bahwa fungsi $f$ dan $g$ yang bersangkutan rekursif primitif.",
+      "connectionNote": "Komang ditantang Pak Wira membuktikan sendiri bahwa gerak kali sah di lemari gerak."
+    },
+    {
+      "id": "prf-mult-solution",
+      "kind": "Latihan",
+      "label": "Jawaban Latihan: mult dari zero dan add",
+      "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\qquad \\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(P^3_2(x_0, y, \\mathrm{mult}(x_0, y)), P^3_0(x_0, y, \\mathrm{mult}(x_0, y)))",
+      "summary": "Jawaban di luar naskah. Dari topik Rekursi Primitif, $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$. Jadi $f(x_0) = 0 = \\mathrm{zero}(x_0)$, yang langsung fungsi pangkal. Lalu $g(x_0, y, z) = \\mathrm{add}(z, x_0)$, yang secara resmi adalah komposisi $\\mathrm{add}$ dengan $P^3_2$ dan $P^3_0$. Karena $\\mathrm{add}$ rekursif primitif menurut proposisi tadi, $g$ rekursif primitif, dan $\\mathrm{mult}$ juga.",
+      "connectionNote": "Gerak kali berpangkal pada gerak kosong dan gerak tambah yang baru saja disahkan."
+    },
+    {
+      "id": "prf-ex-double",
+      "kind": "Contoh",
+      "label": "Contoh: h(0) = 1, h(y + 1) = 2 · h(y)",
+      "formula": "h(0) = 1, \\qquad h(y + 1) = 2 \\cdot h(y)",
+      "summary": "Definisi rekursif primitif yang paling pertama di bab ini, yang ternyata $h(y) = 2^y$, belum pas dengan bentuk resmi karena dua hal. Pertama, $h$ hanya punya satu masukan, jadi $k = 0$, padahal definisi menuntut $k \\ge 1$. Kedua, definisinya memakai konstanta 1 dan 2, padahal tak ada fungsi pangkal yang bernama 1 atau 2.",
+      "connectionNote": "Panel pohon hayat Bli Gede: satu pucuk di tingkat dasar, dan setiap tingkat berikutnya pucuknya dua kali lipat."
+    },
+    {
+      "id": "prf-dummy",
+      "kind": "Penjelasan",
+      "label": "Masukan Semu",
+      "formula": "h'(x_0, 0) = f(x_0) = 1, \\qquad h'(x_0, y + 1) = g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y)",
+      "summary": "Masalah pertama diatasi dengan menambah masukan semu (dummy argument): fungsi $h'(x_0, y)$ yang memakai $x_0$ hanya sebagai pengisi tempat. Nilainya tidak bergantung pada $x_0$ sama sekali, tetapi kini bentuknya pas dengan rekursi primitif untuk $k = 1$.",
+      "connectionNote": "Kartu ulang-hitung mewajibkan kolom ukuran tuan rumah. Komang mengisinya dengan tampak Pan Darma, walau gerak itu tak pernah membacanya."
+    },
+    {
+      "id": "prf-constants",
+      "kind": "Penjelasan",
+      "label": "Konstanta dari zero dan succ",
+      "formula": "f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0)) = 1, \\qquad g''(z) = \\mathrm{succ}(f(z)) = 2",
+      "summary": "Masalah kedua diatasi dengan komposisi. Fungsi konstan $f(x_0) = 1$ didapat dari $\\mathrm{succ}$ dan $\\mathrm{zero}$: $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$. Fungsi konstan 2 didapat dengan menambah satu lagi: $g''(z) = \\mathrm{succ}(f(z))$. Konstanta bukan bahan pangkal, tetapi bisa dirakit dari bahan pangkal.",
+      "connectionNote": "Si Tampak tak punya gerak bernama satu. Ia mengosongkan dulu, lalu menambah satu takik."
+    },
+    {
+      "id": "prf-chain",
+      "kind": "Penjelasan",
+      "label": "Rantai g, g′, g″",
+      "formula": "g(x_0, y, z) = g'(P^3_2(x_0, y, z)), \\qquad g'(z) = \\mathrm{mult}(g''(z), P^1_0(z)), \\qquad g''(z) = \\mathrm{succ}(f(z))",
+      "summary": "Fungsi langkah $g(x_0, y, z) = 2 \\cdot z$ didefinisikan dengan komposisi dari $g'(z) = 2 \\cdot z$ dan proyeksi $P^3_2$. Fungsi $g'$ sendiri adalah komposisi $\\mathrm{mult}$ dengan $g''$ dan $P^1_0$, dan $g''(z) = \\mathrm{succ}(f(z))$ dengan $f(z) = \\mathrm{succ}(\\mathrm{zero}(z))$. Setiap mata rantai hanya memakai fungsi yang sudah terbukti rekursif primitif.",
+      "connectionNote": "Gerak gandakan disusun dari gerak kali, gerak dua, dan gerak ambil, seperti panel ukir yang dipasang dari bilah-bilah yang sudah jadi."
+    },
+    {
+      "id": "prf-diagonal",
+      "kind": "Penjelasan",
+      "label": "Kembali ke Satu Masukan",
+      "formula": "h(y) = h'(P^1_0(y), P^1_0(y))",
+      "summary": "Setelah $h'$ tersedia, komposisi dipakai sekali lagi untuk membuang masukan semu: $h(y) = h'(P^1_0(y), P^1_0(y))$. Masukan $y$ diumpankan ke kedua tempat $h'$; karena $h'$ tak peduli pada tempat pertamanya, hasilnya tepat $h(y)$. Jadi $h$ bisa didefinisikan dari fungsi pangkal dengan barisan komposisi dan rekursi primitif, dan $h$ rekursif primitif.",
+      "connectionNote": "Bli Gede hanya mengetik banyak tingkat. Mesin menyalin angka itu ke kolom wajib dan ke kolom penghitung sekaligus."
+    },
+    {
+      "id": "prf-stage-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Di Tahap Berapa h Muncul?",
+      "formula": "\\mathrm{add} \\in S_2, \\quad \\mathrm{mult} \\in S_4, \\quad g' \\in S_5, \\quad g \\in S_6, \\quad h' \\in S_7, \\quad h \\in S_8",
+      "summary": "Pengayaan di luar naskah. Mengikuti susunan naskah langkah demi langkah: $\\mathrm{succ}(P^3_2)$ di $S_1$, $\\mathrm{add}$ di $S_2$, fungsi langkah perkalian $\\mathrm{add}(P^3_2, P^3_0)$ di $S_3$, $\\mathrm{mult}$ di $S_4$, $f = \\mathrm{succ}(\\mathrm{zero})$ di $S_1$, $g''$ di $S_2$, $g'$ di $S_5$, $g$ di $S_6$, $h'$ di $S_7$, dan $h$ di $S_8$. Susunan lain mungkin lebih pendek; angka ini hanya milik susunan ini.",
+      "connectionNote": "Gerak gandakan pohon hayat akhirnya disimpan di lantai delapan rak tahap."
+    },
+    {
+      "id": "prf-total",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Semuanya Fungsi Total",
+      "formula": "f \\in \\mathrm{PR}, \\; f \\; n\\text{-tempat} \\;\\Longrightarrow\\; f \\colon \\mathbb{N}^n \\to \\mathbb{N} \\text{ punya nilai di setiap masukan}",
+      "summary": "Pengayaan di luar naskah. Naskah menyebut fungsi rekursif primitif sebagai fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$. Ini konsisten: fungsi pangkal punya nilai di setiap masukan, komposisi fungsi yang selalu bernilai juga selalu bernilai, dan rekursi primitif menentukan $h(\\vec x, y)$ untuk setiap $y$ dengan naik dari 0. Penalaran seperti ini, yang memeriksa fungsi pangkal lalu memeriksa bahwa kedua cara pembentukan menjaga sifatnya, disebut induksi atas pembentukan.",
+      "connectionNote": "Gerak yang silsilahnya sah tak pernah macet di tengah jalan: setiap ukuran yang diserahkan selalu menghasilkan takik."
+    },
+    {
+      "id": "prf-induction",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Membuktikan lewat Silsilah",
+      "formula": "\\text{sifat } \\Phi \\text{ berlaku di } S_0, \\;\\; \\Phi \\text{ terjaga oleh komposisi dan rekursi primitif} \\;\\Longrightarrow\\; \\Phi \\text{ berlaku di seluruh } S",
+      "summary": "Pengayaan di luar naskah. Karena setiap fungsi rekursif primitif ada di suatu tahap $S_i$, sifat apa pun yang dimiliki semua fungsi pangkal dan yang terbawa oleh komposisi serta rekursi primitif dimiliki oleh semua fungsi rekursif primitif. Ini induksi atas $i$, kerabat induksi dari bab Teori Himpunan Naif. Topik sesudah berikutnya memakai cara ini untuk menunjukkan bahwa setiap fungsi rekursif primitif dapat dihitung.",
+      "connectionNote": "Pak Wira cukup memeriksa tiga gerak bawaan dan dua aturan bengkel; ia tak perlu memeriksa setiap gerak di lemari satu per satu."
+    },
+    {
+      "id": "prf-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Menuliskan Silsilah",
+      "formula": "\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+      "summary": "Karena himpunan ini didefinisikan secara induktif dengan tepat, setiap fungsi rekursif primitif bisa diberi catatan resmi yang memuat seluruh silsilahnya. Topik berikutnya, tentang notasi fungsi rekursif primitif, memperkenalkan catatan $\\mathrm{Comp}_{k,n}[\\dots]$ dan $\\mathrm{Rec}_k[\\dots]$ untuk itu.",
+      "connectionNote": "Pekak menuliskan silsilah setiap ukuran di bilah gegulak. Komang ingin menuliskan silsilah setiap gerak di kartu kayu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 04",
+    "headline": "Dari Tiga Gerak Pangkal, Semua Ukuran Dirakit",
+    "subheadline": "Di Desa Mas, selatan Ubud, seorang undagi mengukur bale dari tubuh pemiliknya, dan setiap ukuran di bilah gegulak bisa ditelusuri kembali ke depa, hasta, dan tampak sang pemilik. Di Bengkel Rekursif di ujung banjar, lengan kayu Si Tampak hanya tahu tiga gerak: mengosongkan, menambah satu, dan mengambil salah satu ukuran. Gerak lain harus dirakit dengan menyambung atau mengulang-hitung. Lewat keduanya kita bertemu definisi fungsi rekursif primitif: himpunan terkecil yang memuat zero, succ, dan proyeksi, dan tertutup terhadap komposisi dan rekursi primitif. Sesudahnya kamu bisa menelusuri silsilah penjumlahan, perkalian, dan 2 pangkat y sampai ke tiga fungsi pangkal, menyelipkan masukan semu agar definisi pas dengan pola resmi, dan menyusun fungsi menurut tahap pembentukannya.",
+    "heroImage": "/images/fungsi-rekursif-primitif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tiga fungsi pangkal",
+        "detail": "Fungsi nol $\\mathrm{zero}(x) = 0$, fungsi penerus $\\mathrm{succ}(x) = x + 1$, dan proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk setiap $n$ dan $i < n$. Ketiganya rekursif primitif tanpa perlu dibuat dari apa pun."
+      },
+      {
+        "title": "Dua cara membuat fungsi baru",
+        "detail": "Komposisi $h(\\vec x) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$ dan rekursi primitif $h(\\vec x, 0) = f(\\vec x)$, $h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))$, dengan $\\vec x = x_0, \\dots, x_{k-1}$ dan $k \\ge 1$."
+      },
+      {
+        "title": "Himpunan terkecil yang tertutup",
+        "detail": "Fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap kedua cara itu. Setiap anggotanya punya silsilah yang sampai ke fungsi pangkal."
+      },
+      {
+        "title": "Tahap demi tahap",
+        "detail": "$S_0$ berisi fungsi pangkal, $S_{i+1}$ berisi hasil satu kali komposisi atau rekursi primitif dari fungsi di $S_i$, dan $S = \\bigcup_{i \\in \\mathbb{N}} S_i$ adalah seluruh fungsi rekursif primitif."
+      },
+      {
+        "title": "Penjumlahan dan perkalian lolos",
+        "detail": "$\\mathrm{add}$ didapat dari $P^1_0$ dan $\\mathrm{succ}(P^3_2)$. $\\mathrm{mult}$ didapat dari $\\mathrm{zero}$ dan $\\mathrm{add}(P^3_2, P^3_0)$. Proyeksi menyesuaikan banyak masukan agar pola resmi terpenuhi."
+      },
+      {
+        "title": "Masukan semu dan konstanta rakitan",
+        "detail": "$h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$ belum pas dengan pola resmi. Tambahkan masukan semu $x_0$, rakit 1 sebagai $\\mathrm{succ}(\\mathrm{zero}(x_0))$, lalu buang masukan semu dengan $h(y) = h'(P^1_0(y), P^1_0(y))$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Silsilah di Dinding Ruang Tamu",
+      "body": "Di banyak rumah, ada satu bingkai yang lebih sering dipandangi tamu daripada foto mana pun: bagan silsilah keluarga. Di puncaknya ada sepasang leluhur, lalu garis-garis bercabang turun ke anak, cucu, dan cicit. Setiap nama di bagan itu sah karena satu alasan saja: ada garis yang menghubungkannya kembali ke leluhur di puncak.\nBayangkan sebuah keluarga yang aturannya ketat. Seseorang hanya tercatat bila ia lahir dari pasangan yang sudah tercatat, atau diangkat dengan upacara yang diakui. Tak ada nama yang muncul dari udara. Maka bila kita ingin tahu apakah seseorang termasuk keluarga itu, kita tak perlu memeriksa seluruh dunia. Cukup menelusuri garisnya ke atas.\nFungsi rekursif primitif adalah keluarga semacam itu. Leluhurnya tiga jenis fungsi yang sangat sederhana: nol, tambah satu, dan ambil salah satu masukan. Anggota baru hanya lahir dengan dua cara: menyambung fungsi-fungsi yang sudah tercatat, atau mengulang-hitung dari nol dengan fungsi-fungsi yang sudah tercatat. Penjumlahan, perkalian, pangkat, bahkan banyak sekali fungsi yang kelak kita temui, semuanya tercatat dalam bagan silsilah ini."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: definisi sehari-hari ↔ bentuk resmi dengan fungsi pangkal",
+      "initialTex": "\\mathrm{add}(x, 0) = x, \\qquad \\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1",
+      "swappedTex": "\\mathrm{add}(x_0, 0) = P^1_0(x_0), \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Desa Mas",
+        "title": "Bilah Bambu di Tangan Undagi",
+        "analogy": "Desa Mas, di selatan Ubud, sudah lama dikenal sebagai desa ukir kayu. Di sepanjang jalan, bengkel-bengkel terbuka memamerkan patung dan panel berukir, dan bunyi pahat bersahutan dengan bunyi mesin ukir. Di salah satu pekarangan, Pekak Made Sarna, seorang undagi, sedang mengukur tubuh Pan Darma yang akan membangun bale baru. Ia merentangkan tangan Pan Darma untuk mengambil depa, menekuk sikunya untuk mengambil hasta, mengepalkan tangannya untuk mengambil musti, lalu menempelkan telapak kakinya ke tanah untuk mengambil tampak. Setiap ukuran ia guratkan sebagai takik di sebilah bambu yang disebut gegulak. Cucunya, Komang, siswi kelas sebelas SMK jurusan desain pemodelan bangunan, memotret takik-takik itu dengan ponselnya. Sore nanti ia akan membawanya ke Bengkel Rekursif di ujung banjar.",
+        "explanation": "Bab ini, Fungsi Rekursif, membangun salah satu model paling awal tentang apa artinya sebuah fungsi bilangan dapat dihitung. Dua topik sebelumnya memperkenalkan dua cara membuat fungsi baru dari fungsi yang sudah ada: rekursi primitif, yang menentukan nilai di 0 lalu nilai di $y + 1$ dari nilai di $y$, dan komposisi, yang mengumpankan hasil beberapa fungsi ke fungsi lain.\nTopik ini menyatukan keduanya menjadi satu definisi yang tepat. Kita memilih sedikit sekali fungsi pangkal, lalu menyatakan bahwa fungsi rekursif primitif adalah semua fungsi yang bisa dirakit dari fungsi pangkal itu hanya dengan komposisi dan rekursi primitif, tidak dengan cara lain.\nGagasan ini mirip cara kerja undagi di Bali. Dalam aturan arsitektur tradisional Bali yang dikenal sebagai Asta Kosala Kosali, ukuran-ukuran bangunan diturunkan dari ukuran tubuh pemiliknya. Setiap ukuran yang dipakai punya asal-usul. Fungsi rekursif primitif juga begitu: setiap fungsi punya asal-usul yang bisa ditelusuri.",
+        "formula": "\\text{fungsi pangkal} \\;\\xrightarrow{\\;\\text{komposisi, rekursi primitif}\\;}\\; \\text{semua fungsi rekursif primitif}",
+        "formulaCaption": "Sedikit bahan pangkal, dua cara merakit, dan seluruh keluarga fungsi rekursif primitif.",
+        "image": "/images/fungsi-rekursif-primitif/hero.webp",
+        "imageCaption": "Senja di Desa Mas: bengkel ukir terbuka di tepi jalan, seorang undagi tua dengan bilah bambu gegulak, dan di ujung banjar sebuah bengkel kayu berlengan yang lampunya mulai menyala."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Gagasan · Mencatat Ulang",
+        "title": "Dua Aturan di Pintu Bengkel",
+        "analogy": "Bengkel Rekursif adalah bengkel bersama milik banjar. Di dalamnya, lengan-lengan kayu nangka berengsel pasak bekerja di atas meja panjang, dan yang paling tua di antaranya dinamai Si Tampak. Di pintu bengkel tergantung papan kayu berukir dengan dua aturan yang dihafal setiap anak yang belajar di sana. Gerak baru boleh dibuat dengan menyambung gerak-gerak yang sudah ada. Gerak baru juga boleh dibuat dengan mengulang-hitung: tentukan hasil awal, lalu tentukan cara mendapat hasil berikutnya dari hasil sebelumnya. Pak Wira, penjaga bengkel, meminta Komang menyalin kedua aturan itu ke halaman pertama buku kerjanya. “Kau sudah tahu keduanya,” katanya. “Sekarang tuliskan dengan tepat, sebab mulai hari ini hanya dua aturan inilah yang boleh kau pakai.”",
+        "explanation": "Naskah membuka bagian ini dengan mencatat lagi bagaimana kita bisa mendefinisikan fungsi baru dari fungsi yang sudah ada memakai rekursi primitif dan komposisi.\nMengapa dicatat lagi? Di dua topik sebelumnya, kedua cara itu dipakai dengan agak longgar. Misalnya, dalam definisi $\\mathrm{add}(x, y + 1) = \\mathrm{add}(x, y) + 1$ kita memakai tanda tambah di ruas kanan, seolah-olah menambah satu sudah boleh dipakai. Dalam definisi $\\mathrm{mult}$ kita memakai $\\mathrm{add}$ begitu saja.\nKini kita ingin bersikap seperti Pak Wira: menetapkan dengan tepat bahan mana yang boleh dipakai dan cara mana yang boleh dipakai untuk merakitnya. Hanya dengan ketepatan itu kita bisa berkata dengan pasti fungsi mana yang termasuk keluarga ini dan mana yang tidak.",
+        "formula": "\\text{cara 1: komposisi} \\qquad \\text{cara 2: rekursi primitif}",
+        "formulaCaption": "Dua cara membuat fungsi baru, yang sebentar lagi menjadi satu-satunya cara yang sah."
+      },
+      {
+        "id": "sec-defn-rec",
+        "badge": "Definisi · Rekursi Primitif",
+        "title": "Kartu Ulang-Hitung dengan Tiga Macam Kolom",
+        "analogy": "Setiap gerak ulang-hitung di bengkel ditulis di sebuah kartu kayu. Kartu itu selalu punya tiga macam kolom. Ada kolom ukuran tetap, misalnya tampak pemilik rumah, yang tidak berubah selama gerak berjalan. Ada kolom penghitung, yang mulai dari nol dan naik satu demi satu. Dan ada kolom hasil sebelumnya, tempat Si Tampak menaruh hasil putaran yang baru saja selesai. Di bagian atas kartu tertulis gerak awal, untuk putaran nol. Di bagian bawah tertulis gerak langkah, yang membaca ketiga macam kolom itu untuk menghasilkan putaran berikutnya. “Kolom tetapnya paling sedikit satu,” kata Pak Wira sambil mengetuk kartu. “Kartu tanpa kolom tetap tidak bisa dipasang di Si Tampak.”",
+        "explanation": "Definisi. Misalkan $f$ adalah fungsi $k$-tempat, dengan $k \\ge 1$, dan $g$ adalah fungsi $(k+2)$-tempat. Fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ adalah fungsi $(k+1)$-tempat $h$ yang ditentukan oleh persamaan\n$h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$\n$h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$.\nPerhatikan banyak tempatnya. Masukan $x_0, \\dots, x_{k-1}$ adalah masukan tetap; ada $k$ buah. Masukan terakhir $h$ adalah $y$, tempat rekursi berjalan. Jadi $h$ punya $k + 1$ tempat. Fungsi awal $f$ hanya menerima masukan tetap, jadi $k$ tempat. Fungsi langkah $g$ menerima masukan tetap, penghitung $y$, dan nilai sebelumnya $h(x_0, \\dots, x_{k-1}, y)$, jadi $k + 2$ tempat.\nSyarat $k \\ge 1$ akan penting nanti: definisi ini tidak berlaku untuk fungsi yang hanya punya satu masukan, yaitu masukan rekursi itu sendiri.",
+        "formula": "\\underbrace{h(\\vec x, 0)}_{(k+1)\\text{-tempat}} = \\underbrace{f(\\vec x)}_{k\\text{-tempat}}, \\qquad h(\\vec x, y + 1) = \\underbrace{g(\\vec x, y, h(\\vec x, y))}_{(k+2)\\text{-tempat}}, \\qquad k \\ge 1",
+        "formulaCaption": "Masukan tetap, penghitung, dan nilai sebelumnya: tiga macam kolom kartu ulang-hitung."
+      },
+      {
+        "id": "sec-defn-comp",
+        "badge": "Definisi · Komposisi",
+        "title": "Lengan-Lengan Kecil dan Satu Lengan Penutup",
+        "analogy": "Gerak sambung di bengkel berjalan seperti ini. Sederet ukuran diletakkan di meja, misalnya tiga takik dari gegulak. Beberapa lengan kecil bekerja serempak, dan setiap lengan kecil membaca seluruh deretan ukuran itu, lalu menghasilkan satu takik. Hasil-hasil lengan kecil kemudian diserahkan kepada satu lengan penutup, yang menghasilkan takik akhir. Komang memperhatikan satu aturan yang tertulis di bawah meja: semua lengan kecil harus membaca deretan ukuran yang sama panjangnya, dan banyaknya lengan kecil harus sama dengan banyak tangan lengan penutup.",
+        "explanation": "Definisi. Misalkan $f$ adalah fungsi $k$-tempat, dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$-tempat. Fungsi yang didefinisikan dengan komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$ adalah fungsi $n$-tempat $h$ yang ditentukan oleh\n$h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.\nAda dua pencocokan banyak tempat di sini. Semua $g_i$ harus punya banyak tempat yang sama, yaitu $n$, karena semuanya menerima masukan yang sama $x_0, \\dots, x_{n-1}$. Dan banyaknya $g_i$ harus sama dengan banyak tempat $f$, yaitu $k$, karena hasil-hasilnya menjadi masukan $f$.\nDi topik Komposisi kita sudah melihat bahwa pencocokan ini tidak terlalu membatasi, asalkan proyeksi tersedia: dengan proyeksi kita bisa membuang, menggandakan, atau menukar urutan masukan.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f\\big(g_0(x_0, \\dots, x_{n-1}), \\; \\dots, \\; g_{k-1}(x_0, \\dots, x_{n-1})\\big)",
+        "formulaCaption": "k lengan kecil yang masing-masing membaca n ukuran, lalu satu lengan penutup dengan k tangan."
+      },
+      {
+        "id": "sec-basic",
+        "badge": "Bahan Pangkal · Tiga Gerak Bawaan",
+        "title": "Kosong, Tambah Satu, dan Ambil",
+        "analogy": "Si Tampak dibuat dengan tiga gerak bawaan yang terpahat langsung di pergelangannya. Gerak pertama, kosong: apa pun ukuran yang diserahkan, Si Tampak meletakkan bilah bersih tanpa takik. Gerak kedua, tambah satu: Si Tampak menerima bilah bertakik dan menambahkan satu takik lagi. Gerak ketiga, ambil: Si Tampak menerima sederet ukuran dan mengembalikan salah satunya, misalnya yang ketiga, tanpa mengubahnya. Gerak ambil sebenarnya sekeluarga: ambil yang pertama dari dua, ambil yang kedua dari dua, ambil yang ketiga dari tiga, dan seterusnya. “Hanya tiga gerak ini yang lahir tanpa silsilah,” kata Pak Wira. “Semua gerak lain harus punya.”",
+        "explanation": "Selain fungsi penerus $\\mathrm{succ}$ dan fungsi proyeksi\n$P^n_i(x_0, \\dots, x_{n-1}) = x_i$,\nuntuk setiap bilangan asli $n$ dan setiap $i < n$, kita akan memasukkan satu fungsi lagi ke dalam fungsi rekursif primitif: fungsi nol $\\mathrm{zero}(x) = 0$.\nMari kita kenali ketiganya. Fungsi $\\mathrm{succ}(x) = x + 1$ menambah satu. Fungsi $\\mathrm{zero}$ menerima satu masukan dan selalu menghasilkan 0, apa pun masukannya. Proyeksi $P^n_i$ menerima $n$ masukan dan mengembalikan yang ke-$i$, dengan penghitungan mulai dari 0. Jadi $P^3_2(x_0, x_1, x_2) = x_2$, dan $P^1_0(x_0) = x_0$ adalah fungsi identitas.\nPerhatikan bahwa proyeksi bukan satu fungsi, melainkan sekeluarga tak hingga fungsi, satu untuk setiap pasangan $n$ dan $i < n$. Semuanya dihitung sebagai fungsi pangkal.\nMengapa $\\mathrm{zero}$ diberi satu masukan, padahal hasilnya tak bergantung pada masukan itu? Karena semua fungsi di keluarga ini menerima paling sedikit satu masukan. Kita akan melihat akibatnya saat membahas masukan semu.",
+        "formula": "\\mathrm{zero}(x) = 0, \\qquad \\mathrm{succ}(x) = x + 1, \\qquad P^n_i(x_0, \\dots, x_{n-1}) = x_i \\;\\; (i < n)",
+        "formulaCaption": "Fungsi nol, fungsi penerus, dan sekeluarga proyeksi: bahan pangkal yang tidak dibuat dari apa pun.",
+        "image": "/images/fungsi-rekursif-primitif/section-pangkal.webp",
+        "imageCaption": "Lengan kayu Si Tampak di meja bengkel, dengan tiga keping kayu berukir di depannya: bilah polos, bilah bertakik satu, dan sebuah capit yang memungut satu dari tiga bilah."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Fungsi Rekursif Primitif",
+        "title": "Lima Syarat Lemari Gerak",
+        "analogy": "Di belakang Si Tampak berdiri lemari gerak, lemari kayu berlaci-laci tempat menyimpan kartu semua gerak yang sudah sah. Di pintu lemari terukir lima syarat. Kartu kosong boleh masuk. Kartu tambah satu boleh masuk. Setiap kartu ambil boleh masuk. Kartu sambung boleh masuk bila lengan penutup dan semua lengan kecilnya sudah ada di lemari. Kartu ulang-hitung boleh masuk bila gerak awal dan gerak langkahnya sudah ada di lemari. Komang membaca syarat-syarat itu dua kali dan bertanya, “Bagaimana dengan gerak yang tidak memenuhi kelima syarat ini?” Pak Wira tersenyum. “Itu tidak masuk lemari.”",
+        "explanation": "Definisi. Himpunan fungsi rekursif primitif adalah himpunan fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$ yang didefinisikan secara induktif oleh klausa-klausa berikut:\n1. $\\mathrm{zero}$ rekursif primitif.\n2. $\\mathrm{succ}$ rekursif primitif.\n3. Setiap fungsi proyeksi $P^n_i$ rekursif primitif.\n4. Bila $f$ fungsi rekursif primitif $k$-tempat dan $g_0, \\dots, g_{k-1}$ fungsi rekursif primitif $n$-tempat, maka komposisi $f$ dengan $g_0, \\dots, g_{k-1}$ rekursif primitif.\n5. Bila $f$ fungsi rekursif primitif $k$-tempat dan $g$ fungsi rekursif primitif $(k+2)$-tempat, maka fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ rekursif primitif.\nKata secara induktif mengandung syarat tersirat: tak ada yang termasuk himpunan ini kecuali yang dijamin oleh kelima klausa. Klausa 1 sampai 3 memasukkan bahan pangkal, klausa 4 dan 5 menjamin bahwa kedua cara pembentukan tak pernah membawa keluar. Inilah pola yang sama dengan definisi induktif yang sudah kita temui di bab Teori Himpunan Naif.",
+        "formula": "\\begin{array}{ll} 1. & \\mathrm{zero} \\\\ 2. & \\mathrm{succ} \\\\ 3. & P^n_i \\\\ 4. & f, g_0, \\dots, g_{k-1} \\Rightarrow \\text{komposisinya} \\\\ 5. & f, g \\Rightarrow \\text{rekursi primitifnya} \\end{array}",
+        "formulaCaption": "Tiga klausa bahan pangkal dan dua klausa pembentukan; selebihnya tidak termasuk."
+      },
+      {
+        "id": "sec-smallest",
+        "badge": "Penjelasan · Terkecil dan Tertutup",
+        "title": "Tak Ada Ukuran dari Entah Mana",
+        "analogy": "Malam itu Komang bercerita kepada Pekak tentang lemari gerak. Pekak mengangguk-angguk sambil mengasah pahat. “Sama dengan gegulak,” katanya. “Setiap ukuran bale harus bisa dirunut ke tubuh pemiliknya. Panjang bale sekian tampak, ditambah sedikit pengurip supaya ukurannya hidup. Tinggi tiangnya sekian hasta, ditambah sekian musti. Kalau ada tukang datang membawa ukuran dari bale orang lain, ukuran itu tidak kupakai. Bukan karena salah, tapi karena tak punya asal-usul di tubuh pemilik rumah ini.” Komang tertawa. “Lemari gerak juga begitu, Pekak. Gerak yang tak punya silsilah tidak masuk, sebagus apa pun.”",
+        "explanation": "Naskah meringkas definisi tadi dalam satu kalimat: himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan fungsi-fungsi proyeksi $P^n_j$, dan yang tertutup terhadap komposisi dan rekursi primitif.\nAda dua kata kunci. Tertutup berarti bila bahan-bahannya ada di dalam himpunan, hasil komposisi atau rekursi primitifnya juga ada di dalam. Kata ini sudah kita temui di bab Tingkat-Tingkat Tak Hingga, ketika sebuah himpunan disebut tertutup terhadap sebuah fungsi.\nTerkecil berarti himpunan ini termuat di setiap himpunan lain yang memuat fungsi pangkal dan tertutup terhadap kedua cara itu. Himpunan semua fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$, misalnya, juga memuat fungsi pangkal dan juga tertutup, tetapi terlalu besar. Kata terkecil membuang semua fungsi yang tak punya silsilah.\nAkibatnya, untuk menunjukkan bahwa sebuah fungsi rekursif primitif, kita harus menunjukkan silsilahnya: barisan komposisi dan rekursi primitif yang berpangkal pada fungsi pangkal dan berujung pada fungsi itu.",
+        "formula": "\\mathrm{PR} = \\bigcap \\{ X : \\mathrm{zero}, \\mathrm{succ}, P^n_j \\in X, \\; X \\text{ tertutup terhadap komposisi dan rekursi primitif} \\}",
+        "formulaCaption": "Terkecil: irisan semua himpunan yang memuat bahan pangkal dan tertutup. Rumusan irisan ini penjelasan tambahan, bukan rumus naskah."
+      },
+      {
+        "id": "sec-stages",
+        "badge": "Penjelasan · Tahap",
+        "title": "Rak Tahap Bertingkat",
+        "analogy": "Di sudut bengkel berdiri rak tinggi dari bambu petung, bertingkat-tingkat sampai hampir menyentuh atap ijuk. Lantai dasarnya hanya berisi kartu tiga gerak bawaan. Di lantai satu disimpan gerak yang dibuat dengan satu kali sambung atau satu kali ulang-hitung dari kartu-kartu di lantai dasar. Di lantai dua disimpan gerak yang dibuat dengan satu kali sambung atau ulang-hitung dari kartu-kartu di lantai satu. Begitu seterusnya. “Raknya tak punya puncak,” kata Pak Wira. “Setiap kali ada gerak baru, lantainya bisa ditambah. Tapi setiap kartu di rak ini ada di lantai tertentu, dan lantai itu menunjukkan berapa langkah ia dari tiga gerak bawaan.”",
+        "explanation": "Naskah memberi cara lain melukiskan himpunan fungsi rekursif primitif, yaitu dengan tahap.\nMisalkan $S_0$ adalah himpunan fungsi awal: $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi. Inilah fungsi rekursif primitif tahap 0.\nSetelah tahap $S_i$ didefinisikan, misalkan $S_{i+1}$ adalah himpunan semua fungsi yang didapat dengan menerapkan satu kali komposisi atau satu kali rekursi primitif pada fungsi-fungsi yang sudah ada di $S_i$.\nMaka\n$S = \\bigcup_{i \\in \\mathbb{N}} S_i$\nadalah himpunan semua fungsi rekursif primitif.\nMengapa gambaran ini cocok dengan definisi induktif? Setiap fungsi di suatu $S_i$ jelas punya silsilah, jadi rekursif primitif. Sebaliknya, setiap fungsi rekursif primitif dibuat dari fungsi pangkal dengan barisan langkah yang berhingga, jadi muncul di suatu tahap. Tahap sebuah fungsi mengukur kira-kira seberapa panjang silsilahnya.",
+        "formula": "S_0 = \\{\\mathrm{zero}, \\mathrm{succ}\\} \\cup \\{P^n_i : i < n\\}, \\qquad S_{i+1} = \\{\\text{satu komposisi atau rekursi primitif dari } S_i\\}, \\qquad S = \\bigcup_{i \\in \\mathbb{N}} S_i",
+        "formulaCaption": "Fungsi pangkal di tahap 0; setiap tahap berikutnya dibuat dengan satu langkah dari tahap sebelumnya.",
+        "image": "/images/fungsi-rekursif-primitif/section-tahap.webp",
+        "imageCaption": "Rak bambu bertingkat di sudut bengkel, kartu-kartu kayu tersusun di setiap lantai, dan benang-benang tipis yang menghubungkan setiap kartu dengan kartu-kartu di lantai bawahnya."
+      },
+      {
+        "id": "sec-stage-grow",
+        "badge": "Pengayaan · Lantai yang Tak Kehilangan Isi",
+        "title": "Menyalin Gerak Lama ke Lantai Baru",
+        "analogy": "Komang menemukan masalah kecil. Ia ingin menyambung gerak tambah satu, yang ada di lantai dasar, dengan sebuah gerak yang ada di lantai dua. Padahal aturan rak berkata bahan-bahan sambungan harus ada di lantai yang sama. “Salin saja gerak tambah satu ke lantai dua,” kata Pak Wira. “Caranya, sambungkan ia dengan gerak ambil yang pertama dari satu. Hasilnya sama persis dengan tambah satu, tapi kartunya sekarang kartu sambung dari lantai dasar, jadi ia sah di lantai satu. Ulangi sekali lagi, dan ia ada di lantai dua.”",
+        "explanation": "Pengayaan di luar naskah, untuk pembaca yang teliti.\nRumusan naskah menyebut $S_{i+1}$ sebagai semua fungsi yang didapat dengan satu kali komposisi atau rekursi primitif dari fungsi di $S_i$. Rumusan itu tidak berkata terang bahwa $S_{i+1}$ juga memuat semua fungsi di $S_i$. Padahal kita membutuhkannya: komposisi meminta semua bahannya, $f$ dan semua $g_j$, ada di tahap yang sama.\nUntunglah, setiap fungsi $n$-tempat $f$ di $S_i$ muncul lagi di $S_{i+1}$. Komposisikan $f$ dengan proyeksi $P^n_0, \\dots, P^n_{n-1}$:\n$f(P^n_0(\\vec x), \\dots, P^n_{n-1}(\\vec x)) = f(x_0, \\dots, x_{n-1})$.\nHasilnya fungsi yang sama dengan $f$, dan ia didapat dengan satu komposisi, asal proyeksi-proyeksi itu juga ada di $S_i$. Untuk tahap 0 hal itu jelas. Dengan bernalar naik tahap demi tahap, proyeksi selalu tersedia di setiap tahap, dan setiap fungsi di suatu tahap tersedia di semua tahap sesudahnya.\nJadi $S_0 \\subseteq S_1 \\subseteq S_2 \\subseteq \\cdots$, dan dua fungsi dari tahap berbeda selalu bisa dipakai bersama di tahap yang lebih tinggi. Banyak buku menghindari pertanyaan ini dengan langsung menulis $S_{i+1} = S_i \\cup \\{\\dots\\}$; hasil akhirnya, himpunan $S$, sama saja.",
+        "formula": "f \\in S_i \\;\\Longrightarrow\\; f = f(P^n_0, \\dots, P^n_{n-1}) \\in S_{i+1}, \\qquad S_0 \\subseteq S_1 \\subseteq S_2 \\subseteq \\cdots",
+        "formulaCaption": "Disambung dengan proyeksi, sebuah fungsi naik satu tahap tanpa berubah."
+      },
+      {
+        "id": "sec-add",
+        "badge": "Proposisi · Penjumlahan",
+        "title": "Panjang Dinding dari Dua Hitungan Tampak",
+        "analogy": "Tugas pertama Komang adalah gerak tambah. Pekak sering membutuhkannya: panjang sebuah dinding ditentukan sebagai sekian tampak, lalu ditambah sekian tampak lagi untuk serambinya. Komang menulis kartu ulang-hitung. Kolom tetap berisi x, banyak tampak pertama. Kolom penghitung y adalah banyak tampak tambahan. Gerak awal: bila y nol, hasilnya x itu sendiri. Gerak langkah: hasil berikutnya adalah hasil sebelumnya ditambah satu takik. Pak Wira membaca kartu itu dan menunjuk gerak langkahnya. “Lengan tambah satu hanya punya satu tangan,” katanya. “Kartu ulang-hitungmu menyerahkan tiga hal sekaligus: x, penghitung, dan hasil sebelumnya. Ia akan bingung.”",
+        "explanation": "Mari kita periksa bahwa $\\mathrm{add}$ adalah fungsi rekursif primitif.\nProposisi. Fungsi penjumlahan $\\mathrm{add}(x, y) = x + y$ rekursif primitif.\nBukti. Kita sudah punya definisi rekursif primitif untuk $\\mathrm{add}$ dalam bentuk dua fungsi $f$ dan $g$ yang cocok dengan format definisi rekursi primitif:\n$\\mathrm{add}(x_0, 0) = f(x_0) = x_0$\n$\\mathrm{add}(x_0, y + 1) = g(x_0, y, \\mathrm{add}(x_0, y)) = \\mathrm{succ}(\\mathrm{add}(x_0, y))$.\nJadi $\\mathrm{add}$ rekursif primitif asalkan $f$ dan $g$ juga rekursif primitif. Fungsi $f(x_0) = x_0 = P^1_0(x_0)$, dan fungsi proyeksi terhitung rekursif primitif, jadi $f$ rekursif primitif. Fungsi $g$ adalah fungsi tiga tempat $g(x_0, y, z)$ yang didefinisikan oleh $g(x_0, y, z) = \\mathrm{succ}(z)$.\nIni belum memberi tahu kita bahwa $g$ rekursif primitif, karena $g$ dan $\\mathrm{succ}$ tidak persis fungsi yang sama: $\\mathrm{succ}$ satu tempat, dan $g$ harus tiga tempat. Tetapi kita bisa mendefinisikan $g$ secara resmi dengan komposisi:\n$g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$.\nKarena $\\mathrm{succ}$ dan $P^3_2$ terhitung rekursif primitif, $g$ juga, sebab ia bisa didefinisikan dengan komposisi dari fungsi-fungsi rekursif primitif. Maka $\\mathrm{add}$ rekursif primitif. ∎",
+        "formula": "\\mathrm{add}(x_0, 0) = P^1_0(x_0), \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))",
+        "formulaCaption": "Fungsi awal P¹₀ dan fungsi langkah succ ∘ P³₂: keduanya rekursif primitif, maka add juga."
+      },
+      {
+        "id": "sec-arity",
+        "badge": "Penjelasan · Banyak Tempat Harus Cocok",
+        "title": "Lengan Bertangan Satu di Kartu Bertiga Kolom",
+        "analogy": "Komang mencoba dua cara sebelum menemukan jawabannya. Mula-mula ia menulis langsung tambah satu di bagian gerak langkah, dan Si Tampak menolak memasang kartunya: lampu minyak kecil di pergelangannya padam. Lalu ia teringat gerak ambil. Ia menulis ulang gerak langkah sebagai sambungan dua gerak: mula-mula ambil yang ketiga dari tiga, lalu tambah satu. Kali ini lampu menyala. Si Tampak menerima x, penghitung, dan hasil sebelumnya, memungut hasil sebelumnya saja, lalu menambahkan satu takik padanya.",
+        "explanation": "Mengapa naskah repot-repot membedakan $g$ dari $\\mathrm{succ}$?\nKarena definisi rekursi primitif memakai fungsi langkah $g$ yang tepat $k + 2$ tempat. Untuk $\\mathrm{add}$, $k = 1$, jadi $g$ harus tiga tempat. Fungsi $\\mathrm{succ}$ hanya satu tempat. Dua fungsi dengan banyak tempat berbeda adalah dua fungsi yang berbeda, walaupun yang satu hanya mengabaikan sebagian masukannya.\nKlausa definisi fungsi rekursif primitif hanya menjamin hal tentang fungsi yang dibentuk dengan tepat. Maka untuk menyimpulkan bahwa $g$ rekursif primitif, kita harus menunjukkan bagaimana $g$ dibentuk. Proyeksi $P^3_2$ menerima tiga masukan dan meneruskan yang ketiga, dan komposisi $\\mathrm{succ}$ dengan $P^3_2$ menghasilkan fungsi tiga tempat yang kita inginkan.\nDalam bahasa definisi komposisi: peran $f$ dimainkan oleh $\\mathrm{succ}$, jadi $k = 1$; ada satu fungsi $g_0 = P^3_2$ yang tiga tempat, jadi $n = 3$. Hasilnya fungsi tiga tempat yang mengembalikan penerus masukan ketiganya.",
+        "formula": "g = \\text{komposisi } \\mathrm{succ} \\text{ dengan } P^3_2: \\qquad g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z)) = z + 1",
+        "formulaCaption": "Proyeksi menjembatani fungsi satu tempat dengan kolom tiga tempat yang dituntut rekursi primitif."
+      },
+      {
+        "id": "sec-add-run",
+        "badge": "Contoh · Menjalankan add",
+        "title": "Dua Tampak Ditambah Tiga",
+        "analogy": "Untuk menguji gerak tambah, Komang meletakkan bilah dua takik di kolom tetap dan memutar penghitung ke tiga. Si Tampak bekerja pelan. Putaran nol: gerak awal mengambil bilah dua takik apa adanya. Putaran satu: ambil hasil sebelumnya, tambah satu, jadi tiga takik. Putaran dua: empat takik. Putaran tiga: lima takik. Si Tampak berhenti dan mengangkat bilah lima takik. Pekak, yang ikut menonton dari pintu, bergumam, “Dua tampak dan tiga tampak, lima tampak. Lama sekali untuk hal sesederhana itu.” Pak Wira tertawa. “Lama, Pekak. Tapi tidak pernah salah, dan setiap langkahnya bisa dirunut.”",
+        "explanation": "Contoh tambahan di luar naskah, untuk melihat bentuk resmi itu bekerja. Hitung $\\mathrm{add}(2, 3)$ dengan $f = P^1_0$ dan $g = \\mathrm{succ}(P^3_2)$:\n$\\mathrm{add}(2, 0) = P^1_0(2) = 2$\n$\\mathrm{add}(2, 1) = \\mathrm{succ}(P^3_2(2, 0, 2)) = \\mathrm{succ}(2) = 3$\n$\\mathrm{add}(2, 2) = \\mathrm{succ}(P^3_2(2, 1, 3)) = \\mathrm{succ}(3) = 4$\n$\\mathrm{add}(2, 3) = \\mathrm{succ}(P^3_2(2, 2, 4)) = \\mathrm{succ}(4) = 5$.\nPerhatikan bahwa di setiap langkah, $P^3_2$ menerima tiga bilangan, masukan tetap 2, penghitung, dan nilai sebelumnya, lalu meneruskan yang ketiga saja. Penghitung dan masukan tetap tidak terpakai oleh $g$, tetapi tetap diserahkan kepadanya, sebab begitulah bentuk resmi rekursi primitif.",
+        "formula": "\\mathrm{add}(2, 0) = 2, \\;\\; \\mathrm{add}(2, 1) = 3, \\;\\; \\mathrm{add}(2, 2) = 4, \\;\\; \\mathrm{add}(2, 3) = 5",
+        "formulaCaption": "Nilai naik satu demi satu: setiap langkah memungut nilai sebelumnya lewat P³₂ lalu menambah satu."
+      },
+      {
+        "id": "sec-mult",
+        "badge": "Proposisi · Perkalian",
+        "title": "Gerak Kali, Tantangan untuk Komang",
+        "analogy": "Esoknya Pekak membutuhkan hitungan lain: lantai bale akan dialasi ubin, sekian baris dan sekian ubin setiap baris. Komang ingin membuat gerak kali. Pak Wira menyerahkan kartu kosong. “Kali ini aku tak akan membantu,” katanya. “Kau sudah punya gerak tambah di lemari. Tunjukkan bahwa gerak kali juga punya silsilah sampai ke tiga gerak bawaan. Tulis gerak awalnya, tulis gerak langkahnya, dan tunjukkan bahwa keduanya sudah sah.”",
+        "explanation": "Proposisi. Fungsi perkalian $\\mathrm{mult}(x, y) = x \\cdot y$ rekursif primitif.\nBukti. Naskah menyerahkannya sebagai latihan.\nLatihan dari naskah. Buktikan proposisi ini dengan menunjukkan bahwa definisi rekursif primitif untuk $\\mathrm{mult}$ bisa dibawa ke bentuk yang dituntut definisi rekursi primitif, dan dengan menunjukkan bahwa fungsi-fungsi $f$ dan $g$ yang bersangkutan rekursif primitif.\nSebelum membaca bagian berikutnya, cobalah sendiri. Ingat definisi rekursif primitif untuk $\\mathrm{mult}$ dari topik Rekursi Primitif:\n$\\mathrm{mult}(x, 0) = 0$\n$\\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)$.\nPertanyaannya: apa $f$, apa $g$, dan bagaimana menunjukkan bahwa keduanya dibentuk dengan sah?",
+        "formula": "\\mathrm{mult}(x, 0) = 0, \\qquad \\mathrm{mult}(x, y + 1) = \\mathrm{add}(\\mathrm{mult}(x, y), x)",
+        "formulaCaption": "Definisi sehari-hari perkalian. Tugasnya: tunjukkan bentuk resminya."
+      },
+      {
+        "id": "sec-mult-solution",
+        "badge": "Jawaban Latihan · Perkalian",
+        "title": "Ubin Lantai Bale Sakenem",
+        "analogy": "Komang menulis kartunya di teras rumah, ditemani canang sari yang baru dihaturkan ibunya. Gerak awal: bila banyak baris nol, ubinnya nol, apa pun banyak ubin per baris. Itu gerak kosong, tak perlu dibuat. Gerak langkah: hasil berikutnya adalah hasil sebelumnya ditambah banyak ubin per baris. Ia butuh gerak tambah, yang sudah ada di lemari, dengan dua tangannya diisi oleh dua hal: hasil sebelumnya dan banyak ubin per baris. Kedua hal itu ia pungut dengan dua gerak ambil: yang ketiga dari tiga, dan yang pertama dari tiga. Sore harinya Si Tampak menghitung ubin lantai bale sakenem Pan Darma tanpa sekali pun lampunya padam.",
+        "explanation": "Jawaban latihan, di luar naskah.\nDefinisi $\\mathrm{mult}$ dibawa ke bentuk resmi dengan $k = 1$:\n$\\mathrm{mult}(x_0, 0) = f(x_0) = 0$\n$\\mathrm{mult}(x_0, y + 1) = g(x_0, y, \\mathrm{mult}(x_0, y)) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$.\nFungsi awal $f(x_0) = 0$ tak lain adalah $\\mathrm{zero}(x_0)$, fungsi pangkal. Jadi $f$ rekursif primitif.\nFungsi langkah $g(x_0, y, z) = \\mathrm{add}(z, x_0)$ adalah fungsi tiga tempat yang menjumlahkan masukan terakhir dan masukan pertamanya. Secara resmi ia didefinisikan dengan komposisi:\n$g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$.\nDi sini peran $f$ dalam definisi komposisi dimainkan oleh $\\mathrm{add}$, jadi $k = 2$, dan ada dua fungsi tiga tempat, $P^3_2$ dan $P^3_0$, jadi $n = 3$. Karena $\\mathrm{add}$ rekursif primitif menurut proposisi sebelumnya, dan proyeksi rekursif primitif, $g$ rekursif primitif. Maka $\\mathrm{mult}$ rekursif primitif. ∎\nPeriksa dengan $\\mathrm{mult}(2, 3)$: nilainya naik 0, 2, 4, 6, sama seperti di topik Rekursi Primitif.",
+        "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\qquad \\mathrm{mult}(x_0, y + 1) = \\mathrm{add}\\big(P^3_2(x_0, y, \\mathrm{mult}(x_0, y)), \\; P^3_0(x_0, y, \\mathrm{mult}(x_0, y))\\big)",
+        "formulaCaption": "Perkalian berpangkal pada zero, add, dan dua proyeksi; add sendiri berpangkal pada P¹₀, succ, dan P³₂."
+      },
+      {
+        "id": "sec-double",
+        "badge": "Contoh · Pohon yang Mengganda",
+        "title": "Panel Pohon Hayat Bli Gede",
+        "analogy": "Bli Gede, sepupu Komang, menjalankan mesin ukir di bengkel keluarga. Ia sedang mengerjakan panel pohon hayat pesanan sebuah hotel: di tingkat dasar ada satu pucuk, dan di setiap tingkat berikutnya setiap pucuk bercabang dua. Jadi tingkat satu punya dua pucuk, tingkat dua empat, tingkat tiga delapan. Ia ingin Si Tampak menghitung banyak pucuk untuk sembarang banyak tingkat, supaya mesin ukirnya tahu berapa kali harus menatah. Komang menulis aturannya di papan: tingkat nol satu pucuk, tingkat berikutnya dua kali tingkat sebelumnya. Pak Wira menggeleng pelan. “Dua masalah,” katanya. “Kartumu tak punya kolom tetap. Dan Si Tampak tak kenal angka satu ataupun dua.”",
+        "explanation": "Inilah contoh definisi rekursif primitif yang paling pertama di bab ini:\n$h(0) = 1$\n$h(y + 1) = 2 \\cdot h(y)$.\nDi topik Rekursi Primitif kita melihat bahwa fungsi ini adalah $h(y) = 2^y$.\nFungsi ini tidak bisa langsung dimasukkan ke bentuk yang dituntut definisi rekursi primitif, karena $k = 0$: $h$ hanya punya satu masukan, yaitu masukan rekursi $y$, dan tak punya masukan tetap. Padahal definisi meminta $k \\ge 1$.\nDefinisinya juga memakai konstanta 1 dan 2, padahal fungsi pangkal kita hanya $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi. Tak ada fungsi pangkal yang bernama 1 atau 2.\nNaskah menunjukkan bagaimana kedua masalah diatasi, dan dengan begitu memperlihatkan teknik yang akan terus dipakai: masukan semu dan konstanta yang dirakit.",
+        "formula": "h(0) = 1, \\qquad h(y + 1) = 2 \\cdot h(y) \\qquad (k = 0; \\text{ konstanta } 1, 2)",
+        "formulaCaption": "Definisi yang benar, tetapi belum berbentuk resmi: tak ada masukan tetap, dan ada konstanta.",
+        "image": "/images/fungsi-rekursif-primitif/section-cabang.webp",
+        "imageCaption": "Panel kayu berukir pohon hayat di meja mesin ukir: satu batang di bawah, dan setiap tingkat ke atas setiap pucuk bercabang dua."
+      },
+      {
+        "id": "sec-dummy",
+        "badge": "Teknik · Masukan Semu",
+        "title": "Kolom Wajib yang Tak Pernah Dibaca",
+        "analogy": "Untuk masalah pertama, Komang meminjam akal dari Pekak. Setiap kartu gerak di bengkel ini memang wajib punya kolom ukuran tuan rumah. Maka Komang mengisi kolom tetap dengan tampak Pan Darma, walaupun banyak pucuk pohon hayat sama sekali tak bergantung pada kaki siapa pun. “Kolomnya ada, isinya tak dibaca,” katanya. Pak Wira mengangguk. “Itu disebut masukan semu. Si Tampak senang karena kartunya lengkap, dan hasilnya tidak berubah.”",
+        "explanation": "Untuk mengatasi masalah pertama, kita perkenalkan masukan semu (dalam bahasa Inggris, dummy argument) dan definisikan fungsi $h'$:\n$h'(x_0, 0) = f(x_0) = 1$\n$h'(x_0, y + 1) = g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y)$.\nKini bentuknya pas dengan definisi rekursi primitif untuk $k = 1$. Masukan $x_0$ adalah masukan tetap, tetapi tak ada yang memakainya: $f(x_0)$ selalu 1, dan $g$ hanya memakai nilai sebelumnya. Akibatnya $h'(x_0, y) = 2^y$ untuk setiap $x_0$.\nMengapa trik ini sah? Karena definisi rekursi primitif hanya meminta bentuk, bukan meminta setiap masukan benar-benar dipakai. Fungsi yang mengabaikan sebagian masukannya tetap fungsi yang sah, seperti $\\mathrm{zero}$ yang mengabaikan satu-satunya masukannya.",
+        "formula": "h'(x_0, 0) = f(x_0) = 1, \\qquad h'(x_0, y + 1) = g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y), \\qquad h'(x_0, y) = 2^y",
+        "formulaCaption": "Masukan semu x₀ mengisi kolom tetap yang diwajibkan, tanpa memengaruhi hasil."
+      },
+      {
+        "id": "sec-constants",
+        "badge": "Teknik · Konstanta Rakitan",
+        "title": "Satu Takik dari Bilah Kosong",
+        "analogy": "Untuk masalah kedua, Komang memandangi tiga gerak bawaan cukup lama. Si Tampak tak punya gerak satu. Tapi ia punya gerak kosong dan gerak tambah satu. “Kosongkan dulu, lalu tambah satu,” gumam Komang. Ia menyambung kedua gerak itu, dan apa pun ukuran yang diserahkan, Si Tampak mengangkat bilah bertakik satu. Untuk dua, ia menyambung gerak satu itu dengan tambah satu sekali lagi. “Angka-angka itu bukan bawaan,” kata Pak Wira. “Tapi semuanya bisa dirakit dari bawaan.”",
+        "explanation": "Masalah kedua diatasi dengan komposisi. Fungsi $f(x_0) = 1$ bisa didefinisikan dari $\\mathrm{succ}$ dan $\\mathrm{zero}$ dengan komposisi:\n$f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$.\nDalam bahasa definisi komposisi, peran fungsi luar dimainkan oleh $\\mathrm{succ}$, $k = 1$, dan ada satu fungsi dalam, $\\mathrm{zero}$, yang satu tempat, jadi $n = 1$. Hasilnya fungsi satu tempat yang selalu bernilai 1.\nDengan cara yang sama, fungsi yang selalu bernilai 2 adalah\n$g''(z) = \\mathrm{succ}(f(z)) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(z)))$.\nPola ini berlaku untuk setiap konstanta: fungsi yang selalu bernilai $n$ didapat dengan menyambung $\\mathrm{zero}$ dan $n$ kali $\\mathrm{succ}$. Topik Contoh Fungsi Rekursif Primitif nanti memberinya nama $\\mathrm{const}_n$. Konstanta bukan bahan pangkal, tetapi setiap konstanta punya silsilah yang pendek.",
+        "formula": "f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0)) = 1, \\qquad g''(z) = \\mathrm{succ}(f(z)) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(z))) = 2",
+        "formulaCaption": "Konstanta 1 dan 2 dirakit dari zero dan succ dengan komposisi."
+      },
+      {
+        "id": "sec-chain",
+        "badge": "Teknik · Rantai Komposisi",
+        "title": "Gerak Gandakan dari Bilah-Bilah yang Sudah Jadi",
+        "analogy": "Tinggal gerak langkahnya: dua kali hasil sebelumnya. Komang menyusunnya seperti Bli Gede memasang panel dari bilah-bilah yang sudah diukir. Pertama ia membuat gerak gandakan untuk satu ukuran: serahkan ukuran itu ke gerak kali, dengan tangan pertama diisi gerak dua dan tangan kedua diisi gerak ambil yang pertama dari satu. Lalu, karena kartu ulang-hitung menyerahkan tiga hal, ia menaruh gerak ambil yang ketiga dari tiga di depannya. Kartu itu panjang, penuh panah dan sambungan, tetapi setiap kotaknya berisi gerak yang sudah ada di lemari.",
+        "explanation": "Fungsi langkah kita adalah $g(x_0, y, z) = 2 \\cdot z$. Naskah merakitnya dalam tiga mata rantai.\nFungsi $g$ bisa didefinisikan dengan komposisi dari $g'(z) = 2 \\cdot z$ dan proyeksi:\n$g(x_0, y, z) = g'(P^3_2(x_0, y, z))$,\ndan $g'$ pada gilirannya bisa didefinisikan dengan komposisi sebagai\n$g'(z) = \\mathrm{mult}(g''(z), P^1_0(z))$,\ndan\n$g''(z) = \\mathrm{succ}(f(z))$,\ndengan $f$ seperti di atas: $f(z) = \\mathrm{succ}(\\mathrm{zero}(z))$.\nMari kita periksa setiap mata rantai. Fungsi $g''$ adalah konstanta 2, rekursif primitif seperti yang baru kita lihat. Fungsi $g'$ adalah komposisi $\\mathrm{mult}$, yang dua tempat, dengan dua fungsi satu tempat, $g''$ dan $P^1_0$; hasilnya $g'(z) = \\mathrm{mult}(2, z) = 2 \\cdot z$. Fungsi $g$ adalah komposisi $g'$ dengan $P^3_2$, yang mengubah fungsi satu tempat menjadi fungsi tiga tempat yang hanya membaca masukan ketiganya. Semua bahannya, $\\mathrm{mult}$, $\\mathrm{succ}$, $\\mathrm{zero}$, dan proyeksi, sudah terbukti rekursif primitif.",
+        "formula": "g(x_0, y, z) = g'(P^3_2(x_0, y, z)), \\qquad g'(z) = \\mathrm{mult}(g''(z), P^1_0(z)), \\qquad g''(z) = \\mathrm{succ}(f(z)), \\qquad f(z) = \\mathrm{succ}(\\mathrm{zero}(z))",
+        "formulaCaption": "Fungsi langkah 2 · z dirakit dari mult, konstanta 2, dan dua proyeksi."
+      },
+      {
+        "id": "sec-diagonal",
+        "badge": "Teknik · Membuang Masukan Semu",
+        "title": "Satu Angka untuk Dua Kolom",
+        "analogy": "Sekarang Si Tampak punya gerak pucuk dengan dua kolom: kolom tuan rumah dan kolom tingkat. Bli Gede tak mau repot. “Aku cuma mau mengetik banyak tingkat,” katanya. Komang membuat satu sambungan terakhir: angka yang diketik Bli Gede diserahkan ke dua gerak ambil yang pertama dari satu, dan hasil keduanya masuk ke kolom tuan rumah dan kolom tingkat. Bli Gede mengetik tiga. Si Tampak berputar empat kali dan mengangkat bilah delapan takik. “Delapan pucuk di tingkat tiga,” kata Bli Gede sambil menghitung ukiran di panelnya. “Pas.”",
+        "explanation": "Sekarang setelah kita punya $h'$, kita bisa memakai komposisi lagi untuk mendapat\n$h(y) = h'(P^1_0(y), P^1_0(y))$.\nDi sini peran fungsi luar dimainkan oleh $h'$, yang dua tempat, dan kedua fungsi dalamnya adalah $P^1_0$, fungsi identitas satu tempat. Hasilnya fungsi satu tempat: masukan $y$ diumpankan ke kedua tempat $h'$. Karena $h'$ tidak peduli pada tempat pertamanya, $h(y) = h'(y, y) = 2^y$, persis fungsi yang kita inginkan.\nIni menunjukkan bahwa $h$ bisa didefinisikan dari fungsi pangkal dengan barisan komposisi dan rekursi primitif. Jadi $h$ rekursif primitif.\nPerhatikan pola yang lebih umum. Untuk merekursi fungsi satu tempat, kita menambah masukan semu, merekursi dengan $k = 1$, lalu membuang masukan semu dengan menyalin masukan yang sama ke kedua tempat. Teknik ini dipakai lagi setiap kali kita butuh fungsi satu tempat yang didefinisikan dengan rekursi.",
+        "formula": "h(y) = h'(P^1_0(y), P^1_0(y)) = h'(y, y) = 2^y, \\qquad h(3) = 8",
+        "formulaCaption": "Proyeksi menyalin y ke kedua tempat h′; masukan semu tak mengubah apa pun."
+      },
+      {
+        "id": "sec-stage-example",
+        "badge": "Pengayaan · Menghitung Lantai",
+        "title": "Gerak Pucuk di Lantai Delapan",
+        "analogy": "Sebelum pulang, Pak Wira meminta Komang menaruh kartu-kartu barunya di rak tahap. Komang naik turun tangga bambu sambil menghitung. Gerak satu di lantai satu, gerak dua di lantai dua. Gerak tambah di lantai dua, sebab ia butuh gerak ambil-lalu-tambah-satu dari lantai satu. Gerak kali di lantai empat. Gerak gandakan di lantai lima, gerak langkah pucuk di lantai enam, gerak pucuk dua kolom di lantai tujuh, dan gerak pucuk yang dipakai Bli Gede di lantai delapan. Dari puncak tangga ia memandang ke bawah, ke tiga kartu tua di lantai dasar. “Delapan lantai,” katanya, “dan semuanya berpangkal di tiga kartu itu.”",
+        "explanation": "Pengayaan di luar naskah: menempatkan fungsi-fungsi contoh di tahapnya, mengikuti susunan naskah langkah demi langkah dan memakai pengamatan bahwa setiap tahap memuat tahap sebelumnya.\nDi tahap 0 ada $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi.\nDi tahap 1: $\\mathrm{succ}(P^3_2)$ dan $f = \\mathrm{succ}(\\mathrm{zero})$, masing-masing satu komposisi dari tahap 0.\nDi tahap 2: $\\mathrm{add}$, rekursi primitif dari $P^1_0$ dan $\\mathrm{succ}(P^3_2)$; juga $g'' = \\mathrm{succ}(f)$.\nDi tahap 3: fungsi langkah perkalian $\\mathrm{add}(P^3_2, P^3_0)$.\nDi tahap 4: $\\mathrm{mult}$, rekursi primitif dari $\\mathrm{zero}$ dan fungsi langkah tadi.\nDi tahap 5: $g' = \\mathrm{mult}(g'', P^1_0)$. Di tahap 6: $g = g'(P^3_2)$. Di tahap 7: $h'$, rekursi primitif dari $f$ dan $g$. Di tahap 8: $h = h'(P^1_0, P^1_0)$.\nAngka-angka ini milik susunan ini saja. Susunan lain untuk fungsi yang sama bisa lebih pendek, dan sebuah fungsi muncul di tahap terendah mana pun yang bisa dicapainya. Yang pasti: setiap fungsi rekursif primitif muncul di suatu tahap berhingga.",
+        "formula": "S_1 \\ni \\mathrm{succ}(P^3_2), f; \\;\\; S_2 \\ni \\mathrm{add}, g''; \\;\\; S_3 \\ni \\mathrm{add}(P^3_2, P^3_0); \\;\\; S_4 \\ni \\mathrm{mult}; \\;\\; S_5 \\ni g'; \\;\\; S_6 \\ni g; \\;\\; S_7 \\ni h'; \\;\\; S_8 \\ni h",
+        "formulaCaption": "Susunan naskah untuk 2 pangkat y menempatkan h di tahap 8."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Pengayaan · Membuktikan lewat Silsilah",
+        "title": "Gerak yang Tak Pernah Macet",
+        "analogy": "Komang bertanya kepada Pak Wira apakah ada gerak di lemari yang bisa membuat Si Tampak macet, berputar terus tanpa pernah mengangkat bilah. Pak Wira tidak membuka lemari. Ia hanya menunjuk tiga kartu di lantai dasar dan dua aturan di pintu. “Tiga gerak bawaan tak pernah macet. Sambungan dari gerak yang tak pernah macet tak pernah macet. Ulang-hitung dari gerak yang tak pernah macet juga tidak, karena penghitungnya naik dari nol dan berhenti di angka yang diminta. Jadi tak ada gerak di lemari ini yang bisa macet.” Komang terdiam. Pak Wira tak perlu memeriksa satu laci pun.",
+        "explanation": "Pengayaan di luar naskah.\nKarena himpunan fungsi rekursif primitif didefinisikan secara induktif, ada cara yang kuat untuk membuktikan sesuatu tentang semua anggotanya sekaligus. Bila sebuah sifat dimiliki oleh semua fungsi pangkal, dan sifat itu terbawa oleh komposisi dan oleh rekursi primitif, maka sifat itu dimiliki oleh semua fungsi rekursif primitif. Alasannya: sifat itu berlaku di $S_0$, dan bila berlaku di $S_i$ maka berlaku di $S_{i+1}$; dengan induksi atas $i$, ia berlaku di setiap $S_i$, jadi di seluruh $S$. Cara ini disebut induksi atas pembentukan.\nContoh pertama: setiap fungsi rekursif primitif punya nilai di setiap masukan. Fungsi pangkal jelas begitu. Komposisi fungsi-fungsi yang selalu bernilai juga selalu bernilai. Dan rekursi primitif menentukan $h(\\vec x, 0)$, lalu $h(\\vec x, 1)$, lalu $h(\\vec x, 2)$, dan seterusnya sampai $y$ mana pun. Itulah sebabnya naskah boleh menyebut fungsi-fungsi ini fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$.\nContoh kedua menunggu di topik sesudah berikutnya: setiap fungsi rekursif primitif dapat dihitung, sebab fungsi pangkal dapat dihitung dan kedua cara pembentukan menjaga keterhitungan.",
+        "formula": "\\Phi(S_0) \\;\\land\\; \\big(\\Phi(S_i) \\Rightarrow \\Phi(S_{i+1})\\big) \\;\\Longrightarrow\\; \\Phi \\text{ berlaku untuk semua fungsi rekursif primitif}",
+        "formulaCaption": "Periksa bahan pangkal dan dua cara pembentukan; seluruh keluarga ikut terperiksa."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Kartu untuk Dikerjakan di Rumah",
+        "analogy": "Pak Wira memberi Komang tiga kartu kosong untuk dibawa pulang. Kartu pertama untuk gerak lipat dua: setiap ukuran digandakan, misalnya lebar tiang yang harus dua kali musti. Kartu kedua untuk gerak tiga: apa pun ukurannya, hasilnya tiga takik, seperti tiga undakan tangga bale. Kartu ketiga untuk gerak tukar: dua ukuran yang diserahkan dibaca dalam urutan terbalik sebelum diolah gerak lain. “Tulis silsilahnya,” pesan Pak Wira, “dan tandai di lantai berapa masing-masing kartu kau simpan.”",
+        "explanation": "Latihan di luar naskah. Jawaban ada di bawah setiap soal, tetapi cobalah dulu sendiri.\nSoal 1. Tunjukkan bahwa $d(x) = x + x$ rekursif primitif. Jawaban: $d(x) = \\mathrm{add}(P^1_0(x), P^1_0(x))$, komposisi $\\mathrm{add}$ dengan dua salinan $P^1_0$. Karena $\\mathrm{add}$ ada di tahap 2, $d$ ada di tahap 3 menurut susunan ini.\nSoal 2. Tunjukkan bahwa fungsi konstan $c(x) = 3$ rekursif primitif, dan tentukan tahapnya. Jawaban: $c(x) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(x))))$. Setiap $\\mathrm{succ}$ menambah satu komposisi, jadi $\\mathrm{succ}(\\mathrm{zero})$ di tahap 1, berikutnya di tahap 2, dan $c$ di tahap 3.\nSoal 3. Misalkan $f(y_0, y_1)$ rekursif primitif. Tunjukkan bahwa $h(x_0, x_1) = f(x_1, x_0)$ juga. Jawaban: $h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$, seperti di topik Komposisi.\nSoal 4. Mengapa definisi $e(y) = y + 1$ untuk $y$ genap dan $e(y) = y$ untuk $y$ ganjil belum membuktikan apa-apa tentang sifat rekursif primitif $e$? Jawaban: karena definisi berkasus bukan salah satu dari dua cara pembentukan. Untuk menunjukkan bahwa $e$ rekursif primitif, kita perlu silsilah, misalnya lewat rekursi primitif. Topik-topik berikutnya menyiapkan alat untuk definisi berkasus semacam ini.",
+        "formula": "d(x) = \\mathrm{add}(P^1_0(x), P^1_0(x)), \\qquad c(x) = \\mathrm{succ}^3(\\mathrm{zero}(x)), \\qquad h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))",
+        "formulaCaption": "Penggandaan, konstanta, dan penukaran urutan: semuanya cukup dengan komposisi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Silsilah yang Ingin Ditulis",
+        "analogy": "Malam itu, di bale daja, Pekak membentangkan gegulak Pan Darma di atas tikar. Setiap takik di bilah itu bisa ia jelaskan: ini depa, ini depa ditambah tiga musti, ini tinggi tiang dari sekian hasta. Komang meletakkan kartu-kartu kayu dari bengkel di sebelahnya. Gerak tambah, gerak kali, gerak pucuk, masing-masing dengan silsilah yang berpangkal di tiga gerak bawaan. “Pekak menulis asal-usul ukuran di bambu,” katanya. “Aku ingin menulis asal-usul setiap gerak dalam satu baris saja, supaya bisa dibaca orang lain tanpa melihat lemari.” Pekak tersenyum. “Kalau begitu, kau butuh aksara sendiri.”",
+        "explanation": "Topik ini meletakkan definisi utama bab Fungsi Rekursif. Ringkasnya:\nFungsi pangkalnya $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan semua proyeksi $P^n_i$. Dua cara pembentukannya komposisi dan rekursi primitif, dengan pencocokan banyak tempat yang ketat. Himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap kedua cara itu, atau sama saja, gabungan tahap-tahap $S_0, S_1, S_2, \\dots$. Penjumlahan dan perkalian rekursif primitif, dan begitu pula $2^y$, setelah kita memakai masukan semu dan merakit konstanta dari $\\mathrm{zero}$ dan $\\mathrm{succ}$.\nKeinginan Komang adalah arah topik berikutnya, Notasi Fungsi Rekursif Primitif. Karena definisinya induktif dan tepat, setiap fungsi rekursif primitif bisa diberi catatan resmi yang memuat seluruh silsilahnya, misalnya\n$\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$.\nCatatan-catatan seperti itu kelak bisa didaftar satu per satu, dan pendaftaran itulah yang membuka jalan ke fungsi-fungsi yang ternyata dapat dihitung tetapi tidak rekursif primitif.",
+        "formula": "\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\; \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+        "formulaCaption": "Silsilah penjumlahan dalam satu baris: bahan topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Silsilah di Bilah Gegulak",
+    "subtitle": "Sebuah cerpen tentang seorang undagi yang mengukur bale dari tubuh pemiliknya, lengan kayu yang hanya tahu tiga gerak, panel pohon hayat yang pucuknya terus mengganda, dan seorang siswi SMK yang belajar menelusuri asal-usul setiap gerak, di Desa Mas, Gianyar",
+    "setting": "Desa Mas, di selatan Ubud, Gianyar, Bali, pada masa kini yang sedikit melangkah ke depan: pekarangan keluarga berpagar bata merah dengan angkul-angkul berukir, bale-bale beratap genteng, bengkel ukir kayu terbuka di sepanjang jalan dengan mesin ukir CNC di antara pahat-pahat tangan, canang sari di ambang pintu, bunyi rindik dari kafe di ujung jalan, dan di ujung banjar sebuah Bengkel Rekursif milik bersama, beratap ijuk dan berpanel surya, tempat lengan-lengan kayu nangka berengsel pasak bekerja di atas meja panjang di bawah rak bambu bertingkat",
+    "backgroundImage": "/images/fungsi-rekursif-primitif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pagi itu Pekak Made Sarna mengukur tubuh Pan Darma di pekarangan. Pan Darma akan membangun bale sakenem, bale bertiang enam, di sisi timur rumahnya, dan menurut aturan yang dipegang para undagi Bali, ukuran bale itu harus diturunkan dari tubuhnya sendiri. Pekak merentangkan kedua lengan Pan Darma untuk mengambil depa, menekuk sikunya untuk mengambil hasta, meminta tangannya mengepal dengan ibu jari tegak untuk mengambil musti, lalu menempelkan telapak kakinya ke tanah untuk mengambil tampak. Setiap ukuran ia guratkan sebagai takik di sebilah bambu yang disebut gegulak. Komang, cucunya yang duduk di kelas sebelas SMK jurusan desain pemodelan bangunan, memotret takik-takik itu satu per satu. “Kenapa harus dari tubuh Pan Darma, Pekak?” tanyanya. Pekak menjawab tanpa menoleh. “Supaya rumah itu cocok dengan orang yang tinggal di dalamnya. Semua ukuran bale nanti berpangkal di sini, di bilah ini.”",
+      "Sore harinya Komang bersepeda ke ujung banjar, ke Bengkel Rekursif. Bengkel itu dibangun koperasi banjar beberapa tahun lalu, sebuah bangunan panjang beratap ijuk yang di sisi selatannya berderet panel surya. Di dalamnya, di atas meja kayu yang panjang, lengan-lengan kayu nangka berengsel pasak bekerja dengan tenang, sebagian membantu bengkel-bengkel ukir di desa, sebagian membantu para undagi menghitung. Lengan yang paling tua bernama Si Tampak. Di pergelangannya terpahat tiga gerak bawaan, dan di sebelahnya menyala sebuah lampu minyak kecil yang hanya padam bila Si Tampak menolak sebuah kartu. Pak Wira, penjaga bengkel, sedang meminyaki engsel-engselnya. “Kau mau belajar memberi gerak baru kepada Si Tampak?” tanyanya. Komang mengangguk.",
+      "Pak Wira menunjuk papan berukir di pintu. Dua aturan tertulis di sana, dan Komang sebenarnya sudah tahu keduanya dari pelajaran sekolah. Gerak baru boleh dibuat dengan menyambung: beberapa lengan kecil membaca ukuran yang sama, lalu hasil mereka diserahkan kepada satu lengan penutup. Gerak baru juga boleh dibuat dengan mengulang-hitung: tentukan hasil awal, lalu tentukan cara mendapat hasil berikutnya dari hasil sebelumnya. Pak Wira mengeluarkan sebuah kartu kayu kosong. Kartu ulang-hitung, katanya, selalu punya kolom ukuran tetap, satu kolom penghitung yang naik dari nol, dan satu kolom hasil sebelumnya. Kolom tetapnya paling sedikit satu. “Salin kedua aturan itu dengan tepat,” katanya, “sebab mulai hari ini hanya dua aturan itulah yang boleh kau pakai.”",
+      "Di belakang Si Tampak berdiri lemari gerak, lemari jati berlaci-laci tempat kartu-kartu gerak yang sudah sah disimpan. Di pintunya terukir lima syarat. Kartu kosong boleh masuk, kartu tambah satu boleh masuk, setiap kartu ambil boleh masuk. Kartu sambung boleh masuk bila semua lengan yang disambungnya sudah ada di lemari. Kartu ulang-hitung boleh masuk bila gerak awal dan gerak langkahnya sudah ada di lemari. “Bagaimana dengan gerak yang tidak memenuhi syarat-syarat ini, Pak?” tanya Komang. “Gerak yang bagus, misalnya, yang dibawa orang dari kota?” Pak Wira menutup pintu lemari pelan-pelan. “Tidak masuk. Di lemari ini hanya ada gerak yang silsilahnya bisa ditelusuri sampai ke tiga gerak bawaan. Tidak lebih, tidak kurang.”",
+      "Malamnya, di bale daja, Komang bercerita kepada Pekak tentang lemari itu. Pekak sedang mengasah pahat, dan ia tertawa kecil. “Sama dengan gegulak,” katanya. Ia bercerita tentang seorang tukang dari kota yang dulu datang membawa ukuran dari bale orang lain, ukuran yang rapi dan bagus. Pekak tidak memakainya. “Bukan karena salah,” katanya, “tapi karena tak punya asal-usul di tubuh pemilik rumah. Panjang bale sekian tampak, ditambah sedikit pengurip supaya ukurannya hidup. Tinggi tiang sekian hasta, ditambah sekian musti. Setiap takik di bilah ini bisa kuterangkan dari mana datangnya. Ukuran yang tak bisa kuterangkan, tidak kupakai.” Komang menatap bilah bambu di pangkuan kakeknya. Takik-takiknya kecil dan rapat, dan setiap takik punya silsilah.",
+      "Esoknya Komang membuat gerak pertamanya: gerak tambah. Pekak sering membutuhkannya, sebab panjang dinding sering ditentukan sebagai sekian tampak ditambah sekian tampak lagi. Komang menulis kartu ulang-hitung. Kolom tetap berisi banyak tampak pertama. Penghitung berisi banyak tampak tambahan. Gerak awal: bila penghitung nol, hasilnya ukuran di kolom tetap, dan untuk itu ia memakai gerak ambil yang pertama dari satu. Gerak langkah: hasil sebelumnya ditambah satu takik. Ia menyelipkan kartu ke pergelangan Si Tampak, dan lampu minyak kecil itu padam. Pak Wira tersenyum. “Lengan tambah satu hanya punya satu tangan, Komang. Kartumu menyerahkan tiga hal sekaligus kepadanya: ukuran tetap, penghitung, dan hasil sebelumnya.” Komang berpikir sebentar, lalu menulis ulang gerak langkah sebagai sambungan: ambil yang ketiga dari tiga, lalu tambah satu. Lampu menyala. Ia meletakkan bilah dua takik dan memutar penghitung ke tiga. Si Tampak berputar empat kali: dua, tiga, empat, lima. Pekak, yang menonton dari pintu, bergumam, “Lama sekali untuk dua ditambah tiga.” “Lama, Pekak,” jawab Pak Wira, “tapi setiap langkahnya bisa dirunut.”",
+      "Gerak berikutnya adalah gerak kali, untuk menghitung ubin lantai bale sakenem: sekian baris, sekian ubin setiap baris. Kali ini Pak Wira tak mau membantu. Komang membawa kartu kosong ke teras rumahnya dan menulis di samping canang sari yang baru dihaturkan ibunya. Gerak awal: bila banyak baris nol, ubinnya nol, apa pun banyak ubin per baris. Itu gerak kosong, bawaan, tak perlu dibuat. Gerak langkah: hasil sebelumnya ditambah banyak ubin per baris. Untuk itu ia memakai gerak tambah yang kemarin sudah masuk lemari, dan dua tangannya ia isi dengan dua gerak ambil: yang ketiga dari tiga untuk hasil sebelumnya, yang pertama dari tiga untuk banyak ubin per baris. Sore harinya lampu Si Tampak tetap menyala, dan bilah hasilnya cocok dengan hitungan Pekak di kertas.",
+      "Hari ketiga, Bli Gede, sepupu Komang yang menjalankan mesin ukir CNC di bengkel keluarga, datang ke Bengkel Rekursif membawa gambar panel pesanan sebuah hotel di Ubud: pohon hayat yang tumbuh dari satu pucuk di tingkat dasar, dan di setiap tingkat berikutnya setiap pucuk bercabang dua. Ia butuh banyak pucuk untuk sembarang banyak tingkat, supaya mesin ukirnya tahu berapa kali harus menatah. Komang menulis aturannya di papan tulis: tingkat nol, satu pucuk; tingkat berikutnya, dua kali tingkat sebelumnya. Pak Wira membaca dan menggeleng. “Ada dua masalah. Kartu ulang-hitungmu tak punya kolom tetap; yang ada hanya banyak tingkat. Dan Si Tampak tak kenal angka satu ataupun dua.”",
+      "Untuk masalah pertama, Komang meminjam akal Pekak. Kalau kartu wajib punya kolom ukuran tuan rumah, biarlah kolom itu ada. Ia mengisinya dengan tampak Pan Darma, walaupun banyak pucuk pohon hayat sama sekali tak bergantung pada kaki siapa pun. “Kolomnya ada, isinya tak dibaca,” katanya sambil tertawa. Pak Wira ikut tertawa. “Itu namanya masukan semu. Si Tampak senang karena kartunya lengkap, dan hasilnya tidak berubah sedikit pun.”",
+      "Untuk masalah kedua, Komang memandangi tiga gerak bawaan di pergelangan Si Tampak cukup lama. Tak ada gerak satu. Tapi ada gerak kosong dan gerak tambah satu. Ia menyambung keduanya: kosongkan dulu, lalu tambah satu. Apa pun ukuran yang diserahkan, Si Tampak kini mengangkat bilah bertakik satu. Untuk dua, ia menyambung gerak satu itu dengan tambah satu sekali lagi. “Angka bukan bawaan,” kata Pak Wira, “tapi setiap angka bisa dirakit dari bawaan, dan silsilahnya pendek.”",
+      "Gerak langkahnya, dua kali hasil sebelumnya, ia rakit seperti Bli Gede memasang panel dari bilah-bilah yang sudah diukir. Mula-mula gerak gandakan untuk satu ukuran: serahkan ukuran itu ke gerak kali, dengan tangan pertamanya diisi gerak dua dan tangan keduanya diisi gerak ambil yang pertama dari satu. Lalu, karena kartu ulang-hitung menyerahkan tiga hal, ia menaruh gerak ambil yang ketiga dari tiga di depannya. Kartunya kini penuh panah dan sambungan, tetapi setiap kotaknya berisi gerak yang sudah ada di lemari. Ia memasang kartu ulang-hitung lengkap: gerak awal satu, gerak langkah gandakan, kolom tetap berisi tampak Pan Darma yang tak pernah dibaca.",
+      "Bli Gede belum puas. “Aku tak mau mengisi tampak orang setiap kali memesan,” katanya. “Aku cuma mau mengetik banyak tingkat.” Komang membuat satu sambungan terakhir: angka yang diketik Bli Gede diserahkan ke dua gerak ambil yang pertama dari satu, dan hasil keduanya masuk ke kolom tetap dan ke kolom penghitung sekaligus. Bli Gede mengetik tiga. Si Tampak berputar empat kali, satu, dua, empat, delapan, lalu mengangkat bilah delapan takik. Bli Gede menghitung pucuk di tingkat ketiga gambar panelnya dengan ujung pensil. “Delapan,” katanya. “Pas.” Lalu ia mengetik sepuluh, dan Si Tampak berputar lama sekali, dan tak seorang pun di bengkel itu yang ragu bahwa ia akan berhenti.",
+      "Sebelum pulang, Pak Wira meminta Komang menaruh semua kartu barunya di rak tahap, rak bambu petung bertingkat di sudut bengkel. Lantai dasar hanya berisi tiga kartu tua: kosong, tambah satu, dan sederet kartu ambil. Setiap kartu lain harus disimpan satu lantai di atas bahan-bahannya. Komang naik turun tangga bambu sambil menghitung. Ia sempat bingung ketika gerak gandakan butuh gerak dua dari lantai dua dan gerak kali dari lantai empat. “Salin saja gerak dua ke lantai empat,” kata Pak Wira dari bawah. “Sambungkan ia dengan gerak ambil yang pertama dari satu. Hasilnya sama persis, tapi kartunya naik satu lantai. Ulangi sampai ia sejajar.” Akhirnya gerak pucuk Bli Gede tersimpan di lantai delapan. Dari puncak tangga, Komang memandang ke bawah, ke tiga kartu tua di lantai dasar. Delapan lantai, pikirnya, dan semuanya berpangkal di sana.",
+      "“Pak,” tanya Komang sambil menuruni tangga, “adakah gerak di lemari yang bisa membuat Si Tampak macet? Berputar terus, tak pernah mengangkat bilah?” Pak Wira tidak membuka lemari. Ia hanya menunjuk tiga kartu di lantai dasar, lalu dua aturan di pintu. “Tiga gerak bawaan tak pernah macet. Sambungan dari gerak yang tak pernah macet tak pernah macet. Ulang-hitung dari gerak yang tak pernah macet juga tidak, sebab penghitungnya naik dari nol dan berhenti tepat di angka yang diminta. Jadi tak ada satu gerak pun di lemari ini yang bisa macet.” Komang terdiam lama. Pak Wira tak perlu memeriksa satu laci pun, karena setiap laci berisi gerak yang silsilahnya berpangkal di lantai dasar.",
+      "Malam itu, di bale daja, Pekak membentangkan gegulak Pan Darma di atas tikar pandan. Ia menerangkan setiap takik: ini depa, ini depa ditambah tiga musti, ini tinggi tiang dari sekian hasta. Komang meletakkan kartu-kartu kayunya di sebelah bilah itu: gerak tambah, gerak kali, gerak pucuk, masing-masing dengan silsilah yang berpangkal di tiga gerak bawaan. “Pekak menulis asal-usul ukuran di bambu,” katanya. “Aku ingin menulis asal-usul setiap gerak dalam satu baris saja, supaya orang lain bisa membacanya tanpa melihat lemari.” Pekak tersenyum dan meletakkan pahatnya. “Kalau begitu, kau butuh aksara sendiri.” Di luar, di bengkel keluarga, panel pohon hayat Bli Gede bersandar di dinding, dan dalam cahaya bulan cabang-cabangnya seolah terus mengganda, menembus atap, naik ke laut bintang, tanpa satu cabang pun yang tak punya pangkal."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/fungsi-rekursif-primitif/cerpen-intermezzo-1.webp",
+        "caption": "Pekak Made Sarna di bale daja, mengasah pahat dengan gegulak Pan Darma di pangkuannya, sementara Komang mendengarkan dalam cahaya lampu meja.",
+        "quote": "Ukuran yang tak bisa kuterangkan, tidak kupakai."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/fungsi-rekursif-primitif/cerpen-intermezzo-2.webp",
+        "caption": "Bli Gede menghitung pucuk pohon hayat di gambar panelnya dengan ujung pensil, sementara lengan kayu Si Tampak mengangkat bilah bertakik delapan.",
+        "quote": "Aku cuma mau mengetik banyak tingkat."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tiga gerak bawaan di pergelangan Si Tampak: kosong, tambah satu, ambil",
+        "texConcept": "Fungsi pangkal: nol, penerus, dan proyeksi",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+        "explanation": "Tiga jenis fungsi yang rekursif primitif tanpa perlu dibuat dari apa pun."
+      },
+      {
+        "storyElement": "Gerak ambil yang sekeluarga: pertama dari satu, ketiga dari tiga, dan seterusnya",
+        "texConcept": "Proyeksi untuk setiap n dan i < n",
+        "formula": "P^1_0, \\; P^3_2, \\; P^3_0, \\; \\dots",
+        "explanation": "Proyeksi bukan satu fungsi, melainkan satu fungsi untuk setiap pasangan n dan i < n."
+      },
+      {
+        "storyElement": "Aturan menyambung: lengan-lengan kecil membaca ukuran yang sama, lalu lengan penutup",
+        "texConcept": "Komposisi",
+        "formula": "h(\\vec x) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))",
+        "explanation": "Semua g_i n-tempat, dan banyaknya sama dengan banyak tempat f."
+      },
+      {
+        "storyElement": "Kartu ulang-hitung dengan kolom tetap, penghitung, dan hasil sebelumnya; kolom tetap paling sedikit satu",
+        "texConcept": "Rekursi primitif dari f dan g, dengan k ≥ 1",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\quad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "explanation": "f k-tempat, g (k+2)-tempat, h (k+1)-tempat."
+      },
+      {
+        "storyElement": "Lima syarat di pintu lemari gerak",
+        "texConcept": "Definisi induktif fungsi rekursif primitif",
+        "explanation": "Tiga klausa fungsi pangkal dan dua klausa pembentukan."
+      },
+      {
+        "storyElement": "Gerak bagus dari kota yang tetap tidak masuk lemari",
+        "texConcept": "Himpunan terkecil",
+        "explanation": "Hanya fungsi yang punya silsilah sampai ke fungsi pangkal yang termasuk."
+      },
+      {
+        "storyElement": "Pekak menolak ukuran dari bale orang lain",
+        "texConcept": "Terkecil dan tertutup",
+        "explanation": "Setiap ukuran sah harus berpangkal di tubuh pemilik, seperti setiap fungsi rekursif primitif berpangkal di fungsi pangkal."
+      },
+      {
+        "storyElement": "Lampu Si Tampak padam ketika tambah satu dipasang langsung di gerak langkah",
+        "texConcept": "Banyak tempat harus cocok",
+        "formula": "g \\colon \\mathbb{N}^3 \\to \\mathbb{N} \\neq \\mathrm{succ} \\colon \\mathbb{N} \\to \\mathbb{N}",
+        "explanation": "Fungsi langkah add harus tiga tempat, sedangkan succ satu tempat."
+      },
+      {
+        "storyElement": "Ambil yang ketiga dari tiga, lalu tambah satu",
+        "texConcept": "Fungsi langkah add didefinisikan secara resmi",
+        "formula": "g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))",
+        "explanation": "Komposisi succ dengan P³₂, jadi rekursif primitif; maka add rekursif primitif."
+      },
+      {
+        "storyElement": "Dua takik ditambah tiga: Si Tampak berputar empat kali, dua, tiga, empat, lima",
+        "texConcept": "Menjalankan add(2, 3)",
+        "formula": "\\mathrm{add}(2, 0) = 2, \\; \\dots, \\; \\mathrm{add}(2, 3) = 5",
+        "explanation": "Contoh tambahan di luar naskah."
+      },
+      {
+        "storyElement": "Gerak kali untuk ubin bale sakenem: awal kosong, langkah tambah dengan dua gerak ambil",
+        "texConcept": "Jawaban latihan: mult rekursif primitif",
+        "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\quad g(x_0, y, z) = \\mathrm{add}(P^3_2, P^3_0)",
+        "explanation": "Proposisi naskah yang buktinya dijadikan latihan."
+      },
+      {
+        "storyElement": "Panel pohon hayat: satu pucuk, lalu setiap tingkat dua kali lipat",
+        "texConcept": "Contoh naskah h(0) = 1, h(y + 1) = 2 · h(y)",
+        "formula": "h(y) = 2^y",
+        "explanation": "Belum pas dengan bentuk resmi: k = 0 dan ada konstanta 1 dan 2."
+      },
+      {
+        "storyElement": "Kolom tuan rumah diisi tampak Pan Darma, tetapi tak pernah dibaca",
+        "texConcept": "Masukan semu",
+        "formula": "h'(x_0, y) = 2^y",
+        "explanation": "Menambah masukan tetap yang tak dipakai agar k = 1."
+      },
+      {
+        "storyElement": "Kosongkan dulu, lalu tambah satu",
+        "texConcept": "Konstanta dari zero dan succ",
+        "formula": "f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0)) = 1",
+        "explanation": "Konstanta 2 didapat dengan menambah succ sekali lagi."
+      },
+      {
+        "storyElement": "Gerak gandakan: gerak kali dengan gerak dua dan gerak ambil, didahului ambil yang ketiga dari tiga",
+        "texConcept": "Rantai g, g′, g″",
+        "formula": "g = g'(P^3_2), \\quad g' = \\mathrm{mult}(g'', P^1_0), \\quad g'' = \\mathrm{succ}(f)",
+        "explanation": "Fungsi langkah 2 · z dirakit dengan tiga komposisi."
+      },
+      {
+        "storyElement": "Angka yang diketik Bli Gede masuk ke dua kolom sekaligus",
+        "texConcept": "Membuang masukan semu",
+        "formula": "h(y) = h'(P^1_0(y), P^1_0(y))",
+        "explanation": "Komposisi terakhir mengembalikan h satu tempat."
+      },
+      {
+        "storyElement": "Rak bambu bertingkat; gerak pucuk di lantai delapan",
+        "texConcept": "Tahap S₀, S₁, …; pengayaan: h di S₈",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i",
+        "explanation": "Setiap fungsi rekursif primitif muncul di suatu tahap berhingga."
+      },
+      {
+        "storyElement": "Menyalin gerak dua ke lantai atas dengan menyambungnya pada gerak ambil",
+        "texConcept": "Pengayaan: S_i ⊆ S_{i+1}",
+        "formula": "f(P^n_0, \\dots, P^n_{n-1}) = f",
+        "explanation": "Komposisi dengan proyeksi menaikkan tahap tanpa mengubah fungsi."
+      },
+      {
+        "storyElement": "Pak Wira menjamin tak ada gerak yang macet tanpa membuka satu laci pun",
+        "texConcept": "Pengayaan: induksi atas pembentukan",
+        "explanation": "Sifat yang berlaku untuk fungsi pangkal dan terbawa oleh kedua cara pembentukan berlaku untuk semua fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "Keinginan Komang menulis silsilah dalam satu baris",
+        "texConcept": "Topik berikutnya: notasi Comp dan Rec",
+        "formula": "\\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]",
+        "explanation": "Setiap fungsi rekursif primitif bisa diberi catatan resmi yang memuat seluruh silsilahnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kumbi dan Tiga Jurus Nenek Tokek",
+    "subtitle": "Dongeng ceria tentang seekor kumbang kayu kecil di sebuah bengkel ukir di Desa Mas, seekor tokek tua yang hanya mengajarkan tiga jurus, dan sarang bertingkat yang dibangun dari jurus-jurus itu saja",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Dengan sedikit jurus yang sederhana, dan dua cara untuk menggabungkannya, kita bisa membuat banyak sekali hal baru. Dan setiap hal baru itu selalu bisa ditelusuri kembali ke jurus-jurus pertama.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tiga Jurus Nenek Tokek",
+        "text": "Di sebuah bengkel ukir di Desa Mas, tinggallah Si Kumbi, kumbang kayu kecil berwarna biru kehitaman. Kumbi ingin membangun sarang di balok kayu nangka. Nenek Tokek, yang tinggal di balik atap, turun pelan-pelan. “Kumbi, aku akan mengajarimu tiga jurus saja,” katanya. “Jurus Mulai: mulai dari lubang kosong. Jurus Tambah: gali satu ruang lagi. Jurus Pilih: dari beberapa serpih kayu, pilih satu.”",
+        "image": "/images/fungsi-rekursif-primitif/fabel-1.webp",
+        "parentTip": "Tiga jurus ini seperti tiga fungsi pangkal: mulai dari nol, tambah satu, dan pilih satu dari beberapa. Tanyakan kepada anak: jurus mana yang paling mudah?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Jurus Tambah Berulang-Ulang",
+        "text": "Kumbi sudah punya dua ruang. Ia ingin tiga ruang lagi. “Tak ada jurus tambah tiga,” kata Nenek Tokek. “Tapi kau bisa mengulang jurus Tambah.” Kumbi menggali satu ruang. Tiga. Satu lagi. Empat. Satu lagi. Lima! “Aku menghitung sambil menggali,” kata Kumbi bangga. “Tiga kali tambah satu!”",
+        "image": "/images/fungsi-rekursif-primitif/fabel-2.webp",
+        "parentTip": "Mengulang jurus tambah satu sebanyak yang diperlukan adalah cara membuat penjumlahan. Hitunglah bersama anak: dua, lalu tambah satu tiga kali."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jurus Sambung",
+        "text": "Esoknya Kumbi ingin jurus baru: Satu Ruang dari Kosong. Nenek Tokek tersenyum. “Sambung saja jurus Mulai dengan jurus Tambah.” Kumbi mulai dari lubang kosong, lalu menggali satu ruang. Hore! Lalu ia menyambung lagi dengan jurus Tambah. Sekarang ia punya jurus Dua Ruang. “Jurus baru dari jurus lama,” cicit Kumbi.",
+        "image": "/images/fungsi-rekursif-primitif/fabel-3.webp",
+        "parentTip": "Menyambung jurus satu dengan jurus lain disebut komposisi. Angka satu dan dua tidak diberikan begitu saja, tetapi dibuat dari mulai kosong dan tambah satu."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Sarang Bertingkat",
+        "text": "Kumbi ingin sarang bertingkat. Di tingkat bawah ada satu ruang. Di setiap tingkat berikutnya, ruangnya dua kali lebih banyak. Satu, dua, empat, delapan! Kumbi memakai jurus Dua Ruang, jurus Sambung, dan jurus Ulang. Tok-tok-tok, ia menggali tingkat demi tingkat. Nenek Tokek mengangguk-angguk. “Tak ada jurus baru dariku,” katanya. “Semua itu jurusmu sendiri.”",
+        "image": "/images/fungsi-rekursif-primitif/fabel-4.webp",
+        "parentTip": "Sarang yang ruangnya selalu dua kali lipat di setiap tingkat adalah contoh 2 pangkat y. Ia dibuat hanya dengan menyambung dan mengulang jurus-jurus yang sudah ada."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pohon Jurus Kumbi",
+        "text": "Malam itu Kumbi menggambar pohon di balok kayu. Di bawah, tiga akar: Mulai, Tambah, dan Pilih. Di atasnya, cabang-cabang: Satu Ruang, Dua Ruang, Tambah Banyak, Sarang Bertingkat. Setiap cabang tersambung ke akar. “Jurusku banyak sekali,” kata Kumbi sambil menguap, “tapi akarnya cuma tiga.” Nenek Tokek berbunyi pelan dari balik atap. Tokek! Tokek! Lalu semua tertidur.",
+        "image": "/images/fungsi-rekursif-primitif/fabel-5.webp",
+        "parentTip": "Pohon jurus Kumbi seperti silsilah: setiap jurus baru bisa ditelusuri kembali ke tiga jurus pertama. Matematikawan menyebut keluarga semacam ini fungsi rekursif primitif."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Ginanti Gegulak",
+    "subtitle": "Sembilan bait berpola pupuh Ginanti tentang ukuran yang berpangkal di tubuh, tiga gerak bawaan, dua aturan di pintu bengkel, dan silsilah yang terbaca sampai ke pangkalnya, dari Desa Mas",
+    "image": "/images/fungsi-rekursif-primitif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pekak mengukur tubuhmu,",
+          "depa, hasta, tampak kaki,",
+          "takik digurat semua",
+          "pada gegulak terpatri,",
+          "ukuran bale dan saka",
+          "berpangkal di tubuh ini."
+        ]
+      },
+      {
+        "lines": [
+          "Lengan kayu hanya tahu",
+          "tiga gerak sejak lahir:",
+          "kosongkan bilah yang ada,",
+          "tambah satu takik lagi,",
+          "pilih satu di antara",
+          "ukuran-ukuran ini."
+        ]
+      },
+      {
+        "lines": [
+          "Dua aturan di pintu,",
+          "terukir di kayu jati:",
+          "menyambung yang telah ada,",
+          "atau ulang-hitung lagi;",
+          "lain dari dua cara,",
+          "tak ada gerak yang jadi."
+        ]
+      },
+      {
+        "lines": [
+          "Lemari gerak berpintu,",
+          "lima syarat yang menanti;",
+          "tanpa silsilah tak bisa",
+          "masuk ke laci di sini:",
+          "himpunan terkecil saja,",
+          "yang tertutup dan sejati."
+        ]
+      },
+      {
+        "lines": [
+          "Gerak tambah tangan satu,",
+          "tiga kolom kartu ini;",
+          "ambil yang ketiga saja,",
+          "lalu tambahkan sekali;",
+          "dua tambah tiga, lima,",
+          "lambat namun pasti jadi."
+        ]
+      },
+      {
+        "lines": [
+          "Ubin lantai bale baru,",
+          "baris nol, belum terisi;",
+          "tiap baris tambah sama,",
+          "zero dan add menemani,",
+          "proyeksi jadi tangannya,",
+          "perkalian sah di sini."
+        ]
+      },
+      {
+        "lines": [
+          "Pohon hayat terus tumbuh,",
+          "pucuknya ganda kembali;",
+          "kolom semu tetap ada",
+          "walau tak dibaca lagi;",
+          "satu dari kosong tiba,",
+          "dua dari satu lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Rak tahap tinggi berbuku,",
+          "lantai dasar tiga inti,",
+          "lantai delapan di atas,",
+          "gerak pucuk pun menanti;",
+          "silsilah jelas terbaca",
+          "sampai ke pangkal yang asli."
+        ]
+      },
+      {
+        "lines": [
+          "Pak Wira tak buka pintu,",
+          "laci tak ia teliti;",
+          "cukup tiga di dasarnya",
+          "dan dua aturan tadi:",
+          "bila pangkal lancar, maka",
+          "turunannya lancar pasti."
+        ]
+      }
+    ],
+    "literaryNote": "Pupuh Ginanti adalah salah satu pupuh atau sekar alit di Bali, kerabat tembang Kinanthi di Jawa; ia dipakai dalam geguritan dan dilantunkan dalam pesantian. Aturannya ketat: setiap bait enam baris, setiap baris delapan suku kata, dan bunyi vokal akhir baris berurutan u, i, a, i, a, i. Puisi ini meminjam aturan itu ke dalam bahasa Indonesia, sebagai penghormatan, bukan tiruan tembang Bali yang sebenarnya; vokal akhir dihitung dari suku kata terakhir, seperti i pada lahir dan a pada atas. Pola yang ketat ini cocok untuk topik tentang aturan yang ketat: tak ada baris yang boleh lebih atau kurang, seperti tak ada fungsi yang boleh masuk tanpa silsilah. Berturut-turut, bait-baitnya membawa: ukuran yang berpangkal di tubuh pemilik rumah; tiga fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi; dua cara pembentukan, komposisi dan rekursi primitif; definisi sebagai himpunan terkecil yang tertutup; bukti bahwa $\\mathrm{add}$ rekursif primitif dengan $\\mathrm{succ}(P^3_2)$; jawaban latihan $\\mathrm{mult}$ dari $\\mathrm{zero}$, $\\mathrm{add}$, dan proyeksi; contoh $2^y$ dengan masukan semu dan konstanta rakitan; tahap $S_i$; dan, sebagai pengayaan, induksi atas pembentukan."
+  },
+  "verse": {
+    "surahTitle": "Silsilah Ukuran",
+    "subtitle": "Sembilan ayat alegoris tentang bahan yang sedikit, dua jalan untuk merakit, masukan yang tak dibaca, dan keluarga besar yang setiap anggotanya ingat pangkalnya",
+    "invocation": "Dengan ketelitian seorang undagi yang mengukur dari tubuh, dan kesabaran sebuah lengan kayu yang menambah satu takik demi satu takik.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah tiga bahan yang tak dibuat dari apa pun: yang mengosongkan, yang menambah satu, dan yang memilih satu di antara banyak.",
+        "gloss": "Fungsi pangkal: $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$."
+      },
+      {
+        "number": 2,
+        "text": "Dan dua jalan diberikan untuk merakit: menyambung yang telah ada, dan mengulang dari awal dengan berpegang pada yang sebelumnya.",
+        "gloss": "Komposisi dan rekursi primitif, dua cara membuat fungsi baru."
+      },
+      {
+        "number": 3,
+        "text": "Barang siapa menyambung, hendaklah tangan-tangannya cocok. Yang menyerahkan sebanyak yang diterima, dan yang membaca membaca hal yang sama.",
+        "gloss": "Dalam komposisi, ada tepat $k$ fungsi $g_i$ untuk fungsi $k$-tempat $f$, dan semuanya $n$-tempat."
+      },
+      {
+        "number": 4,
+        "text": "Barang siapa mengulang, hendaklah ia memegang sesuatu yang tetap, menghitung dari nol, dan mengingat hasil langkah yang baru berlalu.",
+        "gloss": "Rekursi primitif: masukan tetap $x_0, \\dots, x_{k-1}$ dengan $k \\ge 1$, penghitung $y$, dan nilai sebelumnya $h(\\vec x, y)$."
+      },
+      {
+        "number": 5,
+        "text": "Inilah keluarga itu: yang terkecil di antara semua yang memuat ketiga bahan dan tak pernah keluar oleh kedua jalan. Tak seorang pun masuk tanpa silsilah.",
+        "gloss": "Himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif."
+      },
+      {
+        "number": 6,
+        "text": "Dan keluarga itu tumbuh bertingkat. Pada tingkat pertama hanya ada ketiga bahan; setiap tingkat sesudahnya lahir dari satu langkah atas tingkat sebelumnya.",
+        "gloss": "Tahap: $S_0$ fungsi pangkal, $S_{i+1}$ hasil satu komposisi atau rekursi primitif dari $S_i$, dan $S = \\bigcup_{i \\in \\mathbb{N}} S_i$."
+      },
+      {
+        "number": 7,
+        "text": "Yang menambah bilangan kepada bilangan, dan yang mengalikannya, keduanya anggota keluarga, sebab jalan mereka dapat ditunjukkan sampai ke pangkal.",
+        "gloss": "$\\mathrm{add}$ rekursif primitif lewat $P^1_0$ dan $\\mathrm{succ}(P^3_2)$; $\\mathrm{mult}$ lewat $\\mathrm{zero}$ dan $\\mathrm{add}(P^3_2, P^3_0)$, yang buktinya latihan dari naskah."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila sebuah kolom diwajibkan, isilah walau tak akan dibaca. Bila sebuah bilangan tak tersedia, rakitlah dari kekosongan dan satu langkah.",
+        "gloss": "Contoh $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$: masukan semu $x_0$ dan konstanta $\\mathrm{succ}(\\mathrm{zero}(x_0)) = 1$."
+      },
+      {
+        "number": 9,
+        "text": "Maka apa yang benar bagi ketiga bahan, dan terpelihara oleh kedua jalan, benar pula bagi seluruh keluarga, tanpa perlu memeriksa satu demi satu.",
+        "gloss": "Pengayaan di luar naskah: induksi atas pembentukan, misalnya untuk menunjukkan bahwa setiap fungsi rekursif primitif punya nilai di setiap masukan dan dapat dihitung."
+      }
+    ],
+    "closingReflection": "Ada keluarga yang besar sekali, tetapi tidak ada anggotanya yang datang entah dari mana. Setiap anggota bisa menyebut jalannya pulang ke pangkal. Barangkali itulah arti sebuah aturan yang baik: bukan yang paling banyak melarang, melainkan yang membuat setiap hal bisa dijelaskan asal-usulnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Syaratnya Sebuah Fungsi Disebut Rekursif Primitif?",
+    "setting": "Di Bengkel Rekursif di ujung banjar Desa Mas menjelang senja, ketika lengan kayu Si Tampak beristirahat di meja panjang, lampu minyak kecil di pergelangannya masih menyala, lemari gerak berlaci-laci berdiri di belakangnya, dan rak bambu bertingkat menjulang di sudut sampai hampir menyentuh atap ijuk",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita sudah mengenal dua cara membuat fungsi baru dari fungsi yang ada: komposisi dan rekursi primitif. Bila kita ingin menyebut sekeluarga fungsi sebagai fungsi rekursif primitif, apa lagi yang masih kita perlukan?",
+        "choices": [
+          {
+            "label": "Sekumpulan fungsi pangkal yang menjadi bahan pertama, sebab dua cara itu hanya bisa bekerja pada fungsi yang sudah ada.",
+            "nextId": "t2",
+            "insight": "Tepat. Komposisi dan rekursi primitif adalah cara merakit, bukan bahan. Kita perlu bahan pangkal yang tidak dibuat dari apa pun."
+          },
+          {
+            "label": "Tidak ada lagi. Semua fungsi yang bisa ditulis dengan rumus sudah termasuk.",
+            "nextId": "t2",
+            "insight": "Kedua cara itu butuh fungsi yang sudah ada sebagai bahan. Tanpa bahan pangkal, tak ada yang bisa dirakit sama sekali. Lagi pula, ditulis dengan rumus bukan salah satu dari kedua cara itu."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah memilih tiga jenis bahan pangkal. Selain fungsi penerus $\\mathrm{succ}$ dan proyeksi, fungsi apa lagi yang dimasukkan?",
+        "choices": [
+          {
+            "label": "Fungsi nol, $\\mathrm{zero}(x) = 0$, yang menerima satu masukan dan selalu menghasilkan 0.",
+            "nextId": "t3",
+            "insight": "Benar. Jadi bahan pangkalnya $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk setiap $n$ dan $i < n$."
+          },
+          {
+            "label": "Fungsi penjumlahan, karena semua hitungan berawal dari tambah.",
+            "nextId": "t3",
+            "insight": "Penjumlahan justru akan dibuktikan rekursif primitif, jadi ia bukan bahan pangkal. Yang dimasukkan naskah adalah fungsi nol $\\mathrm{zero}(x) = 0$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang dengarlah definisinya. Himpunan fungsi rekursif primitif didefinisikan secara induktif: $\\mathrm{zero}$, $\\mathrm{succ}$, dan setiap proyeksi termasuk; komposisi fungsi-fungsi yang termasuk juga termasuk; dan fungsi yang didefinisikan dengan rekursi primitif dari fungsi-fungsi yang termasuk juga termasuk. Apakah sebuah fungsi yang tidak dijamin oleh salah satu klausa ini masih bisa termasuk?",
+        "choices": [
+          {
+            "label": "Tidak. Definisi induktif berarti hanya yang dijamin klausa-klausa itulah yang termasuk.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah meringkasnya: himpunan ini adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif."
+          },
+          {
+            "label": "Bisa, asalkan fungsi itu dapat dihitung.",
+            "nextId": "t4",
+            "insight": "Kata terkecil membuang semua fungsi tanpa silsilah, sebaik apa pun fungsi itu. Bab ini kelak menunjukkan bahwa memang ada fungsi yang dapat dihitung tetapi tidak rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah juga melukiskan himpunan ini dengan tahap. $S_0$ berisi fungsi pangkal, dan $S_{i+1}$ berisi semua fungsi hasil satu kali komposisi atau rekursi primitif dari fungsi di $S_i$. Lalu, himpunan semua fungsi rekursif primitif itu apa?",
+        "choices": [
+          {
+            "label": "Gabungan semua tahap, $S = \\bigcup_{i \\in \\mathbb{N}} S_i$.",
+            "nextId": "t5",
+            "insight": "Benar. Setiap fungsi rekursif primitif dibuat dengan barisan langkah yang berhingga, jadi muncul di suatu tahap, dan setiap fungsi di suatu tahap punya silsilah."
+          },
+          {
+            "label": "Tahap yang terakhir.",
+            "nextId": "t5",
+            "insight": "Tak ada tahap terakhir: setelah $S_i$ selalu ada $S_{i+1}$. Himpunan semua fungsi rekursif primitif adalah gabungan seluruh tahap, $S = \\bigcup_{i \\in \\mathbb{N}} S_i$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mari kita uji penjumlahan. Kita punya $\\mathrm{add}(x_0, 0) = x_0$ dan $\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(\\mathrm{add}(x_0, y))$. Dalam pola rekursi primitif, apa fungsi awal $f$-nya, dan apakah ia rekursif primitif?",
+        "choices": [
+          {
+            "label": "$f(x_0) = x_0 = P^1_0(x_0)$, sebuah proyeksi, jadi rekursif primitif.",
+            "nextId": "t6",
+            "insight": "Tepat. Fungsi identitas satu tempat adalah proyeksi $P^1_0$, salah satu bahan pangkal."
+          },
+          {
+            "label": "$f(x_0) = \\mathrm{succ}(x_0)$, karena penjumlahan menambah.",
+            "nextId": "t6",
+            "insight": "Periksa nilai di $y = 0$: $\\mathrm{add}(x_0, 0) = x_0$, bukan $x_0 + 1$. Jadi $f(x_0) = x_0 = P^1_0(x_0)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Fungsi langkahnya $g(x_0, y, z) = \\mathrm{succ}(z)$. Bolehkah kita langsung berkata: $g$ sama dengan $\\mathrm{succ}$, jadi $g$ rekursif primitif?",
+        "choices": [
+          {
+            "label": "Belum boleh. $g$ tiga tempat dan $\\mathrm{succ}$ satu tempat; $g$ harus didefinisikan resmi sebagai $\\mathrm{succ}(P^3_2(x_0, y, z))$.",
+            "nextId": "t7",
+            "insight": "Benar. Dengan komposisi $\\mathrm{succ}$ dan $P^3_2$, keduanya rekursif primitif, $g$ terbukti rekursif primitif, dan karena itu $\\mathrm{add}$ juga."
+          },
+          {
+            "label": "Boleh, karena $g$ hanya memakai $z$ dan mengabaikan yang lain.",
+            "nextId": "t7",
+            "insight": "Mengabaikan masukan memang boleh, tetapi itu harus dicapai lewat cara yang sah. Fungsi tiga tempat dan fungsi satu tempat adalah dua fungsi berbeda. Proyeksi $P^3_2$ yang melakukan pengabaian itu: $g = \\mathrm{succ}(P^3_2)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah menyerahkan perkalian sebagai latihan. Dengan $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$, bagaimana engkau menunjukkan fungsi langkahnya rekursif primitif?",
+        "choices": [
+          {
+            "label": "$g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, komposisi $\\mathrm{add}$ dengan dua proyeksi; dan $f = \\mathrm{zero}$.",
+            "nextId": "t8",
+            "insight": "Tepat, dan ini jawaban latihan di luar naskah. $\\mathrm{add}$ sudah terbukti rekursif primitif, proyeksi adalah bahan pangkal, dan $f(x_0) = 0$ adalah $\\mathrm{zero}$ itu sendiri."
+          },
+          {
+            "label": "$g(x_0, y, z) = \\mathrm{add}(z, x_0)$ sudah cukup, tak perlu proyeksi.",
+            "nextId": "t8",
+            "insight": "Rumusnya benar, tetapi $\\mathrm{add}$ dua tempat, sedangkan $g$ harus tiga tempat. Proyeksi $P^3_2$ dan $P^3_0$ memungut $z$ dan $x_0$ dari tiga masukan, sehingga $g$ menjadi komposisi yang sah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kini ambil $h(0) = 1$ dan $h(y + 1) = 2 \\cdot h(y)$. Mengapa definisi ini belum pas dengan bentuk resmi rekursi primitif?",
+        "choices": [
+          {
+            "label": "Karena $k = 0$, padahal definisi menuntut $k \\ge 1$; dan karena ia memakai konstanta 1 dan 2 yang bukan fungsi pangkal.",
+            "nextId": "t9",
+            "insight": "Benar. Dua masalah itulah yang dicatat naskah, dan keduanya bisa diatasi."
+          },
+          {
+            "label": "Karena 2 pangkat y terlalu cepat tumbuh untuk fungsi rekursif primitif.",
+            "nextId": "t9",
+            "insight": "Pertumbuhan bukan masalahnya; perkalian pun tumbuh cepat. Masalahnya bentuk: $h$ tak punya masukan tetap, jadi $k = 0$, dan definisinya memakai konstanta 1 dan 2."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bagaimana mengatasi masalah pertama, ketiadaan masukan tetap?",
+        "choices": [
+          {
+            "label": "Tambahkan masukan semu: $h'(x_0, 0) = 1$, $h'(x_0, y + 1) = 2 \\cdot h'(x_0, y)$, dengan $x_0$ yang tak pernah dipakai.",
+            "nextId": "t10",
+            "insight": "Tepat. Kini $k = 1$ dan bentuknya pas. Nilai $h'(x_0, y)$ tak bergantung pada $x_0$, jadi selalu $2^y$."
+          },
+          {
+            "label": "Ubah definisi rekursi primitif agar $k = 0$ diperbolehkan.",
+            "nextId": "t10",
+            "insight": "Naskah tidak mengubah definisinya. Yang diubah adalah fungsinya: kita tambahkan masukan semu $x_0$ yang tidak dipakai, sehingga $h'(x_0, y)$ berbentuk resmi dengan $k = 1$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan masalah kedua? Bagaimana kita mendapat fungsi $f(x_0) = 1$, padahal tak ada fungsi pangkal yang bernama 1?",
+        "choices": [
+          {
+            "label": "Dengan komposisi: $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$. Lalu 2 adalah $\\mathrm{succ}(f(z))$.",
+            "nextId": "t11",
+            "insight": "Benar. Konstanta bukan bahan pangkal, tetapi bisa dirakit. Lalu $g'(z) = \\mathrm{mult}(g''(z), P^1_0(z)) = 2 \\cdot z$ dan $g(x_0, y, z) = g'(P^3_2(x_0, y, z))$."
+          },
+          {
+            "label": "Dengan menambahkan fungsi konstan 1 sebagai bahan pangkal keempat.",
+            "nextId": "t11",
+            "insight": "Tidak perlu, dan naskah tidak melakukannya. Fungsi konstan 1 sudah bisa dirakit: $\\mathrm{succ}(\\mathrm{zero}(x_0))$. Bahan pangkal sengaja dibuat sedikit."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Setelah $h'$ tersedia, bagaimana kita kembali ke $h$ yang hanya punya satu masukan?",
+        "choices": [
+          {
+            "label": "Dengan komposisi sekali lagi: $h(y) = h'(P^1_0(y), P^1_0(y))$.",
+            "nextId": "t12",
+            "insight": "Tepat. Masukan $y$ diserahkan ke kedua tempat $h'$, dan karena tempat pertama diabaikan, hasilnya $2^y$. Jadi $h$ dibentuk dari fungsi pangkal dengan barisan komposisi dan rekursi primitif."
+          },
+          {
+            "label": "Dengan menghapus $x_0$ dari definisi $h'$.",
+            "nextId": "t12",
+            "insight": "Menghapus bukan cara pembentukan yang sah. Kita memakai komposisi: $h(y) = h'(P^1_0(y), P^1_0(y))$, yang menyalin $y$ ke kedua tempat."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang definisi utama bab ini. Fungsi pangkalnya $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_i$. Cara pembentukannya hanya dua: komposisi, dengan $k$ fungsi $n$-tempat yang diumpankan ke fungsi $k$-tempat, dan rekursi primitif, dengan fungsi awal $k$-tempat, $k \\ge 1$, dan fungsi langkah $(k+2)$-tempat. Fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap kedua cara itu, atau sama saja, gabungan tahap-tahap $S_i$. Penjumlahan lolos lewat $P^1_0$ dan $\\mathrm{succ}(P^3_2)$, perkalian lewat $\\mathrm{zero}$ dan $\\mathrm{add}(P^3_2, P^3_0)$, dan $2^y$ lewat masukan semu, konstanta rakitan, dan satu komposisi terakhir. Bila esok engkau melihat seorang undagi mengukur bale dari tubuh pemiliknya, ingatlah bahwa yang sah bukanlah yang paling bagus, melainkan yang asal-usulnya bisa ditunjukkan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Komang · Gegulak & Gerak",
+    "authorHandle": "@komang_gegulak",
+    "authorBio": "Kelas XI SMK jurusan desain pemodelan bangunan, Gianyar. Cucu undagi. Sore-sore belajar memberi gerak ke lengan kayu di Bengkel Rekursif banjar.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Pekakku undagi, ngukur bale dari TUBUH pemiliknya: depa, hasta, musti, tampak, semua ditakik di bilah bambu namanya gegulak. Terus aku sadar, ini persis cara matematikawan mendefinisikan FUNGSI REKURSIF PRIMITIF. Utas:",
+        "likes": "612",
+        "reposts": "148"
+      },
+      {
+        "index": 2,
+        "text": "1/ Bahan pangkalnya cuma 3 jenis. zero: apa pun masukannya, hasilnya 0. succ: tambah 1. Proyeksi P: dari n masukan, ambil yang ke-i. Lengan kayu di bengkel banjar kami, Si Tampak, juga cuma tahu 3 gerak ini.",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+        "likes": "341",
+        "reposts": "72"
+      },
+      {
+        "index": 3,
+        "text": "2/ Cara bikin fungsi baru cuma 2. KOMPOSISI: beberapa fungsi baca masukan yang sama, hasilnya diumpan ke satu fungsi. REKURSI PRIMITIF: tentukan nilai di 0, terus nilai di y+1 dari nilai di y. Di luar 2 cara ini? Nggak dihitung.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "likes": "288",
+        "reposts": "51",
+        "reply": {
+          "handle": "@pak_wira_bengkel",
+          "displayName": "Pak Wira",
+          "time": "2 jam lalu",
+          "text": "Dan kolom tetapnya minimal satu. Itu yang bikin lampu Si Tampak sering padam."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Definisinya: fungsi rekursif primitif = himpunan TERKECIL yang memuat zero, succ, semua proyeksi, dan TERTUTUP thd komposisi & rekursi primitif. Artinya tiap anggota punya SILSILAH sampai ke bahan pangkal. Kayak ukuran bale yang harus bisa dirunut ke tubuh pemilik.",
+        "likes": "534",
+        "reposts": "119"
+      },
+      {
+        "index": 5,
+        "text": "4/ Contoh: add. Kelihatannya gampang: add(x,0)=x, add(x,y+1)=succ(add(x,y)). Tapi fungsi langkahnya harus 3 tempat, succ cuma 1 tempat. Solusinya proyeksi: ambil masukan ketiga dulu, baru tambah 1.",
+        "formula": "\\mathrm{add}(x_0, 0) = P^1_0(x_0), \\qquad \\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))",
+        "likes": "402",
+        "reposts": "88",
+        "reply": {
+          "handle": "@pekak_made_undagi",
+          "displayName": "Pekak Made",
+          "time": "2 jam lalu",
+          "text": "Dua tampak tambah tiga tampak saja sampai empat kali putar. Tapi ya, tidak pernah salah."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ mult (ini latihan di naskah, jawabannya punyaku): awalnya zero, langkahnya add dengan dua proyeksi, ambil hasil sebelumnya & ambil x. add udah sah, jadi mult juga sah. Dipakai buat ngitung ubin lantai bale sakenem.",
+        "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\qquad g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))",
+        "likes": "297",
+        "reposts": "60"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian paling seru: panel pohon hayat Bli Gede, pucuknya dobel tiap tingkat, h(0)=1, h(y+1)=2·h(y). Masalah: (a) nggak ada masukan tetap, (b) nggak ada angka 1 & 2 di bahan pangkal. Solusi: MASUKAN SEMU yang nggak pernah dibaca, dan 1 = succ(zero(x)).",
+        "formula": "h'(x_0, 0) = \\mathrm{succ}(\\mathrm{zero}(x_0)), \\qquad h(y) = h'(P^1_0(y), P^1_0(y))",
+        "likes": "689",
+        "reposts": "174",
+        "reply": {
+          "handle": "@gede_ukir_mas",
+          "displayName": "Bli Gede",
+          "time": "1 jam lalu",
+          "text": "Aku ketik 3, keluar 8. Kuhitung di panel, 8 pucuk. Mesin ukirku lega.",
+          "nestedReply": {
+            "handle": "@komang_gegulak",
+            "displayName": "Komang · Gegulak & Gerak",
+            "time": "50 menit lalu",
+            "text": "Kolom tampak Pan Darma tetap kuisi ya Bli, walau nggak dibaca, hehe"
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: naskah juga bilang fungsi-fungsi ini bisa disusun per TAHAP. S₀ = bahan pangkal, S₍ᵢ₊₁₎ = hasil satu langkah dari Sᵢ. Iseng kuhitung (di luar naskah): dengan susunan naskah, 2 pangkat y baru muncul di tahap 8. Topik berikutnya: nulis silsilah ini dalam satu baris. Stay tuned!",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i, \\qquad \\mathrm{add} \\in S_2, \\;\\; \\mathrm{mult} \\in S_4, \\;\\; h \\in S_8",
+        "likes": "455",
+        "reposts": "97"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Desa Mas.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang sah bukan yang paling bagus, melainkan yang asal-usulnya bisa ditunjukkan.",
+        "resonance": "Himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif."
+      },
+      {
+        "number": "02",
+        "text": "Bahan yang sedikit, asal dirakit dengan sabar, bisa menjadi keluarga yang tak berujung.",
+        "resonance": "Hanya $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi, tetapi dari ketiganya lahir $\\mathrm{add}$, $\\mathrm{mult}$, $2^y$, dan masih banyak lagi."
+      },
+      {
+        "number": "03",
+        "text": "Tangan harus cocok dengan barang yang diserahkan.",
+        "resonance": "Fungsi langkah rekursi primitif harus $(k+2)$-tempat; maka $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, bukan $\\mathrm{succ}$ saja."
+      },
+      {
+        "number": "04",
+        "text": "Kolom yang diwajibkan boleh diisi, walau tak pernah dibaca.",
+        "resonance": "Masukan semu: $h'(x_0, y)$ memenuhi syarat $k \\ge 1$ tanpa memakai $x_0$."
+      },
+      {
+        "number": "05",
+        "text": "Angka satu pun punya silsilah: kosong, lalu satu langkah.",
+        "resonance": "$f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0)) = 1$; konstanta dirakit, bukan diberikan."
+      },
+      {
+        "number": "06",
+        "text": "Setiap rumah punya lantai dasar, dan setiap lantai berdiri di atas lantai di bawahnya.",
+        "resonance": "$S_0$ fungsi pangkal, $S_{i+1}$ hasil satu langkah dari $S_i$, dan $S = \\bigcup_{i \\in \\mathbb{N}} S_i$."
+      },
+      {
+        "number": "07",
+        "text": "Memilih saja sudah sebuah kepandaian.",
+        "resonance": "Proyeksi $P^n_i$ hanya meneruskan satu masukan, tetapi tanpanya komposisi tak bisa membuang, menggandakan, atau menukar masukan."
+      },
+      {
+        "number": "08",
+        "text": "Periksalah akar dan cara tumbuhnya, maka seluruh pohon ikut terperiksa.",
+        "resonance": "Pengayaan: sifat yang berlaku untuk fungsi pangkal dan terbawa oleh kedua cara pembentukan berlaku untuk semua fungsi rekursif primitif."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Takik-Takik di Bilah Bambu",
+    "subtitle": "Catatan batin seorang undagi tua di Desa Mas, dari pagi ketika ia mengukur tubuh pemilik bale sampai malam ketika cucunya menaruh kartu-kartu kayu di samping gegulak",
+    "paragraphs": [
+      "Depa dulu, rentangkan tangannya, Pan Darma, lurus, jangan ditekuk, ini depa, takik pertama, lalu hasta, siku ke ujung jari tengah, takik kedua, lalu musti, kepal tangannya, ibu jari tegak, takik ketiga, lalu tampak, injak tanah, telapak rata, takik keempat, dan cucuku memotret dengan ponselnya seperti semua anak sekarang, seolah takik di bambu bisa lari, padahal bambu ini akan tetap di sini sampai bale itu berdiri dan bahkan sesudahnya, dan dulu ayahku juga mengajariku begini, semua ukuran bale berpangkal di tubuh yang akan tinggal di dalamnya, panjang sekian tampak, tambah sedikit pengurip supaya hidup, tinggi tiang sekian hasta tambah sekian musti, tak ada ukuran yang turun dari langit, tak ada ukuran yang dipinjam dari bale tetangga.",
+      "Lalu ia pulang dari bengkel banjar membawa cerita tentang lengan kayu yang hanya tahu tiga gerak, kosong, tambah satu, ambil, dan lemari yang hanya mau menerima gerak yang bersilsilah, dan aku tertawa sambil mengasah pahat, sebab itu gegulak dengan nama lain, dan ketika ia bilang lengan itu harus berputar empat kali untuk menambah dua dan tiga aku menggerutu, lama sekali, padahal aku sendiri menghitung ubin dengan jari dan menambah satu demi satu waktu masih muda, dan Wira bilang lama tapi tak pernah salah, dan itu benar, dan aku ingat tukang dari kota dengan ukuran rapinya yang tak kupakai, bukan karena salah, tapi karena tak kutahu dari tubuh siapa datangnya, dan anak itu mengangguk seperti mengerti sesuatu yang lebih besar dari bale.",
+      "Malam ini gegulak Pan Darma terbentang di tikar pandan dan di sebelahnya kartu-kartu kayu dari bengkel, gerak tambah, gerak kali, gerak pucuk untuk panel Gede yang cabangnya dobel terus, dan cucuku bilang gerak pucuk itu ada di lantai delapan rak bambu, delapan lantai dari tiga gerak bawaan, dan ia ingin menulis silsilah semua gerak dalam satu baris, dan aku bilang ia butuh aksara sendiri, dan ia tertawa, dan di bengkel Gede panel pohon hayat bersandar di dinding, dan aku tidak tahu sampai ke mana cabang-cabang itu akan tumbuh kalau Gede terus mengetik angka yang lebih besar, tapi aku tahu satu hal, sejauh apa pun cabang itu tumbuh, setiap pucuk bisa ditelusuri turun ke batang yang satu, seperti setiap takik di bilah ini bisa ditelusuri ke tubuh yang satu."
+    ]
+  },
+  "song": {
+    "title": "Sambung dan Ulang",
+    "artist": "Sekaa Rindik Bengkel Mas",
+    "album": "Almanak Fungsi Rekursif · Lagu Keempat",
+    "tempo": "92 BPM · Irama rindik pekarangan",
+    "keySignature": "Laras slendro, nada dasar G",
+    "coverImage": "/images/fungsi-rekursif-primitif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rentangkan tangan, ukur sedepa,",
+          "Takik di bambu tak akan lupa,",
+          "Semua ukuran bale yang baru,",
+          "Berpangkal di tubuh yang satu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sambung dan ulang, sambung dan ulang,",
+          "Dari tiga gerak tak ada yang hilang,",
+          "Kosong, tambah satu, ambil satu saja,",
+          "Silsilahnya terang sampai ke pangkalnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gerak tambah bertangan satu,",
+          "Kartu menyerahkan tiga ke situ,",
+          "Ambil yang ketiga, lalu tambahkan,",
+          "Lampu menyala, gerak disahkan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pohon hayat pucuknya ganda,",
+          "Kolom semu tetap ada,",
+          "Satu dari kosong, dua dari satu,",
+          "Bilangan pun punya leluhur dulu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rak bambu naik lantai demi lantai,",
+          "Delapan tingkat belum juga usai,",
+          "Tak satu laci perlu dibuka,",
+          "Akar lancar, cabang pun lancar semua."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Takik demi takik di bilah bambu,", "Setiap gerak tahu asalnya dari situ."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi rindik, gamelan bambu Bali yang bilah-bilahnya dipukul dengan dua pemukul, seperti yang sering terdengar di pekarangan dan kafe di sekitar Ubud. Bait 1 dibuka pelan oleh satu rindik saja, satu nada demi satu nada, seperti takik pertama di gegulak. Reff dimainkan dua rindik yang saling mengisi dengan pola kotekan khas gamelan Bali, satu mengulang dan satu menyambung, seperti dua cara pembentukan. Bait 2 dinyanyikan hampir seperti percakapan, dengan jeda kecil sebelum kalimat lampu menyala. Bait 3 memakai pola yang menggandakan: dua ketukan, empat ketukan, delapan ketukan. Bridge naik setingkat demi setingkat seperti rak bambu, lalu Outro kembali ke satu rindik dan berhenti pada nada pertama lagu, nada pangkal tempat semuanya berawal."
+  },
+  "guidedImagery": {
+    "title": "Menelusuri Takik sampai ke Pangkal",
+    "intro": "Duduklah dengan nyaman, tarik napas pelan. Kita akan berjalan dari pekarangan seorang undagi di Desa Mas ke sebuah bengkel kayu di ujung banjar, dan merasakan bagaimana segala sesuatu yang rumit bisa ditelusuri kembali ke beberapa gerak yang paling sederhana.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pekarangan di Desa Mas",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pekarangan berpagar bata merah. Bau serbuk kayu nangka dan dupa dari canang sari bercampur di udara. Di kejauhan terdengar pahat yang diketuk pelan dan dengung mesin ukir. Seorang undagi tua merentangkan tangan seseorang, lalu menggurat sebuah takik di bilah bambu.",
+        "sensoryCue": "Rasakan bilah bambu yang halus di ujung jarimu, dan takik kecil yang bisa diraba.",
+        "image": "/images/fungsi-rekursif-primitif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: fungsi mana yang boleh disebut rekursif primitif, dan mengapa?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tiga Gerak di Pergelangan",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke bengkel kayu di ujung banjar. Di meja panjang beristirahat sebuah lengan kayu berengsel pasak. Di pergelangannya terpahat tiga gerak: mengosongkan, menambah satu, dan memilih satu. Bayangkan lengan itu melakukan ketiganya pelan-pelan, satu per satu. Hanya tiga, dan semuanya sederhana.",
+        "sensoryCue": "Sedikit bahan, tetapi cukup untuk memulai segalanya.",
+        "image": "/images/fungsi-rekursif-primitif/section-pangkal.webp",
+        "conceptAnchor": "Fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi $P^n_i$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sambung dan Ulang",
+        "durationSeconds": 40,
+        "prompt": "Sekarang lihat lengan itu menyambung gerak-geraknya: memilih, lalu menambah satu. Lalu lihat ia mengulang: menambah satu takik, lagi, lagi, sambil menghitung dari nol. Dari dua cara ini lahir gerak-gerak baru, gerak tambah, gerak kali. Dengarkan bunyi kayu yang beradu lembut setiap kali sebuah langkah selesai.",
+        "sensoryCue": "Hal baru lahir dari hal lama, satu langkah demi satu langkah.",
+        "image": "/images/fungsi-rekursif-primitif/section-pangkal.webp",
+        "conceptAnchor": "Komposisi dan rekursi primitif; $\\mathrm{add}$ dan $\\mathrm{mult}$ rekursif primitif"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rak Bambu yang Bertingkat",
+        "durationSeconds": 40,
+        "prompt": "Arahkan pandanganmu ke sudut bengkel, ke rak bambu yang menjulang. Di lantai dasarnya hanya ada tiga kartu tua. Naiklah perlahan, lantai demi lantai, dan perhatikan benang-benang tipis yang menghubungkan setiap kartu dengan kartu-kartu di bawahnya. Setinggi apa pun kau naik, benang itu selalu membawamu kembali ke lantai dasar.",
+        "sensoryCue": "Rasakan kepastian bahwa tak ada yang tergantung di udara.",
+        "image": "/images/fungsi-rekursif-primitif/section-tahap.webp",
+        "conceptAnchor": "Tahap $S_0, S_1, S_2, \\dots$ dan $S = \\bigcup_{i \\in \\mathbb{N}} S_i$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pohon yang Tumbuh ke Laut Bintang",
+        "durationSeconds": 40,
+        "prompt": "Keluarlah ke malam. Sebuah panel pohon hayat bersandar di dinding bengkel, dan dalam cahaya bulan cabang-cabangnya tampak terus bercabang dua, menembus atap, naik ke laut bintang. Ikuti satu pucuk yang paling jauh, lalu telusuri turun, cabang demi cabang, sampai ke batang yang satu. Tarik napas panjang. Sejauh apa pun pucuk itu, jalannya pulang selalu ada.",
+        "sensoryCue": "Setiap hal yang tumbuh membawa jalan pulang ke pangkalnya.",
+        "image": "/images/fungsi-rekursif-primitif/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Setiap fungsi rekursif primitif punya silsilah berhingga sampai ke fungsi pangkal"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang fungsi rekursif primitif: dari apa saja fungsi pangkalnya, mengapa himpunannya harus yang terkecil, dan cara membaca $P^n_i$, sampai jebakan banyak tempat, masukan semu, konstanta rakitan, tahap $S_i$, perkalian sebagai latihan, dan apa yang menunggu di topik-topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu fungsi rekursif primitif?",
+        "answer": "Fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$ yang bisa dirakit dari fungsi pangkal, yaitu $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi, dengan memakai komposisi dan rekursi primitif saja, berapa kali pun tetapi berhingga kali. Naskah mendefinisikannya secara induktif dengan lima klausa, lalu meringkasnya: himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap komposisi dan rekursi primitif.",
+        "formula": "\\text{fungsi pangkal} + \\text{komposisi} + \\text{rekursi primitif}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa saja fungsi pangkalnya?",
+        "answer": "Fungsi nol $\\mathrm{zero}(x) = 0$, fungsi penerus $\\mathrm{succ}(x) = x + 1$, dan fungsi proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ untuk setiap bilangan asli $n$ dan setiap $i < n$. Proyeksi adalah sekeluarga tak hingga fungsi, satu untuk setiap pasangan $n$ dan $i$, dan semuanya dihitung sebagai fungsi pangkal.",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad \\mathrm{succ}(x) = x + 1, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa beda komposisi dan rekursi primitif?",
+        "answer": "Komposisi menyambung fungsi: $k$ fungsi $n$-tempat $g_0, \\dots, g_{k-1}$ membaca masukan yang sama, dan hasil-hasilnya diumpankan ke fungsi $k$-tempat $f$. Rekursi primitif mengulang: nilai di $y = 0$ diberikan oleh $f$, dan nilai di $y + 1$ diberikan oleh $g$ dari masukan tetap, $y$, dan nilai sebelumnya. Komposisi tidak mengulang apa pun; rekursi primitif mengulang sebanyak $y$ kali.",
+        "formula": "h(\\vec x) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x)) \\qquad \\text{vs} \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa himpunannya harus yang terkecil?",
+        "answer": "Karena banyak himpunan yang memuat fungsi pangkal dan tertutup terhadap kedua cara itu, misalnya himpunan semua fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$. Himpunan sebesar itu memuat juga fungsi yang tak punya silsilah. Kata terkecil membuang semuanya, sehingga yang tersisa hanya fungsi yang bisa dirakit dari fungsi pangkal. Inilah arti didefinisikan secara induktif: tak ada yang termasuk kecuali yang dijamin klausa-klausanya."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $P^n_i$?",
+        "answer": "Dibaca proyeksi $n$, $i$: fungsi $n$-tempat yang mengembalikan masukan ke-$i$, dengan penghitungan masukan mulai dari 0. Jadi $P^3_2(x_0, x_1, x_2) = x_2$, masukan ketiga, dan $P^3_0(x_0, x_1, x_2) = x_0$, masukan pertama. $P^1_0(x_0) = x_0$ adalah fungsi identitas. Syarat $i < n$ memastikan masukan yang diminta memang ada.",
+        "formula": "P^3_2(5, 7, 9) = 9, \\qquad P^3_0(5, 7, 9) = 5, \\qquad P^1_0(4) = 4"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $k$-tempat, dan mengapa $g$ dalam rekursi primitif harus $(k+2)$-tempat?",
+        "answer": "Fungsi $k$-tempat adalah fungsi dengan $k$ masukan; banyaknya masukan disebut aritas. Dalam rekursi primitif, $g$ menerima $k$ masukan tetap $x_0, \\dots, x_{k-1}$, satu penghitung $y$, dan satu nilai sebelumnya $h(\\vec x, y)$, jadi $k + 2$ masukan. Fungsi awal $f$ hanya menerima masukan tetap, jadi $k$ tempat, dan $h$ sendiri $k + 1$ tempat.",
+        "formula": "f \\colon \\mathbb{N}^k \\to \\mathbb{N}, \\quad g \\colon \\mathbb{N}^{k+2} \\to \\mathbb{N}, \\quad h \\colon \\mathbb{N}^{k+1} \\to \\mathbb{N}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $S_i$ dan $\\bigcup_{i \\in \\mathbb{N}} S_i$?",
+        "answer": "$S_0$ adalah himpunan fungsi pangkal. $S_{i+1}$ adalah himpunan semua fungsi yang didapat dengan satu kali komposisi atau satu kali rekursi primitif dari fungsi di $S_i$. Lambang $\\bigcup_{i \\in \\mathbb{N}} S_i$ adalah gabungan semua tahap itu, yaitu himpunan fungsi yang ada di paling sedikit satu tahap. Naskah menyatakan bahwa gabungan ini tepat himpunan semua fungsi rekursif primitif.",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i = S_0 \\cup S_1 \\cup S_2 \\cup \\cdots"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\mathrm{zero}$ diberi satu masukan, padahal hasilnya selalu 0?",
+        "answer": "Karena semua fungsi dalam keluarga ini punya paling sedikit satu masukan, dan definisi rekursi primitif menuntut $k \\ge 1$. Fungsi nol tanpa masukan sama sekali, yaitu konstanta 0, tidak termasuk keluarga ini. Dengan satu masukan yang diabaikan, $\\mathrm{zero}$ bisa dipakai sebagai fungsi awal, misalnya untuk perkalian, dan sebagai dasar konstanta lain, misalnya $\\mathrm{succ}(\\mathrm{zero}(x)) = 1$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Untuk $\\mathrm{add}$, bolehkah fungsi langkah $g(x_0, y, z) = \\mathrm{succ}(z)$ langsung dianggap sama dengan $\\mathrm{succ}$?",
+        "answer": "Tidak. Naskah menegaskan bahwa $g$ dan $\\mathrm{succ}$ bukan fungsi yang sama: $\\mathrm{succ}$ satu tempat, sedangkan $g$ harus tiga tempat. Untuk menyimpulkan bahwa $g$ rekursif primitif, kita mendefinisikannya secara resmi dengan komposisi, $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, dan karena $\\mathrm{succ}$ dan $P^3_2$ rekursif primitif, $g$ juga.",
+        "formula": "g = \\mathrm{succ} \\circ P^3_2 \\neq \\mathrm{succ}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Definisi $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$ jelas sebuah rekursi. Mengapa ia tidak langsung terhitung rekursi primitif resmi?",
+        "answer": "Karena dua hal. Pertama, $h$ hanya punya masukan rekursi $y$, jadi $k = 0$, padahal definisi resmi menuntut $k \\ge 1$. Kedua, definisinya memakai konstanta 1 dan 2, padahal tak ada fungsi pangkal bernama 1 atau 2. Naskah mengatasinya dengan masukan semu, $h'(x_0, y)$, dan dengan merakit konstanta: $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$. Lalu $h(y) = h'(P^1_0(y), P^1_0(y))$.",
+        "formula": "h(y) = h'(P^1_0(y), P^1_0(y)), \\qquad h'(x_0, 0) = \\mathrm{succ}(\\mathrm{zero}(x_0))"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah konstanta seperti 1, 2, atau 7 termasuk bahan pangkal?",
+        "answer": "Tidak. Bahan pangkal hanya $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi. Tetapi setiap fungsi konstan bisa dirakit dengan komposisi: fungsi yang selalu bernilai $n$ adalah $\\mathrm{zero}$ yang disambung dengan $\\mathrm{succ}$ sebanyak $n$ kali. Misalnya $g''(z) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(z))) = 2$, seperti dalam contoh naskah.",
+        "formula": "\\underbrace{\\mathrm{succ}(\\cdots \\mathrm{succ}}_{n \\text{ kali}}(\\mathrm{zero}(x)) \\cdots) = n"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap fungsi yang didefinisikan secara rekursif otomatis rekursif primitif?",
+        "answer": "Tidak otomatis. Yang dihitung hanya rekursi yang berbentuk persis seperti definisi rekursi primitif, dengan fungsi awal dan fungsi langkah yang sudah terbukti rekursif primitif, ditambah komposisi. Definisi rekursif yang memakai bentuk lain, misalnya memanggil nilai-nilai yang lebih jauh dari nilai sebelumnya, atau merekursi dua masukan sekaligus, harus ditunjukkan bisa dibawa ke bentuk resmi. Sebagian bisa, seperti yang dibahas di topik Rekursi Lainnya; sebagian lagi tidak, seperti fungsi-fungsi yang dibahas di topik Fungsi Tak Rekursif Primitif."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah tahap $S_{i+1}$ memuat semua fungsi di $S_i$?",
+        "answer": "Naskah tidak menyatakannya terang-terangan, tetapi jawabannya ya. Ini pengayaan di luar naskah: setiap fungsi $n$-tempat $f$ di $S_i$ sama dengan komposisi $f(P^n_0, \\dots, P^n_{n-1})$, yang didapat dengan satu komposisi dari fungsi di $S_i$, asalkan proyeksi juga ada di $S_i$. Dengan bernalar naik dari tahap 0, proyeksi selalu tersedia. Jadi $S_0 \\subseteq S_1 \\subseteq S_2 \\subseteq \\cdots$, dan fungsi-fungsi dari tahap berbeda bisa dipakai bersama di tahap yang lebih tinggi.",
+        "formula": "f(P^n_0(\\vec x), \\dots, P^n_{n-1}(\\vec x)) = f(\\vec x)"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan gegulak dan Si Tampak dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Tiga gerak bawaan Si Tampak adalah fungsi pangkal, aturan sambung dan ulang-hitung adalah komposisi dan rekursi primitif, lemari gerak adalah himpunan fungsi rekursif primitif, dan rak bertingkat adalah tahap $S_i$. Gegulak, bilah bambu tempat undagi menandai ukuran yang diambil dari tubuh pemilik rumah, menggambarkan gagasan bahwa setiap ukuran sah punya asal-usul. Analogi berhenti di dua tempat. Ukuran dalam Asta Kosala Kosali juga memakai pertimbangan lain, seperti pengurip, arah, dan fungsi bangunan, yang tidak berpadanan dengan rumus apa pun di sini, dan tata caranya bisa berbeda antardaerah dan antarundagi. Dan Bengkel Rekursif serta Si Tampak adalah khayalan cerita, bukan bengkel sungguhan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk gagasan himpunan terkecil yang tertutup?",
+        "answer": "Ada: bagan silsilah keluarga yang aturannya ketat. Seseorang tercatat bila ia leluhur di puncak bagan, atau bila ia lahir atau diangkat dengan cara yang diakui dari orang-orang yang sudah tercatat. Tak ada nama yang muncul dari udara. Maka untuk tahu apakah seseorang termasuk keluarga itu, cukup telusuri garisnya ke atas. Bedanya, fungsi rekursif primitif punya tak hingga banyak anggota, dan cara lahirnya hanya dua: komposisi dan rekursi primitif."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana menunjukkan bahwa perkalian rekursif primitif?",
+        "answer": "Naskah menyerahkannya sebagai latihan; ini jawabannya, di luar naskah. Tulis $\\mathrm{mult}(x_0, 0) = f(x_0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = g(x_0, y, \\mathrm{mult}(x_0, y)) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$. Maka $f = \\mathrm{zero}$, fungsi pangkal, dan $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, komposisi $\\mathrm{add}$ dengan dua proyeksi. Karena $\\mathrm{add}$ rekursif primitif, $g$ juga, dan karena itu $\\mathrm{mult}$ juga.",
+        "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\qquad g = \\mathrm{add}(P^3_2, P^3_0)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Di tahap berapa $\\mathrm{add}$, $\\mathrm{mult}$, dan $2^y$ muncul?",
+        "answer": "Pengayaan di luar naskah, mengikuti susunan naskah. $\\mathrm{succ}(P^3_2)$ ada di $S_1$, jadi $\\mathrm{add}$, rekursi primitif dari $P^1_0$ dan $\\mathrm{succ}(P^3_2)$, ada di $S_2$. Fungsi langkah perkalian ada di $S_3$, jadi $\\mathrm{mult}$ di $S_4$. Untuk $2^y$: $g'$ di $S_5$, $g$ di $S_6$, $h'$ di $S_7$, dan $h$ di $S_8$. Susunan lain bisa memberi angka lebih kecil; angka ini hanya milik susunan naskah.",
+        "formula": "\\mathrm{add} \\in S_2, \\quad \\mathrm{mult} \\in S_4, \\quad h(y) = 2^y \\in S_8"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi rekursif primitif punya nilai di setiap masukan, dan dapat dihitung?",
+        "answer": "Ya, dan keduanya dibuktikan dengan cara yang sama: periksa fungsi pangkal, lalu periksa bahwa komposisi dan rekursi primitif menjaga sifatnya. Ini disebut induksi atas pembentukan. Fungsi pangkal jelas punya nilai di setiap masukan dan dapat dihitung; komposisi menjaga keduanya; dan rekursi primitif menghitung $h(\\vec x, 0), h(\\vec x, 1), \\dots$ sampai $h(\\vec x, y)$. Uraian tentang keterhitungan ada di topik Fungsi Rekursif Primitif Dapat Dihitung."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi yang dapat dihitung rekursif primitif?",
+        "answer": "Tidak. Pengantar bab ini sudah menyebut bahwa fungsi rekursif primitif bukan satu-satunya fungsi bilangan yang dapat dihitung, dan topik Fungsi Tak Rekursif Primitif nanti menunjukkannya. Gagasannya memakai fakta bahwa setiap fungsi rekursif primitif punya catatan silsilah yang berhingga, sehingga semuanya bisa didaftar, lalu sebuah fungsi yang dapat dihitung dibuat berbeda dari setiap fungsi dalam daftar itu. Pencarian tanpa batas kemudian membawa kita ke fungsi rekursif parsial dan rekursif umum."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa definisi ini dipakai sesudahnya?",
+        "answer": "Hampir semua topik berikutnya di bab ini bertumpu padanya. Topik berikutnya, Notasi Fungsi Rekursif Primitif, memberi setiap fungsi catatan resmi seperti $\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]$. Sesudahnya kita melihat bahwa fungsi-fungsi ini dapat dihitung, mengumpulkan banyak contoh seperti pangkat, faktorial, dan pendahulu, memperluasnya ke relasi, dan akhirnya menemukan batasnya.",
+        "formula": "\\mathrm{add} = \\mathrm{Rec}_1[P^1_0, \\; \\mathrm{Comp}_{1,3}[\\mathrm{succ}, P^3_2]]"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi rekursif primitif, bagian keempat bab Recursive Functions di Open Logic: catatan ulang definisi rekursi primitif dan komposisi, fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi, definisi induktif himpunan fungsi rekursif primitif, rumusan ringkasnya sebagai himpunan terkecil yang tertutup dan sebagai gabungan tahap, proposisi bahwa penjumlahan dan perkalian rekursif primitif, latihan dari naskah, dan contoh $h(0) = 1$, $h(y + 1) = 2 \\cdot h(y)$. Sesudahnya ada catatan tambahan yang ditandai: cara membaca lambang, menjalankan $\\mathrm{add}$, jawaban latihan perkalian, apakah tahap memuat tahap sebelumnya, tahap fungsi-fungsi contoh, induksi atas pembentukan, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Fungsi Rekursif Primitif",
+        "body": "Mari kita catat lagi bagaimana kita dapat mendefinisikan fungsi baru dari fungsi yang sudah ada dengan memakai rekursi primitif dan komposisi."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Rekursi Primitif",
+        "body": "Misalkan $f$ adalah fungsi $k$-tempat ($k \\ge 1$) dan $g$ adalah fungsi $(k+2)$-tempat. Fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ adalah fungsi $(k+1)$-tempat $h$ yang didefinisikan oleh persamaan-persamaan\n$h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$\n$h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$.",
+        "formula": "\\begin{aligned} h(x_0, \\dots, x_{k-1}, 0) &= f(x_0, \\dots, x_{k-1}) \\\\ h(x_0, \\dots, x_{k-1}, y + 1) &= g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y)) \\end{aligned}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Komposisi",
+        "body": "Misalkan $f$ adalah fungsi $k$-tempat, dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$-tempat. Fungsi yang didefinisikan dengan komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$ adalah fungsi $n$-tempat $h$ yang didefinisikan oleh\n$h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Fungsi Pangkal",
+        "body": "Selain $\\mathrm{succ}$ dan fungsi-fungsi proyeksi\n$P^n_i(x_0, \\dots, x_{n-1}) = x_i$,\nuntuk setiap bilangan asli $n$ dan $i < n$, kita akan memasukkan fungsi $\\mathrm{zero}(x) = 0$ di antara fungsi-fungsi rekursif primitif.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i, \\qquad \\mathrm{zero}(x) = 0"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Rekursif Primitif",
+        "body": "Himpunan fungsi rekursif primitif adalah himpunan fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$ yang didefinisikan secara induktif oleh klausa-klausa berikut:\n1. $\\mathrm{zero}$ rekursif primitif.\n2. $\\mathrm{succ}$ rekursif primitif.\n3. Setiap fungsi proyeksi $P^n_i$ rekursif primitif.\n4. Bila $f$ fungsi rekursif primitif $k$-tempat dan $g_0, \\dots, g_{k-1}$ fungsi rekursif primitif $n$-tempat, maka komposisi $f$ dengan $g_0, \\dots, g_{k-1}$ rekursif primitif.\n5. Bila $f$ fungsi rekursif primitif $k$-tempat dan $g$ fungsi rekursif primitif $(k+2)$-tempat, maka fungsi yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Ringkasnya, dan Tahap-Tahapnya",
+        "body": "Dikatakan dengan lebih ringkas, himpunan fungsi rekursif primitif adalah himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan fungsi-fungsi proyeksi $P^n_j$, dan yang tertutup terhadap komposisi dan rekursi primitif.\nCara lain melukiskan himpunan fungsi rekursif primitif adalah dengan mendefinisikannya melalui tahap-tahap. Misalkan $S_0$ menyatakan himpunan fungsi awal: $\\mathrm{zero}$, $\\mathrm{succ}$, dan proyeksi-proyeksi. Inilah fungsi rekursif primitif tahap 0. Setelah tahap $S_i$ didefinisikan, misalkan $S_{i+1}$ adalah himpunan semua fungsi yang kamu dapatkan dengan menerapkan satu kali komposisi atau rekursi primitif pada fungsi-fungsi yang sudah ada di $S_i$. Maka\n$S = \\bigcup_{i \\in \\mathbb{N}} S_i$\nadalah himpunan semua fungsi rekursif primitif.",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Penjumlahan",
+        "body": "Mari kita periksa bahwa $\\mathrm{add}$ adalah fungsi rekursif primitif.\nProposisi. Fungsi penjumlahan $\\mathrm{add}(x, y) = x + y$ rekursif primitif.\nBukti. Kita sudah punya definisi rekursif primitif untuk $\\mathrm{add}$ dalam bentuk dua fungsi $f$ dan $g$ yang cocok dengan format definisi rekursi primitif:\n$\\mathrm{add}(x_0, 0) = f(x_0) = x_0$\n$\\mathrm{add}(x_0, y + 1) = g(x_0, y, \\mathrm{add}(x_0, y)) = \\mathrm{succ}(\\mathrm{add}(x_0, y))$.\nJadi $\\mathrm{add}$ rekursif primitif asalkan $f$ dan $g$ juga. $f(x_0) = x_0 = P^1_0(x_0)$, dan fungsi-fungsi proyeksi terhitung rekursif primitif, jadi $f$ rekursif primitif. Fungsi $g$ adalah fungsi tiga tempat $g(x_0, y, z)$ yang didefinisikan oleh $g(x_0, y, z) = \\mathrm{succ}(z)$.\nIni belum memberi tahu kita bahwa $g$ rekursif primitif, karena $g$ dan $\\mathrm{succ}$ tidak persis fungsi yang sama: $\\mathrm{succ}$ satu tempat, dan $g$ harus tiga tempat. Tetapi kita bisa mendefinisikan $g$ secara resmi dengan komposisi sebagai $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$. Karena $\\mathrm{succ}$ dan $P^3_2$ terhitung rekursif primitif, $g$ juga, sebab ia dapat didefinisikan dengan komposisi dari fungsi-fungsi rekursif primitif.",
+        "formula": "g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Perkalian",
+        "body": "Proposisi. Fungsi perkalian $\\mathrm{mult}(x, y) = x \\cdot y$ rekursif primitif.\nBukti. Latihan.",
+        "formula": "\\mathrm{mult}(x, y) = x \\cdot y"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan dari Naskah",
+        "body": "Buktikan proposisi perkalian dengan menunjukkan bahwa definisi rekursif primitif untuk $\\mathrm{mult}$ dapat dibawa ke bentuk yang dituntut definisi rekursi primitif, dan dengan menunjukkan bahwa fungsi-fungsi $f$ dan $g$ yang bersangkutan rekursif primitif."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: h(0) = 1, h(y + 1) = 2 · h(y)",
+        "body": "Inilah contoh pertama kita tentang definisi rekursif primitif:\n$h(0) = 1$\n$h(y + 1) = 2 \\cdot h(y)$.\nFungsi ini tidak bisa dimasukkan ke dalam bentuk yang dituntut definisi rekursi primitif, karena $k = 0$. Definisinya juga melibatkan konstanta 1 dan 2. Untuk mengatasi masalah pertama, mari kita perkenalkan sebuah masukan semu dan definisikan fungsi $h'$:\n$h'(x_0, 0) = f(x_0) = 1$\n$h'(x_0, y + 1) = g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y)$.\nFungsi $f(x_0) = 1$ dapat didefinisikan dari $\\mathrm{succ}$ dan $\\mathrm{zero}$ dengan komposisi: $f(x_0) = \\mathrm{succ}(\\mathrm{zero}(x_0))$. Fungsi $g$ dapat didefinisikan dengan komposisi dari $g'(z) = 2 \\cdot z$ dan proyeksi:\n$g(x_0, y, z) = g'(P^3_2(x_0, y, z))$,\ndan $g'$ pada gilirannya dapat didefinisikan dengan komposisi sebagai\n$g'(z) = \\mathrm{mult}(g''(z), P^1_0(z))$\ndan\n$g''(z) = \\mathrm{succ}(f(z))$,\ndengan $f$ seperti di atas: $f(z) = \\mathrm{succ}(\\mathrm{zero}(z))$. Sekarang setelah kita punya $h'$, kita dapat memakai komposisi lagi untuk mendapatkan $h(y) = h'(P^1_0(y), P^1_0(y))$. Ini menunjukkan bahwa $h$ dapat didefinisikan dari fungsi-fungsi dasar dengan memakai barisan komposisi dan rekursi primitif, jadi $h$ rekursif primitif.",
+        "formula": "h(y) = h'(P^1_0(y), P^1_0(y)), \\qquad h'(x_0, 0) = \\mathrm{succ}(\\mathrm{zero}(x_0)), \\qquad h'(x_0, y + 1) = g'(P^3_2(x_0, y, h'(x_0, y)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "Fungsi $k$-tempat adalah fungsi dengan $k$ masukan. Proyeksi $P^n_i$ menghitung masukannya mulai dari 0, jadi $P^3_2$ mengambil masukan ketiga dan $P^1_0$ adalah fungsi identitas. Singkatan $\\vec x$ berarti $x_0, \\dots, x_{k-1}$. Dalam rekursi primitif, masukan terakhir $h$, yaitu $y$, adalah tempat rekursi berjalan; masukan lainnya tetap. Lambang $\\bigcup_{i \\in \\mathbb{N}} S_i$ adalah gabungan semua himpunan $S_0, S_1, S_2, \\dots$.",
+        "formula": "P^3_2(x_0, x_1, x_2) = x_2, \\qquad \\vec x = x_0, \\dots, x_{k-1}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Terkecil dan Tertutup",
+        "body": "Tertutup terhadap komposisi dan rekursi primitif berarti: bila bahan-bahannya ada di dalam himpunan, hasilnya juga ada di dalam. Terkecil berarti himpunan ini termuat di setiap himpunan lain yang memuat fungsi pangkal dan tertutup. Akibatnya, untuk menunjukkan bahwa sebuah fungsi rekursif primitif, kita harus menunjukkan silsilahnya: barisan komposisi dan rekursi primitif yang berpangkal pada fungsi pangkal. Pola definisi induktif ini sama dengan yang kita temui di bab Teori Himpunan Naif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Fungsi Langkah Harus Resmi",
+        "body": "Klausa-klausa definisi hanya menjamin hal tentang fungsi yang dibentuk dengan tepat. Untuk $\\mathrm{add}$, rumus $g(x_0, y, z) = \\mathrm{succ}(z)$ menunjukkan apa nilai $g$, tetapi tidak menunjukkan bagaimana $g$ dibentuk dari fungsi rekursif primitif. Karena $g$ tiga tempat dan $\\mathrm{succ}$ satu tempat, keduanya berbeda fungsi. Proyeksi $P^3_2$ menjembatani: $g = \\mathrm{succ}(P^3_2)$ adalah komposisi yang sah. Pelajaran yang sama berlaku untuk $\\mathrm{mult}$ dan untuk contoh $2^y$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menjalankan add(2, 3)",
+        "body": "Contoh tambahan di luar naskah. Dengan $f = P^1_0$ dan $g = \\mathrm{succ}(P^3_2)$: $\\mathrm{add}(2, 0) = P^1_0(2) = 2$; $\\mathrm{add}(2, 1) = \\mathrm{succ}(P^3_2(2, 0, 2)) = 3$; $\\mathrm{add}(2, 2) = \\mathrm{succ}(P^3_2(2, 1, 3)) = 4$; $\\mathrm{add}(2, 3) = \\mathrm{succ}(P^3_2(2, 2, 4)) = 5$. Di setiap langkah, $P^3_2$ menerima masukan tetap, penghitung, dan nilai sebelumnya, lalu meneruskan nilai sebelumnya saja.",
+        "formula": "\\mathrm{add}(2, 3) = \\mathrm{succ}(P^3_2(2, 2, \\mathrm{add}(2, 2))) = \\mathrm{succ}(4) = 5"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan: Perkalian",
+        "body": "Jawaban di luar naskah. Dari topik Rekursi Primitif, $\\mathrm{mult}(x_0, 0) = 0$ dan $\\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(\\mathrm{mult}(x_0, y), x_0)$. Dalam bentuk resmi, $f(x_0) = 0 = \\mathrm{zero}(x_0)$, fungsi pangkal, dan $g(x_0, y, z) = \\mathrm{add}(z, x_0)$. Secara resmi $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, komposisi $\\mathrm{add}$ (dua tempat, jadi $k = 2$) dengan dua proyeksi tiga tempat ($n = 3$). Karena $\\mathrm{add}$ rekursif primitif, $g$ rekursif primitif, dan maka $\\mathrm{mult}$ juga. Periksa: $\\mathrm{mult}(2, 3)$ naik 0, 2, 4, 6.",
+        "formula": "\\mathrm{mult}(x_0, 0) = \\mathrm{zero}(x_0), \\qquad \\mathrm{mult}(x_0, y + 1) = \\mathrm{add}(P^3_2(x_0, y, \\mathrm{mult}(x_0, y)), P^3_0(x_0, y, \\mathrm{mult}(x_0, y)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Apakah Tahap Memuat Tahap Sebelumnya?",
+        "body": "Rumusan naskah tidak berkata terang bahwa $S_i \\subseteq S_{i+1}$, padahal komposisi butuh semua bahannya di tahap yang sama. Jawabannya ya. Setiap fungsi $n$-tempat $f$ di $S_i$ sama dengan $f(P^n_0, \\dots, P^n_{n-1})$, yang didapat dengan satu komposisi dari fungsi di $S_i$ asalkan proyeksi ada di $S_i$; dan dengan bernalar naik dari tahap 0, proyeksi memang selalu ada. Banyak buku menghindari soal ini dengan menulis $S_{i+1} = S_i \\cup \\{\\dots\\}$; gabungan $S$ yang dihasilkan sama.",
+        "formula": "S_0 \\subseteq S_1 \\subseteq S_2 \\subseteq \\cdots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Tahap Fungsi-Fungsi Contoh",
+        "body": "Mengikuti susunan naskah: $\\mathrm{succ}(P^3_2)$ dan $f = \\mathrm{succ}(\\mathrm{zero})$ di $S_1$; $\\mathrm{add}$ dan $g'' = \\mathrm{succ}(f)$ di $S_2$; fungsi langkah perkalian $\\mathrm{add}(P^3_2, P^3_0)$ di $S_3$; $\\mathrm{mult}$ di $S_4$; $g' = \\mathrm{mult}(g'', P^1_0)$ di $S_5$; $g = g'(P^3_2)$ di $S_6$; $h'$ di $S_7$; dan $h = h'(P^1_0, P^1_0)$ di $S_8$. Angka-angka ini milik susunan ini; susunan lain bisa lebih pendek.",
+        "formula": "\\mathrm{add} \\in S_2, \\quad \\mathrm{mult} \\in S_4, \\quad h \\in S_8"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Induksi atas Pembentukan",
+        "body": "Bila sebuah sifat dimiliki semua fungsi pangkal dan terbawa oleh komposisi dan rekursi primitif, maka sifat itu dimiliki semua fungsi rekursif primitif: ia berlaku di $S_0$, dan bila berlaku di $S_i$ maka berlaku di $S_{i+1}$, jadi dengan induksi atas $i$ ia berlaku di seluruh $S$. Dengan cara ini kita tahu bahwa setiap fungsi rekursif primitif punya nilai di setiap masukan, sehingga sah disebut fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$, dan bahwa setiap fungsi rekursif primitif dapat dihitung, seperti diuraikan di topik Fungsi Rekursif Primitif Dapat Dihitung.",
+        "formula": "\\Phi(S_0) \\land \\forall i \\, (\\Phi(S_i) \\Rightarrow \\Phi(S_{i+1})) \\;\\Longrightarrow\\; \\Phi(S)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Penggandaan dan Konstanta",
+        "body": "Latihan di luar naskah. (a) Tunjukkan bahwa $d(x) = x + x$ rekursif primitif. (b) Tunjukkan bahwa fungsi konstan $c(x) = 3$ rekursif primitif dan tentukan tahapnya menurut susunanmu.\nJawaban: (a) $d(x) = \\mathrm{add}(P^1_0(x), P^1_0(x))$, komposisi $\\mathrm{add}$ dengan dua salinan $P^1_0$; dengan $\\mathrm{add} \\in S_2$, $d \\in S_3$. (b) $c(x) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(x))))$; setiap $\\mathrm{succ}$ menambah satu komposisi, jadi $c \\in S_3$.",
+        "formula": "d(x) = \\mathrm{add}(P^1_0(x), P^1_0(x)), \\qquad c(x) = \\mathrm{succ}(\\mathrm{succ}(\\mathrm{succ}(\\mathrm{zero}(x))))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Menukar Urutan dan Memperbanyak Masukan",
+        "body": "Latihan di luar naskah. Misalkan $f(y_0, y_1)$ rekursif primitif. (a) Tunjukkan bahwa $h(x_0, x_1) = f(x_1, x_0)$ rekursif primitif. (b) Tunjukkan bahwa $k(x_0, x_1, x_2) = f(x_0, x_2)$ rekursif primitif.\nJawaban: (a) $h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$. (b) $k(x_0, x_1, x_2) = f(P^3_0(x_0, x_1, x_2), P^3_2(x_0, x_1, x_2))$. Keduanya satu komposisi dengan proyeksi, seperti di topik Komposisi.",
+        "formula": "h = f(P^2_1, P^2_0), \\qquad k = f(P^3_0, P^3_2)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Si Tampak di Desa Mas",
+        "body": "Di Bengkel Rekursif di ujung banjar Desa Mas, lengan kayu Si Tampak hanya tahu tiga gerak bawaan: mengosongkan ($\\mathrm{zero}$), menambah satu takik ($\\mathrm{succ}$), dan mengambil salah satu ukuran ($P^n_i$). Gerak baru hanya lahir lewat sambung (komposisi) dan ulang-hitung (rekursi primitif), dan lemari geraknya hanya menerima gerak bersilsilah: himpunan terkecil yang tertutup. Komang membuat gerak tambah dengan $P^1_0$ dan $\\mathrm{succ}(P^3_2)$, gerak kali dengan $\\mathrm{zero}$ dan $\\mathrm{add}(P^3_2, P^3_0)$, dan gerak pucuk pohon hayat Bli Gede, $2^y$, dengan masukan semu, konstanta rakitan, dan $h(y) = h'(P^1_0(y), P^1_0(y))$. Semua kartu tersimpan di rak bertingkat, gerak pucuk di lantai delapan, seperti tahap $S_8$.",
+        "formula": "\\mathrm{add}: P^1_0 \\text{ dan } \\mathrm{succ}(P^3_2); \\quad \\mathrm{mult}: \\mathrm{zero} \\text{ dan } \\mathrm{add}(P^3_2, P^3_0); \\quad h(y) = h'(P^1_0(y), P^1_0(y))"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primitive Recursive Functions}\n\nLet us record again how we can define new functions from existing ones\nusing primitive recursion and composition.\n\n\\begin{defn}\n  \\ollabel{defn:primitive-recursion} Suppose $f$ is a $k$-place\n  function ($k\\ge 1$) and $g$ is a $(k+2)$-place function. The\n  function defined by \\emph{primitive recursion from $f$ and $g$} is\n  the $(k+1)$-place function~$h$ defined by the equations\n  \\begin{align*}\n    h(x_0,\\dots,x_{k-1},0) & =  f(x_0,\\dots,x_{k-1}) \\\\\n    h(x_0,\\dots,x_{k-1},y+1) & = g(x_0,\\dots,x_{k-1}, y, h(x_0,\\dots,x_{k-1}, y))\n  \\end{align*}\n\\end{defn}\n\n\\begin{defn}\n  \\ollabel{defn:composition} Suppose $f$ is a $k$-place function, and\n  $g_0$, \\dots, $g_{k-1}$ are $k$ functions which are all\n  $n$-place. The function defined by \\emph{composition from $f$ and\n    $g_0$, \\dots,~$g_{k-1}$} is the $n$-place function~$h$ defined by\n  \\[\n  h(x_0, \\dots, x_{n-1}) =\n  f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1})).\n  \\]\n\\end{defn}\n\nIn addition to $\\Succ$ and the projection functions\n\\[\n\\Proj{n}{i}(x_0,\\dots,x_{n-1}) = x_i,\n\\]\nfor each natural number $n$ and $i < n$, we will include among the\nprimitive recursive functions the function~$\\Zero(x) = 0$.\n\n\\begin{defn}\n  The set of primitive recursive functions is the set of functions \n  from $\\Nat^n$ to $\\Nat$, defined inductively by the\n  following clauses:\n  \\begin{enumerate}\n  \\item $\\Zero$ is primitive recursive.\n  \\item $\\Succ$ is primitive recursive.\n  \\item Each projection function $\\Proj{n}{i}$ is primitive recursive.\n  \\item If $f$ is a $k$-place primitive recursive function and $g_0$,\n    \\dots,~$g_{k-1}$ are $n$-place primitive recursive functions, then\n    the composition of $f$ with $g_0$, \\dots,~$g_{k-1}$ is primitive\n    recursive.\n  \\item If $f$ is a $k$-place primitive recursive function and $g$ is\n    a $k+2$-place primitive recursive function, then the function\n    defined by primitive recursion from $f$ and $g$ is primitive\n    recursive.\n\\end{enumerate}\n\\end{defn}\n\n\\begin{explain}\nPut more concisely, the set of primitive recursive functions is the\nsmallest set containing $\\Zero$, $\\Succ$, and the projection\nfunctions~$\\Proj{n}{j}$, and which is closed under composition and\nprimitive recursion.\n\nAnother way of describing the set of primitive recursive functions is\nby defining it in terms of ``stages.'' Let $S_0$ denote the set of\nstarting functions: $\\Zero$, $\\Succ$, and the projections. These are\nthe primitive recursive functions of stage~$0$. Once a stage $S_i$ has\nbeen defined, let $S_{i+1}$ be the set of all functions you get by\napplying a single instance of composition or primitive recursion to\nfunctions already in~$S_i$. Then\n\\[\nS = \\bigcup_{i \\in \\Nat} S_i\n\\]\nis the set of all primitive recursive functions.\n\\end{explain}\n\nLet us verify that $\\Add$ is a primitive recursive function.\n\n\\begin{prop}\n  The addition function $\\Add(x,y) = x+y$ is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nWe already have a primitive recursive definition of $\\Add$ in terms of\ntwo functions $f$ and~$g$ which matches the format of\n\\olref{defn:primitive-recursion}:\n\\begin{align*}\n  \\Add(x_0, 0) & = f(x_0) = x_0\\\\\n  \\Add(x_0, y+1) & = g(x_0, y, \\Add(x_0, y)) =\n  \\Succ(\\Add(x_0, y))\n\\end{align*}\nSo $\\Add$ is primitive recursive provided $f$ and $g$ are as\nwell. $f(x_0) = x_0 = \\Proj{1}{0}(x_0)$, and the projection functions\ncount as primitive recursive, so $f$ is primitive recursive. The\nfunction $g$ is the three-place function $g(x_0, y, z)$ defined by\n\\[\ng(x_0, y, z) = \\Succ(z).\n\\]\nThis does not yet tell us that $g$ is primitive recursive, since $g$\nand $\\Succ$ are not quite the same function: $\\Succ$ is one-place, and\n$g$ has to be three-place. But we can define $g$ ``officially'' by\ncomposition as\n\\[\ng(x_0, y, z) = \\Succ(\\Proj{3}{2}(x_0, y, z))\n\\]\nSince $\\Succ$ and $\\Proj{3}{2}$ count as primitive recursive\nfunctions, $g$ does as well, since it can be defined by composition\nfrom primitive recursive functions.\n\\end{proof}\n\n\\begin{prop}\n  \\ollabel{prop:mult-pr}\n  The multiplication function $\\Mult(x,y) = x \\cdot y$ is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  Exercise.\n\\end{proof}\n\n\\begin{prob}\n  Prove \\olref[cmp][rec][prf]{prop:mult-pr} by showing that the\n  primitive recursive definition of $\\Mult$ can be put into the\n  form required by \\olref[cmp][rec][prf]{defn:primitive-recursion} and\n  showing that the corresponding functions $f$ and~$g$ are primitive\n  recursive.\n\\end{prob}\n\n\\begin{ex}\nHere's our very first example of a primitive recursive definition:\n\\begin{align*}\nh(0) & =  1 \\\\\nh(y+1) & =  2 \\cdot h(y).\n\\end{align*}\nThis function cannot fit into the form required by\n\\olref{defn:primitive-recursion}, since $k=0$. The definition also\ninvolves the constants $1$ and $2$. To get around the first problem,\nlet's introduce a dummy argument and define the function~$h'$:\n\\begin{align*}\nh'(x_0, 0) & =  f(x_0) = 1 \\\\\nh'(x_0, y+1) & =  g(x_0, y, h'(x_0, y)) = 2 \\cdot h'(x_0, y).\n\\end{align*}\nThe function $f(x_0) = 1$ can be defined from $\\Succ$ and $\\Zero$ by\ncomposition: $f(x_0) = \\Succ(\\Zero(x_0))$. The function $g$ can be\ndefined by composition from $g'(z) = 2 \\cdot z$ and projections:\n\\begin{align*}\ng(x_0, y, z) & = g'(\\Proj{3}{2}(x_0, y, z))\n\\intertext{and $g'$ in turn can be defined by composition as}\ng'(z) & = \\Mult(g''(z), \\Proj{1}{0}(z))\n\\intertext{and}\ng''(z) & = \\Succ(f(z)),\n\\end{align*}\nwhere $f$ is as above: $f(z) = \\Succ(\\Zero(z))$. Now that we\nhave~$h'$, we can use composition again to let $h(y) =\nh'(\\Proj{1}{0}(y),\\Proj{1}{0}(y))$. This shows that $h$ can be defined\nfrom the basic functions using a sequence of compositions and\nprimitive recursions, so $h$~is primitive recursive.\n\\end{ex}",
+    "sourceExcerpts": [
+      {
+        "heading": "Recording the Two Operations",
+        "text": "Primitive recursion defines a (k+1)-place function h from a k-place f (with k at least 1) and a (k+2)-place g; composition defines an n-place h from a k-place f and k functions that are all n-place.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\quad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))"
+      },
+      {
+        "heading": "The Primitive Recursive Functions",
+        "text": "Besides successor and the projections, zero is included. The primitive recursive functions are defined inductively: zero, succ and every projection are primitive recursive, and the class is closed under composition and primitive recursion; equivalently, it is the smallest such set.",
+        "formula": "\\mathrm{zero}(x) = 0, \\quad P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "heading": "Stages",
+        "text": "Stage 0 contains the starting functions; stage i + 1 contains every function obtained by one application of composition or primitive recursion to functions in stage i; the union of all stages is the set of primitive recursive functions.",
+        "formula": "S = \\bigcup_{i \\in \\mathbb{N}} S_i"
+      },
+      {
+        "heading": "Addition, Multiplication, and a Dummy Argument",
+        "text": "Addition is primitive recursive because its step function is officially the composition of succ with a projection; multiplication is left as an exercise; and h(0) = 1, h(y + 1) = 2 · h(y) is brought into official form with a dummy argument, constants built from zero and succ, and a final composition with projections.",
+        "formula": "\\mathrm{add}(x_0, y + 1) = \\mathrm{succ}(P^3_2(x_0, y, \\mathrm{add}(x_0, y)))"
+      }
+    ]
+  }
+}

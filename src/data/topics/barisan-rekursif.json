@@ -1,0 +1,1527 @@
+{
+  "sectionId": "cmp-rec-seq",
+  "slug": "barisan-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Satu Bilangan Menyimpan Seluruh Rak",
+  "originalTitle": "Sequences",
+  "texPath": "content/computability/recursive-functions/sequences.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/sequences.tex",
+  "concepts": [
+    {
+      "id": "bar-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Barisan",
+      "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle \\quad \\leadsto \\quad \\text{satu bilangan asli}",
+      "summary": "Fungsi rekursif primitif menerima dan mengeluarkan bilangan, satu per argumen. Tetapi banyak hal yang ingin kita hitung berbentuk deretan: daftar langkah, riwayat nilai, susunan simbol. Bagian ini menunjukkan cara menyimpan seluruh barisan berhingga bilangan asli di dalam satu bilangan, lalu membongkarnya kembali dengan fungsi rekursif primitif.",
+      "connectionNote": "Di Gudang Sandi koperasi pala di Fakfak, buku muat kapal hanya menerima satu bilangan untuk setiap rak, padahal setiap rak punya banyak laci."
+    },
+    {
+      "id": "bar-code",
+      "kind": "Definisi",
+      "label": "Sandi Pangkat Prima",
+      "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot \\dots \\cdot p_k^{a_k+1}",
+      "summary": "Barisan $\\langle a_0, \\dots, a_k \\rangle$ disamakan dengan hasil kali pangkat-pangkat prima: prima ke-$i$, yaitu $p_i$, dipangkatkan $a_i + 1$. Dengan $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, barisan $\\langle 1, 0, 2 \\rangle$ bersandi $2^2 \\cdot 3^1 \\cdot 5^3 = 1500$.",
+      "connectionNote": "Setiap laci rak punya pelat prima sendiri: 2, 3, 5, 7, dan seterusnya. Isi laci menjadi pangkat pelatnya, ditambah satu."
+    },
+    {
+      "id": "bar-plus-one",
+      "kind": "Penjelasan",
+      "label": "Mengapa Pangkatnya Ditambah Satu",
+      "formula": "\\langle 2, 7, 3 \\rangle \\ne \\langle 2, 7, 3, 0, 0 \\rangle",
+      "summary": "Tanpa tambahan satu, unsur 0 akan menjadi pangkat 0, dan $p^0 = 1$ tidak meninggalkan jejak apa pun. Barisan $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ akan bersandi sama. Dengan pangkat $a_i + 1$, setiap unsur, termasuk 0, meninggalkan paling sedikit satu faktor prima, sehingga panjang barisan ikut tersimpan.",
+      "connectionNote": "Laci kosong tetap harus tercatat. Mama Fatma tidak mau dua laci kosong di ujung rak hilang dari buku muat."
+    },
+    {
+      "id": "bar-empty",
+      "kind": "Definisi",
+      "label": "Barisan Kosong",
+      "formula": "\\Lambda = 0",
+      "summary": "Barisan kosong tidak punya faktor prima apa pun. Naskah menyebut bahwa 0 maupun 1 boleh dipakai sebagai sandinya; supaya pasti, lambang $\\Lambda$ menyatakan 0.",
+      "connectionNote": "Rak yang belum diisi sama sekali dicatat Si Fuli sebagai nol."
+    },
+    {
+      "id": "bar-fta",
+      "kind": "Penjelasan",
+      "label": "Teorema Dasar Aritmetika",
+      "formula": "n = p_0^{a_0} \\cdot p_1^{a_1} \\cdot \\dots \\cdot p_k^{a_k}, \\quad a_k \\ge 1, \\quad \\text{dengan satu cara saja}",
+      "summary": "Penyandian ini bekerja karena teorema dasar aritmetika: setiap bilangan asli $n \\ge 2$ dapat ditulis sebagai hasil kali pangkat prima dengan satu dan hanya satu cara. Maka pemetaan dari barisan ke sandinya injektif: barisan yang berbeda memperoleh bilangan yang berbeda, dan setiap bilangan menjadi sandi paling banyak satu barisan.",
+      "connectionNote": "Om Ruben bisa memeriksa ulang satu bilangan di buku muat dan selalu mendapatkan kembali rak yang sama, laci demi laci."
+    },
+    {
+      "id": "bar-len",
+      "kind": "Proposisi",
+      "label": "Panjang Barisan",
+      "formula": "\\mathrm{len}(s) = \\begin{cases} 0 & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ 1 + (\\min i < s)\\,R(i, s) & \\text{bila tidak} \\end{cases}",
+      "summary": "Fungsi $\\mathrm{len}(s)$, yang mengeluarkan panjang barisan bersandi $s$, rekursif primitif. Dengan $R(i, s) \\iff p_i \\mid s \\land p_{i+1} \\nmid s$, relasi $R$ rekursif primitif, dan untuk sandi barisan tak kosong ia berlaku tepat pada indeks prima terbesar yang membagi $s$. Panjangnya indeks itu ditambah satu.",
+      "connectionNote": "Panjang rak terbaca dari pelat prima terakhir yang muncul: 5 membagi 1500, 7 tidak, jadi raknya tiga laci."
+    },
+    {
+      "id": "bar-len-bound",
+      "kind": "Penjelasan",
+      "label": "Mengapa Minimisasi Terbatas Cukup",
+      "formula": "R(i, s) \\;\\Rightarrow\\; i < s",
+      "summary": "Minimisasi terbatas boleh dipakai karena, bila $s$ sandi sebuah barisan, hanya ada satu $i$ yang memenuhi $R(i, s)$, dan bila $i$ itu ada, ia lebih kecil daripada $s$ sendiri. Jadi pencarian sampai batas $s$ pasti menemukannya.",
+      "connectionNote": "Si Fuli tak perlu memeriksa pelat tanpa akhir: pelat yang dicari selalu berada sebelum bilangan sandinya."
+    },
+    {
+      "id": "bar-append",
+      "kind": "Proposisi",
+      "label": "Menambahkan Satu Unsur",
+      "formula": "\\mathrm{append}(s, a) = \\begin{cases} 2^{a+1} & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ s \\cdot p_{\\mathrm{len}(s)}^{a+1} & \\text{bila tidak} \\end{cases}",
+      "summary": "Fungsi $\\mathrm{append}(s, a)$, yang menambahkan $a$ di ujung barisan $s$, rekursif primitif. Bila $s$ kosong, hasilnya barisan satu unsur $2^{a+1}$. Bila tidak, sandi lama dikalikan dengan prima berikutnya, $p_{\\mathrm{len}(s)}$, berpangkat $a + 1$.",
+      "connectionNote": "Menambah laci keempat berisi 4 kantong ke rak 1500 cukup dengan mengalikan $1500 \\cdot 7^5$."
+    },
+    {
+      "id": "bar-element",
+      "kind": "Proposisi",
+      "label": "Unsur ke-i",
+      "formula": "\\mathrm{element}(s, i) = \\begin{cases} 0 & \\text{bila } i \\ge \\mathrm{len}(s) \\\\ (\\min a < s)\\,(p_i^{a+2} \\nmid s) & \\text{bila tidak} \\end{cases}",
+      "summary": "Fungsi $\\mathrm{element}(s, i)$, yang mengeluarkan unsur ke-$i$ dari $s$ (unsur awal disebut unsur ke-0), atau 0 bila $i$ tidak kurang dari panjang $s$, rekursif primitif. Alasannya: $a$ adalah unsur ke-$i$ tepat bila $p_i^{a+1}$ pangkat $p_i$ terbesar yang membagi $s$, yaitu $p_i^{a+1} \\mid s$ tetapi $p_i^{a+2} \\nmid s$.",
+      "connectionNote": "Untuk membaca laci berpelat 5 pada rak 1500, Si Fuli membagi dengan 5 berulang-ulang: tiga kali berhasil, jadi isinya $3 - 1 = 2$ kantong."
+    },
+    {
+      "id": "bar-notation",
+      "kind": "Definisi",
+      "label": "Notasi Ringkas",
+      "formula": "(s)_i = \\mathrm{element}(s, i), \\qquad \\langle s_0, \\dots, s_k \\rangle = \\mathrm{append}(\\mathrm{append}(\\dots \\mathrm{append}(\\Lambda, s_0) \\dots), s_k)",
+      "summary": "Daripada menulis nama resminya, kita menulis $(s)_i$ untuk $\\mathrm{element}(s, i)$, dan $\\langle s_0, \\dots, s_k \\rangle$ sebagai singkatan untuk penambahan berturut-turut mulai dari barisan kosong. Bila $s$ panjangnya $k$, unsur-unsurnya adalah $(s)_0, \\dots, (s)_{k-1}$.",
+      "connectionNote": "Ona menyebut $(s)_i$ \"isi laci ke-$i$\", dan menghitung laci mulai dari nol, seperti pelat pertama yang bertulisan 2."
+    },
+    {
+      "id": "bar-concat",
+      "kind": "Proposisi",
+      "label": "Menyambung Dua Barisan",
+      "formula": "\\mathrm{concat}(\\langle a_0, \\dots, a_k \\rangle, \\langle b_0, \\dots, b_l \\rangle) = \\langle a_0, \\dots, a_k, b_0, \\dots, b_l \\rangle",
+      "summary": "Fungsi $\\mathrm{concat}(s, t)$, yang menyambung dua barisan, rekursif primitif. Kita tidak bisa sekadar mengalikan kedua sandi, sebab unsur-unsur $t$ harus pindah ke prima-prima sesudah milik $s$. Kita menulisnya $s \\frown t$.",
+      "connectionNote": "Dua rak yang dijadikan satu: laci-laci rak kedua harus mendapat pelat baru yang melanjutkan pelat rak pertama."
+    },
+    {
+      "id": "bar-hconcat",
+      "kind": "Penjelasan",
+      "label": "Bukti: Fungsi Pembantu hconcat",
+      "formula": "\\mathrm{hconcat}(s, t, 0) = s, \\quad \\mathrm{hconcat}(s, t, n + 1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)",
+      "summary": "Fungsi pembantu $\\mathrm{hconcat}(s, t, n)$ menempelkan $n$ unsur pertama $t$ ke $s$, satu per satu, dan didefinisikan dengan rekursi primitif. Lalu $\\mathrm{concat}(s, t) = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$. Contoh: $\\langle 1, 0 \\rangle = 12$ dan $\\langle 2 \\rangle = 8$, sehingga $12 \\frown 8 = \\mathrm{append}(12, 2) = 12 \\cdot 5^3 = 1500$.",
+      "connectionNote": "Si Fuli memindahkan isi rak kedua laci demi laci, masing-masing ke laci baru di ujung rak pertama."
+    },
+    {
+      "id": "bar-bound",
+      "kind": "Definisi",
+      "label": "Batas Atas Sandi",
+      "formula": "\\mathrm{sequenceBound}(x, k) = \\begin{cases} 1 & \\text{bila } k = 0 \\\\ p_{k-1}^{k \\cdot (x+1)} & \\text{bila } k > 0 \\end{cases}",
+      "summary": "Bila $s$ barisan sepanjang $k$ yang setiap unsurnya paling besar $x$, maka $s$ punya paling banyak $k$ faktor prima, masing-masing paling besar $p_{k-1}$, dan masing-masing berpangkat paling tinggi $x + 1$. Jadi sandi $s$ paling besar $\\mathrm{sequenceBound}(x, k)$. Contoh: barisan sepanjang 2 dengan unsur paling besar 1 bersandi paling besar $3^4 = 81$.",
+      "connectionNote": "Om Ruben tahu angka tertinggi yang mungkin muncul untuk rak berlaci sekian dengan isi laci paling banyak sekian, sebelum raknya dibuka."
+    },
+    {
+      "id": "bar-concat-search",
+      "kind": "Contoh",
+      "label": "concat lewat Pencarian Terbatas",
+      "formula": "\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))\\,(\\dots)",
+      "summary": "Dengan batas atas sandi, fungsi baru bisa didefinisikan lewat pencarian terbatas: tulis spesifikasi rekursif primitif tentang bilangan yang dicari, lalu batas sejauh mana mencarinya. Untuk $\\mathrm{concat}$, yang dicari adalah $v$ terkecil yang panjangnya $\\mathrm{len}(s) + \\mathrm{len}(t)$, habis dibagi $p_i$ untuk setiap $i < \\mathrm{len}(v)$, dan unsur-unsurnya cocok dengan unsur $s$ lalu unsur $t$.",
+      "connectionNote": "Cara kedua menyambung rak: bukan memindahkan laci, tetapi mencari di buku angka mana yang memenuhi semua syarat rak gabungan."
+    },
+    {
+      "id": "bar-sconcat",
+      "kind": "Latihan",
+      "label": "Latihan: Menyambung Banyak Barisan",
+      "formula": "\\mathrm{sconcat}(\\langle s_0, \\dots, s_k \\rangle) = s_0 \\frown \\dots \\frown s_k",
+      "summary": "Soal dari naskah: tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{sconcat}(s)$ yang menyambung semua barisan yang sandinya menjadi unsur-unsur $s$. Petunjuk: tiru $\\mathrm{hconcat}$, tetapi yang ditempelkan pada setiap langkah adalah satu barisan utuh, $(s)_n$, dengan $\\frown$.",
+      "connectionNote": "Satu rak yang setiap lacinya berisi sandi rak lain: Si Fuli diminta menyambung semuanya menjadi satu rak panjang."
+    },
+    {
+      "id": "bar-tail",
+      "kind": "Latihan",
+      "label": "Latihan: Membuang Unsur Pertama",
+      "formula": "\\mathrm{tail}(\\Lambda) = 0, \\qquad \\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle",
+      "summary": "Soal dari naskah: tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{tail}(s)$ yang membuang unsur pertama sebuah barisan, dan bernilai 0 untuk barisan kosong. Petunjuk: bangun ulang barisannya dari barisan kosong dengan menempelkan $(s)_1, (s)_2, \\dots$ satu per satu.",
+      "connectionNote": "Laci pertama dikosongkan untuk kapal yang lain; sisa raknya harus dicatat ulang mulai dari pelat 2."
+    },
+    {
+      "id": "bar-subseq",
+      "kind": "Proposisi",
+      "label": "Potongan Barisan",
+      "formula": "\\mathrm{subseq}(s, i, n) = \\langle (s)_i, (s)_{i+1}, \\dots, (s)_{i+n-1} \\rangle",
+      "summary": "Fungsi $\\mathrm{subseq}(s, i, n)$, yang mengeluarkan potongan $s$ sepanjang $n$ yang dimulai dari unsur ke-$i$, atau 0 bila potongan seperti itu tidak ada, rekursif primitif. Naskah menyerahkan buktinya sebagai latihan.",
+      "connectionNote": "Om Ruben hanya membeli laci kedua sampai keempat sebuah rak: potongannya harus dicatat sebagai rak tersendiri."
+    },
+    {
+      "id": "bar-trace",
+      "kind": "Contoh",
+      "label": "Pengayaan: Membongkar 1500",
+      "formula": "1500 = 2^2 \\cdot 3^1 \\cdot 5^3, \\quad \\mathrm{len}(1500) = 3, \\quad (1500)_0 = 1, \\; (1500)_1 = 0, \\; (1500)_2 = 2",
+      "summary": "Satu contoh yang dihitung penuh. $R(0, 1500)$ tidak berlaku karena 3 juga membagi 1500; $R(1, 1500)$ tidak berlaku karena 5 juga membagi; $R(2, 1500)$ berlaku karena 5 membagi tetapi 7 tidak. Jadi panjangnya $2 + 1 = 3$. Untuk unsur ke-2: $5^2$ dan $5^3$ membagi 1500, tetapi $5^4 = 625$ tidak, jadi $(1500)_2 = 2$. Contoh ini tambahan di luar naskah.",
+      "connectionNote": "Tiga laci, isinya satu, nol, dan dua kantong: rak yang sama yang dicatat Ona pagi itu."
+    },
+    {
+      "id": "bar-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Pohon",
+      "formula": "\\langle k, d_1, \\dots, d_k, \\ell \\rangle",
+      "summary": "Karena sandi sebuah barisan juga bilangan, ia boleh menjadi unsur barisan lain. Barisan di dalam barisan memungkinkan penyandian benda yang bersarang. Bagian berikutnya memakai gagasan ini untuk menyandikan pohon, dan bagian sesudahnya memakai barisan untuk menyimpan seluruh riwayat nilai sebuah fungsi.",
+      "connectionNote": "Ona membayangkan laci yang menyimpan sandi rak lain, dan rak itu menyimpan sandi rak lain lagi, seperti cabang pohon pala."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 11",
+    "headline": "Seluruh Barisan, Dikemas dalam Satu Bilangan",
+    "subheadline": "Di Gudang Sandi koperasi pala di bukit Kota Fakfak, buku muat kapal hanya menerima satu bilangan untuk setiap rak, padahal setiap rak punya banyak laci. Topik ini menunjukkan caranya: beri setiap laci satu bilangan prima, jadikan isi laci ditambah satu sebagai pangkatnya, lalu kalikan semuanya. Karena setiap bilangan terurai menjadi prima dengan satu cara saja, raknya selalu bisa dibongkar kembali. Sesudah itu, sekarang kamu bisa mengemas barisan bilangan menjadi satu bilangan, membaca kembali panjang dan unsur ke-i dari sandinya, menambah unsur atau menyambung dua barisan, dan menaksir batas atas sandi supaya pencarian tetap terbatas, semuanya dengan fungsi rekursif primitif.",
+    "heroImage": "/images/barisan-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Barisan menjadi satu bilangan",
+        "detail": "$\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$. Contoh: $\\langle 1, 0, 2 \\rangle = 2^2 \\cdot 3^1 \\cdot 5^3 = 1500$. Barisan kosong $\\Lambda$ bersandi 0."
+      },
+      {
+        "title": "Pangkat ditambah satu",
+        "detail": "Supaya unsur 0 tetap meninggalkan jejak, sehingga $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ bersandi berbeda."
+      },
+      {
+        "title": "Sandi bisa dibongkar",
+        "detail": "Teorema dasar aritmetika menjamin penguraian prima yang tunggal, jadi penyandian ini injektif: setiap bilangan menyandikan paling banyak satu barisan."
+      },
+      {
+        "title": "Panjang dan unsur terbaca",
+        "detail": "$\\mathrm{len}(s)$ lewat prima terbesar yang membagi $s$, dan $(s)_i$ lewat pangkat $p_i$ terbesar yang membagi $s$. Keduanya rekursif primitif berkat minimisasi terbatas."
+      },
+      {
+        "title": "Menambah dan menyambung",
+        "detail": "$\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$, dan $s \\frown t$ dibangun dengan menambahkan unsur $t$ satu per satu lewat rekursi primitif."
+      },
+      {
+        "title": "Batas atas membuka pencarian",
+        "detail": "Sandi barisan sepanjang $k$ dengan unsur paling besar $x$ tak melebihi $p_{k-1}^{k \\cdot (x+1)}$ (untuk $k > 0$), sehingga fungsi baru bisa didefinisikan dengan pencarian terbatas."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Satu Kotak untuk Banyak Laci",
+      "body": "Bayangkan formulir yang hanya punya satu kotak kecil, dan di kotak itu kamu hanya boleh menulis satu bilangan. Padahal yang ingin kamu laporkan adalah isi sebuah rak: laci pertama berisi satu kantong, laci kedua kosong, laci ketiga dua kantong. Menulis 102 tidak cukup, sebab 102 juga bisa berarti sepuluh dan dua, atau seratus dua. Dan bagaimana dengan laci kosong di ujung? Kalau kamu menulis 1020, apakah itu empat laci atau tiga?\nAda jalan keluar yang sangat tua dan sangat rapi. Beri setiap laci satu bilangan prima: 2 untuk laci pertama, 3 untuk laci kedua, 5 untuk laci ketiga, dan seterusnya. Pangkatkan prima itu dengan isi lacinya ditambah satu, lalu kalikan semuanya. Rak tadi menjadi $2^2 \\cdot 3^1 \\cdot 5^3 = 1500$. Satu bilangan saja.\nYang mengagumkan, bilangan itu tidak kehilangan apa pun. Setiap bilangan asli terurai menjadi prima dengan satu cara saja, jadi dari 1500 kamu selalu bisa mendapatkan kembali rak yang sama, laci demi laci. Topik ini menunjukkan bahwa membuat sandi seperti itu, membaca panjangnya, membaca isi laci ke-$i$, menambah laci, dan menyambung dua rak, semuanya bisa dikerjakan dengan fungsi rekursif primitif."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: barisan ↔ satu bilangan sandi",
+      "initialTex": "\\langle 1, 0, 2 \\rangle \\qquad (\\text{tiga laci: satu, nol, dua kantong})",
+      "swappedTex": "2^{1+1} \\cdot 3^{0+1} \\cdot 5^{2+1} = 4 \\cdot 3 \\cdot 125 = 1500"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kota Pala",
+        "title": "Buku Muat yang Hanya Menerima Satu Bilangan",
+        "analogy": "Kota Fakfak di pesisir selatan Papua Barat tumbuh di lereng bukit yang turun ke teluk dan pelabuhan. Orang menyebutnya Kota Pala: di bukit-bukit sekitarnya tumbuh pohon pala Papua yang buahnya lonjong, dan pada musim panen fuli merah, selaput yang membungkus biji pala, dijemur di halaman-halaman rumah. Mama Fatma memimpin koperasi pala perempuan di bukit kota. Gudangnya baru saja diberi nama baru oleh keponakannya, Ona: Gudang Sandi. Di dalamnya berdiri rak-rak berlaci, dan di samping rak bekerja Si Fuli, lengan pengemas dari kayu besi dan kuningan, rakitan Bengkel Rekursif. Setiap kali kapal datang, Om Ruben, juru muat, mencatat muatan di buku muat kuningan milik kapalnya. Buku itu punya satu kekhasan yang menyebalkan: untuk setiap rak, hanya ada satu kolom, dan di kolom itu hanya boleh ditulis satu bilangan.",
+        "explanation": "Bab ini, Fungsi Rekursif, merakit fungsi bilangan dari bahan paling dasar: fungsi nol, fungsi penerus, dan fungsi proyeksi, lewat komposisi dan rekursi primitif. Topik-topik sebelumnya menambahkan perkakas: relasi rekursif primitif, kuantor terbatas, minimisasi terbatas, dan relasi seperti $x \\mid y$ serta fungsi $p(x) = p_x$, prima ke-$x$, dengan $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, dan seterusnya.\nNaskah membuka bagian ini dengan satu kalimat: himpunan fungsi rekursif primitif sangat tangguh, tetapi kita bisa berbuat jauh lebih banyak bila punya cara memadai untuk menangani barisan.\nMengapa barisan penting? Karena fungsi rekursif primitif hanya mengenal bilangan, satu per argumen. Padahal banyak benda yang ingin kita hitung berbentuk deretan: daftar langkah sebuah perhitungan, riwayat nilai sebuah fungsi, susunan simbol sebuah formula. Bila setiap deretan bisa dikemas menjadi satu bilangan, semua benda itu bisa diolah oleh fungsi bilangan.",
+        "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle \\;\\longmapsto\\; \\text{satu bilangan asli}",
+        "formulaCaption": "Gagasan bagian ini: barisan berhingga disamakan dengan bilangan.",
+        "image": "/images/barisan-rekursif/hero.webp",
+        "imageCaption": "Kota Fakfak di lereng bukit pada sore hari: rumah-rumah menurun ke pelabuhan, fuli merah dijemur di halaman, Gudang Sandi berlaci di punggung bukit, dan sebuah kora-kora langit yang merapat di dermaga tinggi."
+      },
+      {
+        "id": "sec-code",
+        "badge": "Definisi · Sandi Pangkat Prima",
+        "title": "Setiap Laci Punya Pelat Prima",
+        "analogy": "Ona menempelkan pelat kuningan di depan setiap laci rak. Pelat pertama bertera 2, pelat kedua 3, lalu 5, 7, 11, dan seterusnya: bilangan prima berurutan. \"Isi lacinya kita tambah satu, Ma, lalu jadi pangkat pelatnya. Semua dikalikan.\" Mama Fatma memandangi rak pertama pagi itu: satu kantong biji pala kering, laci fuli kosong, dua kantong manisan pala. \"Dua pangkat dua, tiga pangkat satu, lima pangkat tiga,\" hitung Ona. \"Seribu lima ratus.\"",
+        "explanation": "Inilah penyandian dari naskah. Barisan $\\langle a_0, a_1, a_2, \\dots, a_k \\rangle$ disamakan dengan bilangan\n$p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot p_2^{a_2+1} \\cdot \\dots \\cdot p_k^{a_k+1}$.\nDi sini $p_i$ adalah bilangan prima ke-$i$, dihitung mulai dari nol: $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, $p_3 = 7$, $p_4 = 11$. Unsur ke-$i$ barisan menentukan pangkat prima ke-$i$, ditambah satu.\nContoh: $\\langle 1, 0, 2 \\rangle = 2^{1+1} \\cdot 3^{0+1} \\cdot 5^{2+1} = 4 \\cdot 3 \\cdot 125 = 1500$. Contoh lain: $\\langle 0 \\rangle = 2^1 = 2$, $\\langle 3 \\rangle = 2^4 = 16$, $\\langle 0, 0 \\rangle = 2 \\cdot 3 = 6$, dan $\\langle 1, 1 \\rangle = 2^2 \\cdot 3^2 = 36$.\nPerhatikan bahwa urutan penting. $\\langle 1, 2 \\rangle = 2^2 \\cdot 3^3 = 108$, sedangkan $\\langle 2, 1 \\rangle = 2^3 \\cdot 3^2 = 72$. Setiap posisi punya primanya sendiri, jadi unsur yang sama di posisi berbeda menghasilkan faktor yang berbeda.",
+        "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot \\dots \\cdot p_k^{a_k+1}, \\qquad \\langle 1, 0, 2 \\rangle = 1500",
+        "formulaCaption": "Posisi menentukan prima, unsur menentukan pangkat.",
+        "image": "/images/barisan-rekursif/section-rak.webp",
+        "imageCaption": "Rak laci kayu besi di Gudang Sandi: pelat kuningan polos di depan setiap laci, satu laci berisi kantong biji pala, satu kosong, satu berisi dua stoples manisan pala."
+      },
+      {
+        "id": "sec-plus-one",
+        "badge": "Penjelasan · Pangkat Ditambah Satu",
+        "title": "Laci Kosong Tetap Tercatat",
+        "analogy": "Rak kedua pagi itu punya lima laci, dan dua laci terakhirnya kosong. \"Kalau pangkatnya tidak ditambah satu,\" kata Ona, \"laci kosong itu jadi pangkat nol. Tujuh pangkat nol itu satu, sebelas pangkat nol juga satu. Dikalikan satu, angkanya tidak berubah. Buku muat akan mengira raknya cuma tiga laci.\" Mama Fatma menggeleng keras. \"Laci kosong itu tetap laci kita. Om Ruben harus tahu ada lima.\"",
+        "explanation": "Naskah menjelaskan mengapa pangkatnya ditambah satu: supaya, misalnya, barisan $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ punya sandi bilangan yang berbeda.\nPeriksa apa yang terjadi tanpa tambahan satu. Penyandian $p_0^{a_0} \\cdot p_1^{a_1} \\cdots$ akan memberi $2^2 \\cdot 3^7 \\cdot 5^3 = 1\\,093\\,500$ untuk kedua barisan, karena $7^0 = 11^0 = 1$. Dua unsur 0 di ujung lenyap tanpa bekas, dan panjang barisan tak bisa dibaca kembali.\nDengan tambahan satu, $\\langle 2, 7, 3 \\rangle = 2^3 \\cdot 3^8 \\cdot 5^4 = 32\\,805\\,000$, sedangkan $\\langle 2, 7, 3, 0, 0 \\rangle = 2^3 \\cdot 3^8 \\cdot 5^4 \\cdot 7^1 \\cdot 11^1 = 2\\,525\\,985\\,000$. Setiap unsur, termasuk 0, meninggalkan paling sedikit satu faktor primanya.\nAkibat penting: sandi barisan sepanjang $k$ habis dibagi oleh setiap prima $p_0, \\dots, p_{k-1}$ dan tidak oleh prima lain. Tidak ada lubang di tengah.",
+        "formula": "p^{0} = 1 \\;\\Rightarrow\\; \\text{unsur 0 hilang}, \\qquad p^{0+1} = p \\;\\Rightarrow\\; \\text{unsur 0 tetap terbaca}",
+        "formulaCaption": "Tambahan satu menjaga unsur nol dan panjang barisan."
+      },
+      {
+        "id": "sec-empty",
+        "badge": "Definisi · Barisan Kosong",
+        "title": "Rak yang Belum Diisi",
+        "analogy": "Di ujung gudang ada rak baru yang belum punya laci terisi sama sekali. Si Fuli berhenti di depannya dan menunggu. \"Rak kosong kita tulis nol,\" kata Ona. Mama Fatma bertanya, \"Kenapa bukan satu? Satu kan hasil kali yang tidak mengalikan apa-apa.\" Ona tertawa. \"Boleh juga, Ma. Dua-duanya tidak dipakai rak lain. Tapi kita pilih satu saja supaya tidak bingung: nol.\"",
+        "explanation": "Barisan kosong, yang tak punya unsur sama sekali, butuh sandi juga. Menurut rumus, hasil kali tanpa faktor adalah 1. Tetapi bilangan 0 juga tidak menjadi sandi barisan tak kosong mana pun, sebab setiap sandi barisan tak kosong paling sedikit $2$.\nNaskah menyebut bahwa 0 maupun 1 boleh dipakai sebagai sandi barisan kosong. Supaya pasti, lambang $\\Lambda$ menyatakan 0.\nKarena itu banyak definisi di bagian ini punya kasus khusus \"bila $s = 0$ atau $s = 1$\": kedua bilangan itu sama-sama diperlakukan sebagai barisan kosong.",
+        "formula": "\\Lambda = 0 \\qquad (\\text{1 juga boleh menyandikan barisan kosong})",
+        "formulaCaption": "Barisan kosong bersandi 0."
+      },
+      {
+        "id": "sec-fta",
+        "badge": "Penjelasan · Mengapa Sandinya Bekerja",
+        "title": "Satu Bilangan, Satu Penguraian",
+        "analogy": "Om Ruben curiga. \"Bagaimana saya tahu angka 1500 ini tidak juga berarti rak lain?\" Ona mengambil sepotong kapur dan menulis di papan: 1500 dibagi 2, dibagi 2 lagi, lalu tidak bisa. Dibagi 3, sekali. Dibagi 5, tiga kali. Sisanya satu. \"Om coba dari urutan mana pun, Om akan selalu dapat dua kali dua, sekali tiga, tiga kali lima. Tidak ada jalan lain.\"",
+        "explanation": "Naskah menyebut alasan penyandian ini bekerja: teorema dasar aritmetika. Setiap bilangan asli $n \\ge 2$ dapat ditulis dengan satu dan hanya satu cara dalam bentuk\n$n = p_0^{a_0} \\cdot p_1^{a_1} \\cdot \\dots \\cdot p_k^{a_k}$ dengan $a_k \\ge 1$.\nTeorema ini menjamin bahwa pemetaan $\\langle \\rangle(a_0, \\dots, a_k) = \\langle a_0, \\dots, a_k \\rangle$ injektif: barisan yang berbeda dipetakan ke bilangan yang berbeda, dan setiap bilangan menjadi sandi paling banyak satu barisan.\nKata \"paling banyak\" penting. Tidak setiap bilangan adalah sandi barisan. Misalnya $10 = 2 \\cdot 5$ bukan sandi, karena 3 tidak membaginya sehingga ada lubang di posisi pertama. Begitu pula $3$, yang tidak habis dibagi 2. Yang dijamin hanyalah: bila sebuah bilangan adalah sandi, barisannya tunggal.\nIngat dari teori himpunan: fungsi injektif tidak memetakan dua benda berbeda ke tempat yang sama. Di sini benda-bendanya barisan berhingga bilangan asli, dan tempatnya bilangan asli.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = \\langle b_0, \\dots, b_l \\rangle \\;\\Rightarrow\\; k = l \\text{ dan } a_i = b_i \\text{ untuk setiap } i",
+        "formulaCaption": "Penguraian prima yang tunggal membuat penyandian injektif."
+      },
+      {
+        "id": "sec-len",
+        "badge": "Proposisi · Panjang Barisan",
+        "title": "Pelat Terakhir yang Muncul",
+        "analogy": "\"Kalau saya cuma pegang angka 1500,\" tanya Om Ruben, \"berapa laci raknya?\" Ona menyuruh Si Fuli mencoba pelat satu per satu. Pelat 2 membagi, tetapi pelat sesudahnya, 3, juga membagi: belum ujung. Pelat 3 membagi, pelat 5 juga: belum ujung. Pelat 5 membagi, dan pelat 7 tidak. \"Di sini ujungnya, Om. Pelat 5 itu pelat ketiga, jadi raknya tiga laci.\"",
+        "explanation": "Proposisi pertama di naskah: fungsi $\\mathrm{len}(s)$, yang mengeluarkan panjang barisan $s$, rekursif primitif.\nBukti dari naskah. Misalkan $R(i, s)$ relasi yang didefinisikan oleh\n$R(i, s) \\iff p_i \\mid s \\land p_{i+1} \\nmid s$.\nRelasi $R$ jelas rekursif primitif: $\\mid$ rekursif primitif, $p_i$ rekursif primitif, dan ketertutupan Boolean mengurus ingkaran dan konjungsinya.\nBila $s$ sandi barisan tak kosong, yaitu $s = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$, maka $R(i, s)$ berlaku bila $p_i$ prima terbesar yang membagi $s$, yaitu bila $i = k$. Panjang $s$ adalah $i + 1$ tepat bila $p_i$ prima terbesar yang membagi $s$. Maka kita bisa menetapkan\n$\\mathrm{len}(s) = 0$ bila $s = 0$ atau $s = 1$, dan $\\mathrm{len}(s) = 1 + (\\min i < s)\\,R(i, s)$ bila tidak.\nDefinisi per kasus dari fungsi dan relasi rekursif primitif tetap rekursif primitif, jadi $\\mathrm{len}$ rekursif primitif.",
+        "formula": "\\mathrm{len}(s) = \\begin{cases} 0 & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ 1 + (\\min i < s)\\,(p_i \\mid s \\land p_{i+1} \\nmid s) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Panjang barisan dibaca dari prima terbesar yang membagi sandinya.",
+        "image": "/images/barisan-rekursif/section-laci.webp",
+        "imageCaption": "Lengan kayu besi Si Fuli menempelkan ujung jarinya pada pelat laci ketiga, sementara laci keempat di sebelahnya tetap gelap dan kosong."
+      },
+      {
+        "id": "sec-len-bound",
+        "badge": "Penjelasan · Mengapa Pencariannya Terbatas",
+        "title": "Pelat yang Dicari Selalu Sebelum Sandinya",
+        "analogy": "Mama Fatma khawatir Si Fuli akan memeriksa pelat tanpa henti. \"Rak kita kan bisa panjang sekali.\" Ona menunjuk angkanya. \"Sepanjang apa pun, Ma, nomor pelat terakhirnya pasti lebih kecil daripada angka sandinya sendiri. Jadi Si Fuli cukup mencoba sampai angka itu. Pasti ketemu sebelum sampai.\"",
+        "explanation": "Naskah memberi dua alasan mengapa minimisasi terbatas boleh dipakai di sini.\nPertama, bila $s$ sandi sebuah barisan, hanya ada satu $i$ yang memenuhi $R(i, s)$. Sandi barisan sepanjang $k + 1$ habis dibagi $p_0, \\dots, p_k$ dan tidak oleh prima lain, jadi satu-satunya tempat \"$p_i$ membagi, $p_{i+1}$ tidak\" adalah $i = k$. Karena hanya satu, yang terkecil pun dia.\nKedua, bila $i$ itu ada, ia lebih kecil daripada $s$. Alasannya: $s$ habis dibagi $p_0, \\dots, p_i$, jadi $s \\ge 2^{i+1} > i$.\nIngat dari bagian minimisasi terbatas: $(\\min i < s)\\,R(i, s)$ mengeluarkan $i$ terkecil yang kurang dari $s$ dengan $R(i, s)$, dan $s$ bila tidak ada. Karena saksinya pasti ada dan pasti di bawah batas, pencarian ini menemukan jawaban yang benar.\nCatatan tambahan di luar naskah: untuk bilangan yang bukan sandi, misalnya $10$, fungsi $\\mathrm{len}$ tetap mengeluarkan sebuah bilangan, tetapi bilangan itu tidak bermakna sebagai panjang. Naskah hanya menjamin nilai $\\mathrm{len}$ pada sandi barisan.",
+        "formula": "p_0 p_1 \\cdots p_i \\mid s \\;\\Rightarrow\\; s \\ge 2^{i+1} > i",
+        "formulaCaption": "Saksinya tunggal dan berada di bawah batas."
+      },
+      {
+        "id": "sec-trace",
+        "badge": "Contoh · Membongkar 1500",
+        "title": "Si Fuli Mencoba Pelat Satu per Satu",
+        "analogy": "Si Fuli menjalankan pemeriksaan itu di depan Om Ruben, pelan-pelan, supaya juru muat itu bisa mengikuti. Lengan kayu besinya berdetak setiap kali mencoba sebuah pelat: membagi, membagi juga, terus. Membagi, membagi juga, terus. Membagi, tidak membagi, berhenti. Lampu kecil di sendinya menyala emas.",
+        "explanation": "Contoh tambahan di luar naskah: hitung $\\mathrm{len}(1500)$ langkah demi langkah.\n$R(0, 1500)$: apakah $2 \\mid 1500$ dan $3 \\nmid 1500$? Benar $2 \\mid 1500$, tetapi $3 \\mid 1500$ juga, karena $1500 = 3 \\cdot 500$. Jadi tidak berlaku.\n$R(1, 1500)$: $3 \\mid 1500$, tetapi $5 \\mid 1500$ juga. Tidak berlaku.\n$R(2, 1500)$: $5 \\mid 1500$, dan $7 \\nmid 1500$, sebab $1500 = 7 \\cdot 214 + 2$. Berlaku.\nJadi $(\\min i < 1500)\\,R(i, 1500) = 2$, dan $\\mathrm{len}(1500) = 1 + 2 = 3$.\nBandingkan dengan sandi $10\\,500 = 1500 \\cdot 7 = \\langle 1, 0, 2, 0 \\rangle$: sekarang $R(2, 10\\,500)$ tidak berlaku karena 7 membagi, sedangkan $R(3, 10\\,500)$ berlaku karena 11 tidak membagi. Panjangnya 4. Laci kosong di ujung terbaca.",
+        "formula": "\\mathrm{len}(1500) = 1 + 2 = 3, \\qquad \\mathrm{len}(10\\,500) = 1 + 3 = 4",
+        "formulaCaption": "Laci kosong keempat menambah faktor 7 dan menambah panjang."
+      },
+      {
+        "id": "sec-append",
+        "badge": "Proposisi · Menambah Unsur",
+        "title": "Laci Baru di Ujung Rak",
+        "analogy": "Siang itu datang empat kantong sirup pala dari kelompok tani di lereng sebelah. Mama Fatma ingin menaruhnya di laci baru di ujung rak 1500. \"Apa kita harus menghitung ulang semuanya?\" tanyanya. \"Tidak, Ma,\" jawab Ona. \"Raknya tiga laci, jadi laci baru mendapat pelat keempat, tujuh. Isinya empat, pangkatnya lima. Seribu lima ratus dikali tujuh pangkat lima. Selesai.\"",
+        "explanation": "Proposisi kedua di naskah: fungsi $\\mathrm{append}(s, a)$, yang mengeluarkan hasil penambahan $a$ di ujung barisan $s$, rekursif primitif.\nBukti dari naskah. $\\mathrm{append}$ bisa didefinisikan oleh\n$\\mathrm{append}(s, a) = 2^{a+1}$ bila $s = 0$ atau $s = 1$, dan $\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$ bila tidak.\nMengapa $p_{\\mathrm{len}(s)}$? Bila $s$ panjangnya $k$, unsur-unsurnya sudah memakai prima $p_0, \\dots, p_{k-1}$. Prima berikutnya yang masih bebas adalah $p_k = p_{\\mathrm{len}(s)}$.\nSemua bahannya rekursif primitif: perkalian, pangkat, $p$, $\\mathrm{len}$, dan definisi per kasus.\nContoh: $\\mathrm{append}(1500, 4) = 1500 \\cdot 7^5 = 1500 \\cdot 16\\,807 = 25\\,210\\,500 = \\langle 1, 0, 2, 4 \\rangle$. Dan dari barisan kosong: $\\mathrm{append}(0, 3) = 2^4 = 16 = \\langle 3 \\rangle$.",
+        "formula": "\\mathrm{append}(s, a) = \\begin{cases} 2^{a+1} & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ s \\cdot p_{\\mathrm{len}(s)}^{a+1} & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Unsur baru mendapat prima berikutnya yang masih bebas."
+      },
+      {
+        "id": "sec-element",
+        "badge": "Proposisi · Unsur ke-i",
+        "title": "Berapa Kali Pelat Itu Membagi",
+        "analogy": "Om Ruben ingin tahu isi laci berpelat 5 tanpa membuka raknya. Si Fuli membagi 1500 dengan 5: tiga ratus. Dibagi 5 lagi: enam puluh. Lagi: dua belas. Lagi: tidak bisa. \"Tiga kali, Om,\" kata Ona. \"Pangkatnya tiga, jadi isinya tiga kurang satu. Dua kantong.\" Om Ruben membuka laci itu untuk memastikan. Dua stoples manisan pala.",
+        "explanation": "Proposisi ketiga di naskah: fungsi $\\mathrm{element}(s, i)$, yang mengeluarkan unsur ke-$i$ dari $s$ (dengan unsur awal disebut unsur ke-0), atau 0 bila $i$ lebih besar atau sama dengan panjang $s$, rekursif primitif.\nBukti dari naskah. Perhatikan bahwa $a$ adalah unsur ke-$i$ dari $s$ tepat bila $p_i^{a+1}$ adalah pangkat $p_i$ terbesar yang membagi $s$, yaitu $p_i^{a+1} \\mid s$ tetapi $p_i^{a+2} \\nmid s$. Maka\n$\\mathrm{element}(s, i) = 0$ bila $i \\ge \\mathrm{len}(s)$, dan $\\mathrm{element}(s, i) = (\\min a < s)\\,(p_i^{a+2} \\nmid s)$ bila tidak.\nMengapa pencarian terkecil memberi jawaban yang tepat? Untuk $a$ yang lebih kecil daripada unsur sebenarnya, $p_i^{a+2}$ masih membagi $s$. Unsur sebenarnya adalah $a$ pertama tempat $p_i^{a+2}$ berhenti membagi. Dan ia di bawah batas $s$, sebab $p_i^{a+1} \\le s$.\nContoh: $(1500)_2$. Untuk $a = 0$: $5^2 = 25$ membagi 1500. Untuk $a = 1$: $5^3 = 125$ membagi 1500. Untuk $a = 2$: $5^4 = 625$ tidak membagi 1500. Jadi $(1500)_2 = 2$. Dengan cara sama, $(1500)_0 = 1$ karena $4 \\mid 1500$ tetapi $8 \\nmid 1500$, dan $(1500)_1 = 0$ karena $9 \\nmid 1500$.",
+        "formula": "\\mathrm{element}(s, i) = \\begin{cases} 0 & \\text{bila } i \\ge \\mathrm{len}(s) \\\\ (\\min a < s)\\,(p_i^{a+2} \\nmid s) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Unsur ke-i: pangkat terbesar p_i yang membagi s, dikurangi satu."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · Cara Menulis Ringkas",
+        "title": "Isi Laci ke-i",
+        "analogy": "Menulis \"element\" berulang-ulang di papan kapur membuat tangan Ona pegal. Ia mulai menulis lebih singkat: tanda kurung dengan angka sandi di dalam, dan nomor laci kecil di bawah kanannya. \"Isi laci ke-dua rak seribu lima ratus,\" bacanya, \"sama dengan dua.\" Mama Fatma, yang tak pernah suka singkatan, mengakui yang ini enak dibaca.",
+        "explanation": "Naskah memperkenalkan notasi yang lebih ringkas.\nKita menulis $(s)_i$ untuk $\\mathrm{element}(s, i)$.\nKita menulis $\\langle s_0, \\dots, s_k \\rangle$ sebagai singkatan untuk $\\mathrm{append}(\\mathrm{append}(\\dots \\mathrm{append}(\\Lambda, s_0) \\dots), s_k)$: mulai dari barisan kosong, tambahkan $s_0$, lalu $s_1$, dan seterusnya sampai $s_k$.\nKedua cara membaca $\\langle s_0, \\dots, s_k \\rangle$, sebagai hasil kali pangkat prima dan sebagai penambahan berulang, memberi bilangan yang sama. Misalnya $\\mathrm{append}(\\mathrm{append}(\\mathrm{append}(0, 1), 0), 2) = \\mathrm{append}(\\mathrm{append}(4, 0), 2) = \\mathrm{append}(12, 2) = 1500$.\nSatu hal kecil yang sering membuat keliru: bila $s$ panjangnya $k$, unsur-unsurnya adalah $(s)_0, \\dots, (s)_{k-1}$. Indeks terakhir adalah $k - 1$, bukan $k$. Dan barisan $\\langle s_0, \\dots, s_k \\rangle$ panjangnya $k + 1$.",
+        "formula": "(s)_i = \\mathrm{element}(s, i), \\qquad \\langle s_0, \\dots, s_k \\rangle = \\mathrm{append}(\\dots \\mathrm{append}(\\Lambda, s_0) \\dots, s_k)",
+        "formulaCaption": "Notasi ringkas untuk unsur dan untuk barisan."
+      },
+      {
+        "id": "sec-concat",
+        "badge": "Proposisi · Menyambung Barisan",
+        "title": "Dua Rak Menjadi Satu",
+        "analogy": "Menjelang sore Om Ruben membawa kabar: kapal hanya punya satu ruang rak tersisa, jadi rak dua laci dari kelompok tani lereng timur harus disambung ke ujung rak dua laci yang lain. \"Kalikan saja dua angkanya,\" usul Om Ruben. Ona menggeleng. \"Kalau dikalikan, laci pertama rak kedua masuk ke pelat 2 juga, bercampur dengan laci pertama rak pertama. Laci-laci rak kedua harus pindah ke pelat-pelat sesudahnya.\"",
+        "explanation": "Proposisi keempat di naskah: fungsi $\\mathrm{concat}(s, t)$, yang menyambung dua barisan, rekursif primitif. Kita ingin\n$\\mathrm{concat}(\\langle a_0, \\dots, a_k \\rangle, \\langle b_0, \\dots, b_l \\rangle) = \\langle a_0, \\dots, a_k, b_0, \\dots, b_l \\rangle$.\nMengapa tidak cukup mengalikan sandinya? Karena kedua barisan sama-sama memakai prima mulai dari $p_0 = 2$. Hasil kalinya akan menjumlahkan pangkat-pangkat di prima yang sama. Misalnya $\\langle 1, 0 \\rangle \\cdot \\langle 2 \\rangle = 12 \\cdot 8 = 96 = 2^5 \\cdot 3$, yang merupakan sandi $\\langle 4, 0 \\rangle$, bukan $\\langle 1, 0, 2 \\rangle$.\nYang benar: unsur ke-$j$ dari $t$ harus menjadi unsur ke-$(\\mathrm{len}(s) + j)$ hasil sambungan, jadi ia harus pindah ke prima $p_{\\mathrm{len}(s) + j}$.\nNaskah menulis $s \\frown t$ untuk $\\mathrm{concat}(s, t)$.",
+        "formula": "\\mathrm{concat}(\\langle a_0, \\dots, a_k \\rangle, \\langle b_0, \\dots, b_l \\rangle) = \\langle a_0, \\dots, a_k, b_0, \\dots, b_l \\rangle",
+        "formulaCaption": "Unsur barisan kedua pindah ke prima-prima sesudah milik barisan pertama.",
+        "image": "/images/barisan-rekursif/section-sambung.webp",
+        "imageCaption": "Dua rak laci didorong bersisian di lantai gudang; lengan Si Fuli memindahkan satu kantong dari laci rak kanan ke laci baru di ujung rak kiri."
+      },
+      {
+        "id": "sec-hconcat",
+        "badge": "Bukti · Fungsi Pembantu",
+        "title": "Memindahkan Laci Satu per Satu",
+        "analogy": "Si Fuli tidak memindahkan rak kedua sekaligus. Ia membuka laci pertama rak kedua, membaca isinya, lalu memasang laci baru di ujung rak pertama dengan isi yang sama. Lalu laci kedua. Lalu ketiga. \"Berapa kali ia bolak-balik?\" tanya Om Ruben. \"Sebanyak laci rak kedua, Om. Tidak lebih.\"",
+        "explanation": "Bukti dari naskah. Kita memakai fungsi pembantu $\\mathrm{hconcat}(s, t, n)$ yang menempelkan $n$ simbol pertama $t$ ke $s$. Fungsi ini bisa didefinisikan dengan rekursi primitif:\n$\\mathrm{hconcat}(s, t, 0) = s$,\n$\\mathrm{hconcat}(s, t, n + 1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)$.\nLalu kita mendefinisikan\n$\\mathrm{concat}(s, t) = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$.\nPersamaan pertama: menempelkan nol unsur tidak mengubah apa pun. Persamaan kedua: untuk menempelkan $n + 1$ unsur, tempelkan dulu $n$ unsur, lalu tambahkan unsur ke-$n$ dari $t$ di ujung. Ini pola rekursi primitif yang sah, dengan $\\mathrm{append}$ dan $\\mathrm{element}$ sebagai bahan langkahnya. Lalu $\\mathrm{concat}$ diperoleh lewat komposisi dengan $\\mathrm{len}$.\nJejak contoh: $s = \\langle 1, 0 \\rangle = 12$ dan $t = \\langle 2, 4 \\rangle = 2^3 \\cdot 3^5 = 1944$. Maka $\\mathrm{hconcat}(12, 1944, 0) = 12$; $\\mathrm{hconcat}(12, 1944, 1) = \\mathrm{append}(12, 2) = 1500$; $\\mathrm{hconcat}(12, 1944, 2) = \\mathrm{append}(1500, 4) = 25\\,210\\,500$. Karena $\\mathrm{len}(1944) = 2$, hasil sambungannya $\\langle 1, 0, 2, 4 \\rangle = 25\\,210\\,500$.",
+        "formula": "\\mathrm{hconcat}(s, t, 0) = s, \\quad \\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n), \\quad s \\frown t = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))",
+        "formulaCaption": "Penyambungan lewat rekursi primitif: satu unsur per langkah."
+      },
+      {
+        "id": "sec-bound",
+        "badge": "Definisi · Batas Atas Sandi",
+        "title": "Angka Tertinggi yang Mungkin Muncul",
+        "analogy": "Buku muat kuningan Om Ruben punya roda angka dengan jumlah digit terbatas. \"Sebelum menulis,\" katanya, \"saya perlu tahu angka paling besar yang mungkin keluar.\" Ona berpikir. \"Kalau raknya dua laci dan setiap laci paling banyak satu kantong, angka terbesar yang mungkin tidak lebih dari tiga pangkat empat. Delapan puluh satu. Om tidak perlu menyiapkan roda lebih banyak dari itu.\"",
+        "explanation": "Naskah menyebut bahwa akan berguna bila kita bisa membatasi sandi sebuah barisan berdasarkan panjangnya dan unsur terbesarnya.\nMisalkan $s$ barisan sepanjang $k$ yang setiap unsurnya paling besar $x$. Maka $s$ punya paling banyak $k$ faktor prima, masing-masing paling besar $p_{k-1}$, dan masing-masing berpangkat paling tinggi $x + 1$ dalam penguraian prima $s$. Dengan kata lain, bila kita mendefinisikan\n$\\mathrm{sequenceBound}(x, k) = 1$ bila $k = 0$, dan $p_{k-1}^{k \\cdot (x+1)}$ bila $k > 0$,\nmaka sandi barisan $s$ tadi paling besar $\\mathrm{sequenceBound}(x, k)$.\nAlasannya ringkas: setiap faktor $p_i^{a_i + 1}$ dengan $i \\le k - 1$ dan $a_i \\le x$ paling besar $p_{k-1}^{x+1}$, dan ada $k$ faktor seperti itu, sehingga hasil kalinya paling besar $(p_{k-1}^{x+1})^k = p_{k-1}^{k \\cdot (x+1)}$.\nContoh: untuk $k = 2$ dan $x = 1$, batasnya $3^{2 \\cdot 2} = 81$, dan memang sandi terbesar yang mungkin adalah $\\langle 1, 1 \\rangle = 36$. Untuk $\\langle 1, 0, 2 \\rangle$, dengan $k = 3$ dan $x = 2$, batasnya $5^9 = 1\\,953\\,125$, jauh di atas 1500. Batasnya longgar, tetapi yang penting: batas itu ada dan bisa dihitung. Fungsi $\\mathrm{sequenceBound}$ sendiri rekursif primitif, sebagai komposisi pangkat, perkalian, $p$, dan definisi per kasus.",
+        "formula": "\\mathrm{sequenceBound}(x, k) = \\begin{cases} 1 & \\text{bila } k = 0 \\\\ p_{k-1}^{k \\cdot (x+1)} & \\text{bila } k > 0 \\end{cases}",
+        "formulaCaption": "Sandi barisan sepanjang k dengan unsur paling besar x tak melebihi batas ini."
+      },
+      {
+        "id": "sec-concat-search",
+        "badge": "Contoh · Pencarian Terbatas",
+        "title": "Mencari Angka yang Memenuhi Semua Syarat",
+        "analogy": "Om Ruben menawarkan cara lain untuk menyambung rak, cara juru muat lama. \"Saya tidak perlu memindahkan laci. Saya tahu syarat-syarat rak gabungan: lacinya sekian, laci-laci awalnya sama dengan rak pertama, sisanya sama dengan rak kedua. Saya tinggal mencari di buku angka, dari nol ke atas, angka pertama yang memenuhi semua syarat itu.\" \"Dan Om tahu kapan berhenti mencari,\" tambah Ona, \"karena ada angka tertinggi yang mungkin.\"",
+        "explanation": "Naskah menunjukkan manfaat batas atas sandi: fungsi baru bisa didefinisikan lewat pencarian terbatas. Yang perlu kita lakukan hanyalah menuliskan spesifikasi rekursif primitif dari benda yang dicari (di sini, bilangan sandi barisan gabungan) dan batas sejauh mana mencarinya. Untuk $\\mathrm{concat}$, ini berhasil:\n$\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))$\n$\\quad (\\mathrm{len}(v) = \\mathrm{len}(s) + \\mathrm{len}(t) \\;\\land$\n$\\qquad (\\forall i < \\mathrm{len}(v))\\,(p_i \\mid v) \\;\\land$\n$\\qquad (\\forall i < \\mathrm{len}(s))\\,((v)_i = (s)_i) \\;\\land$\n$\\qquad (\\forall j < \\mathrm{len}(t))\\,((v)_{\\mathrm{len}(s) + j} = (t)_j))$.\nBaca syaratnya satu per satu: panjangnya jumlah kedua panjang; setiap prima sampai panjangnya membagi $v$; unsur-unsur awalnya sama dengan unsur $s$; dan unsur-unsur sesudahnya sama dengan unsur $t$. Semua bagiannya relasi rekursif primitif, dan kuantor-kuantornya terbatas.\nMengapa batasnya $\\mathrm{sequenceBound}(s + t, \\dots)$? Setiap unsur $s$ lebih kecil daripada $s$ sendiri, dan setiap unsur $t$ lebih kecil daripada $t$, jadi $s + t$ aman sebagai batas unsur terbesar. Batas ini sangat longgar, tetapi pencarian terbatas hanya butuh batas, bukan batas yang hemat.",
+        "formula": "\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))\\,(\\mathrm{len}(v) = \\mathrm{len}(s) + \\mathrm{len}(t) \\land \\dots)",
+        "formulaCaption": "Spesifikasi rekursif primitif ditambah batas: cukup untuk mendefinisikan fungsi."
+      },
+      {
+        "id": "sec-search-why",
+        "badge": "Pengayaan · Mengapa Pencarian Itu Tepat",
+        "title": "Angka Pertama Adalah Angka yang Benar",
+        "analogy": "Om Ruben ragu. \"Bagaimana kalau ada dua angka yang memenuhi semua syarat, dan saya mengambil yang salah?\" Ona menunjuk syarat-syarat di papan. \"Setiap angka yang memenuhi syarat pasti habis dibagi semua pelat dengan pangkat yang diminta, Om. Jadi angka-angka seperti itu paling kecil sama dengan sandi yang benar. Yang pertama Om temukan, ya sandi yang benar itu.\"",
+        "explanation": "Catatan ini pengayaan di luar naskah, untuk meyakinkan bahwa definisi lewat pencarian memang memberi $s \\frown t$.\nMisalkan $w$ sandi sebenarnya dari $\\langle a_0, \\dots, a_k, b_0, \\dots, b_l \\rangle$. Bilangan $w$ jelas memenuhi semua syarat. Sebaliknya, misalkan $v$ memenuhi semua syarat. Untuk setiap posisi $i$ yang kurang dari panjangnya, $(v)_i$ sama dengan unsur yang diminta, dan menurut definisi $\\mathrm{element}$, itu berarti $p_i^{(v)_i + 1}$ membagi $v$. Maka $v$ habis dibagi setiap faktor $w$, dan karena faktor-faktor itu pangkat prima yang berbeda, $v$ habis dibagi $w$. Jadi $v \\ge w$.\nKesimpulannya, $w$ adalah bilangan terkecil yang memenuhi spesifikasi. Asalkan $w$ berada di bawah batasnya, minimisasi terbatas mengeluarkan tepat $w$.\nApakah $w$ lebih kecil daripada batasnya? Untuk barisan sepanjang paling sedikit 2, ya, karena faktor-faktor di prima selain prima terakhir lebih kecil daripada batas per faktor. Untuk panjang 1, misalnya $s = \\Lambda = 0$ dan $t = \\langle a \\rangle$, sandinya $2^{a+1}$, sedangkan batasnya $2^{t + 1}$, dan $a < t$, jadi juga lebih kecil. Untuk panjang 0, batasnya 1 dan jawabannya $v = 0$.",
+        "formula": "v \\text{ memenuhi spesifikasi} \\;\\Rightarrow\\; w \\mid v \\;\\Rightarrow\\; v \\ge w",
+        "formulaCaption": "Sandi yang benar adalah bilangan terkecil yang memenuhi spesifikasi."
+      },
+      {
+        "id": "sec-sconcat",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Rak yang Lacinya Berisi Rak",
+        "analogy": "Di akhir pekan, koperasi mengirim muatan besar. Om Ruben menyerahkan selembar daftar: satu rak yang setiap lacinya tidak berisi kantong, melainkan berisi sandi rak lain. \"Sambung semua rak di daftar ini jadi satu rak panjang.\" Ona tersenyum. \"Itu soal latihan, Om. Si Fuli tinggal mengulang sambungan, rak demi rak.\"",
+        "explanation": "Naskah memberi soal: tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{sconcat}(s)$ dengan sifat\n$\\mathrm{sconcat}(\\langle s_0, \\dots, s_k \\rangle) = s_0 \\frown \\dots \\frown s_k$.\nPetunjuk. Perhatikan bahwa unsur-unsur $s$ di sini adalah sandi barisan. Tiru cara $\\mathrm{hconcat}$, tetapi pada setiap langkah yang ditempelkan bukan satu unsur dengan $\\mathrm{append}$, melainkan satu barisan utuh dengan $\\frown$:\n$h(s, 0) = \\Lambda$ dan $h(s, n + 1) = h(s, n) \\frown (s)_n$,\nlalu $\\mathrm{sconcat}(s) = h(s, \\mathrm{len}(s))$. Periksa sendiri bahwa $\\Lambda \\frown t = t$, sehingga langkah pertama tidak merusak apa pun.\nContoh untuk menguji: $\\langle 12, 8 \\rangle$ adalah barisan yang unsurnya sandi $\\langle 1, 0 \\rangle$ dan $\\langle 2 \\rangle$. Hasil $\\mathrm{sconcat}$-nya harus $1500$.",
+        "formula": "\\mathrm{sconcat}(\\langle s_0, \\dots, s_k \\rangle) = s_0 \\frown \\dots \\frown s_k",
+        "formulaCaption": "Latihan dari naskah: menyambung barisan dari barisan."
+      },
+      {
+        "id": "sec-tail",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Membuang Laci Pertama",
+        "analogy": "Satu pembeli di pelabuhan hanya mau isi laci pertama rak 1500, sekantong biji pala. Sisa rak harus dicatat ulang. \"Apa kita cukup membagi 1500 dengan empat?\" tanya Mama Fatma. Ona menggeleng. \"Kalau dibagi empat, laci yang dulu berpelat 3 masih berpelat 3. Padahal sekarang ia laci pertama, jadi harus pindah ke pelat 2. Semuanya bergeser satu.\"",
+        "explanation": "Naskah memberi soal kedua: tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{tail}(s)$ dengan sifat\n$\\mathrm{tail}(\\Lambda) = 0$ dan $\\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle$.\nPetunjuk. Seperti kata Ona, membagi saja tidak cukup, karena unsur yang tersisa harus bergeser ke prima yang lebih kecil. Bangun ulang barisannya dari barisan kosong: tempelkan $(s)_1$, lalu $(s)_2$, dan seterusnya, sebanyak $\\mathrm{len}(s) \\mathbin{\\dot{-}} 1$ kali. Rekursi primitifnya mirip $\\mathrm{hconcat}$, hanya indeks unsur yang diambil digeser satu. Pikirkan apa yang terjadi bila $s$ hanya punya satu unsur, dan bila $s$ kosong.\nContoh untuk menguji: $\\mathrm{tail}(1500) = \\langle 0, 2 \\rangle = 2^1 \\cdot 3^3 = 54$.",
+        "formula": "\\mathrm{tail}(\\Lambda) = 0, \\qquad \\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle",
+        "formulaCaption": "Latihan dari naskah: unsur-unsur yang tersisa bergeser satu prima ke kiri."
+      },
+      {
+        "id": "sec-subseq",
+        "badge": "Proposisi · Potongan Barisan",
+        "title": "Hanya Laci Kedua sampai Keempat",
+        "analogy": "Pembeli terakhir hari itu, pedagang dari kapal perintis, hanya mau laci kedua sampai keempat dari rak empat laci yang tadi siang diberi laci sirup.\"Potong saja raknya di situ,\" katanya. Si Fuli mencatat potongan itu sebagai rak tersendiri: laci kedua menjadi laci pertama, laci ketiga menjadi laci kedua, laci keempat menjadi laci ketiga. Bila pedagang itu meminta laci kedua sampai kesepuluh, Si Fuli akan menjawab nol: rak seperti itu tidak ada.",
+        "explanation": "Proposisi terakhir di naskah: fungsi $\\mathrm{subseq}(s, i, n)$, yang mengeluarkan potongan $s$ sepanjang $n$ yang dimulai dari unsur ke-$i$, atau 0 bila potongan seperti itu tidak ada, rekursif primitif. Naskah menyerahkan buktinya kepadamu sebagai latihan.\nPetunjuk. Gabungkan dua gagasan. Pertama, potongan itu adalah $\\langle (s)_i, (s)_{i+1}, \\dots, (s)_{i+n-1} \\rangle$, yang bisa dibangun dari $\\Lambda$ dengan menempelkan $(s)_{i+m}$ untuk $m = 0, 1, \\dots, n - 1$ lewat rekursi primitif pada $m$. Kedua, potongan itu ada tepat bila $i + n \\le \\mathrm{len}(s)$, dan bila tidak, kita memakai definisi per kasus untuk mengeluarkan 0.\nContoh untuk menguji: untuk $s = \\langle 1, 0, 2, 4 \\rangle$, potongan $\\mathrm{subseq}(s, 1, 3) = \\langle 0, 2, 4 \\rangle$. Perhatikan bahwa \"laci kedua\" dalam cerita adalah unsur ke-1, karena unsur dihitung mulai dari nol. Dan $\\mathrm{tail}$ dari latihan sebelumnya ternyata kasus khusus: untuk $s$ tak kosong, $\\mathrm{tail}(s) = \\mathrm{subseq}(s, 1, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$.",
+        "formula": "\\mathrm{subseq}(s, i, n) = \\begin{cases} \\langle (s)_i, \\dots, (s)_{i+n-1} \\rangle & \\text{bila } i + n \\le \\mathrm{len}(s) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Proposisi dengan bukti sebagai latihan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Laci yang Menyimpan Rak",
+        "analogy": "Malam itu, di teras gudang, Ona menggambar di buku catatannya: sebuah rak yang salah satu lacinya menyimpan sandi rak lain, dan rak itu menyimpan sandi rak lain lagi, bercabang-cabang seperti ranting pohon pala di bukit belakang. Mama Fatma melirik gambarnya. \"Itu pohon, bukan rak.\" \"Iya, Ma. Itu soal berikutnya.\"",
+        "explanation": "Topik ini mengemas barisan berhingga bilangan asli menjadi satu bilangan lewat pangkat prima, lalu menunjukkan bahwa operasi-operasi dasar pada barisan rekursif primitif: panjang, unsur ke-$i$, menambah unsur, dan menyambung. Kita juga punya batas atas sandi, yang membuat pencarian terbatas atas sandi barisan menjadi mungkin.\nSekarang kamu bisa mengubah deretan bilangan menjadi satu bilangan dan sebaliknya, membaca panjang dan unsur ke-$i$ dari sebuah sandi, menambah atau menyambung barisan, dan menaksir batas sandi untuk mendefinisikan fungsi lewat pencarian terbatas.\nKarena sandi sebuah barisan juga sebuah bilangan, ia boleh menjadi unsur barisan lain. Bagian berikutnya memakai gagasan ini untuk menyandikan pohon: sebuah pohon disandikan sebagai barisan yang memuat sandi-sandi subpohonnya. Sesudah itu, barisan dipakai untuk menyimpan seluruh riwayat nilai sebuah fungsi, sehingga kita bisa mendefinisikan fungsi yang merujuk ke semua nilainya yang terdahulu.",
+        "formula": "\\langle 2, \\langle 0, \\ell_2 \\rangle, \\langle 0, \\ell_3 \\rangle, \\ell_1 \\rangle",
+        "formulaCaption": "Barisan yang memuat barisan: pintu masuk ke penyandian pohon."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Rak Laci di Bukit Pala",
+    "subtitle": "Sebuah cerpen tentang ketua koperasi pala yang tak mau satu laci kosong pun hilang dari catatan, keponakannya yang menempelkan pelat prima di depan setiap laci, seorang juru muat yang buku muatnya hanya menerima satu bilangan per rak, dan sebuah lengan pengemas dari kayu besi, di Kota Fakfak",
+    "setting": "Kota Fakfak di pesisir selatan Papua Barat pada musim panen pala: rumah-rumah di lereng bukit yang curam dengan tangga semen di antara pagar, fuli merah yang dijemur di atas tikar dan nyiru di halaman, pohon-pohon pala Papua di dusun-dusun bukit dengan buah lonjong yang merekah, Gudang Sandi milik koperasi pala perempuan dengan rak-rak laci dari kayu besi, lengan pengemas Si Fuli rakitan Bengkel Rekursif, warung papeda dan ikan kuah kuning di dekat pelabuhan, kapal perintis di dermaga bawah, dan dermaga tinggi di punggung bukit tempat kora-kora langit merapat sebulan sekali dengan buku muat kuningannya",
+    "backgroundImage": "/images/barisan-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pada musim panen, Kota Fakfak berbau pala sejak subuh. Di lereng-lereng bukit yang turun curam ke teluk, halaman rumah berubah menjadi lapangan jemur. Fuli, selaput merah yang membungkus biji pala, dibentangkan di atas tikar dan nyiru, dan warnanya pelan-pelan berubah dari merah darah menjadi jingga kusam di bawah matahari. Biji-biji pala Papua yang lonjong dijemur terpisah, masih bercangkang, berderak kalau diaduk dengan tangan. Mama Fatma sudah dua puluh tahun memimpin koperasi pala perempuan di bukit kota. Ia hafal setiap dusun pala di bukit belakang, setiap keluarga yang memetik di sana, dan setiap kantong yang lewat di gudangnya. Ia tidak pernah percaya pada catatan yang tidak bisa ia periksa sendiri.",
+      "Gudang itu baru saja diberi nama baru oleh keponakannya. Ona, lulusan SMK jurusan mekatronika, pulang dari Sorong membawa sebuah lengan pengemas rakitan Bengkel Rekursif: tiga ruas kayu besi yang disambung engsel kuningan, sebuah capit berlapis karet di ujungnya, dan sebuah lampu kecil di sendi bahu yang menyala emas setiap kali ia selesai menghitung. Ona menamainya Si Fuli. Dengan Si Fuli datang pula aturan baru. Sebulan sekali kini sebuah kora-kora langit, kapal panjang bercadik yang berlayar di udara, merapat di dermaga tinggi di punggung bukit untuk menjemput pala ke kota-kota di seberang laut bintang. Juru muatnya, Om Ruben, membawa buku muat kuningan milik kapal itu. Buku itu punya satu aturan yang tak bisa ditawar: untuk setiap rak, ada satu kolom, dan di kolom itu hanya boleh ditulis satu bilangan.",
+      "\"Satu bilangan untuk satu rak?\" Mama Fatma menatap rak pertama yang sudah siap pagi itu. Laci pertamanya berisi satu kantong biji pala kering. Laci keduanya, untuk fuli, kosong, karena fuli kelompok mereka masih di jemuran. Laci ketiganya berisi dua stoples manisan pala buatan ibu-ibu di lereng bawah. \"Kalau saya tulis seratus dua, Om Ruben akan bilang itu seratus dua kantong. Atau sepuluh dan dua. Atau satu, nol, dua. Siapa yang tahu?\" Ona sudah menyiapkan jawaban. Ia menempelkan pelat kuningan kecil di depan setiap laci. Pelat pertama bertera 2, pelat kedua 3, pelat ketiga 5, lalu 7, 11, 13, dan seterusnya. \"Bilangan prima, Ma, berurutan. Setiap laci punya primanya sendiri. Isi lacinya kita tambah satu, lalu jadi pangkat pelatnya. Semua dikalikan.\" Ia menulis di papan kapur: dua pangkat dua, tiga pangkat satu, lima pangkat tiga. Empat kali tiga kali seratus dua puluh lima. \"Seribu lima ratus.\"",
+      "Mama Fatma memandangi angka itu lama. \"Kenapa ditambah satu? Fuli kita kosong. Tulis saja tiga pangkat nol.\" Ona menunjuk rak kedua, yang isinya kebetulan sama persis dengan rak pertama, tetapi punya satu laci lagi di ujung, laci keempat yang juga kosong. \"Kalau tidak ditambah satu, Ma, rak pertama jadi dua pangkat satu kali lima pangkat dua, lima puluh. Rak kedua juga lima puluh, karena tujuh pangkat nol itu satu. Laci kosong hilang tanpa bekas. Om Ruben akan mengira rak kedua cuma tiga laci, dan laci fuli kita juga tak terlihat.\" Mama Fatma menggeleng keras, seperti menolak harga yang terlalu murah. \"Laci kosong itu tetap laci kita.\" \"Makanya ditambah satu. Dengan begitu rak pertama seribu lima ratus, rak kedua seribu lima ratus kali tujuh, sepuluh ribu lima ratus. Setiap laci, kosong atau tidak, meninggalkan paling sedikit satu pelat di dalam angkanya.\" Di ujung gudang ada rak baru yang belum diisi sama sekali. Si Fuli berhenti di depannya, menunggu. \"Rak kosong kita tulis nol,\" kata Ona. \"Tidak ada rak lain yang angkanya nol.\"",
+      "Om Ruben tiba menjelang tengah hari, berkemeja lengan panjang yang basah keringat karena mendaki tangga dari dermaga tinggi. Ia lelaki Fakfak yang sudah lama merantau di kapal-kapal, dan kebiasaannya mencurigai semua angka yang tidak ia tulis sendiri. \"Seribu lima ratus,\" bacanya dari papan. \"Bagaimana saya tahu angka ini tidak juga berarti rak lain?\" Ona memberinya sepotong kapur. \"Om bagi sendiri. Mulai dari pelat mana saja.\" Om Ruben membagi 1500 dengan 5, lalu dengan 2, lalu dengan 5 lagi, lalu dengan 3, lalu bingung, lalu mengulang dari 2. Hasilnya selalu sama: dua kali dua, sekali tiga, tiga kali lima, dan sisa satu. \"Setiap angka hanya bisa diurai jadi prima dengan satu cara, Om. Itu sudah dibuktikan orang sejak lama. Jadi satu angka sandi hanya bisa berasal dari satu rak. Dua rak yang berbeda tidak akan pernah mendapat angka yang sama.\" Om Ruben menulis 1500 di kolom pertama buku muatnya, pelan-pelan, seperti orang yang menandatangani sesuatu yang belum sepenuhnya ia pahami.",
+      "Lalu ia mencoba menjebak. \"Kalau saya cuma pegang angka ini, di atas kapal, tanpa raknya, berapa lacinya?\" Ona mengangguk kepada Si Fuli. Lengan kayu besi itu menempelkan capitnya ke pelat-pelat, satu demi satu, sambil berdetak pelan. Pelat 2 membagi 1500. Pelat sesudahnya, 3, juga membagi: berarti belum ujung. Pelat 3 membagi, pelat 5 juga membagi: belum ujung. Pelat 5 membagi, dan pelat 7 tidak. Lampu di sendi bahu Si Fuli menyala emas. \"Di sini ujungnya, Om. Pelat terakhir yang membagi adalah pelat ketiga, 5. Raknya tiga laci.\" \"Kalau raknya panjang sekali? Si Fuli mencoba pelat sampai kiamat?\" \"Tidak, Om. Nomor pelat terakhir pasti lebih kecil daripada angka sandinya sendiri. Jadi ia cukup mencoba sampai angka itu. Pasti berhenti.\"",
+      "Om Ruben belum puas. \"Isi laci berpelat 5?\" Si Fuli membagi 1500 dengan 5: tiga ratus. Dibagi 5 lagi: enam puluh. Dibagi 5 lagi: dua belas. Dibagi 5 lagi: tidak bisa, dua belas tidak habis dibagi lima. \"Tiga kali, Om,\" kata Ona. \"Pangkatnya tiga, jadi isinya tiga kurang satu. Dua kantong.\" Om Ruben membuka laci ketiga dengan tangannya sendiri. Dua stoples manisan pala, berkilat kuning di balik kaca. Ia lalu menunjuk laci fuli yang kosong. Si Fuli membagi 1500 dengan 3: lima ratus. Dibagi 3 lagi: tidak bisa. \"Sekali, Om. Pangkatnya satu, isinya nol.\" Om Ruben tertawa kecil. \"Jadi lacinya kosong, tapi angkanya tetap tahu laci itu ada.\" \"Itulah gunanya tambah satu.\" Ona menulis di papan dengan tulisan kecil di bawah: isi laci ke-i, ditulis tanda kurung, angka sandi di dalam, nomor laci di bawah kanan. Laci dihitung mulai dari nol, seperti pelat pertama yang bertera 2. Laci berpelat 5 adalah laci ke-dua.",
+      "Siang itu datang kiriman yang tak direncanakan. Empat kantong sirup pala dari kelompok tani di lereng sebelah, dibawa naik dengan motor yang mesinnya berteriak di setiap tikungan. Mama Fatma ingin menaruhnya di laci baru di ujung rak pertama. \"Apa kita harus menghitung ulang semuanya?\" tanyanya. Ona menggeleng. \"Raknya tiga laci, jadi laci baru mendapat pelat keempat, tujuh. Isinya empat, pangkatnya lima. Seribu lima ratus dikali tujuh pangkat lima.\" Si Fuli memasang laci baru di ujung rak, memasukkan empat kantong sirup, dan menempelkan pelat 7. Ona menghitung: tujuh pangkat lima, enam belas ribu delapan ratus tujuh. Dikali seribu lima ratus: dua puluh lima juta dua ratus sepuluh ribu lima ratus. Om Ruben mencoret 1500 di buku muatnya dan menulis angka baru itu. \"Angkanya membengkak,\" gerutunya. \"Biar, Om. Yang penting tidak ada yang hilang. Dan menambah laci di ujung cukup satu perkalian.\"",
+      "Menjelang sore Om Ruben membawa kabar buruk: kapal hanya punya satu ruang rak tersisa. Dua rak kecil dari kelompok tani lereng timur harus disambung menjadi satu. Rak kiri dua laci: sekantong biji pala, fuli kosong. Angkanya dua belas. Rak kanan satu laci: dua kantong biji pala. Angkanya delapan. \"Gampang,\" kata Om Ruben. \"Kalikan saja. Sembilan puluh enam.\" Ona menggeleng sambil tersenyum. \"Coba Om urai sembilan puluh enam.\" Om Ruben membagi dan membagi lagi: dua pangkat lima kali tiga. \"Itu rak dua laci, Om. Laci pertama empat kantong, laci kedua kosong. Laci rak kanan masuk ke pelat 2 juga, bercampur dengan laci pertama rak kiri. Laci-laci rak kanan harus pindah ke pelat-pelat sesudahnya.\" Mama Fatma, yang mengikuti dari ambang pintu, mengangguk puas. Ia selalu tahu bahwa mencampur kantong dua kelompok tani dalam satu laci adalah awal pertengkaran.",
+      "Maka Si Fuli memindahkan rak kanan laci demi laci. Ia membuka laci pertama rak kanan, membaca isinya, dua kantong, lalu memasang laci baru di ujung rak kiri dengan pelat berikutnya yang masih bebas, 5, dan isi yang sama. Dua belas dikali lima pangkat tiga: seribu lima ratus. \"Lho,\" kata Om Ruben, \"sama dengan rak pertama tadi pagi.\" \"Memang isinya sama, Om: satu, nol, dua.\" Kalau rak kanan punya laci kedua, Si Fuli akan bolak-balik sekali lagi, memasang laci dengan pelat 7. Ona menuliskan aturannya di papan: menempelkan nol laci, rak tidak berubah. Menempelkan satu laci lagi, ambil hasil sebelumnya, lalu tambahkan isi laci berikutnya dari rak kanan di ujung. Ulangi sebanyak laci rak kanan. \"Seperti menghitung naik,\" kata Ona. \"Setiap langkah cuma memakai langkah sebelumnya.\"",
+      "Om Ruben menutup buku muatnya dan menunjuk roda-roda angka kuningan di sampulnya. \"Buku ini rodanya terbatas. Sebelum menulis, saya perlu tahu angka paling besar yang mungkin keluar dari sebuah rak.\" Ona berpikir sebentar, lalu menulis. \"Kalau raknya punya k laci, Om, dan setiap laci paling banyak x kantong, maka paling banyak ada k pelat. Pelat terbesar adalah pelat ke-k. Pangkat setiap pelat paling tinggi x tambah satu. Jadi angkanya tidak akan lebih dari pelat terakhir itu dipangkatkan k kali x tambah satu.\" Untuk rak dua laci yang setiap lacinya paling banyak sekantong, hasilnya tiga pangkat empat, delapan puluh satu. Om Ruben menghitung rak terbesar yang mungkin untuk ukuran itu: sekantong dan sekantong, tiga puluh enam. \"Jauh di bawah,\" katanya. \"Batasnya boros.\" \"Boros, tapi pasti,\" jawab Ona. \"Om tahu kapan harus berhenti mencari.\"",
+      "Ternyata Om Ruben punya cara sendiri, cara juru muat lama yang ia pelajari sebelum ada Si Fuli. \"Saya tidak perlu memindahkan laci,\" katanya. \"Saya tahu ciri-ciri rak gabungan. Lacinya sebanyak laci rak kiri ditambah laci rak kanan. Semua pelat sampai ujungnya harus ada. Laci-laci awalnya sama dengan rak kiri. Sisanya sama dengan rak kanan. Saya tinggal membuka buku angka dari nol ke atas, dan berhenti di angka pertama yang memenuhi semua ciri itu.\" Ona terdiam, lalu tertawa. \"Dan Om tahu kapan berhenti, karena ada batas tadi.\" Mereka mencoba bersama untuk rak dua belas dan delapan. Om Ruben menyusuri angka-angka di bawah batasnya, menolak satu per satu, sampai berhenti di seribu lima ratus. \"Kenapa yang pertama ketemu pasti yang benar?\" tanya Mama Fatma. \"Karena setiap angka yang memenuhi semua ciri itu pasti habis dibagi semua pelat dengan pangkat yang diminta, Ma. Jadi tidak ada yang lebih kecil daripada angka yang benar.\"",
+      "Pembeli terakhir hari itu adalah seorang pedagang dari kapal perintis di dermaga bawah. Ia hanya mau isi laci pertama rak empat laci, sekantong biji pala, untuk dibawa ke kampungnya. \"Sisa raknya bagaimana?\" tanya Mama Fatma. \"Cukup dibagi empat?\" Ona menggeleng. \"Kalau dibagi empat, laci fuli masih berpelat 3, laci manisan masih berpelat 5. Padahal sekarang laci fuli jadi laci pertama. Harus pindah ke pelat 2. Semuanya bergeser satu.\" Si Fuli membangun ulang raknya dari rak kosong, menempelkan laci-laci yang tersisa satu per satu dengan pelat baru: kosong, dua, empat. Pedagang itu, yang ternyata suka bertanya, menambah permintaan: \"Kalau saya cuma mau laci kedua sampai keempat dari rak yang tadi, bisa dicatat sebagai rak sendiri?\" \"Bisa.\" \"Kalau laci kedua sampai kesepuluh?\" Si Fuli berdetak dua kali dan lampunya tidak menyala. \"Nol, Pak,\" kata Ona. \"Rak seperti itu tidak ada.\"",
+      "Malam turun cepat di Fakfak. Lampu-lampu rumah di lereng menyala bertingkat-tingkat sampai ke pelabuhan, dan dari masjid di lereng bawah terdengar azan isya. Kora-kora langit melepas tambatannya dari dermaga tinggi tanpa suara, cadiknya berkilat ditimpa cahaya bulan, dan perlahan naik ke arah laut bintang. Om Ruben melambai dari geladak dengan buku muat terkepit di ketiak. Di dalam buku itu, setiap rak koperasi hanya berupa satu bilangan, dan setiap bilangan bisa diurai kembali menjadi rak yang sama, laci demi laci, oleh siapa pun di kota mana pun di seberang laut. Di teras gudang, Ona duduk di samping bibinya sambil makan papeda dengan ikan kuah kuning yang sudah dingin. Ia menggambar sesuatu di buku catatannya: sebuah rak yang salah satu lacinya tidak berisi kantong, melainkan sandi rak lain, dan rak itu menyimpan sandi rak lain lagi, bercabang-cabang.",
+      "Mama Fatma melirik gambar itu. \"Itu pohon, bukan rak.\" \"Iya, Ma. Itu soal berikutnya.\" Mama Fatma menghela napas dan memandang ke bukit belakang, ke dusun-dusun pala yang gelap. Dalam remang, buah-buah pala yang merekah memperlihatkan fuli merahnya seperti deretan manik-manik yang tergantung di ranting, dan sesaat ia membayangkan untaian-untaian itu menjuntai dari pohon ke pohon, warna demi warna, terus memanjang sampai ke laut bintang tempat kapal tadi menghilang. \"Satu angka untuk satu rak,\" gumamnya. \"Dan tidak ada laci yang hilang.\" Ona mengangguk. \"Laci kosong pun tidak.\"",
+      "Pagi berikutnya, Mama Fatma menempelkan selembar karton di pintu Gudang Sandi, di bawah jadwal jemur fuli. Tulisannya besar-besar dengan spidol: Setiap laci punya pelat. Isi tambah satu, jadi pangkat. Semua dikalikan. Laci kosong jangan dilupakan. Di bawahnya, Ona menambahkan satu baris dengan huruf yang lebih kecil: Kalau mau menyambung rak, jangan langsung dikalikan. Si Fuli, yang sedang menunggu tugas di sudut, menyalakan lampu di sendi bahunya sekali, seolah setuju."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/barisan-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Di dalam Gudang Sandi: Ona menulis perkalian pangkat di papan kapur, Mama Fatma bersedekap di depan rak berlaci dengan pelat-pelat kuningan, dan Si Fuli menunggu di samping rak dengan capit terangkat.",
+        "quote": "Laci kosong itu tetap laci kita."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/barisan-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Sore di lantai gudang: dua rak kecil didorong bersisian, Om Ruben memegang buku muat kuningan, dan lengan Si Fuli memindahkan satu kantong ke laci baru berpelat di ujung rak kiri.",
+        "quote": "Kalau mau menyambung rak, jangan langsung dikalikan."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku muat kora-kora langit: satu kolom, satu bilangan, untuk setiap rak",
+        "texConcept": "Menyandikan barisan berhingga sebagai bilangan asli",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle \\in \\mathbb{N}",
+        "explanation": "Fungsi rekursif primitif hanya mengolah bilangan, jadi barisan harus dikemas menjadi satu bilangan."
+      },
+      {
+        "storyElement": "Pelat kuningan 2, 3, 5, 7, 11 di depan laci-laci",
+        "texConcept": "Prima ke-$i$, $p_i$",
+        "formula": "p_0 = 2, \\; p_1 = 3, \\; p_2 = 5, \\; p_3 = 7",
+        "explanation": "Setiap posisi dalam barisan mendapat primanya sendiri, dihitung mulai dari nol."
+      },
+      {
+        "storyElement": "Rak pertama: sekantong biji pala, fuli kosong, dua stoples manisan, ditulis 1500",
+        "texConcept": "Sandi pangkat prima",
+        "formula": "\\langle 1, 0, 2 \\rangle = 2^2 \\cdot 3^1 \\cdot 5^3 = 1500",
+        "explanation": "Unsur ke-$i$ ditambah satu menjadi pangkat $p_i$, lalu semua dikalikan."
+      },
+      {
+        "storyElement": "Tanpa tambah satu, rak tiga laci dan rak empat laci sama-sama lima puluh",
+        "texConcept": "Alasan pangkat $a_i + 1$",
+        "formula": "\\langle 2, 7, 3 \\rangle \\ne \\langle 2, 7, 3, 0, 0 \\rangle",
+        "explanation": "Pangkat nol tidak meninggalkan jejak; tambahan satu menjaga unsur 0 dan panjang barisan."
+      },
+      {
+        "storyElement": "Rak yang belum diisi ditulis nol",
+        "texConcept": "Barisan kosong $\\Lambda$",
+        "formula": "\\Lambda = 0",
+        "explanation": "Naskah membolehkan 0 atau 1; supaya pasti, $\\Lambda$ menyatakan 0."
+      },
+      {
+        "storyElement": "Om Ruben membagi 1500 dari urutan mana saja dan selalu mendapat hasil yang sama",
+        "texConcept": "Teorema dasar aritmetika; penyandian injektif",
+        "formula": "n = p_0^{a_0} \\cdots p_k^{a_k} \\text{ secara tunggal}",
+        "explanation": "Penguraian prima yang tunggal menjamin setiap bilangan menyandikan paling banyak satu barisan."
+      },
+      {
+        "storyElement": "Si Fuli mencoba pelat sampai menemukan pelat yang membagi sementara pelat sesudahnya tidak",
+        "texConcept": "Fungsi panjang $\\mathrm{len}$",
+        "formula": "\\mathrm{len}(s) = 1 + (\\min i < s)\\,(p_i \\mid s \\land p_{i+1} \\nmid s)",
+        "explanation": "Panjang dibaca dari prima terbesar yang membagi sandi."
+      },
+      {
+        "storyElement": "\"Nomor pelat terakhir pasti lebih kecil daripada angka sandinya\"",
+        "texConcept": "Mengapa minimisasi terbatas cukup",
+        "formula": "R(i, s) \\Rightarrow i < s",
+        "explanation": "Saksinya tunggal dan berada di bawah batas $s$, jadi pencarian terbatas menemukannya."
+      },
+      {
+        "storyElement": "Membagi 1500 dengan 5 berulang-ulang: tiga kali berhasil, isinya dua",
+        "texConcept": "Unsur ke-$i$, $(s)_i$",
+        "formula": "(1500)_2 = (\\min a < 1500)\\,(5^{a+2} \\nmid 1500) = 2",
+        "explanation": "Unsur ke-$i$ adalah pangkat $p_i$ terbesar yang membagi $s$, dikurangi satu."
+      },
+      {
+        "storyElement": "Laci dihitung mulai dari nol; laci berpelat 5 adalah laci ke-dua",
+        "texConcept": "Notasi $(s)_i$, indeks mulai dari 0",
+        "formula": "(s)_0, \\dots, (s)_{k-1} \\text{ untuk } \\mathrm{len}(s) = k",
+        "explanation": "Barisan sepanjang $k$ punya unsur ke-0 sampai ke-$(k-1)$."
+      },
+      {
+        "storyElement": "Empat kantong sirup di laci baru berpelat 7: kalikan dengan tujuh pangkat lima",
+        "texConcept": "Fungsi $\\mathrm{append}$",
+        "formula": "\\mathrm{append}(1500, 4) = 1500 \\cdot 7^5",
+        "explanation": "Unsur baru mendapat prima berikutnya, $p_{\\mathrm{len}(s)}$, berpangkat $a + 1$."
+      },
+      {
+        "storyElement": "Usul Om Ruben mengalikan 12 dan 8 menghasilkan 96, rak yang salah",
+        "texConcept": "Mengapa penyambungan bukan perkalian",
+        "formula": "12 \\cdot 8 = 96 = \\langle 4, 0 \\rangle \\ne \\langle 1, 0, 2 \\rangle",
+        "explanation": "Unsur barisan kedua harus pindah ke prima-prima sesudah milik barisan pertama."
+      },
+      {
+        "storyElement": "Si Fuli memindahkan rak kanan laci demi laci ke ujung rak kiri",
+        "texConcept": "Fungsi pembantu $\\mathrm{hconcat}$ dan $s \\frown t$",
+        "formula": "\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)",
+        "explanation": "Rekursi primitif yang menempelkan satu unsur per langkah; $s \\frown t = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$."
+      },
+      {
+        "storyElement": "Roda angka buku muat terbatas: rak dua laci, paling banyak sekantong, tak lebih dari 81",
+        "texConcept": "Batas atas sandi $\\mathrm{sequenceBound}$",
+        "formula": "\\mathrm{sequenceBound}(1, 2) = 3^4 = 81",
+        "explanation": "Sandi barisan sepanjang $k$ dengan unsur paling besar $x$ tak melebihi $p_{k-1}^{k(x+1)}$ (untuk $k > 0$)."
+      },
+      {
+        "storyElement": "Cara juru muat lama: menyusuri buku angka sampai angka pertama yang memenuhi semua ciri rak gabungan",
+        "texConcept": "Mendefinisikan $\\mathrm{concat}$ lewat pencarian terbatas",
+        "formula": "\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s+t, \\mathrm{len}(s)+\\mathrm{len}(t)))\\,(\\dots)",
+        "explanation": "Spesifikasi rekursif primitif ditambah batas atas cukup untuk mendefinisikan fungsi."
+      },
+      {
+        "storyElement": "Laci pertama dijual; sisa rak dibangun ulang dengan pelat yang bergeser",
+        "texConcept": "Latihan $\\mathrm{tail}$",
+        "formula": "\\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle",
+        "explanation": "Membagi saja tidak cukup; unsur yang tersisa harus pindah ke prima yang lebih kecil."
+      },
+      {
+        "storyElement": "Laci kedua sampai keempat dicatat sebagai rak sendiri; laci kedua sampai kesepuluh dijawab nol",
+        "texConcept": "Fungsi $\\mathrm{subseq}$",
+        "formula": "\\mathrm{subseq}(s, i, n)",
+        "explanation": "Potongan sepanjang $n$ mulai dari unsur ke-$i$, atau 0 bila potongan itu tidak ada."
+      },
+      {
+        "storyElement": "Gambar Ona: laci yang menyimpan sandi rak lain, bercabang seperti pohon",
+        "texConcept": "Barisan bersarang, bagian berikutnya: pohon",
+        "formula": "\\langle k, d_1, \\dots, d_k, \\ell \\rangle",
+        "explanation": "Sandi barisan adalah bilangan, jadi boleh menjadi unsur barisan lain."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Pipo Pergam dan Kalung Nenek Kuskus",
+    "subtitle": "Dongeng ceria tentang seekor burung pergam yang suka mengumpulkan biji pala, nenek kuskus yang pandai merangkai manik, dan kalung-kalung yang bisa mengingat seluruh deretan batok",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Sebuah deretan bisa diingat dengan satu benda saja, asal setiap tempat punya tanda sendiri dan tempat yang kosong pun tetap diberi tanda. Dengan kalung seperti itu kita bisa membaca kembali berapa tempatnya, apa isi tiap tempat, menambah tempat baru, dan menyambung dua deretan dengan sabar, satu demi satu.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Batok-Batok di Bawah Pohon Pala",
+        "text": "Di bukit yang hijau berdiri pohon-pohon pala yang buahnya merekah merah. Pipo Pergam, burung yang gemuk dan suka makan pala, menyusun batok kelapa berderet di bawah pohon. Batok pertama berisi satu biji pala. Batok kedua kosong. Batok ketiga berisi dua biji. \"Besok aku terbang jauh,\" keluh Pipo. \"Bagaimana aku bisa ingat isi semua batokku?\" Dari dahan di atas, Nenek Kuskus yang berbulu lembut membuka matanya yang besar. \"Mari kita buat kalung, Pipo.\"",
+        "image": "/images/barisan-rekursif/fabel-1.webp",
+        "parentTip": "Deretan batok adalah barisan: ada urutannya, dan setiap tempat punya isi. Ajak anak menyusun tiga mangkuk dan mengisinya dengan kancing, lalu tanyakan: bagaimana kita bisa mengingat semuanya tanpa melihat mangkuknya?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Setiap Batok Punya Warna",
+        "text": "Nenek Kuskus mengeluarkan manik-manik dari kantongnya. \"Batok pertama warnanya merah. Batok kedua kuning. Batok ketiga hijau. Untuk setiap batok, kita rangkai manik warnanya sebanyak bijinya, ditambah satu.\" Untuk batok pertama, dua manik merah. Untuk batok ketiga, tiga manik hijau. \"Batok kedua kan kosong, Nek?\" \"Tetap dapat satu manik kuning,\" kata Nenek. \"Supaya kita ingat batok itu ada.\" Jadilah satu kalung kecil yang berwarna-warni.",
+        "image": "/images/barisan-rekursif/fabel-2.webp",
+        "parentTip": "Setiap tempat mendapat tanda yang berbeda, dan isinya ditambah satu supaya tempat yang kosong tetap meninggalkan jejak. Dalam matematika, warna diganti bilangan prima, dan seluruh kalung menjadi satu bilangan. Tanyakan kepada anak: kalau batok kosong tidak diberi manik, apa yang terlupakan?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Membaca Kalung",
+        "text": "Esok paginya Pipo terbang jauh dengan kalung di lehernya. Di seberang bukit, Kaka Kakatua bertanya, \"Berapa batokmu?\" Pipo melihat warna terakhir di kalungnya. \"Hijau. Hijau itu warna ketiga. Jadi tiga batok!\" \"Berapa biji di batok hijau?\" Pipo menghitung manik hijau. \"Satu, dua, tiga. Dikurangi satu. Dua biji!\" Kaka Kakatua mengangguk kagum. Kalung kecil itu mengingat semuanya.",
+        "image": "/images/barisan-rekursif/fabel-3.webp",
+        "parentTip": "Banyaknya tempat dibaca dari warna terakhir, dan isi setiap tempat dibaca dari banyak maniknya dikurangi satu. Ajak anak membuat kalung dari manik atau potongan sedotan berwarna, lalu bergantian menebak isinya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Batok Keempat",
+        "text": "Ketika Pipo pulang, ia menemukan empat biji pala baru. Ia menaruhnya di batok keempat, di ujung deretan. \"Apa kalungku harus dibuat ulang?\" Nenek Kuskus tertawa pelan. \"Tidak perlu. Batok keempat mendapat warna baru yang belum dipakai, biru. Empat biji, ditambah satu, jadi lima manik biru di ujung kalung.\" Pipo memandang kalungnya yang kini lebih panjang. Semua manik lama tetap di tempatnya.",
+        "image": "/images/barisan-rekursif/fabel-4.webp",
+        "parentTip": "Menambah satu tempat di ujung cukup dengan menambahkan tanda baru di ujung kalung; yang lama tidak berubah. Dalam topik ini, itu sama dengan mengalikan bilangan sandi dengan satu bilangan prima baru."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Kalung Menjadi Satu",
+        "text": "Kaka Kakatua juga punya kalung: dua manik merah, artinya satu batok berisi satu biji. \"Sambungkan kalung kita!\" serunya. Pipo hampir mengikat keduanya begitu saja, tetapi Nenek Kuskus mengangkat jarinya. \"Kalau diikat begitu, manik merahmu bercampur dengan manik merah Pipo. Batok Kakatua akan dikira batok pertama!\" Maka mereka merangkai ulang dengan sabar, satu demi satu: batok Kakatua mendapat warna berikutnya, ungu, dengan dua manik ungu. Malam itu, kalung panjang mereka berkilauan di bawah bulan.",
+        "image": "/images/barisan-rekursif/fabel-5.webp",
+        "parentTip": "Menyambung dua deretan tidak bisa dengan mencampur tandanya begitu saja; isi deretan kedua harus mendapat tanda-tanda baru yang melanjutkan deretan pertama, satu per satu. Coba sambungkan dua kalung manik bersama anak dengan aturan ini."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Sajak Rak di Kota Pala",
+    "subtitle": "Sepuluh bait sajak bebas tentang laci-laci yang berpelat prima, isi yang ditambah satu, angka yang tak bisa diurai dengan dua cara, dan rak yang disambung dengan sabar, dari bukit pala Fakfak",
+    "image": "/images/barisan-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di bukit yang menurun ke teluk,",
+          "fuli dijemur seperti bendera kecil yang merah,",
+          "dan seorang perempuan menghitung kantong",
+          "yang esok akan berangkat ke seberang laut."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal itu hanya meminta satu angka",
+          "untuk setiap rak yang penuh laci.",
+          "Bagaimana satu angka memikul banyak isi,",
+          "tanpa satu laci pun tertinggal di dermaga?"
+        ]
+      },
+      {
+        "lines": [
+          "Beri setiap laci sebuah prima,",
+          "dua, tiga, lima, tujuh, berurutan seperti anak tangga,",
+          "biarkan isi laci naik menjadi pangkat,",
+          "lalu kalikan semuanya menjadi satu."
+        ]
+      },
+      {
+        "lines": [
+          "Tambahkan satu pada setiap isi,",
+          "sebab pangkat nol tak meninggalkan jejak,",
+          "dan laci yang kosong pun berhak",
+          "tercatat sebagai laci yang ada."
+        ]
+      },
+      {
+        "lines": [
+          "Angka itu tak bisa berdusta tentang asalnya:",
+          "uraikan dari mana pun, ia kembali ke prima yang sama.",
+          "Dua rak tak pernah berbagi satu nama,",
+          "satu nama tak pernah menyimpan dua rak."
+        ]
+      },
+      {
+        "lines": [
+          "Berapa panjang raknya? Tanyalah pelat terakhir",
+          "yang masih membagi, sementara sesudahnya tidak.",
+          "Berapa isi laci itu? Bagilah berulang",
+          "sampai pembagian berhenti, lalu kurangi satu."
+        ]
+      },
+      {
+        "lines": [
+          "Laci baru di ujung meminta prima yang belum terpakai,",
+          "cukup satu perkalian, yang lama tetap di tempatnya.",
+          "Tetapi jangan kalikan dua rak begitu saja:",
+          "isi yang serupa akan bercampur di pelat yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Pindahkan laci demi laci, dengan sabar,",
+          "seperti hitungan naik yang hanya menoleh ke langkah sebelumnya,",
+          "sampai laci terakhir rak kedua",
+          "berdiri di ujung rak pertama."
+        ]
+      },
+      {
+        "lines": [
+          "Ada angka tertinggi yang mungkin bagi setiap ukuran rak,",
+          "boros memang, tetapi pasti,",
+          "dan siapa yang tahu batasnya",
+          "boleh mencari tanpa takut tersesat."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun, kapal naik ke laut bintang,",
+          "membawa angka-angka yang menyimpan seluruh rak.",
+          "Di teras, seorang gadis menggambar laci yang berisi rak,",
+          "dan rak itu bercabang seperti pohon pala di bukit."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis dalam bentuk bebas, tanpa rima tetap, dengan kalimat yang sering menggantung di akhir baris seperti tangga semen di lereng Fakfak yang terus menurun ke teluk. Yang menjaga bentuknya adalah pengulangan benda-benda yang sama: rak, laci, pelat, angka. Berturut-turut, sepuluh baitnya membawa gagasan topik ini: barisan sebagai deretan isi yang hendak dikirim; kebutuhan menyandikan barisan dengan satu bilangan; sandi pangkat prima $p_0^{a_0+1} \\cdots p_k^{a_k+1}$; alasan pangkat ditambah satu; teorema dasar aritmetika dan sifat injektif penyandian; fungsi $\\mathrm{len}$ dan $(s)_i$; fungsi $\\mathrm{append}$ dan jebakan mengalikan dua sandi; penyambungan lewat $\\mathrm{hconcat}$ dengan rekursi primitif; batas atas $\\mathrm{sequenceBound}$ yang memungkinkan pencarian terbatas; dan penutup tentang barisan yang memuat barisan, pintu ke penyandian pohon."
+  },
+  "verse": {
+    "surahTitle": "Bilangan yang Menyimpan Barisan",
+    "subtitle": "Sembilan ayat alegoris tentang deretan yang dikemas menjadi satu, tanda yang tak boleh hilang, penguraian yang tunggal, dan penyambungan yang dilakukan dengan sabar",
+    "invocation": "Dengan ketelitian seorang perempuan yang tak membiarkan satu laci pun hilang dari catatan, dan kejujuran sebuah bilangan yang hanya bisa diurai dengan satu cara.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah deretan yang hendak dikirim jauh. Ia dapat dipikul oleh satu bilangan saja, bila setiap tempatnya diberi tanda yang tak tertukar.",
+        "gloss": "Barisan $\\langle a_0, \\dots, a_k \\rangle$ disandikan sebagai satu bilangan asli."
+      },
+      {
+        "number": 2,
+        "text": "Berilah tempat pertama prima yang pertama, tempat kedua prima yang kedua, dan seterusnya; jadikan isinya pangkat, lalu himpunlah semuanya dengan perkalian.",
+        "gloss": "$\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$."
+      },
+      {
+        "number": 3,
+        "text": "Tambahkanlah satu pada setiap isi, sebab yang kosong pun berhak dicatat, dan tanpa tambahan itu ujung deretan akan lenyap tanpa bekas.",
+        "gloss": "Pangkat $a_i + 1$ membuat $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ bersandi berbeda."
+      },
+      {
+        "number": 4,
+        "text": "Bilangan itu tak dapat diurai dengan dua cara. Maka dua deretan tak akan pernah memakai nama yang sama.",
+        "gloss": "Teorema dasar aritmetika: penguraian prima tunggal, sehingga penyandian injektif."
+      },
+      {
+        "number": 5,
+        "text": "Bila kau ingin tahu panjangnya, carilah tanda terakhir yang masih membagi. Bila kau ingin tahu isi sebuah tempat, bagilah berulang sampai tak bisa lagi, lalu kurangi satu.",
+        "gloss": "$\\mathrm{len}(s)$ lewat prima terbesar yang membagi $s$; $(s)_i$ lewat pangkat $p_i$ terbesar yang membagi $s$."
+      },
+      {
+        "number": 6,
+        "text": "Pencarian itu mengenal ujungnya, sebab yang dicari selalu lebih kecil daripada bilangan yang ditanyai.",
+        "gloss": "Minimisasi terbatas cukup, karena saksinya lebih kecil daripada $s$."
+      },
+      {
+        "number": 7,
+        "text": "Tempat yang baru di ujung menerima prima yang belum terpakai, dan yang lama tak berubah. Tetapi dua deretan tak boleh dikalikan begitu saja, sebab isinya akan bercampur di tanda yang sama.",
+        "gloss": "$\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$; menyambung bukan mengalikan sandi."
+      },
+      {
+        "number": 8,
+        "text": "Pindahkanlah isi deretan kedua satu demi satu ke ujung deretan pertama, dan setiap langkah hanya bersandar pada langkah sebelumnya.",
+        "gloss": "$\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)$ dan $s \\frown t = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$."
+      },
+      {
+        "number": 9,
+        "text": "Dan bagi setiap ukuran ada bilangan tertinggi yang mungkin. Barang siapa mengetahuinya, ia boleh mencari tanpa takut tak pernah sampai.",
+        "gloss": "$\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)}$ (untuk $k > 0$) membuat fungsi bisa didefinisikan lewat pencarian terbatas."
+      }
+    ],
+    "closingReflection": "Ada kebijaksanaan dalam cara mengingat yang tidak membuang apa pun. Setiap tempat diberi tanda yang tak tertukar, yang kosong pun tetap dicatat, dan seluruh deretan dipikul oleh satu bilangan yang jujur tentang asalnya. Dari kejujuran itu lahir kebebasan: deretan bisa dikirim jauh, dibongkar kembali, ditambah, disambung, dan bahkan disimpan di dalam deretan lain. Tetapi semua itu menuntut kesabaran yang sama dengan kesabaran penjaga gudang: laci demi laci, satu langkah sesudah langkah sebelumnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Sebarisan Bilangan Dikemas Jadi Satu?",
+    "setting": "Di teras Gudang Sandi di bukit Kota Fakfak pada sore musim panen pala, di antara nyiru-nyiru fuli yang mulai jingga, rak-rak laci berpelat kuningan, lengan pengemas Si Fuli yang menunggu di sudut, dan bayangan kora-kora langit yang merapat di dermaga tinggi",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, fungsi rekursif primitif menerima bilangan dan mengeluarkan bilangan, satu untuk setiap argumen. Tetapi rak di gudang ini berisi deretan: satu kantong, kosong, dua stoples. Mengapa kita ingin menyimpan seluruh deretan seperti itu di dalam satu bilangan?",
+        "choices": [
+          {
+            "label": "Supaya deretan berapa pun panjangnya bisa diolah oleh fungsi bilangan, yang hanya mengenal bilangan.",
+            "nextId": "t2",
+            "insight": "Tepat. Fungsi rekursif primitif punya banyak argumen yang tetap jumlahnya, tetapi deretan bisa sepanjang apa pun. Bila deretan dikemas menjadi satu bilangan, satu argumen cukup untuk membawanya."
+          },
+          {
+            "label": "Tidak perlu; kita cukup memberi fungsi sebanyak mungkin argumen.",
+            "nextId": "t2",
+            "insight": "Setiap fungsi punya jumlah argumen yang tetap, sedangkan deretan bisa lebih panjang daripada jumlah itu. Karena itu deretan berapa pun panjangnya perlu dikemas menjadi satu bilangan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah menyandikan $\\langle a_0, \\dots, a_k \\rangle$ sebagai $p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$. Berapakah sandi $\\langle 1, 0, 2 \\rangle$?",
+        "choices": [
+          {
+            "label": "$2^2 \\cdot 3^1 \\cdot 5^3 = 1500$.",
+            "nextId": "t3",
+            "insight": "Benar. Unsur ke-0, yaitu 1, menjadi pangkat $1 + 1 = 2$ bagi $p_0 = 2$; unsur ke-1, yaitu 0, menjadi pangkat 1 bagi 3; unsur ke-2, yaitu 2, menjadi pangkat 3 bagi 5."
+          },
+          {
+            "label": "$2^1 \\cdot 3^0 \\cdot 5^2 = 50$.",
+            "nextId": "t3",
+            "insight": "Itu penyandian tanpa tambahan satu. Naskah menambahkan satu pada setiap pangkat, jadi $\\langle 1, 0, 2 \\rangle = 2^2 \\cdot 3^1 \\cdot 5^3 = 1500$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mengapa pangkatnya ditambah satu? Apa yang hilang bila kita memakai $p_0^{a_0} \\cdot \\dots \\cdot p_k^{a_k}$ saja?",
+        "choices": [
+          {
+            "label": "Unsur 0 akan menjadi pangkat 0, yaitu faktor 1, sehingga $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ bersandi sama.",
+            "nextId": "t4",
+            "insight": "Tepat, itulah alasan naskah. Dengan tambahan satu, setiap unsur, termasuk 0, meninggalkan paling sedikit satu faktor prima, sehingga panjang barisan ikut tersimpan."
+          },
+          {
+            "label": "Supaya sandinya lebih besar dan lebih sulit ditebak.",
+            "nextId": "t4",
+            "insight": "Besar kecilnya sandi tidak penting di sini. Yang penting: tanpa tambahan satu, unsur 0 menjadi faktor $p^0 = 1$ yang tak berbekas, dan barisan yang berbeda panjangnya bisa bersandi sama."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Seorang juru muat curiga: mungkinkah angka 1500 juga menjadi sandi rak lain? Apa yang menjamin tidak?",
+        "choices": [
+          {
+            "label": "Teorema dasar aritmetika: setiap bilangan $n \\ge 2$ terurai menjadi prima dengan satu cara saja, jadi penyandiannya injektif.",
+            "nextId": "t5",
+            "insight": "Benar. Barisan yang berbeda dipetakan ke bilangan yang berbeda, dan setiap bilangan menjadi sandi paling banyak satu barisan. Ingat, paling banyak: tidak setiap bilangan adalah sandi."
+          },
+          {
+            "label": "Tidak ada jaminan; kita hanya berharap tidak ada tabrakan.",
+            "nextId": "t5",
+            "insight": "Ada jaminan yang kuat: teorema dasar aritmetika. Penguraian prima $1500 = 2^2 \\cdot 3^1 \\cdot 5^3$ tunggal, jadi hanya $\\langle 1, 0, 2 \\rangle$ yang bersandi 1500."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila engkau hanya memegang sandi $s$, bagaimana engkau membaca panjang barisannya?",
+        "choices": [
+          {
+            "label": "Cari $i$ dengan $p_i \\mid s$ tetapi $p_{i+1} \\nmid s$; panjangnya $i + 1$. Jadi $\\mathrm{len}(s) = 1 + (\\min i < s)\\,R(i, s)$, dan 0 bila $s$ bernilai 0 atau 1.",
+            "nextId": "t6",
+            "insight": "Tepat. Untuk sandi barisan, $R(i, s)$ berlaku tepat pada indeks prima terbesar yang membagi $s$. Untuk 1500: 5 membagi, 7 tidak, jadi panjangnya $2 + 1 = 3$."
+          },
+          {
+            "label": "Hitung berapa banyak faktor prima $s$, termasuk yang berulang.",
+            "nextId": "t6",
+            "insight": "Untuk $1500 = 2 \\cdot 2 \\cdot 3 \\cdot 5 \\cdot 5 \\cdot 5$, cara itu memberi 6, padahal panjangnya 3. Yang dihitung adalah prima yang berbeda, dan cukup dibaca dari prima terbesar: $p_i \\mid s$ dan $p_{i+1} \\nmid s$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah memakai minimisasi terbatas dengan batas $s$. Mengapa batas itu aman?",
+        "choices": [
+          {
+            "label": "Untuk sandi barisan hanya ada satu $i$ yang memenuhi $R(i, s)$, dan bila ada, $i < s$.",
+            "nextId": "t7",
+            "insight": "Benar. Sandi yang habis dibagi $p_0, \\dots, p_i$ paling sedikit $2^{i+1}$, yang lebih besar daripada $i$. Jadi saksinya pasti ditemukan sebelum batas."
+          },
+          {
+            "label": "Tidak aman; untuk barisan yang sangat panjang, $i$ bisa melampaui $s$.",
+            "nextId": "t7",
+            "insight": "Barisan sepanjang $i + 1$ membuat sandinya habis dibagi $i + 1$ prima, jadi sandinya paling sedikit $2^{i+1} > i$. Indeksnya tak pernah melampaui sandinya sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang, bagaimana engkau membaca unsur ke-$i$, yaitu $(s)_i$?",
+        "choices": [
+          {
+            "label": "Cari $a$ terkecil dengan $p_i^{a+2} \\nmid s$; itulah unsurnya, sebab $p_i^{a+1}$ adalah pangkat $p_i$ terbesar yang membagi $s$. Bila $i \\ge \\mathrm{len}(s)$, hasilnya 0.",
+            "nextId": "t8",
+            "insight": "Tepat, persis definisi naskah. Untuk $(1500)_2$: $5^2$ dan $5^3$ membagi 1500, $5^4$ tidak, jadi unsurnya 2."
+          },
+          {
+            "label": "Cari $a$ terkecil dengan $p_i^{a} \\nmid s$.",
+            "nextId": "t8",
+            "insight": "Untuk $(1500)_2$ cara itu memberi $a = 4$, sebab $5^4$ adalah pangkat pertama yang tak membagi. Itu kelebihan dua: satu karena pangkat terbesar yang membagi adalah $a - 1$, satu lagi karena tambahan satu dalam penyandian. Yang benar $p_i^{a+2} \\nmid s$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Empat kantong sirup harus ditambahkan di laci baru di ujung rak 1500. Bagaimana sandinya berubah?",
+        "choices": [
+          {
+            "label": "Kalikan dengan prima berikutnya berpangkat $4 + 1$: $\\mathrm{append}(1500, 4) = 1500 \\cdot p_3^5 = 1500 \\cdot 7^5$.",
+            "nextId": "t9",
+            "insight": "Benar. Barisan sepanjang 3 sudah memakai $p_0, p_1, p_2$, jadi unsur baru mendapat $p_{\\mathrm{len}(s)} = p_3 = 7$. Bila barisannya kosong, hasilnya $2^{a+1}$."
+          },
+          {
+            "label": "Kalikan dengan $2^5$, karena unsur baru selalu dimulai dari prima 2.",
+            "nextId": "t9",
+            "insight": "Itu akan menambah pangkat 2 menjadi $2^7$, mengubah unsur pertama dari 1 menjadi 6. Unsur baru harus mendapat prima yang belum terpakai, $p_{\\mathrm{len}(s)}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Juru muat mengusulkan: untuk menyambung $\\langle 1, 0 \\rangle = 12$ dan $\\langle 2 \\rangle = 8$, kalikan saja, $12 \\cdot 8 = 96$. Benarkah?",
+        "choices": [
+          {
+            "label": "Tidak. $96 = 2^5 \\cdot 3 = \\langle 4, 0 \\rangle$. Unsur barisan kedua harus pindah ke prima sesudah milik barisan pertama, jadi hasilnya $\\langle 1, 0, 2 \\rangle = 1500$.",
+            "nextId": "t10",
+            "insight": "Tepat. Karena itu naskah memakai fungsi pembantu $\\mathrm{hconcat}$ yang menempelkan unsur $t$ satu per satu dengan $\\mathrm{append}$."
+          },
+          {
+            "label": "Ya, karena faktor-faktor prima kedua sandi tetap terlihat dalam hasil kalinya.",
+            "nextId": "t10",
+            "insight": "Faktor-faktornya memang terlihat, tetapi bercampur: kedua barisan sama-sama mulai dari prima 2, sehingga pangkatnya terjumlah. $96 = 2^5 \\cdot 3$ adalah sandi $\\langle 4, 0 \\rangle$, bukan $\\langle 1, 0, 2 \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bagaimana $\\mathrm{hconcat}(s, t, n)$ didefinisikan, dan bagaimana $\\mathrm{concat}$ diperoleh darinya?",
+        "choices": [
+          {
+            "label": "$\\mathrm{hconcat}(s, t, 0) = s$ dan $\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)$; lalu $\\mathrm{concat}(s, t) = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$.",
+            "nextId": "t11",
+            "insight": "Benar. Itu rekursi primitif yang sah pada $n$, dan $\\mathrm{concat}$ diperoleh lewat komposisi dengan $\\mathrm{len}$. Untuk 12 dan 8: $\\mathrm{hconcat}(12, 8, 1) = \\mathrm{append}(12, 2) = 1500$."
+          },
+          {
+            "label": "$\\mathrm{hconcat}(s, t, 0) = t$ dan setiap langkah membuang satu unsur dari $t$.",
+            "nextId": "t11",
+            "insight": "Arahnya terbalik. Kita mulai dari $s$, bukan $t$, dan setiap langkah menempelkan unsur ke-$n$ dari $t$ di ujung: $\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila $s$ panjangnya $k$ dan setiap unsurnya paling besar $x$, seberapa besar sandinya paling banyak, dan apa gunanya mengetahui itu?",
+        "choices": [
+          {
+            "label": "Paling besar $\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)}$ (untuk $k > 0$); dengan batas itu, fungsi seperti $\\mathrm{concat}$ bisa didefinisikan lewat pencarian terbatas dari spesifikasi rekursif primitif.",
+            "nextId": "t12",
+            "insight": "Tepat. Ada paling banyak $k$ faktor, masing-masing paling besar $p_{k-1}^{x+1}$. Batasnya longgar, tetapi pencarian terbatas hanya butuh batas yang pasti, bukan yang hemat."
+          },
+          {
+            "label": "Tidak bisa dibatasi, karena sandi tumbuh sangat cepat.",
+            "nextId": "t12",
+            "insight": "Sandi memang tumbuh cepat, tetapi tetap terbatas bila panjang dan unsur terbesarnya diketahui: paling besar $p_{k-1}^{k \\cdot (x+1)}$ (untuk $k > 0$). Batas itulah yang membuat pencarian terbatas mungkin."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang rak-rak bagian ini. Barisan berhingga bilangan asli disandikan sebagai hasil kali pangkat prima, dengan pangkat ditambah satu supaya unsur 0 tak hilang, dan barisan kosong bersandi 0. Teorema dasar aritmetika menjamin sandinya injektif. Panjang dibaca dari prima terbesar yang membagi, unsur ke-$i$ dari pangkat $p_i$ terbesar yang membagi, dan keduanya rekursif primitif berkat minimisasi terbatas. Menambah unsur cukup satu perkalian dengan prima berikutnya, menyambung dua barisan dilakukan satu unsur demi satu unsur lewat rekursi primitif, dan batas atas sandi membuka jalan bagi pencarian terbatas. Esok, ketika sebuah laci menyimpan sandi rak lain, engkau akan menemukan bahwa barisan bisa memuat barisan, dan dari situ pohon pun bisa disandikan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ona · Gudang Sandi",
+    "authorHandle": "@ona_kotapala",
+    "authorBio": "Lulusan SMK mekatronika. Merawat lengan pengemas Si Fuli di koperasi pala Mama Fatma, Fakfak. Percaya bahwa laci kosong juga berhak dicatat.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kora-kora langit merapat lagi di dermaga tinggi Fakfak, dan buku muatnya masih sama menyebalkannya: SATU rak cuma boleh ditulis SATU bilangan. Padahal rak kami banyak laci. Untung ada materi BARISAN di bab fungsi rekursif. Utas:",
+        "likes": "734",
+        "reposts": "188"
+      },
+      {
+        "index": 2,
+        "text": "1/ Caranya: tiap laci dapat pelat bilangan prima berurutan, 2, 3, 5, 7, 11. Isi laci TAMBAH SATU jadi pangkat pelatnya, lalu semua dikali. Rak isi 1 kantong, kosong, 2 stoples: 2² · 3¹ · 5³ = 1500. Satu angka. Selesai.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}",
+        "likes": "512",
+        "reposts": "131",
+        "reply": {
+          "handle": "@mamafatma_pala",
+          "displayName": "Mama Fatma (akun dibuatin Ona)",
+          "time": "3 jam lalu",
+          "text": "Yang penting laci fuli yang kosong itu tetap tercatat. Itu laci kita."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Kenapa tambah satu? Kalau nggak, laci kosong jadi pangkat 0, dan p⁰ = 1, hilang tanpa jejak. ⟨2, 7, 3⟩ sama ⟨2, 7, 3, 0, 0⟩ bakal bersandi sama. Dengan tambah satu, tiap laci, kosong pun, ninggalin minimal satu faktor prima.",
+        "formula": "\\langle 2, 7, 3 \\rangle \\ne \\langle 2, 7, 3, 0, 0 \\rangle",
+        "likes": "467",
+        "reposts": "102"
+      },
+      {
+        "index": 4,
+        "text": "3/ \"Gimana tahu 1500 bukan rak lain?\" kata Om Ruben, juru muat. Jawabannya TEOREMA DASAR ARITMETIKA: tiap bilangan ≥ 2 diurai jadi prima dengan SATU cara. Jadi penyandiannya injektif. Om Ruben bagi 1500 dari segala arah, hasilnya tetap 2² · 3 · 5³.",
+        "likes": "398",
+        "reposts": "84",
+        "reply": {
+          "handle": "@ruben_jurumuat",
+          "displayName": "Om Ruben",
+          "time": "3 jam lalu",
+          "text": "Saya bagi tujuh kali. Tetap sama. Saya menyerah dengan terhormat."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Membongkar: PANJANG = cari pelat yang masih membagi tapi pelat sesudahnya nggak. 1500: 5 membagi, 7 nggak → 3 laci. ISI laci ke-i = bagi pakai pᵢ terus sampai nggak bisa, kurangi satu. 1500 dibagi 5 tiga kali → isinya 2. Dua-duanya rekursif primitif, pakai minimisasi terbatas.",
+        "formula": "\\mathrm{len}(s) = 1 + (\\min i < s)\\,(p_i \\mid s \\land p_{i+1} \\nmid s), \\quad (s)_i = (\\min a < s)\\,(p_i^{a+2} \\nmid s)",
+        "likes": "421",
+        "reposts": "97"
+      },
+      {
+        "index": 6,
+        "text": "5/ Nambah laci di ujung: kali aja sama prima berikutnya pangkat isi+1. Rak 1500 + laci sirup 4 kantong = 1500 · 7⁵. TAPI nyambung dua rak JANGAN dikali. 12 · 8 = 96 = ⟨4, 0⟩, salah total. Yang bener: pindah laci satu-satu (hconcat). 12 ⌢ 8 = 1500.",
+        "formula": "\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)",
+        "likes": "556",
+        "reposts": "139",
+        "reply": {
+          "handle": "@ruben_jurumuat",
+          "displayName": "Om Ruben",
+          "time": "2 jam lalu",
+          "text": "Yang usul dikali itu saya. Sembilan puluh enam kantong biji pala imajiner. Maaf.",
+          "nestedReply": {
+            "handle": "@ona_kotapala",
+            "displayName": "Ona · Gudang Sandi",
+            "time": "2 jam lalu",
+            "text": "Empat kantong, Om, bukan sembilan puluh enam. Tapi tetap salah, hehe."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: BATAS ATAS. Rak k laci, tiap laci maksimal x, sandinya ≤ pₖ₋₁ pangkat k·(x+1). Rak 2 laci isi maks 1 → ≤ 3⁴ = 81. Dengan batas ini, fungsi bisa didefinisikan lewat PENCARIAN TERBATAS: tulis syaratnya, cari angka terkecil di bawah batas. Om Ruben ternyata udah pakai cara ini dari dulu.",
+        "formula": "\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)} \\quad (k > 0)",
+        "likes": "389",
+        "reposts": "76"
+      },
+      {
+        "index": 8,
+        "text": "7/ Malam ini kapalnya berangkat ke laut bintang bawa angka-angka kami. Aku iseng gambar rak yang lacinya nyimpen sandi rak lain. Kata Mama Fatma itu pohon, bukan rak. Betul, itu topik berikutnya: menyandikan pohon. Laci kosong pun jangan dilupakan.",
+        "likes": "812",
+        "reposts": "203"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari gudang pala di bukit Fakfak.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebarisan panjang bisa dipikul satu bilangan, asal setiap tempat punya tanda yang tak tertukar.",
+        "resonance": "$\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$: posisi ke-$i$ ditandai prima $p_i$."
+      },
+      {
+        "number": "02",
+        "text": "Laci kosong tetap bersuara, bila kau beri ia satu.",
+        "resonance": "Pangkat $a_i + 1$ membuat unsur 0 meninggalkan faktor $p_i$, sehingga $\\langle 2, 7, 3 \\rangle \\ne \\langle 2, 7, 3, 0, 0 \\rangle$."
+      },
+      {
+        "number": "03",
+        "text": "Bilangan yang jujur hanya punya satu asal.",
+        "resonance": "Teorema dasar aritmetika: penguraian prima tunggal, sehingga penyandian barisan injektif."
+      },
+      {
+        "number": "04",
+        "text": "Panjang sebuah deretan terbaca dari tanda terakhirnya.",
+        "resonance": "$\\mathrm{len}(s) = 1 + (\\min i < s)\\,(p_i \\mid s \\land p_{i+1} \\nmid s)$."
+      },
+      {
+        "number": "05",
+        "text": "Bagilah sampai tak bisa lagi, dan kau tahu berapa yang tersimpan.",
+        "resonance": "$(s)_i = (\\min a < s)\\,(p_i^{a+2} \\nmid s)$: pangkat $p_i$ terbesar yang membagi $s$, dikurangi satu."
+      },
+      {
+        "number": "06",
+        "text": "Yang baru datang di ujung tak mengusik yang lama.",
+        "resonance": "$\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$: unsur baru hanya menambah satu faktor prima yang belum terpakai."
+      },
+      {
+        "number": "07",
+        "text": "Dua deretan tidak disatukan dengan sekali kali, melainkan dengan sabar, satu demi satu.",
+        "resonance": "$s \\frown t = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$, bukan $s \\cdot t$; hasil kali mencampur pangkat di prima yang sama."
+      },
+      {
+        "number": "08",
+        "text": "Siapa yang tahu angka tertinggi yang mungkin, boleh mencari tanpa takut tersesat.",
+        "resonance": "$\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)}$ (untuk $k > 0$) membuat fungsi pada barisan bisa didefinisikan lewat pencarian terbatas."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Seribu Lima Ratus dan Rak Mama Fatma",
+    "subtitle": "Catatan batin seorang ketua koperasi pala di Fakfak, dari laci fuli yang kosong pagi hari sampai kapal yang naik ke laut bintang membawa angka-angka raknya",
+    "paragraphs": [
+      "Seribu lima ratus, kata anak itu, dua pangkat dua kali tiga pangkat satu kali lima pangkat tiga, dan aku mengangguk seperti orang yang mengerti, padahal yang kulihat cuma laci fuli yang kosong, kosong karena hujan tiga hari kemarin dan fuli kami masih basah di nyiru, merah tua, belum jingga, dan aku sudah bilang pada Ona, laci kosong itu tetap laci kita, jangan sampai hilang dari catatan kapal, sebab dulu, waktu aku masih muda dan pembeli datang dari Ambon dengan perahu motor, ada saja kantong yang hilang di jalan dan tak ada yang bisa membuktikan bahwa kantong itu pernah ada, dan sekarang anak itu bilang, tambah satu, Ma, supaya yang kosong pun meninggalkan jejak, tiga pangkat satu, satu pelat untuk laci yang tak berisi apa-apa, dan entah kenapa itu membuatku lega, seperti melihat nama almarhum suamiku tetap tertulis di daftar anggota walaupun ia sudah tak memetik lagi.",
+      "Om Ruben membagi angka itu tujuh kali dengan kapur yang patah dua kali, dari depan, dari belakang, dari tengah, dan setiap kali hasilnya sama, dua kali dua, sekali tiga, tiga kali lima, dan aku memperhatikan wajahnya pelan-pelan berubah dari curiga menjadi heran lalu menjadi seperti orang yang baru saja ditolong, karena juru muat itu seumur hidupnya tak pernah percaya pada angka yang tak ia tulis sendiri, sama seperti aku, dan sekarang ada angka yang bisa ia periksa sendiri sampai habis, satu angka saja, satu cara saja mengurainya, tak bisa dicurangi, tak bisa ditukar, lalu dia mau mengalikan dua rak begitu saja, dua belas kali delapan, dan Ona tertawa, dan aku juga tertawa karena aku tahu dari dulu, kantong dua kelompok tani jangan dicampur dalam satu laci, itu awal pertengkaran, angka pun begitu rupanya, harus dipindah satu-satu ke laci baru, sabar, seperti memindahkan fuli dari nyiru ke karung tanpa menumpahkan sehelai pun.",
+      "Kapal itu naik tanpa suara dari dermaga tinggi, cadiknya berkilat, dan aku berdiri di teras dengan piring papeda yang sudah dingin, memandangi lampu-lampu rumah di lereng yang menyala bertingkat sampai ke pelabuhan seperti laci-laci yang berpelat, dan di atasnya bukit-bukit pala yang gelap tempat buah-buah merekah memperlihatkan fulinya seperti manik-manik merah di ranting, satu untaian, dua, tiga, aku tak tahu lagi mana yang kubayangkan dan mana yang kulihat, untaian itu memanjang dari pohon ke pohon sampai ke laut bintang tempat kapal tadi menghilang, membawa angka-angka kami, dan di samping aku Ona menggambar rak yang lacinya menyimpan rak lain, dan aku bilang itu pohon, dan ia bilang iya, Ma, itu soal berikutnya, dan aku pikir, biar saja anak-anak ini menghitung pohon, asal tak ada laci yang hilang, laci kosong pun tidak."
+    ]
+  },
+  "song": {
+    "title": "Pangkat Satu Lebih",
+    "artist": "Grup Yospan Bukit Pala",
+    "album": "Almanak Fungsi Rekursif · Lagu Kesebelas",
+    "tempo": "112 BPM · Irama yospan",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/barisan-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F3B2E",
+    "gradientTo": "#C0452F",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di bukit pala fuli dijemur merah,",
+          "Rak berlaci menunggu kapal yang singgah,",
+          "Satu bilangan untuk satu rak saja,",
+          "Bagaimana semua isi bisa terbawa?"
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua, tiga, lima, tujuh, pelat di laci,",
+          "Isi tambah satu, jadi pangkat yang pasti,",
+          "Kali semuanya, rak jadi satu angka,",
+          "Laci kosong pun tak hilang selamanya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Urai dari mana pun, prima tetap sama,",
+          "Satu angka hanya punya satu nama,",
+          "Pelat terakhir yang membagi beri tahu,",
+          "Berapa laci rak yang kau tunggu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bagi terus sampai tak bisa lagi,",
+          "Kurangi satu, isi laci terbukti,",
+          "Laci baru di ujung, prima berikutnya,",
+          "Cukup satu kali, yang lama tetap di sana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan kalikan dua rak begitu saja,",
+          "Isi bercampur di pelat yang sama,",
+          "Pindah satu-satu, laci demi laci,",
+          "Sampai rak kedua di ujung berdiri."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Kapal naik ke laut bintang membawa angka,", "Laci menyimpan rak, pohon menunggu di sana."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama yospan, musik dan tari pergaulan Papua yang riang, dimainkan oleh grup musik kampung dengan ukulele, gitar, bas betot bersenar tali, dan tifa. Ukulele memainkan pola petik pendek yang berulang seperti Si Fuli mencoba pelat satu per satu, sementara tifa menandai setiap pelat dengan satu pukulan: dua, tiga, lima, tujuh. Pada Bait 1 hanya gitar dan suara tunggal yang terdengar, pelan seperti pagi di halaman jemur. Reff dinyanyikan bersama dengan sahut-menyahut, dan pada baris tentang laci kosong semua alat berhenti sejenak lalu masuk lagi bersama, seperti satu pelat yang tetap berbunyi walau lacinya kosong. Bait 2 dan Bait 3 naik setengah tingkat dalam tenaga, dengan bas betot yang berjalan naik seperti tangga semen di lereng Fakfak. Bridge memperlambat tempo dan tifa dipukul satu demi satu, tak boleh dobel, mengikuti gagasan memindahkan laci dengan sabar. Outro kembali riang lalu berhenti pada satu petikan ukulele yang menggantung, seperti kapal yang naik dan belum sampai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rak Laci di Gudang Sandi",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari halaman jemur fuli ke dalam gudang pala di bukit Fakfak, lalu merasakan bagaimana seluruh deretan laci bisa tersimpan di dalam satu bilangan, dan bagaimana bilangan itu bisa dibuka kembali.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Halaman Jemur",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di halaman rumah di lereng bukit, pagi yang cerah. Di depanmu, fuli merah terbentang di atas nyiru, dan biji-biji pala berderet di atas tikar. Di bawah sana, atap-atap rumah menurun sampai ke teluk yang tenang. Di punggung bukit, sebuah kapal panjang bercadik tergantung diam di dermaga tinggi. Tariklah napas, dan cium aroma pala yang hangat.",
+        "sensoryCue": "Rasakan hangat matahari di tengkukmu dan aroma pala yang manis dan pedas.",
+        "image": "/images/barisan-rekursif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana seluruh barisan berhingga bilangan asli bisa disimpan dalam satu bilangan?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pelat di Depan Setiap Laci",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke gudang yang teduh. Di depanmu berdiri rak kayu dengan laci-laci berderet. Di depan setiap laci ada pelat kuningan kecil, masing-masing dengan tandanya sendiri yang tak tertukar. Bukalah laci pertama: satu kantong. Laci kedua: kosong, tetapi pelatnya tetap berkilau. Laci ketiga: dua stoples. Bayangkan isi setiap laci naik menjadi pangkat pelatnya, dan semuanya bergabung menjadi satu bilangan yang ringan, cukup untuk digenggam.",
+        "sensoryCue": "Rasakan dinginnya pelat kuningan di ujung jarimu dan bunyi laci yang bergeser di relnya.",
+        "image": "/images/barisan-rekursif/section-rak.webp",
+        "conceptAnchor": "Sandi pangkat prima $p_0^{a_0+1} \\cdots p_k^{a_k+1}$, dengan pangkat ditambah satu"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Membuka Bilangan Kembali",
+        "durationSeconds": 40,
+        "prompt": "Sekarang genggam bilangan itu dan bukalah pelan-pelan. Bagilah dengan pelat pertama, lalu pelat berikutnya, satu demi satu. Rasakan setiap pembagian yang berhasil seperti laci yang terbuka. Ketika sampai di pelat yang tidak lagi membagi, berhentilah. Di sanalah ujung raknya. Tak ada cara lain untuk membukanya; bilangan itu hanya punya satu asal.",
+        "sensoryCue": "Dengarkan detak pelan lengan kayu yang mencoba pelat satu per satu.",
+        "image": "/images/barisan-rekursif/section-laci.webp",
+        "conceptAnchor": "Teorema dasar aritmetika, $\\mathrm{len}(s)$ dan $(s)_i$ lewat pembagian berulang"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Laci Baru di Ujung",
+        "durationSeconds": 35,
+        "prompt": "Seseorang datang membawa beberapa kantong baru. Bayangkan sebuah laci baru dipasang di ujung rak, dengan pelat baru yang belum pernah dipakai. Semua laci lama tetap di tempatnya, tak terusik. Bilangan di genggamanmu menjadi sedikit lebih berat, hanya karena satu tanda baru ditambahkan.",
+        "sensoryCue": "Rasakan berat bilangan di genggamanmu bertambah sedikit, tetap tenang.",
+        "conceptAnchor": "$\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Rak, Satu Barisan",
+        "durationSeconds": 45,
+        "prompt": "Kini ada dua rak bersisian. Jangan campurkan keduanya. Pindahkan isi rak kedua satu laci demi satu laci ke ujung rak pertama, setiap laci mendapat pelat berikutnya. Bernapaslah pelan setiap kali satu laci berpindah. Ketika laci terakhir sudah di tempatnya, lihatlah keluar jendela: kapal panjang itu naik ke langit senja, membawa bilangan-bilangan yang menyimpan seluruh rak, dan fuli merah di bukit berderet seperti untaian manik yang memanjang ke laut bintang.",
+        "sensoryCue": "Rasakan napasmu yang teratur mengikuti setiap laci yang berpindah.",
+        "image": "/images/barisan-rekursif/section-sambung.webp",
+        "conceptAnchor": "$s \\frown t = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$: menyambung unsur demi unsur"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang barisan dalam fungsi rekursif: dari mengapa barisan perlu disandikan, bagaimana sandi pangkat prima dibentuk dan mengapa pangkatnya ditambah satu, peran teorema dasar aritmetika, fungsi $\\mathrm{len}$, $(s)_i$, $\\mathrm{append}$, dan $s \\frown t$, sampai batas atas $\\mathrm{sequenceBound}$, pencarian terbatas, latihan $\\mathrm{sconcat}$, $\\mathrm{tail}$, dan $\\mathrm{subseq}$, serta apa yang menunggu di bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud menyandikan barisan?",
+        "answer": "Menyamakan setiap barisan berhingga bilangan asli $\\langle a_0, \\dots, a_k \\rangle$ dengan satu bilangan asli, sedemikian rupa sehingga barisannya bisa didapat kembali dari bilangan itu. Dengan begitu, barisan bisa menjadi masukan dan keluaran fungsi rekursif primitif, yang hanya mengenal bilangan.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle \\longmapsto p_0^{a_0+1} \\cdots p_k^{a_k+1}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa barisan perlu disandikan?",
+        "answer": "Karena setiap fungsi rekursif primitif punya jumlah argumen yang tetap, sedangkan barisan bisa sepanjang apa pun. Naskah menyebut bahwa kelas fungsi rekursif primitif sangat tangguh, tetapi kita bisa berbuat jauh lebih banyak bila punya cara memadai menangani barisan. Bagian-bagian berikutnya memakai barisan untuk menyandikan pohon dan riwayat nilai fungsi.",
+        "formula": "f(s) \\text{ dengan } s = \\langle a_0, \\dots, a_k \\rangle"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu $p_i$?",
+        "answer": "Bilangan prima ke-$i$, dihitung mulai dari nol: $p_0 = 2$, $p_1 = 3$, $p_2 = 5$, $p_3 = 7$, $p_4 = 11$. Di bagian bilangan prima, fungsi $p(x) = p_x$ sudah ditunjukkan rekursif primitif, lewat $p(0) = 2$, $p(x + 1) = \\mathrm{nextPrime}(p(x))$, dan minimisasi terbatas.",
+        "formula": "p_0 = 2, \\; p_1 = 3, \\; p_2 = 5, \\; p_3 = 7, \\; p_4 = 11"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana barisan kosong disandikan?",
+        "answer": "Barisan kosong tak punya faktor prima. Naskah menyebut bahwa 0 maupun 1 boleh dipakai sebagai sandinya, dan supaya pasti, $\\Lambda$ menyatakan 0. Itu sebabnya banyak definisi punya kasus khusus \"bila $s = 0$ atau $s = 1$\".",
+        "formula": "\\Lambda = 0"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Berapa sandi $\\langle 1, 0, 2 \\rangle$, dan bagaimana menghitungnya?",
+        "answer": "Unsur ke-$i$ ditambah satu menjadi pangkat $p_i$: $2^{1+1} \\cdot 3^{0+1} \\cdot 5^{2+1} = 4 \\cdot 3 \\cdot 125 = 1500$. Contoh lain: $\\langle 0 \\rangle = 2$, $\\langle 3 \\rangle = 16$, $\\langle 0, 0 \\rangle = 6$, $\\langle 1, 1 \\rangle = 36$.",
+        "formula": "\\langle 1, 0, 2 \\rangle = 2^2 \\cdot 3^1 \\cdot 5^3 = 1500"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\mathrm{len}(s)$ didefinisikan?",
+        "answer": "Dengan $R(i, s) \\iff p_i \\mid s \\land p_{i+1} \\nmid s$, naskah menetapkan $\\mathrm{len}(s) = 0$ bila $s = 0$ atau $s = 1$, dan $1 + (\\min i < s)\\,R(i, s)$ bila tidak. Untuk sandi barisan tak kosong, $R(i, s)$ berlaku tepat pada indeks prima terbesar yang membagi $s$.",
+        "formula": "\\mathrm{len}(1500) = 1 + 2 = 3"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $(s)_i$, dan bagaimana menghitungnya?",
+        "answer": "$(s)_i$ adalah singkatan untuk $\\mathrm{element}(s, i)$, unsur ke-$i$ dari $s$, dengan unsur awal disebut unsur ke-0. Nilainya 0 bila $i \\ge \\mathrm{len}(s)$, dan $(\\min a < s)\\,(p_i^{a+2} \\nmid s)$ bila tidak. Misalnya $(1500)_2 = 2$ karena $5^3 \\mid 1500$ tetapi $5^4 \\nmid 1500$.",
+        "formula": "(s)_i = (\\min a < s)\\,(p_i^{a+2} \\nmid s) \\quad (i < \\mathrm{len}(s))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\langle s_0, \\dots, s_k \\rangle$ dan $s \\frown t$ dalam notasi naskah?",
+        "answer": "$\\langle s_0, \\dots, s_k \\rangle$ menyingkat $\\mathrm{append}(\\mathrm{append}(\\dots \\mathrm{append}(\\Lambda, s_0) \\dots), s_k)$, yang hasilnya sama dengan hasil kali pangkat prima. $s \\frown t$ menyingkat $\\mathrm{concat}(s, t)$, barisan $s$ yang disambung dengan barisan $t$. Bila $s$ panjangnya $k$, unsur-unsurnya $(s)_0, \\dots, (s)_{k-1}$.",
+        "formula": "s \\frown t = \\mathrm{concat}(s, t)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa pangkatnya $a_i + 1$, bukan $a_i$?",
+        "answer": "Supaya unsur 0 tetap meninggalkan jejak. Dengan pangkat $a_i$, unsur 0 menjadi faktor $p_i^0 = 1$ yang tak terlihat, sehingga $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ sama-sama bersandi $2^2 \\cdot 3^7 \\cdot 5^3 = 1\\,093\\,500$. Dengan $a_i + 1$, sandinya $32\\,805\\,000$ dan $2\\,525\\,985\\,000$.",
+        "formula": "\\langle 2, 7, 3 \\rangle \\ne \\langle 2, 7, 3, 0, 0 \\rangle"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah dua barisan disambung dengan mengalikan sandinya?",
+        "answer": "Tidak. Kedua barisan sama-sama memakai prima mulai dari 2, jadi hasil kalinya menjumlahkan pangkat di prima yang sama. Misalnya $\\langle 1, 0 \\rangle \\cdot \\langle 2 \\rangle = 12 \\cdot 8 = 96 = 2^5 \\cdot 3 = \\langle 4, 0 \\rangle$, padahal $\\langle 1, 0 \\rangle \\frown \\langle 2 \\rangle = \\langle 1, 0, 2 \\rangle = 1500$.",
+        "formula": "12 \\cdot 8 = 96 \\ne 1500 = 12 \\frown 8"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap bilangan asli adalah sandi sebuah barisan?",
+        "answer": "Tidak. Penyandian ini injektif tetapi tidak surjektif: setiap bilangan menjadi sandi paling banyak satu barisan. Misalnya $10 = 2 \\cdot 5$ bukan sandi, karena 3 tidak membaginya, dan $3$ bukan sandi, karena 2 tidak membaginya. Sandi barisan sepanjang $k$ harus habis dibagi setiap $p_0, \\dots, p_{k-1}$ dan tidak oleh prima lain. Pada bilangan yang bukan sandi, fungsi seperti $\\mathrm{len}$ tetap mengeluarkan sesuatu, tetapi nilainya tak bermakna.",
+        "formula": "10 = 2 \\cdot 5 \\text{ bukan sandi barisan}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Untuk barisan sepanjang $k$, apakah ada unsur $(s)_k$?",
+        "answer": "Tidak. Unsur dihitung mulai dari nol, jadi barisan sepanjang $k$ punya unsur $(s)_0, \\dots, (s)_{k-1}$. Menurut definisi, $(s)_k = 0$ karena $k \\ge \\mathrm{len}(s)$. Hati-hati: nilai 0 ini tidak berarti ada unsur 0 di posisi $k$, dan barisan $\\langle s_0, \\dots, s_k \\rangle$ panjangnya $k + 1$, bukan $k$.",
+        "formula": "\\mathrm{len}(s) = k \\;\\Rightarrow\\; (s)_k = 0 \\text{ menurut definisi}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan rak berlaci di Gudang Sandi dengan sandi barisan?",
+        "answer": "Rak adalah barisan, setiap laci satu unsur, dan isi laci adalah nilai unsurnya. Pelat kuningan 2, 3, 5, 7 di depan laci adalah prima $p_i$. Isi laci ditambah satu menjadi pangkat pelatnya, dan buku muat kapal hanya mencatat hasil kali semuanya. Laci kosong tetap tercatat karena pelatnya muncul dengan pangkat 1.",
+        "formula": "\\text{rak } \\langle 1, 0, 2 \\rangle \\;\\to\\; 1500"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa Si Fuli memindahkan laci satu per satu saat menyambung rak?",
+        "answer": "Itulah fungsi pembantu $\\mathrm{hconcat}$: setiap langkah menambahkan satu unsur $t$ di ujung hasil sebelumnya dengan $\\mathrm{append}$, sehingga unsur itu mendapat prima berikutnya yang masih bebas. Banyaknya langkah sama dengan $\\mathrm{len}(t)$, jadi rekursinya selalu selesai.",
+        "formula": "\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa minimisasi terbatas cukup untuk $\\mathrm{len}$ dan $(s)_i$?",
+        "answer": "Untuk $\\mathrm{len}$, saksi $i$ dari $R(i, s)$ tunggal bila $s$ sandi barisan, dan $i < s$ karena $s \\ge 2^{i+1}$. Untuk $(s)_i$, unsur sebenarnya $a$ adalah nilai pertama dengan $p_i^{a+2} \\nmid s$, dan $a < s$ karena $p_i^{a+1} \\le s$. Kedua pencarian menemukan saksinya sebelum batas $s$.",
+        "formula": "i < 2^{i+1} \\le s"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Dari mana rumus $\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)}$?",
+        "answer": "Barisan sepanjang $k$ dengan setiap unsur paling besar $x$ punya paling banyak $k$ faktor prima, masing-masing paling besar $p_{k-1}$, dengan pangkat paling tinggi $x + 1$. Hasil kalinya paling besar $(p_{k-1}^{x+1})^k$. Untuk $k = 0$, sandinya barisan kosong dan batasnya 1. Contoh: $\\mathrm{sequenceBound}(1, 2) = 3^4 = 81 \\ge \\langle 1, 1 \\rangle = 36$.",
+        "formula": "\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)} \\quad (k > 0)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathrm{concat}$ bisa didefinisikan lewat pencarian terbatas, dan mengapa hasilnya tepat?",
+        "answer": "Naskah menulis spesifikasi rekursif primitif untuk sandi gabungan $v$: panjangnya $\\mathrm{len}(s) + \\mathrm{len}(t)$, setiap $p_i$ dengan $i < \\mathrm{len}(v)$ membagi $v$, unsur awalnya sama dengan unsur $s$, dan sisanya sama dengan unsur $t$; batasnya $\\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t))$. Sebagai pengayaan: setiap $v$ yang memenuhi spesifikasi habis dibagi sandi yang benar, jadi sandi yang benar adalah yang terkecil, dan itulah yang dikeluarkan minimisasi terbatas.",
+        "formula": "\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))\\,(\\dots)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan latihan $\\mathrm{tail}$?",
+        "answer": "Satu jalan: bangun ulang barisannya dari $\\Lambda$. Definisikan $g(s, 0) = \\Lambda$ dan $g(s, n + 1) = \\mathrm{append}(g(s, n), (s)_{n+1})$, lalu $\\mathrm{tail}(s) = g(s, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$. Untuk barisan kosong, $\\mathrm{len}(s) \\mathbin{\\dot{-}} 1 = 0$, jadi hasilnya $\\Lambda = 0$, sesuai syarat soal. Contoh: $\\mathrm{tail}(1500) = \\langle 0, 2 \\rangle = 54$.",
+        "formula": "\\mathrm{tail}(s) = g(s, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan latihan $\\mathrm{sconcat}$ dan $\\mathrm{subseq}$?",
+        "answer": "Untuk $\\mathrm{sconcat}$: $h(s, 0) = \\Lambda$, $h(s, n + 1) = h(s, n) \\frown (s)_n$, dan $\\mathrm{sconcat}(s) = h(s, \\mathrm{len}(s))$. Untuk $\\mathrm{subseq}$: $k(s, i, 0) = \\Lambda$, $k(s, i, m + 1) = \\mathrm{append}(k(s, i, m), (s)_{i+m})$, lalu $\\mathrm{subseq}(s, i, n) = k(s, i, n)$ bila $i + n \\le \\mathrm{len}(s)$ dan 0 bila tidak, lewat definisi per kasus. Ini satu jalan; susunan lain juga mungkin.",
+        "formula": "\\mathrm{sconcat}(\\langle 12, 8 \\rangle) = 12 \\frown 8 = 1500"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Karena sandi barisan adalah bilangan, ia boleh menjadi unsur barisan lain. Bagian berikutnya memakai gagasan ini untuk menyandikan pohon sebagai barisan yang memuat sandi subpohon-subpohonnya. Sesudah itu, bagian tentang rekursi lain memakai barisan untuk menyimpan seluruh riwayat nilai fungsi, misalnya dalam rekursi nilai-riwayat, dan untuk merangkai rekursi serentak.",
+        "formula": "h(\\vec x, y) = g(\\vec x, y, \\langle h(\\vec x, 0), \\dots, h(\\vec x, y - 1) \\rangle)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang barisan, bagian dari bab Recursive Functions di Open Logic: penyandian barisan dengan pangkat prima dan alasannya, teorema dasar aritmetika, proposisi bahwa $\\mathrm{len}$, $\\mathrm{append}$, $\\mathrm{element}$, dan $\\mathrm{concat}$ rekursif primitif beserta buktinya, notasi $(s)_i$, $\\langle s_0, \\dots, s_k \\rangle$, dan $s \\frown t$, batas atas $\\mathrm{sequenceBound}$, definisi $\\mathrm{concat}$ lewat pencarian terbatas, soal $\\mathrm{sconcat}$ dan $\\mathrm{tail}$, serta proposisi $\\mathrm{subseq}$ yang buktinya dijadikan latihan. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, jejak perhitungan untuk 1500, bilangan yang bukan sandi, mengapa pencarian terbatas untuk $\\mathrm{concat}$ tepat, petunjuk latihan, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Barisan",
+        "body": "Himpunan fungsi rekursif primitif sungguh tangguh. Tetapi kita akan bisa berbuat lebih banyak lagi begitu kita mengembangkan cara yang memadai untuk menangani barisan. Kita akan menyamakan barisan berhingga bilangan asli dengan bilangan asli dengan cara berikut: barisan $\\langle a_0, a_1, a_2, \\dots, a_k \\rangle$ bersesuaian dengan bilangan\n$p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot p_2^{a_2+1} \\cdot \\dots \\cdot p_k^{a_k+1}$.",
+        "formula": "\\langle a_0, a_1, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot \\dots \\cdot p_k^{a_k+1}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pangkat Ditambah Satu dan Barisan Kosong",
+        "body": "Kita menambahkan satu pada pangkat-pangkatnya untuk menjamin bahwa, misalnya, barisan $\\langle 2, 7, 3 \\rangle$ dan $\\langle 2, 7, 3, 0, 0 \\rangle$ punya sandi bilangan yang berbeda. Kita bisa memakai 0 maupun 1 untuk menyandikan barisan kosong; supaya konkret, biarlah $\\Lambda$ menyatakan 0.",
+        "formula": "\\Lambda = 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengapa Penyandian Ini Bekerja",
+        "body": "Alasan penyandian barisan ini bekerja adalah apa yang disebut teorema dasar aritmetika: setiap bilangan asli $n \\ge 2$ dapat ditulis dengan satu dan hanya satu cara dalam bentuk\n$n = p_0^{a_0} \\cdot p_1^{a_1} \\cdot \\dots \\cdot p_k^{a_k}$\ndengan $a_k \\ge 1$. Ini menjamin bahwa pemetaan $\\langle \\rangle(a_0, \\dots, a_k) = \\langle a_0, \\dots, a_k \\rangle$ injektif: barisan yang berbeda dipetakan ke bilangan yang berbeda; setiap bilangan hanya bersesuaian dengan paling banyak satu barisan.\nSekarang kita akan menunjukkan bahwa operasi-operasi menentukan panjang sebuah barisan, menentukan unsur ke-$i$-nya, menambahkan sebuah unsur pada sebuah barisan, dan menyambung dua barisan, semuanya rekursif primitif.",
+        "formula": "n = p_0^{a_0} \\cdot p_1^{a_1} \\cdot \\dots \\cdot p_k^{a_k}, \\quad a_k \\ge 1"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Panjang Barisan",
+        "body": "Fungsi $\\mathrm{len}(s)$, yang mengeluarkan panjang barisan $s$, rekursif primitif.",
+        "formula": "\\mathrm{len}(s)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Misalkan $R(i, s)$ relasi yang didefinisikan oleh\n$R(i, s)$ jika dan hanya jika $p_i \\mid s \\land p_{i+1} \\nmid s$.\n$R$ jelas rekursif primitif. Setiap kali $s$ adalah sandi sebuah barisan tak kosong, yaitu\n$s = p_0^{a_0+1} \\cdot \\dots \\cdot p_k^{a_k+1}$,\n$R(i, s)$ berlaku bila $p_i$ adalah prima terbesar sedemikian sehingga $p_i \\mid s$, yaitu $i = k$. Jadi panjang $s$ adalah $i + 1$ jika dan hanya jika $p_i$ adalah prima terbesar yang membagi $s$, sehingga kita dapat menetapkan\n$\\mathrm{len}(s) = 0$ bila $s = 0$ atau $s = 1$, dan $\\mathrm{len}(s) = 1 + (\\min i < s)\\,R(i, s)$ bila tidak.\nKita boleh memakai minimisasi terbatas di sini, sebab hanya ada satu $i$ yang memenuhi $R(i, s)$ bila $s$ sandi sebuah barisan, dan bila $i$ itu ada, ia lebih kecil daripada $s$ sendiri.",
+        "formula": "\\mathrm{len}(s) = \\begin{cases} 0 & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ 1 + (\\min i < s)\\,R(i, s) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Menambahkan Unsur",
+        "body": "Fungsi $\\mathrm{append}(s, a)$, yang mengeluarkan hasil penambahan $a$ pada barisan $s$, rekursif primitif.",
+        "formula": "\\mathrm{append}(s, a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "$\\mathrm{append}$ dapat didefinisikan oleh:\n$\\mathrm{append}(s, a) = 2^{a+1}$ bila $s = 0$ atau $s = 1$, dan\n$\\mathrm{append}(s, a) = s \\cdot p_{\\mathrm{len}(s)}^{a+1}$ bila tidak.",
+        "formula": "\\mathrm{append}(s, a) = \\begin{cases} 2^{a+1} & \\text{bila } s = 0 \\text{ atau } s = 1 \\\\ s \\cdot p_{\\mathrm{len}(s)}^{a+1} & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Unsur ke-i",
+        "body": "Fungsi $\\mathrm{element}(s, i)$, yang mengeluarkan unsur ke-$i$ dari $s$ (dengan unsur awal disebut unsur ke-0), atau 0 bila $i$ lebih besar atau sama dengan panjang $s$, rekursif primitif.",
+        "formula": "\\mathrm{element}(s, i)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Perhatikan bahwa $a$ adalah unsur ke-$i$ dari $s$ jika dan hanya jika $p_i^{a+1}$ adalah pangkat $p_i$ terbesar yang membagi $s$, yaitu $p_i^{a+1} \\mid s$ tetapi $p_i^{a+2} \\nmid s$. Jadi:\n$\\mathrm{element}(s, i) = 0$ bila $i \\ge \\mathrm{len}(s)$, dan\n$\\mathrm{element}(s, i) = (\\min a < s)\\,(p_i^{a+2} \\nmid s)$ bila tidak.",
+        "formula": "\\mathrm{element}(s, i) = \\begin{cases} 0 & \\text{bila } i \\ge \\mathrm{len}(s) \\\\ (\\min a < s)\\,(p_i^{a+2} \\nmid s) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Notasi Ringkas",
+        "body": "Alih-alih memakai nama resmi fungsi-fungsi di atas, kita memperkenalkan notasi yang lebih ringkas. Kita akan memakai $(s)_i$ sebagai ganti $\\mathrm{element}(s, i)$, dan $\\langle s_0, \\dots, s_k \\rangle$ untuk menyingkat\n$\\mathrm{append}(\\mathrm{append}(\\dots \\mathrm{append}(\\Lambda, s_0) \\dots), s_k)$.\nPerhatikan bahwa bila $s$ panjangnya $k$, unsur-unsur $s$ adalah $(s)_0, \\dots, (s)_{k-1}$.",
+        "formula": "(s)_i = \\mathrm{element}(s, i)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Menyambung Dua Barisan",
+        "body": "Fungsi $\\mathrm{concat}(s, t)$, yang menyambung dua barisan, rekursif primitif.",
+        "formula": "\\mathrm{concat}(s, t)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Kita menginginkan fungsi $\\mathrm{concat}$ dengan sifat\n$\\mathrm{concat}(\\langle a_0, \\dots, a_k \\rangle, \\langle b_0, \\dots, b_l \\rangle) = \\langle a_0, \\dots, a_k, b_0, \\dots, b_l \\rangle$.\nKita akan memakai fungsi \"pembantu\" $\\mathrm{hconcat}(s, t, n)$ yang menyambungkan $n$ simbol pertama $t$ ke $s$. Fungsi ini dapat didefinisikan dengan rekursi primitif sebagai berikut:\n$\\mathrm{hconcat}(s, t, 0) = s$\n$\\mathrm{hconcat}(s, t, n + 1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)$\nLalu kita dapat mendefinisikan $\\mathrm{concat}$ oleh\n$\\mathrm{concat}(s, t) = \\mathrm{hconcat}(s, t, \\mathrm{len}(t))$.",
+        "formula": "\\mathrm{hconcat}(s, t, 0) = s, \\quad \\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)"
+      },
+      {
+        "kind": "explain",
+        "title": "Notasi Penyambungan",
+        "body": "Kita akan menulis $s \\frown t$ sebagai ganti $\\mathrm{concat}(s, t)$.",
+        "formula": "s \\frown t = \\mathrm{concat}(s, t)"
+      },
+      {
+        "kind": "defn",
+        "title": "Batas Atas Sandi Barisan",
+        "body": "Akan berguna bagi kita bila kita dapat membatasi sandi bilangan sebuah barisan berdasarkan panjangnya dan unsur terbesarnya. Misalkan $s$ barisan sepanjang $k$, yang setiap unsurnya lebih kecil atau sama dengan suatu bilangan $x$. Maka $s$ punya paling banyak $k$ faktor prima, masing-masing paling besar $p_{k-1}$, dan masing-masing dipangkatkan paling tinggi $x + 1$ dalam penguraian prima $s$. Dengan kata lain, bila kita mendefinisikan\n$\\mathrm{sequenceBound}(x, k) = 1$ bila $k = 0$, dan $p_{k-1}^{k \\cdot (x+1)}$ bila $k > 0$,\nmaka sandi bilangan barisan $s$ yang dijelaskan di atas paling besar $\\mathrm{sequenceBound}(x, k)$.",
+        "formula": "\\mathrm{sequenceBound}(x, k) = \\begin{cases} 1 & \\text{bila } k = 0 \\\\ p_{k-1}^{k \\cdot (x+1)} & \\text{bila } k > 0 \\end{cases}"
+      },
+      {
+        "kind": "ex",
+        "title": "concat lewat Pencarian Terbatas",
+        "body": "Punya batas seperti itu untuk barisan memberi kita cara mendefinisikan fungsi-fungsi baru dengan pencarian terbatas. Misalnya, kita dapat mendefinisikan $\\mathrm{concat}$ dengan pencarian terbatas. Yang perlu kita lakukan hanyalah menuliskan spesifikasi rekursif primitif dari benda yang kita cari (bilangan barisan hasil sambungan) dan batas sejauh mana mencarinya. Ini berhasil:\n$\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))$\n$\\quad (\\mathrm{len}(v) = \\mathrm{len}(s) + \\mathrm{len}(t) \\;\\land$\n$\\qquad (\\forall i < \\mathrm{len}(v))\\,(p_i \\mid v) \\;\\land$\n$\\qquad (\\forall i < \\mathrm{len}(s))\\,((v)_i = (s)_i) \\;\\land$\n$\\qquad (\\forall j < \\mathrm{len}(t))\\,((v)_{\\mathrm{len}(s) + j} = (t)_j))$",
+        "formula": "\\mathrm{concat}(s, t) = (\\min v < \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t)))\\,(\\dots)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah: sconcat",
+        "body": "Tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{sconcat}(s)$ dengan sifat\n$\\mathrm{sconcat}(\\langle s_0, \\dots, s_k \\rangle) = s_0 \\frown \\dots \\frown s_k$.",
+        "formula": "\\mathrm{sconcat}(\\langle s_0, \\dots, s_k \\rangle) = s_0 \\frown \\dots \\frown s_k"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah: tail",
+        "body": "Tunjukkan bahwa ada fungsi rekursif primitif $\\mathrm{tail}(s)$ dengan sifat\n$\\mathrm{tail}(\\Lambda) = 0$ dan\n$\\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle$.",
+        "formula": "\\mathrm{tail}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_1, \\dots, s_k \\rangle"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Potongan Barisan",
+        "body": "Fungsi $\\mathrm{subseq}(s, i, n)$, yang mengeluarkan potongan $s$ sepanjang $n$ yang dimulai dari unsur ke-$i$, atau 0 bila tidak ada, rekursif primitif.\nBukti: latihan.",
+        "formula": "\\mathrm{subseq}(s, i, n)"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah: subseq",
+        "body": "Buktikan proposisi tentang $\\mathrm{subseq}$ di atas.",
+        "formula": "\\mathrm{subseq}(s, i, n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$p_i$ dibaca p indeks i: prima ke-$i$, dengan $p_0 = 2$. $\\langle a_0, \\dots, a_k \\rangle$ dibaca barisan $a_0$ sampai $a_k$, dan di bagian ini juga berarti sandinya. $\\Lambda$ dibaca lambda: barisan kosong, bersandi 0. $x \\mid y$ dibaca $x$ membagi $y$; $x \\nmid y$, $x$ tidak membagi $y$. $(\\min i < s)\\,R(i, s)$ adalah minimisasi terbatas: $i$ terkecil yang kurang dari $s$ dengan $R(i, s)$, atau $s$ bila tidak ada. $(s)_i$ dibaca unsur ke-$i$ dari $s$. $s \\frown t$ dibaca $s$ disambung $t$. Nama-nama $\\mathrm{len}$, $\\mathrm{append}$, $\\mathrm{element}$, $\\mathrm{concat}$ berasal dari bahasa Inggris: panjang, tambahkan, unsur, sambung."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Jejak Perhitungan untuk 1500",
+        "body": "Contoh di luar naskah. Ambil $s = 1500 = 2^2 \\cdot 3^1 \\cdot 5^3 = \\langle 1, 0, 2 \\rangle$.\nPanjang. $R(0, 1500)$ salah karena $3 \\mid 1500$. $R(1, 1500)$ salah karena $5 \\mid 1500$. $R(2, 1500)$ benar karena $5 \\mid 1500$ dan $7 \\nmid 1500$. Jadi $\\mathrm{len}(1500) = 1 + 2 = 3$.\nUnsur. $(1500)_0$: $2^2 = 4$ membagi, $2^3 = 8$ tidak, jadi $a = 1$. $(1500)_1$: $3^2 = 9$ tidak membagi, jadi $a = 0$. $(1500)_2$: $5^2$ dan $5^3$ membagi, $5^4 = 625$ tidak, jadi $a = 2$. $(1500)_3 = 0$ karena $3 \\ge \\mathrm{len}(1500)$.\nMenambah. $\\mathrm{append}(1500, 4) = 1500 \\cdot 7^5 = 25\\,210\\,500 = \\langle 1, 0, 2, 4 \\rangle$.\nMenyambung. $\\langle 1, 0 \\rangle = 12$ dan $\\langle 2, 4 \\rangle = 1944$. $\\mathrm{hconcat}(12, 1944, 0) = 12$, $\\mathrm{hconcat}(12, 1944, 1) = \\mathrm{append}(12, 2) = 1500$, $\\mathrm{hconcat}(12, 1944, 2) = \\mathrm{append}(1500, 4) = 25\\,210\\,500$.",
+        "formula": "\\mathrm{len}(1500) = 3, \\quad (1500)_0 = 1, \\; (1500)_1 = 0, \\; (1500)_2 = 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bilangan yang Bukan Sandi",
+        "body": "Pengayaan di luar naskah. Penyandian ini injektif, tetapi tidak setiap bilangan adalah sandi barisan. Sebuah bilangan $s \\ge 2$ adalah sandi barisan tepat bila prima-prima yang membaginya adalah $p_0, p_1, \\dots, p_{k}$ untuk suatu $k$, tanpa lubang. Jadi $10 = 2 \\cdot 5$ dan $3$ bukan sandi. Fungsi $\\mathrm{len}$, $\\mathrm{element}$, dan lainnya tetap mengeluarkan bilangan untuk masukan seperti itu, tetapi naskah hanya menjamin maknanya pada sandi barisan. Sifat \"$s$ adalah sandi barisan\" sendiri bisa dirumuskan sebagai relasi rekursif primitif, misalnya $s = 0 \\lor (s \\ge 2 \\land (\\forall i < \\mathrm{len}(s))\\,(p_i \\mid s) \\land (\\forall q < s + 1)\\,(\\mathrm{Prime}(q) \\land q \\mid s \\to (\\exists i < \\mathrm{len}(s))\\,(q = p_i)))$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Pencarian untuk concat Tepat",
+        "body": "Pengayaan di luar naskah. Misalkan $w$ sandi sebenarnya dari $s \\frown t$. Bilangan $w$ memenuhi spesifikasi. Bila $v$ juga memenuhinya, maka untuk setiap $i < \\mathrm{len}(v)$, nilai $(v)_i$ sama dengan unsur ke-$i$ hasil sambungan, sehingga menurut definisi $\\mathrm{element}$, $p_i^{(v)_i + 1} \\mid v$. Faktor-faktor $w$ adalah pangkat prima yang berbeda dan semuanya membagi $v$, jadi $w \\mid v$ dan $v \\ge w$. Maka $w$ bilangan terkecil yang memenuhi spesifikasi.\nTinggal memeriksa bahwa $w$ di bawah batas. Setiap unsur $s$ kurang dari $s$ dan setiap unsur $t$ kurang dari $t$, jadi semua unsur paling besar $s + t$, dan $w \\le \\mathrm{sequenceBound}(s + t, \\mathrm{len}(s) + \\mathrm{len}(t))$. Kesamaan tak pernah terjadi: untuk panjang paling sedikit 2, faktor di prima selain yang terakhir lebih kecil daripada batas per faktor; untuk panjang 1, unsurnya kurang dari $s + t$; untuk panjang 0, $w = 0 < 1$. Jadi minimisasi terbatas dengan $v < \\dots$ memang menemukan $w$. Naskah tidak merinci hal ini."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Batasnya Longgar, dan Itu Tak Apa",
+        "body": "Pengayaan di luar naskah. Batas $\\mathrm{sequenceBound}$ sangat boros. Untuk $s = 12$ dan $t = 8$, batas pencarian $\\mathrm{concat}$ adalah $\\mathrm{sequenceBound}(20, 3) = 5^{63}$, sebuah bilangan dengan 45 angka, padahal jawabannya 1500. Tetapi pertanyaan di bagian ini bukan apakah perhitungannya cepat, melainkan apakah fungsinya rekursif primitif. Untuk itu cukup ada batas yang bisa dihitung oleh fungsi rekursif primitif. Definisi lewat $\\mathrm{hconcat}$ jauh lebih hemat langkah; definisi lewat pencarian menunjukkan teknik umum yang akan dipakai lagi, misalnya pada bagian tentang pohon."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Petunjuk Latihan",
+        "body": "Pengayaan di luar naskah; ini satu jalan, bukan satu-satunya.\n$\\mathrm{sconcat}$: $h(s, 0) = \\Lambda$, $h(s, n + 1) = h(s, n) \\frown (s)_n$, $\\mathrm{sconcat}(s) = h(s, \\mathrm{len}(s))$. Periksa bahwa $\\Lambda \\frown t = t$: $\\mathrm{hconcat}(0, t, n)$ dimulai dengan $\\mathrm{append}(0, (t)_0) = 2^{(t)_0 + 1}$.\n$\\mathrm{tail}$: $g(s, 0) = \\Lambda$, $g(s, n + 1) = \\mathrm{append}(g(s, n), (s)_{n+1})$, $\\mathrm{tail}(s) = g(s, \\mathrm{len}(s) \\mathbin{\\dot{-}} 1)$.\n$\\mathrm{subseq}$: $k(s, i, 0) = \\Lambda$, $k(s, i, m + 1) = \\mathrm{append}(k(s, i, m), (s)_{i+m})$, lalu $\\mathrm{subseq}(s, i, n) = k(s, i, n)$ bila $i + n \\le \\mathrm{len}(s)$, dan 0 bila tidak.\nSemua langkahnya memakai rekursi primitif pada argumen terakhir, komposisi, dan definisi per kasus."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Menyandi dan Membongkar",
+        "body": "(a) Hitung $\\langle 0, 2 \\rangle$, $\\langle 2, 0, 1 \\rangle$, dan $\\langle 1, 0, 2, 0 \\rangle$. (b) Untuk $s = 144$, tentukan $\\mathrm{len}(s)$, $(s)_0$, dan $(s)_1$, lalu periksa jawabanmu dengan menyandikan ulang. (c) Mengapa $90 = 2 \\cdot 3^2 \\cdot 5$ adalah sandi barisan, sedangkan $70 = 2 \\cdot 5 \\cdot 7$ bukan?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Unsur Terakhir",
+        "body": "Tunjukkan bahwa fungsi $\\mathrm{last}(s)$, yang mengeluarkan unsur terakhir barisan tak kosong $s$ dan 0 untuk barisan kosong, rekursif primitif. Lalu tunjukkan bahwa fungsi yang membuang unsur terakhir juga rekursif primitif. Petunjuk: untuk yang kedua, ada cara yang hanya memakai pembagian dengan satu pangkat prima."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Barisan Terbalik",
+        "body": "Tunjukkan bahwa fungsi $\\mathrm{rev}(s)$ dengan $\\mathrm{rev}(\\langle s_0, \\dots, s_k \\rangle) = \\langle s_k, \\dots, s_0 \\rangle$ rekursif primitif, dengan meniru pola $\\mathrm{hconcat}$. Hitung $\\mathrm{rev}(1500)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Gudang Sandi di Kota Fakfak",
+        "body": "Dalam cerita, Mama Fatma memimpin koperasi pala di bukit Fakfak, dan buku muat kora-kora langit Om Ruben hanya menerima satu bilangan untuk setiap rak. Ona menempelkan pelat prima 2, 3, 5, 7 di depan laci-laci: rak sekantong biji pala, fuli kosong, dua stoples manisan menjadi $\\langle 1, 0, 2 \\rangle = 1500$. Laci kosong tetap tercatat karena pangkatnya ditambah satu; tanpa itu, rak tiga laci dan rak empat laci dengan laci terakhir kosong sama-sama menjadi 50. Om Ruben membagi 1500 dari segala arah dan selalu mendapat penguraian yang sama: teorema dasar aritmetika. Si Fuli membaca panjang dari pelat terakhir yang membagi ($\\mathrm{len}$), membaca isi laci dengan membagi berulang ($(s)_i$), dan menambah laci sirup dengan satu perkalian ($\\mathrm{append}$). Usul Om Ruben mengalikan 12 dan 8 menghasilkan rak yang salah, jadi Si Fuli memindahkan laci satu per satu ($\\mathrm{hconcat}$). Roda angka buku muat yang terbatas memunculkan $\\mathrm{sequenceBound}$, dan cara juru muat lama menyusuri buku angka adalah definisi $\\mathrm{concat}$ lewat pencarian terbatas. Pembeli yang hanya mau laci pertama, atau laci kedua sampai keempat, membawa $\\mathrm{tail}$ dan $\\mathrm{subseq}$. Gambar Ona tentang laci yang menyimpan rak menuju bagian berikutnya: pohon."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Sequences}\n\nThe set of primitive recursive functions is remarkably robust. But we\nwill be able to do even more once we have developed an adequate means\nof handling \\emph{sequences}. We will identify finite sequences of\nnatural numbers with natural numbers in the following way: the\nsequence $\\langle a_0, a_1, a_2, \\dots, a_k \\rangle$ corresponds to\nthe number\n\\[\np_0^{a_0+1} \\cdot p_1^{a_1+1} \\cdot p_2^{a_2+1} \\cdot \\dots \\cdot\np_k^{a_k+1}.\n\\]\nWe add one to the exponents to guarantee that, for example, the\nsequences $\\langle 2, 7, 3\\rangle$ and $\\langle 2, 7, 3, 0, 0 \\rangle$\nhave distinct numeric codes. We can take both $0$ and~$1$ to code the\nempty sequence; for concreteness, let $\\emptyseq$ denote~$0$.\n\nThe reason that this coding of sequences works is the so-called\nFundamental Theorem of Arithmetic: every natural number $n \\ge 2$ can\nbe written in one and only one way in the form\n\\[\nn = p_0^{a_0} \\cdot p_1^{a_1} \\cdot \\dots \\cdot p_k^{a_k}\n\\]\nwith $a_k \\ge 1$. This guarantees that the mapping $\\tuple{}(a_0,\n\\dots, a_k) = \\tuple{a_0, \\dots, a_k}$ is injective: different\nsequences are mapped to different numbers; to each number only at most\none sequence corresponds.\n\nWe'll now show that the operations of determining the length of a\nsequence, determining its $i$th element, appending an element to a\nsequence, and concatenating two sequences, are all primitive\nrecursive.\n\n\\begin{prop}\n  The function $\\len{s}$, which returns the length of the sequence\n  $s$, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  Let $R(i, s)$ be the relation defined by\n  \\[\n  R(i, s) \\text{ iff }\n  p_i \\mid s \\land p_{i+1} \\nmid s.\n  \\]\n  $R$ is clearly primitive recursive. Whenever $s$ is the code of a\n  non-empty sequence, i.e.,\n  \\[\n  s = p_0^{a_0+1} \\cdot \\dots \\cdot p_{k}^{a_{k}+1},\n  \\]\n  $R(i,s)$ holds if $p_i$ is the largest prime such that\n  $p_i \\mid s$, i.e., $i = k$. The length of $s$ thus is $i+1$ iff\n  $p_i$ is the largest prime that divides~$s$, so we can let\n  \\[\n  \\len{s} =\n  \\begin{cases}\n    0 & \\text{if $s = 0$ or $s = 1$} \\\\\n    1 + \\bmin{i < s}{R(i, s)} & \\text{otherwise}\n  \\end{cases}\n  \\]\n  We can use bounded minimization here, since there is only one $i$ that\n  satisfies $R(i,s)$ when $s$~is a code of a sequence, and if $i$\n  exists it is less than~$s$ itself.\n\\end{proof}\n\n\\begin{prop}\n  The function $\\fn{append}(s,a)$, which returns the result of appending $a$ to\n  the sequence $s$, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  $\\fn{append}$ can be defined by:\n  \\[\n  \\fn{append}(s,a) =\n  \\begin{cases}\n    2^{a+1} & \\text{if $s = 0$ or $s = 1$} \\\\\n    s \\cdot p_{\\len{s}}^{a+1} & \\text{otherwise.}\n  \\end{cases}\n  \\]\n\\end{proof}\n\n\\begin{prop}\n  The function $\\fn{element}(s,i)$, which returns the $i$th element of $s$\n  (where the initial element is called the $0$th), or $0$ if $i$ is\n  greater than or equal to the length of $s$, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nNote that $a$ is the $i$th element of~$s$ iff $p_i^{a+1}$ is\nthe largest power of~$p_i$ that divides~$s$, i.e., $p_i^{a+1} \\mid s$\nbut $p_i^{a+2} \\nmid s$. So:\n  \\[\n  \\fn{element}(s,i) =\n  \\begin{cases}\n    0 & \\mbox{if $i \\geq \\len{s}$} \\\\\n    \\bmin{a < s}{(p_i^{a+2} \\nmid s)} & \\text{otherwise.}\n  \\end{cases}\n  \\]\n\\end{proof}\n\nInstead of using the official names for the functions defined above,\nwe introduce a more compact notation. We will use $(s)_i$ instead of\n$\\fn{element}(s,i)$, and $\\tuple{s_0, \\dots, s_k}$ to abbreviate\n\\[\n\\fn{append}(\\fn{append}(\\dots \\fn{append}(\\emptyseq,s_0)\n\\dots),s_k).\n\\]\nNote that if $s$ has length~$k$, the elements of $s$ are\n$(s)_0$, \\dots,~$(s)_{k-1}$.\n\n\\begin{prop}\nThe function $\\fn{concat}(s,t)$, which concatenates two\nsequences, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  We want a function $\\fn{concat}$ with the property that\n  \\[\n    \\fn{concat}(\\tuple{a_0, \\dots, a_k}, \\tuple{b_0, \\dots, b_l}) =\n    \\tuple{a_0, \\dots, a_k, b_0, \\dots, b_l}.\n  \\]\n  We'll use a ``helper'' function\n  $\\fn{hconcat}(s,t,n)$ which concatenates the first $n$ symbols of $t$\n  to~$s$. This function can be defined by primitive recursion as\n  follows:\n  \\begin{align*}\n    \\fn{hconcat}(s,t,0) & = s\\\\\n    \\fn{hconcat}(s,t,n+1) & = \\fn{append}(\\fn{hconcat}(s,t,n),(t)_n)\n    \\intertext{Then we can define $\\fn{concat}$ by}\n    \\fn{concat}(s,t) & = \\fn{hconcat}(s,t,\\len{t}).\n  \\end{align*}\n\\end{proof}\n\nWe will write $s \\concat t$ instead of $\\fn{concat}(s,t)$.\n\nIt will be useful for us to be able to bound the numeric code of a\nsequence in terms of its length and its largest element. Suppose $s$\nis a sequence of length~$k$, each element of which is less than or equal\nto some number~$x$. Then $s$ has at most $k$ prime factors, each at\nmost~$p_{k-1}$, and each raised to at most $x+1$ in the prime\nfactorization of~$s$. In other words, if we define\n\\[\n\\fn{sequenceBound}(x,k) =\n\\begin{cases}\n1 & \\text{if $k=0$},\\\\\np_{k-1}^{k \\cdot (x+1)} & \\text{if $k>0$},\n\\end{cases}\n\\]\nthen the numeric code of the sequence~$s$ described above is at\nmost~$\\fn{sequenceBound}(x,k)$.\n\nHaving such a bound on sequences gives us a way of defining new\nfunctions using bounded search. For example, we can define\n$\\fn{concat}$ using bounded search. All we need to do is write down a\nprimitive recursive \\emph{specification} of the object (number of the\nconcatenated sequence) we are looking for, and a bound on how far to\nlook. The following works:\n\\begin{align*}\n  \\fn{concat}(s,t) = {} & \\bmin{v < \\fn{sequenceBound}(s+t,\\len{s} +\n    \\len{t})}{} \\\\\n  & \\quad(\\len{v} = \\len{s} + \\len{t} \\land {}\\\\\n    & \\qquad \\bforall{i < \\len{v}}{(p_i \\mid v)} \\land {} \\\\\n    & \\qquad \\bforall{i < \\len{s}}{((v)_i = (s)_i)} \\land {} \\\\\n      & \\qquad \\bforall{j < \\len{t}}{((v)_{\\len{s}+j} = (t)_j)})\n\\end{align*}\n\n\\begin{prob}\nShow that there is a primitive recursive function~$\\fn{sconcat}(s)$\nwith the property that\n\\[\n\\fn{sconcat}(\\tuple{s_0, \\dots, s_k}) = s_0 \\concat \\dots \\concat s_k.\n\\]\n\\end{prob}\n\n\\begin{prob}\nShow that there is a primitive recursive function~$\\fn{tail}(s)$\nwith the property that\n\\begin{align*}\n  \\fn{tail}(\\emptyseq) & = 0 \\text{ and}\\\\\n  \\fn{tail}(\\tuple{s_0, \\dots, s_{k}}) & = \\tuple{s_1, \\dots, s_{k}}.\n\\end{align*}\n\\end{prob}\n\n\\begin{prop}\n  \\ollabel{prop:subseq}\n  The function $\\fn{subseq}(s, i, n)$ which returns the subsequence\n  of $s$ of length~$n$ beginning at the $i$th element, or $0$ if there\n  is none, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  Exercise.\n\\end{proof}\n\n\\begin{prob}\n  Prove \\olref[cmp][rec][seq]{prop:subseq}.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Coding Sequences",
+        "text": "A finite sequence of natural numbers is identified with the product of the first primes, each raised to its entry plus one; the fundamental theorem of arithmetic makes the coding injective.",
+        "formula": "\\langle a_0, \\dots, a_k \\rangle = p_0^{a_0+1} \\cdots p_k^{a_k+1}"
+      },
+      {
+        "heading": "Length and Elements",
+        "text": "The length is read off from the largest prime dividing the code, and the i-th element from the largest power of the i-th prime dividing it, both by bounded minimization.",
+        "formula": "\\mathrm{len}(s) = 1 + (\\min i < s)\\,(p_i \\mid s \\land p_{i+1} \\nmid s)"
+      },
+      {
+        "heading": "Append and Concatenation",
+        "text": "Appending multiplies by the next prime raised to the new entry plus one; concatenation appends the entries of the second sequence one at a time by primitive recursion.",
+        "formula": "\\mathrm{hconcat}(s, t, n+1) = \\mathrm{append}(\\mathrm{hconcat}(s, t, n), (t)_n)"
+      },
+      {
+        "heading": "Bounding Codes",
+        "text": "A sequence of length k with entries at most x has a code at most the (k-1)-th prime raised to k(x+1), which allows new functions on sequences to be defined by bounded search.",
+        "formula": "\\mathrm{sequenceBound}(x, k) = p_{k-1}^{k \\cdot (x+1)} \\quad (k > 0)"
+      }
+    ]
+  }
+}

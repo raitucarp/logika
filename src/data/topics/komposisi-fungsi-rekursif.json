@@ -1,0 +1,1630 @@
+{
+  "sectionId": "cmp-rec-com",
+  "slug": "komposisi-fungsi-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Benang dari Mesin ke Mesin",
+  "originalTitle": "Composition",
+  "texPath": "content/computability/recursive-functions/composition.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/composition.tex",
+  "concepts": [
+    {
+      "id": "kfr-one-place",
+      "kind": "Penjelasan",
+      "label": "Komposisi Dua Fungsi Satu Tempat",
+      "formula": "h(x) = f(g(x))",
+      "summary": "Bila $f$ dan $g$ adalah dua fungsi satu tempat pada bilangan asli, kita bisa menyusunnya: $h(x) = f(g(x))$. Kerjakan $g$ lebih dulu, lalu serahkan hasilnya kepada $f$. Fungsi baru $h$ dikatakan didefinisikan dengan komposisi dari $f$ dan $g$.",
+      "connectionNote": "Di bengkel Abah Endang, Si Pintal mengubah gumpalan kapas menjadi benang, lalu Si Torak mengubah benang itu menjadi kain. Dua mesin tersambung menjadi satu jalur."
+    },
+    {
+      "id": "kfr-generalize",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu Diperumum",
+      "summary": "Fungsi yang kita pakai dalam teori komputabilitas sering punya lebih dari satu argumen, seperti $\\mathrm{add}(x, y)$ dan $\\mathrm{mult}(x, y)$. Komposisi $f(g(x))$ hanya menyambung satu keluaran ke satu masukan. Kita perlu cara menyambung beberapa fungsi sekaligus ke sebuah fungsi yang menerima beberapa masukan.",
+      "connectionNote": "Si Torak tidak hanya menerima satu gulung benang. Ia butuh benang lusi dan benang pakan, yang masing-masing datang dari mesin lain."
+    },
+    {
+      "id": "kfr-defn",
+      "kind": "Definisi",
+      "label": "Komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$",
+      "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))",
+      "summary": "Misalkan $f$ fungsi $k$ tempat, dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$ tempat. Fungsi $n$ tempat $h$ yang didefinisikan dengan persamaan di atas disebut fungsi yang didefinisikan dengan komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$. Setiap $g_i$ membaca semua masukan $x_0, \\dots, x_{n-1}$, dan keluaran-keluarannya menjadi $k$ masukan bagi $f$.",
+      "connectionNote": "Setiap mesin di jalur Teh Wulan membaca kartu pesanan yang sama, berisi $n$ baris lubang. Keluaran $k$ mesin itu masuk ke $k$ lubang pengumpan Si Torak."
+    },
+    {
+      "id": "kfr-k-and-n",
+      "kind": "Penjelasan",
+      "label": "Dua Bilangan yang Berbeda Peran",
+      "formula": "f : \\mathbb{N}^k \\to \\mathbb{N}, \\quad g_i : \\mathbb{N}^n \\to \\mathbb{N}, \\quad h : \\mathbb{N}^n \\to \\mathbb{N}",
+      "summary": "Dalam komposisi ada dua bilangan yang sering tertukar. Bilangan $k$ adalah banyaknya tempat pada $f$, dan sekaligus banyaknya fungsi $g_i$. Bilangan $n$ adalah banyaknya tempat pada setiap $g_i$, dan sekaligus banyaknya tempat pada $h$. Hasil komposisi selalu mewarisi banyak tempat dari fungsi-fungsi dalam, bukan dari fungsi luar.",
+      "connectionNote": "Banyaknya lubang pengumpan Si Torak menentukan berapa mesin yang harus dipasang di depannya. Banyaknya baris pada kartu pesanan menentukan apa yang dibaca setiap mesin, dan apa yang dibaca seluruh jalur."
+    },
+    {
+      "id": "kfr-computable",
+      "kind": "Penjelasan",
+      "label": "Komposisi Menjaga Keterhitungan",
+      "formula": "y_i = g_i(x_0, \\dots, x_{n-1}) \\;(i = 0, \\dots, k-1), \\qquad h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})",
+      "summary": "Bila $f$ dan semua $g_i$ dapat dihitung, maka $h$ juga dapat dihitung. Untuk menghitung $h(x_0, \\dots, x_{n-1})$, hitung dulu nilai $y_i = g_i(x_0, \\dots, x_{n-1})$ untuk setiap $i = 0, \\dots, k-1$. Lalu umpankan nilai-nilai itu ke $f$ untuk menghitung $f(y_0, \\dots, y_{k-1})$.",
+      "connectionNote": "Si Torak tidak mulai menenun sebelum semua gelendong dari mesin-mesin di depannya terisi."
+    },
+    {
+      "id": "kfr-restrictive",
+      "kind": "Penjelasan",
+      "label": "Kesan Terlalu Kaku",
+      "formula": "g(x, y, z) = \\mathrm{succ}(z)",
+      "summary": "Pola komposisi ini mungkin tampak terlalu ketat untuk menggambarkan apa yang kita lakukan ketika menghitung fungsi baru dari fungsi lama. Misalnya, kadang kita tidak memakai semua argumen. Dalam definisi rekursif primitif $\\mathrm{add}$, kita memakai $g(x, y, z) = \\mathrm{succ}(z)$, yang hanya melihat argumen ketiga.",
+      "connectionNote": "Mesin penambah sehelai di jalur Teh Wulan menerima tiga bilangan dari kartu, tetapi hanya peduli pada bilangan ketiga."
+    },
+    {
+      "id": "kfr-projection",
+      "kind": "Definisi",
+      "label": "Fungsi Proyeksi",
+      "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+      "summary": "Fungsi-fungsi $P^n_i$ disebut fungsi proyeksi. $P^n_i$ adalah fungsi $n$ tempat yang mengembalikan argumennya yang ke-$i$, dengan penghitungan dimulai dari $0$. Jadi indeksnya harus memenuhi $i < n$. Fungsi proyeksi tidak menghitung apa-apa. Ia hanya memilih.",
+      "connectionNote": "Si Pilih, lengan kuningan berjari tiga, menyentuh kartu pesanan dan hanya membaca satu baris lubang, misalnya baris ketiga, lalu meneruskan bilangan itu apa adanya."
+    },
+    {
+      "id": "kfr-proj-examples",
+      "kind": "Contoh",
+      "label": "Membaca Indeks Proyeksi",
+      "formula": "P^3_0(4, 7, 9) = 4, \\quad P^3_2(4, 7, 9) = 9, \\quad P^1_0(5) = 5",
+      "summary": "Angka atas pada $P^n_i$ menyebut banyaknya argumen, angka bawah menyebut argumen mana yang diambil. Karena penghitungan dimulai dari $0$, argumen ketiga dari tiga adalah $P^3_2$, bukan $P^3_3$. Kasus $P^1_0$ adalah fungsi identitas: ia menerima satu bilangan dan mengembalikannya. Contoh angka ini pengayaan, bukan bagian naskah.",
+      "connectionNote": "Kartu pesanan punya baris nol, baris satu, dan baris dua. Raka berkali-kali keliru menyebut baris dua sebagai baris ketiga."
+    },
+    {
+      "id": "kfr-variable-vs-function",
+      "kind": "Penjelasan",
+      "label": "Variabel Diganti Proyeksi",
+      "formula": "x_i \\;\\leadsto\\; P^n_i(x_0, \\dots, x_{n-1})",
+      "summary": "Pengayaan. Definisi komposisi menuntut setiap tempat $f$ diisi sebuah fungsi beraritas $n$, bukan variabel. Setiap kali variabel $x_i$ muncul langsung di salah satu tempat $f$, kita menggantinya dengan $P^n_i$, dengan $n$ adalah aritas fungsi yang sedang didefinisikan.",
+      "connectionNote": "Teh Wulan selalu mencabut talang telanjang dan menggantinya dengan Si Pilih."
+    },
+    {
+      "id": "kfr-succ-proj",
+      "kind": "Contoh",
+      "label": "Penerus dari Argumen Ketiga",
+      "formula": "g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))",
+      "summary": "Dengan proyeksi, fungsi $g(x, y, z) = \\mathrm{succ}(z)$ bisa ditulis sebagai komposisi. Di sini peran $f$ dimainkan oleh fungsi satu tempat $\\mathrm{succ}$, jadi $k = 1$. Ada satu fungsi tiga tempat, $P^3_2$, yang memainkan peran $g_0$. Hasilnya fungsi tiga tempat yang mengembalikan penerus dari argumen ketiganya.",
+      "connectionNote": "Si Pilih membaca baris dua, lalu mesin penambah sehelai menambahkan satu helai. Seluruhnya tetap menerima kartu tiga baris."
+    },
+    {
+      "id": "kfr-duplicate",
+      "kind": "Contoh",
+      "label": "Memakai Satu Argumen Dua Kali",
+      "formula": "h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))",
+      "summary": "Proyeksi juga memungkinkan kita mengidentifikasi argumen. Fungsi $h(x) = \\mathrm{add}(x, x)$ didefinisikan dengan komposisi seperti di atas. Di sini $k = 2$, $n = 1$, peran $f(y_0, y_1)$ dimainkan oleh $\\mathrm{add}$, dan peran $g_0(x_0)$ maupun $g_1(x_0)$ sama-sama dimainkan oleh $P^1_0(x_0)$, yaitu fungsi proyeksi satu tempat alias fungsi identitas.",
+      "connectionNote": "Untuk kotak yang simetris, Si Torak butuh lebar yang sama di dua sisi. Dua lengan Si Pilih membaca baris yang sama dari kartu satu baris."
+    },
+    {
+      "id": "kfr-swap",
+      "kind": "Contoh",
+      "label": "Menukar Urutan Argumen",
+      "formula": "h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))",
+      "summary": "Bila $f(y_0, y_1)$ adalah fungsi yang sudah kita punya, fungsi $h(x_0, x_1) = f(x_1, x_0)$ bisa didefinisikan dengan komposisi. Di sini $k = 2$, $n = 2$, dan peran $g_0$ serta $g_1$ dimainkan berturut-turut oleh $P^2_1$ dan $P^2_0$.",
+      "connectionNote": "Kartu Ceu Imas menulis warna lusi dulu, baru warna pakan. Si Torak minta pakan dulu. Dua lengan Si Pilih bersilang dan membereskannya."
+    },
+    {
+      "id": "kfr-arity",
+      "kind": "Definisi",
+      "label": "Aritas",
+      "formula": "\\text{aritas } f = k \\iff f : \\mathbb{N}^k \\to \\mathbb{N}",
+      "summary": "Aritas sebuah fungsi adalah banyaknya argumen yang diterimanya. Fungsi $n$ tempat beraritas $n$. Dalam komposisi, $f$ beraritas $k$, sedangkan $g_0, \\dots, g_{k-1}$ semuanya diwajibkan beraritas $n$ yang sama.",
+      "connectionNote": "Aturan bengkel Teh Wulan: setiap mesin di depan Si Torak harus membaca kartu yang sama, dengan banyak baris yang sama."
+    },
+    {
+      "id": "kfr-same-arity",
+      "kind": "Penjelasan",
+      "label": "Kekhawatiran Aritas yang Sama",
+      "summary": "Orang mungkin khawatir karena $g_0, \\dots, g_{k-1}$ semuanya diwajibkan beraritas $n$ yang sama. Tetapi fungsi proyeksi memberi keluwesan yang dibutuhkan. Fungsi yang aslinya menerima lebih sedikit argumen, atau argumen dalam urutan lain, bisa dibungkus dengan proyeksi supaya menerima tepat $n$ argumen.",
+      "connectionNote": "Mesin yang hanya butuh satu baris tetap dipasang di depan kartu penuh, tetapi didampingi Si Pilih."
+    },
+    {
+      "id": "kfr-check",
+      "kind": "Penjelasan",
+      "label": "Empat Pertanyaan Pemeriksa Komposisi",
+      "formula": "(f, k), \\; (g_0, \\dots, g_{k-1}), \\; \\text{aritas}(g_i) = n, \\; \\text{aritas}(h) = n",
+      "summary": "Pengayaan. Sebuah rumus berbentuk komposisi bila: fungsi luarnya $f$ beraritas $k$; tempat-tempatnya diisi tepat $k$ hal; setiap hal itu sebuah fungsi, bukan variabel, dan semuanya beraritas $n$ yang sama. Bila ya, hasilnya beraritas $n$. Pada $f(x, g(x, x, y), y)$ syarat ketiga gagal, jadi bentuk itu perlu ditulis ulang dengan proyeksi.",
+      "connectionNote": "Empat pertanyaan yang Raka tulis di sampul dalam buku kerjanya sesudah tiga kali salah pasang."
+    },
+    {
+      "id": "kfr-mixed",
+      "kind": "Contoh",
+      "label": "Fungsi dengan Argumen Campur Aduk",
+      "formula": "h(x, y) = f(x, g(x, x, y), y)",
+      "summary": "Misalkan $f$ dan $g$ adalah fungsi tiga tempat dan $h$ fungsi dua tempat yang didefinisikan seperti di atas. Sekilas $h$ tidak berbentuk komposisi: argumen kedua $f$ adalah fungsi tiga tempat, sedangkan argumen pertama dan ketiganya hanyalah variabel. Dengan proyeksi, bentuk ini bisa ditulis ulang.",
+      "connectionNote": "Pesanan sarung kotak ganda Ceu Imas: Si Celup butuh tiga bilangan, padahal kartunya hanya dua baris."
+    },
+    {
+      "id": "kfr-mixed-rewrite",
+      "kind": "Contoh",
+      "label": "Penulisan Ulang dengan Proyeksi",
+      "formula": "h(x, y) = f(P^2_0(x, y), \\; g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y)), \\; P^2_1(x, y))",
+      "summary": "Definisi $h$ bisa ditulis ulang dengan fungsi proyeksi seperti di atas. Maka $h$ adalah komposisi dari $f$ dengan $P^2_0$, $l$, dan $P^2_1$, dengan $l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))$. Artinya, $l$ sendiri adalah komposisi dari $g$ dengan $P^2_0$, $P^2_0$, dan $P^2_1$.",
+      "connectionNote": "Teh Wulan memasang jalur kecil di dalam jalur: Si Celup dengan tiga lengan pemilih di depannya, lalu hasilnya masuk ke lubang tengah Si Torak."
+    },
+    {
+      "id": "kfr-numeric",
+      "kind": "Contoh",
+      "label": "Contoh Berangka: add dan mult Disambung",
+      "formula": "h(x_0, x_1) = \\mathrm{add}(\\mathrm{add}(x_0, x_1), \\mathrm{mult}(x_0, x_1)), \\qquad h(2, 3) = \\mathrm{add}(5, 6) = 11",
+      "summary": "Pengayaan, bukan bagian naskah. Ambil $f = \\mathrm{add}$ (jadi $k = 2$), $g_0 = \\mathrm{add}$, dan $g_1 = \\mathrm{mult}$ (keduanya dua tempat, jadi $n = 2$). Untuk menghitung $h(2, 3)$, hitung dulu $y_0 = \\mathrm{add}(2, 3) = 5$ dan $y_1 = \\mathrm{mult}(2, 3) = 6$, lalu $f(5, 6) = 11$.",
+      "connectionNote": "Dua mesin membaca kartu yang sama, keduanya menyerahkan gelendong, dan Si Torak menenun dari keduanya."
+    },
+    {
+      "id": "kfr-tree",
+      "kind": "Penjelasan",
+      "label": "Komposisi Bertingkat Membentuk Pohon",
+      "summary": "Pengayaan. Komposisi boleh diulang: fungsi yang dihasilkan komposisi bisa menjadi $f$ atau salah satu $g_i$ dalam komposisi berikutnya. Contoh $h(x, y) = f(x, g(x, x, y), y)$ memakai dua tingkat. Bila digambar, setiap komposisi adalah simpul yang cabang-cabangnya adalah $g_0, \\dots, g_{k-1}$, dan daun-daunnya adalah fungsi proyeksi atau fungsi dasar lain.",
+      "connectionNote": "Dari atas, jalur Teh Wulan tampak seperti akar beringin: banyak benang dari kartu yang menyatu ke satu kain."
+    },
+    {
+      "id": "kfr-drop",
+      "kind": "Contoh",
+      "label": "Membuang Argumen yang Tak Dipakai",
+      "formula": "h(x, y) = \\mathrm{succ}(x) = \\mathrm{succ}(P^2_0(x, y))",
+      "summary": "Pengayaan. Proyeksi membuat sebuah fungsi bisa mengabaikan argumen. Fungsi dua tempat $h(x, y) = \\mathrm{succ}(x)$ adalah komposisi dari $\\mathrm{succ}$ dengan $P^2_0$. Argumen $y$ tetap diterima, tetapi tidak memengaruhi hasil. Trik ini dipakai lagi di topik berikutnya untuk menyelipkan argumen semu.",
+      "connectionNote": "Kartu Ceu Imas punya baris yang tidak dipedulikan mesin pencelup. Baris itu tetap ada, dan tetap lewat."
+    },
+    {
+      "id": "kfr-latihan-1",
+      "kind": "Latihan",
+      "label": "Latihan: Kalikan yang Ketiga dengan yang Pertama",
+      "formula": "h(x, y, z) = \\mathrm{mult}(z, x)",
+      "summary": "Tuliskan $h$ sebagai komposisi dari $\\mathrm{mult}$ dengan fungsi-fungsi proyeksi, dan sebutkan nilai $k$ dan $n$-nya. Jawaban: $h(x, y, z) = \\mathrm{mult}(P^3_2(x, y, z), P^3_0(x, y, z))$, dengan $k = 2$ dan $n = 3$.",
+      "connectionNote": "Kartu tiga baris, dua lengan pemilih, satu mesin pengali."
+    },
+    {
+      "id": "kfr-latihan-2",
+      "kind": "Latihan",
+      "label": "Latihan: Penerus dari Jumlah yang Ditukar",
+      "formula": "h(x, y) = \\mathrm{succ}(\\mathrm{add}(y, x))",
+      "summary": "Tuliskan $h$ dengan dua tingkat komposisi. Jawaban: $l(x, y) = \\mathrm{add}(P^2_1(x, y), P^2_0(x, y))$ adalah komposisi dari $\\mathrm{add}$ dengan $P^2_1$ dan $P^2_0$, lalu $h(x, y) = \\mathrm{succ}(l(x, y))$ adalah komposisi dari $\\mathrm{succ}$ dengan $l$.",
+      "connectionNote": "Jalur kecil dua lengan bersilang, lalu mesin penambah sehelai di ujungnya."
+    },
+    {
+      "id": "kfr-uniform",
+      "kind": "Penjelasan",
+      "label": "Aturan Seragam Memudahkan Bukti",
+      "summary": "Pengayaan. Karena fungsi rekursif primitif nanti dibangun dari fungsi dasar dengan dua aturan saja, sebuah sifat cukup diperiksa pada fungsi dasar dan pada kedua aturan itu. Alasan bahwa komposisi menjaga keterhitungan adalah salah satu langkah pemeriksaan semacam itu.",
+      "connectionNote": "Teh Wulan tidak memeriksa seribu mesin; ia memeriksa suku cadang dasar dan aturan menyambung."
+    },
+    {
+      "id": "kfr-next",
+      "kind": "Penjelasan",
+      "label": "Bahan untuk Fungsi Rekursif Primitif",
+      "summary": "Komposisi dan rekursi primitif adalah dua cara membuat fungsi baru dari fungsi lama. Di topik berikutnya, keduanya dicatat sebagai definisi resmi, dan himpunan fungsi rekursif primitif didefinisikan sebagai himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua proyeksi $P^n_i$, serta tertutup terhadap komposisi dan rekursi primitif.",
+      "connectionNote": "Si Pilih, mesin penambah sehelai, dan aturan menyambung mesin adalah suku cadang dasar seluruh bengkel."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 03",
+    "headline": "Keluaran Satu Mesin, Masukan Mesin Berikutnya",
+    "subheadline": "Di sebuah bengkel tenun keluarga di Majalaya, Kabupaten Bandung, benang dari mesin pemintal masuk ke mesin tenun, dan kartu pesanan yang sama dibaca oleh beberapa mesin sekaligus. Dari jalur mesin itu kita belajar merangkai fungsi bilangan: menyambung keluaran beberapa fungsi menjadi masukan satu fungsi, h(x₀, …, xₙ₋₁) = f(g₀(x₀, …, xₙ₋₁), …, gₖ₋₁(x₀, …, xₙ₋₁)), lalu memakai fungsi proyeksi Pⁿᵢ untuk membuang, menukar, atau menggandakan masukan. Sesudah topik ini kamu bisa menulis fungsi seperti succ(z) atau f(x, g(x, x, y), y) dalam bentuk komposisi yang resmi.",
+    "heroImage": "/images/komposisi-fungsi-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Menyambung dua fungsi",
+        "detail": "Dari dua fungsi satu tempat $f$ dan $g$ kita membuat $h(x) = f(g(x))$: kerjakan $g$ dulu, lalu umpankan hasilnya ke $f$."
+      },
+      {
+        "title": "Komposisi banyak tempat",
+        "detail": "Bila $f$ beraritas $k$ dan $g_0, \\dots, g_{k-1}$ semuanya beraritas $n$, maka $h(\\vec x) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$ adalah fungsi $n$ tempat."
+      },
+      {
+        "title": "Keterhitungan terbawa",
+        "detail": "Bila $f$ dan semua $g_i$ dapat dihitung, $h$ juga: hitung semua $y_i = g_i(\\vec x)$ lebih dulu, lalu $f(y_0, \\dots, y_{k-1})$."
+      },
+      {
+        "title": "Fungsi proyeksi memilih",
+        "detail": "$P^n_i(x_0, \\dots, x_{n-1}) = x_i$ hanya mengambil argumen ke-$i$, dihitung dari $0$. Misalnya $\\mathrm{succ}(z) = \\mathrm{succ}(P^3_2(x, y, z))$ sebagai fungsi tiga tempat."
+      },
+      {
+        "title": "Membuang, menukar, menggandakan",
+        "detail": "Dengan proyeksi, $\\mathrm{add}(x, x)$ dan $f(x_1, x_0)$ menjadi komposisi resmi: $\\mathrm{add}(P^1_0, P^1_0)$ dan $f(P^2_1, P^2_0)$."
+      },
+      {
+        "title": "Aritas yang sama tak lagi mengikat",
+        "detail": "Bentuk campur aduk seperti $f(x, g(x, x, y), y)$ bisa ditulis sebagai komposisi dua tingkat dengan $P^2_0$ dan $P^2_1$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Dari Kapas ke Sarung",
+      "body": "Di sebuah bengkel tenun rumahan, kapas tidak langsung menjadi sarung. Ia dipintal dulu menjadi benang. Benang itu dicelup, digulung ke gelendong, lalu dianyam oleh alat tenun. Setiap mesin hanya pandai satu hal. Tetapi bila keluaran mesin yang satu menjadi masukan mesin berikutnya, deretan mesin sederhana itu bisa membuat sesuatu yang tidak bisa dibuat oleh satu pun dari mereka sendirian.\nSekarang bayangkan alat tenun yang butuh dua gelendong sekaligus: satu untuk benang lusi yang membujur, satu untuk benang pakan yang melintang. Kedua gelendong datang dari dua mesin berbeda, dan keduanya bekerja dari kartu pesanan yang sama. Kalau satu mesin hanya peduli pada satu baris kartu, kita perlu seseorang yang memilihkan baris itu. Kalau urutan baris di kartu terbalik dari urutan yang diminta mesin, kita perlu seseorang yang menukarnya.\nMatematikawan yang membangun teori komputabilitas menghadapi soal yang sama, hanya saja mesinnya adalah fungsi bilangan. Mereka butuh aturan menyambung yang sederhana dan seragam, ditambah pemilih kecil yang tidak menghitung apa pun. Aturan itu bernama komposisi, dan pemilihnya bernama fungsi proyeksi."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: bentuk campur aduk ↔ komposisi resmi dengan proyeksi",
+      "initialTex": "h(x, y) = f(x, \\; g(x, x, y), \\; y)",
+      "swappedTex": "h = f \\circ (P^2_0, \\; l, \\; P^2_1), \\qquad l = g \\circ (P^2_0, P^2_0, P^2_1)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kota Sarung",
+        "title": "Bengkel Tenun di Tepi Solokan",
+        "analogy": "Majalaya, di selatan Bandung, sudah hampir seratus tahun hidup dari benang. Sejak alat tenun bukan mesin (ATBM) diperkenalkan pada zaman kolonial, rumah-rumah di sini berbunyi trak-dug dari pagi sampai malam, dan pada tahun 1960-an kota kecamatan ini sampai dijuluki kota dolar karena sarungnya. Abah Endang, umurnya tujuh puluh tiga, masih menenun sarung kotak di ATBM kayu warisan ayahnya. Di ruang sebelah, Teh Wulan, anak bungsunya yang lulusan politeknik tekstil di Bandung, merakit jalur robot penenun dari bambu, jati, dan kuningan, digerakkan kincir air di solokan belakang bengkel. Raka, cucu Abah yang duduk di kelas sebelas SMK jurusan tekstil, membantu sepulang sekolah, dan hari ini ia ditugasi menyambung mesin-mesin itu menjadi satu jalur.",
+        "explanation": "Bab ini, Fungsi Rekursif, membangun salah satu model komputabilitas yang paling tua: fungsi bilangan $f \\colon \\mathbb{N}^n \\to \\mathbb{N}$ yang dirakit dari bahan yang sangat sederhana. Di topik sebelumnya kita belajar rekursi primitif, yaitu cara mendefinisikan $h(x, y+1)$ dari $h(x, y)$, dan memakainya untuk mendefinisikan $\\mathrm{add}$ dan $\\mathrm{mult}$.\nTopik ini membahas cara kedua untuk membuat fungsi baru dari fungsi lama: komposisi. Gagasannya akrab, karena di Teori Himpunan Naif kita sudah menyusun dua fungsi menjadi $g \\circ f$. Yang baru adalah dua hal. Pertama, kita menyambung beberapa fungsi beraritas banyak sekaligus. Kedua, kita memperkenalkan fungsi proyeksi, fungsi pemilih kecil yang membuat aturan komposisi yang kaku menjadi luwes.",
+        "formula": "\\text{rekursi primitif} \\quad + \\quad \\text{komposisi} \\quad \\Longrightarrow \\quad \\text{fungsi baru dari fungsi lama}",
+        "formulaCaption": "Dua cara membuat fungsi baru. Topik ini membahas cara kedua.",
+        "image": "/images/komposisi-fungsi-rekursif/hero.webp",
+        "imageCaption": "Senja di bengkel tenun keluarga di Majalaya: ATBM kayu tua di satu sisi, jalur robot penenun bambu dan kuningan di sisi lain, dan kincir air yang berputar di solokan belakang."
+      },
+      {
+        "id": "sec-one-place",
+        "badge": "Gagasan · Dua Fungsi Satu Tempat",
+        "title": "Si Pintal, Lalu Si Torak",
+        "analogy": "Mesin pertama yang Raka pasang adalah Si Pintal, yang mengubah segumpal kapas menjadi benang. Di belakangnya ia memasang Si Torak, alat tenun robot yang mengubah benang menjadi kain. “Jangan pikirkan dua mesin,” kata Teh Wulan. “Pikirkan satu mesin baru yang masukannya kapas dan keluarannya kain. Isinya saja yang dua.”",
+        "explanation": "Bila $f$ dan $g$ adalah dua fungsi satu tempat pada bilangan asli, kita bisa menyusunnya: $h(x) = f(g(x))$. Fungsi baru $h(x)$ itu dikatakan didefinisikan dengan komposisi dari fungsi $f$ dan $g$.\nCara membacanya: masukkan $x$ ke $g$, ambil hasilnya, lalu masukkan hasil itu ke $f$. Urutan pengerjaannya dari dalam ke luar, walaupun dalam tulisan $f$ muncul lebih dulu.\nIni sama dengan komposisi yang kita kenal dari bab Fungsi di Teori Himpunan Naif, $(f \\circ g)(x) = f(g(x))$. Hanya saja, di sini semua fungsi bekerja pada bilangan asli.",
+        "formula": "h(x) = f(g(x))",
+        "formulaCaption": "Kerjakan g lebih dulu, lalu f. Hasilnya satu fungsi baru."
+      },
+      {
+        "id": "sec-one-place-example",
+        "badge": "Pengayaan · Contoh Berangka",
+        "title": "Kotak Selebar Tiga Helai",
+        "analogy": "Abah Endang punya aturan lama untuk sarung kotak simetris. Kalau lebar kotak di kartu x helai, tambahkan satu helai garis pembatas, lalu gandakan karena kotaknya dicerminkan ke dua sisi. “Lebar tiga jadi delapan,” katanya, tanpa melihat kalkulator. Raka menulisnya sebagai dua mesin: yang pertama menambah satu, yang kedua menggandakan.",
+        "explanation": "Contoh ini pengayaan, bukan bagian naskah. Ambil $g(x) = \\mathrm{succ}(x) = x + 1$ dan $f(y) = y + y$. Komposisinya adalah\n$h(x) = f(g(x)) = (x + 1) + (x + 1)$.\nUntuk $x = 3$: hitung dulu $g(3) = 4$, lalu $f(4) = 8$. Perhatikan bahwa urutan penting. Bila kita membalik susunannya menjadi $g(f(x)) = (x + x) + 1$, maka untuk $x = 3$ hasilnya $7$, bukan $8$.\nKita baru akan menulis $f(y) = y + y$ secara resmi sebagai komposisi beberapa langkah lagi, dengan bantuan fungsi proyeksi.",
+        "formula": "h(3) = f(g(3)) = f(4) = 8, \\qquad g(f(3)) = g(6) = 7",
+        "formulaCaption": "Komposisi bergantung pada urutan: f(g(x)) dan g(f(x)) umumnya berbeda."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Definisi · Komposisi Banyak Tempat",
+        "title": "Satu Kartu, Banyak Mesin, Satu Kain",
+        "analogy": "Si Torak ternyata punya dua lubang pengumpan: satu untuk gelendong lusi, satu untuk gelendong pakan. Teh Wulan memasang dua mesin di depannya, dan keduanya membaca kartu pesanan yang sama. Kartu itu bilah bambu tipis dengan beberapa baris lubang. Setiap mesin memasukkan kartu yang sama ke celahnya, membaca semua barisnya, lalu mengisi satu gelendong. Kedua gelendong masuk ke Si Torak, dan kainlah yang keluar.",
+        "explanation": "Kita ingin memperumum komposisi ke fungsi dengan lebih dari satu argumen. Inilah salah satu caranya. Misalkan $f$ fungsi $k$ tempat, dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$ tempat. Maka kita bisa mendefinisikan fungsi $n$ tempat yang baru, $h$, sebagai berikut:\n$h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$.\nPerhatikan bentuknya. Setiap $g_i$ menerima semua masukan $x_0, \\dots, x_{n-1}$, dalam urutan yang sama. Fungsi $f$ tidak pernah melihat $x_0, \\dots, x_{n-1}$ secara langsung. Ia hanya menerima $k$ hasil dari $g_0, \\dots, g_{k-1}$.\nKomposisi satu tempat $f(g(x))$ adalah kasus khusus $k = 1$ dan $n = 1$.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))",
+        "formulaCaption": "f beraritas k, setiap g_i beraritas n, dan h beraritas n.",
+        "image": "/images/komposisi-fungsi-rekursif/section-sambung.webp",
+        "imageCaption": "Dua mesin bambu dan kuningan membaca bilah kartu yang sama, lalu gelendong benang dari keduanya mengalir ke satu alat tenun robot."
+      },
+      {
+        "id": "sec-k-and-n",
+        "badge": "Penjelasan · Membaca k dan n",
+        "title": "Berapa Lubang, Berapa Baris",
+        "analogy": "Raka mencatat di buku kerjanya dua pertanyaan yang harus dijawab sebelum memasang jalur apa pun. Pertama, berapa lubang pengumpan di mesin terakhir? Itu menentukan berapa mesin yang dipasang di depannya. Kedua, berapa baris di kartu pesanan? Itu menentukan apa yang dibaca setiap mesin, dan apa yang dibaca seluruh jalur dari luar.",
+        "explanation": "Definisi komposisi melibatkan dua bilangan, dan keduanya punya peran yang berbeda.\nBilangan $k$ adalah aritas $f$. Karena $f$ butuh $k$ masukan, kita butuh tepat $k$ fungsi $g_0, \\dots, g_{k-1}$, satu untuk setiap tempat di $f$.\nBilangan $n$ adalah aritas setiap $g_i$. Karena semua $g_i$ membaca masukan yang sama, $h$ juga menerima $n$ masukan. Jadi aritas $h$ sama dengan aritas fungsi-fungsi dalam, bukan aritas fungsi luar.\nTidak ada syarat bahwa $k$ dan $n$ harus sama. Dalam contoh-contoh naskah, ada komposisi dengan $k = 1, n = 3$, dengan $k = 2, n = 1$, dan dengan $k = 2, n = 2$.",
+        "formula": "f : \\mathbb{N}^k \\to \\mathbb{N}, \\qquad g_0, \\dots, g_{k-1} : \\mathbb{N}^n \\to \\mathbb{N} \\qquad \\Longrightarrow \\qquad h : \\mathbb{N}^n \\to \\mathbb{N}",
+        "formulaCaption": "Banyaknya fungsi dalam = aritas f. Aritas h = aritas fungsi dalam."
+      },
+      {
+        "id": "sec-computable",
+        "badge": "Gagasan · Komposisi Menjaga Keterhitungan",
+        "title": "Gelendong Dulu, Baru Menenun",
+        "analogy": "Si Torak dirancang dengan satu aturan keras: ia tidak bergerak sebelum semua lubang pengumpannya terisi gelendong. Kalau satu mesin di depannya macet, Si Torak menunggu. Tetapi kalau setiap mesin di depannya pasti selesai, Si Torak pasti bisa mulai, dan karena Si Torak sendiri pasti selesai, kain pasti jadi.",
+        "explanation": "Bila $f$ dan semua $g_i$ dapat dihitung, maka $h$ juga dapat dihitung. Cara menghitung $h(x_0, \\dots, x_{n-1})$ tinggal mengikuti bentuk definisinya.\nPertama, hitung nilai $y_i = g_i(x_0, \\dots, x_{n-1})$ untuk setiap $i = 0, \\dots, k-1$. Ini mungkin karena setiap $g_i$ dapat dihitung.\nKedua, umpankan nilai-nilai itu ke $f$ untuk menghitung $h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})$. Ini mungkin karena $f$ dapat dihitung.",
+        "formula": "y_i = g_i(x_0, \\dots, x_{n-1}) \\;\\; (i = 0, \\dots, k-1), \\qquad h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})",
+        "formulaCaption": "Algoritmanya: hitung semua y_i, lalu f. Dua prosedur yang pasti selesai menghasilkan prosedur yang pasti selesai."
+      },
+      {
+        "id": "sec-numeric",
+        "badge": "Pengayaan · Contoh Berjalan",
+        "title": "Dua Gelendong untuk Kartu Dua Lima Tiga",
+        "analogy": "Untuk mencoba jalurnya, Teh Wulan memasukkan kartu percobaan dengan dua baris: baris nol berlubang dua, baris satu berlubang tiga. Mesin penjumlah di depan Si Torak menggulung lima putaran, mesin pengali menggulung enam putaran, dan Si Torak, yang di dalamnya juga penjumlah, menenun sebelas lintasan pakan. Raka menghitung ulang di kepalanya dan mengangguk.",
+        "explanation": "Contoh ini pengayaan. Ambil $f = \\mathrm{add}$, jadi $k = 2$. Ambil $g_0 = \\mathrm{add}$ dan $g_1 = \\mathrm{mult}$, keduanya dua tempat, jadi $n = 2$. Komposisinya:\n$h(x_0, x_1) = \\mathrm{add}(\\mathrm{add}(x_0, x_1), \\mathrm{mult}(x_0, x_1))$.\nUntuk menghitung $h(2, 3)$, ikuti algoritma tadi. Langkah pertama: $y_0 = \\mathrm{add}(2, 3) = 5$ dan $y_1 = \\mathrm{mult}(2, 3) = 6$. Langkah kedua: $h(2, 3) = \\mathrm{add}(5, 6) = 11$.\nPerhatikan bahwa $g_0$ dan $g_1$ membaca pasangan $(2, 3)$ yang sama, dalam urutan yang sama.",
+        "formula": "h(2, 3) = \\mathrm{add}(\\underbrace{\\mathrm{add}(2, 3)}_{y_0 = 5}, \\underbrace{\\mathrm{mult}(2, 3)}_{y_1 = 6}) = 11",
+        "formulaCaption": "Kedua fungsi dalam membaca masukan yang sama; f hanya melihat hasil mereka."
+      },
+      {
+        "id": "sec-restrictive",
+        "badge": "Gagasan · Terlalu Kaku?",
+        "title": "Mesin yang Hanya Peduli Baris Ketiga",
+        "analogy": "Masalah pertama datang dari mesin penambah sehelai. Mesin itu hanya perlu satu bilangan: berapa helai yang sudah ditenun, supaya ia bisa menambah satu. Tetapi jalur Teh Wulan memberi setiap mesin kartu tiga baris. “Mesin ini tidak butuh baris nol dan baris satu,” protes Raka. “Kenapa harus menerima kartu penuh?”",
+        "explanation": "Pola komposisi tadi mungkin tampak terlalu ketat untuk menggambarkan apa yang terjadi ketika kita menghitung fungsi baru dari fungsi yang sudah ada. Salah satu alasannya: kadang kita tidak memakai semua argumen sebuah fungsi.\nContohnya muncul di topik sebelumnya. Untuk mendefinisikan $\\mathrm{add}$ dengan rekursi primitif, kita memakai fungsi $g(x, y, z) = \\mathrm{succ}(z)$ di persamaan langkahnya, $\\mathrm{add}(x, y+1) = g(x, y, \\mathrm{add}(x, y))$. Fungsi $g$ menerima tiga argumen tetapi hanya memakai yang ketiga.\nApakah $g$ ini hasil komposisi? Fungsi luar $\\mathrm{succ}$ beraritas $1$, jadi kita butuh satu fungsi dalam yang beraritas $3$. Fungsi $\\mathrm{succ}$ sendiri beraritas $1$, jadi ia tidak bisa langsung dipasang.",
+        "formula": "g(x, y, z) = \\mathrm{succ}(z) \\qquad \\text{(tiga argumen masuk, hanya } z \\text{ yang dipakai)}",
+        "formulaCaption": "Fungsi langkah dalam definisi rekursif add: aritasnya 3, padahal succ beraritas 1."
+      },
+      {
+        "id": "sec-projection",
+        "badge": "Definisi · Fungsi Proyeksi",
+        "title": "Si Pilih, Lengan yang Tidak Menghitung",
+        "analogy": "Jawaban Teh Wulan adalah mesin paling sederhana di bengkel: Si Pilih, lengan kuningan berjari tipis yang diukir dari bekas sisir tenun. Si Pilih menerima kartu penuh, menyentuh satu baris saja, dan meneruskan bilangan di baris itu tanpa mengubahnya. Ada Si Pilih untuk kartu satu baris, dua baris, tiga baris, dan untuk setiap baris yang mungkin dipilih. “Ia tidak pintar,” kata Teh Wulan. “Justru karena itu ia berguna.”",
+        "explanation": "Misalkan kita boleh memakai fungsi-fungsi berikut:\n$P^n_i(x_0, \\dots, x_{n-1}) = x_i$.\nFungsi-fungsi $P^n_i$ disebut fungsi proyeksi. $P^n_i$ adalah fungsi $n$ tempat. Ia menerima $n$ argumen dan mengembalikan argumen yang ke-$i$.\nAngka atas $n$ menyebut aritas, angka bawah $i$ menyebut argumen mana yang diambil. Karena argumen diberi nomor mulai dari $0$, indeks $i$ selalu memenuhi $0 \\le i < n$. Jadi ada tepat $n$ fungsi proyeksi beraritas $n$: $P^n_0, P^n_1, \\dots, P^n_{n-1}$.\nNama proyeksi berasal dari geometri: titik $(x_0, x_1, x_2)$ di ruang diproyeksikan ke salah satu sumbunya.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i \\qquad (0 \\le i < n)",
+        "formulaCaption": "Proyeksi memilih satu argumen dan meneruskannya apa adanya.",
+        "image": "/images/komposisi-fungsi-rekursif/section-pilih.webp",
+        "imageCaption": "Si Pilih, lengan kuningan bekas sisir tenun, menyentuh satu baris lubang pada bilah kartu bambu dan mengabaikan baris lainnya."
+      },
+      {
+        "id": "sec-proj-examples",
+        "badge": "Contoh · Membaca Indeks",
+        "title": "Baris Dua Adalah Baris Ketiga",
+        "analogy": "Sepanjang sore Raka keliru dengan cara yang sama. Teh Wulan menyuruhnya memasang Si Pilih untuk baris dua, dan Raka memasang yang menyentuh baris paling bawah dari kartu empat baris. “Baris dua itu yang ketiga dari atas,” kata Teh Wulan sambil menunjuk. “Di bengkel ini, kartu selalu dinomori dari nol. Baris paling atas itu baris nol.”",
+        "explanation": "Contoh angka berikut pengayaan, untuk membiasakan diri dengan indeks.\n$P^3_0(4, 7, 9) = 4$, $P^3_1(4, 7, 9) = 7$, dan $P^3_2(4, 7, 9) = 9$.\nTidak ada $P^3_3$, karena fungsi tiga tempat tidak punya argumen bernomor $3$.\nKasus paling kecil adalah $P^1_0$. Ia menerima satu bilangan dan mengembalikan bilangan itu juga: $P^1_0(x) = x$. Naskah menyebutnya fungsi proyeksi satu tempat, alias fungsi identitas.\nPerhatikan juga bahwa $P^2_0$ dan $P^3_0$ adalah fungsi yang berbeda, walaupun keduanya mengambil argumen pertama, karena aritasnya berbeda.",
+        "formula": "P^3_0(4, 7, 9) = 4, \\quad P^3_1(4, 7, 9) = 7, \\quad P^3_2(4, 7, 9) = 9, \\quad P^1_0(x) = x",
+        "formulaCaption": "Indeks bawah dihitung dari 0. P¹₀ adalah fungsi identitas."
+      },
+      {
+        "id": "sec-variable-vs-function",
+        "badge": "Jebakan · Variabel Bukan Fungsi",
+        "title": "Talang Telanjang Tidak Boleh",
+        "analogy": "Godaan terbesar Raka sepanjang hari adalah talang telanjang: pipa kayu yang langsung membawa bilangan dari kartu ke lubang pengumpan, tanpa mesin apa pun. Talang seperti itu tampak lebih hemat. Tetapi Teh Wulan selalu mencabutnya. “Lubang pengumpan hanya menerima gelendong dari mesin,” katanya. “Kalau kamu butuh bilangan dari kartu apa adanya, pasang Si Pilih. Ia mesin, jadi ia boleh dipasang.”",
+        "explanation": "Pengayaan. Dalam tulisan sehari-hari kita leluasa menulis $\\mathrm{add}(x, x)$ atau $f(x_1, x_0)$. Tetapi definisi komposisi bicara tentang fungsi, bukan tentang ekspresi. Setiap tempat pada $f$ harus diisi sebuah fungsi $g_i$ yang beraritas $n$, dan nilainya dihitung pada seluruh daftar $x_0, \\dots, x_{n-1}$.\nVariabel $x_i$ sendiri bukan fungsi. Yang berperilaku seperti variabel itu, sebagai fungsi, adalah $P^n_i$: diberi seluruh daftar, ia mengembalikan $x_i$. Karena itu, setiap kali sebuah variabel muncul langsung di salah satu tempat $f$, kita menggantinya dengan proyeksi yang sesuai.\nPerhatikan juga bahwa aritas proyeksi itu ditentukan oleh $n$, banyaknya argumen fungsi hasil, bukan oleh banyaknya argumen yang kebetulan dipakai. Dalam $\\mathrm{add}(x, x)$ hanya ada satu variabel, jadi proyeksinya $P^1_0$. Dalam $f(x, g(x, x, y), y)$ ada dua variabel, jadi proyeksinya $P^2_0$ dan $P^2_1$, walaupun $g$ sendiri beraritas $3$.",
+        "formula": "x_i \\;\\leadsto\\; P^n_i(x_0, \\dots, x_{n-1}), \\qquad n = \\text{aritas fungsi hasil}",
+        "formulaCaption": "Variabel diganti proyeksi yang aritasnya sama dengan aritas fungsi yang sedang didefinisikan."
+      },
+      {
+        "id": "sec-succ-proj",
+        "badge": "Contoh · Penerus dari Argumen Ketiga",
+        "title": "Si Pilih di Depan Mesin Penambah",
+        "analogy": "Raka memasang Si Pilih untuk baris dua dari kartu tiga baris tepat di depan mesin penambah sehelai. Kini dari luar, rangkaian kecil itu menerima kartu tiga baris, persis seperti mesin lain di jalur. Di dalamnya, Si Pilih membaca baris dua, dan mesin penambah menambahkan satu helai. Baris nol dan baris satu masuk, tetapi tidak dipakai.",
+        "explanation": "Dengan proyeksi, $g$ dari definisi rekursif $\\mathrm{add}$ bisa didefinisikan dengan komposisi:\n$g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))$.\nCocokkan dengan definisi umum. Peran $f$ dimainkan oleh fungsi satu tempat $\\mathrm{succ}$, jadi $k = 1$. Ada satu fungsi tiga tempat, $P^3_2$, yang memainkan peran $g_0$, jadi $n = 3$. Hasilnya adalah fungsi tiga tempat yang mengembalikan penerus dari argumen ketiganya.\nContoh berangka (pengayaan): $g(2, 5, 7) = \\mathrm{succ}(P^3_2(2, 5, 7)) = \\mathrm{succ}(7) = 8$.",
+        "formula": "g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z)), \\qquad k = 1, \\; n = 3",
+        "formulaCaption": "succ beraritas 1, jadi satu fungsi dalam saja; P³₂ beraritas 3, jadi hasilnya beraritas 3."
+      },
+      {
+        "id": "sec-duplicate",
+        "badge": "Contoh · Menggandakan Argumen",
+        "title": "Dua Lengan untuk Satu Baris",
+        "analogy": "Aturan Abah untuk kotak simetris butuh lebar yang sama di dua sisi. Raka punya mesin penjumlah dua lubang, tetapi kartunya hanya satu baris. Teh Wulan memasang dua Si Pilih satu baris di depan penjumlah. Keduanya membaca baris yang sama, dan penjumlah menerima bilangan yang sama dua kali.",
+        "explanation": "Fungsi proyeksi juga memungkinkan kita mendefinisikan fungsi baru dengan mengidentifikasi argumen, yaitu memakai satu argumen di dua tempat. Misalnya, fungsi $h(x) = \\mathrm{add}(x, x)$ bisa didefinisikan dengan\n$h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$.\nDi sini $k = 2$ dan $n = 1$. Peran $f(y_0, y_1)$ dimainkan oleh $\\mathrm{add}$, dan peran $g_0(x_0)$ maupun $g_1(x_0)$ sama-sama dimainkan oleh $P^1_0(x_0)$, fungsi proyeksi satu tempat, alias fungsi identitas.\nMengapa tidak cukup menulis $\\mathrm{add}(x_0, x_0)$? Karena definisi komposisi menuntut setiap tempat $f$ diisi oleh sebuah fungsi $g_i$ yang menerima semua masukan, bukan oleh variabel telanjang. $P^1_0$ adalah fungsi yang berperilaku persis seperti variabel itu.",
+        "formula": "h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0)), \\qquad k = 2, \\; n = 1",
+        "formulaCaption": "Fungsi dalam yang sama boleh dipakai di dua tempat."
+      },
+      {
+        "id": "sec-swap",
+        "badge": "Contoh · Menukar Urutan",
+        "title": "Kartu Ceu Imas yang Terbalik",
+        "analogy": "Ceu Imas, pedagang sarung langganan dari Pasar Majalaya, selalu menulis pesanannya dengan urutan yang sama: warna lusi dulu, baru warna pakan. Masalahnya, mesin pencelup Teh Wulan dirancang untuk menerima warna pakan lebih dulu. Raka hampir membongkar mesinnya. Teh Wulan menghentikannya dan memasang dua Si Pilih dua baris yang lengannya bersilang: yang kiri membaca baris satu, yang kanan membaca baris nol.",
+        "explanation": "Bila $f(y_0, y_1)$ adalah fungsi yang sudah kita punya, kita bisa mendefinisikan fungsi $h(x_0, x_1) = f(x_1, x_0)$ dengan\n$h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$.\nDi sini $k = 2$, $n = 2$, dan peran $g_0$ serta $g_1$ dimainkan berturut-turut oleh $P^2_1$ dan $P^2_0$.\nContoh berangka (pengayaan): ambil $f(y_0, y_1) = \\mathrm{mult}(y_0, \\mathrm{succ}(y_1))$. Maka $f(2, 5) = 2 \\cdot 6 = 12$, sedangkan $h(2, 5) = f(5, 2) = 5 \\cdot 3 = 15$. Menukar urutan sungguh mengubah fungsinya.",
+        "formula": "h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1)) = f(x_1, x_0)",
+        "formulaCaption": "Dua proyeksi bersilang menukar urutan argumen.",
+        "image": "/images/komposisi-fungsi-rekursif/section-silang.webp",
+        "imageCaption": "Dua lengan pemilih kuningan bersilang di depan mesin pencelup, masing-masing membawa benang dari baris kartu yang berlawanan."
+      },
+      {
+        "id": "sec-arity",
+        "badge": "Penjelasan · Aritas",
+        "title": "Aturan Satu Kartu untuk Semua",
+        "analogy": "Di dinding bengkel, Teh Wulan menempelkan aturan jalur yang ia tulis sendiri: setiap mesin yang menyuapi mesin yang sama harus membaca kartu dengan banyak baris yang sama. Raka sempat mengira aturan itu keras kepala. Lama-lama ia mengerti: karena aturannya seragam, siapa pun bisa memeriksa sebuah jalur hanya dengan menghitung lubang dan baris.",
+        "explanation": "Orang mungkin khawatir karena $g_0, \\dots, g_{k-1}$ semuanya diwajibkan memiliki aritas $n$ yang sama. Ingat: aritas sebuah fungsi adalah banyaknya argumen yang diterimanya. Fungsi $n$ tempat beraritas $n$.\nSyarat aritas yang sama ini membuat definisi komposisi sederhana dan seragam: cukup satu daftar masukan $x_0, \\dots, x_{n-1}$ yang dibagikan kepada semua $g_i$. Tetapi syarat itu tampaknya melarang banyak definisi yang wajar, misalnya definisi yang memasukkan variabel langsung ke salah satu tempat $f$, atau yang memasukkan fungsi dengan aritas berbeda.\nPenambahan fungsi proyeksi memberi keluwesan yang dibutuhkan. Variabel $x_i$ bisa diganti dengan $P^n_i$, yang beraritas $n$. Fungsi dengan aritas lain bisa dibungkus dengan proyeksi supaya membaca tepat $n$ argumen.",
+        "formula": "\\text{aritas}(g_0) = \\dots = \\text{aritas}(g_{k-1}) = n, \\qquad x_i \\;\\leadsto\\; P^n_i(x_0, \\dots, x_{n-1})",
+        "formulaCaption": "Variabel telanjang diganti proyeksi yang beraritas n."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Penjelasan · Cara Memeriksa",
+        "title": "Empat Pertanyaan di Buku Kerja Raka",
+        "analogy": "Sesudah tiga kali salah pasang, Raka menulis empat pertanyaan di sampul dalam buku kerjanya, dan membacanya setiap kali sebelum menyambung apa pun. Mesin terakhirnya apa, dan berapa lubangnya? Mesin apa saja di depannya, dan apakah jumlahnya sama dengan banyaknya lubang? Apakah semua mesin di depannya membaca kartu dengan banyak baris yang sama? Dan kalau ya, berapa baris yang dibaca seluruh jalur dari luar?",
+        "explanation": "Pengayaan. Untuk memeriksa apakah sebuah bentuk sungguh berbentuk komposisi, ajukan empat pertanyaan.\nPertama, fungsi luarnya apa, dan berapa aritasnya? Itulah $f$ dan $k$.\nKedua, apa saja yang mengisi tempat-tempat $f$, dari kiri ke kanan, dan apakah banyaknya tepat $k$? Itulah $g_0, \\dots, g_{k-1}$.\nKetiga, apakah setiap $g_i$ sebuah fungsi, bukan variabel telanjang, dan apakah semuanya beraritas $n$ yang sama?\nKeempat, bila ya, fungsi hasilnya beraritas $n$.\nContoh: pada $\\mathrm{succ}(P^3_2(x, y, z))$, fungsi luarnya $\\mathrm{succ}$ dengan $k = 1$; satu-satunya yang mengisi tempatnya adalah $P^3_2$; ia fungsi beraritas $3$; jadi hasilnya beraritas $3$. Pada $f(x, g(x, x, y), y)$ pertanyaan ketiga gagal dua kali: ada variabel telanjang, dan $g$ beraritas $3$, bukan $2$. Karena itulah bentuk itu perlu ditulis ulang.",
+        "formula": "(1)\\; f, k \\quad (2)\\; g_0, \\dots, g_{k-1} \\quad (3)\\; \\text{aritas}(g_i) = n \\quad (4)\\; \\text{aritas}(h) = n",
+        "formulaCaption": "Empat pertanyaan untuk memeriksa sebuah komposisi."
+      },
+      {
+        "id": "sec-mixed",
+        "badge": "Contoh · Argumen Campur Aduk",
+        "title": "Pesanan Sarung Kotak Ganda",
+        "analogy": "Pesanan terakhir Ceu Imas paling rumit. Kartunya dua baris, x dan y. Si Torak, dengan tiga lubang pengumpan, harus menerima x di lubang kiri, y di lubang kanan, dan di lubang tengah sebuah gelendong dari Si Celup. Si Celup sendiri butuh tiga bilangan: x, sekali lagi x, lalu y. Raka memandangi kartu dua baris itu lama sekali.",
+        "explanation": "Misalkan $f$ dan $g$ adalah fungsi tiga tempat, dan $h$ adalah fungsi dua tempat yang didefinisikan dengan\n$h(x, y) = f(x, g(x, x, y), y)$.\nSekilas, ini bukan komposisi. Tempat pertama dan ketiga $f$ diisi variabel telanjang, bukan fungsi. Tempat kedua diisi fungsi tiga tempat, padahal $h$ hanya dua tempat. Tetapi definisi $h$ bisa ditulis ulang dengan fungsi proyeksi:\n$h(x, y) = f(P^2_0(x, y), g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y)), P^2_1(x, y))$.\nSekarang setiap tempat $f$ diisi oleh sebuah fungsi dua tempat.",
+        "formula": "h(x, y) = f(P^2_0(x, y), \\; g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y)), \\; P^2_1(x, y))",
+        "formulaCaption": "Variabel x menjadi P²₀ dan y menjadi P²₁ di setiap tempatnya."
+      },
+      {
+        "id": "sec-two-layer",
+        "badge": "Penjelasan · Dua Tingkat Komposisi",
+        "title": "Jalur Kecil di Dalam Jalur",
+        "analogy": "Teh Wulan menggambar jawabannya di papan tulis bengkel. Di depan Si Celup, pasang tiga Si Pilih: baris nol, baris nol lagi, dan baris satu. Rangkaian itu, dari luar, adalah mesin yang membaca kartu dua baris. Lalu di depan Si Torak, pasang Si Pilih baris nol, rangkaian Si Celup tadi, dan Si Pilih baris satu. “Jalur di dalam jalur,” kata Raka. “Mesin yang dibuat dari sambungan boleh disambung lagi,” jawab Teh Wulan.",
+        "explanation": "Dengan bentuk tulis ulang tadi, $h$ adalah komposisi dari $f$ dengan $P^2_0$, $l$, dan $P^2_1$, dengan\n$l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))$.\nArtinya, $l$ adalah komposisi dari $g$ dengan $P^2_0$, $P^2_0$, dan $P^2_1$.\nJadi definisi $h$ memakai komposisi dua kali. Komposisi dalam: $f$-nya $g$ dengan $k = 3$, $n = 2$, menghasilkan $l$. Komposisi luar: $f$-nya $f$ dengan $k = 3$, $n = 2$, dan fungsi-fungsi dalamnya $P^2_0$, $l$, $P^2_1$. Semua fungsi dalam beraritas $2$, sesuai syarat.\nContoh berangka (pengayaan): ambil $g(a, b, c) = ab + c$ dan $f(a, b, c) = a + b + c$. Maka $l(2, 3) = g(2, 2, 3) = 7$ dan $h(2, 3) = f(2, 7, 3) = 12$.",
+        "formula": "l = g \\circ (P^2_0, P^2_0, P^2_1), \\qquad h = f \\circ (P^2_0, \\; l, \\; P^2_1)",
+        "formulaCaption": "Notasi f ∘ (g₀, …, gₖ₋₁) di sini hanya singkatan pengayaan untuk komposisi banyak tempat."
+      },
+      {
+        "id": "sec-order-gs",
+        "badge": "Jebakan · Urutan Fungsi Dalam",
+        "title": "Sah Belum Tentu Benar",
+        "analogy": "Kain percobaan pertama untuk sarung kotak ganda keluar dengan kotak kecil yang terlalu lebar sehelai. Raka memeriksa dengan empat pertanyaannya, dan semuanya lolos. Kesalahannya ternyata bukan soal ukuran, melainkan soal urutan: lengan pertama di depan Si Celup membaca baris satu, padahal seharusnya baris nol.",
+        "explanation": "Pengayaan. Empat pertanyaan pemeriksa memastikan sebuah bentuk sah sebagai komposisi, yaitu bahwa aritasnya cocok. Tetapi komposisi yang sah belum tentu fungsi yang kita maksud. Dalam $f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$, fungsi $g_i$ mengisi tempat ke-$i$ dari $f$, jadi urutan fungsi dalam adalah bagian dari definisi.\nContoh: dengan $g(a, b, c) = ab + c$, komposisi $g(P^2_0, P^2_0, P^2_1)$ dan $g(P^2_1, P^2_0, P^2_1)$ sama-sama sah dan sama-sama beraritas $2$. Tetapi pada $(2, 3)$ yang pertama bernilai $g(2, 2, 3) = 7$ dan yang kedua $g(3, 2, 3) = 9$.\nJadi saat menulis ulang sebuah bentuk dengan proyeksi, periksa dua hal: aritasnya cocok, dan setiap proyeksi mengambil argumen yang benar di tempat yang benar.",
+        "formula": "g(P^2_0, P^2_0, P^2_1)(2, 3) = 7 \\neq 9 = g(P^2_1, P^2_0, P^2_1)(2, 3)",
+        "formulaCaption": "Dua komposisi yang sama-sama sah, tetapi berbeda fungsinya."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Pengayaan · Pohon Komposisi",
+        "title": "Akar Beringin dari Atas Atap",
+        "analogy": "Dari loteng bengkel, Raka memotret jalur kotak ganda dari atas. Di foto itu, benang-benang dari kartu bercabang ke lengan-lengan pemilih, menyatu di Si Celup, lalu menyatu lagi di Si Torak. “Kayak akar beringin,” katanya, “cuma terbalik.” Teh Wulan menempelkan foto itu di dinding, di samping aturan jalur.",
+        "explanation": "Pengayaan. Komposisi bertingkat bisa digambar sebagai pohon. Setiap komposisi adalah simpul: di simpul itu ada fungsi luar $f$, dan cabang-cabangnya adalah fungsi dalam $g_0, \\dots, g_{k-1}$, berurutan dari kiri ke kanan. Daun-daunnya adalah fungsi yang tidak dibuat dengan komposisi, misalnya proyeksi atau $\\mathrm{succ}$.\nUntuk $h(x, y) = f(x, g(x, x, y), y)$ pohonnya begini. Akar: $f$, dengan tiga cabang. Cabang kiri: daun $P^2_0$. Cabang tengah: simpul $g$, dengan tiga daun $P^2_0$, $P^2_0$, $P^2_1$. Cabang kanan: daun $P^2_1$.\nSyarat aritas bisa dibaca langsung dari pohon: setiap simpul punya cabang sebanyak aritas fungsinya, dan semua daun beraritas $2$, sama dengan aritas $h$. Pohon seperti ini akan muncul lagi ketika naskah memberi setiap fungsi rekursif primitif sebuah notasi, dan nanti menyandikan pohon dengan bilangan.",
+        "formula": "f\\big(\\,P^2_0,\\;\\; g(P^2_0, P^2_0, P^2_1),\\;\\; P^2_1\\,\\big)",
+        "formulaCaption": "Setiap simpul punya cabang sebanyak aritas fungsinya; setiap daun beraritas 2."
+      },
+      {
+        "id": "sec-uniform",
+        "badge": "Pengayaan · Mengapa Aturannya Seragam",
+        "title": "Memeriksa Tanpa Menjadi Penenun",
+        "analogy": "Abah Endang pernah bertanya mengapa Teh Wulan begitu keras soal aturan satu kartu. Jawaban Teh Wulan sederhana. “Kalau semua mesin dibuat dengan dua aturan yang sama, menyambung dan mengulang, maka untuk membuktikan bahwa semua mesin aman, aku cukup memeriksa suku cadang dasarnya dan dua aturan itu. Aku tidak perlu memeriksa seribu mesin satu per satu.”",
+        "explanation": "Pengayaan, mengantar ke topik berikutnya. Mengapa naskah memilih bentuk komposisi yang begitu kaku, lalu menambal kekakuannya dengan proyeksi, alih-alih membolehkan bentuk bebas apa saja?\nSalah satu alasannya: definisi yang sempit dan seragam mudah dipakai dalam bukti. Di topik berikutnya, himpunan fungsi rekursif primitif didefinisikan secara induktif dari fungsi dasar dengan dua aturan. Untuk membuktikan bahwa semua fungsi itu punya suatu sifat, misalnya dapat dihitung, cukup diperiksa tiga hal: fungsi dasar punya sifat itu, komposisi menjaga sifat itu, dan rekursi primitif menjaga sifat itu.\nAlasan keterhitungan di topik ini adalah salah satu langkah bukti semacam itu: bila $f$ dan semua $g_i$ dapat dihitung, $h$ juga. Pola ini sama dengan induksi pada himpunan yang didefinisikan secara induktif, yang sudah kita kenal dari Teori Himpunan Naif.",
+        "formula": "\\text{sifat pada fungsi dasar} \\;+\\; \\text{dijaga komposisi} \\;+\\; \\text{dijaga rekursi} \\;\\Longrightarrow\\; \\text{sifat pada semua}",
+        "formulaCaption": "Aturan yang sedikit dan seragam membuat bukti tentang semua fungsi menjadi pendek."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Catatan Sejarah",
+        "title": "Huruf yang Berbeda di Buku Lama",
+        "analogy": "Di lemari bengkel, Teh Wulan menyimpan diktat kuliah fotokopian yang sampulnya sudah lepas. Di sana fungsi pemilih tidak ditulis dengan huruf P, melainkan huruf lain. “Namanya boleh beda,” katanya, “yang penting kerjanya sama: ambil satu, teruskan.”",
+        "explanation": "Pengayaan sejarah, di luar naskah. Gagasan membangun fungsi bilangan dari fungsi dasar dengan substitusi dan rekursi sudah dipakai Kurt Gödel dalam makalahnya tahun 1931 tentang ketaklengkapan. Rumusan modern yang memakai fungsi proyeksi secara eksplisit, supaya substitusi bisa ditulis sebagai satu skema komposisi yang seragam, banyak dipopulerkan oleh Stephen Kleene. Dalam buku-buku lama, termasuk karya Kleene, fungsi proyeksi sering ditulis $U^n_i$ alih-alih $P^n_i$, dan penomoran argumennya kadang dimulai dari $1$.\nJadi bila kamu membaca sumber lain, periksa dua hal: huruf apa yang dipakai untuk proyeksi, dan apakah argumennya dihitung dari $0$ atau dari $1$. Isinya tetap sama.",
+        "formula": "P^n_i \\;(\\text{dari } 0) \\quad \\text{atau} \\quad U^n_i \\;(\\text{sering dari } 1)",
+        "formulaCaption": "Notasi berbeda antarbuku; gagasannya sama."
+      },
+      {
+        "id": "sec-drop",
+        "badge": "Pengayaan · Membuang Argumen",
+        "title": "Baris yang Lewat Tanpa Disentuh",
+        "analogy": "Abah Endang menonton dari kursi rotannya. “Jadi mesinmu bisa pura-pura tidak melihat sebagian kartu,” katanya. “Penenun juga begitu. Kartu pesanan sering menulis nama pemesan, tanggal, dan alamat. Tanganku hanya peduli pada warna dan lebar.”",
+        "explanation": "Pengayaan. Contoh $\\mathrm{succ}(P^3_2(x, y, z))$ memperlihatkan bahwa proyeksi membuat sebuah fungsi bisa mengabaikan argumen. Pola yang sama berlaku umum. Fungsi dua tempat\n$h(x, y) = \\mathrm{succ}(x)$\nadalah komposisi dari $\\mathrm{succ}$ dengan $P^2_0$, yaitu $h(x, y) = \\mathrm{succ}(P^2_0(x, y))$. Argumen $y$ diterima tetapi tidak memengaruhi hasil.\nJadi proyeksi memberi kita tiga kebebasan sekaligus: membuang argumen, menukar urutan argumen, dan menggandakan argumen. Di topik berikutnya, kebebasan membuang argumen dipakai untuk menyelipkan argumen semu supaya sebuah definisi pas dengan pola rekursi primitif yang resmi.",
+        "formula": "\\text{buang: } \\mathrm{succ}(P^2_0(x, y)), \\quad \\text{tukar: } f(P^2_1, P^2_0), \\quad \\text{gandakan: } \\mathrm{add}(P^1_0, P^1_0)",
+        "formulaCaption": "Tiga kebebasan dari satu keluarga fungsi pemilih."
+      },
+      {
+        "id": "sec-add-preview",
+        "badge": "Tautan · Kembali ke add dan mult",
+        "title": "Dua Resep Lama dengan Suku Cadang Baru",
+        "analogy": "Minggu lalu Abah mengajari Raka aturan menenun langkah berikutnya dari langkah sebelumnya. Hari ini Raka sadar bahwa kedua aturan Abah untuk menghitung helai, satu untuk menambah dan satu untuk mengali, ternyata memakai mesin-mesin yang baru saja ia pasang: Si Pilih untuk langkah awal, dan Si Pilih bersama mesin penambah untuk langkah berikutnya.",
+        "explanation": "Tautan ke topik sebelumnya dan sesudahnya. Di topik rekursi primitif kita menulis $\\mathrm{add}$ dengan pola $\\mathrm{add}(x_0, 0) = f(x_0) = x_0$ dan $\\mathrm{add}(x_0, y+1) = g(x_0, y, \\mathrm{add}(x_0, y))$, dengan $g(x_0, y, z) = \\mathrm{succ}(z)$.\nSekarang kedua fungsi pembantunya bisa ditulis dengan bahan topik ini. Fungsi awal $f(x_0) = x_0$ adalah $P^1_0(x_0)$. Fungsi langkah $g$ adalah komposisi $\\mathrm{succ}(P^3_2(x_0, y, z))$. Inilah persis langkah yang dipakai naskah di topik berikutnya untuk membuktikan bahwa $\\mathrm{add}$ rekursif primitif.\nCoba sendiri untuk $\\mathrm{mult}$, yang fungsi langkahnya $g(x_0, y, z) = \\mathrm{add}(z, x_0)$. Jawaban: $g(x_0, y, z) = \\mathrm{add}(P^3_2(x_0, y, z), P^3_0(x_0, y, z))$, komposisi dengan $k = 2$ dan $n = 3$.",
+        "formula": "\\mathrm{add}: \\; f = P^1_0, \\;\\; g = \\mathrm{succ}(P^3_2) \\qquad \\mathrm{mult}: \\; g = \\mathrm{add}(P^3_2, P^3_0)",
+        "formulaCaption": "Fungsi-fungsi pembantu dalam definisi rekursif add dan mult, ditulis dengan proyeksi dan komposisi."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Kartu dari Ceu Imas",
+        "analogy": "Sebelum pulang, Teh Wulan memberi Raka tiga kartu latihan, masing-masing berisi persamaan yang harus diubah menjadi jalur resmi. “Tulis di buku kerjamu,” katanya. “Besok kita pasang yang benar.”",
+        "explanation": "Latihan pengayaan. Tuliskan setiap fungsi sebagai komposisi resmi, dan sebutkan $k$ dan $n$ di setiap komposisi.\nPertama, $h(x, y, z) = \\mathrm{mult}(z, x)$. Jawaban: $\\mathrm{mult}(P^3_2(x, y, z), P^3_0(x, y, z))$, dengan $k = 2$ dan $n = 3$.\nKedua, $h(x, y) = \\mathrm{succ}(\\mathrm{add}(y, x))$. Jawaban: dua tingkat. Mula-mula $l(x, y) = \\mathrm{add}(P^2_1(x, y), P^2_0(x, y))$, dengan $k = 2$, $n = 2$. Lalu $h(x, y) = \\mathrm{succ}(l(x, y))$, dengan $k = 1$, $n = 2$.\nKetiga, $h(x) = \\mathrm{mult}(x, \\mathrm{succ}(x))$. Jawaban: $\\mathrm{mult}(P^1_0(x), \\mathrm{succ}(x))$, dengan $k = 2$, $n = 1$. Di sini $\\mathrm{succ}$ sudah beraritas $1$, jadi ia boleh langsung menjadi $g_1$ tanpa dibungkus.",
+        "formula": "\\mathrm{mult}(z, x) = \\mathrm{mult}(P^3_2(x, y, z), P^3_0(x, y, z))",
+        "formulaCaption": "Jawaban latihan pertama: dua pemilih, satu pengali, kartu tiga baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Suku Cadang Dasar Seluruh Bengkel",
+        "analogy": "Malam itu Raka membereskan bengkel dan menghitung apa saja yang sebenarnya dipakai. Si Pilih dalam berbagai ukuran. Mesin penambah sehelai. Aturan menyambung mesin. Dan aturan lama Abah tentang mengulang langkah dari langkah sebelumnya. Hampir semua mesin rumit di jalur Teh Wulan, kalau dibongkar, ternyata hanya tersusun dari suku cadang itu.",
+        "explanation": "Kita kini punya dua cara membuat fungsi baru dari fungsi lama: rekursi primitif dari topik sebelumnya, dan komposisi dari topik ini. Kita juga punya fungsi-fungsi kecil yang menjadi bahannya: $\\mathrm{succ}$ dan proyeksi $P^n_i$.\nDi topik berikutnya, keduanya dicatat sebagai definisi resmi, lalu ditambah satu fungsi lagi, $\\mathrm{zero}(x) = 0$. Himpunan fungsi rekursif primitif kemudian didefinisikan sebagai himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua $P^n_i$, dan tertutup terhadap komposisi dan rekursi primitif.\nDengan bekal topik ini, kamu sudah bisa membaca langkah kunci bukti bahwa $\\mathrm{add}$ rekursif primitif: fungsi langkahnya, $\\mathrm{succ}(z)$ yang dipandang sebagai fungsi tiga tempat, adalah komposisi $\\mathrm{succ}(P^3_2(x, y, z))$.",
+        "formula": "\\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\} \\;\\xrightarrow{\\;\\text{komposisi, rekursi primitif}\\;}\\; \\text{fungsi rekursif primitif}",
+        "formulaCaption": "Bahan dasar dan dua cara merakit: itulah seluruh resep fungsi rekursif primitif."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu Dua Baris untuk Tiga Lubang",
+    "subtitle": "Sebuah cerpen tentang bengkel tenun keluarga di Majalaya, seorang kakek yang masih menenun di ATBM kayu, seorang bibi yang merakit jalur robot penenun bertenaga kincir air, dan seorang anak SMK yang belajar menyambung mesin, memilih baris kartu, dan menukar urutan benang",
+    "setting": "Sebuah kampung tenun di Majalaya, Kabupaten Bandung, pada suatu hari kerja yang dingin di musim hujan: bengkel keluarga berdinding bata tanpa plester dan beratap seng, tiga ATBM kayu jati yang bunyinya trak-dug sejak subuh, gulungan benang lusi pada bum kayu, palet benang pakan berwarna di keranjang bambu, solokan irigasi di belakang bengkel dengan kincir air kayu yang menggerakkan jalur robot penenun dari bambu, jati, dan kuningan, bilah kartu pesanan dari bambu tipis yang berlubang-lubang, termos bandrek di meja kerja, dan suara kacapi suling dari radio tetangga pada sore hari",
+    "backgroundImage": "/images/komposisi-fungsi-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Di kampung itu, pagi tidak dimulai dengan azan saja, tetapi juga dengan bunyi trak-dug dari tiga alat tenun kayu di bengkel Abah Endang. Abah sudah menenun sarung sejak umurnya empat belas, di ATBM yang sama yang dulu dipakai ayahnya. Kakinya menginjak pedal, tangannya melempar torak ke kiri lalu ke kanan, dan dari sela-sela benang lusi yang membujur, kotak-kotak sarung tumbuh sesenti demi sesenti. Di belakang bengkel, air solokan mengalir deras karena semalam hujan, dan kincir kayu yang dipasang Teh Wulan dua tahun lalu berputar tanpa henti. Raka, cucu Abah yang duduk di kelas sebelas SMK jurusan tekstil, sampai di bengkel sesudah zuhur. Seragamnya masih basah di bahu. Teh Wulan sudah menunggunya di ruang sebelah, di antara mesin-mesin yang belum tersambung.",
+      "Ruang sebelah itu dulu gudang benang. Kini di sana berdiri jalur robot penenun yang dirakit Teh Wulan sesudah lulus dari politeknik tekstil di Bandung. Rangkanya bambu dan jati, persendiannya kuningan, dan tenaganya datang dari poros kincir yang menembus dinding. Setiap mesin diberi nama oleh Teh Wulan sendiri: Si Pintal, Si Celup, Si Torak, dan beberapa yang belum bernama. Pesanan mereka datang dalam bentuk bilah kartu bambu tipis yang dilubangi berbaris-baris. Banyaknya lubang di setiap baris adalah sebuah bilangan. “Hari ini kamu yang menyambung,” kata Teh Wulan sambil menyerahkan obeng. “Aku cuma memeriksa.”",
+      "Sambungan pertama mudah. Si Pintal menerima gumpalan kapas dan mengeluarkan benang. Si Torak menerima benang dan mengeluarkan kain. Raka memasang talang kayu dari mulut Si Pintal ke mulut Si Torak, lalu mundur selangkah. “Jangan bilang ini dua mesin,” kata Teh Wulan. “Dari luar, ini satu mesin baru. Masukannya kapas, keluarannya kain. Isinya saja yang dua.” Raka menulis di buku kerjanya: h(x) = f(g(x)). Mesin dalam bekerja dulu, mesin luar sesudahnya. Ia teringat pelajaran fungsi di kelas sepuluh, tentang g bundaran f, dan senang bahwa setidaknya satu hal hari ini terasa akrab.",
+      "Lalu Teh Wulan membuka penutup Si Torak, dan Raka melihat bahwa alat tenun robot itu punya dua lubang pengumpan, bukan satu. Lubang kiri untuk gelendong lusi, lubang kanan untuk gelendong pakan. Di depan setiap lubang harus dipasang satu mesin, dan kedua mesin itu harus membaca kartu yang sama. “Aturannya begini,” kata Teh Wulan, menunjuk kertas yang ditempel di dinding. “Setiap mesin yang menyuapi satu mesin yang sama membaca kartu yang sama, dengan banyak baris yang sama, dalam urutan yang sama.” Untuk mencoba, ia memasukkan kartu dua baris: baris nol berlubang dua, baris satu berlubang tiga. Mesin penjumlah di lubang kiri menggulung lima putaran. Mesin pengali di lubang kanan menggulung enam. Si Torak, yang di dalamnya juga penjumlah, menenun sebelas lintasan pakan.",
+      "“Kenapa Si Torak diam dulu?” tanya Raka, karena selama beberapa detik alat tenun itu tidak bergerak. “Ia menunggu dua gelendongnya penuh,” jawab Teh Wulan. “Ia tidak boleh mulai sebelum semua mesin di depannya selesai. Kalau satu macet, ia ikut menunggu. Tapi kalau setiap mesin di depannya pasti selesai, dan ia sendiri pasti selesai, maka seluruh jalur pasti selesai.” Raka menulis lagi: hitung semua yᵢ = gᵢ(x₀, …, xₙ₋₁) dulu, baru f(y₀, …, yₖ₋₁). Dua prosedur yang pasti berhenti, disambung dengan cara ini, menghasilkan prosedur yang pasti berhenti. Ia baru sadar bahwa yang ia tulis bukan hanya cara kerja mesin, tetapi juga alasan mengapa sambungan seperti ini aman.",
+      "Masalah pertama datang dari mesin penambah sehelai, mesin kecil yang tugasnya hanya menambah satu helai pada hitungan yang sudah ada. Di jalur Teh Wulan, mesin itu dipakai di setiap langkah tenun berulang, dan langkah itu selalu menyerahkan kartu tiga baris: lebar kotak, nomor langkah, dan banyak helai yang sudah ditenun. Mesin penambah hanya butuh baris yang ketiga. “Kenapa ia harus menerima kartu penuh?” protes Raka. “Dua baris pertama tidak ada gunanya.” Teh Wulan tersenyum seperti orang yang sudah menunggu pertanyaan itu. “Karena aturan jalur kita seragam. Kalau setiap mesin boleh menerima kartu sesukanya, tak ada yang bisa memeriksa jalur dengan cepat. Aturannya jangan diubah. Tambahkan pembantu.”",
+      "Pembantu itu adalah Si Pilih. Teh Wulan mengeluarkan sekotak lengan kuningan berjari tipis, dibuat dari bekas sisir tenun yang patah. Setiap lengan dirancang untuk kartu dengan banyak baris tertentu, dan hanya menyentuh satu baris tertentu. Lengan itu tidak menjumlah, tidak mengali, tidak menghitung apa pun. Ia hanya membaca satu baris dan meneruskan bilangannya apa adanya. “Yang ini untuk kartu tiga baris, baris dua,” kata Teh Wulan. Raka mengambil lengan yang menyentuh baris paling bawah dari kartu empat baris, dan Teh Wulan menggeleng. “Baris dua itu yang ketiga dari atas. Di bengkel ini, kartu selalu dinomori dari nol.” Raka menulis besar-besar di buku kerjanya: P³₂(x, y, z) = z. Angka atas, banyak baris. Angka bawah, baris yang dibaca, mulai dari nol.",
+      "Ia memasang Si Pilih tiga-baris-dua di depan mesin penambah sehelai. Kini, dari luar, rangkaian kecil itu menerima kartu tiga baris persis seperti mesin lain. Di dalamnya, baris nol dan baris satu lewat tanpa disentuh. Raka menulis: g(x, y, z) = succ(P³₂(x, y, z)). Mesin luarnya succ, satu lubang, jadi cukup satu mesin dalam. Mesin dalamnya P³₂, tiga baris, jadi seluruh rangkaian membaca tiga baris. Dari kursi rotan di pintu, Abah Endang menonton sambil menyeruput bandrek. “Penenun juga begitu,” katanya. “Kartu pesanan menulis nama pemesan, tanggal, alamat. Tanganku hanya membaca warna dan lebar. Bedanya, aku tidak pernah memberi nama pada mataku yang memilih itu.”",
+      "Sebelum pesanan berikutnya, Raka sudah tiga kali salah pasang, dan setiap kali Teh Wulan menemukannya hanya dengan melirik. Akhirnya ia bertanya bagaimana caranya. Teh Wulan menyuruhnya menulis empat pertanyaan di sampul dalam buku kerjanya. Mesin terakhirnya apa, dan berapa lubangnya? Apa saja yang mengisi lubang-lubang itu, dan apakah jumlahnya pas? Apakah semuanya mesin, bukan talang telanjang, dan apakah semuanya membaca kartu dengan banyak baris yang sama? Kalau ya, berapa baris yang dibaca seluruh rangkaian dari luar? “Kalau keempatnya terjawab,” kata Teh Wulan, “sambunganmu sah. Benar atau tidaknya untuk pesanan Ceu Imas, itu soal lain. Tapi setidaknya mesinnya tidak akan macet karena salah ukuran.”",
+      "Pesanan berikutnya untuk sarung kotak simetris. Aturan Abah: lebar kotak di satu sisi harus sama dengan lebar di sisi cerminnya, jadi jumlah helai seluruhnya dua kali lebar kotak. Mesin penjumlah punya dua lubang, padahal kartu pesanan untuk sarung ini hanya satu baris. Raka nyaris memasang talang yang bercabang dari kartu langsung ke kedua lubang, tetapi ia ingat aturan dinding: setiap lubang diisi mesin, bukan talang telanjang. Maka ia memasang dua Si Pilih satu-baris-nol, satu di depan setiap lubang. Keduanya membaca baris yang sama dan menyerahkan bilangan yang sama. Di buku kerja ia menulis: h(x₀) = add(P¹₀(x₀), P¹₀(x₀)). “Si Pilih satu baris itu sebenarnya tidak memilih apa-apa,” katanya heran. “Ia cuma meneruskan.” “Namanya fungsi identitas,” jawab Teh Wulan. “Tapi ia tetap mesin, jadi ia boleh dipasang.”",
+      "Menjelang asar, Ceu Imas datang dengan motor bebeknya, membawa setumpuk kartu pesanan untuk pasar. Ceu Imas sudah dua puluh tahun berdagang sarung, dan ia selalu menulis pesanan dengan urutan yang sama: warna lusi di baris nol, warna pakan di baris satu. Masalahnya, Si Celup dirancang Teh Wulan untuk menerima warna pakan lebih dulu. Raka sudah memegang kunci pas, siap membongkar lubang pengumpan Si Celup. Teh Wulan menahan tangannya. Ia mengambil dua Si Pilih dua-baris, memasang yang membaca baris satu di lubang kiri dan yang membaca baris nol di lubang kanan, sehingga kedua lengan kuningan itu bersilang di depan mesin. “Tidak ada yang dibongkar,” katanya. Raka menulis: h(x₀, x₁) = f(P²₁(x₀, x₁), P²₀(x₀, x₁)). Ceu Imas, yang tidak mengerti satu pun simbol di buku itu, tertawa melihat dua lengan kuningan yang berpelukan.",
+      "Kartu terakhir Ceu Imas yang paling rumit. Sarung kotak ganda: kotak besar berlapis kotak kecil di dalamnya. Kartunya dua baris, x dan y. Si Torak untuk pesanan ini punya tiga lubang. Lubang kiri harus menerima x, lubang kanan harus menerima y, dan lubang tengah harus menerima gelendong dari Si Celup. Si Celup sendiri punya tiga lubang dan butuh x, sekali lagi x, lalu y. Raka menulis apa yang diminta: h(x, y) = f(x, g(x, x, y), y). Lalu ia memandanginya lama. Lubang kiri dan kanan Si Torak diisi bilangan dari kartu, bukan mesin. Lubang tengah diisi mesin tiga lubang, padahal kartunya hanya dua baris. Aturan dinding dilanggar di tiga tempat sekaligus.",
+      "Teh Wulan mengambil kapur dan menggambar di papan bengkel. “Mulai dari dalam,” katanya. Di depan Si Celup ia menggambar tiga Si Pilih untuk kartu dua baris: baris nol, baris nol lagi, dan baris satu. “Rangkaian ini, dari luar, membaca kartu dua baris. Sebut saja l.” Lalu di depan Si Torak ia menggambar Si Pilih dua-baris-nol di lubang kiri, rangkaian l di lubang tengah, dan Si Pilih dua-baris-satu di lubang kanan. Semua yang menyuapi Si Torak kini membaca kartu dua baris. Raka menyalinnya: l(x, y) = g(P²₀(x, y), P²₀(x, y), P²₁(x, y)), lalu h(x, y) = f(P²₀(x, y), l(x, y), P²₁(x, y)). “Jalur di dalam jalur,” gumamnya. “Mesin yang dibuat dari sambungan boleh disambung lagi,” kata Teh Wulan. “Itu saja rahasianya.”",
+      "Percobaan pertama gagal. Kain keluar, tetapi Abah, yang merabanya dengan ibu jari, langsung menggeleng: kotak kecilnya terlalu lebar. Raka memeriksa dengan empat pertanyaan di sampul bukunya, dan semuanya terjawab: tiga lubang, tiga pengisi, semuanya mesin, semuanya membaca kartu dua baris. Sambungannya sah. Lalu ia melihat lebih dekat ke depan Si Celup dan menemukan kesalahannya. Lengan pertama di depan Si Celup ternyata membaca baris satu, bukan baris nol. Untuk kartu dua dan tiga, Si Celup menerima tiga, dua, tiga, bukan dua, dua, tiga, dan menggulung sembilan putaran, bukan tujuh. “Sah, tapi bukan pesanan Ceu Imas,” kata Teh Wulan. “Urutan lengan itu bagian dari resepnya.” Raka menukar lengan itu, dan wajahnya panas sampai ke telinga.",
+      "Mereka menyalakan jalur itu ketika matahari sudah condong ke pegunungan di selatan. Kincir di solokan berderit, poros di dinding berputar, dan lengan-lengan Si Pilih bergerak serentak seperti jari pemain kacapi. Untuk kartu percobaan dua dan tiga, rangkaian l menggulung tujuh putaran, dan Si Torak menenun dua belas lintasan. Raka memeriksa dengan pensil: l(2, 3) = g(2, 2, 3), dan untuk Si Celup yang mengalikan dua masukan pertama lalu menambah yang ketiga, itu 2 · 2 + 3 = 7. Si Torak menjumlahkan tiga masukannya, 2 + 7 + 3 = 12. Cahaya sore masuk dari jendela dan jatuh pada benang-benang yang terentang dari mesin ke mesin, dan sebentar saja benang-benang itu tampak seperti garis emas yang menghubungkan kartu bambu di satu ujung dengan kain di ujung lain.",
+      "Abah Endang berdiri dari kursi rotannya dan mendekat. Ia meraba kain yang baru keluar, memeriksa kotaknya dengan ibu jari seperti biasa. “Rapi,” katanya, dan bagi Raka itu pujian terbesar hari itu. Lalu Abah memandangi jalur dari ujung ke ujung. “Waktu Abah muda, semua ini dikerjakan satu orang. Mata yang memilih, kepala yang menukar, tangan yang menenun. Kalian hanya memisahkannya jadi bagian-bagian kecil, dan memberi nama setiap bagian.” Ia menepuk bahu cucunya. “Itu bukan hal kecil, Raka. Kalau setiap bagian punya nama, orang lain bisa memeriksa pekerjaanmu tanpa harus menjadi kamu.”",
+      "Malam itu, sesudah bengkel dikunci dan kincir dihentikan, Raka duduk di teras dengan buku kerjanya. Ia menghitung suku cadang yang sebenarnya dipakai sepanjang hari: Si Pilih dalam berbagai ukuran, mesin penambah sehelai, dan aturan menyambung mesin. Ditambah aturan lama Abah tentang menenun langkah berikutnya dari langkah sebelumnya, yang dipelajarinya minggu lalu. Hampir semua mesin rumit di jalur Teh Wulan, kalau dibongkar, ternyata hanya tersusun dari suku cadang itu. Besok, kata Teh Wulan, mereka akan menambahkan satu mesin lagi yang paling bodoh di dunia: mesin yang apa pun masukannya selalu mengeluarkan nol. Raka menutup bukunya. Dari radio tetangga terdengar kacapi suling, dan dari kejauhan, sesekali, bunyi trak-dug ATBM seseorang yang masih lembur."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/komposisi-fungsi-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Abah Endang di ATBM kayu warisan ayahnya, melempar torak di antara benang lusi, sementara di ruang sebelah Raka dan Teh Wulan menunggu Si Torak mengisi dua gelendongnya.",
+        "quote": "Ia tidak boleh mulai sebelum semua mesin di depannya selesai."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/komposisi-fungsi-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Dua lengan pemilih kuningan bersilang di depan Si Celup, dan Ceu Imas tertawa di ambang pintu dengan setumpuk bilah kartu pesanan di tangannya.",
+        "quote": "Tidak ada yang dibongkar. Urutannya cukup ditukar oleh dua pemilih."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Si Pintal yang menyuapi Si Torak lewat satu talang kayu",
+        "texConcept": "Komposisi dua fungsi satu tempat",
+        "formula": "h(x) = f(g(x))",
+        "explanation": "Hasil $g$ menjadi masukan $f$; dari luar, keduanya satu fungsi baru."
+      },
+      {
+        "storyElement": "Si Torak dengan dua lubang pengumpan, disuapi dua mesin",
+        "texConcept": "Fungsi luar $f$ beraritas $k$",
+        "formula": "f(y_0, \\dots, y_{k-1})",
+        "explanation": "Banyaknya lubang pengumpan menentukan banyaknya fungsi dalam $g_0, \\dots, g_{k-1}$."
+      },
+      {
+        "storyElement": "Kartu pesanan bambu yang sama dibaca oleh setiap mesin di depan Si Torak",
+        "texConcept": "Semua $g_i$ beraritas $n$ dan membaca masukan yang sama",
+        "formula": "g_i(x_0, \\dots, x_{n-1})",
+        "explanation": "Definisi komposisi membagikan daftar masukan yang sama kepada semua fungsi dalam."
+      },
+      {
+        "storyElement": "Kartu percobaan dua dan tiga: gelendong lima dan enam, kain sebelas lintasan",
+        "texConcept": "Contoh berangka (pengayaan)",
+        "formula": "\\mathrm{add}(\\mathrm{add}(2, 3), \\mathrm{mult}(2, 3)) = 11",
+        "explanation": "Komposisi dengan $f = \\mathrm{add}$, $g_0 = \\mathrm{add}$, $g_1 = \\mathrm{mult}$, $k = n = 2$."
+      },
+      {
+        "storyElement": "Si Torak diam sampai semua gelendongnya penuh",
+        "texConcept": "Komposisi fungsi terhitung menghasilkan fungsi terhitung",
+        "formula": "y_i = g_i(\\vec x), \\; h(\\vec x) = f(y_0, \\dots, y_{k-1})",
+        "explanation": "Hitung semua $y_i$ dulu, lalu $f$; bila setiap langkah pasti selesai, seluruhnya pasti selesai."
+      },
+      {
+        "storyElement": "Mesin penambah sehelai yang hanya butuh baris ketiga dari kartu tiga baris",
+        "texConcept": "Fungsi langkah dalam definisi rekursif $\\mathrm{add}$",
+        "formula": "g(x, y, z) = \\mathrm{succ}(z)",
+        "explanation": "Tiga argumen masuk, hanya satu yang dipakai; pola komposisi tampak terlalu kaku."
+      },
+      {
+        "storyElement": "Aturan di dinding bengkel: setiap mesin penyuap membaca kartu dengan banyak baris yang sama",
+        "texConcept": "Syarat aritas yang sama",
+        "formula": "\\text{aritas}(g_0) = \\dots = \\text{aritas}(g_{k-1}) = n",
+        "explanation": "Syarat yang menyederhanakan definisi, dan yang tampaknya mengekang sebelum ada proyeksi."
+      },
+      {
+        "storyElement": "Si Pilih, lengan kuningan yang membaca satu baris dan meneruskannya apa adanya",
+        "texConcept": "Fungsi proyeksi",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i",
+        "explanation": "Fungsi $n$ tempat yang mengembalikan argumen ke-$i$ dan tidak menghitung apa pun."
+      },
+      {
+        "storyElement": "Baris dua adalah baris ketiga dari atas, karena kartu dinomori dari nol",
+        "texConcept": "Indeks proyeksi dimulai dari $0$",
+        "formula": "P^3_2(x, y, z) = z",
+        "explanation": "Angka atas menyebut aritas, angka bawah menyebut argumen yang dipilih, dengan $i < n$."
+      },
+      {
+        "storyElement": "Si Pilih tiga-baris-dua di depan mesin penambah sehelai",
+        "texConcept": "Komposisi $\\mathrm{succ}$ dengan $P^3_2$",
+        "formula": "g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))",
+        "explanation": "$k = 1$ karena $\\mathrm{succ}$ beraritas $1$; $n = 3$ karena $P^3_2$ beraritas $3$."
+      },
+      {
+        "storyElement": "Empat pertanyaan di sampul dalam buku kerja Raka",
+        "texConcept": "Memeriksa bentuk komposisi (pengayaan)",
+        "formula": "(f, k), \\; (g_0, \\dots, g_{k-1}), \\; \\text{aritas}(g_i) = n",
+        "explanation": "Fungsi luar, banyaknya fungsi dalam, dan aritas yang sama menentukan apakah sebuah bentuk berbentuk komposisi."
+      },
+      {
+        "storyElement": "Dua Si Pilih satu-baris-nol di depan penjumlah untuk kotak simetris",
+        "texConcept": "Menggandakan argumen dengan fungsi identitas",
+        "formula": "h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))",
+        "explanation": "$k = 2$, $n = 1$; kedua fungsi dalam adalah $P^1_0$, fungsi identitas."
+      },
+      {
+        "storyElement": "Kartu Ceu Imas yang urutannya terbalik dan dua lengan pemilih yang bersilang",
+        "texConcept": "Menukar urutan argumen",
+        "formula": "h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))",
+        "explanation": "$k = n = 2$; peran $g_0$ dan $g_1$ dimainkan oleh $P^2_1$ dan $P^2_0$."
+      },
+      {
+        "storyElement": "Pesanan sarung kotak ganda: Si Torak tiga lubang, Si Celup butuh x, x, y",
+        "texConcept": "Fungsi dengan argumen campur aduk",
+        "formula": "h(x, y) = f(x, g(x, x, y), y)",
+        "explanation": "Sekilas bukan komposisi: ada variabel telanjang dan fungsi dalam beraritas $3$."
+      },
+      {
+        "storyElement": "Rangkaian l: tiga Si Pilih di depan Si Celup",
+        "texConcept": "Komposisi dalam",
+        "formula": "l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))",
+        "explanation": "$l$ adalah komposisi dari $g$ dengan $P^2_0$, $P^2_0$, dan $P^2_1$."
+      },
+      {
+        "storyElement": "Jalur di dalam jalur: Si Pilih, rangkaian l, Si Pilih di depan Si Torak",
+        "texConcept": "Komposisi luar",
+        "formula": "h(x, y) = f(P^2_0(x, y), l(x, y), P^2_1(x, y))",
+        "explanation": "$h$ adalah komposisi dari $f$ dengan $P^2_0$, $l$, dan $P^2_1$; semua beraritas $2$."
+      },
+      {
+        "storyElement": "Lengan yang salah baris: sambungan sah, tetapi kotak kecilnya terlalu lebar",
+        "texConcept": "Urutan fungsi dalam menentukan fungsinya",
+        "formula": "g(P^2_1, P^2_0, P^2_1)(2, 3) = g(3, 2, 3) \\neq g(2, 2, 3)",
+        "explanation": "Komposisi yang sah belum tentu fungsi yang dimaksud; $g_i$ mengisi tempat ke-$i$ dari $f$."
+      },
+      {
+        "storyElement": "Abah membaca warna dan lebar saja dari kartu yang berisi nama dan alamat",
+        "texConcept": "Membuang argumen (pengayaan)",
+        "formula": "h(x, y) = \\mathrm{succ}(P^2_0(x, y))",
+        "explanation": "Proyeksi membuat argumen yang tidak dipakai tetap diterima tanpa memengaruhi hasil."
+      },
+      {
+        "storyElement": "Suku cadang yang dihitung Raka di teras, dan mesin nol yang dijanjikan untuk besok",
+        "texConcept": "Bahan fungsi rekursif primitif",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i",
+        "explanation": "Di topik berikutnya, fungsi dasar ini ditutup terhadap komposisi dan rekursi primitif."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mak Manyar dan Tiga Penolong",
+    "subtitle": "Dongeng ceria tentang burung manyar yang menganyam sarang dari bahan bawaan teman-temannya, seekor pipit kecil yang hanya mau mengambil satu bahan, dan kakek raja udang yang mengajari cara memilih, menukar, dan memakai bahan yang sama dua kali",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Penganyam di Pohon Kelapa",
+        "text": "Di tepi sawah dekat bengkel tenun, di pelepah pohon kelapa, tinggal Mak Manyar. Mak Manyar pandai menganyam sarang, bulat seperti labu, rapi seperti sarung. Tapi Mak Manyar tidak bisa mencari bahan sendiri. Ia punya dua tangan penolong: Bondol si pembawa jerami, dan Pipit si pembawa rumput. “Bawakan aku satu helai masing-masing,” kata Mak Manyar, “nanti kuanyam jadi satu.”",
+        "image": "/images/komposisi-fungsi-rekursif/fabel-1.webp",
+        "parentTip": "Mak Manyar seperti fungsi yang butuh dua masukan. Bondol dan Pipit seperti dua fungsi yang hasilnya diberikan kepada Mak Manyar. Inilah komposisi: hasil beberapa penolong menjadi bahan bagi satu penganyam."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tumpukan yang Sama",
+        "text": "Setiap pagi, Kakek Raja Udang menaruh satu tumpukan bahan di bawah pohon: daun, jerami, dan ilalang, selalu berurutan. Bondol dan Pipit melihat tumpukan yang sama. Bondol mengambil sedikit dari semuanya dan memilinnya jadi satu helai. Pipit juga melihat semuanya. “Aturan kita,” kata Kakek Raja Udang, “semua penolong melihat tumpukan yang sama, urutannya sama.”",
+        "image": "/images/komposisi-fungsi-rekursif/fabel-2.webp",
+        "parentTip": "Semua penolong menerima masukan yang sama, dalam urutan yang sama. Dalam matematika, semua fungsi dalam pada sebuah komposisi menerima daftar argumen yang sama. Ajak anak menyebut urutan tumpukan: pertama daun, kedua jerami, ketiga ilalang."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pipit Hanya Mau Ilalang",
+        "text": "Pipit kecil cemberut. “Aku tidak butuh daun dan jerami. Aku cuma mau ilalang, yang paling belakang!” Kakek Raja Udang tertawa. “Boleh. Lihat saja tumpukannya seperti teman-temanmu, lalu ambil yang ketiga saja. Yang lain biarkan.” Pipit melompat ke tumpukan, melewati daun, melewati jerami, dan mematuk sehelai ilalang. “Aku si pemilih!” cicitnya bangga.",
+        "image": "/images/komposisi-fungsi-rekursif/fabel-3.webp",
+        "parentTip": "Pipit melihat tiga bahan tetapi hanya mengambil yang ketiga. Inilah fungsi proyeksi: fungsi yang menerima beberapa masukan dan mengembalikan satu di antaranya apa adanya. Tanyakan kepada anak: kalau Pipit mau yang pertama, apa yang ia ambil?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Ditukar dan Digandakan",
+        "text": "Esoknya Mak Manyar berkata, “Hari ini aku mau ilalang dulu, baru jerami.” Bondol dan Pipit bertukar tugas: Bondol mengambil ilalang, Pipit mengambil jerami. Lalu Mak Manyar meminta, “Sekarang aku butuh dua helai yang sama, kiri dan kanan.” Bondol dan Pipit sama-sama mengambil daun. Tumpukannya tidak berubah. Yang berubah hanya apa yang dipilih setiap penolong.",
+        "image": "/images/komposisi-fungsi-rekursif/fabel-4.webp",
+        "parentTip": "Dengan memilih, para penolong bisa menukar urutan bahan atau memakai bahan yang sama dua kali, tanpa mengubah tumpukannya. Dalam matematika, proyeksi dipakai untuk menukar urutan argumen dan untuk memakai satu argumen dua kali."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Sarang yang Rapi",
+        "text": "Helai demi helai, Mak Manyar menganyam. Bondol memilin, Pipit memilih, dan Mak Manyar menyatukan. Sore harinya, sarang bulat tergantung di pelepah kelapa, berayun pelan ditiup angin sawah. Di bawahnya, Kakek Raja Udang mengangguk. “Satu penganyam, banyak penolong, satu tumpukan,” katanya. “Dan sedikit memilih, supaya semuanya pas.”",
+        "image": "/images/komposisi-fungsi-rekursif/fabel-5.webp",
+        "parentTip": "Sarang jadi karena hasil para penolong disambung ke penganyam. Ajak anak mengingat: siapa yang melihat semua bahan, siapa yang hanya memilih satu, dan siapa yang menyatukan semuanya."
+      }
+    ],
+    "moral": "Pekerjaan besar bisa jadi dari banyak penolong kecil yang hasilnya disatukan. Kalau semua melihat tumpukan yang sama, cukup sedikit memilih, menukar, atau mengambil dua kali, dan semua bahan akan pas di tempatnya."
+  },
+  "poem": {
+    "title": "Paparikan Benang Majalaya",
+    "subtitle": "Sepuluh bait sisindiran tentang mesin yang disambung, kartu yang dibaca bersama, lengan pemilih yang tidak menghitung, dan jalur di dalam jalur, dari bengkel tenun di Majalaya",
+    "image": "/images/komposisi-fungsi-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Benang lusi digulung di bum,",
+          "Torak dilempar ke kiri kanan;",
+          "Mesin pertama bekerja dahulu,",
+          "Hasilnya jadi bahan kawan."
+        ]
+      },
+      {
+        "lines": [
+          "Kincir berputar di tepi solokan,",
+          "Airnya deras sehabis hujan;",
+          "Banyak mesin satu kartu bacaan,",
+          "Satu kain di ujung jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Sarung kotak dibawa ke pasar,",
+          "Dijual Ceu Imas sebelum senja;",
+          "Berapa lubang di mesin dasar,",
+          "Sebanyak itu mesin pembawa."
+        ]
+      },
+      {
+        "lines": [
+          "Bandrek hangat di dalam termos,",
+          "Diminum Abah di kursi rotan;",
+          "Gelendong penuh baru diteruskan,",
+          "Yang pasti selesai tetap selesai."
+        ]
+      },
+      {
+        "lines": [
+          "Surabi oncom di atas tungku,",
+          "Asapnya naik ke atap seng;",
+          "Tiga baris datang padaku,",
+          "Hanya satu yang kubaca terang."
+        ]
+      },
+      {
+        "lines": [
+          "Sisir tenun patah sebilah,",
+          "Dibuat lengan berjari kuningan;",
+          "Ia memilih, tidak menjumlah,",
+          "Diteruskan tanpa perubahan."
+        ]
+      },
+      {
+        "lines": [
+          "Palet pakan merah dan biru,",
+          "Disusun rapi di keranjang bambu;",
+          "Satu baris dibaca dua lengan,",
+          "Yang sama datang dua kali padamu."
+        ]
+      },
+      {
+        "lines": [
+          "Kacapi dipetik suling ditiup,",
+          "Lagu Sunda dari radio tetangga;",
+          "Lengan bersilang urutan bertukar,",
+          "Tak ada mesin yang dibongkar juga."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak besar kotak kecil,",
+          "Berlapis dalam satu sarung;",
+          "Jalur kecil di dalam jalur,",
+          "Sambungan boleh disambung ulang."
+        ]
+      },
+      {
+        "lines": [
+          "Malam tiba kincir berhenti,",
+          "Bengkel dikunci lampu dipadamkan;",
+          "Pilih, tambah, dan sambung tadi,",
+          "Suku cadang segala rakitan."
+        ]
+      }
+    ],
+    "literaryNote": "Sisindiran adalah bentuk puisi lisan Sunda yang mirip pantun: ada bagian cangkang (sampiran) dan bagian eusi (isi). Salah satu ragamnya, paparikan, mengandalkan kemiripan bunyi antara cangkang dan eusi. Bait-bait di sini ditulis dalam bahasa Indonesia dengan semangat paparikan, berpola kira-kira a-b-a-b, walau sebagian rimanya longgar seperti sisindiran yang dinyanyikan sehari-hari. Dua baris cangkang diambil dari kehidupan bengkel tenun Majalaya: bum benang lusi, torak, kincir di solokan, sarung kotak di pasar, bandrek dalam termos, surabi oncom, sisir tenun yang patah, palet benang pakan, dan kacapi suling dari radio tetangga. Dua baris eusi membawa satu gagasan, berturut-turut: komposisi $h(x) = f(g(x))$; semua $g_i$ membaca masukan yang sama; banyaknya fungsi dalam sama dengan aritas $f$; komposisi fungsi terhitung tetap terhitung; fungsi yang hanya memakai satu dari tiga argumen; fungsi proyeksi $P^n_i$ yang tidak menghitung; menggandakan argumen dengan $P^1_0$; menukar urutan dengan $P^2_1$ dan $P^2_0$; komposisi dua tingkat; dan bahan dasar fungsi rekursif primitif."
+  },
+  "verse": {
+    "surahTitle": "Benang yang Disambung",
+    "subtitle": "Sembilan ayat alegoris tentang mesin yang bekerja berurutan, kartu yang dibaca bersama, lengan yang hanya memilih, dan pekerjaan besar yang tersusun dari bagian-bagian kecil yang diberi nama",
+    "invocation": "Dengan ketekunan penenun yang melempar torak ribuan kali sehari, dan kesabaran orang yang merakit mesin dan memberi nama pada setiap bagian kecil, supaya orang lain bisa memeriksa tanpa harus menjadi dirinya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah benang yang keluar dari satu mesin dan masuk ke mesin berikutnya. Dua pekerjaan menjadi satu, dan yang dalam selesai lebih dahulu.",
+        "gloss": "Komposisi dua fungsi satu tempat: $h(x) = f(g(x))$. Hitung $g(x)$ dulu, lalu $f$."
+      },
+      {
+        "number": 2,
+        "text": "Bila penenun meminta banyak gelendong, hadirkanlah sebanyak itu penolong, dan berikan kepada masing-masing kartu yang sama.",
+        "gloss": "Bila $f$ beraritas $k$, dibutuhkan $k$ fungsi $g_0, \\dots, g_{k-1}$, semuanya beraritas $n$ dan membaca $x_0, \\dots, x_{n-1}$."
+      },
+      {
+        "number": 3,
+        "text": "Jangan mulai menenun sebelum semua gelendong penuh. Barang siapa menunggu dengan sabar, kainnya pasti jadi bila para penolongnya pasti selesai.",
+        "gloss": "Bila $f$ dan semua $g_i$ dapat dihitung, $h$ dapat dihitung: hitung semua $y_i = g_i(\\vec x)$, lalu $f(y_0, \\dots, y_{k-1})$."
+      },
+      {
+        "number": 4,
+        "text": "Ada mesin yang menerima tiga baris dan hanya memakai satu. Aturan tidak dilonggarkan karenanya, tetapi seorang pemilih ditempatkan di depannya.",
+        "gloss": "$g(x, y, z) = \\mathrm{succ}(z)$ ditulis sebagai $\\mathrm{succ}(P^3_2(x, y, z))$, komposisi dengan $k = 1$, $n = 3$."
+      },
+      {
+        "number": 5,
+        "text": "Pemilih itu tidak menambah dan tidak mengurangi. Ia membaca satu baris dan meneruskannya seperti adanya, dan karena kesederhanaannya ia berguna di mana-mana.",
+        "gloss": "Fungsi proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$, dengan indeks dihitung dari $0$."
+      },
+      {
+        "number": 6,
+        "text": "Satu baris boleh dibaca dua kali oleh dua pemilih, dan penenun menerima yang sama di kiri dan di kanan.",
+        "gloss": "$\\mathrm{add}(x, x) = \\mathrm{add}(P^1_0(x), P^1_0(x))$: menggandakan argumen dengan fungsi identitas $P^1_0$."
+      },
+      {
+        "number": 7,
+        "text": "Bila kartu datang dengan urutan terbalik, jangan bongkar mesinnya. Silangkanlah dua pemilih, dan urutannya kembali lurus.",
+        "gloss": "$f(x_1, x_0) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$: menukar urutan argumen dengan dua proyeksi."
+      },
+      {
+        "number": 8,
+        "text": "Yang telah disambung boleh disambung lagi. Jalur kecil menjadi satu mesin di dalam jalur yang lebih besar.",
+        "gloss": "$h(x, y) = f(x, g(x, x, y), y)$ adalah komposisi $f$ dengan $P^2_0$, $l$, $P^2_1$, dengan $l$ komposisi $g$ dengan $P^2_0$, $P^2_0$, $P^2_1$."
+      },
+      {
+        "number": 9,
+        "text": "Dahulu satu orang mengerjakan semuanya: mata yang memilih, kepala yang menukar, tangan yang menenun. Berilah nama pada setiap bagian, supaya pekerjaan itu dapat diperiksa oleh siapa saja.",
+        "gloss": "Komposisi dan proyeksi memecah perhitungan menjadi langkah-langkah bernama, bahan dasar definisi fungsi rekursif primitif di topik berikutnya."
+      }
+    ],
+    "closingReflection": "Banyak pekerjaan yang tampak rumit ternyata hanya sambungan dari pekerjaan sederhana: memilih, menambah satu, dan meneruskan. Kemampuan memecah sebuah perhitungan menjadi bagian-bagian kecil yang diberi nama bukan sekadar kerapian. Ia membuat pekerjaan bisa diperiksa, diajarkan, dan diwariskan, seperti seorang penenun tua yang melihat cucunya menamai gerakan tangannya sendiri."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Menyambung Fungsi yang Tidak Pas?",
+    "setting": "Di bengkel tenun keluarga di Majalaya menjelang magrib, ketika kincir di solokan masih berputar pelan, jalur robot penenun bambu dan kuningan berhenti dengan kain setengah jadi di ujungnya, dan sekotak lengan pemilih kuningan terbuka di meja kerja di samping termos bandrek",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila $g$ mengubah kapas menjadi benang dan $f$ mengubah benang menjadi kain, fungsi apakah yang kita peroleh bila keluaran $g$ kita jadikan masukan $f$?",
+        "choices": [
+          {
+            "label": "Fungsi $h(x) = f(g(x))$: kerjakan $g$ dulu, lalu $f$.",
+            "nextId": "t2",
+            "insight": "Tepat. Fungsi $h$ itu didefinisikan dengan komposisi dari $f$ dan $g$. Walaupun $f$ ditulis lebih dulu, $g$ yang bekerja lebih dulu."
+          },
+          {
+            "label": "Fungsi $h(x) = g(f(x))$, karena $g$ bekerja lebih dulu.",
+            "nextId": "t2",
+            "insight": "Urutan kerjanya benar, tetapi tulisannya terbalik. Bila $g$ bekerja dulu, hasilnya dimasukkan ke $f$, jadi kita menulis $f(g(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lihatlah Si Torak di ujung jalur: ia punya beberapa lubang pengumpan, dan di depan setiap lubang berdiri satu mesin. Sekarang alat tenun $f$ menerima $k$ gelendong sekaligus, dan di depannya ada $k$ mesin $g_0, \\dots, g_{k-1}$. Menurut naskah, apa yang dibaca setiap $g_i$?",
+        "choices": [
+          {
+            "label": "Semua masukan yang sama, $x_0, \\dots, x_{n-1}$: setiap $g_i$ beraritas $n$.",
+            "nextId": "t3",
+            "insight": "Benar. Definisinya $h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))$. Semua fungsi dalam membaca daftar yang sama."
+          },
+          {
+            "label": "Setiap $g_i$ membaca satu masukan saja, yaitu $x_i$.",
+            "nextId": "t3",
+            "insight": "Itu cara lain yang bisa dibayangkan, tetapi bukan definisi naskah. Dalam definisi resmi, setiap $g_i$ membaca semua $x_0, \\dots, x_{n-1}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Di bengkel, banyaknya lubang Si Torak menentukan banyaknya mesin, sedangkan banyaknya baris kartu menentukan apa yang dibaca setiap mesin. Berapakah aritas $h$, fungsi yang dihasilkan komposisi itu: $k$ atau $n$?",
+        "choices": [
+          {
+            "label": "$n$, karena $h$ menerima masukan yang sama dengan setiap $g_i$.",
+            "nextId": "t4",
+            "insight": "Tepat. $h$ beraritas $n$. Bilangan $k$ hanya menentukan berapa banyak fungsi dalam yang dibutuhkan."
+          },
+          {
+            "label": "$k$, karena $f$ yang menghasilkan nilai akhir.",
+            "nextId": "t4",
+            "insight": "$f$ memang menghasilkan nilai akhir, tetapi $f$ tidak pernah melihat masukan $h$ secara langsung. Dari luar, $h$ menerima $x_0, \\dots, x_{n-1}$, jadi aritasnya $n$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Si Torak di bengkel tidak bergerak sebelum semua gelendongnya penuh. Naskah memakai pengamatan serupa untuk menjawab soal keterhitungan. Bila $f$ dan semua $g_i$ dapat dihitung, bagaimana kita menghitung $h(x_0, \\dots, x_{n-1})$?",
+        "choices": [
+          {
+            "label": "Hitung dulu $y_i = g_i(x_0, \\dots, x_{n-1})$ untuk setiap $i$, lalu hitung $f(y_0, \\dots, y_{k-1})$.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah alasan naskah bahwa $h$ dapat dihitung. Karena ada $k$ fungsi dalam, langkah pertama terdiri dari $k$ perhitungan yang semuanya selesai."
+          },
+          {
+            "label": "Hitung $f$ dulu, lalu umpankan hasilnya ke setiap $g_i$.",
+            "nextId": "t5",
+            "insight": "Urutannya terbalik. $f$ membutuhkan nilai-nilai $y_i$ sebagai masukan, jadi semua $g_i$ harus dihitung lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang kita menguji apakah pola komposisi cukup luwes. Ingat topik sebelumnya. Dalam definisi rekursif $\\mathrm{add}$ kita memakai $g(x, y, z) = \\mathrm{succ}(z)$. Bisakah kita langsung berkata bahwa $g$ adalah komposisi dari $\\mathrm{succ}$ dengan dirinya sendiri?",
+        "choices": [
+          {
+            "label": "Tidak. $\\mathrm{succ}$ beraritas 1, padahal fungsi dalam harus beraritas 3.",
+            "nextId": "t6",
+            "insight": "Tepat. Fungsi luarnya $\\mathrm{succ}$, jadi $k = 1$; tetapi kita butuh satu fungsi dalam beraritas $3$ yang menyerahkan $z$. Di sinilah pola komposisi tampak terlalu kaku."
+          },
+          {
+            "label": "Ya, karena $g$ dan $\\mathrm{succ}$ sama-sama menambah satu.",
+            "nextId": "t6",
+            "insight": "Nilainya memang sama untuk $z$, tetapi $g$ dan $\\mathrm{succ}$ bukan fungsi yang sama: yang satu beraritas $3$, yang lain beraritas $1$. Kita perlu sesuatu yang memilih $z$ dari tiga argumen."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Untuk menolong, Teh Wulan memasang lengan pemilih yang tidak menghitung apa pun. Naskah lalu memperkenalkan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$. Berapakah $P^3_2(4, 7, 9)$?",
+        "choices": [
+          {
+            "label": "$9$, karena argumen dihitung mulai dari $0$.",
+            "nextId": "t7",
+            "insight": "Benar. $P^3_2$ adalah fungsi tiga tempat yang mengambil argumen bernomor $2$, yaitu yang ketiga."
+          },
+          {
+            "label": "$7$, karena angka bawahnya 2, jadi argumen kedua.",
+            "nextId": "t7",
+            "insight": "Argumen diberi nomor mulai dari $0$: $x_0 = 4$, $x_1 = 7$, $x_2 = 9$. Jadi $P^3_2(4, 7, 9) = 9$; yang menghasilkan $7$ adalah $P^3_1$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, bagaimana menulis $g(x, y, z) = \\mathrm{succ}(z)$ sebagai komposisi?",
+        "choices": [
+          {
+            "label": "$g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))$, dengan $k = 1$ dan $n = 3$.",
+            "nextId": "t8",
+            "insight": "Tepat. Peran $f$ dimainkan oleh $\\mathrm{succ}$, dan satu-satunya fungsi dalam, $g_0$, adalah $P^3_2$."
+          },
+          {
+            "label": "$g(x, y, z) = P^3_2(\\mathrm{succ}(x), \\mathrm{succ}(y), \\mathrm{succ}(z))$.",
+            "nextId": "t8",
+            "insight": "Nilainya kebetulan sama, tetapi bentuk ini memasukkan $\\mathrm{succ}$ beraritas $1$ sebagai fungsi dalam bagi masukan tiga tempat, dan itu belum sah. Bentuk naskah: $\\mathrm{succ}(P^3_2(x, y, z))$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Proyeksi tidak hanya membuang argumen. Bagaimana dengan $h(x) = \\mathrm{add}(x, x)$, yang memakai satu argumen dua kali?",
+        "choices": [
+          {
+            "label": "$h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$, dengan $k = 2$ dan $n = 1$.",
+            "nextId": "t9",
+            "insight": "Benar. Kedua fungsi dalam adalah $P^1_0$, fungsi proyeksi satu tempat alias fungsi identitas."
+          },
+          {
+            "label": "Tidak bisa, karena komposisi melarang argumen dipakai dua kali.",
+            "nextId": "t9",
+            "insight": "Komposisi tidak melarangnya. Fungsi dalam yang sama boleh muncul di lebih dari satu tempat. Cukup pasang $P^1_0$ di kedua tempat $\\mathrm{add}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kartu Ceu Imas menulis warna lusi dulu, baru warna pakan, sedangkan mesin pencelup meminta urutan sebaliknya. Bila $f(y_0, y_1)$ sudah tersedia, bagaimana mendefinisikan $h(x_0, x_1) = f(x_1, x_0)$?",
+        "choices": [
+          {
+            "label": "$h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$.",
+            "nextId": "t10",
+            "insight": "Tepat. Di sini $k = n = 2$, dan peran $g_0$ dan $g_1$ dimainkan berturut-turut oleh $P^2_1$ dan $P^2_0$."
+          },
+          {
+            "label": "$h(x_0, x_1) = f(P^2_0(x_0, x_1), P^2_1(x_0, x_1))$.",
+            "nextId": "t10",
+            "insight": "Bentuk itu menghasilkan $f(x_0, x_1)$, yaitu $f$ sendiri. Untuk menukar, tempat pertama harus diisi $P^2_1$ dan tempat kedua $P^2_0$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Orang mungkin khawatir karena semua $g_i$ wajib beraritas sama. Ambil $h(x, y) = f(x, g(x, x, y), y)$, dengan $f$ dan $g$ tiga tempat. Mengapa bentuk ini belum berupa komposisi?",
+        "choices": [
+          {
+            "label": "Tempat pertama dan ketiga $f$ diisi variabel, dan tempat kedua diisi fungsi tiga tempat, padahal $h$ dua tempat.",
+            "nextId": "t11",
+            "insight": "Benar. Komposisi menuntut setiap tempat $f$ diisi fungsi beraritas $2$. Variabel telanjang dan fungsi beraritas $3$ tidak memenuhinya."
+          },
+          {
+            "label": "Karena $g$ muncul di dalam $f$, dan komposisi tidak boleh bertingkat.",
+            "nextId": "t11",
+            "insight": "Komposisi boleh bertingkat. Masalahnya bukan tingkatnya, melainkan aritas: tempat-tempat $f$ diisi hal-hal yang bukan fungsi dua tempat."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Teh Wulan menjawabnya dengan jalur di dalam jalur. Lalu bagaimana naskah menuliskannya ulang?",
+        "choices": [
+          {
+            "label": "$h$ komposisi $f$ dengan $P^2_0$, $l$, $P^2_1$, dan $l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))$.",
+            "nextId": "t12",
+            "insight": "Tepat. $l$ sendiri komposisi dari $g$ dengan $P^2_0$, $P^2_0$, $P^2_1$. Dua tingkat komposisi, dan setiap fungsi dalam beraritas $2$."
+          },
+          {
+            "label": "$h$ komposisi $f$ dengan $P^3_0$, $g$, $P^3_2$.",
+            "nextId": "t12",
+            "insight": "Fungsi-fungsi dalam harus beraritas sama dengan $h$, yaitu $2$. $P^3_0$ dan $g$ beraritas $3$. Yang benar memakai $P^2_0$, $P^2_1$, dan fungsi dua tempat $l$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menyambung fungsi-fungsi bilangan, dan memakai fungsi proyeksi untuk membuang, menukar, atau menggandakan masukan. Pemilih kecil itu tidak menghitung apa pun, tetapi tanpanya aturan menyambung kita terlalu kaku. Di topik berikutnya, komposisi, rekursi primitif, $\\mathrm{succ}$, proyeksi, dan satu fungsi baru, $\\mathrm{zero}$, dikumpulkan menjadi definisi fungsi rekursif primitif. Pulanglah, sahabatku, dan perhatikan berapa banyak pekerjaan di sekitarmu yang hanya sambungan dari pekerjaan kecil."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Raka · Benang & Bilangan",
+    "authorHandle": "@raka_tenunmjl",
+    "authorBio": "Kelas sebelas SMK tekstil di Majalaya. Bantu-bantu di bengkel tenun Abah tiap pulang sekolah. Suka bandrek, ATBM, dan robot yang namanya dikasih bibi saya.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini disuruh bibi nyambung jalur robot penenun di bengkel Abah. Ternyata yang saya kerjain itu persis materi KOMPOSISI di fungsi rekursif. Utas, sambil nunggu bandrek dingin:",
+        "likes": "412",
+        "reposts": "88"
+      },
+      {
+        "index": 2,
+        "text": "1/ Paling gampang: Si Pintal (kapas → benang) disambung ke Si Torak (benang → kain). Dari luar jadi SATU mesin baru, masukan kapas, keluaran kain. Itu h(x) = f(g(x)). Yang dalam kerja duluan.",
+        "formula": "h(x) = f(g(x))",
+        "likes": "305",
+        "reposts": "61",
+        "reply": {
+          "handle": "@teh_wulan_tenun",
+          "displayName": "Teh Wulan",
+          "time": "2 jam lalu",
+          "text": "Ingat, ditulisnya f duluan tapi yang kerja g duluan. Jangan kebalik lagi kayak tadi."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Si Torak ternyata punya k lubang. Jadi harus ada k mesin di depannya, dan SEMUANYA baca kartu pesanan yang sama (n baris). Hasilnya mesin yang bacanya n baris. Aritas h = n, bukan k!",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))",
+        "likes": "377",
+        "reposts": "94"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kenapa aman? Si Torak nunggu semua gelendong penuh baru jalan. Kalau semua mesin di depannya pasti kelar dan dia sendiri pasti kelar, jalurnya pasti kelar. Jadi kalau f dan semua gᵢ bisa dihitung, h juga.",
+        "formula": "y_i = g_i(\\vec x), \\quad h(\\vec x) = f(y_0, \\dots, y_{k-1})",
+        "likes": "289",
+        "reposts": "52"
+      },
+      {
+        "index": 5,
+        "text": "4/ Masalah: mesin penambah sehelai cuma butuh baris ke-3 dari kartu 3 baris. Solusinya SI PILIH: lengan kuningan yang cuma baca satu baris dan nerusin apa adanya. Namanya fungsi proyeksi. Nomor baris mulai dari NOL.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i, \\qquad \\mathrm{succ}(z) = \\mathrm{succ}(P^3_2(x, y, z))",
+        "likes": "521",
+        "reposts": "130",
+        "reply": {
+          "handle": "@abah_endang_atbm",
+          "displayName": "Abah Endang",
+          "time": "2 jam lalu",
+          "text": "Mata penenun juga begitu, Jang. Bedanya Abah teu kungsi méré ngaran. Tidak pernah memberi nama."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Kotak simetris: penjumlah 2 lubang, kartu 1 baris. Pasang dua Si Pilih yang baca baris yang sama. add(x, x) jadi komposisi resmi. Si Pilih 1 baris itu fungsi identitas, nggak ngapa-ngapain tapi tetap mesin.",
+        "formula": "\\mathrm{add}(x, x) = \\mathrm{add}(P^1_0(x), P^1_0(x))",
+        "likes": "264",
+        "reposts": "47"
+      },
+      {
+        "index": 7,
+        "text": "6/ Kartu Ceu Imas urutannya kebalik dari yang dimau mesin celup. Hampir saya bongkar mesinnya. Ternyata cukup DUA Si Pilih yang lengannya bersilang. f(x₁, x₀) = f(P²₁, P²₀). Nggak ada yang dibongkar.",
+        "formula": "h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))",
+        "likes": "448",
+        "reposts": "103",
+        "reply": {
+          "handle": "@ceu_imas_sarung",
+          "displayName": "Ceu Imas",
+          "time": "1 jam lalu",
+          "text": "Saya nulis kartu sudah dua puluh tahun begitu, masa mesinnya yang minta saya ganti. Bagus, Jang, ditukar saja."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bos terakhir: f(x, g(x, x, y), y). Variabel telanjang + mesin 3 lubang di kartu 2 baris. Jawabannya jalur DI DALAM jalur: l = g dengan (P²₀, P²₀, P²₁), lalu h = f dengan (P²₀, l, P²₁). Sambungan boleh disambung lagi.",
+        "formula": "l(x, y) = g(P^2_0, P^2_0, P^2_1), \\quad h(x, y) = f(P^2_0, l, P^2_1)",
+        "likes": "603",
+        "reposts": "152"
+      },
+      {
+        "index": 9,
+        "text": "8/ Plot twist: percobaan pertama kotak gandanya MELESET. Semua ukuran cocok, tiga lubang, tiga pengisi, semua baca kartu 2 baris. Sah! Tapi lengan pertama di depan Si Celup baca baris SATU, bukan nol. Jadi yang jalan g(3, 2, 3), bukan g(2, 2, 3). Sah belum tentu benar. Besok: mesin yang selalu keluar nol. Sekian.",
+        "formula": "g(P^2_1, P^2_0, P^2_1) \\neq g(P^2_0, P^2_0, P^2_1)",
+        "likes": "356",
+        "reposts": "71",
+        "reply": {
+          "handle": "@abah_endang_atbm",
+          "displayName": "Abah Endang",
+          "time": "1 jam lalu",
+          "text": "Jempol Abah yang tahu duluan. Mesin boleh pintar, kain tetap diraba."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Sembilan kalimat ringkas untuk dibawa pulang dari bengkel tenun di Majalaya.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Dua mesin yang disambung adalah satu mesin baru; isinya saja yang dua.",
+        "resonance": "Komposisi $h(x) = f(g(x))$ menghasilkan fungsi baru dari fungsi lama. Dari luar, $h$ hanya punya masukan dan keluaran."
+      },
+      {
+        "number": "02",
+        "text": "Yang ditulis lebih dulu bekerja paling akhir.",
+        "resonance": "Dalam $f(g(x))$, $g$ dihitung lebih dulu. Urutan pengerjaan komposisi dari dalam ke luar."
+      },
+      {
+        "number": "03",
+        "text": "Banyaknya penolong ditentukan oleh yang ditolong; apa yang dibaca ditentukan oleh kartunya.",
+        "resonance": "Banyaknya fungsi dalam adalah $k$, aritas $f$. Aritas $h$ adalah $n$, aritas semua $g_i$."
+      },
+      {
+        "number": "04",
+        "text": "Jangan menenun sebelum semua gelendong penuh.",
+        "resonance": "Hitung semua $y_i = g_i(\\vec x)$ dulu, baru $f(y_0, \\dots, y_{k-1})$. Karena itu komposisi fungsi terhitung tetap terhitung."
+      },
+      {
+        "number": "05",
+        "text": "Pemilih yang tidak menghitung apa pun justru yang paling sering dibutuhkan.",
+        "resonance": "Fungsi proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ hanya mengembalikan satu argumen, tetapi tanpanya banyak definisi tidak berbentuk komposisi."
+      },
+      {
+        "number": "06",
+        "text": "Aturan yang seragam tidak perlu dilonggarkan; cukup tambahkan pembantu yang tepat.",
+        "resonance": "Syarat bahwa semua $g_i$ beraritas $n$ dipertahankan. Proyeksi yang membuatnya luwes: membuang, menukar, dan menggandakan argumen."
+      },
+      {
+        "number": "07",
+        "text": "Kartu yang terbalik tidak perlu ditulis ulang; cukup silangkan dua lengan.",
+        "resonance": "$f(x_1, x_0) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))$: menukar urutan argumen dengan dua proyeksi."
+      },
+      {
+        "number": "08",
+        "text": "Yang sudah disambung boleh disambung lagi.",
+        "resonance": "$h(x, y) = f(x, g(x, x, y), y)$ adalah komposisi dua tingkat: $l = g$ dengan $P^2_0, P^2_0, P^2_1$, lalu $h = f$ dengan $P^2_0, l, P^2_1$."
+      },
+      {
+        "number": "09",
+        "text": "Sambungan yang sah belum tentu sambungan yang benar.",
+        "resonance": "Aritas yang cocok membuat sebuah bentuk sah sebagai komposisi. Urutan fungsi dalam tetap menentukan fungsinya: $g(P^2_0, P^2_0, P^2_1)$ dan $g(P^2_1, P^2_0, P^2_1)$ berbeda."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Mata yang Memilih, Tangan yang Menenun",
+    "subtitle": "Catatan batin seorang penenun tua di Majalaya, dari bunyi ATBM sesudah subuh sampai senja ketika cucunya menyalakan jalur mesin yang memisahkan pekerjaan tangannya menjadi bagian-bagian bernama",
+    "paragraphs": [
+      "Injak kiri, lempar torak, rapatkan sisir, injak kanan, lempar lagi, enam puluh tahun bunyinya sama, trak-dug, trak-dug, sampai tetangga bilang mereka bangun karena Abah, bukan karena ayam, dan benang lusi ini sudah kuhani sendiri tiga hari lalu, merah, hitam, krem, merah, hitam, krem, aku tidak perlu melihat kartunya lagi karena tanganku sudah tahu, tapi Wulan bilang tangan yang tahu sendiri itu tidak bisa diwariskan, tangan harus diterjemahkan, dan aku tertawa, menerjemahkan tangan, seperti menerjemahkan bau hujan, lalu ia pergi ke Bandung empat tahun dan pulang membawa obeng dan gambar-gambar mesin yang semua sendinya kuningan, dan sekarang ruang benang ayahku penuh bambu dan poros dan kincir yang berderit di solokan, dan aku tidak marah, aku hanya ingin tahu apakah mesin itu bisa membuat kotak yang rapi.",
+      "Raka datang dengan seragam basah, anak itu selalu lupa jas hujan, dan Wulan menyuruhnya menyambung, dan aku duduk di kursi rotan dengan bandrek, pura-pura tidak memperhatikan, padahal aku memperhatikan semuanya, si pintal ke si torak, satu talang, lalu dua lubang dua mesin dan kartu yang sama dimasukkan ke keduanya, aneh, mengapa kartu yang sama dibaca dua kali, lalu aku ingat bahwa mataku juga membaca kartu Ceu Imas dua kali, sekali untuk lusi, sekali untuk pakan, aku hanya tidak pernah menghitung berapa kali, dan lengan-lengan kuningan kecil itu, si pilih, yang dibuat Wulan dari sisir tenunku yang patah tahun lalu, ternyata hanya menyentuh satu baris, tidak menjumlah, tidak mengali, cuma meneruskan, persis mataku yang melompati nama pemesan dan alamat dan langsung jatuh pada warna dan lebar, dan aku tiba-tiba merasa ditelanjangi, enam puluh tahun dan ternyata gerakan mataku bisa dipasang di rangka bambu.",
+      "Kartu terbalik Ceu Imas, dulu aku membaliknya di kepala tanpa sadar, sekarang ada dua lengan bersilang seperti dua orang berpelukan, dan Ceu Imas tertawa, dan aku juga ingin tertawa tapi tidak jadi, lalu pesanan kotak ganda, Raka diam lama sekali di depan kartu dua baris itu, aku tahu rasanya, dulu ayahku diam selama itu ketika pertama kali aku salah menghani, lalu Wulan menggambar di papan, jalur di dalam jalur, mesin yang dibuat dari sambungan disambung lagi, dan aku melihat cucuku menyalinnya dengan huruf-huruf kecil yang tidak kumengerti, p, angka di atas, angka di bawah, dan ketika matahari turun kincir berputar dan semua lengan bergerak bersamaan seperti jari pemain kacapi, dan kain keluar, dan aku berdiri dan merabanya, rapi, kotaknya rapi, dan yang kupikirkan bukan mesinnya melainkan ini: kalau setiap gerakanku punya nama, maka besok, kalau aku sudah tidak ada, Raka masih bisa memeriksa apakah sarung ini benar, tanpa harus menjadi aku."
+    ]
+  },
+  "song": {
+    "title": "Pilih, Tukar, Sambungkan",
+    "artist": "Sanggar Kacapi Suling Lembur Tenun",
+    "album": "Almanak Fungsi Rekursif · Lagu Ketiga",
+    "tempo": "88 BPM · Irama kawih diiringi ketukan ATBM",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/komposisi-fungsi-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kapas dipintal jadi benang,",
+          "Benang ditenun jadi kain terang,",
+          "Mesin yang dalam bekerja dulu,",
+          "Mesin yang luar menunggu waktu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu kartu dibaca bersama,",
+          "Banyak mesin, barisnya sama,",
+          "Gelendong penuh semua dahulu,",
+          "Baru torak berlari laju."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pilih, tukar, sambungkan,",
+          "Satu baris diteruskan,",
+          "Lengan kuningan tak menghitung,",
+          "Tapi tanpanya jalur pun buntung."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kartu terbalik jangan dibongkar,",
+          "Dua lengan silang dan benar,",
+          "Satu baris dibaca dua,",
+          "Kiri dan kanan sama rupa."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kotak besar, kotak kecil,",
+          "Jalur di dalam jalur terpilih,",
+          "Yang sudah disambung disambung lagi,",
+          "Kain keluar menjelang magrib nanti."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kincir berhenti, bengkel sunyi,",
+          "Suku cadang dihitung lagi,",
+          "Pilih, tambah, dan sambungkan,",
+          "Esok nol menanti di depan."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai kawih Sunda yang diiringi kacapi suling, dengan satu tambahan yang tidak biasa: ketukan ATBM kayu, trak-dug, dipakai sebagai perkusi dasar. Bait 1 dinyanyikan pelan, suling dulu baru kacapi masuk, seperti mesin dalam yang bekerja sebelum mesin luar. Bait 2 dimainkan oleh dua kacapi yang memetik pola yang sama dari not yang sama, seperti dua mesin yang membaca kartu yang sama. Reff dinyanyikan bersama, dan pada kata pilih kacapi hanya memetik satu senar dari akor penuh, seperti fungsi proyeksi yang memilih satu argumen. Di Bait 3 dua penyanyi bertukar baris, yang biasanya menyanyi baris pertama kini menyanyi baris kedua, sebagai lambang $f(x_1, x_0)$. Bridge menumpuk dua pola ketukan, satu di dalam yang lain, untuk komposisi dua tingkat. Outro kembali ke suling sendirian, dan berhenti pada satu not panjang yang datar, seperti mesin nol yang menunggu di topik berikutnya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Jalur Tenun",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari bunyi alat tenun kayu di pagi hari ke jalur mesin bambu dan kuningan di sebuah bengkel di Majalaya, dan merasakan bagaimana pekerjaan besar tersusun dari bagian-bagian kecil yang disambung.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Kampung Tenun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di gang kecil di Majalaya pada pagi yang dingin. Dari balik dinding bata, terdengar bunyi trak-dug alat tenun kayu, berirama seperti detak jantung. Di belakang sebuah bengkel, air solokan mengalir deras dan kincir kayu berputar pelan. Hiruplah bau benang baru, kayu basah, dan jahe dari termos bandrek.",
+        "sensoryCue": "Rasakan irama trak-dug itu di dadamu, teratur dan sabar.",
+        "image": "/images/komposisi-fungsi-rekursif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana membuat fungsi baru dengan menyambung fungsi-fungsi lama?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dari Mesin ke Mesin",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke ruang sebelah. Di depanmu berdiri dua mesin bambu yang dihubungkan talang kayu. Yang pertama mengubah kapas menjadi benang, yang kedua mengubah benang menjadi kain. Ikuti sehelai benang dengan matamu: keluar dari mesin pertama, mengalir di talang, masuk ke mesin kedua. Rasakan bahwa dua mesin itu kini satu jalan.",
+        "sensoryCue": "Yang di dalam bekerja lebih dulu; yang di luar menunggu.",
+        "image": "/images/komposisi-fungsi-rekursif/section-sambung.webp",
+        "conceptAnchor": "Komposisi: $h(x) = f(g(x))$, dan umumnya $f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Kartu untuk Semua",
+        "durationSeconds": 35,
+        "prompt": "Sekarang lihat bilah kartu bambu tipis di tanganmu, berlubang dalam beberapa baris. Masukkan kartu itu ke celah mesin pertama, lalu, kartu yang sama, ke celah mesin kedua. Keduanya membaca semua baris yang sama, dalam urutan yang sama. Lalu lihat alat tenun di ujung jalur: ia diam, menunggu, sampai semua gelendongnya penuh. Baru kemudian ia mulai bergerak.",
+        "sensoryCue": "Tunggu dengan tenang sampai semua bagian siap.",
+        "conceptAnchor": "Semua $g_i$ beraritas $n$; hitung semua $y_i$ dulu, lalu $f(y_0, \\dots, y_{k-1})$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lengan yang Hanya Memilih",
+        "durationSeconds": 40,
+        "prompt": "Di meja kerja ada sekotak lengan kuningan kecil, ringan dan dingin di jarimu. Ambil satu. Sentuhkan ia ke kartu: ia tidak menghitung, tidak mengubah apa pun. Ia hanya menyentuh satu baris dan meneruskan bilangannya. Sekarang ambil dua lengan dan silangkan, seperti dua tangan yang berpelukan. Rasakan bagaimana urutan bertukar tanpa satu mesin pun dibongkar.",
+        "sensoryCue": "Kadang yang paling berguna adalah yang paling sederhana.",
+        "image": "/images/komposisi-fungsi-rekursif/section-pilih.webp",
+        "conceptAnchor": "Proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$: membuang, menukar, menggandakan argumen"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Benang Emas Menjelang Magrib",
+        "durationSeconds": 45,
+        "prompt": "Matahari turun ke balik pegunungan. Cahaya sore masuk dari jendela dan jatuh pada benang-benang yang terentang dari kartu ke mesin, dari mesin ke mesin, sampai ke kain di ujung. Sebentar saja benang-benang itu tampak seperti garis emas. Lihatlah: ada jalur kecil di dalam jalur besar, dan semuanya bergerak bersama. Tarik napas panjang, lalu lepaskan perlahan, dan bawa pulang satu hal: yang sudah disambung boleh disambung lagi.",
+        "sensoryCue": "Rasakan kehangatan cahaya sore di wajahmu, lalu buka matamu perlahan.",
+        "conceptAnchor": "Komposisi bertingkat: $h = f$ dengan $P^2_0, l, P^2_1$, dan $l = g$ dengan $P^2_0, P^2_0, P^2_1$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh dua pertanyaan yang paling sering muncul tentang komposisi dan fungsi proyeksi: dari arti $h(x) = f(g(x))$, peran $k$ dan $n$, dan alasan komposisi menjaga keterhitungan, sampai cara membaca indeks $P^n_i$, menulis $\\mathrm{succ}(z)$, $\\mathrm{add}(x, x)$, dan $f(x_1, x_0)$ sebagai komposisi, menulis ulang $f(x, g(x, x, y), y)$, jebakan yang sering terjadi, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu komposisi dua fungsi satu tempat?",
+        "answer": "Bila $f$ dan $g$ adalah fungsi satu tempat pada bilangan asli, komposisinya adalah fungsi $h(x) = f(g(x))$. Untuk menghitungnya, hitung $g(x)$ dulu, lalu masukkan hasilnya ke $f$. Fungsi $h$ dikatakan didefinisikan dengan komposisi dari $f$ dan $g$.",
+        "formula": "h(x) = f(g(x))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa definisi komposisi yang umum?",
+        "answer": "Misalkan $f$ fungsi $k$ tempat dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$ tempat. Komposisi dari $f$ dan $g_0, \\dots, g_{k-1}$ adalah fungsi $n$ tempat $h$ yang didefinisikan dengan persamaan di bawah. Setiap $g_i$ membaca semua masukan, dan $f$ membaca hasil-hasil mereka.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa komposisi fungsi yang dapat dihitung juga dapat dihitung?",
+        "answer": "Karena kita bisa menghitungnya langkah demi langkah. Hitung dulu $y_i = g_i(x_0, \\dots, x_{n-1})$ untuk setiap $i = 0, \\dots, k-1$; ini mungkin karena setiap $g_i$ dapat dihitung. Lalu hitung $f(y_0, \\dots, y_{k-1})$; ini mungkin karena $f$ dapat dihitung. Hasilnya adalah $h(x_0, \\dots, x_{n-1})$.",
+        "formula": "h(\\vec x) = f(y_0, \\dots, y_{k-1}), \\quad y_i = g_i(\\vec x)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu fungsi proyeksi?",
+        "answer": "Fungsi proyeksi $P^n_i$ adalah fungsi $n$ tempat yang mengembalikan argumennya yang ke-$i$, dengan penghitungan dimulai dari $0$. Ia tidak menghitung apa pun; ia hanya memilih satu argumen dan meneruskannya apa adanya.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apakah fungsi proyeksi dapat dihitung?",
+        "answer": "Ya, dengan cara yang paling sederhana: diberi $x_0, \\dots, x_{n-1}$, kembalikan $x_i$. Tidak ada perhitungan yang bisa gagal atau berjalan tanpa akhir. Karena itu, menyambung fungsi terhitung dengan proyeksi tidak pernah merusak keterhitungan, dan di topik berikutnya semua $P^n_i$ dimasukkan sebagai fungsi dasar.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti angka atas dan angka bawah pada $P^n_i$?",
+        "answer": "Angka atas $n$ adalah aritas: banyaknya argumen yang diterima. Angka bawah $i$ menyebut argumen mana yang dikembalikan. Karena argumen dinomori $x_0, \\dots, x_{n-1}$, indeksnya selalu memenuhi $0 \\le i < n$. Misalnya $P^3_2(4, 7, 9) = 9$ (contoh angka ini pengayaan).",
+        "formula": "P^3_0(4, 7, 9) = 4, \\quad P^3_1(4, 7, 9) = 7, \\quad P^3_2(4, 7, 9) = 9"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu aritas?",
+        "answer": "Aritas sebuah fungsi adalah banyaknya argumen yang diterimanya. Fungsi $n$ tempat beraritas $n$. Misalnya $\\mathrm{succ}$ beraritas $1$, $\\mathrm{add}$ dan $\\mathrm{mult}$ beraritas $2$, dan $P^3_2$ beraritas $3$.",
+        "formula": "\\text{aritas}(\\mathrm{succ}) = 1, \\quad \\text{aritas}(\\mathrm{add}) = 2, \\quad \\text{aritas}(P^3_2) = 3"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Dalam komposisi, apa beda peran $k$ dan $n$?",
+        "answer": "$k$ adalah aritas $f$, dan sekaligus banyaknya fungsi dalam $g_0, \\dots, g_{k-1}$. $n$ adalah aritas setiap $g_i$, dan sekaligus aritas fungsi hasil $h$. Keduanya tidak harus sama. Contoh naskah memakai $(k, n) = (1, 3)$, $(2, 1)$, $(2, 2)$, dan $(3, 2)$.",
+        "formula": "f : \\mathbb{N}^k \\to \\mathbb{N}, \\quad g_i : \\mathbb{N}^n \\to \\mathbb{N}, \\quad h : \\mathbb{N}^n \\to \\mathbb{N}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis $g(x, y, z) = \\mathrm{succ}(z)$ sebagai komposisi?",
+        "answer": "Tulis $g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))$. Peran $f$ dimainkan oleh $\\mathrm{succ}$, fungsi satu tempat, jadi $k = 1$. Satu-satunya fungsi dalam adalah $P^3_2$, fungsi tiga tempat, jadi $n = 3$. Fungsi ini dipakai dalam definisi rekursif primitif $\\mathrm{add}$.",
+        "formula": "g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis $h(x) = \\mathrm{add}(x, x)$ sebagai komposisi?",
+        "answer": "Tulis $h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))$. Di sini $k = 2$ dan $n = 1$. Peran $f$ dimainkan oleh $\\mathrm{add}$, dan peran $g_0$ maupun $g_1$ dimainkan oleh $P^1_0$, fungsi identitas.",
+        "formula": "h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $P^3_2$ mengambil argumen kedua?",
+        "answer": "Bukan. Argumen dinomori mulai dari $0$, jadi $P^3_2$ mengambil $x_2$, argumen ketiga. Argumen kedua diambil oleh $P^3_1$. Tidak ada $P^3_3$, karena fungsi tiga tempat tidak punya argumen bernomor $3$.",
+        "formula": "P^3_2(x_0, x_1, x_2) = x_2"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak cukup menulis $\\mathrm{add}(x, x)$ saja? Bukankah itu sudah jelas?",
+        "answer": "Nilainya memang jelas, tetapi bentuk itu belum mengikuti definisi komposisi. Definisi menuntut setiap tempat $f$ diisi sebuah fungsi $g_i$ yang menerima semua masukan, bukan variabel telanjang. Dengan menulis $P^1_0(x)$ di kedua tempat, bentuknya cocok persis, dan nanti bisa dipakai untuk membuktikan bahwa fungsi itu rekursif primitif.",
+        "formula": "\\mathrm{add}(x, x) \\;\\leadsto\\; \\mathrm{add}(P^1_0(x), P^1_0(x))"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Untuk menukar urutan, apakah $f(P^2_0, P^2_1)$ sudah benar?",
+        "answer": "Belum. $f(P^2_0(x_0, x_1), P^2_1(x_0, x_1)) = f(x_0, x_1)$, jadi bentuk itu hanya $f$ sendiri. Untuk $h(x_0, x_1) = f(x_1, x_0)$, tempat pertama $f$ harus diisi $P^2_1$ dan tempat kedua $P^2_0$.",
+        "formula": "f(x_1, x_0) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah aritas hasil komposisi sama dengan aritas $f$?",
+        "answer": "Tidak, kecuali kebetulan $k = n$. Aritas $h$ sama dengan aritas fungsi-fungsi dalam, yaitu $n$. Misalnya $\\mathrm{succ}(P^3_2(x, y, z))$ beraritas $3$ walaupun $\\mathrm{succ}$ beraritas $1$, dan $\\mathrm{add}(P^1_0(x), P^1_0(x))$ beraritas $1$ walaupun $\\mathrm{add}$ beraritas $2$. Ingat kalimat pendeknya: banyaknya fungsi dalam ditentukan oleh fungsi luar, tetapi apa yang dibaca seluruh fungsi ditentukan oleh fungsi dalam."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa jalur mesin tenun cocok sebagai analogi komposisi?",
+        "answer": "Karena alat tenun di ujung jalur menerima beberapa gelendong dari beberapa mesin, dan semua mesin itu bekerja dari kartu pesanan yang sama. Alat tenun adalah $f$, banyaknya lubang pengumpannya $k$, mesin-mesin di depannya $g_0, \\dots, g_{k-1}$, dan banyaknya baris kartu $n$. Alat tenun menunggu semua gelendong penuh, seperti $f$ menunggu semua $y_i$. Analogi ini juga menangkap satu hal yang sering terlewat: alat tenun tidak pernah melihat kartu pesanan secara langsung. Ia hanya menerima gelendong. Begitu pula $f$ tidak pernah melihat $x_0, \\dots, x_{n-1}$; ia hanya menerima $y_0, \\dots, y_{k-1}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa padanan fungsi proyeksi di bengkel tenun?",
+        "answer": "Lengan pemilih yang menerima kartu penuh tetapi hanya membaca satu baris dan meneruskan bilangannya tanpa mengubah. Dengan lengan seperti itu, sebuah mesin bisa mengabaikan baris yang tidak dibutuhkan, dua lengan bisa bersilang untuk menukar urutan, dan dua lengan yang membaca baris yang sama bisa menggandakan satu masukan. Lengan pemilih yang menerima kartu satu baris dan meneruskan satu-satunya baris itu adalah padanan $P^1_0$, fungsi identitas: ia tampak tidak berbuat apa-apa, tetapi tetap dihitung sebagai mesin."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana menulis $h(x, y) = f(x, g(x, x, y), y)$ sebagai komposisi, bila $f$ dan $g$ tiga tempat?",
+        "answer": "Tulis ulang dengan proyeksi: $h(x, y) = f(P^2_0(x, y), g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y)), P^2_1(x, y))$. Maka $h$ adalah komposisi dari $f$ dengan $P^2_0$, $l$, dan $P^2_1$, dengan $l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))$, dan $l$ adalah komposisi dari $g$ dengan $P^2_0$, $P^2_0$, dan $P^2_1$.",
+        "formula": "l = g \\circ (P^2_0, P^2_0, P^2_1), \\qquad h = f \\circ (P^2_0, l, P^2_1)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah komposisi boleh dipakai berkali-kali?",
+        "answer": "Boleh. Fungsi yang dihasilkan komposisi bisa menjadi fungsi luar atau salah satu fungsi dalam pada komposisi berikutnya, seperti $l$ pada contoh $f(x, g(x, x, y), y)$. Inilah yang nanti membuat himpunan fungsi rekursif primitif tertutup terhadap komposisi. Contoh pengayaan: $\\mathrm{succ}(\\mathrm{add}(P^2_1, P^2_0))$ memakai komposisi dua kali, sekali untuk menukar argumen $\\mathrm{add}$ dan sekali untuk menambahkan satu. Tidak ada batas berapa tingkat komposisi yang boleh dipakai, asalkan banyaknya tingkat berhingga."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuang argumen yang tidak dipakai?",
+        "answer": "Pengayaan. Pakai proyeksi yang memilih argumen yang dipakai saja. Misalnya fungsi dua tempat $h(x, y) = \\mathrm{succ}(x)$ adalah komposisi $\\mathrm{succ}(P^2_0(x, y))$: argumen $y$ diterima tetapi diabaikan. Di topik berikutnya trik ini dipakai untuk menyelipkan argumen semu.",
+        "formula": "h(x, y) = \\mathrm{succ}(P^2_0(x, y))"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungan komposisi ini dengan komposisi $g \\circ f$ di Teori Himpunan Naif?",
+        "answer": "Komposisi di Teori Himpunan Naif, $(g \\circ f)(x) = g(f(x))$, adalah kasus khusus $k = n = 1$, dibatasi pada fungsi bilangan asli. Komposisi di sini memperumumnya: fungsi luar boleh menerima banyak masukan, dan setiap masukan itu berasal dari sebuah fungsi yang membaca daftar argumen yang sama. Ada juga perbedaan kecil dalam urutan penulisan: di sana $g \\circ f$ berarti $f$ dulu lalu $g$, sedangkan di sini kita menulis langsung $f(g_0(\\vec x), \\dots)$, dengan fungsi luar di depan."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Bagaimana fungsi awal $f(x_0) = x_0$ pada definisi rekursif $\\mathrm{add}$ ditulis dengan bahan topik ini?",
+        "answer": "Fungsi itu tidak lain adalah fungsi identitas satu tempat, yaitu proyeksi $P^1_0$. Bersama $g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))$, kedua fungsi pembantu dalam definisi rekursif $\\mathrm{add}$ kini tertulis dengan proyeksi, $\\mathrm{succ}$, dan komposisi. Naskah memakai persis kedua fakta ini di topik berikutnya untuk membuktikan bahwa $\\mathrm{add}$ rekursif primitif.",
+        "formula": "f(x_0) = P^1_0(x_0), \\qquad g(x_0, y, z) = \\mathrm{succ}(P^3_2(x_0, y, z))"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Topik berikutnya mencatat komposisi dan rekursi primitif sebagai definisi resmi, menambah fungsi $\\mathrm{zero}(x) = 0$, lalu mendefinisikan fungsi rekursif primitif sebagai himpunan terkecil yang memuat $\\mathrm{zero}$, $\\mathrm{succ}$, dan semua $P^n_i$, dan tertutup terhadap komposisi dan rekursi primitif. Contoh pertamanya membuktikan bahwa $\\mathrm{add}$ rekursif primitif, memakai $\\mathrm{succ}(P^3_2(x_0, y, z))$ dari topik ini."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang komposisi: menyusun dua fungsi satu tempat, memperumumnya ke fungsi banyak tempat, alasan bahwa komposisi fungsi terhitung tetap terhitung, kesan bahwa pola ini terlalu kaku, fungsi proyeksi, dan empat contoh pemakaiannya, termasuk penulisan ulang $f(x, g(x, x, y), y)$. Bagian ini berasal dari bab Recursive Functions dalam Open Logic Project. Sesudahnya ada catatan tambahan yang ditandai: cara membaca indeks proyeksi, peran $k$ dan $n$, contoh berangka, membuang argumen, catatan tentang mengapa indeks di kedua ruas berbeda, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Komposisi",
+        "body": "Bila $f$ dan $g$ adalah dua fungsi satu tempat pada bilangan asli, kita dapat menyusun keduanya: $h(x) = f(g(x))$. Fungsi baru $h(x)$ itu kemudian dikatakan didefinisikan dengan komposisi dari fungsi $f$ dan $g$. Kita ingin memperumum hal ini ke fungsi dengan lebih dari satu argumen."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Komposisi Banyak Tempat",
+        "body": "Inilah salah satu cara melakukannya: misalkan $f$ adalah fungsi $k$ tempat, dan $g_0, \\dots, g_{k-1}$ adalah $k$ fungsi yang semuanya $n$ tempat. Maka kita dapat mendefinisikan fungsi $n$ tempat yang baru, $h$, sebagai berikut.",
+        "formula": "h(x_0, \\dots, x_{n-1}) = f(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Komposisi Menjaga Keterhitungan",
+        "body": "Bila $f$ dan semua $g_i$ dapat dihitung, demikian pula $h$: untuk menghitung $h(x_0, \\dots, x_{n-1})$, hitunglah lebih dulu nilai $y_i = g_i(x_0, \\dots, x_{n-1})$ untuk setiap $i = 0, \\dots, k-1$. Lalu umpankan nilai-nilai ini ke $f$ untuk menghitung $h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})$.",
+        "formula": "y_i = g_i(x_0, \\dots, x_{n-1}), \\qquad h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})"
+      },
+      {
+        "kind": "explain",
+        "title": "Kesan Terlalu Kaku",
+        "body": "Ini mungkin tampak sebagai pencirian yang terlalu membatasi untuk apa yang terjadi ketika kita menghitung sebuah fungsi baru dengan memakai fungsi-fungsi yang sudah ada. Salah satunya, kadang kita tidak memakai semua argumen sebuah fungsi, seperti ketika kita mendefinisikan $g(x, y, z) = \\mathrm{succ}(z)$ untuk dipakai dalam definisi rekursif primitif $\\mathrm{add}$."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Proyeksi",
+        "body": "Misalkan kita diizinkan memakai fungsi-fungsi berikut. Fungsi-fungsi $P^n_i$ disebut fungsi proyeksi: $P^n_i$ adalah fungsi $n$ tempat.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penerus dari Argumen Ketiga",
+        "body": "Maka $g$ dapat didefinisikan dengan $g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))$. Di sini peran $f$ dimainkan oleh fungsi satu tempat $\\mathrm{succ}$, jadi $k = 1$. Dan kita punya satu fungsi tiga tempat $P^3_2$ yang memainkan peran $g_0$. Hasilnya adalah fungsi tiga tempat yang mengembalikan penerus dari argumen ketiga.",
+        "formula": "g(x, y, z) = \\mathrm{succ}(P^3_2(x, y, z))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Mengidentifikasi Argumen",
+        "body": "Fungsi proyeksi juga memungkinkan kita mendefinisikan fungsi baru dengan menyusun ulang atau mengidentifikasi argumen. Misalnya, fungsi $h(x) = \\mathrm{add}(x, x)$ dapat didefinisikan dengan persamaan di bawah. Di sini $k = 2$, $n = 1$, peran $f(y_0, y_1)$ dimainkan oleh $\\mathrm{add}$, dan peran $g_0(x_0)$ maupun $g_1(x_0)$ sama-sama dimainkan oleh $P^1_0(x_0)$, fungsi proyeksi satu tempat (alias fungsi identitas).",
+        "formula": "h(x_0) = \\mathrm{add}(P^1_0(x_0), P^1_0(x_0))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Menukar Argumen",
+        "body": "Bila $f(y_0, y_1)$ adalah fungsi yang sudah kita punya, kita dapat mendefinisikan fungsi $h(x_0, x_1) = f(x_1, x_0)$ dengan persamaan di bawah. Di sini $k = 2$, $n = 2$, dan peran $g_0$ dan $g_1$ dimainkan berturut-turut oleh $P^2_1$ dan $P^2_0$.",
+        "formula": "h(x_0, x_1) = f(P^2_1(x_0, x_1), P^2_0(x_0, x_1))"
+      },
+      {
+        "kind": "explain",
+        "title": "Kekhawatiran Aritas yang Sama",
+        "body": "Kamu mungkin juga khawatir bahwa $g_0, \\dots, g_{k-1}$ semuanya diwajibkan memiliki aritas $n$ yang sama. (Ingat bahwa aritas sebuah fungsi adalah banyaknya argumen; fungsi $n$ tempat beraritas $n$.) Tetapi penambahan fungsi-fungsi proyeksi memberi keluwesan yang diinginkan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Argumen Campur Aduk",
+        "body": "Misalnya, andaikan $f$ dan $g$ adalah fungsi tiga tempat dan $h$ adalah fungsi dua tempat yang didefinisikan dengan $h(x, y) = f(x, g(x, x, y), y)$. Definisi $h$ dapat ditulis ulang dengan fungsi-fungsi proyeksi, sebagai $h(x, y) = f(P^2_0(x, y), g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y)), P^2_1(x, y))$. Maka $h$ adalah komposisi dari $f$ dengan $P^2_0$, $l$, dan $P^2_1$, dengan $l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))$, yaitu $l$ adalah komposisi dari $g$ dengan $P^2_0$, $P^2_0$, dan $P^2_1$.",
+        "formula": "h(x, y) = f(P^2_0(x, y), \\; l(x, y), \\; P^2_1(x, y)), \\qquad l(x, y) = g(P^2_0(x, y), P^2_0(x, y), P^2_1(x, y))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Indeks di Kedua Ruas Berbeda",
+        "body": "Dalam kalimat tentang keterhitungan tertulis $h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})$. Indeks di ruas kiri berakhir di $n - 1$ karena $h$ adalah fungsi $n$ tempat. Indeks di ruas kanan berakhir di $k - 1$ karena $f$ beraritas $k$, satu masukan untuk setiap $g_i$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Indeks Proyeksi",
+        "body": "Pengayaan. Pada $P^n_i$, angka atas menyebut aritas dan angka bawah menyebut argumen yang diambil, dihitung dari $0$. Jadi $0 \\le i < n$, dan ada tepat $n$ fungsi proyeksi beraritas $n$. Contoh: $P^3_0(4, 7, 9) = 4$, $P^3_1(4, 7, 9) = 7$, $P^3_2(4, 7, 9) = 9$. Fungsi $P^2_0$ dan $P^3_0$ berbeda walaupun sama-sama mengambil argumen pertama, karena aritasnya berbeda.",
+        "formula": "P^n_0, P^n_1, \\dots, P^n_{n-1}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Peran k dan n",
+        "body": "Pengayaan. Dalam komposisi, $k$ adalah aritas $f$ dan banyaknya fungsi dalam, sedangkan $n$ adalah aritas setiap fungsi dalam dan aritas hasilnya. Contoh-contoh naskah: $\\mathrm{succ}(P^3_2)$ dengan $(k, n) = (1, 3)$; $\\mathrm{add}(P^1_0, P^1_0)$ dengan $(2, 1)$; $f(P^2_1, P^2_0)$ dengan $(2, 2)$; dan komposisi luar maupun dalam pada $f(x, g(x, x, y), y)$, keduanya dengan $(3, 2)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berangka: Algoritma Komposisi",
+        "body": "Pengayaan. Ambil $f = \\mathrm{add}$, $g_0 = \\mathrm{add}$, $g_1 = \\mathrm{mult}$, jadi $k = n = 2$ dan $h(x_0, x_1) = \\mathrm{add}(\\mathrm{add}(x_0, x_1), \\mathrm{mult}(x_0, x_1))$. Untuk $h(2, 3)$: langkah pertama $y_0 = 5$ dan $y_1 = 6$; langkah kedua $f(5, 6) = 11$.",
+        "formula": "h(2, 3) = \\mathrm{add}(5, 6) = 11"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berangka: Menukar Itu Penting",
+        "body": "Pengayaan. Ambil $f(y_0, y_1) = \\mathrm{mult}(y_0, \\mathrm{succ}(y_1))$, jadi $f(y_0, y_1) = y_0 \\cdot (y_1 + 1)$. Maka $f(2, 5) = 12$, sedangkan $h(2, 5) = f(P^2_1(2, 5), P^2_0(2, 5)) = f(5, 2) = 15$. Menukar argumen menghasilkan fungsi yang berbeda.",
+        "formula": "f(2, 5) = 12 \\neq 15 = f(5, 2)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berangka: Dua Tingkat",
+        "body": "Pengayaan. Untuk $h(x, y) = f(x, g(x, x, y), y)$ ambil $g(a, b, c) = ab + c$ dan $f(a, b, c) = a + b + c$. Maka $l(2, 3) = g(P^2_0(2, 3), P^2_0(2, 3), P^2_1(2, 3)) = g(2, 2, 3) = 7$, dan $h(2, 3) = f(P^2_0(2, 3), l(2, 3), P^2_1(2, 3)) = f(2, 7, 3) = 12$.",
+        "formula": "l(2, 3) = 7, \\qquad h(2, 3) = 12"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Membuang Argumen",
+        "body": "Contoh $\\mathrm{succ}(P^3_2(x, y, z))$ adalah kasus khusus pola yang lebih umum: proyeksi membuat sebuah fungsi bisa mengabaikan argumen. Fungsi dua tempat $h(x, y) = \\mathrm{succ}(x)$ adalah komposisi $\\mathrm{succ}(P^2_0(x, y))$. Jadi dengan proyeksi kita mendapat tiga kebebasan: membuang, menukar, dan menggandakan argumen.",
+        "formula": "\\mathrm{succ}(x) = \\mathrm{succ}(P^2_0(x, y))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jebakan: Sah Belum Tentu Benar",
+        "body": "Pengayaan. Aritas yang cocok hanya menjamin bahwa sebuah bentuk sah sebagai komposisi. Karena $g_i$ mengisi tempat ke-$i$ dari $f$, urutan fungsi dalam ikut menentukan fungsinya. Dengan $g(a, b, c) = ab + c$, komposisi $g(P^2_0, P^2_0, P^2_1)$ dan $g(P^2_1, P^2_0, P^2_1)$ sama-sama sah dan beraritas $2$, tetapi nilainya pada $(2, 3)$ berturut-turut $7$ dan $9$.",
+        "formula": "g(2, 2, 3) = 7 \\neq 9 = g(3, 2, 3)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Komposisi di Teori Himpunan Naif",
+        "body": "Komposisi $g \\circ f$ yang dipelajari di bab Fungsi adalah kasus khusus $k = n = 1$. Notasi $f \\circ (g_0, \\dots, g_{k-1})$ yang kadang dipakai di halaman ini hanyalah singkatan pengayaan untuk komposisi banyak tempat; naskah tidak memakainya. Di topik notasi nanti, naskah memakai notasi $\\mathrm{Comp}_{k,n}[f, g_0, \\dots, g_{k-1}]$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Kalikan yang Ketiga dengan yang Pertama",
+        "body": "Tuliskan $h(x, y, z) = \\mathrm{mult}(z, x)$ sebagai komposisi dari $\\mathrm{mult}$ dengan fungsi-fungsi proyeksi, dan sebutkan $k$ dan $n$. Jawaban: $\\mathrm{mult}(P^3_2(x, y, z), P^3_0(x, y, z))$, dengan $k = 2$, $n = 3$.",
+        "formula": "h(x, y, z) = \\mathrm{mult}(P^3_2(x, y, z), P^3_0(x, y, z))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Tingkat",
+        "body": "Tuliskan $h(x, y) = \\mathrm{succ}(\\mathrm{add}(y, x))$ dengan dua tingkat komposisi. Jawaban: $l(x, y) = \\mathrm{add}(P^2_1(x, y), P^2_0(x, y))$ dengan $k = n = 2$, lalu $h(x, y) = \\mathrm{succ}(l(x, y))$ dengan $k = 1$, $n = 2$.",
+        "formula": "l = \\mathrm{add}(P^2_1, P^2_0), \\qquad h = \\mathrm{succ}(l)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Kapan Tidak Perlu Dibungkus",
+        "body": "Tuliskan $h(x) = \\mathrm{mult}(x, \\mathrm{succ}(x))$ sebagai komposisi. Jawaban: $\\mathrm{mult}(P^1_0(x), \\mathrm{succ}(x))$, dengan $k = 2$, $n = 1$. Fungsi $\\mathrm{succ}$ sudah beraritas $1$, sama dengan $n$, jadi ia boleh langsung menjadi $g_1$.",
+        "formula": "h(x) = \\mathrm{mult}(P^1_0(x), \\mathrm{succ}(x))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Gödel dan Kleene",
+        "body": "Di luar naskah. Gagasan membangun fungsi bilangan dari fungsi dasar dengan substitusi dan rekursi sudah dipakai Gödel dalam makalah ketaklengkapannya tahun 1931. Rumusan yang memakai fungsi proyeksi secara eksplisit, sehingga substitusi menjadi satu skema komposisi yang seragam, banyak dipopulerkan oleh Kleene; di buku-buku lama, proyeksi sering ditulis $U^n_i$ dengan argumen dinomori dari $1$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Bentuknya Kaku",
+        "body": "Bentuk komposisi yang sempit dan seragam memudahkan bukti tentang semua fungsi rekursif primitif: cukup diperiksa fungsi dasar dan dua aturan pembentuknya. Alasan bahwa komposisi fungsi terhitung tetap terhitung adalah salah satu langkah bukti induktif seperti itu, sejalan dengan induksi pada himpunan yang didefinisikan secara induktif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Jalur Tenun di Majalaya",
+        "body": "Di bengkel Abah Endang, setiap mesin adalah fungsi, setiap bilah kartu pesanan adalah daftar masukan $x_0, \\dots, x_{n-1}$, dan setiap alat tenun di ujung jalur adalah fungsi luar $f$ dengan $k$ lubang pengumpan. Si Pintal ke Si Torak adalah $f(g(x))$. Si Pilih adalah $P^n_i$. Mesin penambah sehelai di belakang Si Pilih tiga-baris-dua adalah $\\mathrm{succ}(P^3_2(x, y, z))$. Dua Si Pilih satu-baris-nol di depan penjumlah adalah $\\mathrm{add}(P^1_0, P^1_0)$. Dua lengan bersilang untuk kartu Ceu Imas adalah $f(P^2_1, P^2_0)$. Dan jalur di dalam jalur untuk sarung kotak ganda adalah $f$ dengan $P^2_0, l, P^2_1$, dengan $l = g$ dengan $P^2_0, P^2_0, P^2_1$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Composition}\n\nIf $f$ and $g$ are two one-place functions of natural numbers, we can\ncompose them: $h(x) = f(g(x))$. The new function~$h(x)$ is then\ndefined by \\emph{composition} from the functions $f$ and~$g$. We'd\nlike to generalize this to functions of more than one argument.\n\nHere's one way of doing this: suppose $f$ is a $k$-place function,\nand $g_0$, \\dots, $g_{k-1}$ are $k$ functions which are all\n$n$-place. Then we can define a new $n$-place function $h$ as follows:\n\\[\nh(x_0, \\dots, x_{n-1}) =\nf(g_0(x_0, \\dots, x_{n-1}), \\dots, g_{k-1}(x_0, \\dots, x_{n-1}))\n\\]\nIf $f$ and all $g_i$ are computable, so is $h$: To compute $h(x_0,\n\\dots, x_{n-1})$, first compute the values $y_i = g_i(x_0, \\dots,\nx_{n-1})$ for each $i = 0$, \\dots,~$k-1$. Then feed these values into\n$f$ to compute $h(x_0, \\dots, x_{n-1}) = f(y_0, \\dots, y_{k-1})$.\n\nThis may seem like an overly restrictive characterization of what\nhappens when we compute a new function using some existing ones. For\none thing, sometimes we do not use all the arguments of a function, as\nwhen we defined $g(x, y, z) = \\Succ(z)$ for use in the primitive\nrecursive definition of~$\\Add$. Suppose we are allowed use of the\nfollowing functions:\n\\[\n\\Proj{n}{i}(x_0, \\dots, x_{n-1}) = x_i\n\\]\nThe functions~$\\Proj{n}{i}$ are called \\emph{projection} functions:\n$\\Proj{n}{i}$ is an $n$-place function. Then $g$ can be defined by\n\\[\ng(x, y, z) = \\Succ(\\Proj{3}{2}(x, y, z)).\n\\]\nHere the role of $f$ is played by the $1$-place function $\\Succ$, so\n$k=1$. And we have one $3$-place function $\\Proj{3}{2}$ which plays\nthe role of $g_0$. The result is a $3$-place function that returns the\nsuccessor of the third argument.\n\nThe projection functions also allow us to define new functions by\nreordering or identifying arguments. For instance, the function $h(x)\n= \\Add(x, x)$ can be defined by\n\\[\nh(x_0) = \\Add(\\Proj{1}{0}(x_0),\\Proj{1}{0}(x_0)).\n\\]\nHere $k=2$, $n=1$, the role of $f(y_0,y_1)$ is played by $\\Add$, and\nthe roles of $g_0(x_0)$ and $g_1(x_0)$ are both played\nby~$\\Proj{1}{0}(x_0)$, the one-place projection function (aka the\nidentity function).\n\nIf $f(y_0, y_1)$ is a function we already have, we can define the\nfunction $h(x_0, x_1) = f(x_1, x_0)$ by\n\\[\nh(x_0, x_1) = f(\\Proj{2}{1}(x_0, x_1),\\Proj{2}{0}(x_0, x_1)).\n\\]\nHere $k=2$, $n = 2$, and the roles of $g_0$ and $g_1$ are played by\n$\\Proj{2}{1}$ and~$\\Proj{2}{0}$, respectively.\n\nYou may also worry that $g_0$, \\dots,~$g_{k-1}$ are all required\nto have the same arity~$n$. (Remember that the \\emph{arity} of a\nfunction is the number of arguments; an $n$-place function has\narity~$n$.) But adding the projection functions provides the desired\nflexibility. For example, suppose $f$ and~$g$ are $3$-place functions\nand $h$~is the $2$-place function defined by\n\\[\nh(x,y) = f(x,g(x,x,y),y).\n\\]\nThe definition of~$h$ can be rewritten with the projection\nfunctions, as\n\\[\nh(x,y) = f(\\Proj{2}{0}(x,y), g(\\Proj{2}{0}(x,y), \\Proj{2}{0}(x,y),\n\\Proj{2}{1}(x,y)), \\Proj{2}{1}(x,y)).\n\\]\nThen $h$ is the composition of $f$ with $\\Proj{2}{0}$, $l$, and\n$\\Proj{2}{1}$, where\n\\[\nl(x,y) = g(\\Proj{2}{0}(x,y),\\Proj{2}{0}(x,y),\\Proj{2}{1}(x,y)),\n\\]\ni.e., $l$ is the composition of $g$ with $\\Proj{2}{0}$, $\\Proj{2}{0}$,\nand~$\\Proj{2}{1}$.",
+    "sourceExcerpts": [
+      {
+        "heading": "Composing One-Place Functions",
+        "text": "Two one-place functions f and g on the natural numbers can be composed into h(x) = f(g(x)), which is then said to be defined by composition from f and g.",
+        "formula": "h(x) = f(g(x))"
+      },
+      {
+        "heading": "General Composition",
+        "text": "Given a k-place function f and k functions g_0, ..., g_{k-1} that are all n-place, composition defines a new n-place function h; if f and all g_i are computable, so is h.",
+        "formula": "h(\\vec x) = f(g_0(\\vec x), \\dots, g_{k-1}(\\vec x))"
+      },
+      {
+        "heading": "Projection Functions",
+        "text": "The n-place projection function returns its i-th argument. Projections let us ignore, reorder, and identify arguments, for instance writing succ(z) as a three-place function.",
+        "formula": "P^n_i(x_0, \\dots, x_{n-1}) = x_i"
+      },
+      {
+        "heading": "Flexible Arity",
+        "text": "Requiring all g_i to have the same arity is no real restriction: h(x, y) = f(x, g(x, x, y), y) is the composition of f with a projection, an inner composition l, and another projection.",
+        "formula": "h = f \\circ (P^2_0, l, P^2_1)"
+      }
+    ]
+  }
+}

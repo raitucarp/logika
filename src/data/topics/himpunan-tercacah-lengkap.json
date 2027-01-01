@@ -1,0 +1,1658 @@
+{
+  "sectionId": "cmp-thy-cce",
+  "slug": "himpunan-tercacah-lengkap",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Lingko yang Memuat Setiap Ladang",
+  "originalTitle": "Complete Computably Enumerable Sets",
+  "texPath": "content/computability/computability-theory/complete-ce-sets.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/complete-ce-sets.tex",
+  "concepts": [
+    {
+      "id": "htl-recap-ce",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Himpunan Tercacah Terhitung dan W_e",
+      "formula": "W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+      "summary": "Himpunan tercacah terhitung adalah himpunan yang kosong atau daerah hasil sebuah fungsi terhitung. Bagian tentang definisi-definisi yang setara menunjukkan bahwa himpunan $S$ tercacah terhitung tepat bila $S$ adalah daerah asal sebuah fungsi terhitung parsial, yaitu $S = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ untuk suatu indeks $e$. Bila $x \\in S$, jawaban \"ya\" kelak datang; bila tidak, jawaban \"tidak\" tak pernah datang.",
+      "connectionNote": "Di Bengkel Rekursif cabang Ruteng, setiap robot dirakit dari papan perintah bernomor. Daftar robot nomor $e$ adalah himpunan bilah masukan yang membuatnya selesai bekerja."
+    },
+    {
+      "id": "htl-recap-red",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Reduksi Banyak-Satu",
+      "formula": "A \\le_m B \\iff \\text{ada } f \\text{ terhitung dengan } x \\in A \\iff f(x) \\in B",
+      "summary": "Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ bila untuk setiap $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$. Bila reduksi seperti itu ada, kita menulis $A \\le_m B$. Pertanyaan tentang $A$ diterjemahkan menjadi satu pertanyaan tentang $B$, dan jawaban \"ya\" tetap \"ya\", \"tidak\" tetap \"tidak\".",
+      "connectionNote": "Tina menyebut reduksi sebagai \"menunjuk lampu\": setiap pertanyaan tentang sebuah daftar diganti dengan satu lampu di Lingko Lampu."
+    },
+    {
+      "id": "htl-recap-ppr",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Sifat Ketereduksian",
+      "formula": "A \\le_m B,\\ B \\le_m C \\implies A \\le_m C",
+      "summary": "Bagian sebelumnya membuktikan dua sifat. Pertama, $\\le_m$ transitif: menyusun reduksi $A$ ke $B$ dengan reduksi $B$ ke $C$ menghasilkan reduksi $A$ ke $C$. Kedua, bila $A \\le_m B$ dan $B$ tercacah terhitung (atau terhitung), maka $A$ juga. Jadi $A \\le_m B$ dibaca: $A$ \"tidak lebih sulit\" daripada $B$.",
+      "connectionNote": "Ema Lorens, tu'a teno kampung, paham soal ini dari pembagian lahan: bila ladangmu bagian dari ladang pamanmu, dan ladang pamanmu bagian dari lingko, ladangmu bagian dari lingko."
+    },
+    {
+      "id": "htl-defn",
+      "kind": "Definisi",
+      "label": "Himpunan Tercacah Terhitung yang Lengkap",
+      "formula": "A \\text{ lengkap} \\iff A \\text{ tercacah terhitung dan } B \\le_m A \\text{ untuk setiap } B \\text{ tercacah terhitung}",
+      "summary": "Himpunan $A$ disebut himpunan tercacah terhitung yang lengkap (terhadap ketereduksian banyak-satu) bila dua syarat dipenuhi: (1) $A$ tercacah terhitung, dan (2) untuk setiap himpunan tercacah terhitung lain $B$, berlaku $B \\le_m A$.",
+      "connectionNote": "Lingko Lampu memenuhi dua syarat itu: lampunya menyala sendiri seiring robot-robot bekerja, dan daftar apa pun yang bisa dipastikan \"ya\"-nya dengan mencari ternyata adalah satu irisannya."
+    },
+    {
+      "id": "htl-hardest",
+      "kind": "Penjelasan",
+      "label": "Yang Tersulit di Antara yang Tercacah",
+      "formula": "B \\le_m A \\text{ untuk setiap } B \\text{ tercacah terhitung}",
+      "summary": "Dengan kata lain, himpunan tercacah terhitung yang lengkap adalah himpunan tercacah terhitung yang \"paling sulit\". Ia memungkinkan kita menjawab pertanyaan tentang himpunan tercacah terhitung mana pun: siapa pun yang bisa memutuskan keanggotaan $A$ akan bisa memutuskan keanggotaan setiap $B$ tercacah terhitung, cukup dengan menerjemahkan $x$ menjadi $f(x)$.",
+      "connectionNote": "Ibu Sisilia dari koperasi kopi ingin papan lampu sendiri untuk daftarnya. Tina menunjukkan bahwa ia tak perlu papan baru: daftar koperasi sudah ada di Lingko Lampu."
+    },
+    {
+      "id": "htl-k-sets",
+      "kind": "Definisi",
+      "label": "Tiga Himpunan Berhenti: K, K₀, K₁",
+      "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\},\\quad K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\},\\quad K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}",
+      "summary": "$K$ memuat indeks yang berhenti pada dirinya sendiri; $K_0$ memuat sandi pasangan $\\langle e, x\\rangle$ sehingga $\\varphi_e$ berhenti pada $x$; $K_1$ memuat indeks yang berhenti pada masukan $0$. $K$ dan $K_0$ sudah muncul di bagian himpunan tak terhitung dan bagian ketereduksian; $K_1$ dibahas rinci di bagian berikutnya.",
+      "connectionNote": "Di Lingko Lampu: $K_0$ adalah seluruh lampu yang kelak menyala, $K_1$ adalah lingkar paling dalam di dekat lodok, dan $K$ adalah garis spiral dari pusat ke tepi."
+    },
+    {
+      "id": "htl-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: K, K₀, K₁ Lengkap",
+      "formula": "K,\\ K_0,\\ K_1 \\text{ adalah himpunan tercacah terhitung yang lengkap}",
+      "summary": "Teorema bagian ini: ketiga himpunan berhenti $K$, $K_0$, dan $K_1$ adalah himpunan tercacah terhitung yang lengkap. Buktinya dimulai dari $K_0$, yang paling langsung, lalu memindahkan kelengkapan ke $K_1$ dan $K$ lewat transitivitas $\\le_m$.",
+      "connectionNote": "Tina membuktikannya dalam satu malam di gudang kopi tua, dengan bantuan pertanyaan keponakannya, Nando, dan tunjuk jari Ema Lorens."
+    },
+    {
+      "id": "htl-three-ce",
+      "kind": "Penjelasan",
+      "label": "Syarat Pertama: Ketiganya Tercacah Terhitung",
+      "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\exists s\\; T(e, x, s)\\},\\quad K_1 = \\{e \\mid \\exists s\\; T(e, 0, s)\\},\\quad K = \\{x \\mid \\exists s\\; T(x, x, s)\\}",
+      "summary": "Bukti di naskah langsung membahas syarat kedua. Syarat pertama sudah tersedia dari bagian-bagian sebelumnya: $K_0$ tercacah terhitung menurut teorema himpunan tak terhitung, $K_1 = \\{e \\mid \\exists s\\, T(e, 0, s)\\}$ tercacah terhitung menurut bagian berikutnya, dan $K$ adalah daerah asal fungsi terhitung parsial $x \\mapsto \\mathrm{Un}(x, x)$. Ketiganya berbentuk \"ada rekaman komputasi $s$ yang selesai\".",
+      "connectionNote": "Lampu-lampu Lingko Lampu menyala satu per satu ketika robot-robot di bengkel selesai bekerja. Tak ada lampu yang pernah padam lagi, dan tak ada lampu yang dinyatakan \"tak akan menyala\"."
+    },
+    {
+      "id": "htl-dovetail",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Menyalakan Lampu Secara Menyilang",
+      "formula": "\\langle e, x\\rangle \\in K_0 \\iff \\exists s\\; T(e, x, s)",
+      "summary": "Mengapa $K_0$ bisa dicacah walau banyak perhitungan tak pernah berhenti? Karena kita tidak menjalankan satu perhitungan sampai selesai lalu pindah ke berikutnya. Kita memeriksa pasangan bilangan $(w, s)$ satu per satu: apakah $w = \\langle e, x\\rangle$ dan $s$ rekaman komputasi yang selesai, $T(e, x, s)$? Setiap pemeriksaan selesai dalam waktu terbatas, dan setiap anggota $K_0$ kelak ditemukan. Catatan ini menjelaskan, bukan menambah, fakta dari bagian sebelumnya.",
+      "connectionNote": "Juru Jalan tidak menunggu satu robot selesai. Ia memberi setiap robot satu langkah secara bergiliran, menyilang dari pusat ke tepi, sehingga robot yang macet tidak menahan lampu robot lain."
+    },
+    {
+      "id": "htl-k0-index",
+      "kind": "Penjelasan",
+      "label": "Bukti K₀: Setiap B Punya Indeks",
+      "formula": "B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+      "summary": "Untuk membuktikan $K_0$ lengkap, ambil sembarang himpunan tercacah terhitung $B$. Karena $B$ tercacah terhitung, $B$ adalah daerah asal suatu fungsi terhitung parsial, jadi ada indeks $e$ dengan $B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$.",
+      "connectionNote": "Daftar koperasi Ibu Sisilia dibuat oleh robot Si Cicip, yang berhenti tepat pada nomor kebun yang masuk daftar. Papan perintah Si Cicip bernomor, dan nomor itu adalah $e$."
+    },
+    {
+      "id": "htl-k0-f",
+      "kind": "Penjelasan",
+      "label": "Bukti K₀: Reduksi x ↦ ⟨e, x⟩",
+      "formula": "f(x) = \\langle e, x\\rangle, \\qquad x \\in B \\iff \\varphi_e(x)\\downarrow \\iff f(x) \\in K_0",
+      "summary": "Misalkan $f(x) = \\langle e, x\\rangle$. Fungsi ini terhitung, karena fungsi pemasangan terhitung dan $e$ tetap. Untuk setiap $x$: $x \\in B$ jika dan hanya jika $\\varphi_e(x)\\downarrow$, jika dan hanya jika $\\langle e, x\\rangle \\in K_0$. Jadi $f$ mereduksi $B$ ke $K_0$. Karena $B$ sembarang, $K_0$ lengkap.",
+      "connectionNote": "\"Daftar Ibu tidak perlu papan sendiri,\" kata Tina. \"Pergi ke irisan nomor Si Cicip, lalu hitung lingkar sampai nomor kebun Ibu. Lampu itulah jawabannya.\""
+    },
+    {
+      "id": "htl-k0-slice",
+      "kind": "Penjelasan",
+      "label": "Irisan ke-e dari K₀ adalah W_e",
+      "formula": "W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}",
+      "summary": "Bukti $K_0$ hampir tak terasa seperti bukti, karena $K_0$ sudah memuat setiap $W_e$ di dalamnya: bila kita memegang $e$ tetap, pasangan-pasangan $\\langle e, x\\rangle$ di $K_0$ persis mencatat $W_e$. Catatan ini bukan dari naskah, tetapi langsung mengikuti definisinya.",
+      "connectionNote": "Seperti lingko di Cancar: setiap keluarga punya irisannya sendiri, tetapi semua irisan berpangkal di satu lodok dan membentuk satu sawah bundar."
+    },
+    {
+      "id": "htl-k1-trans",
+      "kind": "Penjelasan",
+      "label": "Bukti K₁: Lewat K₀ dan Transitivitas",
+      "formula": "B \\le_m K_0 \\le_m K_1 \\implies B \\le_m K_1",
+      "summary": "Untuk $K_1$, naskah menunjuk bukti di bagian berikutnya (contoh ketereduksian), tempat $K_0$ direduksi ke $K_1$. Karena setiap himpunan tercacah terhitung $B$ tereduksi ke $K_0$, dan $K_0 \\le_m K_1$, maka menurut transitivitas $\\le_m$ setiap $B$ tereduksi ke $K_1$.",
+      "connectionNote": "Nando bertanya apakah lingkar terdalam, yang paling dekat dengan lodok, juga memuat semua daftar. Jawabannya ya, asal setiap lampu di lingko bisa dipindah ke lingkar itu."
+    },
+    {
+      "id": "htl-k1-smn",
+      "kind": "Penjelasan",
+      "label": "Cara Memindah: Robot yang Mengabaikan Masukan",
+      "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)",
+      "summary": "Reduksi $K_0 \\le_m K_1$ (dibuktikan di bagian berikutnya) memakai teorema $s$-$m$-$n$. Ambil $e$ indeks fungsi tiga argumen $f(x, y, z) \\simeq \\varphi_x(y)$, yang mengabaikan $z$. Teorema $s$-$m$-$n$ memberi fungsi terhitung $s(e, x, y)$ dengan $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$. Maka $\\varphi_{s(e, x, y)}(0)\\downarrow$ tepat bila $\\varphi_x(y)\\downarrow$, yaitu $\\langle x, y\\rangle \\in K_0$ tepat bila $s(e, x, y) \\in K_1$.",
+      "connectionNote": "Mesin Rakit di bengkel menerima dua bilah, $x$ dan $y$, lalu merakit Si Tuli: robot yang membuang bilah masukannya sendiri dan menjalankan robot $x$ pada bilah $y$."
+    },
+    {
+      "id": "htl-k1-nonpair",
+      "kind": "Penjelasan",
+      "label": "Bilangan yang Bukan Sandi Pasangan",
+      "formula": "g(w) = \\begin{cases} s(e, (w)_0, (w)_1) & \\text{bila } w = \\langle (w)_0, (w)_1\\rangle \\\\ a & \\text{bila tidak} \\end{cases}",
+      "summary": "Reduksi harus terdefinisi pada setiap bilangan $w$, termasuk yang bukan sandi pasangan. Untuk $w$ seperti itu, $w \\notin K_0$, jadi $g(w)$ cukup diarahkan ke $a$, indeks fungsi yang tak terdefinisi di mana pun; karena $\\varphi_a(0)\\uparrow$, $a \\notin K_1$. Dengan begitu $g$ adalah reduksi $K_0$ ke $K_1$.",
+      "connectionNote": "Untuk bilangan yang bukan sandi pasangan, Mesin Rakit menyerahkan Si Diam, robot yang tak pernah selesai. Lampunya tak pernah menyala, cocok dengan bilangan yang memang tak ada di lingko."
+    },
+    {
+      "id": "htl-k",
+      "kind": "Penjelasan",
+      "label": "Bukti K: Dengan Cara yang Hampir Sama",
+      "formula": "\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K",
+      "summary": "Naskah menutup bukti dengan satu kalimat: $K_0$ dapat direduksi ke $K$ dengan cara yang hampir sama seperti ke $K_1$, jadi $K$ juga lengkap. Robot $s(e, x, y)$ mengabaikan masukannya, jadi ia berhenti pada masukan apa pun, termasuk pada nomornya sendiri, tepat bila $\\varphi_x(y)\\downarrow$. Rinciannya ditinggalkan sebagai latihan.",
+      "connectionNote": "Ema Lorens menunjuk garis lampu yang melingkar dari lodok ke tepi: irisan nol lingkar nol, irisan satu lingkar satu, dan seterusnya. \"Itu juga memuat semuanya?\" Tina mengangguk."
+    },
+    {
+      "id": "htl-prob",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Reduksi K₀ ke K",
+      "formula": "K_0 \\le_m K\\;?",
+      "summary": "Naskah memberi latihan: berikan sebuah reduksi $K_0$ ke $K$. Petunjuk: tiru reduksi $K_0$ ke $K_1$, tetapi periksa pada masukan mana robot hasil rakitan dijalankan.",
+      "connectionNote": "Nando diminta menuliskan sendiri mengapa Si Tuli juga menyalakan lampu di garis spiral."
+    },
+    {
+      "id": "htl-prob-solution",
+      "kind": "Penjelasan",
+      "label": "Jawaban Latihan: Si Tuli pada Nomornya Sendiri",
+      "formula": "\\varphi_{s(e, x, y)}(s(e, x, y)) \\simeq \\varphi_x(y)",
+      "summary": "Satu jawaban (pengayaan, bukan dari naskah): pakai $s(e, x, y)$ yang sama. Karena $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$, khususnya untuk $z = s(e, x, y)$, kita mendapat $s(e, x, y) \\in K$ jika dan hanya jika $\\varphi_x(y)\\downarrow$. Definisikan $g(w) = s(e, (w)_0, (w)_1)$ bila $w$ sandi pasangan dan $g(w) = a$ bila tidak; karena $\\varphi_a(a)\\uparrow$, $a \\notin K$. Maka $g$ mereduksi $K_0$ ke $K$.",
+      "connectionNote": "Si Tuli tidak peduli bilah apa yang diberikan kepadanya, jadi diberi bilah bernomor dirinya sendiri pun ia tetap menjalankan robot $x$ pada bilah $y$."
+    },
+    {
+      "id": "htl-equiv",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Ketiganya Setara",
+      "formula": "K \\equiv_m K_0 \\equiv_m K_1",
+      "summary": "Catatan di luar naskah: setiap dua himpunan tercacah terhitung yang lengkap saling mereduksi, karena masing-masing tercacah terhitung dan karena itu tereduksi ke yang lain. Jadi $K \\equiv_m K_0 \\equiv_m K_1$. Di bagian ketereduksian, $K \\le_m K_0$ lewat $x \\mapsto \\langle x, x\\rangle$; latihan di atas memberi arah sebaliknya.",
+      "connectionNote": "Seluruh lingko, lingkar terdalamnya, dan garis spiralnya ternyata sama beratnya: masing-masing bisa menjawab pertanyaan tentang yang lain."
+    },
+    {
+      "id": "htl-one-one",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Reduksi yang Bahkan Satu-Satu",
+      "formula": "x \\ne x' \\implies \\langle e, x\\rangle \\ne \\langle e, x'\\rangle",
+      "summary": "Bagian ketereduksian mencatat bahwa bila reduksi $f$ kebetulan injektif, $A$ disebut tereduksi satu-satu ke $B$. Reduksi $f(x) = \\langle e, x\\rangle$ untuk $K_0$ injektif, karena sandi pasangan berbeda untuk pasangan berbeda. Jadi setiap himpunan tercacah terhitung bahkan tereduksi satu-satu ke $K_0$. Naskah tidak memakai fakta ini.",
+      "connectionNote": "Dua bilah yang berbeda tak pernah ditunjuk ke lampu yang sama di irisan Si Cicip: setiap lingkar hanya punya satu lampu."
+    },
+    {
+      "id": "htl-not-computable",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Yang Lengkap Tak Pernah Terhitung",
+      "formula": "A \\text{ lengkap} \\implies K_0 \\le_m A \\implies A \\text{ tidak terhitung}",
+      "summary": "Akibat langsung dari sifat ketereduksian (bukan pernyataan naskah di bagian ini): bila $A$ lengkap, maka $K_0 \\le_m A$. Seandainya $A$ terhitung, $K_0$ juga terhitung, padahal tidak. Jadi setiap himpunan tercacah terhitung yang lengkap tidak terhitung, dan komplemennya, $\\overline{A}$, tidak tercacah terhitung.",
+      "connectionNote": "\"Jadi Lingko Lampu tak bisa dibaca habis,\" kata Ibu Sisilia. \"Lampu yang gelap mungkin masih akan menyala.\" Tina mengangguk: itulah harga memuat semua daftar."
+    },
+    {
+      "id": "htl-strategy",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Cara Praktis Membuktikan Kelengkapan",
+      "formula": "A \\text{ tercacah terhitung dan } K_0 \\le_m A \\implies A \\text{ lengkap}",
+      "summary": "Bukti untuk $K_1$ memperlihatkan resep umum: untuk menunjukkan $A$ lengkap, cukup tunjukkan $A$ tercacah terhitung dan satu himpunan yang sudah diketahui lengkap, misalnya $K_0$, tereduksi ke $A$. Transitivitas $\\le_m$ mengerjakan sisanya.",
+      "connectionNote": "Ema Lorens menyebutnya cara tu'a teno: bila sebuah petak terbukti memuat seluruh lingko lama, ia memuat setiap ladang yang ada di lingko itu."
+    },
+    {
+      "id": "htl-post",
+      "kind": "Penjelasan",
+      "label": "Terhitung atau Lengkap? Masalah Post",
+      "formula": "\\exists A \\text{ tercacah terhitung}\\; (A \\text{ tidak terhitung dan tidak lengkap})",
+      "summary": "Naskah mencatat hal yang aneh: semua contoh himpunan tercacah terhitung yang sudah kita temui ternyata terhitung atau lengkap. Adakah himpunan tercacah terhitung yang bukan keduanya? Ada: Emil Post menunjukkannya pada tahun 1944, untuk kelengkapan terhadap ketereduksian banyak-satu.",
+      "connectionNote": "Ema Lorens bertanya apakah setiap papan lampu hanya bisa berupa satu kebun yang bisa dibaca habis atau seluruh lingko. Tina menjawab: ada papan di antara keduanya."
+    },
+    {
+      "id": "htl-turing",
+      "kind": "Penjelasan",
+      "label": "Dengan Ketereduksian Turing: Friedberg dan Muchnik",
+      "formula": "A \\le_T B",
+      "summary": "Bila kelengkapan didefinisikan dengan ketereduksian Turing yang lebih longgar, pertanyaan yang sama baru terjawab pada pertengahan 1950-an, oleh Friedberg dan Muchnik secara terpisah. Mereka menunjukkan adanya himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap terhadap ketereduksian Turing.",
+      "connectionNote": "Di dinding bengkel, Tina menempel dua nama dan satu tahun untuk Nando: Post 1944, lalu Friedberg dan Muchnik sekitar dua belas tahun kemudian."
+    },
+    {
+      "id": "htl-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Contoh Ketereduksian",
+      "summary": "Bagian berikutnya membuktikan rinci bahwa $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$ tercacah terhitung tetapi tidak terhitung, dengan mereduksi $K_0$ ke $K_1$ lewat teorema $s$-$m$-$n$. Reduksi itulah yang dipakai bagian ini untuk menyimpulkan bahwa $K_1$ lengkap.",
+      "connectionNote": "Esok paginya Nando ingin merakit Si Tuli sendiri. Tina menyuruhnya menunggu bab berikutnya di buku catatannya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 17",
+    "headline": "Satu Lingko untuk Setiap Daftar",
+    "subheadline": "Di Cancar, Manggarai, sawah lingko berbentuk jaring laba-laba: satu lingkaran besar yang dibagi dari titik pusatnya menjadi irisan untuk setiap keluarga. Di Bengkel Rekursif cabang Ruteng, Tina membangun Lingko Lampu, papan bundar yang lampunya menyala ketika robot nomor e selesai bekerja pada bilah x. Bagian ini membuktikan bahwa K₀, K₁, dan K adalah himpunan tercacah terhitung yang lengkap: setiap himpunan tercacah terhitung B tereduksi ke masing-masing. Sesudahnya kamu bisa menerjemahkan pertanyaan tentang daftar mana pun menjadi satu pertanyaan berhenti, dan memindahkan kelengkapan dari satu himpunan ke himpunan lain.",
+    "heroImage": "/images/himpunan-tercacah-lengkap/hero.webp",
+    "takeaways": [
+      {
+        "title": "Definisi lengkap",
+        "detail": "Himpunan $A$ adalah himpunan tercacah terhitung yang lengkap (terhadap ketereduksian banyak-satu) bila $A$ tercacah terhitung dan setiap himpunan tercacah terhitung lain $B$ memenuhi $B \\le_m A$."
+      },
+      {
+        "title": "Yang paling sulit",
+        "detail": "Himpunan yang lengkap adalah himpunan tercacah terhitung yang \"paling sulit\": siapa pun yang bisa menjawab pertanyaan tentang $A$ bisa menjawab pertanyaan tentang himpunan tercacah terhitung mana pun, cukup dengan menerjemahkan $x$ menjadi $f(x)$."
+      },
+      {
+        "title": "K₀ lengkap lewat x ↦ ⟨e, x⟩",
+        "detail": "Setiap $B$ tercacah terhitung berbentuk $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$. Fungsi $f(x) = \\langle e, x\\rangle$ terhitung, dan $x \\in B$ jika dan hanya jika $\\langle e, x\\rangle \\in K_0$."
+      },
+      {
+        "title": "K₁ lengkap lewat transitivitas",
+        "detail": "Bagian berikutnya mereduksi $K_0$ ke $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$ dengan teorema $s$-$m$-$n$. Karena $B \\le_m K_0$ dan $K_0 \\le_m K_1$, transitivitas memberi $B \\le_m K_1$."
+      },
+      {
+        "title": "K lengkap dengan cara serupa",
+        "detail": "Robot $s(e, x, y)$ yang mengabaikan masukannya berhenti pada nomornya sendiri tepat bila $\\varphi_x(y)\\downarrow$. Jadi $K_0 \\le_m K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$, dan $K$ pun lengkap. Rinciannya menjadi latihan naskah."
+      },
+      {
+        "title": "Tidak semua terhitung atau lengkap",
+        "detail": "Contoh-contoh kita terhitung atau lengkap, tetapi tidak semua himpunan tercacah terhitung begitu. Post (1944) menemukan yang di antara keduanya untuk $\\le_m$; untuk ketereduksian Turing, Friedberg dan Muchnik pada pertengahan 1950-an."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sawah yang Dibagi dari Satu Titik",
+      "body": "Dari sebuah bukit kecil di Desa Cara, dekat Cancar, sekitar tujuh belas kilometer di barat Ruteng, orang bisa melihat sawah yang tidak mirip sawah lain di Indonesia. Petak-petaknya tidak persegi. Mereka berbentuk irisan kue yang berpangkal di satu titik pusat, sehingga dari atas seluruh hamparan tampak seperti jaring laba-laba raksasa.\nSawah ini adalah lingko, tanah ulayat milik bersama orang Manggarai. Pembagiannya disebut lodok. Di titik pusat, tu'a teno, tetua yang mengatur pembagian tanah, menancapkan sebatang kayu. Dari kayu itu tali-tali direntang ke tepi, dan lebar setiap bagian di pusat diukur dengan jari tangannya. Bagian yang sempit di pusat melebar ke tepi. Setiap keluarga mendapat irisannya sendiri, tetapi semuanya tetap satu lingko.\nTopik ini tentang sebuah himpunan yang dibangun seperti lingko: satu himpunan besar yang, irisan demi irisan, memuat setiap himpunan tercacah terhitung. Kita akan membuktikan bahwa himpunan berhenti $K_0$ seperti itu, lalu menemukan bahwa lingkar terdalamnya, $K_1$, dan garis diagonalnya, $K$, juga memuat semuanya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: daftar koperasi ↔ satu lampu di irisan robot Si Cicip",
+      "initialTex": "x \\in B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+      "swappedTex": "f(x) = \\langle e, x\\rangle \\in K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Ruteng dan Cancar",
+        "title": "Gudang Kopi Tua di Pinggir Ruteng",
+        "analogy": "Ruteng adalah kota sejuk di dataran tinggi Manggarai. Pagi-pagi kabut turun di antara pohon ampupu, ojek berderet di jalan Trans Flores, dan bau kopi arabika yang disangrai keluar dari rumah-rumah. Di pinggir kota, di sebuah gudang kopi tua berdinding papan, Kristina Nggarang, yang dipanggil Tina, membuka Bengkel Rekursif cabang Ruteng. Robot-robotnya dirakit dari kayu ampupu dan kuningan. Setiap robot membaca papan perintah berlubang yang bernomor, dan setiap robot diberi bilah bambu bertakik sebagai masukan. Di tengah gudang, Tina sedang membangun sesuatu yang bundar dan besar.",
+        "explanation": "Bab Teori Komputabilitas sudah sampai di bagian ketereduksian. Kita punya himpunan tercacah terhitung, yang anggotanya bisa dipastikan dengan mencari, dan kita punya cara membandingkan kesulitan dua himpunan: $A \\le_m B$ berarti pertanyaan tentang $A$ bisa diterjemahkan secara terhitung menjadi pertanyaan tentang $B$.\nBagian ini bertanya: adakah himpunan tercacah terhitung yang paling sulit, yaitu yang bisa menampung pertanyaan tentang setiap himpunan tercacah terhitung? Jawabannya ada, dan ternyata kita sudah mengenal tiga di antaranya: $K$, $K_0$, dan $K_1$.",
+        "formula": "B \\le_m A \\text{ untuk setiap } B \\text{ tercacah terhitung}\\;?",
+        "formulaCaption": "Mencari himpunan yang memuat pertanyaan tentang semua daftar.",
+        "image": "/images/himpunan-tercacah-lengkap/hero.webp",
+        "imageCaption": "Pagi berkabut di Cancar: sawah lingko berbentuk jaring laba-laba di lembah, dan di sebuah gudang kopi tua di pinggir Ruteng, papan bundar Lingko Lampu dengan lampu-lampu kecil yang mulai menyala."
+      },
+      {
+        "id": "sec-recap-ce",
+        "badge": "Ingatan · Tercacah Terhitung",
+        "title": "Daftar yang Hanya Bisa Berkata Ya",
+        "analogy": "Setiap robot di bengkel Tina punya kebiasaan yang sama. Diberi bilah bertakik, ia bekerja: menghitung, mencari, mencocokkan. Bila pekerjaannya selesai, ia menjatuhkan bilahnya ke keranjang rotan dan membunyikan giring-giring kecil. Bila tidak, ia terus bekerja. Tina menyebut \"daftar robot nomor $e$\" sebagai kumpulan bilah yang membuat robot itu kelak membunyikan giring-giringnya.",
+        "explanation": "Himpunan tercacah terhitung adalah himpunan yang kosong atau daerah hasil sebuah fungsi terhitung. Bagian tentang definisi-definisi yang setara menunjukkan bahwa ini sama dengan menjadi daerah asal sebuah fungsi terhitung parsial: $S$ tercacah terhitung jika dan hanya jika $S = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ untuk suatu indeks $e$.\nKarena itu himpunan tercacah terhitung disebut juga semi-terputuskan. Bila $x \\in S$, perhitungan $\\varphi_e(x)$ kelak berhenti dan kita mendapat jawaban \"ya\". Bila $x \\notin S$, perhitungan itu tak pernah berhenti, dan jawaban \"tidak\" tak pernah datang.",
+        "formula": "W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "formulaCaption": "Daftar robot nomor e: bilah-bilah yang membuatnya selesai."
+      },
+      {
+        "id": "sec-recap-red",
+        "badge": "Ingatan · Reduksi Banyak-Satu",
+        "title": "Menerjemahkan Satu Pertanyaan",
+        "analogy": "Ema Lorens, tu'a teno di kampung asal keluarga Tina, sering didatangi orang dengan pertanyaan tentang batas kebun. Ia jarang menjawab langsung. \"Kebunmu yang di bawah pohon dadap itu,\" katanya, \"ada di irisan mana di lingko?\" Begitu pertanyaan tentang kebun diubah menjadi pertanyaan tentang irisan lingko, jawabannya ada di ingatan tentang pembagian lodok.",
+        "explanation": "Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ bila untuk setiap bilangan asli $x$,\n$x \\in A$ jika dan hanya jika $f(x) \\in B$.\nBila reduksi seperti itu ada, kita menulis $A \\le_m B$. Bila $A \\le_m B$ dan $B \\le_m A$, keduanya setara secara banyak-satu, $A \\equiv_m B$. Contoh pertama dari bagian ketereduksian: $x \\mapsto \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$.",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "formulaCaption": "Satu pertanyaan tentang A menjadi satu pertanyaan tentang B."
+      },
+      {
+        "id": "sec-recap-ppr",
+        "badge": "Ingatan · Sifat Ketereduksian",
+        "title": "Tidak Lebih Sulit daripada",
+        "analogy": "\"Kalau kebunmu bagian dari ladang pamanmu,\" kata Ema Lorens kepada Nando, cucu sepupunya yang berumur sepuluh tahun, \"dan ladang pamanmu bagian dari lingko, maka kebunmu bagian dari lingko. Orang tidak perlu bertanya dua kali.\"",
+        "explanation": "Bagian sebelumnya membuktikan dua sifat yang akan kita pakai.\nPertama, $\\le_m$ transitif: bila $A \\le_m B$ lewat $f$ dan $B \\le_m C$ lewat $g$, maka $x \\mapsto g(f(x))$ adalah reduksi $A$ ke $C$.\nKedua, bila $A \\le_m B$ dan $B$ tercacah terhitung, $A$ juga tercacah terhitung; bila $B$ terhitung, $A$ juga terhitung. Karena itu $A \\le_m B$ dibaca \"$A$ tidak lebih sulit daripada $B$\", dan $\\le_m$ mengurutkan himpunan menurut kesulitannya.",
+        "formula": "A \\le_m B,\\ B \\le_m C \\implies A \\le_m C",
+        "formulaCaption": "Bagian dari bagian adalah bagian."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Inti Bagian Ini",
+        "title": "Himpunan Tercacah Terhitung yang Lengkap",
+        "analogy": "Benda bundar di tengah gudang akhirnya selesai: Lingko Lampu. Papannya dari kayu ampupu, garis tengahnya lebih panjang dari dua orang dewasa berbaring. Di pusatnya ada pasak kuningan, lodok-nya. Dari pasak itu tali ijuk direntang ke tepi, membagi papan menjadi irisan, satu irisan untuk setiap nomor robot. Di setiap irisan, lampu-lampu kaca kecil berjajar dari pusat ke tepi, satu lampu untuk setiap bilah: lingkar nol, lingkar satu, lingkar dua, dan seterusnya. Lampu di irisan $e$, lingkar $x$, menyala ketika robot nomor $e$ selesai bekerja pada bilah $x$.",
+        "explanation": "Naskah mendefinisikan: himpunan $A$ adalah himpunan tercacah terhitung yang lengkap (terhadap ketereduksian banyak-satu) bila\n(1) $A$ tercacah terhitung, dan\n(2) untuk setiap himpunan tercacah terhitung lain $B$, berlaku $B \\le_m A$.\nSyarat (1) menjaga agar $A$ sendiri masih termasuk golongan yang dibandingkan. Syarat (2) berkata $A$ setidaknya sesulit setiap anggota golongan itu.",
+        "formula": "A \\text{ lengkap} \\iff A \\text{ tercacah terhitung} \\;\\land\\; \\forall B\\,(B \\text{ tercacah terhitung} \\Rightarrow B \\le_m A)",
+        "formulaCaption": "Termasuk golongannya, dan setidaknya sesulit setiap anggotanya.",
+        "image": "/images/himpunan-tercacah-lengkap/section-lingko.webp",
+        "imageCaption": "Lingko Lampu di tengah gudang kopi: papan bundar dari kayu ampupu, pasak kuningan di pusat, tali ijuk yang membagi irisan, dan lampu-lampu kaca kecil berjajar dari pusat ke tepi."
+      },
+      {
+        "id": "sec-defn-conditions",
+        "badge": "Penjelasan · Dua Syarat",
+        "title": "Mengapa Dua Syarat, Bukan Satu",
+        "analogy": "Nando mengusulkan cara curang. \"Kak, bikin saja papan yang semua lampunya menyala sejak awal. Atau papan yang lampunya dinyalakan dengan tangan oleh orang yang sudah tahu semua jawaban, termasuk yang tidak!\" Tina tertawa. \"Papan yang semua lampunya menyala itu gampang dibaca, Nando, jadi tak bisa memuat daftar yang sulit. Papan yang kedua memang memuat semua daftar, tapi lampunya tidak dinyalakan robot, dan orang seperti itu tak bisa dirakit. Kita mau yang paling sulit di antara papan yang lampunya bisa dinyalakan robot.\"",
+        "explanation": "Syarat (2) adalah inti \"paling sulit\": setiap $B$ tercacah terhitung harus bisa diterjemahkan ke $A$. Kata \"lain\" dalam definisi tidak penting, karena $A \\le_m A$ selalu berlaku lewat fungsi identitas.\nSyarat (1) menjaga agar $A$ tetap anggota golongan yang dibandingkan. Tanpa syarat itu, himpunan yang lebih sulit lagi pun akan memenuhi definisi. Contoh pengayaan di luar naskah: $K_0 \\oplus \\overline{K_0} = \\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$. Setiap $B$ tercacah terhitung tereduksi kepadanya (lewat $K_0$ dan $x \\mapsto 2x$), tetapi ia sendiri tidak tercacah terhitung, karena bila ya, $\\overline{K_0}$ juga akan tercacah terhitung. Yang dicari naskah adalah yang tersulit di dalam golongan tercacah terhitung itu sendiri.",
+        "formula": "A \\le_m A \\text{ lewat } f(x) = x",
+        "formulaCaption": "Setiap himpunan tereduksi ke dirinya sendiri."
+      },
+      {
+        "id": "sec-hardest",
+        "badge": "Gagasan · Yang Tersulit",
+        "title": "Satu Papan Menjawab Semua Papan",
+        "analogy": "Ibu Sisilia, ketua koperasi kopi di kampung, datang ke bengkel membawa pesanan. \"Nona Tina, kami punya robot Si Cicip. Kami mau papan lampu sendiri untuk daftarnya. Lalu sekolah juga mau papan untuk robotnya, dan kantor desa juga.\" Tina mengajak Ibu Sisilia berdiri di pinggir Lingko Lampu. \"Ibu tidak perlu papan baru. Kalau Ibu bisa membaca papan ini, Ibu bisa membaca papan mana pun.\"",
+        "explanation": "Naskah merangkum makna definisi: himpunan tercacah terhitung yang lengkap adalah himpunan tercacah terhitung yang \"paling sulit\". Ia memungkinkan kita menjawab pertanyaan tentang himpunan tercacah terhitung mana pun.\nTepatnya: andaikan ada orakel, sahabat pandai yang bisa memberi tahu apakah sebuah bilangan anggota $A$. Untuk menjawab \"$x \\in B$?\", hitung $f(x)$ dengan reduksi $B \\le_m A$, lalu tanyakan \"$f(x) \\in A$?\" kepada orakel itu. Satu pertanyaan, dan jawabannya sama.",
+        "formula": "x \\in B \\;?\\quad\\leadsto\\quad f(x) \\in A \\;?",
+        "formulaCaption": "Satu orakel untuk A cukup untuk semua himpunan tercacah terhitung."
+      },
+      {
+        "id": "sec-three-sets",
+        "badge": "Ingatan · Tiga Himpunan Berhenti",
+        "title": "Seluruh Lingko, Lingkar Terdalam, dan Garis Spiral",
+        "analogy": "Tina menjelaskan cara membaca Lingko Lampu kepada Ibu Sisilia. \"Seluruh lampu yang kelak menyala, itu satu himpunan. Lingkar paling dalam saja, yang lampunya menyala kalau robot selesai pada bilah kosong, itu himpunan kedua. Lalu lihat garis ini.\" Ia menunjuk lampu di irisan nol lingkar nol, irisan satu lingkar satu, irisan dua lingkar dua. Garis itu melingkar dari lodok ke tepi seperti cangkang siput. \"Robot yang selesai pada bilah bernomor dirinya sendiri. Itu yang ketiga.\"",
+        "explanation": "Ketiga himpunan berhenti yang dibahas teorema:\n$K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$: sandi pasangan $\\langle e, x\\rangle$ sehingga $\\varphi_e$ berhenti pada $x$. Ia diperkenalkan di bagian himpunan tak terhitung.\n$K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$, yaitu $\\{x \\mid x \\in W_x\\}$: indeks yang berhenti pada dirinya sendiri. Ia diperkenalkan di bagian ketereduksian.\n$K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$: indeks yang berhenti pada masukan $0$. Ia dibahas rinci di bagian berikutnya.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\},\\quad K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\},\\quad K = \\{x \\mid \\varphi_x(x)\\downarrow\\}",
+        "formulaCaption": "Seluruh lingko, lingkar nol, dan garis diagonal."
+      },
+      {
+        "id": "sec-thm",
+        "badge": "Teorema · Tiga yang Lengkap",
+        "title": "K, K₀, dan K₁ Semuanya Lengkap",
+        "analogy": "\"Ketiganya memuat semua daftar,\" kata Tina. Ibu Sisilia mengerutkan dahi. \"Seluruh lingko, saya percaya. Tapi lingkar yang paling dalam? Itu cuma satu cincin kecil di dekat pasak.\" Ema Lorens, yang sedang duduk di bangku dekat pintu sambil mengunyah sirih, tersenyum. \"Di lodok, irisan memang sempit. Tapi semua irisan lewat di situ.\"",
+        "explanation": "Teorema naskah: $K$, $K_0$, dan $K_1$ semuanya himpunan tercacah terhitung yang lengkap.\nBuktinya berjalan dalam tiga langkah. Pertama, $K_0$ lengkap, dengan reduksi yang sangat langsung. Kedua, $K_1$ lengkap, karena $K_0$ tereduksi ke $K_1$ dan $\\le_m$ transitif. Ketiga, $K$ lengkap, karena $K_0$ tereduksi ke $K$ dengan cara yang hampir sama.",
+        "formula": "K_0 \\text{ lengkap} \\;\\Rightarrow\\; K_1 \\text{ lengkap} \\;\\Rightarrow\\; K \\text{ lengkap}",
+        "formulaCaption": "Satu bukti langsung, dua bukti lewat pemindahan."
+      },
+      {
+        "id": "sec-three-ce",
+        "badge": "Syarat 1 · Ketiganya Tercacah",
+        "title": "Lampu yang Menyala Sendiri",
+        "analogy": "Di dinding gudang ada Juru Jalan, mesin pengatur yang menjalankan semua robot secara bergiliran: satu langkah robot nol pada bilah nol, lalu satu langkah lagi, lalu robot satu pada bilah nol, robot nol pada bilah satu, dan terus menyilang seperti orang menyiangi lingko dari pusat ke tepi. Setiap kali sebuah robot selesai, lampunya menyala dan tak pernah padam lagi. Lampu yang masih gelap tidak berarti apa-apa: mungkin robotnya belum selesai, mungkin tak akan pernah.",
+        "explanation": "Bukti di naskah langsung menangani syarat (2). Syarat (1), bahwa ketiganya tercacah terhitung, sudah kita miliki:\n$K_0$ tercacah terhitung menurut teorema di bagian himpunan tak terhitung.\n$K_1 = \\{e \\mid \\exists s\\; T(e, 0, s)\\}$ tercacah terhitung, karena ia berbentuk \"ada saksi $s$\" untuk relasi terhitung; ini juga dicatat di bagian berikutnya.\n$K = \\{x \\mid \\exists s\\; T(x, x, s)\\}$ tercacah terhitung dengan alasan yang sama; ia daerah asal $x \\mapsto \\mathrm{Un}(x, x)$.\nJuru Jalan adalah gambaran pencarian itu: rekaman komputasi yang selesai kelak ditemukan, rekaman yang tak ada tak pernah ditemukan.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\exists s\\; T(e, x, s)\\}",
+        "formulaCaption": "Lampu menyala saat rekaman komputasi yang selesai ditemukan."
+      },
+      {
+        "id": "sec-dovetail",
+        "badge": "Pengayaan · Menyilang",
+        "title": "Mengapa Juru Jalan Tidak Pernah Macet",
+        "analogy": "Nando pernah mengusulkan agar Juru Jalan menjalankan robot nol sampai selesai, baru robot satu, baru robot dua. Tina menunjuk robot nomor tiga, yang sudah tiga hari bekerja tanpa selesai. \"Kalau begitu caranya, robot empat tak pernah dapat giliran, Nando. Juru Jalan memberi setiap robot satu langkah, bergiliran, menyilang. Yang macet tetap bekerja, tapi tidak menahan yang lain.\"",
+        "explanation": "Catatan di luar naskah untuk menjelaskan syarat (1). Bila kita mencoba mencacah $K_0$ dengan menjalankan $\\varphi_0(0)$ sampai selesai, lalu $\\varphi_0(1)$, dan seterusnya, kita bisa macet selamanya pada perhitungan pertama yang tak berhenti.\nCara yang benar adalah memeriksa pasangan $(w, s)$ secara bergiliran: apakah $w$ sandi pasangan $\\langle e, x\\rangle$ dan $T(e, x, s)$? Setiap pemeriksaan hanya memakai relasi rekursif primitif $T$, jadi selalu selesai. Bila $\\varphi_e(x)\\downarrow$, rekaman $s$-nya kelak diperiksa, dan $\\langle e, x\\rangle$ kelak tercatat. Inilah isi pernyataan bahwa $K_0$ berbentuk \"ada $s$ dengan relasi terhitung\".",
+        "formula": "\\langle e, x\\rangle \\in K_0 \\iff \\exists s\\; T(e, x, s)",
+        "formulaCaption": "Satu langkah untuk setiap pasangan, bergiliran tanpa akhir."
+      },
+      {
+        "id": "sec-k0-idea",
+        "badge": "Bukti K₀ · Gagasan",
+        "title": "Daftar Koperasi Sudah Ada di Papan",
+        "analogy": "\"Robot Si Cicip itu nomor berapa, Bu?\" tanya Tina. Ibu Sisilia memeriksa papan perintah yang dibawanya. Ada nomor yang dipahat di sudut papan. Tina berjalan mengitari Lingko Lampu sampai ia menemukan irisan bernomor sama. \"Ini daftar Ibu. Setiap lampu di irisan ini menyala tepat ketika Si Cicip selesai pada bilah di lingkar itu. Papan Ibu sudah dibuat. Ia hanya tidak terpisah.\"",
+        "explanation": "Mulai bukti untuk $K_0$. Ambil sembarang himpunan tercacah terhitung $B$. Kita harus menunjukkan $B \\le_m K_0$.\nKarena $B$ tercacah terhitung, menurut teorema definisi-definisi yang setara, $B$ adalah daerah asal suatu fungsi terhitung parsial. Jadi ada indeks $e$ sehingga\n$B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$.\nIndeks $e$ ini tetap; ia bergantung pada $B$, tetapi tidak pada $x$.",
+        "formula": "B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "formulaCaption": "Setiap daftar yang bisa dipastikan ya-nya punya robot bernomor."
+      },
+      {
+        "id": "sec-k0-f",
+        "badge": "Bukti K₀ · Reduksinya",
+        "title": "Menempelkan Nomor Robot pada Bilah",
+        "analogy": "Ibu Sisilia ingin tahu apakah pesanan berukuran sembilan masuk daftar. Tina tidak menjalankan Si Cicip. Ia hanya menempelkan nomor Si Cicip pada bilah bertakik sembilan, menjadi satu pasangan, lalu mencari lampu pasangan itu di Lingko Lampu. \"Pertanyaan Ibu tentang bilah sembilan berubah menjadi pertanyaan tentang satu lampu. Tak ada yang hilang dan tak ada yang ditambah.\"",
+        "explanation": "Misalkan $f$ fungsi $f(x) = \\langle e, x\\rangle$. Fungsi ini terhitung: ia hanya memasangkan bilangan tetap $e$ dengan masukan $x$, dan fungsi pemasangan terhitung.\nUntuk setiap bilangan asli $x$:\n$x \\in B$ jika dan hanya jika $\\varphi_e(x)\\downarrow$, jika dan hanya jika $\\langle e, x\\rangle \\in K_0$, yaitu $f(x) \\in K_0$.\nDengan kata lain, $f$ mereduksi $B$ ke $K_0$. Karena $B$ sembarang himpunan tercacah terhitung, dan $K_0$ sendiri tercacah terhitung, $K_0$ lengkap.",
+        "formula": "f(x) = \\langle e, x\\rangle, \\qquad x \\in B \\iff f(x) \\in K_0",
+        "formulaCaption": "Reduksi naskah: tempelkan indeks pada masukan."
+      },
+      {
+        "id": "sec-k0-slice",
+        "badge": "Penjelasan · Irisan Lingko",
+        "title": "Setiap Keluarga Punya Irisannya",
+        "analogy": "Ema Lorens berdiri dan menyentuh tali ijuk yang membatasi irisan Si Cicip. \"Dulu waktu lodok dibagi, saya berdiri di tengah dan menghitung jari. Setiap keluarga dapat irisannya. Tapi tidak ada keluarga yang punya sawah lain di luar lingko. Kalau kau mau tahu tentang kebun mereka, kau datang ke lingko.\"",
+        "explanation": "Mengapa bukti ini begitu pendek? Karena $K_0$ sudah memuat setiap $W_e$ sebagai satu irisannya. Bila $e$ dipegang tetap, pasangan $\\langle e, x\\rangle$ di $K_0$ persis mencatat anggota $W_e$:\n$W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$.\nJadi $K_0$ adalah semua himpunan tercacah terhitung yang dijahit menjadi satu himpunan, dengan indeks sebagai penanda irisan. Pengamatan ini bukan dari naskah, tetapi langsung mengikuti definisi $K_0$ dan $W_e$.",
+        "formula": "W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}",
+        "formulaCaption": "Irisan ke-e dari K₀ adalah W_e."
+      },
+      {
+        "id": "sec-k0-example",
+        "badge": "Contoh · Nampan Persegi",
+        "title": "Daftar Si Cicip, Dibaca dari Lingko",
+        "analogy": "Ternyata pekerjaan Si Cicip sederhana. Koperasi mengemas kopi sachet di nampan persegi untuk oleh-oleh. Diberi bilah bertakik $x$, Si Cicip mencoba sisi nampan $0, 1, 2, \\dots$ sampai menemukan sisi yang kuadratnya tepat $x$. Bila ketemu, ia selesai. Bila tidak ada, ia terus mencoba. Di irisan Si Cicip, lampu lingkar $0$, $1$, $4$, $9$, $16$ menyala; lampu lingkar $2$, $3$, $5$ tetap gelap.",
+        "explanation": "Contoh di luar naskah. Misalkan $e_c$ indeks fungsi $\\varphi_{e_c}(x) \\simeq \\mu y\\,(y \\cdot y = x)$. Maka $W_{e_c} = \\{0, 1, 4, 9, 16, \\dots\\}$, himpunan bilangan kuadrat sempurna. Reduksinya $f(x) = \\langle e_c, x\\rangle$: misalnya $9 \\in W_{e_c}$ dan $\\langle e_c, 9\\rangle \\in K_0$, sedangkan $5 \\notin W_{e_c}$ dan $\\langle e_c, 5\\rangle \\notin K_0$.\nHimpunan kuadrat sempurna sebenarnya terhitung (cukup periksa $y \\le x$). Itu tidak masalah: definisi kelengkapan menuntut setiap himpunan tercacah terhitung tereduksi ke $K_0$, termasuk yang mudah.",
+        "formula": "9 \\in W_{e_c} \\iff \\langle e_c, 9\\rangle \\in K_0",
+        "formulaCaption": "Yang mudah pun punya irisannya."
+      },
+      {
+        "id": "sec-one-one",
+        "badge": "Pengayaan · Satu-Satu",
+        "title": "Tak Ada Dua Bilah di Satu Lampu",
+        "analogy": "Ibu Sisilia bertanya apakah dua pesanan berbeda bisa jatuh ke lampu yang sama. Tina menggeleng. \"Di irisan Si Cicip, bilah sembilan punya lampunya, bilah sepuluh punya lampunya. Tidak ada lampu yang dipakai bersama. Pertanyaan Ibu dipindah satu ke satu.\"",
+        "explanation": "Bagian ketereduksian mencatat: bila reduksi $f$ injektif, $A$ disebut tereduksi satu-satu ke $B$, dan kebanyakan reduksi di bab ini memenuhi syarat yang lebih kuat itu, walaupun naskah tidak memakainya.\nReduksi $f(x) = \\langle e, x\\rangle$ untuk $K_0$ termasuk di dalamnya: bila $x \\ne x'$, maka $\\langle e, x\\rangle \\ne \\langle e, x'\\rangle$. Jadi setiap himpunan tercacah terhitung bahkan tereduksi satu-satu ke $K_0$. Reduksi $g$ ke $K_1$ tidak dijamin injektif dalam bentuk di atas, karena semua bilangan yang bukan sandi pasangan dikirim ke indeks yang sama, $a$.",
+        "formula": "x \\ne x' \\implies \\langle e, x\\rangle \\ne \\langle e, x'\\rangle",
+        "formulaCaption": "Satu bilah, satu lampu."
+      },
+      {
+        "id": "sec-k1-idea",
+        "badge": "Bukti K₁ · Gagasan",
+        "title": "Robot yang Tak Mendengar Bilahnya",
+        "analogy": "Malam itu Nando bertanya, \"Kak, kalau yang dibaca cuma lingkar paling dalam, yang dekat pasak, bisa juga semua daftar?\" Tina mengambil papan rancangan dan menggambar sebuah robot dengan telinga tertutup. \"Kita rakit robot baru, Si Tuli. Diberi bilah apa pun, ia membuangnya ke keranjang tanpa melihat, lalu menjalankan robot $x$ pada bilah $y$. Kalau robot $x$ selesai pada bilah $y$, Si Tuli selesai pada bilah kosong. Kalau tidak, Si Tuli juga tidak.\"",
+        "explanation": "Untuk $K_1$, naskah tidak membangun reduksi dari awal. Ia menunjuk bagian berikutnya, tempat $K_0$ direduksi ke $K_1$. Gagasannya, seperti dituturkan di sana: untuk tahu apakah mesin $x$ berhenti pada masukan $y$, bangun mesin lain yang, untuk masukan apa pun, mengabaikan masukan itu dan menjalankan $x$ pada $y$. Mesin baru itu berhenti pada masukan $0$ tepat bila $x$ berhenti pada $y$.\nPertanyaan tentang sembarang pasangan berubah menjadi pertanyaan tentang masukan $0$ saja.",
+        "formula": "\\varphi_x(y)\\downarrow \\iff \\text{mesin pengabai berhenti pada } 0",
+        "formulaCaption": "Memindah setiap lampu ke lingkar nol.",
+        "image": "/images/himpunan-tercacah-lengkap/section-tuli.webp",
+        "imageCaption": "Si Tuli: robot kecil berangka kayu ampupu dengan dua daun telinga kuningan yang tertutup, menjatuhkan bilah bambu ke keranjang rotan tanpa menoleh, sementara lampu di lingkar terdalam Lingko Lampu menyala."
+      },
+      {
+        "id": "sec-k1-smn",
+        "badge": "Bukti K₁ · Teorema s-m-n",
+        "title": "Mesin Rakit yang Membuat Si Tuli",
+        "analogy": "Si Tuli tidak dirakit dengan tangan, karena untuk setiap pasangan $x$ dan $y$ dibutuhkan Si Tuli yang berbeda. Tina memakai Mesin Rakit, mesin di sudut bengkel yang menerima nomor-nomor lalu mengeluarkan papan perintah robot baru. \"Masukkan $x$ dan $y$, keluar papan Si Tuli untuk pasangan itu. Mesin Rakit tidak menjalankan apa-apa. Ia hanya melubangi papan.\"",
+        "explanation": "Rincian bagian berikutnya: dengan fungsi universal, definisikan fungsi tiga argumen $f(x, y, z) \\simeq \\varphi_x(y)$, yang mengabaikan $z$. Ambil indeks $e$ dengan $f = \\varphi^3_e$, jadi $\\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)$.\nMenurut teorema $s$-$m$-$n$, ada fungsi terhitung $s(e, x, y)$ sehingga untuk setiap $z$,\n$\\varphi_{s(e, x, y)}(z) \\simeq \\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)$.\n$s(e, x, y)$ adalah indeks mesin yang, untuk masukan $z$ apa pun, mengabaikan $z$ dan menghitung $\\varphi_x(y)$. Khususnya, $\\varphi_{s(e, x, y)}(0)\\downarrow$ jika dan hanya jika $\\varphi_x(y)\\downarrow$, yaitu $\\langle x, y\\rangle \\in K_0$ jika dan hanya jika $s(e, x, y) \\in K_1$.",
+        "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)",
+        "formulaCaption": "Si Tuli bernomor s(e, x, y): mengabaikan z, menjalankan x pada y."
+      },
+      {
+        "id": "sec-k1-nonpair",
+        "badge": "Bukti K₁ · Bilangan Bukan Pasangan",
+        "title": "Si Diam untuk yang Tak Bernama",
+        "analogy": "Nando menemukan celah. \"Kak, ada bilah yang nomornya bukan sandi pasangan, kan? Mesin Rakit mau bikin Si Tuli dari apa?\" Tina mengangguk puas. Untuk bilangan seperti itu, Mesin Rakit menyerahkan Si Diam, robot dengan papan perintah yang memerintahkannya mencari sesuatu yang tak ada. Si Diam tak pernah selesai, dan lampunya tak pernah menyala.",
+        "explanation": "Reduksi harus berupa fungsi terhitung yang terdefinisi pada setiap bilangan $w$, termasuk yang bukan sandi pasangan. Bagian berikutnya mendefinisikan\n$g(w) = s(e, (w)_0, (w)_1)$ bila $w = \\langle (w)_0, (w)_1\\rangle$, dan $g(w) = a$ bila tidak, dengan $a$ indeks fungsi yang tak terdefinisi di mana pun.\nBila $w$ bukan sandi pasangan, $w \\notin K_0$ dan $g(w) = a \\notin K_1$, karena $\\varphi_a(0)\\uparrow$. Bila $w = \\langle x, y\\rangle$, kita sudah tahu $w \\in K_0 \\iff g(w) \\in K_1$. Jadi $g$ adalah reduksi $K_0$ ke $K_1$.",
+        "formula": "g(w) = \\begin{cases} s(e, (w)_0, (w)_1) & \\text{bila } w = \\langle (w)_0, (w)_1\\rangle \\\\ a & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Bilangan yang bukan pasangan dikirim ke robot yang tak pernah selesai."
+      },
+      {
+        "id": "sec-k1-trans",
+        "badge": "Bukti K₁ · Transitivitas",
+        "title": "Lingkar Terdalam Memuat Seluruh Lingko",
+        "analogy": "Ibu Sisilia menghitung dengan jarinya. \"Daftar koperasi ada di irisan Si Cicip. Lampu irisan itu bisa dipindah ke lingkar dalam lewat Si Tuli. Jadi daftar koperasi bisa dibaca dari lingkar dalam saja.\" Ema Lorens tertawa. \"Itu yang saya bilang tadi. Semua irisan lewat di lodok.\"",
+        "explanation": "Sekarang bukti naskah untuk $K_1$ menjadi satu kalimat. Ambil sembarang $B$ tercacah terhitung. Kita tahu $B \\le_m K_0$ (langkah pertama) dan $K_0 \\le_m K_1$ (bagian berikutnya). Menurut proposisi transitivitas, $B \\le_m K_1$. Bersama dengan fakta bahwa $K_1$ tercacah terhitung, ini membuktikan $K_1$ lengkap.\nSecara eksplisit, reduksinya adalah komposisi: $x \\mapsto g(\\langle e_B, x\\rangle) = s(e, e_B, x)$, dengan $e_B$ indeks yang memberi $B = W_{e_B}$.",
+        "formula": "B \\le_m K_0 \\le_m K_1 \\implies B \\le_m K_1",
+        "formulaCaption": "Dua terjemahan berantai menjadi satu."
+      },
+      {
+        "id": "sec-k",
+        "badge": "Bukti K · Garis Spiral",
+        "title": "Si Tuli pada Nomornya Sendiri",
+        "analogy": "Ema Lorens menelusuri garis spiral dengan ujung jarinya: irisan nol lingkar nol, irisan satu lingkar satu, terus ke tepi. \"Yang ini? Robot yang diberi bilah bernomor dirinya sendiri?\" Tina berpikir sebentar, lalu tersenyum. \"Si Tuli lagi, Ema. Ia tidak peduli diberi bilah apa. Diberi bilah nomornya sendiri pun, ia tetap menjalankan robot $x$ pada bilah $y$.\"",
+        "explanation": "Naskah menutup bukti: $K_0$ dapat direduksi ke $K$ dengan cara yang hampir sama seperti ia direduksi ke $K_1$, jadi $K$ juga lengkap.\nKuncinya: mesin $s(e, x, y)$ mengabaikan masukannya, jadi ia berhenti pada masukan $0$, pada masukan $17$, dan pada masukan $s(e, x, y)$ (nomornya sendiri) dengan syarat yang sama, yaitu $\\varphi_x(y)\\downarrow$. Jadi $\\langle x, y\\rangle \\in K_0$ jika dan hanya jika $s(e, x, y) \\in K$. Menuliskannya dengan teliti adalah latihan naskah.",
+        "formula": "\\langle x, y\\rangle \\in K_0 \\iff \\varphi_{s(e, x, y)}(s(e, x, y))\\downarrow \\iff s(e, x, y) \\in K",
+        "formulaCaption": "Mengabaikan masukan berarti mengabaikan diri sendiri juga.",
+        "image": "/images/himpunan-tercacah-lengkap/section-spiral.webp",
+        "imageCaption": "Jari seorang tetua menelusuri garis lampu menyala yang melingkar seperti cangkang siput dari pasak kuningan ke tepi papan bundar."
+      },
+      {
+        "id": "sec-k-in-k0",
+        "badge": "Ingatan · Spiral di Dalam Lingko",
+        "title": "Arah yang Mudah dan Arah yang Sulit",
+        "analogy": "\"Garis spiral itu jelas bagian dari lingko,\" kata Ema Lorens. \"Semua lampunya kan lampu lingko.\" Tina mengangguk. \"Itu arah yang mudah, Ema. Yang sulit kebalikannya: memindah seluruh lingko ke garis spiral. Untuk itu kita butuh Si Tuli.\"",
+        "explanation": "Bagian ketereduksian sudah memberi arah yang mudah: $x \\mapsto \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$, karena $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$. Di Lingko Lampu, garis spiral memang terdiri dari lampu-lampu lingko.\nKelengkapan $K$ menuntut arah sebaliknya, $K_0 \\le_m K$, yang tidak tampak dari gambar. Di sinilah mesin pengabai bekerja: pertanyaan tentang lampu mana pun di lingko dipindah ke satu lampu di garis spiral, yaitu lampu Si Tuli pada nomornya sendiri.",
+        "formula": "K \\le_m K_0 \\text{ lewat } x \\mapsto \\langle x, x\\rangle, \\qquad K_0 \\le_m K \\text{ lewat Si Tuli}",
+        "formulaCaption": "Bagian dari lingko, dan sekaligus memuat seluruh lingko."
+      },
+      {
+        "id": "sec-prob",
+        "badge": "Latihan · Reduksi K₀ ke K",
+        "title": "Tuliskan Sendiri, Nando",
+        "analogy": "Tina menyerahkan buku tulis kepada Nando. \"Tulis reduksinya. Jangan lupa bilah yang bukan pasangan.\" Nando menulis lama, menghapus dua kali, lalu membawa bukunya ke bawah lampu. Di halaman itu ada Si Tuli, Si Diam, dan satu panah melingkar yang menunjuk dari Si Tuli ke nomornya sendiri.",
+        "explanation": "Latihan naskah: berikan reduksi $K_0$ ke $K$. Satu jawaban (pengayaan, disusun dari bukti untuk $K_1$):\nPakai $e$ dan $s(e, x, y)$ seperti di atas, dengan $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$. Definisikan $g(w) = s(e, (w)_0, (w)_1)$ bila $w$ sandi pasangan, dan $g(w) = a$ bila tidak.\nBila $w = \\langle x, y\\rangle$: $g(w) \\in K \\iff \\varphi_{g(w)}(g(w))\\downarrow \\iff \\varphi_x(y)\\downarrow \\iff w \\in K_0$.\nBila $w$ bukan pasangan: $w \\notin K_0$, dan $\\varphi_a(a)\\uparrow$, jadi $g(w) = a \\notin K$.\n$g$ terhitung karena $s$ terhitung dan pemeriksaan \"apakah $w$ sandi pasangan\" serta pengambilan $(w)_0, (w)_1$ terhitung.",
+        "formula": "g(w) \\in K \\iff w \\in K_0",
+        "formulaCaption": "Jawaban latihan dengan Si Tuli dan Si Diam."
+      },
+      {
+        "id": "sec-equiv",
+        "badge": "Pengayaan · Tiga yang Setara",
+        "title": "Saling Memuat",
+        "analogy": "\"Jadi mana yang paling besar, Kak?\" tanya Nando. \"Seluruh lingko, lingkar dalam, atau garis spiral?\" Tina menggeleng. \"Tak ada yang lebih besar. Masing-masing bisa menjawab pertanyaan tentang yang lain. Lampunya beda tempat, tapi beratnya sama.\"",
+        "explanation": "Catatan di luar naskah. Bila $A$ dan $A'$ keduanya lengkap, maka $A' \\le_m A$ (karena $A'$ tercacah terhitung dan $A$ lengkap) dan $A \\le_m A'$ (dengan alasan yang sama). Jadi semua himpunan tercacah terhitung yang lengkap setara secara banyak-satu:\n$K \\equiv_m K_0 \\equiv_m K_1$.\nSebagian arah ini sudah kita lihat langsung: $K \\le_m K_0$ lewat $x \\mapsto \\langle x, x\\rangle$ di bagian ketereduksian, dan $K_0 \\le_m K$ di latihan tadi.",
+        "formula": "K \\equiv_m K_0 \\equiv_m K_1",
+        "formulaCaption": "Semua yang lengkap sama sulitnya."
+      },
+      {
+        "id": "sec-not-computable",
+        "badge": "Pengayaan · Tak Terhitung",
+        "title": "Papan yang Tak Bisa Dibaca Habis",
+        "analogy": "Ibu Sisilia bertanya yang sebenarnya ingin ia tanyakan sejak tadi. \"Kalau papan ini memuat semua daftar, kenapa tidak dibaca saja sampai habis? Lampu yang gelap berarti tidak.\" Tina menyalakan senter ke sebuah lampu yang masih gelap. \"Lampu yang gelap berarti belum, Bu. Mungkin besok menyala. Kalau ada cara pasti membaca 'tidak', semua daftar di dunia bisa dibaca habis, termasuk yang sudah terbukti tak bisa.\"",
+        "explanation": "Akibat dari sifat ketereduksian, ditambahkan di sini sebagai pengayaan. Bila $A$ lengkap, maka $K_0 \\le_m A$. Seandainya $A$ terhitung, menurut proposisi pewarisan, $K_0$ juga terhitung, padahal $K_0$ tidak terhitung. Jadi:\nSetiap himpunan tercacah terhitung yang lengkap tidak terhitung.\nAkibatnya, komplemennya $\\overline{A}$ juga tidak tercacah terhitung, karena himpunan yang ia dan komplemennya sama-sama tercacah terhitung pasti terhitung.",
+        "formula": "A \\text{ lengkap} \\implies A \\text{ tidak terhitung dan } \\overline{A} \\text{ tidak tercacah terhitung}",
+        "formulaCaption": "Memuat semua daftar ada harganya."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Pengayaan · Resep Kelengkapan",
+        "title": "Cukup Tunjukkan Satu Lingko Lama Muat",
+        "analogy": "Ema Lorens menjelaskan dengan cara tu'a teno. \"Kalau kampung membuka lingko baru, dan semua irisan lingko lama bisa dipindah ke sana, tak perlu lagi memeriksa keluarga satu per satu. Lingko lama sudah memuat semuanya.\"",
+        "explanation": "Bukti untuk $K_1$ dan $K$ memperlihatkan resep yang berlaku umum (dicatat di sini sebagai pengayaan): untuk membuktikan $A$ lengkap, cukup\n(1) tunjukkan $A$ tercacah terhitung, dan\n(2) tunjukkan satu himpunan yang sudah diketahui lengkap, misalnya $K_0$ atau $K$, tereduksi ke $A$.\nKarena untuk setiap $B$ tercacah terhitung berlaku $B \\le_m K_0 \\le_m A$, transitivitas memberi $B \\le_m A$. Resep inilah yang akan berulang kali dipakai di bagian-bagian berikutnya, misalnya untuk ketakterputusan totalitas dan teorema Rice, dalam bentuk yang serupa: mereduksi himpunan yang sudah diketahui sulit ke himpunan baru.",
+        "formula": "A \\text{ tercacah terhitung},\\ K_0 \\le_m A \\implies A \\text{ lengkap}",
+        "formulaCaption": "Satu reduksi dari yang sudah lengkap."
+      },
+      {
+        "id": "sec-trap-word",
+        "badge": "Jebakan · Kata Lengkap",
+        "title": "Bukan Kelengkapan Logika, Bukan Semua Bilangan",
+        "analogy": "Nando pernah mendengar kakaknya yang kuliah di Kupang menyebut \"kelengkapan\" dalam logika. \"Sama, Kak?\" Tina menggeleng. \"Beda. Dan lengkap di sini juga tidak berarti semua lampu menyala. Lingko Lampu justru punya banyak lampu yang tak pernah menyala.\"",
+        "explanation": "Dua salah baca yang lazim. Pertama, \"lengkap\" di sini tidak sama dengan kelengkapan (completeness) sistem bukti, yang berkata setiap konsekuensi semantik terturunkan. Di sini \"lengkap\" adalah sifat sebuah himpunan bilangan relatif terhadap $\\le_m$.\nKedua, himpunan yang lengkap tidak memuat semua bilangan. $\\mathbb{N}$ sendiri terhitung, jadi tidak lengkap. Yang dimuat himpunan lengkap adalah informasi tentang semua himpunan tercacah terhitung, lewat reduksi.",
+        "formula": "\\mathbb{N} \\text{ terhitung} \\implies \\mathbb{N} \\text{ tidak lengkap}",
+        "formulaCaption": "Lengkap berarti memuat semua pertanyaan, bukan semua bilangan."
+      },
+      {
+        "id": "sec-trap-direction",
+        "badge": "Jebakan · Arah Reduksi",
+        "title": "Dari Daftar ke Lingko, Bukan Sebaliknya",
+        "analogy": "Ibu Sisilia sempat salah tangkap. \"Jadi papan Si Cicip bisa menjawab Lingko Lampu?\" Tina tertawa. \"Kebalikannya, Bu. Lingko menjawab Si Cicip. Si Cicip tidak menjawab lingko. Daftar Ibu itu mudah; lingko itu sulit.\"",
+        "explanation": "Definisi menuntut $B \\le_m A$ untuk setiap $B$: setiap himpunan tercacah terhitung diterjemahkan KE himpunan yang lengkap. Arah sebaliknya, $A \\le_m B$, umumnya tidak berlaku. Misalnya, himpunan kuadrat sempurna terhitung, jadi $K_0 \\not\\le_m$ himpunan itu (bila tidak, $K_0$ akan terhitung).\nSaat membuktikan $A$ lengkap, panah harus menunjuk ke $A$. Kesalahan paling umum dalam latihan adalah membangun reduksi dengan arah terbalik.",
+        "formula": "B \\le_m A \\quad\\text{bukan}\\quad A \\le_m B",
+        "formulaCaption": "Panah menunjuk ke himpunan yang lengkap."
+      },
+      {
+        "id": "sec-trap-oracle",
+        "badge": "Jebakan · Relatif, Bukan Ajaib",
+        "title": "Lengkap Tidak Berarti Bisa Dijawab",
+        "analogy": "\"Jadi kalau saya punya Lingko Lampu, saya tahu semuanya?\" tanya Ibu Sisilia. Tina menjawab pelan. \"Ibu punya papan yang lampunya menyala. Ibu tidak punya orang yang tahu lampu mana yang tak akan pernah menyala. Kalau orang seperti itu ada, ia tahu semuanya. Tapi orang seperti itu tak bisa dirakit.\"",
+        "explanation": "Kelengkapan adalah perbandingan, bukan janji. Kalimat \"himpunan lengkap menjawab pertanyaan tentang himpunan tercacah terhitung mana pun\" berarti: seandainya keanggotaan $A$ bisa diputuskan, keanggotaan setiap $B$ tercacah terhitung juga bisa. Karena $A$ yang lengkap tidak terhitung, andaian itu tidak pernah terpenuhi oleh prosedur terhitung.\nYang tetap kita miliki: penerjemah $f$ selalu terhitung, dan jawaban \"ya\" untuk $A$ selalu kelak datang karena $A$ tercacah terhitung.",
+        "formula": "\\text{orakel untuk } A \\implies \\text{orakel untuk setiap } B",
+        "formulaCaption": "Lengkap berarti: bila yang ini bisa, semuanya bisa."
+      },
+      {
+        "id": "sec-post",
+        "badge": "Sejarah · Masalah Post",
+        "title": "Di Antara Satu Kebun dan Seluruh Lingko",
+        "analogy": "Menjelang tengah malam, Ema Lorens mengajukan pertanyaan yang membuat Tina terdiam. \"Semua papan yang kau tunjukkan tadi, Nona, ada dua jenis saja. Papan kecil yang bisa dibaca habis, seperti nampan persegi. Atau papan yang memuat seluruh lingko. Tidak ada yang di tengah?\" Tina membuka buku catatannya. \"Ada, Ema. Tapi dibutuhkan orang sepandai Post untuk menemukannya.\"",
+        "explanation": "Naskah mencatat hal yang aneh: ternyata semua contoh himpunan tercacah terhitung yang sudah kita bahas terhitung atau lengkap. Adakah himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap?\nJawabannya ya. Emil Post menunjukkannya pada tahun 1944, untuk kelengkapan terhadap ketereduksian banyak-satu.\nCatatan di luar naskah: konstruksi Post memakai himpunan yang ia sebut sederhana (simple), yaitu himpunan tercacah terhitung yang komplemennya tak hingga tetapi tidak memuat himpunan tercacah terhitung tak hingga mana pun.",
+        "formula": "\\exists A \\text{ tercacah terhitung}\\; (A \\text{ tidak terhitung},\\ A \\text{ tidak lengkap})",
+        "formulaCaption": "Post, 1944: ada yang di tengah."
+      },
+      {
+        "id": "sec-turing",
+        "badge": "Sejarah · Friedberg dan Muchnik",
+        "title": "Bila Penerjemahnya Lebih Longgar",
+        "analogy": "\"Lalu kalau penerjemahnya boleh bertanya berkali-kali?\" tanya Nando, yang ternyata belum tidur. Tina menulis dua nama di dinding gudang dengan kapur: Friedberg, Muchnik. \"Kalau begitu, pertanyaannya jauh lebih sulit. Baru terjawab dua belas tahun kemudian, oleh dua orang di dua negara yang tidak saling tahu.\"",
+        "explanation": "Bila kelengkapan didefinisikan dengan ketereduksian Turing, yang lebih longgar daripada ketereduksian banyak-satu, pertanyaan yang sama baru terjawab pada pertengahan 1950-an. Richard Friedberg dan Albert Muchnik membuktikannya secara terpisah: ada himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap terhadap ketereduksian Turing.\nIngat dari bagian sifat ketereduksian: ketereduksian Turing mengizinkan prosedur terhitung bertanya berkali-kali tentang $B$, dan jawaban \"ya\" tidak harus diterjemahkan menjadi \"ya\". Karena lebih banyak himpunan tereduksi, lebih sulit menemukan yang tidak lengkap.",
+        "formula": "A \\le_m B \\implies A \\le_T B",
+        "formulaCaption": "Penerjemah yang lebih longgar, pertanyaan yang lebih sulit."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Contoh Ketereduksian",
+        "title": "Merakit Si Tuli dengan Teliti",
+        "analogy": "Pagi berikutnya, kabut Ruteng belum naik ketika Nando sudah duduk di depan Mesin Rakit. \"Kak, hari ini kita rakit Si Tuli yang sungguhan?\" Tina menyerahkan gulungan papan kosong. \"Hari ini kita buktikan dengan teliti bahwa ia bekerja.\"",
+        "explanation": "Bagian berikutnya, contoh ketereduksian, membuktikan bahwa $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$ tercacah terhitung tetapi tidak terhitung, dengan menyusun reduksi $K_0 \\le_m K_1$ yang kita pinjam di sini. Sesudah itu, resep yang sama dipakai untuk membuktikan bahwa totalitas tak terputuskan, lalu teorema Rice: setiap sifat perilaku program yang tak remeh tidak terputuskan.",
+        "formula": "K_0 \\le_m K_1 \\quad\\text{lewat}\\quad g(w) = s(e, (w)_0, (w)_1)",
+        "formulaCaption": "Yang dipinjam bagian ini, dibuktikan di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lingko Lampu di Gudang Kopi",
+    "subtitle": "Sebuah cerpen tentang perakit robot yang pulang ke Ruteng, papan lampu bundar yang dibagi seperti sawah lingko, ketua koperasi kopi yang memesan papan sendiri, seorang bocah yang bertanya tentang lingkar terdalam, dan tu'a teno tua yang menunjuk garis spiral",
+    "setting": "Ruteng dan Cancar, Manggarai, Flores, pada musim hujan: sawah lingko berbentuk jaring laba-laba di lembah Cancar yang dipandang dari bukit kecil di Desa Cara, kota Ruteng yang sejuk dan berkabut di antara pohon ampupu, ojek dan bemo di jalan Trans Flores, kebun kopi arabika di lereng, kampung dengan rumah adat dan halaman bersama, dan sebuah gudang kopi tua berdinding papan di pinggir kota yang menjadi Bengkel Rekursif cabang Ruteng: robot-robot berangka kayu ampupu dan kuningan, papan perintah berlubang yang bernomor, bilah bambu bertakik, keranjang rotan, giring-giring kecil, mesin pengatur Juru Jalan di dinding, Mesin Rakit di sudut, dan di tengah gudang, Lingko Lampu, papan bundar berpasak kuningan yang lampu-lampunya menyala satu per satu",
+    "backgroundImage": "/images/himpunan-tercacah-lengkap/cerpen-latar.webp",
+    "paragraphs": [
+      "Waktu Tina masih kecil, Ema Lorens pernah mengajaknya naik ke bukit kecil di Desa Cara untuk melihat lingko di lembah Cancar. Dari atas, sawah itu tampak seperti jaring laba-laba yang dibentangkan di tanah: petak-petak berbentuk irisan yang semuanya berpangkal di satu titik. \"Itu lodok,\" kata Ema Lorens, menunjuk titik pusatnya. \"Waktu lingko dibagi, tu'a teno berdiri di situ, menancapkan kayu, lalu mengukur bagian setiap keluarga dengan jarinya. Di tengah sempit, di tepi lebar. Setiap keluarga dapat irisannya. Tapi semuanya tetap satu lingko.\" Tina tidak mengerti mengapa orang tua itu tampak begitu bangga. Ia hanya ingat warna hijau yang membentuk lingkaran, dan kabut yang turun dari bukit.",
+      "Dua puluh tahun kemudian, Tina pulang ke Ruteng sesudah bertahun-tahun bekerja di bengkel robot di Surabaya. Ia menyewa gudang kopi tua di pinggir kota, gudang berdinding papan yang masih berbau kopi sangrai setiap kali hujan turun, dan membuka Bengkel Rekursif cabang Ruteng. Robot-robotnya dirakit dari kayu ampupu dan kuningan. Setiap robot membaca papan perintah berlubang, dan setiap papan punya nomor yang dipahat di sudutnya. Untuk bekerja, robot diberi bilah bambu bertakik. Bila pekerjaannya selesai, robot itu menjatuhkan bilahnya ke keranjang rotan dan membunyikan giring-giring kecil. Bila tidak, ia terus bekerja, kadang sampai pagi, kadang tak pernah berhenti.",
+      "Di dinding gudang, Tina memasang Juru Jalan, mesin pengatur yang menjalankan semua robot secara bergiliran. Satu langkah robot nol pada bilah nol, satu langkah robot nol pada bilah satu, satu langkah robot satu pada bilah nol, lalu kembali lagi, terus menyilang tanpa melewatkan siapa pun. Lalu di tengah gudang ia membangun benda yang membuat tetangga-tetangganya penasaran: papan bundar dari kayu ampupu, garis tengahnya lebih panjang dari dua orang berbaring, dengan pasak kuningan di pusatnya. Dari pasak itu tali ijuk direntang ke tepi, membagi papan menjadi irisan, satu untuk setiap nomor robot. Di setiap irisan, lampu-lampu kaca kecil berjajar dari pusat ke tepi, satu untuk setiap bilah. Setiap kali robot nomor e selesai pada bilah x, lampu di irisan e lingkar x menyala, dan tak pernah padam lagi. Tina menamainya Lingko Lampu.",
+      "Ibu Sisilia, ketua koperasi kopi kampung, datang pada suatu sore yang basah, membawa sebuah papan perintah yang dibungkus kain tenun. \"Nona Tina, ini papan Si Cicip, robot koperasi kami.\" Si Cicip, katanya, membantu mengemas kopi sachet di nampan persegi untuk oleh-oleh. Diberi bilah bertakik x, ia mencoba sisi nampan nol, satu, dua, dan seterusnya, sampai menemukan sisi yang kuadratnya tepat x. Bila ketemu, ia selesai. Bila tidak ada, ia terus mencoba. \"Kami mau papan lampu sendiri untuk daftar Si Cicip. Sekolah juga mau satu untuk robot mereka, dan kantor desa juga. Berapa ongkosnya?\"",
+      "Tina tidak menjawab soal ongkos. Ia mengajak Ibu Sisilia berdiri di pinggir Lingko Lampu, lalu membaca nomor yang dipahat di sudut papan Si Cicip dan berjalan mengitari lingkaran sampai menemukan irisan bernomor sama. \"Ini daftar Ibu,\" katanya. Di irisan itu, lampu di lingkar nol, satu, empat, dan sembilan sudah menyala; lampu di lingkar dua, tiga, lima, enam, tujuh, dan delapan masih gelap. \"Mau tahu apakah pesanan berukuran sembilan masuk daftar? Tempelkan nomor Si Cicip pada bilah sembilan, jadi satu pasangan, lalu cari lampu pasangan itu. Pertanyaan tentang daftar Ibu berubah menjadi pertanyaan tentang satu lampu. Tak ada yang hilang, tak ada yang ditambah.\"",
+      "\"Kalau sekolah?\" tanya Ibu Sisilia. \"Robot sekolah juga punya nomor,\" jawab Tina. \"Kantor desa juga. Setiap daftar yang anggotanya bisa dipastikan dengan mencari dan menunggu sampai ketemu punya robot yang mencarinya, dan setiap robot punya irisannya di sini. Papan Ibu sudah dibuat. Hanya tidak terpisah.\" Ibu Sisilia memandangi papan bundar itu lama sekali. Di ambang pintu, Ema Lorens, yang datang bersama Nando, cucu sepupunya yang berumur sepuluh tahun, sudah berdiri entah sejak kapan, bersandar pada tongkatnya.",
+      "Ema Lorens berjalan pelan ke pinggir papan dan menyentuh tali ijuk yang membatasi irisan Si Cicip. \"Ini lingko,\" katanya. \"Dulu waktu lodok di Cancar dibagi, saya yang berdiri di tengah. Saya hitung jari untuk setiap keluarga. Tidak ada keluarga yang punya sawah di luar lingko. Kalau orang mau tahu tentang kebun sebuah keluarga, orang datang ke lingko, ke irisan keluarga itu.\" Tina tersenyum. Ia memang meniru lingko, dan ia senang orang yang membagi lingko mengenalinya tanpa diberi tahu.",
+      "Ibu Sisilia belum puas. \"Kalau papan ini memuat semua daftar, kenapa tidak dibaca saja sampai habis? Lampu yang gelap berarti tidak.\" Tina menyalakan senter ke sebuah lampu yang masih gelap di irisan lain. \"Lampu yang gelap berarti belum, Bu. Robotnya mungkin masih bekerja dan selesai besok. Mungkin tak akan pernah selesai. Dari luar, dua-duanya sama gelapnya.\" Ia menambahkan bahwa seandainya ada cara pasti membaca \"tidak\" di papan ini, maka setiap daftar di dunia bisa dibaca habis, termasuk daftar robot yang berhenti, yang sudah terbukti tak bisa dibaca habis. \"Papan yang memuat semua daftar harus memuat yang paling sulit juga.\"",
+      "Malam itu Ibu Sisilia pulang, tetapi Ema Lorens dan Nando tinggal untuk makan jagung rebus. Nando, yang sejak tadi memandangi lingkar terdalam di dekat pasak, akhirnya bertanya. \"Kak, kalau yang dibaca cuma lingkar paling dalam, yang dekat pasak, bisa juga memuat semua daftar? Lampunya sedikit sekali.\" Lingkar terdalam adalah lampu-lampu untuk bilah kosong, bilah nol: robot nomor berapa saja yang selesai kalau diberi bilah tanpa takik. Tina mengambil papan rancangan dan menggambar sebuah robot dengan dua daun telinga kuningan yang tertutup.",
+      "\"Kita rakit robot baru, namanya Si Tuli,\" kata Tina. \"Diberi bilah apa pun, ia membuangnya ke keranjang tanpa melihat. Lalu ia menjalankan robot x pada bilah y. Kalau robot x selesai pada bilah y, Si Tuli selesai. Kalau tidak, Si Tuli juga tidak.\" Untuk setiap pasangan x dan y dibutuhkan Si Tuli yang berbeda, jadi Tina tidak merakitnya dengan tangan. Di sudut bengkel ada Mesin Rakit, mesin yang menerima nomor-nomor lalu melubangi papan perintah robot baru tanpa menjalankan apa pun. Masukkan x dan y, keluar papan Si Tuli untuk pasangan itu. \"Sekarang lihat. Lampu Si Tuli di lingkar nol menyala tepat ketika lampu robot x di lingkar y menyala. Setiap lampu di lingko bisa dipindah ke lingkar terdalam.\"",
+      "Nando berpikir keras, lalu menemukan celah. \"Kak, ada bilangan yang bukan sandi pasangan, kan? Mesin Rakit mau bikin Si Tuli dari apa?\" Tina tertawa senang. Untuk bilangan seperti itu, katanya, Mesin Rakit menyerahkan Si Diam, robot yang papan perintahnya menyuruhnya mencari sesuatu yang tak ada. Si Diam tak pernah selesai, dan lampunya di lingkar nol tak pernah menyala. \"Cocok, kan? Bilangan yang bukan pasangan juga tidak punya lampu yang menyala di lingko.\" Nando mengangguk pelan, lalu menulis \"Si Diam\" di bukunya dengan huruf besar.",
+      "Ema Lorens, yang mendengarkan sambil mengunyah sirih, akhirnya bicara. \"Jadi daftar koperasi ada di irisan Si Cicip, dan irisan itu bisa dipindah ke lingkar dalam lewat Si Tuli. Daftar koperasi bisa dibaca dari lingkar dalam saja.\" Tina mengangguk. Dua terjemahan berantai menjadi satu terjemahan, seperti kebun yang menjadi bagian dari ladang paman yang menjadi bagian dari lingko. \"Itu yang saya bilang ke Ibu Sisilia tadi,\" kata Ema Lorens. \"Di lodok, irisan memang sempit. Tapi semua irisan lewat di situ.\"",
+      "Lalu orang tua itu berdiri dan menelusuri Lingko Lampu dengan ujung jarinya: irisan nol lingkar nol, irisan satu lingkar satu, irisan dua lingkar dua, terus ke tepi. Garis itu melingkar dari pasak kuningan seperti cangkang siput. \"Yang ini? Robot yang diberi bilah bernomor dirinya sendiri? Ini juga memuat semuanya?\" Tina diam sebentar, lalu tersenyum lebar. \"Si Tuli lagi, Ema. Ia tidak peduli diberi bilah apa. Diberi bilah bernomor dirinya sendiri pun ia tetap menjalankan robot x pada bilah y.\" Ia menyerahkan buku tulis kepada Nando. \"Tulis sendiri. Jangan lupa Si Diam.\" Nando menulis lama, menghapus dua kali, dan akhirnya menggambar panah melingkar yang menunjuk dari Si Tuli ke nomornya sendiri.",
+      "Menjelang tengah malam, ketika Nando sudah tertidur di atas karung kopi kosong, Ema Lorens mengajukan pertanyaan terakhir. \"Semua papan yang kau tunjukkan malam ini, Nona, hanya ada dua jenis. Papan kecil yang bisa dibaca habis, seperti nampan persegi itu. Atau papan yang memuat seluruh lingko. Tidak ada yang di tengah?\" Tina membuka buku catatan lamanya. Ada, katanya. Seorang ahli bernama Emil Post menunjukkannya pada tahun 1944: ada daftar yang bisa dipastikan ya-nya dengan mencari, yang tidak bisa dibaca habis, tetapi juga tidak memuat seluruh lingko. Dan kalau penerjemahnya boleh bertanya berkali-kali, pertanyaan yang sama baru terjawab sekitar dua belas tahun kemudian, oleh Friedberg dan Muchnik, dua orang di dua negara yang bekerja tanpa saling tahu.",
+      "Pagi berikutnya kabut Ruteng belum naik ketika Tina dan Ema Lorens berdiri lagi di bukit kecil di Desa Cara. Di bawah mereka, lingko Cancar hijau dan basah, irisan-irisannya berpangkal di lodok yang sama. Di gudang kopi di pinggir kota, Juru Jalan masih bekerja, dan lampu-lampu kecil di Lingko Lampu masih menyala satu per satu, tak satu pun padam. \"Satu lingko untuk semua ladang,\" kata Ema Lorens. \"Satu papan untuk semua daftar,\" jawab Tina. Lalu mereka turun untuk minum kopi, dan Ema Lorens, untuk pertama kalinya, bertanya berapa nomor robot yang bisa menghitung jari tu'a teno."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/himpunan-tercacah-lengkap/cerpen-intermezzo-1.webp",
+        "caption": "Sore yang basah di gudang kopi tua: Ibu Sisilia memegang papan perintah Si Cicip yang terbungkus kain tenun di pinggir Lingko Lampu, Tina menunjuk satu irisan, dan di ambang pintu seorang tetua bersandar pada tongkat bersama seorang bocah.",
+        "quote": "Papan Ibu sudah dibuat. Hanya tidak terpisah."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/himpunan-tercacah-lengkap/cerpen-intermezzo-2.webp",
+        "caption": "Malam di bengkel: Nando membungkuk di depan Mesin Rakit yang mengeluarkan papan perintah berlubang, Si Tuli berdiri di sampingnya dengan telinga kuningan tertutup, dan lampu di lingkar terdalam menyala dekat pasak.",
+        "quote": "Di lodok, irisan memang sempit. Tapi semua irisan lewat di situ."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Robot yang selesai dan membunyikan giring-giring, atau bekerja terus",
+        "texConcept": "Perhitungan yang berhenti atau tidak",
+        "formula": "\\varphi_e(x)\\downarrow \\quad\\text{atau}\\quad \\varphi_e(x)\\uparrow",
+        "explanation": "Setiap perhitungan $\\varphi_e(x)$ berhenti atau tidak; dari luar, yang belum berhenti dan yang tak akan berhenti tampak sama."
+      },
+      {
+        "storyElement": "Nomor papan perintah sebuah robot",
+        "texConcept": "Indeks $e$",
+        "formula": "\\varphi_e",
+        "explanation": "Papan perintah adalah program yang disandikan sebagai bilangan, seperti indeks dari teorema bentuk normal."
+      },
+      {
+        "storyElement": "Bilah bambu bertakik x",
+        "texConcept": "Masukan $x$",
+        "formula": "x \\in \\mathbb{N}",
+        "explanation": "Satu robot bisa diberi banyak bilah; ia bisa selesai pada sebagian dan tidak pada yang lain."
+      },
+      {
+        "storyElement": "Daftar robot nomor e: bilah-bilah yang membuatnya selesai",
+        "texConcept": "$W_e$, daerah asal $\\varphi_e$",
+        "formula": "W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "explanation": "Setiap himpunan tercacah terhitung berbentuk $W_e$ untuk suatu $e$."
+      },
+      {
+        "storyElement": "Juru Jalan yang menjalankan semua robot bergiliran, menyilang",
+        "texConcept": "$K_0$ tercacah terhitung",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\exists s\\; T(e, x, s)\\}",
+        "explanation": "Mencari rekaman komputasi yang selesai untuk semua pasangan sekaligus kelak menemukan setiap anggota $K_0$."
+      },
+      {
+        "storyElement": "Juru Jalan yang memberi setiap robot satu langkah bergiliran",
+        "texConcept": "Pencacahan dengan pemeriksaan bergiliran",
+        "formula": "\\exists s\\; T(e, x, s)",
+        "explanation": "Pengayaan: memeriksa pasangan $(w, s)$ satu per satu mencegah perhitungan yang tak berhenti menahan yang lain."
+      },
+      {
+        "storyElement": "Lampu yang menyala dan tak pernah padam; lampu gelap berarti belum",
+        "texConcept": "Semi-terputuskan",
+        "formula": "x \\in A \\Rightarrow \\text{kelak terlihat}",
+        "explanation": "Keanggotaan dalam himpunan tercacah terhitung kelak terkonfirmasi; ketakanggotaan tidak pernah."
+      },
+      {
+        "storyElement": "Lingko Lampu: seluruh lampu yang kelak menyala",
+        "texConcept": "Himpunan $K_0$",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "explanation": "Sandi pasangan indeks dan masukan yang perhitungannya berhenti."
+      },
+      {
+        "storyElement": "Irisan Si Cicip di Lingko Lampu",
+        "texConcept": "Irisan ke-$e$ dari $K_0$ adalah $W_e$",
+        "formula": "W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}",
+        "explanation": "Pengamatan langsung dari definisi: $K_0$ memuat setiap $W_e$ sebagai satu irisannya."
+      },
+      {
+        "storyElement": "Si Cicip mencoba sisi nampan sampai kuadratnya tepat x",
+        "texConcept": "Contoh $W_{e_c}$: bilangan kuadrat sempurna",
+        "formula": "\\varphi_{e_c}(x) \\simeq \\mu y\\,(y \\cdot y = x)",
+        "explanation": "Pengayaan: himpunan yang mudah (bahkan terhitung) pun tercacah terhitung dan punya irisannya."
+      },
+      {
+        "storyElement": "Pesanan papan sendiri dari koperasi, sekolah, dan kantor desa",
+        "texConcept": "Sembarang himpunan tercacah terhitung $B$",
+        "formula": "B = W_e",
+        "explanation": "Bukti kelengkapan harus bekerja untuk setiap $B$ tercacah terhitung, bukan hanya satu."
+      },
+      {
+        "storyElement": "Menempelkan nomor Si Cicip pada bilah sembilan",
+        "texConcept": "Reduksi $f(x) = \\langle e, x\\rangle$",
+        "formula": "x \\in B \\iff \\langle e, x\\rangle \\in K_0",
+        "explanation": "Fungsi terhitung yang mereduksi $B$ ke $K_0$; inilah bukti naskah bahwa $K_0$ lengkap."
+      },
+      {
+        "storyElement": "\"Papan Ibu sudah dibuat. Hanya tidak terpisah.\"",
+        "texConcept": "Himpunan tercacah terhitung yang lengkap",
+        "formula": "B \\le_m K_0 \\text{ untuk setiap } B \\text{ tercacah terhitung}",
+        "explanation": "Satu himpunan tercacah terhitung yang menampung pertanyaan tentang semua himpunan tercacah terhitung."
+      },
+      {
+        "storyElement": "Tidak ada keluarga yang punya sawah di luar lingko",
+        "texConcept": "Syarat kedua definisi kelengkapan",
+        "formula": "\\forall B\\,(B \\text{ tercacah terhitung} \\Rightarrow B \\le_m A)",
+        "explanation": "Tak ada himpunan tercacah terhitung yang tak tereduksi ke himpunan yang lengkap."
+      },
+      {
+        "storyElement": "\"Lampu yang gelap berarti belum, bukan tidak\"",
+        "texConcept": "Himpunan lengkap tidak terhitung",
+        "formula": "K_0 \\le_m A \\implies A \\text{ tidak terhitung}",
+        "explanation": "Pengayaan dari sifat ketereduksian: bila $A$ terhitung, $K_0$ akan terhitung."
+      },
+      {
+        "storyElement": "Lingkar terdalam, lampu untuk bilah kosong",
+        "texConcept": "Himpunan $K_1$",
+        "formula": "K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}",
+        "explanation": "Indeks yang berhenti pada masukan $0$."
+      },
+      {
+        "storyElement": "Si Tuli, yang membuang bilahnya lalu menjalankan robot x pada bilah y",
+        "texConcept": "Mesin $s(e, x, y)$ yang mengabaikan masukannya",
+        "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)",
+        "explanation": "Ia berhenti pada masukan apa pun tepat bila $\\varphi_x(y)\\downarrow$."
+      },
+      {
+        "storyElement": "Mesin Rakit yang melubangi papan tanpa menjalankan apa pun",
+        "texConcept": "Teorema $s$-$m$-$n$",
+        "formula": "\\varphi^3_e(x, y, z) \\simeq \\varphi_{s(e, x, y)}(z)",
+        "explanation": "$s$ terhitung dan total: ia menghitung indeks, bukan menjalankan perhitungan."
+      },
+      {
+        "storyElement": "Si Diam untuk bilangan yang bukan sandi pasangan",
+        "texConcept": "Indeks $a$ fungsi yang tak terdefinisi di mana pun",
+        "formula": "g(w) = a \\text{ bila } w \\text{ bukan sandi pasangan}",
+        "explanation": "$w \\notin K_0$ dan $a \\notin K_1$, sehingga reduksi tetap benar pada bilangan seperti itu."
+      },
+      {
+        "storyElement": "Daftar koperasi dibaca dari lingkar dalam saja",
+        "texConcept": "Transitivitas $\\le_m$",
+        "formula": "B \\le_m K_0 \\le_m K_1 \\implies B \\le_m K_1",
+        "explanation": "Bukti naskah bahwa $K_1$ lengkap."
+      },
+      {
+        "storyElement": "Garis spiral yang ditelusuri jari Ema Lorens",
+        "texConcept": "Himpunan $K$",
+        "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\}",
+        "explanation": "Indeks yang berhenti pada dirinya sendiri; diagonal $K_0$."
+      },
+      {
+        "storyElement": "Si Tuli diberi bilah bernomor dirinya sendiri; latihan Nando",
+        "texConcept": "Latihan: reduksi $K_0$ ke $K$",
+        "formula": "\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K",
+        "explanation": "Dengan cara yang hampir sama seperti untuk $K_1$, $K$ pun lengkap."
+      },
+      {
+        "storyElement": "Pertanyaan Ema Lorens tentang papan di tengah",
+        "texConcept": "Himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap",
+        "formula": "\\text{Post 1944};\\ \\text{Friedberg, Muchnik (pertengahan 1950-an)}",
+        "explanation": "Post menjawabnya untuk $\\le_m$; untuk ketereduksian Turing, Friedberg dan Muchnik secara terpisah."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Celepuk Cilik dan Jaring Nenek Laba",
+    "subtitle": "Dongeng ceria tentang burung hantu kecil dari hutan Ruteng yang lelah memeriksa daun satu per satu, dan seekor laba-laba tua yang menenun satu jaring bundar untuk semua teman",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Daun-Daun Penanti",
+        "text": "Di hutan di atas Ruteng, setiap hewan punya daun penanti. Tikus Besar menunggu buah ara jatuh. Kehicap menunggu bunga mekar. Musang menunggu hujan reda. Setiap kali yang ditunggu datang, setetes embun berkilau di daun mereka. Celepuk Cilik, burung hantu kecil bermata bulat, ingin tahu semuanya. Ia terbang dari daun ke daun, dari pohon ke pohon. Wus! Wus! \"Aduh, capek sekali,\" katanya. \"Daunnya terlalu banyak!\"",
+        "image": "/images/himpunan-tercacah-lengkap/fabel-1.webp",
+        "parentTip": "Setiap hewan punya daftar sendiri tentang hal yang mereka tunggu. Ajak anak menyebut satu hal yang ia tunggu hari ini, lalu bayangkan betapa repotnya memeriksa daftar semua orang satu per satu."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Jaring Bundar Nenek Laba",
+        "text": "Di antara dua pohon ampupu tinggi, Nenek Laba sedang menenun. Jaringnya bundar dan besar sekali, seperti sawah lingko di lembah. Dari tengah jaring, benang-benang lurus memanjang ke tepi. \"Setiap benang lurus ini untuk satu teman,\" kata Nenek Laba. \"Ini benang Tikus Besar. Ini benang Kehicap. Ini benang Musang. Lingkaran pertama untuk hari pertama, lingkaran kedua untuk hari kedua.\"",
+        "image": "/images/himpunan-tercacah-lengkap/fabel-2.webp",
+        "parentTip": "Jaring Nenek Laba memuat tempat untuk semua teman sekaligus. Tunjukkan jaring laba-laba atau gambar roda bersama anak: ada garis dari tengah ke tepi, dan ada lingkaran-lingkaran."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Cukup Satu Tempat",
+        "text": "\"Nenek, apakah buah ara Tikus Besar sudah jatuh hari ketiga?\" tanya Celepuk Cilik. Nenek Laba tersenyum. \"Ikuti benang Tikus Besar dari tengah. Hitung lingkarannya: satu, dua, tiga. Ada embun yang berkilau?\" Celepuk Cilik melihat. Berkilau! Ia tidak perlu terbang ke pohon Tikus Besar. Semua pertanyaan bisa ia tanyakan di satu jaring.",
+        "image": "/images/himpunan-tercacah-lengkap/fabel-3.webp",
+        "parentTip": "Pertanyaan tentang daun mana pun bisa diubah menjadi pertanyaan tentang satu titik di jaring. Ajak anak mencari satu titik dengan dua petunjuk: benang milik siapa, dan lingkaran keberapa."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Titik yang Masih Gelap",
+        "text": "Celepuk Cilik menemukan satu titik yang gelap di benang Musang. \"Nenek, berarti hujannya tidak akan pernah reda?\" Nenek Laba menggeleng pelan. \"Gelap berarti belum, Cilik. Mungkin besok berkilau. Mungkin tidak. Jaringku hanya tahu yang sudah datang.\" Celepuk Cilik mengangguk. Ia memutuskan untuk menunggu bersama Musang.",
+        "image": "/images/himpunan-tercacah-lengkap/fabel-4.webp",
+        "parentTip": "Ada hal yang bisa kita pastikan ketika ia terjadi, tetapi tidak bisa kita pastikan bahwa ia tak akan pernah terjadi. Tanyakan kepada anak: kalau temanmu belum datang, apakah berarti ia tidak akan datang?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Semua Benang Bertemu di Tengah",
+        "text": "Malam itu semua hewan menggantungkan daun penantinya di dekat jaring Nenek Laba. Bulan bersinar, dan embun-embun berkilau seperti lampu kecil. Celepuk Cilik duduk di dahan, tidak capek lagi. \"Benangnya banyak,\" katanya, \"tapi semuanya bertemu di tengah.\" Nenek Laba tertawa. \"Begitulah jaring yang baik. Satu tempat untuk semua teman.\"",
+        "image": "/images/himpunan-tercacah-lengkap/fabel-5.webp",
+        "parentTip": "Satu tempat bersama bisa memuat banyak hal yang berbeda, asalkan setiap hal punya tempatnya sendiri. Ajak anak membuat papan bersama di rumah: satu kolom untuk setiap anggota keluarga."
+      }
+    ],
+    "moral": "Kita tidak perlu memeriksa setiap daun satu per satu bila ada satu jaring yang punya tempat untuk semua teman. Dan bila sebuah titik masih gelap, itu belum tentu tidak; kadang kita hanya perlu menunggu bersama."
+  },
+  "poem": {
+    "title": "Pantun Lingko Lampu",
+    "subtitle": "Sepuluh bait pantun bersampiran kabut Ruteng, kopi sangrai, dan lingko Cancar tentang robot yang selesai atau terus bekerja, irisan untuk setiap daftar, robot yang tak mendengar bilahnya, dan papan di antara kebun dan lingko",
+    "image": "/images/himpunan-tercacah-lengkap/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun di bukit Cara,",
+          "lingko hijau di lembah basah;",
+          "daftar banyak beraneka rupa,",
+          "semua bertemu di satu lingkar sah."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi disangrai di gudang tua,",
+          "harum menyebar ke atap papan;",
+          "giring berbunyi bila kerja reda,",
+          "yang belum reda terus berjalan."
+        ]
+      },
+      {
+        "lines": [
+          "Tali ijuk direntang ke tepi,",
+          "dari pasak di tengah lodok;",
+          "setiap robot punya irisan sendiri,",
+          "setiap bilah punya lingkar yang cocok."
+        ]
+      },
+      {
+        "lines": [
+          "Ibu koperasi membawa papan,",
+          "dibungkus tenun warna soga;",
+          "daftar Si Cicip sudah di lingkaran,",
+          "tak perlu papan yang lain pula."
+        ]
+      },
+      {
+        "lines": [
+          "Ojek berderet di jalan raya,",
+          "bemo melaju menembus kabut;",
+          "tempel nomor robot pada bilahnya,",
+          "satu lampu jadi jawab yang patut."
+        ]
+      },
+      {
+        "lines": [
+          "Jagung direbus di tungku batu,",
+          "dimakan hangat selepas petang;",
+          "lampu yang gelap belumlah tentu,",
+          "mungkin besok nyalanya datang."
+        ]
+      },
+      {
+        "lines": [
+          "Daun telinga dari kuningan,",
+          "ditutup rapat tak mau mendengar;",
+          "Si Tuli buang bilah di tangan,",
+          "jalankan x pada y dengan sabar."
+        ]
+      },
+      {
+        "lines": [
+          "Di lodok irisan memang sempit,",
+          "di tepi lingko lebar membentang;",
+          "lingkar terdalam, walau sedikit,",
+          "memuat semua daftar yang datang."
+        ]
+      },
+      {
+        "lines": [
+          "Cangkang siput melingkar manis,",
+          "dari pusatnya menuju tepi;",
+          "yang lengkap pun ada di garis,",
+          "Si Tuli dijalankan pada dirinya sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Embun pagi di bukit Cara,",
+          "kopi diseduh di cangkir bambu;",
+          "antara kebun dan lingko ada perkara,",
+          "Post menemukan yang di tengah itu."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk pantun: empat baris berima a-b-a-b, dua baris pertama sebagai sampiran dan dua baris terakhir sebagai isi. Sampirannya diambil dari kehidupan Ruteng dan Cancar: kabut bukit Cara, kopi yang disangrai, tali pembagi lingko, ojek dan bemo di jalan Trans Flores, jagung rebus, cangkang siput. Manggarai punya tradisi lisannya sendiri, seperti go'et, ungkapan berima yang dipakai dalam tuturan adat; pantun ini tidak meniru go'et, hanya meminjam suasana tempatnya. Rimanya dijaga longgar agar isinya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: banyak himpunan tercacah terhitung yang bertemu di satu himpunan lengkap; perhitungan yang berhenti, $\\varphi_e(x)\\downarrow$, atau terus berjalan; irisan $W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$; daftar koperasi sebagai satu $W_e$; reduksi $f(x) = \\langle e, x\\rangle$; lampu gelap sebagai \"belum\", karena himpunan lengkap tidak terhitung; Si Tuli, mesin $s(e, x, y)$ dari teorema $s$-$m$-$n$; lingkar terdalam $K_1$ yang tetap lengkap; garis diagonal $K$; dan masalah Post tentang himpunan yang tidak terhitung dan tidak lengkap."
+  },
+  "verse": {
+    "surahTitle": "Lingko yang Memuat Semua",
+    "subtitle": "Sembilan ayat alegoris tentang daftar yang hanya berkata ya, lingkaran yang dibagi dari satu titik, penerjemah yang menempelkan nama, robot yang tak mendengar, dan yang di tengah antara mudah dan lengkap",
+    "invocation": "Dengan kesabaran tu'a teno yang mengukur dengan jarinya sendiri, dan kejujuran akal yang membedakan belum dari tidak.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah daftar yang anggotanya datang satu per satu. Setiap yang datang dapat dicatat; tetapi yang tak datang tak pernah mengetuk pintu untuk berkata bahwa ia tak akan datang.",
+        "gloss": "Himpunan tercacah terhitung $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$: keanggotaan kelak terkonfirmasi, ketakanggotaan tidak."
+      },
+      {
+        "number": 2,
+        "text": "Dan ada penerjemah yang jujur: ia mengubah satu pertanyaan menjadi pertanyaan lain tanpa mengubah jawabannya. Ya tetap ya, dan tidak tetap tidak.",
+        "gloss": "Reduksi banyak-satu: $x \\in A \\iff f(x) \\in B$, dengan $f$ terhitung; ditulis $A \\le_m B$."
+      },
+      {
+        "number": 3,
+        "text": "Maka dicarilah daftar yang kepadanya setiap daftar dapat diterjemahkan, dan yang dirinya sendiri masih termasuk daftar yang datang satu per satu.",
+        "gloss": "Definisi: $A$ lengkap bila $A$ tercacah terhitung dan $B \\le_m A$ untuk setiap $B$ tercacah terhitung."
+      },
+      {
+        "number": 4,
+        "text": "Lihatlah lingkaran yang dibagi dari satu titik. Setiap keluarga mendapat irisannya, dan tak ada keluarga yang bersawah di luarnya.",
+        "gloss": "$K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$ memuat setiap $W_e$ sebagai irisannya: $W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$."
+      },
+      {
+        "number": 5,
+        "text": "Tempelkanlah nama pemilik pada pertanyaanmu, dan pergilah ke irisannya. Engkau tidak perlu membangun lingkaran yang baru.",
+        "gloss": "$f(x) = \\langle e, x\\rangle$ mereduksi $B = W_e$ ke $K_0$; jadi $K_0$ lengkap."
+      },
+      {
+        "number": 6,
+        "text": "Dan rakitlah utusan yang menutup telinganya: diberi apa pun, ia membuangnya, lalu mengerjakan pekerjaan orang lain. Maka lingkar yang terdalam pun memuat seluruh lingkaran.",
+        "gloss": "$\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ menurut teorema $s$-$m$-$n$; $K_0 \\le_m K_1$, dan dengan transitivitas $K_1$ lengkap."
+      },
+      {
+        "number": 7,
+        "text": "Bahkan bila utusan itu diberi namanya sendiri, ia tetap tidak mendengar, dan tetap mengerjakan pekerjaan yang sama. Maka garis yang melingkar dari pusat pun memuat semuanya.",
+        "gloss": "$s(e, x, y) \\in K \\iff \\varphi_x(y)\\downarrow$; jadi $K_0 \\le_m K$ dan $K$ lengkap (latihan naskah)."
+      },
+      {
+        "number": 8,
+        "text": "Ketahuilah, lingkaran yang memuat semua daftar tak dapat dibaca sampai habis. Sebab bila yang gelap dapat dipastikan gelap selamanya, setiap daftar akan terbaca habis, juga yang telah terbukti tak terbaca.",
+        "gloss": "Pengayaan: bila $A$ lengkap dan terhitung, $K_0$ terhitung; mustahil. Jadi himpunan lengkap tidak terhitung."
+      },
+      {
+        "number": 9,
+        "text": "Dan janganlah mengira hanya ada kebun kecil dan lingkaran yang penuh. Di antara keduanya ada ladang yang tak terbaca habis namun tak memuat semuanya, dan diperlukan kesabaran bertahun-tahun untuk menemukannya.",
+        "gloss": "Post (1944): ada himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap terhadap $\\le_m$; untuk ketereduksian Turing, Friedberg dan Muchnik pada pertengahan 1950-an."
+      }
+    ],
+    "closingReflection": "Ada kelegaan dalam menemukan bahwa banyak hal yang tampak terpisah sebenarnya tinggal di satu tempat. Kita mengira setiap daftar butuh papannya sendiri, setiap pertanyaan butuh penjawabnya sendiri. Lalu ternyata ada satu lingkaran yang menampung semua daftar, asal setiap pertanyaan diberi nama pemiliknya. Kelegaan itu datang bersama kerendahan hati: lingkaran yang memuat semuanya justru tak bisa dibaca habis. Yang gelap mungkin belum, mungkin tidak, dan kita tak selalu bisa membedakannya. Dan di antara yang mudah dan yang memuat semuanya, masih ada ladang-ladang lain yang menunggu ditemukan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Adakah Satu Daftar yang Memuat Semua Daftar?",
+    "setting": "Di bukit kecil di Desa Cara pada pagi berkabut, memandang lingko Cancar yang berbentuk jaring laba-laba di lembah, dengan secangkir kopi Manggarai dan buku catatan berisi gambar papan bundar berlampu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah lingko di bawah itu. Setiap keluarga punya irisannya. Bila engkau ingin tahu tentang kebun sebuah keluarga, ke mana engkau pergi?",
+        "choices": [
+          {
+            "label": "Ke lingko, ke irisan keluarga itu.",
+            "nextId": "t2",
+            "insight": "Tepat. Satu tempat menampung banyak kebun, asalkan setiap kebun punya alamat: irisan milik siapa, dan seberapa jauh dari pusat."
+          },
+          {
+            "label": "Ke rumah setiap keluarga satu per satu.",
+            "nextId": "t2",
+            "insight": "Bisa, tetapi melelahkan. Lingko memberi cara lain: semua irisan ada di satu lingkaran, jadi pertanyaan tentang kebun mana pun menjadi pertanyaan tentang satu tempat di lingko."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang ganti kebun dengan himpunan tercacah terhitung. Bagian sebelumnya berkata setiap himpunan seperti itu berbentuk $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$. Apa artinya $x \\in W_e$?",
+        "choices": [
+          {
+            "label": "Perhitungan $\\varphi_e$ pada masukan $x$ kelak berhenti.",
+            "nextId": "t3",
+            "insight": "Benar. Bila $x \\in W_e$, kita kelak tahu; bila tidak, perhitungannya berjalan selamanya dan jawaban \"tidak\" tak pernah datang."
+          },
+          {
+            "label": "$x$ adalah nilai yang dihasilkan $\\varphi_e$.",
+            "nextId": "t3",
+            "insight": "Itu daerah hasil, bukan daerah asal. $W_e$ adalah daerah asal: masukan-masukan yang membuat $\\varphi_e$ berhenti. (Bagian definisi setara menunjukkan bahwa kedua cara sama-sama mencirikan himpunan tercacah terhitung, tetapi $W_e$ didefinisikan sebagai daerah asal.)"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Ingat juga reduksi banyak-satu: $A \\le_m B$ bila ada $f$ terhitung dengan $x \\in A \\iff f(x) \\in B$. Bila $A \\le_m B$, mana yang lebih sulit?",
+        "choices": [
+          {
+            "label": "$B$ setidaknya sesulit $A$: menjawab tentang $B$ cukup untuk menjawab tentang $A$.",
+            "nextId": "t4",
+            "insight": "Tepat. Karena itu $\\le_m$ dibaca \"tidak lebih sulit daripada\", dan bila $B$ terhitung, $A$ ikut terhitung."
+          },
+          {
+            "label": "$A$ lebih sulit, karena $A$ di sebelah kiri.",
+            "nextId": "t4",
+            "insight": "Kebalikannya. Reduksi memindahkan pertanyaan tentang $A$ ke $B$. Siapa pun yang bisa menjawab tentang $B$ bisa menjawab tentang $A$, jadi $B$ setidaknya sesulit $A$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah mendefinisikan himpunan tercacah terhitung yang lengkap: $A$ tercacah terhitung, dan $B \\le_m A$ untuk setiap himpunan tercacah terhitung $B$. Mengapa syarat pertama diperlukan?",
+        "choices": [
+          {
+            "label": "Supaya $A$ adalah yang tersulit di dalam golongan tercacah terhitung itu sendiri, bukan sesuatu dari luar yang lebih sulit lagi.",
+            "nextId": "t5",
+            "insight": "Benar. Ada himpunan di luar golongan itu yang juga memenuhi syarat kedua, misalnya $K_0 \\oplus \\overline{K_0} = \\{2x \\mid x \\in K_0\\} \\cup \\{2x + 1 \\mid x \\notin K_0\\}$, yang tidak tercacah terhitung. Yang dicari adalah puncak golongan itu sendiri."
+          },
+          {
+            "label": "Tidak perlu; syarat kedua sudah cukup.",
+            "nextId": "t5",
+            "insight": "Tanpa syarat pertama, himpunan yang bukan tercacah terhitung pun bisa memenuhi syarat kedua. Kita ingin yang tersulit DI ANTARA himpunan tercacah terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ambil $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$, yang sudah kita ketahui tercacah terhitung. Diberi sembarang $B$ tercacah terhitung, bagaimana engkau mereduksinya ke $K_0$?",
+        "choices": [
+          {
+            "label": "Pilih $e$ dengan $B = W_e$, lalu ambil $f(x) = \\langle e, x\\rangle$.",
+            "nextId": "t6",
+            "insight": "Tepat. $x \\in B \\iff \\varphi_e(x)\\downarrow \\iff \\langle e, x\\rangle \\in K_0$, dan $f$ terhitung. Itulah seluruh bukti naskah untuk $K_0$."
+          },
+          {
+            "label": "Ambil $f(x) = \\langle x, x\\rangle$.",
+            "nextId": "t6",
+            "insight": "Fungsi itu mereduksi $K$ ke $K_0$, bukan sembarang $B$. Untuk $B = W_e$, indeks yang harus ditempelkan adalah $e$, indeks $B$, bukan $x$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila $e$ dipegang tetap, pasangan-pasangan $\\langle e, x\\rangle$ di $K_0$ mencatat apa?",
+        "choices": [
+          {
+            "label": "Persis anggota $W_e$. Jadi $K_0$ memuat setiap $W_e$ sebagai satu irisan.",
+            "nextId": "t7",
+            "insight": "Benar. $W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$. Itulah sebabnya bukti untuk $K_0$ begitu pendek: lingko sudah memuat setiap kebun."
+          },
+          {
+            "label": "Semua bilangan $x$.",
+            "nextId": "t7",
+            "insight": "Hanya $x$ yang membuat $\\varphi_e$ berhenti, yaitu anggota $W_e$. Irisan ke-$e$ dari $K_0$ adalah $W_e$, bukan seluruh $\\mathbb{N}$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$, yang hanya bertanya tentang masukan $0$. Bagaimana pertanyaan tentang pasangan $\\langle x, y\\rangle$ bisa dipindah ke masukan $0$?",
+        "choices": [
+          {
+            "label": "Bangun mesin yang mengabaikan masukannya lalu menjalankan $x$ pada $y$; ia berhenti pada $0$ tepat bila $\\varphi_x(y)\\downarrow$.",
+            "nextId": "t8",
+            "insight": "Tepat. Teorema $s$-$m$-$n$ memberi indeks mesin itu secara terhitung: $s(e, x, y)$ dengan $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$."
+          },
+          {
+            "label": "Jalankan $\\varphi_x(y)$, lalu laporkan hasilnya ke $K_1$.",
+            "nextId": "t8",
+            "insight": "Reduksi tidak boleh menjalankan perhitungan yang mungkin tak berhenti; ia harus fungsi terhitung yang total. Yang dihitung reduksi hanyalah indeks mesin pengabai, tanpa menjalankannya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Reduksi juga harus terdefinisi pada bilangan $w$ yang bukan sandi pasangan. Ke mana bilangan seperti itu dikirim?",
+        "choices": [
+          {
+            "label": "Ke indeks $a$ fungsi yang tak terdefinisi di mana pun. $w \\notin K_0$ dan $a \\notin K_1$.",
+            "nextId": "t9",
+            "insight": "Benar. Jawaban \"tidak\" tetap \"tidak\", jadi syarat reduksi terpenuhi untuk bilangan seperti itu."
+          },
+          {
+            "label": "Ke $0$.",
+            "nextId": "t9",
+            "insight": "Berbahaya: bisa saja $0 \\in K_1$, yaitu $\\varphi_0(0)\\downarrow$. Maka \"tidak\" untuk $K_0$ berubah menjadi \"ya\" untuk $K_1$. Kita butuh indeks yang pasti tidak di $K_1$, seperti indeks $a$ fungsi kosong."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dengan $K_0 \\le_m K_1$ di tangan, mengapa setiap $B$ tercacah terhitung tereduksi ke $K_1$?",
+        "choices": [
+          {
+            "label": "Karena $B \\le_m K_0$ dan $K_0 \\le_m K_1$, lalu $\\le_m$ transitif.",
+            "nextId": "t10",
+            "insight": "Tepat. Itulah kalimat naskah untuk $K_1$. Resep ini berlaku umum: cukup reduksi satu himpunan lengkap ke himpunan baru."
+          },
+          {
+            "label": "Kita harus membangun reduksi baru untuk setiap $B$.",
+            "nextId": "t10",
+            "insight": "Tidak perlu. Transitivitas menyusun dua reduksi yang sudah ada: $x \\mapsto g(\\langle e_B, x\\rangle)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$? Naskah berkata $K_0$ tereduksi ke $K$ dengan cara yang hampir sama. Apa yang terjadi bila mesin $s(e, x, y)$ dijalankan pada nomornya sendiri?",
+        "choices": [
+          {
+            "label": "Ia mengabaikan masukannya, jadi tetap berhenti tepat bila $\\varphi_x(y)\\downarrow$. Jadi $\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K$.",
+            "nextId": "t11",
+            "insight": "Benar. Ditambah bilangan bukan pasangan yang dikirim ke $a$ (dan $\\varphi_a(a)\\uparrow$), kita mendapat reduksi $K_0 \\le_m K$. Inilah latihan naskah."
+          },
+          {
+            "label": "Terjadi diagonalisasi, jadi kontradiksi.",
+            "nextId": "t11",
+            "insight": "Tak ada kontradiksi di sini. Mesin pengabai tidak peduli masukannya, termasuk bila masukan itu nomornya sendiri. Diagonal hanya dipakai sebagai alamat."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Semua contoh kita ternyata terhitung atau lengkap. Apakah setiap himpunan tercacah terhitung pasti salah satu dari keduanya?",
+        "choices": [
+          {
+            "label": "Tidak. Post menunjukkan pada tahun 1944 ada yang bukan keduanya, untuk $\\le_m$.",
+            "nextId": "t12",
+            "insight": "Tepat. Untuk ketereduksian Turing yang lebih longgar, jawaban yang sama baru ditemukan pada pertengahan 1950-an oleh Friedberg dan Muchnik secara terpisah."
+          },
+          {
+            "label": "Ya, karena kita belum pernah melihat yang lain.",
+            "nextId": "t12",
+            "insight": "Tidak menemukan contoh bukan bukti tidak ada. Naskah sendiri menyebut keadaan ini aneh, lalu mencatat bahwa Post menemukan himpunan di antara keduanya pada tahun 1944."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu bahwa ada himpunan tercacah terhitung yang memuat semua himpunan tercacah terhitung, dalam arti setiap pertanyaan tentang mereka bisa diterjemahkan ke sana. $K_0$ melakukannya dengan menempelkan indeks pada masukan, $K_1$ dengan mesin yang mengabaikan masukannya, dan $K$ dengan mesin yang sama dijalankan pada nomornya sendiri. Ketiganya lengkap, ketiganya tidak terhitung, dan di antara yang mudah dan yang lengkap masih ada ladang lain. Di bagian berikutnya, kita akan merakit mesin pengabai itu dengan teliti."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Tina · Bengkel Rekursif Ruteng",
+    "authorHandle": "@tina_lingkolampu",
+    "authorBio": "Perakit robot kayu ampupu di gudang kopi tua, pinggir Ruteng. Pulang dari Surabaya. Membuat papan lampu bundar meniru lingko Cancar.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Koperasi kopi pesan papan lampu sendiri buat daftar robot mereka. Sekolah juga. Kantor desa juga. Aku jawab: nggak perlu, semua daftar kalian SUDAH ADA di satu papan. Utas tentang HIMPUNAN TERCACAH TERHITUNG YANG LENGKAP:",
+        "likes": "1,4 rb",
+        "reposts": "389"
+      },
+      {
+        "index": 2,
+        "text": "1/ Papannya bundar, kubikin meniru lingko Cancar: pasak di tengah (lodok), tali ijuk ke tepi. Irisan e = robot nomor e. Lingkar x = bilah bertakik x. Lampu menyala waktu robot e selesai pada bilah x. Di kuliah: K₀.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "likes": "612",
+        "reposts": "140"
+      },
+      {
+        "index": 3,
+        "text": "2/ Daftar apa pun yang anggotanya bisa dipastikan dengan mencari-sampai-ketemu itu daftar robot tertentu: W_e. Robot koperasi (Si Cicip) cari sisi nampan yang kuadratnya pas x. Lampu irisannya: 0, 1, 4, 9 nyala. 2, 3, 5 gelap.",
+        "formula": "B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}",
+        "likes": "540",
+        "reposts": "98",
+        "reply": {
+          "handle": "@sisilia_koperasi",
+          "displayName": "Ibu Sisilia (Koperasi Kopi)",
+          "time": "3 jam lalu",
+          "text": "Jadi ongkos papan baru dicoret ya, Nona. Syukurlah."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Reduksinya: tempelkan nomor robot pada bilah. x ↦ ⟨e, x⟩. Pertanyaan \"x di daftar B?\" jadi \"lampu ⟨e, x⟩ nyala?\". Itu SELURUH bukti bahwa K₀ lengkap: tercacah terhitung + semua himpunan tercacah terhitung tereduksi ke sana.",
+        "formula": "x \\in B \\iff \\langle e, x\\rangle \\in K_0",
+        "likes": "903",
+        "reposts": "221"
+      },
+      {
+        "index": 5,
+        "text": "4/ Ponakanku (10 th) tanya: lingkar paling dalam aja (bilah kosong, K₁) bisa juga? BISA. Rakit Si Tuli: robot yang buang bilahnya lalu jalankan robot x pada bilah y. Nyala di lingkar 0 ⇔ lampu (x, y) nyala. Nomornya dihitung teorema s-m-n.",
+        "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)",
+        "likes": "1,1 rb",
+        "reposts": "302",
+        "reply": {
+          "handle": "@nando_lodok",
+          "displayName": "Nando",
+          "time": "3 jam lalu",
+          "text": "terus bilangan yang bukan pasangan dikasih Si Diam kak. yang nggak pernah selesai",
+          "nestedReply": {
+            "handle": "@tina_lingkolampu",
+            "displayName": "Tina · Bengkel Rekursif Ruteng",
+            "time": "3 jam lalu",
+            "text": "Betul. Bukan anggota K₀ → Si Diam → bukan anggota K₁. Tidak tetap tidak."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Jadi B ≤ K₀ ≤ K₁, dan reduksi itu transitif. Lingkar terdalam memuat semua daftar. Kata Ema Lorens (tu'a teno yang dulu bagi lingko Cancar): \"Di lodok irisan memang sempit, tapi semua irisan lewat di situ.\"",
+        "formula": "B \\le_m K_0 \\le_m K_1",
+        "likes": "1,3 rb",
+        "reposts": "347"
+      },
+      {
+        "index": 7,
+        "text": "6/ Ema juga nunjuk garis spiral: irisan e lingkar e (K, robot di bilah nomornya sendiri). Itu juga lengkap: Si Tuli dikasih nomornya sendiri tetap jalankan x pada y. Latihan buat kalian: tulis reduksinya, jangan lupa Si Diam.",
+        "formula": "\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K",
+        "likes": "988",
+        "reposts": "240"
+      },
+      {
+        "index": 8,
+        "text": "7/ Dua catatan. (a) Lengkap ≠ bisa dibaca habis. Lampu gelap = BELUM, bukan TIDAK. Papan yang memuat semua daftar pasti tak terhitung. (b) Ema tanya: ada papan di tengah, bukan kebun kecil bukan seluruh lingko? Ada. Post 1944. Untuk reduksi Turing: Friedberg & Muchnik, pertengahan 1950-an.",
+        "likes": "1,2 rb",
+        "reposts": "315"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lingko Cancar dan gudang kopi di pinggir Ruteng.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Daftar yang hanya bisa berkata ya tetap sebuah daftar; ia hanya tak pernah berkata tidak.",
+        "resonance": "$W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$: keanggotaan kelak terkonfirmasi, ketakanggotaan tidak."
+      },
+      {
+        "number": "02",
+        "text": "Jangan membangun papan baru bila papanmu sudah menjadi irisan papan yang lebih besar.",
+        "resonance": "$W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$."
+      },
+      {
+        "number": "03",
+        "text": "Tempelkan nama pemilik pada pertanyaanmu, dan pertanyaan apa pun menjadi pertanyaan tentang satu lingkaran.",
+        "resonance": "$f(x) = \\langle e, x\\rangle$ mereduksi setiap $W_e$ ke $K_0$."
+      },
+      {
+        "number": "04",
+        "text": "Yang paling sulit di sebuah golongan harus tetap anggota golongan itu.",
+        "resonance": "Syarat pertama definisi: himpunan lengkap harus tercacah terhitung."
+      },
+      {
+        "number": "05",
+        "text": "Utusan yang tak mendengar bisa membawa pesan siapa pun, ke pintu mana pun.",
+        "resonance": "$\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$: dari situ $K_0 \\le_m K_1$ dan $K_0 \\le_m K$."
+      },
+      {
+        "number": "06",
+        "text": "Di pusat irisan memang sempit, tetapi semua irisan lewat di sana.",
+        "resonance": "$K_1$, lingkar terdalam, tetap lengkap: $B \\le_m K_0 \\le_m K_1$."
+      },
+      {
+        "number": "07",
+        "text": "Lingkaran yang memuat semua daftar tak pernah bisa dibaca habis.",
+        "resonance": "Himpunan tercacah terhitung yang lengkap tidak terhitung, dan komplemennya tidak tercacah terhitung."
+      },
+      {
+        "number": "08",
+        "text": "Di antara kebun kecil dan seluruh lingko masih ada ladang yang menunggu ditemukan.",
+        "resonance": "Post (1944): ada himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Jari Tu'a Teno di Atas Papan Lampu",
+    "subtitle": "Catatan batin seorang tetua Manggarai pada malam ketika papan lampu di gudang kopi mengingatkannya pada lingko yang dulu ia bagi",
+    "paragraphs": [
+      "Kayu ampupu, aku kenal baunya, pohonnya tumbuh di mana-mana di atas Ruteng, dan anak Nggarang ini memahatnya jadi lingkaran besar dengan pasak kuningan di tengah, tali ijuk ke tepi, persis lodok, aku tak perlu diberi tahu, waktu aku muda aku berdiri di tengah lingko Cancar itu, kayu sudah ditancap, orang-orang berdiri di tepi menunggu, dan aku menghitung jari, satu jari untuk keluarga ini, dua jari untuk keluarga itu, di tengah sempit sekali, di tepi lebar, dan tak ada yang protes karena semua tahu semua irisan lewat di tengah, dan ibu koperasi itu tadi mau papan sendiri, dia belum tahu, papannya sudah ada, cuma tidak terpisah, macam kebun keluarga yang tetap bagian lingko.",
+      "Lalu si Nando tanya lingkar yang paling dalam, anak itu memang cerdas, bapaknya juga dulu begitu, selalu tanya yang di tengah, dan Tina menggambar robot tuli, robot yang buang bilahnya, aneh sekali tapi aku paham, macam utusan yang tak mau dengar pesan di rumah tapi pergi ke rumah lain untuk kerja orang lain, lalu aku lihat garis lampu itu, melingkar dari pasak ke tepi macam cangkang siput, irisan satu lingkar satu, irisan dua lingkar dua, aku tunjuk dengan jari, jari yang sama yang dulu mengukur lingko, dan Tina tertawa dan bilang robot tuli itu juga bisa, karena diberi nomornya sendiri pun ia tetap tak dengar, dan aku pikir, ya, orang yang tak mendengar memang tak bisa dibujuk oleh namanya sendiri.",
+      "Lampu yang gelap, kata Tina, belum, bukan tidak, dan itu yang paling kusuka dari malam ini, sebab aku tahu itu dari tanah, benih yang belum tumbuh belum tentu mati, kadang tumbuh sesudah hujan ketiga, kadang tidak, dan orang yang sok tahu selalu salah, lalu aku tanya yang di tengah, papan yang bukan kebun kecil bukan seluruh lingko, dan dia bilang ada, orang bernama Post, tahun empat puluh empat, aku belum lahir waktu itu, dan aku pikir dunia ini memang begitu, selalu ada ladang di antara, dan besok pagi aku mau ajak anak ini naik ke bukit Cara lagi, melihat lingko yang asli, supaya dia tahu dari mana papan lampunya belajar."
+    ]
+  },
+  "song": {
+    "title": "Semua Irisan Lewat di Lodok",
+    "artist": "Kelompok Musik Gudang Kopi Ruteng",
+    "album": "Almanak Teori Komputabilitas · Lagu Ketujuh Belas",
+    "tempo": "92 BPM · Pop Manggarai berirama gong dan gendang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/himpunan-tercacah-lengkap/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di bukit Cara pagi,",
+          "lingko hijau terbentang di kaki,",
+          "setiap keluarga dapat irisannya,",
+          "semua bertemu di pasak tengahnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di gudang kopi robot bekerja,",
+          "yang selesai lampunya menyala,",
+          "yang belum selesai gelap menunggu,",
+          "belum bukan tidak, ingatlah itu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua irisan lewat di lodok,",
+          "semua daftar di satu lingko,",
+          "tempelkan nomor pada bilahnya,",
+          "satu lampu jawab semuanya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Tuli buang bilah di tangan,",
+          "jalankan x pada y perlahan,",
+          "lingkar terdalam pun memuat semua,",
+          "garis spiral pun sama juga."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Antara kebun dan lingko penuh,", "ada ladang yang belum tersentuh."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu menyala satu per satu,",
+          "tak satu pun padam di situ,",
+          "yang gelap biar tetap ditunggu,",
+          "di lodok semua irisan bertemu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu pop Manggarai yang hangat, dinyanyikan bersama di teras rumah pada malam hari: gitar akustik memimpin, gendang kampung menjaga ketukan, dan gong dipukul pelan di akhir setiap dua baris. Bait 1 dinyanyikan lirih seperti orang memandang lembah dari bukit. Bait 2 sedikit lebih cepat, dengan gendang yang meniru bunyi giring-giring robot. Reff naik setengah oktaf dan dinyanyikan beramai-ramai, dengan kata \"lodok\" ditahan panjang. Bait 3 menurunkan gitar menjadi petikan satu-satu, seperti Si Tuli yang bekerja tanpa mendengar. Bridge hampir tanpa iringan, hanya suara dan satu pukulan gong. Outro mengulang reff sekali lagi lalu berhenti pada akor yang dibiarkan menggantung, seperti lampu yang belum menyala."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lingko, Papan Lampu, dan Garis Spiral",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berdiri di bukit kecil di Desa Cara, turun ke gudang kopi tua di pinggir Ruteng, lalu merasakan bagaimana satu papan bundar bisa memuat setiap daftar.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lingko dari Atas Bukit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bukit kecil pada pagi berkabut. Di lembah di bawahmu terbentang sawah bundar seperti jaring laba-laba. Irisan-irisan hijau berpangkal di satu titik di tengah. Tariklah napas dan perhatikan: setiap irisan milik satu keluarga, tetapi semuanya satu lingkaran.",
+        "sensoryCue": "Rasakan kabut dingin di pipimu dan bau tanah basah dari lembah.",
+        "image": "/images/himpunan-tercacah-lengkap/guided-1.webp",
+        "conceptAnchor": "$K_0$ memuat setiap $W_e$ sebagai irisannya: $W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Lampu yang Menyala Sendiri",
+        "durationSeconds": 40,
+        "prompt": "Turunlah ke gudang kopi tua. Di tengahnya ada papan bundar dari kayu, dengan pasak kuningan di pusat dan tali ijuk ke tepi. Lampu-lampu kecil berjajar di setiap irisan. Dengarkan giring-giring robot di sekelilingmu. Setiap kali satu giring-giring berbunyi, satu lampu menyala dan tak padam lagi. Perhatikan lampu yang masih gelap, dan katakan dalam hati: belum, bukan tidak.",
+        "sensoryCue": "Dengarkan giring-giring kecil dan rasakan hangatnya lampu yang baru menyala.",
+        "conceptAnchor": "$K_0$ tercacah terhitung: setiap anggotanya kelak terlihat, tetapi ketakanggotaan tak pernah terlihat."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Menempelkan Nomor pada Bilah",
+        "durationSeconds": 40,
+        "prompt": "Seseorang memberimu sebuah papan perintah bernomor dan sebatang bilah bertakik. Ia ingin tahu apakah bilah itu masuk daftar robotnya. Kau tidak menjalankan robot itu. Kau hanya berjalan mengitari papan bundar sampai menemukan irisan bernomor sama, lalu menghitung lingkar dari pusat. Di situlah jawabannya, pada satu lampu.",
+        "sensoryCue": "Rasakan permukaan bilah bambu yang bertakik di bawah ibu jarimu.",
+        "conceptAnchor": "$f(x) = \\langle e, x\\rangle$: $x \\in W_e \\iff \\langle e, x\\rangle \\in K_0$; jadi $K_0$ lengkap."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Robot yang Tak Mendengar",
+        "durationSeconds": 45,
+        "prompt": "Sekarang bayangkan sebuah robot kecil dengan telinga kuningan yang tertutup. Kau memberinya bilah, dan ia membuangnya ke keranjang tanpa melihat, lalu mulai mengerjakan pekerjaan robot lain pada bilah lain. Lihatlah lampunya di lingkar paling dalam: ia menyala tepat ketika pekerjaan robot lain itu selesai. Lalu berikan kepadanya bilah bernomor dirinya sendiri. Ia tetap tidak mendengar. Lampu di garis spiral menyala dengan syarat yang sama.",
+        "sensoryCue": "Dengarkan bunyi bilah yang jatuh ke keranjang rotan, lalu sunyi.",
+        "conceptAnchor": "$\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$; jadi $K_0 \\le_m K_1$ dan $K_0 \\le_m K$, dan keduanya lengkap."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Ladang di Antara",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah lagi ke bukit. Kabut mulai naik. Kau melihat lingko yang besar, dan di kejauhan kebun-kebun kecil di lereng. Bayangkan ada ladang lain di antara keduanya, tidak sekecil kebun yang bisa dihitung habis, tidak sebesar lingko yang memuat semuanya. Tariklah napas panjang dan terimalah: dunia daftar tidak hanya punya dua ukuran.",
+        "sensoryCue": "Rasakan hangat matahari pagi yang menembus kabut di tengkukmu.",
+        "conceptAnchor": "Post (1944): ada himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang himpunan tercacah terhitung yang lengkap: arti definisinya dan mengapa ia disebut \"paling sulit\", tiga himpunan berhenti $K$, $K_0$, $K_1$, langkah demi langkah bukti naskah, cara membaca $\\le_m$, $W_e$, dan $s(e, x, y)$, jebakan tentang arah reduksi dan kata \"lengkap\", jawaban latihan naskah, serta masalah Post dan kaitannya dengan NP-lengkap.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu himpunan tercacah terhitung yang lengkap?",
+        "answer": "Himpunan $A$ yang (1) tercacah terhitung, dan (2) setiap himpunan tercacah terhitung lain $B$ tereduksi kepadanya secara banyak-satu, $B \\le_m A$. Naskah menambahkan keterangan \"terhadap ketereduksian banyak-satu\", karena dengan jenis reduksi lain definisinya berubah.",
+        "formula": "A \\text{ lengkap} \\iff A \\text{ tercacah terhitung} \\land \\forall B\\,(B \\text{ tercacah terhitung} \\Rightarrow B \\le_m A)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa himpunan lengkap disebut yang paling sulit?",
+        "answer": "Karena $B \\le_m A$ berarti $B$ tidak lebih sulit daripada $A$. Bila setiap himpunan tercacah terhitung tereduksi ke $A$, tak ada himpunan tercacah terhitung yang lebih sulit daripada $A$. Seandainya kita bisa memutuskan keanggotaan $A$, kita bisa memutuskan keanggotaan setiap himpunan tercacah terhitung: hitung $f(x)$, lalu tanyakan apakah $f(x) \\in A$.",
+        "formula": "x \\in B \\iff f(x) \\in A"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa $K$, $K_0$, dan $K_1$?",
+        "answer": "Tiga himpunan berhenti. $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$ memuat sandi pasangan indeks dan masukan yang perhitungannya berhenti. $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ memuat indeks yang berhenti pada dirinya sendiri. $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$ memuat indeks yang berhenti pada masukan $0$. Teorema bagian ini: ketiganya lengkap.",
+        "formula": "K_0,\\ K,\\ K_1"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana bukti bahwa $K_0$ lengkap?",
+        "answer": "Ambil sembarang $B$ tercacah terhitung. Ada indeks $e$ dengan $B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$. Fungsi $f(x) = \\langle e, x\\rangle$ terhitung, dan $x \\in B \\iff \\varphi_e(x)\\downarrow \\iff \\langle e, x\\rangle \\in K_0$. Jadi $f$ mereduksi $B$ ke $K_0$. Bersama fakta bahwa $K_0$ tercacah terhitung, $K_0$ lengkap.",
+        "formula": "f(x) = \\langle e, x\\rangle"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\le_m$ dan $\\equiv_m$?",
+        "answer": "$A \\le_m B$ dibaca \"$A$ tereduksi banyak-satu ke $B$\": ada fungsi terhitung $f$ dengan $x \\in A \\iff f(x) \\in B$ untuk setiap $x$. Huruf $m$ berasal dari many-one, banyak-satu, karena $f$ boleh membawa banyak bilangan ke satu bilangan. $A \\equiv_m B$ berarti $A \\le_m B$ dan $B \\le_m A$.",
+        "formula": "A \\le_m B, \\qquad A \\equiv_m B"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan $W_e$ dengan $K_0$?",
+        "answer": "$W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ adalah daerah asal $\\varphi_e$. Bila $e$ dipegang tetap, pasangan $\\langle e, x\\rangle$ di $K_0$ persis mencatat $W_e$: $W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}$. Jadi $K_0$ memuat setiap $W_e$ sebagai satu \"irisan\", dan itulah sebabnya bukti kelengkapannya begitu pendek.",
+        "formula": "W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\langle e, x\\rangle$, $(w)_0$, dan $(w)_1$?",
+        "answer": "$\\langle e, x\\rangle$ adalah sandi bilangan untuk pasangan $(e, x)$, dihitung dengan fungsi pemasangan yang terhitung. $(w)_0$ dan $(w)_1$ adalah komponen pertama dan kedua yang dibaca kembali dari sandi $w$. Tidak setiap bilangan $w$ harus sandi pasangan; karena itu reduksi ke $K_1$ dan $K$ menangani kasus \"bukan pasangan\" secara terpisah.",
+        "formula": "w = \\langle (w)_0, (w)_1\\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $s(e, x, y)$ dan $\\varphi^3_e$?",
+        "answer": "$\\varphi^3_e$ adalah fungsi terhitung parsial tiga argumen berindeks $e$. Dalam bukti, $e$ dipilih sehingga $\\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)$. Teorema $s$-$m$-$n$ memberi fungsi terhitung $s(e, x, y)$ (yaitu $s^2_1$) dengan $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi^3_e(x, y, z)$ untuk setiap $z$. Jadi $s(e, x, y)$ adalah indeks mesin yang mengabaikan masukannya dan menghitung $\\varphi_x(y)$.",
+        "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah \"lengkap\" di sini sama dengan kelengkapan dalam logika?",
+        "answer": "Tidak. Kelengkapan (completeness) sistem bukti berkata setiap konsekuensi semantik terturunkan. \"Lengkap\" di bagian ini adalah sifat sebuah himpunan bilangan: ia tercacah terhitung dan setiap himpunan tercacah terhitung tereduksi kepadanya. Kata yang sama, gagasan yang berbeda.",
+        "formula": "B \\le_m A \\text{ untuk setiap } B"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Ke mana arah reduksi saat membuktikan kelengkapan?",
+        "answer": "Dari setiap $B$ ke himpunan yang lengkap: $B \\le_m A$. Arah sebaliknya umumnya salah. Misalnya himpunan kuadrat sempurna terhitung; bila $K_0$ tereduksi kepadanya, $K_0$ akan terhitung. Dalam latihan, periksa selalu: panah harus menunjuk ke himpunan yang ingin dibuktikan lengkap.",
+        "formula": "B \\le_m A, \\text{ bukan } A \\le_m B"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau sebuah himpunan lengkap, apakah kita bisa menjawab semua pertanyaan tentang himpunan tercacah terhitung?",
+        "answer": "Tidak secara terhitung. Kelengkapan adalah perbandingan: seandainya keanggotaan $A$ bisa diputuskan, semua himpunan tercacah terhitung bisa diputuskan. Tetapi himpunan yang lengkap justru tidak terhitung, karena $K_0 \\le_m A$ dan $K_0$ tidak terhitung. Yang kita punya hanyalah penerjemah $f$ yang terhitung dan jawaban \"ya\" yang kelak datang.",
+        "formula": "K_0 \\le_m A \\implies A \\text{ tidak terhitung}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa reduksi ke K₁ harus menangani bilangan yang bukan sandi pasangan?",
+        "answer": "Reduksi adalah fungsi terhitung pada semua bilangan asli, bukan hanya pada sandi pasangan. Untuk $w$ yang bukan sandi pasangan, $w \\notin K_0$, jadi $g(w)$ harus di luar $K_1$. Naskah memilih $g(w) = a$, indeks fungsi yang tak terdefinisi di mana pun, sehingga $\\varphi_a(0)\\uparrow$ dan $a \\notin K_1$. Memilih bilangan sembarang, misalnya $0$, bisa salah bila kebetulan $0 \\in K_1$.",
+        "formula": "g(w) = a, \\quad \\varphi_a(0)\\uparrow"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah reduksi menjalankan perhitungan φₓ(y) untuk memeriksa jawabannya?",
+        "answer": "Tidak. Reduksi harus fungsi terhitung yang total, jadi ia harus selalu selesai. Menjalankan $\\varphi_x(y)$ bisa tak pernah selesai. Reduksi $K_0 \\le_m K_1$ hanya menghitung indeks $s(e, x, y)$ dari mesin pengabai, tanpa menjalankan mesin itu; teorema $s$-$m$-$n$ menjamin $s$ terhitung dan total.",
+        "formula": "s \\text{ total dan terhitung}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran Lingko Lampu dalam cerita?",
+        "answer": "Lingko Lampu adalah $K_0$. Irisan ke-$e$ milik robot nomor $e$, lingkar ke-$x$ untuk bilah $x$, dan lampu menyala ketika robot $e$ selesai pada bilah $x$. Daftar koperasi adalah satu irisan, $W_e$, dan menempelkan nomor Si Cicip pada bilah adalah reduksi $f(x) = \\langle e, x\\rangle$. Lampu yang tak pernah padam dan lampu gelap yang berarti \"belum\" menggambarkan bahwa $K_0$ tercacah terhitung tetapi tidak terhitung.",
+        "formula": "f(x) = \\langle e, x\\rangle"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa peran Si Tuli, Si Diam, dan Mesin Rakit?",
+        "answer": "Si Tuli adalah mesin berindeks $s(e, x, y)$ yang mengabaikan masukannya lalu menjalankan $x$ pada $y$. Mesin Rakit adalah fungsi $s$ dari teorema $s$-$m$-$n$: ia menghitung indeks Si Tuli tanpa menjalankannya. Si Diam adalah indeks $a$ fungsi yang tak terdefinisi di mana pun, tempat bilangan yang bukan sandi pasangan dikirim.",
+        "formula": "\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Naskah memakai reduksi $K_0 \\le_m K_1$ yang baru dibuktikan di bagian berikutnya. Apakah itu sah?",
+        "answer": "Ya. Dalam naskah, bagian tentang $K_1$ ditempatkan sesudah bagian ini, dan bukti kelengkapan $K_1$ merujuk ke sana. Reduksi itu tidak bergantung pada kelengkapan, hanya pada teorema $s$-$m$-$n$ dan fungsi universal, yang sudah dibuktikan lebih awal. Jadi tak ada lingkaran. Di topik ini rinciannya ditampilkan lebih dulu agar bukti bisa diikuti tanpa melompat.",
+        "formula": "K_0 \\le_m K_1 \\text{ (bagian berikutnya)}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana jawaban latihan naskah, reduksi $K_0$ ke $K$?",
+        "answer": "Satu jawaban: pakai $s(e, x, y)$ yang sama. Karena $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$, termasuk $z = s(e, x, y)$, berlaku $s(e, x, y) \\in K \\iff \\varphi_x(y)\\downarrow$. Definisikan $g(w) = s(e, (w)_0, (w)_1)$ bila $w$ sandi pasangan, $g(w) = a$ bila tidak. Karena $\\varphi_a(a)\\uparrow$, $a \\notin K$. Maka $w \\in K_0 \\iff g(w) \\in K$.",
+        "formula": "\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah semua himpunan tercacah terhitung yang lengkap sama saja?",
+        "answer": "Mereka setara secara banyak-satu: bila $A$ dan $A'$ lengkap, $A \\le_m A'$ dan $A' \\le_m A$. Jadi $K \\equiv_m K_0 \\equiv_m K_1$. Catatan sejarah di luar naskah: John Myhill (1955) membuktikan bahwa himpunan tercacah terhitung yang lengkap tepat sama dengan himpunan yang oleh Post disebut kreatif, dan bahwa semuanya bahkan isomorfik secara terhitung.",
+        "formula": "K \\equiv_m K_0 \\equiv_m K_1"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Adakah himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap?",
+        "answer": "Ada. Naskah mencatat bahwa Emil Post menunjukkannya pada tahun 1944 untuk ketereduksian banyak-satu. Untuk ketereduksian Turing yang lebih longgar, jawabannya baru ditemukan pada pertengahan 1950-an oleh Friedberg dan Muchnik secara terpisah. Catatan di luar naskah: contoh Post adalah himpunan sederhana (simple), yang komplemennya tak hingga tetapi tidak memuat himpunan tercacah terhitung tak hingga.",
+        "formula": "\\exists A\\; (A \\text{ tercacah terhitung, tidak terhitung, tidak lengkap})"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungannya dengan istilah NP-lengkap?",
+        "answer": "Bagian ketereduksian menyebut bahwa dalam kompleksitas komputasi, himpunan disebut NP-lengkap bila ia di NP dan setiap masalah NP tereduksi kepadanya, dengan reduksi yang mirip reduksi banyak-satu tetapi harus terhitung dalam waktu polinomial. Polanya sama dengan bagian ini: anggota golongan, dan yang tersulit di golongan itu.",
+        "formula": "\\text{NP-lengkap} \\approx \\text{lengkap dengan reduksi waktu polinomial}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang himpunan tercacah terhitung yang lengkap, bagian dari bab Computability Theory di Open Logic: definisi kelengkapan terhadap ketereduksian banyak-satu, penjelasan bahwa himpunan lengkap adalah yang \"paling sulit\", teorema bahwa $K$, $K_0$, dan $K_1$ lengkap beserta buktinya, latihan naskah, dan catatan tentang Post, Friedberg, dan Muchnik. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, mengapa ketiganya tercacah terhitung, irisan $K_0$, rincian reduksi $K_0 \\le_m K_1$ dari bagian berikutnya, jawaban latihan, akibat-akibat kelengkapan, catatan sejarah, kaitan dengan NP-lengkap, contoh, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Definisi: Himpunan Tercacah Terhitung yang Lengkap",
+        "body": "Sebuah himpunan $A$ adalah himpunan tercacah terhitung yang lengkap (terhadap ketereduksian banyak-satu) jika\n1. $A$ tercacah terhitung, dan\n2. untuk setiap himpunan tercacah terhitung lain $B$, $B \\le_m A$.",
+        "formula": "A \\text{ lengkap} \\iff A \\text{ tercacah terhitung} \\land \\forall B\\,(B \\text{ tercacah terhitung} \\Rightarrow B \\le_m A)"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan Naskah",
+        "body": "Dengan kata lain, himpunan tercacah terhitung yang lengkap adalah himpunan tercacah terhitung yang \"paling sulit\". Himpunan seperti itu memungkinkan kita menjawab pertanyaan tentang himpunan tercacah terhitung mana pun."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "$K$, $K_0$, dan $K_1$ semuanya adalah himpunan tercacah terhitung yang lengkap.",
+        "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\},\\quad K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\},\\quad K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Untuk melihat bahwa $K_0$ lengkap, misalkan $B$ sembarang himpunan tercacah terhitung. Maka untuk suatu indeks $e$,\n$B = W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$.\nMisalkan $f$ fungsi $f(x) = \\langle e, x\\rangle$. Maka untuk setiap bilangan asli $x$, $x \\in B$ jika dan hanya jika $f(x) \\in K_0$. Dengan kata lain, $f$ mereduksi $B$ ke $K_0$.\nUntuk melihat bahwa $K_1$ lengkap, perhatikan bahwa dalam bukti proposisi tentang $K_1$ (bagian contoh ketereduksian) kita mereduksi $K_0$ ke $K_1$. Jadi, menurut proposisi transitivitas ketereduksian, setiap himpunan tercacah terhitung dapat direduksi ke $K_1$ juga.\nDan $K_0$ dapat direduksi ke $K$ dengan cara yang hampir sama seperti ia direduksi ke $K_1$, sehingga $K$ juga lengkap.",
+        "formula": "f(x) = \\langle e, x\\rangle, \\qquad x \\in B \\iff f(x) \\in K_0"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah",
+        "body": "Berikan sebuah reduksi $K_0$ ke $K$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Naskah: Terhitung atau Lengkap?",
+        "body": "Jadi, ternyata semua contoh himpunan tercacah terhitung yang sudah kita bahas sejauh ini terhitung atau lengkap. Ini semestinya terasa aneh! Adakah contoh himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap? Jawabannya ya: Post menunjukkannya pada tahun 1944. Bila kelengkapan didefinisikan dengan ketereduksian Turing yang lebih longgar alih-alih ketereduksian banyak-satu, hal itu baru terbukti pada pertengahan 1950-an, oleh Friedberg dan Muchnik secara terpisah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e$ terdefinisi (berhenti) di $x$\", dan $\\varphi_e(x)\\uparrow$ dibaca \"tak terdefinisi\". $f(x) \\simeq g(x)$ berarti keduanya sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya. $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ adalah daerah asal $\\varphi_e$. $\\langle e, x\\rangle$ adalah sandi bilangan untuk pasangan $(e, x)$; $(w)_0$ dan $(w)_1$ adalah komponennya. $A \\le_m B$ dibaca \"$A$ tereduksi banyak-satu ke $B$\", dan $A \\equiv_m B$ berarti reduksi berlaku dua arah. $\\overline{A} = \\mathbb{N} \\setminus A$ adalah komplemen $A$.",
+        "formula": "\\varphi_e(x)\\downarrow,\\quad W_e,\\quad \\langle e, x\\rangle,\\quad A \\le_m B"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Ketiganya Tercacah Terhitung",
+        "body": "Bukti naskah langsung menangani syarat kedua definisi. Syarat pertama sudah tersedia dari bagian sebelumnya dan sesudahnya. Dengan predikat $T$ Kleene, $T(e, x, s)$ berlaku bila $s$ menyandikan rekaman komputasi $\\varphi_e$ pada masukan $x$ yang selesai. Maka\n$K_0 = \\{\\langle e, x\\rangle \\mid \\exists s\\; T(e, x, s)\\}$, $K_1 = \\{e \\mid \\exists s\\; T(e, 0, s)\\}$, $K = \\{x \\mid \\exists s\\; T(x, x, s)\\}$.\nMenurut teorema definisi-definisi setara, himpunan berbentuk \"ada $s$ dengan relasi terhitung\" tercacah terhitung. Untuk $K_0$, naskah sudah membuktikannya di bagian himpunan tak terhitung; untuk $K_1$, di bagian berikutnya; untuk $K$, ia daerah asal $x \\mapsto \\mathrm{Un}(x, x)$.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\exists s\\; T(e, x, s)\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: K₀ Memuat Setiap W_e",
+        "body": "Mengapa bukti untuk $K_0$ hanya beberapa baris? Karena bila $e$ dipegang tetap, himpunan $\\{x \\mid \\langle e, x\\rangle \\in K_0\\}$ persis sama dengan $W_e$. $K_0$ adalah semua himpunan tercacah terhitung yang dijahit menjadi satu, dengan indeks sebagai penanda. Reduksi $f(x) = \\langle e, x\\rangle$ hanya menunjuk ke \"irisan\" yang benar.\nHal yang sama menjelaskan mengapa $K_0$ tidak terhitung: bila $K_0$ terhitung, setiap $W_e$ terhitung, padahal $K = \\{x \\mid x \\in W_x\\}$ tidak.",
+        "formula": "W_e = \\{x \\mid \\langle e, x\\rangle \\in K_0\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mencacah K₀ Tanpa Macet",
+        "body": "Catatan di luar naskah. Mencacah $K_0$ dengan menjalankan perhitungan satu per satu sampai selesai akan macet pada perhitungan pertama yang tak berhenti. Cara yang benar: untuk $n = 0, 1, 2, \\dots$, ambil $w = (n)_0$ dan $s = (n)_1$, lalu periksa apakah $w$ sandi pasangan $\\langle e, x\\rangle$ dan $T(e, x, s)$ berlaku. Bila ya, catat $w$. Setiap pemeriksaan selesai karena $T$ rekursif primitif, dan setiap anggota $K_0$ kelak tercatat karena rekaman komputasinya kelak diperiksa.\nReduksi $f(x) = \\langle e, x\\rangle$ juga injektif, jadi setiap himpunan tercacah terhitung bahkan tereduksi satu-satu ke $K_0$; naskah tidak memakai fakta ini.",
+        "formula": "\\langle e, x\\rangle \\in K_0 \\iff \\exists s\\; T(e, x, s)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Rincian dari Bagian Berikutnya: Reduksi K₀ ke K₁",
+        "body": "Bukti naskah untuk $K_1$ meminjam reduksi dari bagian berikutnya. Ringkasnya: dengan fungsi universal, definisikan $f(x, y, z) \\simeq \\varphi_x(y)$, yang mengabaikan $z$, dan pilih $e$ dengan $f = \\varphi^3_e$. Menurut teorema $s$-$m$-$n$ ada fungsi terhitung $s(e, x, y)$ sehingga untuk setiap $z$,\n$\\varphi_{s(e, x, y)}(z) \\simeq \\varphi^3_e(x, y, z) \\simeq \\varphi_x(y)$.\nKhususnya $\\varphi_{s(e, x, y)}(0)\\downarrow$ jika dan hanya jika $\\varphi_x(y)\\downarrow$; yaitu $\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K_1$. Fungsi\n$g(w) = s(e, (w)_0, (w)_1)$ bila $w = \\langle (w)_0, (w)_1\\rangle$, dan $g(w) = a$ bila tidak, dengan $a$ indeks fungsi yang tak terdefinisi di mana pun, adalah reduksi $K_0$ ke $K_1$: bila $w$ bukan sandi pasangan, $w \\notin K_0$ dan $g(w) = a \\notin K_1$.",
+        "formula": "g(w) = \\begin{cases} s(e, (w)_0, (w)_1) & \\text{bila } w = \\langle (w)_0, (w)_1\\rangle \\\\ a & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan Naskah: Reduksi K₀ ke K",
+        "body": "Pengayaan, bukan bagian dari naskah. Pakai $e$ dan $s(e, x, y)$ yang sama seperti di atas. Karena $\\varphi_{s(e, x, y)}(z) \\simeq \\varphi_x(y)$ untuk setiap $z$, khususnya untuk $z = s(e, x, y)$, kita dapat\n$s(e, x, y) \\in K \\iff \\varphi_{s(e, x, y)}(s(e, x, y))\\downarrow \\iff \\varphi_x(y)\\downarrow \\iff \\langle x, y\\rangle \\in K_0$.\nDefinisikan $g(w) = s(e, (w)_0, (w)_1)$ bila $w$ sandi pasangan, dan $g(w) = a$ bila tidak. Karena $\\varphi_a(a)\\uparrow$, $a \\notin K$, sehingga bilangan yang bukan sandi pasangan juga ditangani dengan benar. $g$ terhitung, jadi $K_0 \\le_m K$. Bersama $K$ tercacah terhitung dan transitivitas, $K$ lengkap.",
+        "formula": "\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in K"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Akibat-Akibat Kelengkapan",
+        "body": "Tiga akibat yang langsung mengikuti dari bagian-bagian sebelumnya.\nPertama, semua himpunan lengkap setara: bila $A$ dan $A'$ lengkap, masing-masing tercacah terhitung, jadi $A \\le_m A'$ dan $A' \\le_m A$. Khususnya $K \\equiv_m K_0 \\equiv_m K_1$.\nKedua, himpunan lengkap tidak terhitung: $K_0 \\le_m A$, dan bila $A$ terhitung, $K_0$ akan terhitung menurut proposisi pewarisan.\nKetiga, komplemen himpunan lengkap tidak tercacah terhitung: bila $A$ dan $\\overline{A}$ sama-sama tercacah terhitung, $A$ terhitung.",
+        "formula": "A \\text{ lengkap} \\implies A \\text{ tidak terhitung},\\ \\overline{A} \\text{ tidak tercacah terhitung}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Resep Membuktikan Kelengkapan",
+        "body": "Bukti untuk $K_1$ dan $K$ memperlihatkan resep umum: untuk membuktikan $A$ lengkap, tunjukkan (1) $A$ tercacah terhitung, dan (2) $C \\le_m A$ untuk satu himpunan $C$ yang sudah diketahui lengkap, misalnya $K_0$ atau $K$. Untuk setiap $B$ tercacah terhitung, $B \\le_m C \\le_m A$, jadi $B \\le_m A$ menurut transitivitas. Membangun reduksi dari $K_0$ biasanya lebih mudah daripada dari sembarang $B$, karena kita tahu persis bentuk $K_0$.",
+        "formula": "A \\text{ tercacah terhitung},\\ K_0 \\le_m A \\implies A \\text{ lengkap}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan di luar naskah. Emil Post, dalam makalahnya tahun 1944 tentang himpunan bilangan bulat positif yang tercacah secara rekursif, mengajukan pertanyaan yang kini disebut masalah Post: adakah himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap? Untuk ketereduksian banyak-satu, ia menjawabnya dengan himpunan sederhana (simple): himpunan tercacah terhitung yang komplemennya tak hingga tetapi tidak memuat himpunan tercacah terhitung tak hingga mana pun. Di makalah yang sama Post memperkenalkan himpunan kreatif, dan John Myhill (1955) kemudian membuktikan bahwa himpunan kreatif tepat himpunan tercacah terhitung yang lengkap. Untuk ketereduksian Turing, Albert Muchnik (1956) dan Richard Friedberg (1957) menjawab masalah Post secara terpisah dengan metode prioritas, yang kemudian menjadi alat utama teori rekursi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kaitan dengan NP-Lengkap",
+        "body": "Bagian ketereduksian menyebut bahwa gagasan reduksi juga pusat dalam kompleksitas komputasi. Sebuah himpunan disebut NP-lengkap bila ia di NP dan setiap masalah NP dapat direduksi kepadanya, dengan reduksi yang mirip reduksi banyak-satu tetapi harus terhitung dalam waktu polinomial. Polanya sama persis dengan bagian ini: (1) anggota golongan, (2) setiap anggota golongan tereduksi kepadanya. Yang berbeda adalah golongannya dan jenis penerjemah yang diizinkan.",
+        "formula": "\\text{lengkap} = \\text{anggota golongan} + \\text{yang tersulit di golongan itu}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Kuadrat Sempurna sebagai Irisan K₀",
+        "body": "Contoh di luar naskah. Misalkan $e_c$ indeks $\\varphi_{e_c}(x) \\simeq \\mu y\\,(y \\cdot y = x)$. Maka $W_{e_c} = \\{0, 1, 4, 9, 16, \\dots\\}$. Reduksi naskah memberi $f(x) = \\langle e_c, x\\rangle$: $9 \\in W_{e_c}$ karena $\\varphi_{e_c}(9) = 3$, jadi $\\langle e_c, 9\\rangle \\in K_0$; $5 \\notin W_{e_c}$ karena pencarian tak pernah selesai, jadi $\\langle e_c, 5\\rangle \\notin K_0$.\nHimpunan kuadrat sempurna sebenarnya terhitung. Itu tidak bertentangan dengan apa pun: setiap himpunan tercacah terhitung, yang mudah maupun yang sulit, harus tereduksi ke himpunan yang lengkap.",
+        "formula": "9 \\in W_{e_c} \\iff \\langle e_c, 9\\rangle \\in K_0"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Berhenti pada 17",
+        "body": "Misalkan $K_{17} = \\{e \\mid \\varphi_e(17)\\downarrow\\}$. Tunjukkan bahwa $K_{17}$ tercacah terhitung, lalu tunjukkan bahwa $K_0 \\le_m K_{17}$ dengan meniru reduksi $K_0$ ke $K_1$. Simpulkan bahwa $K_{17}$ lengkap. Apa yang harus diubah pada fungsi $g$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Kelengkapan Menular ke Atas",
+        "body": "Misalkan $A$ lengkap, $C$ tercacah terhitung, dan $A \\le_m C$. Buktikan bahwa $C$ lengkap. Lalu jelaskan mengapa syarat \"$C$ tercacah terhitung\" tidak bisa dibuang: berikan himpunan $C$ dengan $K_0 \\le_m C$ yang tidak lengkap."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Program yang Pernah Berhenti",
+        "body": "Misalkan $N = \\{e \\mid W_e \\neq \\emptyset\\}$, himpunan indeks yang berhenti pada setidaknya satu masukan. Tunjukkan bahwa $N$ tercacah terhitung, dengan menuliskannya dalam bentuk $\\{e \\mid \\exists u\\; R(e, u)\\}$ untuk relasi terhitung $R$. Lalu tunjukkan bahwa $\\langle x, y\\rangle \\in K_0 \\iff s(e, x, y) \\in N$, dan simpulkan bahwa $N$ lengkap."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Lingko Lampu di Ruteng",
+        "body": "Dalam cerita, Ema Lorens adalah tu'a teno yang dulu membagi lingko Cancar dari titik pusatnya, lodok, menjadi irisan untuk setiap keluarga. Tina membangun Lingko Lampu di Bengkel Rekursif cabang Ruteng: irisan ke-$e$ milik robot nomor $e$, lingkar ke-$x$ untuk bilah $x$, dan lampu menyala ketika robot $e$ selesai pada bilah $x$. Seluruh lampu yang kelak menyala adalah $K_0$; irisan robot Si Cicip milik koperasi adalah $W_{e_c}$; menempelkan nomor Si Cicip pada bilah adalah $f(x) = \\langle e_c, x\\rangle$. Lingkar terdalam adalah $K_1$, garis spiral adalah $K$, Si Tuli adalah mesin $s(e, x, y)$, Mesin Rakit adalah fungsi $s$ dari teorema $s$-$m$-$n$, dan Si Diam adalah indeks $a$. Pertanyaan Ema Lorens tentang papan di tengah adalah masalah Post."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Complete Computably Enumerable Sets}\n\n\\begin{defn}\nA set $A$ is a \\emph{complete !!{computably enumerable} set}\n(under many-one reducibility) if\n\\begin{enumerate}\n\\item $A$ is computably enumerable, and\n\\item for any other computably enumerable set $B$, $B \\leq_m A$.\n\\end{enumerate}\n\\end{defn}\n\nIn other words, complete computably enumerable sets are the\n``hardest'' computably enumerable sets possible. They allow one to\nanswer questions about \\emph{any} computably enumerable set.\n\n\\begin{thm}\n$K$, $K_0$, and $K_1$ are all complete computably enumerable sets.\n\\end{thm}\n\n\\begin{proof}\nTo see that $K_0$ is complete, let $B$ be any computably\nenumerable set. Then for some index $e$,\n\\[\nB = W_e = \\Setabs{x}{\\cfind{e}(x) \\fdefined}.\n\\]\nLet $f$ be the function $f(x) = \\tuple{e, x}$. Then for every natural\nnumber $x$, $x \\in B$ if and only if $f(x) \\in K_0$. In other words, $f$\nreduces $B$ to~$K_0$.\n\nTo see that $K_1$ is complete, note that in the proof of\n\\olref[k1]{prop:k1} we reduced $K_0$ to it. So, by\n\\olref[ppr]{prop:trans-red}, any computably enumerable set can be\nreduced to~$K_1$ as well.\n\nAnd $K_0$ can be reduced to~$K$ in much the same way as it was\nreduced to~$K_1$, so $K$ is complete as well.\n\\end{proof}\n\n\\begin{prob}\nGive a reduction of $K_0$ to~$K$.\n\\end{prob}\n\n\\begin{digress}\nSo, it turns out that all the examples of computably enumerable sets\nthat we have considered so far are either computable, or complete.\nThis should seem strange!{} Are there any examples of computably\nenumerable sets that are neither computable nor complete? The answer\nis yes: Post showed this in 1944. If completeness is defined using the\nmore liberal Turing reducibility instead of many-one reducibility, it\nwasn't until the middle of the 1950s that this was established, by\nFriedberg and Muchnik, independently.\n\\end{digress}",
+    "sourceExcerpts": [
+      {
+        "heading": "Definition",
+        "text": "A set A is a complete c.e. set under many-one reducibility when A is c.e. and every other c.e. set B many-one reduces to A.",
+        "formula": "B \\le_m A"
+      },
+      {
+        "heading": "The Hardest C.E. Sets",
+        "text": "Complete c.e. sets are, informally, the hardest c.e. sets: they let one answer questions about any c.e. set."
+      },
+      {
+        "heading": "Theorem and Proof",
+        "text": "K, K0 and K1 are complete. For K0, a c.e. set B equals W_e for some e, and x ↦ ⟨e, x⟩ reduces B to K0. K1 follows from the reduction of K0 to K1 and transitivity; K is handled in much the same way, left as an exercise.",
+        "formula": "f(x) = \\langle e, x\\rangle"
+      },
+      {
+        "heading": "Computable or Complete?",
+        "text": "All examples so far are computable or complete. Post showed in 1944 that some c.e. sets are neither; for Turing reducibility this was settled in the mid-1950s by Friedberg and Muchnik independently."
+      }
+    ]
+  }
+}

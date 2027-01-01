@@ -1,0 +1,1521 @@
+{
+  "sectionId": "cmp-rec-gen",
+  "slug": "fungsi-rekursif-umum",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Kancing yang Pasti Ketemu",
+  "originalTitle": "General Recursive Functions",
+  "texPath": "content/computability/recursive-functions/general-recursive-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/general-recursive-functions.tex",
+  "concepts": [
+    {
+      "id": "fru-why",
+      "kind": "Penjelasan",
+      "label": "Jalan Lain Menuju Fungsi Total",
+      "formula": "\\text{rekursif} = \\{ f \\text{ rekursif parsial} : f \\text{ total} \\} \\qquad \\text{vs.} \\qquad \\text{rekursif umum}",
+      "summary": "Di topik Fungsi Rekursif Parsial, fungsi total diperoleh dengan cara menyaring belakangan: bangun fungsi dengan pencarian tak terbatas sebebasnya, lalu ambil yang kebetulan punya nilai di setiap masukan. Naskah menawarkan jalan lain: batasi pencarian tak terbatas sejak awal, hanya pada fungsi yang pencariannya pasti berhasil. Topik ini membandingkan kedua jalan itu.",
+      "connectionNote": "Di Pasar Baru, Rani memprogram robot penjahitnya dengan Buku Biru yang serba boleh, sedangkan Bu Kamla dari toko kain di seberang bersikeras memakai Buku Merah yang hati-hati."
+    },
+    {
+      "id": "fru-recall-mu",
+      "kind": "Penjelasan",
+      "label": "Mengingat Pencarian Tak Terbatas",
+      "formula": "\\mu x \\; f(x, \\vec z) \\simeq \\text{$x$ terkecil dengan } f(0, \\vec z), \\dots, f(x, \\vec z) \\text{ terdefinisi dan } f(x, \\vec z) = 0",
+      "summary": "Pencarian tak terbatas $\\mu x \\; f(x, \\vec z)$ memeriksa $f(0, \\vec z)$, $f(1, \\vec z)$, $f(2, \\vec z)$, dan seterusnya, sampai menemukan nilai 0. Hasilnya adalah $x$ terkecil seperti itu, asalkan semua nilai sebelumnya terdefinisi. Bila $x$ seperti itu tidak ada, $\\mu x \\; f(x, \\vec z)$ tidak terdefinisi: perhitungannya tak pernah berhenti.",
+      "connectionNote": "Si Ukur menyisir gulungan kain jengkal demi jengkal, 0, 1, 2, dan seterusnya, sampai menemukan tanda yang dicari."
+    },
+    {
+      "id": "fru-notation",
+      "kind": "Penjelasan",
+      "label": "Terdefinisi, Tak Terdefinisi, dan ≃",
+      "formula": "f(x) \\downarrow, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)",
+      "summary": "$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$; $f(x) \\uparrow$ berarti tidak. $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi, atau keduanya terdefinisi dan nilainya sama. Untuk fungsi parsial, komposisi $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi dan $h$ terdefinisi pada nilai-nilai itu.",
+      "connectionNote": "Sebuah pekerjaan yang macet di tengah membuat seluruh pesanan macet, berapa pun hasil bagian lain."
+    },
+    {
+      "id": "fru-recursive",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif (Total)",
+      "formula": "\\text{rekursif} \\;=\\; \\text{rekursif parsial} \\;\\cap\\; \\text{total}",
+      "summary": "Fungsi rekursif parsial adalah himpunan terkecil yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas. Fungsi rekursif adalah fungsi rekursif parsial yang total, yaitu terdefinisi di setiap masukan. Kadang disebut rekursif total untuk menegaskan hal itu.",
+      "connectionNote": "Buku Biru Rani: semua langkah boleh, asal pakaian yang akhirnya keluar dari bengkel selalu jadi."
+    },
+    {
+      "id": "fru-regular",
+      "kind": "Definisi",
+      "label": "Fungsi Reguler",
+      "formula": "f \\text{ reguler} \\iff f \\text{ total dan } \\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0)",
+      "summary": "Fungsi total $f(x, \\vec z)$ disebut reguler bila untuk setiap barisan bilangan asli $\\vec z$ ada $x$ sehingga $f(x, \\vec z) = 0$. Dengan kata lain, fungsi reguler tepat fungsi-fungsi yang boleh dikenai pencarian tak terbatas dan hasilnya tetap fungsi total.",
+      "connectionNote": "Aturan Bu Kamla: jangan suruh robot mencari, kecuali yang dicari pasti ada di setiap gulungan, untuk pesanan apa pun."
+    },
+    {
+      "id": "fru-regular-order",
+      "kind": "Penjelasan",
+      "label": "Urutan Kuantor: Untuk Setiap, Lalu Ada",
+      "formula": "\\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0) \\qquad \\text{bukan} \\qquad \\exists x \\; \\forall \\vec z \\; (f(x, \\vec z) = 0)",
+      "summary": "Keregularan menuntut: untuk setiap $\\vec z$ ada $x$, dan $x$ itu boleh berbeda untuk $\\vec z$ yang berbeda. Tidak dituntut satu $x$ yang sama untuk semua $\\vec z$. Tetapi syaratnya harus berlaku untuk semua $\\vec z$: satu pesanan saja yang tak punya jawaban sudah membuat $f$ tidak reguler.",
+      "connectionNote": "Setiap pesanan kancing punya jumlah kartunya sendiri, tetapi setiap pesanan pasti punya."
+    },
+    {
+      "id": "fru-ex-seven",
+      "kind": "Contoh",
+      "label": "Contoh Reguler: Kelipatan Tujuh Pertama",
+      "formula": "f(y, x) = 1 \\mathbin{\\dot{-}} \\chi_R(y, x), \\quad R(y, x) \\iff x \\le y \\land 7 \\mid y, \\qquad \\mu y \\; f(y, x) = \\text{kelipatan 7 terkecil} \\ge x",
+      "summary": "Contoh tambahan di luar naskah. Fungsi $f$ ini rekursif primitif, jadi total. Ia reguler karena untuk setiap $x$, bilangan $y = 7x$ memenuhi $x \\le 7x$ dan $7 \\mid 7x$. Maka $\\mu y \\; f(y, x)$ selalu terdefinisi: untuk $x = 10$ hasilnya $14$, untuk $x = 14$ hasilnya $14$, untuk $x = 0$ hasilnya $0$.",
+      "connectionNote": "Kancing kemeja dijual per kartu isi tujuh. Pembeli yang butuh sepuluh kancing pulang membawa dua kartu, empat belas kancing."
+    },
+    {
+      "id": "fru-ex-half",
+      "kind": "Contoh",
+      "label": "Contoh Tak Reguler: Membelah Sama Panjang",
+      "formula": "g(x, z) = |(x + x) - z|, \\qquad \\mu x \\; g(x, z) \\simeq \\begin{cases} z/2 & z \\text{ genap} \\\\ \\uparrow & z \\text{ ganjil} \\end{cases}",
+      "summary": "Contoh tambahan di luar naskah. $g$ rekursif primitif, jadi total, tetapi tidak reguler: untuk $z$ ganjil tidak ada $x$ dengan $x + x = z$. Pencarian $\\mu x \\; g(x, z)$ tetap boleh dalam definisi fungsi rekursif parsial, dan hasilnya fungsi parsial yang tak terdefinisi di setiap bilangan ganjil.",
+      "connectionNote": "Si Ukur disuruh membelah kain sembilan jengkal menjadi dua potong sama panjang, utuh per jengkal, dan menyisir gulungan semalaman tanpa pernah berhenti."
+    },
+    {
+      "id": "fru-defn",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Umum",
+      "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i \\;\\; + \\;\\; \\text{komposisi}, \\; \\text{rekursi primitif}, \\; \\mu \\text{ pada fungsi reguler}",
+      "summary": "Himpunan fungsi rekursif umum adalah himpunan terkecil fungsi dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang dikenakan pada fungsi reguler.",
+      "connectionNote": "Buku Merah: tiga gerak pangkal, dua cara merakit, dan satu cara mencari yang hanya boleh dipakai bila pasti ketemu."
+    },
+    {
+      "id": "fru-total",
+      "kind": "Proposisi",
+      "label": "Setiap Fungsi Rekursif Umum Total",
+      "formula": "f \\text{ rekursif umum} \\implies f(\\vec x) \\downarrow \\text{ untuk setiap } \\vec x",
+      "summary": "Naskah menyebutnya jelas. Alasannya induksi pada cara fungsi dibangun: fungsi pangkal total; komposisi dan rekursi primitif dari fungsi total menghasilkan fungsi total; dan bila $f$ reguler, untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$, semua nilai $f$ terdefinisi karena $f$ total, sehingga $x$ terkecil seperti itu ada.",
+      "connectionNote": "Robot yang hanya mengikuti Buku Merah tak pernah tertidur di depan gulungan."
+    },
+    {
+      "id": "fru-difference",
+      "kind": "Penjelasan",
+      "label": "Perbedaan Dua Definisi",
+      "formula": "\\text{rekursif: boleh lewat fungsi parsial} \\qquad \\text{rekursif umum: setiap tahap total}",
+      "summary": "Dalam definisi fungsi rekursif, kita boleh memakai fungsi rekursif parsial di tengah jalan; syaratnya hanya fungsi yang dihasilkan di akhir total. Dalam definisi fungsi rekursif umum, setiap tahap pembangunannya sudah total, karena pencarian hanya dikenakan pada fungsi reguler.",
+      "connectionNote": "Buku Biru memeriksa hasil akhir; Buku Merah memeriksa setiap langkah."
+    },
+    {
+      "id": "fru-detour",
+      "kind": "Contoh",
+      "label": "Jalan Memutar Lewat yang Macet",
+      "formula": "h(z) \\simeq \\mu x \\; |(x + x) - z|, \\qquad q(z) \\simeq h(z + z) = z",
+      "summary": "Contoh tambahan di luar naskah. $h$ parsial, tetapi $q(z) = h(z + z)$ selalu terdefinisi dan sama dengan $z$, karena $z + z$ selalu genap. Jadi $q$ rekursif parsial dan total, artinya rekursif, padahal dibangun lewat $h$ yang parsial. Definisi rekursif umum tidak mengizinkan jalan ini, tetapi $q = P^1_0$ sudah rekursif umum lewat jalan lurus.",
+      "connectionNote": "Program Rani menggandakan pesanan dulu, baru membelahnya. Bu Kamla tertawa: itu kan sama saja dengan memotong sepanjang pesanan."
+    },
+    {
+      "id": "fru-misnomer",
+      "kind": "Penjelasan",
+      "label": "Kata “Umum” yang Salah Kaprah",
+      "formula": "\\text{rekursif umum} \\;\\subseteq\\; \\text{rekursif} \\quad \\text{(sekilas lebih sempit)}",
+      "summary": "Naskah menyebut kata “umum” sebagai peninggalan sejarah yang salah kaprah. Sekilas, definisi rekursif umum justru kurang umum daripada definisi fungsi rekursif, karena ia melarang jalan memutar lewat fungsi parsial. Namanya berasal dari masa ketika kelas ini dibandingkan dengan fungsi rekursif primitif, bukan dengan fungsi rekursif parsial.",
+      "connectionNote": "Seperti Pasar Baru, yang sudah berdiri sejak 1820 tetapi tetap disebut baru."
+    },
+    {
+      "id": "fru-same",
+      "kind": "Proposisi",
+      "label": "Dua Definisi, Satu Himpunan",
+      "formula": "\\{ f : f \\text{ rekursif umum} \\} \\;=\\; \\{ f : f \\text{ rekursif} \\}",
+      "summary": "Untungnya perbedaan itu hanya semu. Meski definisinya berbeda, himpunan fungsi rekursif umum dan himpunan fungsi rekursif adalah himpunan yang satu dan sama. Naskah menyatakan fakta ini tanpa bukti di bagian ini.",
+      "connectionNote": "Apa pun yang bisa dijahit dengan Buku Biru dan selalu jadi, bisa juga dijahit dengan Buku Merah."
+    },
+    {
+      "id": "fru-easy-direction",
+      "kind": "Penjelasan",
+      "label": "Arah Mudah: Umum Termasuk Rekursif",
+      "formula": "\\mu \\text{ pada fungsi reguler} \\;\\text{adalah kasus khusus dari}\\; \\mu \\text{ pada fungsi apa pun}",
+      "summary": "Pengayaan di luar naskah. Setiap fungsi rekursif umum adalah fungsi rekursif parsial, karena bahan dan cara merakitnya sama, dan pencarian pada fungsi reguler hanyalah kasus khusus pencarian tak terbatas. Fungsi itu juga total. Maka setiap fungsi rekursif umum adalah fungsi rekursif.",
+      "connectionNote": "Setiap resep Buku Merah boleh juga dijalankan dengan Buku Biru."
+    },
+    {
+      "id": "fru-hard-direction",
+      "kind": "Penjelasan",
+      "label": "Arah Sulit: Lewat Bentuk Normal",
+      "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s)), \\qquad f \\text{ total} \\implies 1 \\mathbin{\\dot{-}} \\chi_T(e, x, s) \\text{ reguler}",
+      "summary": "Pengayaan di luar naskah. Teorema bentuk normal Kleene, di topik Bentuk Normal Fungsi Rekursif, memberi $T$ dan $U$ rekursif primitif dengan $f(x) \\simeq U(\\mu s \\; T(e, x, s))$. Bila $f$ total, untuk setiap $x$ ada catatan perhitungan $s$ dengan $T(e, x, s)$, jadi fungsi $1 \\mathbin{\\dot{-}} \\chi_T(e, x, s)$, sebagai fungsi dari $s$ dan $x$, reguler. Pencarian di sana diizinkan Buku Merah, sehingga $f$ rekursif umum.",
+      "connectionNote": "Setiap pesanan yang selalu jadi punya nota, dan mencari nota pesanan yang pasti jadi adalah pencarian yang pasti ketemu."
+    },
+    {
+      "id": "fru-bound",
+      "kind": "Penjelasan",
+      "label": "Reguler Tidak Sama dengan Berbatas",
+      "formula": "\\mu y \\; f(y, x) = (\\min y < 7x + 1)\\, R(y, x)",
+      "summary": "Pengayaan di luar naskah. Pada contoh kancing, kita bahkan tahu batas atas pencariannya, $7x$, sehingga minimisasi terbatas sudah cukup dan hasilnya rekursif primitif. Kekuatan pencarian reguler muncul ketika jawaban pasti ada tetapi tak ada batas yang bisa dihitung lebih dulu. Itulah yang terjadi pada pencarian catatan perhitungan di arah sulit.",
+      "connectionNote": "Untuk kancing, Bu Kamla tahu kapan harus berhenti: tujuh kali pesanan. Untuk nota, yang ia tahu hanya bahwa notanya pasti ada."
+    },
+    {
+      "id": "fru-check",
+      "kind": "Penjelasan",
+      "label": "Siapa yang Memeriksa Keregulerannya?",
+      "formula": "\\forall z \\; \\exists x \\; (f(x, z) = 0) \\quad \\text{harus dibuktikan, bukan dibaca dari resep}",
+      "summary": "Pengayaan di luar naskah. Definisi rekursif umum memakai syarat reguler yang menyangkut semua masukan. Syarat ini harus dibuktikan secara matematis; ia tidak bisa dibaca begitu saja dari bentuk resepnya, dan secara umum tidak ada prosedur mekanis yang memutuskan apakah sebuah fungsi reguler. Karena itulah naskah menyebut pembatasan ini konservatif: hati-hati, tetapi menuntut bukti.",
+      "connectionNote": "Bu Kamla tidak menebak. Untuk setiap aturan baru, ia minta Rani menunjukkan mengapa yang dicari pasti ada."
+    },
+    {
+      "id": "fru-latihan",
+      "kind": "Latihan",
+      "label": "Latihan Mandiri: Reguler atau Tidak?",
+      "formula": "f_1(x, z) = z \\mathbin{\\dot{-}} x, \\qquad f_2(x, z) = |x \\cdot x - z|, \\qquad f_3(x, z) = 1 \\mathbin{\\dot{-}} \\chi_{<}(z, x)",
+      "summary": "Latihan pelengkap. Tentukan apakah setiap fungsi reguler, dengan $x$ sebagai variabel yang disisir; $\\chi_{<}(z, x)$ bernilai 1 tepat bila $z < x$. Jawaban: $f_1$ reguler dengan saksi $x = z$, dan pencariannya menghasilkan $z$ sendiri; $f_2$ tidak reguler, karena untuk $z = 2$ tak ada $x$ dengan $x \\cdot x = 2$; $f_3$ reguler dengan saksi $x = z + 1$, dan pencariannya menghasilkan fungsi penerus.",
+      "connectionNote": "Bu Kamla memberi Rani tiga resep untuk diperiksa sebelum boleh masuk Buku Merah, dan Rani menolak yang kedua: “Dua jengkal persegi tak punya sisi utuh, Bu.”"
+    },
+    {
+      "id": "fru-pasar-baru",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Pasar Baru, Jakarta Pusat",
+      "formula": "\\text{Buku Biru} \\;=\\; \\text{Buku Merah} \\quad \\text{(untuk pakaian yang selalu jadi)}",
+      "summary": "Di Pasar Baru, Sawah Besar, pertokoan tua Jakarta yang sejak 1820 tetap bernama baru, Rani Liem merakit Si Ukur, robot penjahit kuningan, di loteng toko jahit kakeknya, Engkong Liem. Bu Kamla Melwani, pemilik toko kain di seberang dari keluarga Sindhi generasi ketiga, menjaga aturan pencarian yang hati-hati. Bang Jali, kurir yang mengantar jas pesanan, menguji setiap aturan dengan akal sehatnya.",
+      "connectionNote": "Di sana ada gapura tua di mulut jalan, deretan toko kain dan penjahit jas, Bakmi Gang Kelinci, Gedung Filateli yang kini menjadi Pos Bloc, dan loteng tempat Si Ukur menyisir gulungan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 18",
+    "headline": "Hanya Mencari yang Pasti Ketemu",
+    "subheadline": "Di Pasar Baru, Jakarta, robot penjahit Si Ukur pernah menyisir gulungan kain semalaman karena disuruh mencari potongan yang tidak ada. Sejak itu Bu Kamla, pemilik toko kain di seberang, punya satu aturan: robot hanya boleh mencari bila yang dicari pasti ada, untuk pesanan apa pun. Topik ini mengubah aturan itu menjadi definisi fungsi reguler dan fungsi rekursif umum. Sekarang kamu bisa memeriksa apakah sebuah pencarian tanpa batas pasti berhasil untuk setiap masukan, membedakan fungsi reguler dari yang tidak, menjelaskan mengapa setiap fungsi rekursif umum selalu bernilai, membandingkan definisi ini dengan definisi fungsi rekursif, dan memahami mengapa keduanya, meski berbeda, menghasilkan himpunan fungsi yang sama.",
+    "heroImage": "/images/fungsi-rekursif-umum/hero.webp",
+    "takeaways": [
+      {
+        "title": "Fungsi reguler",
+        "detail": "Fungsi total $f(x, \\vec z)$ disebut reguler bila untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$. Pada fungsi seperti ini, pencarian $\\mu x \\; f(x, \\vec z)$ pasti berhenti untuk setiap masukan."
+      },
+      {
+        "title": "Fungsi rekursif umum",
+        "detail": "Himpunan terkecil yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang hanya dikenakan pada fungsi reguler."
+      },
+      {
+        "title": "Selalu total",
+        "detail": "Setiap fungsi rekursif umum terdefinisi di setiap masukan: bahan dasarnya total, cara merakitnya menjaga ketotalan, dan pencarian pada fungsi reguler selalu menemukan jawaban."
+      },
+      {
+        "title": "Dua jalan, beda aturan",
+        "detail": "Fungsi rekursif boleh dibangun lewat fungsi parsial di tengah jalan, asal hasil akhirnya total. Fungsi rekursif umum menuntut setiap tahapnya total sejak awal."
+      },
+      {
+        "title": "Nama yang salah kaprah",
+        "detail": "Kata “umum” adalah peninggalan sejarah. Sekilas, definisi rekursif umum justru kurang umum, karena melarang jalan memutar lewat fungsi parsial."
+      },
+      {
+        "title": "Satu himpunan yang sama",
+        "detail": "Perbedaan itu semu: himpunan fungsi rekursif umum sama dengan himpunan fungsi rekursif. Naskah menyatakannya tanpa bukti; buktinya memakai teorema bentuk normal Kleene."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pasar yang Sudah Dua Abad Bernama Baru",
+      "body": "Di mulut Jalan Pasar Baru, Jakarta Pusat, berdiri sebuah gapura yang menyebut tahun 1820. Pertokoan di baliknya dibangun pada masa Hindia Belanda, ketika kawasan ini masih menjadi pinggiran baru Batavia. Dua abad kemudian, pasar itu sudah melewati zaman sado, trem, dan oplet, tetapi namanya tetap sama: Pasar Baru. Tak ada yang merasa perlu menggantinya. Semua orang tahu nama itu peninggalan masa lalu, bukan keterangan tentang umurnya.\nMatematika juga punya nama seperti itu. Bagian ini memperkenalkan fungsi rekursif umum. Kedengarannya seperti kelas fungsi yang paling luas, yang paling bebas. Kenyataannya, definisinya justru lebih hati-hati daripada definisi fungsi rekursif di topik sebelumnya: ia hanya mengizinkan pencarian tanpa batas yang pasti berhasil. Kata umum di situ, seperti kata baru di Pasar Baru, adalah sisa sejarah.\nYang menarik, kehati-hatian itu tidak mengurangi apa pun. Fungsi yang bisa dibangun dengan aturan bebas lalu disaring di akhir, dan fungsi yang dibangun dengan aturan hati-hati sejak awal, ternyata himpunannya sama persis. Topik ini menelusuri kedua jalan itu, dan menunjukkan mengapa keduanya sampai di tempat yang sama."
+    },
+    "quickDemo": {
+      "swapLabel": "Bandingkan: pencarian yang pasti ketemu ↔ pencarian yang bisa macet",
+      "initialTex": "\\mu y \\; (x \\le y \\land 7 \\mid y) \\qquad (\\text{selalu ketemu: } y = 7x \\text{ pasti memenuhi})",
+      "swappedTex": "\\mu x \\; (x + x = z) \\qquad (\\text{macet bila } z \\text{ ganjil: tak ada } x \\text{ yang memenuhi})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pasar Baru",
+        "title": "Loteng di Atas Toko Jahit",
+        "analogy": "Di sebuah gang di samping Jalan Pasar Baru, Sawah Besar, Engkong Liem sudah lebih dari lima puluh tahun menjahit jas dan kemeja. Tokonya sempit: meja potong kayu yang tepinya aus, mesin jahit injak tua, gantungan jas setengah jadi berkapur, dan rak gulungan kain yang ia beli dari toko Bu Kamla Melwani di seberang jalan. Di loteng tokonya, Rani, cucunya yang baru lulus teknik mekatronika, membuka bengkel kecil. Di sana ia merakit Si Ukur, robot penjahit setinggi pinggang dengan rangka kayu bekas lemari kain dan lengan meteran kuningan yang bisa memanjang. Si Ukur tidak hanya menjahit. Ia juga merakit lengan-lengan robot kecil untuk penjahit lain di Pasar Baru, dari resep yang ditulis Rani di dua buku: Buku Biru dan Buku Merah.",
+        "explanation": "Ini bagian terakhir bab Fungsi Rekursif. Sepanjang bab ini kita merakit fungsi bilangan dari bahan paling dasar. Mula-mula fungsi rekursif primitif: fungsi nol $\\mathrm{zero}$, penerus $\\mathrm{succ}$, dan proyeksi $P^n_i$, digabung lewat komposisi dan rekursi primitif. Lalu, di topik Fungsi Rekursif Parsial, satu cara merakit ditambahkan: pencarian tak terbatas $\\mu$.\nPencarian tak terbatas membawa masuk fungsi parsial, fungsi yang mungkin tidak bernilai di sebagian masukan. Dari sana naskah mendefinisikan fungsi rekursif: fungsi rekursif parsial yang kebetulan total.\nBagian ini menawarkan jalan lain untuk mendapatkan fungsi total, yaitu fungsi rekursif umum, lalu membandingkan kedua jalan itu. Naskahnya pendek: satu pengertian baru (fungsi reguler), satu definisi, dan satu kabar baik. Kita akan membaca setiap kalimatnya pelan-pelan.",
+        "formula": "\\text{rekursif primitif} \\;\\subsetneq\\; \\text{rekursif} \\;=\\; \\text{rekursif umum} \\;\\subsetneq\\; \\text{rekursif parsial}",
+        "formulaCaption": "Peta bab ini: bagian terakhir menunjukkan bahwa dua definisi di tengah peta menghasilkan himpunan yang sama.",
+        "image": "/images/fungsi-rekursif-umum/hero.webp",
+        "imageCaption": "Senja di Pasar Baru: gapura tua di mulut jalan, deretan toko kain dan penjahit, dan di loteng sebuah toko jahit, Si Ukur yang menjulurkan lengan meteran kuningannya ke gulungan kain."
+      },
+      {
+        "id": "sec-recall-mu",
+        "badge": "Ingatan · Pencarian Tak Terbatas",
+        "title": "Menyisir Gulungan Jengkal demi Jengkal",
+        "analogy": "Cara mencari Si Ukur sederhana. Lengan meterannya diletakkan di pangkal gulungan, lalu ia memeriksa jengkal 0, jengkal 1, jengkal 2, dan seterusnya. Di setiap jengkal ia menjalankan satu pemeriksaan kecil. Begitu pemeriksaan itu menjawab nol, artinya ketemu, ia berhenti dan melaporkan nomor jengkalnya. Kalau tidak pernah menjawab nol, Si Ukur terus menyisir. Kalau salah satu pemeriksaan kecil itu sendiri macet, Si Ukur ikut macet di situ.",
+        "explanation": "Inilah pencarian tak terbatas dari topik Fungsi Rekursif Parsial. Untuk fungsi parsial $f(x, \\vec z)$, $\\mu x \\; f(x, \\vec z)$ adalah $x$ terkecil sehingga $f(0, \\vec z), f(1, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada. Bila tidak ada, $\\mu x \\; f(x, \\vec z)$ tak terdefinisi.\nCara menghitungnya: hitung $f(0, \\vec z)$, $f(1, \\vec z)$, $f(2, \\vec z)$, dan seterusnya sampai muncul nilai 0. Bila salah satu perhitungan di tengah jalan tidak berhenti, perhitungan $\\mu x \\; f(x, \\vec z)$ juga tidak berhenti.\nUntuk relasi $R(x, \\vec z)$, $\\mu x \\; R(x, \\vec z)$ berarti $\\mu x \\; (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$, yaitu $x$ terkecil yang membuat $R(x, \\vec z)$ berlaku. Karena fungsi karakteristik selalu total, pencarian pada relasi hanya bisa gagal dengan satu cara: tak ada $x$ yang memenuhi.",
+        "formula": "\\mu x \\; f(x, \\vec z) \\simeq \\begin{cases} \\text{$x$ terkecil dengan } f(0, \\vec z), \\dots, f(x, \\vec z) \\downarrow \\text{ dan } f(x, \\vec z) = 0 & \\text{bila ada} \\\\ \\uparrow & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Pencarian tak terbatas: berhenti di jawaban nol pertama, atau tak pernah berhenti."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Ingatan · Tanda Panah dan ≃",
+        "title": "Jadi, Macet, dan Sama-Sama",
+        "analogy": "Di papan tulis kecil di loteng, Rani menulis tiga tanda untuk setiap pesanan. Panah ke bawah bila pesanan jadi. Panah ke atas bila pesanan macet. Dan tanda gelombang di atas garis sama dengan, bila dua cara mengerjakan pesanan berakhir sama: sama-sama jadi dengan ukuran yang sama, atau sama-sama macet. Engkong Liem membaca papan itu dan berkomentar, “Macet sama macet dibilang sama? Penjahit di sini pasti setuju.”",
+        "explanation": "Notasi dari topik Fungsi Rekursif Parsial, yang dipakai terus di bagian ini:\n$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$. $f(x) \\uparrow$ berarti $f$ tidak terdefinisi di $x$.\n$f(x) \\simeq g(x)$ berarti $f(x)$ dan $g(x)$ keduanya tak terdefinisi, atau keduanya terdefinisi dan sama. Untuk fungsi total, $\\simeq$ sama saja dengan $=$.\nSatu kesepakatan penting: bila $h$ dan $g_0, \\dots, g_k$ fungsi parsial, maka $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi jika dan hanya jika setiap $g_i$ terdefinisi di $\\vec x$ dan $h$ terdefinisi pada $g_0(\\vec x), \\dots, g_k(\\vec x)$. Dengan kesepakatan ini, komposisi dan rekursi primitif untuk fungsi parsial ditulis seperti biasa, hanya $=$ diganti $\\simeq$.",
+        "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x)) \\downarrow \\iff g_0(\\vec x) \\downarrow, \\dots, g_k(\\vec x) \\downarrow \\text{ dan } h \\text{ terdefinisi di nilai-nilai itu}",
+        "formulaCaption": "Satu bagian macet, seluruh komposisi macet."
+      },
+      {
+        "id": "sec-partial-total",
+        "badge": "Ingatan · Rekursif Parsial dan Rekursif",
+        "title": "Buku Biru: Semua Boleh, Asal Akhirnya Jadi",
+        "analogy": "Buku Biru adalah buku resep pertama Rani. Isinya murah hati: tiga gerak pangkal Si Ukur, dua cara merakit gerak menjadi pekerjaan, dan cara mencari dengan menyisir gulungan, tanpa syarat apa pun. Akibatnya, sebagian resep di Buku Biru bisa membuat Si Ukur macet pada pesanan tertentu. Untuk dijual ke penjahit lain, Rani hanya memilih resep yang ia tahu selalu jadi, untuk pesanan apa pun. Resep-resep pilihan itu ia tandai dengan bintang.",
+        "explanation": "Dua definisi dari topik Fungsi Rekursif Parsial.\nHimpunan fungsi rekursif parsial adalah himpunan terkecil fungsi parsial dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nSebagian fungsi rekursif parsial kebetulan total, yaitu terdefinisi untuk setiap argumen. Himpunan fungsi rekursif adalah himpunan fungsi rekursif parsial yang total. Fungsi seperti ini kadang disebut rekursif total, untuk menegaskan bahwa ia terdefinisi di mana-mana.\nPerhatikan cara definisi ini bekerja: bangun dulu dengan bebas, saring belakangan. Syarat total hanya diperiksa pada fungsi yang sudah jadi, bukan pada bahan-bahan di tengah jalannya. Resep berbintang Rani adalah fungsi rekursif.",
+        "formula": "\\text{rekursif} \\;=\\; \\{ f \\text{ rekursif parsial} : f(\\vec x) \\downarrow \\text{ untuk setiap } \\vec x \\}",
+        "formulaCaption": "Fungsi rekursif: yang total di antara fungsi rekursif parsial."
+      },
+      {
+        "id": "sec-another-way",
+        "badge": "Gagasan · Jalan Lain",
+        "title": "Malam Si Ukur Tak Mau Berhenti",
+        "analogy": "Suatu sore, seorang pelanggan Bu Kamla memesan kain sembilan jengkal yang harus dibelah menjadi dua potong sama panjang, utuh per jengkal, untuk dua sarung bantal kembar. Rani memasukkan pesanan itu ke Si Ukur dengan resep belah dua dari Buku Biru. Si Ukur mulai menyisir: nol dan nol, bukan sembilan; satu dan satu, bukan; dua dan dua, bukan. Ketika Rani pulang, ia masih menyisir. Pukul dua pagi Engkong Liem terbangun oleh derit lengan meteran, naik ke loteng bersarung, dan mencabut kabelnya. Paginya Bu Kamla menyeberang jalan membawa teh susu jahe. “Ran, di toko saya, pegawai baru tidak pernah saya suruh mencari kain yang belum tentu ada.”",
+        "explanation": "Naskah membuka bagian ini dengan kalimat: ada cara lain untuk mendapatkan himpunan fungsi total.\nCara pertama, yang baru saja kita ingat, membiarkan pencarian tak terbatas dipakai di mana saja, lalu menyaring fungsi yang total di akhir. Malam Si Ukur menunjukkan harga kebebasan itu: sebuah resep yang sah menurut Buku Biru bisa menghasilkan perhitungan yang tak pernah selesai.\nCara kedua mencegah masalah sejak awal. Alih-alih membiarkan pencarian tak terbatas dipakai pada fungsi apa pun, kita hanya mengizinkannya pada fungsi yang pencariannya pasti berhasil. Untuk membuat syarat itu tepat, naskah memperkenalkan satu pengertian baru: fungsi reguler.",
+        "formula": "\\text{bangun bebas, saring di akhir} \\qquad \\text{vs.} \\qquad \\text{batasi pencarian sejak awal}",
+        "formulaCaption": "Dua strategi untuk mendapatkan fungsi yang selalu bernilai."
+      },
+      {
+        "id": "sec-regular",
+        "badge": "Definisi · Fungsi Reguler",
+        "title": "Aturan Bu Kamla",
+        "analogy": "Bu Kamla menuliskan aturannya di halaman pertama sebuah buku nota bersampul merah. Robot boleh disuruh menyisir gulungan hanya bila dua hal terjamin. Pertama, setiap pemeriksaan kecil di setiap jengkal pasti selesai. Kedua, untuk pesanan apa pun yang mungkin datang, bukan hanya pesanan hari ini, jengkal yang dicari pasti ada di suatu tempat di gulungan. “Kalau dua-duanya pasti,” katanya, “robotmu pasti pulang membawa jawaban.”",
+        "explanation": "Inilah definisi dari naskah. Sebuah fungsi total $f(x, \\vec z)$ disebut reguler bila untuk setiap barisan bilangan asli $\\vec z$ ada $x$ sehingga $f(x, \\vec z) = 0$.\nDua syarat Bu Kamla tepat bersesuaian dengan dua bagian definisi. Syarat pertama, setiap pemeriksaan pasti selesai, adalah syarat bahwa $f$ total. Syarat kedua, untuk pesanan apa pun yang dicari pasti ada, adalah syarat bahwa untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$.\nNaskah merangkumnya: fungsi reguler tepat fungsi-fungsi yang boleh dikenai pencarian tak terbatas dan hasilnya tetap fungsi total. Bila $f$ reguler, $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$.",
+        "formula": "f(x, \\vec z) \\text{ reguler} \\iff f \\text{ total dan untuk setiap } \\vec z \\text{ ada } x \\text{ dengan } f(x, \\vec z) = 0",
+        "formulaCaption": "Reguler: total, dan nol pasti muncul untuk setiap pesanan."
+      },
+      {
+        "id": "sec-regular-read",
+        "badge": "Membaca · Untuk Setiap, Lalu Ada",
+        "title": "Setiap Pesanan Punya Jawabannya Sendiri",
+        "analogy": "Rani bertanya, “Bu, jadi yang dicari harus di jengkal yang sama untuk semua pesanan?” Bu Kamla menggeleng. “Pesanan sepuluh kancing jawabannya beda dengan pesanan tiga puluh kancing. Yang penting setiap pesanan punya jawaban. Satu saja pesanan yang tak punya jawaban, aturannya gugur.”",
+        "explanation": "Urutan kuantor dalam definisi penting. Syaratnya berbentuk “untuk setiap $\\vec z$ ada $x$”, bukan “ada $x$ untuk setiap $\\vec z$”.\nBentuk pertama membolehkan $x$ bergantung pada $\\vec z$: setiap masukan boleh punya titik nolnya sendiri. Bentuk kedua jauh lebih kuat, karena menuntut satu titik nol yang sama untuk semua masukan; definisi tidak menuntut itu.\nSebaliknya, kata “setiap” tidak boleh dilonggarkan. Tidak cukup bahwa pencarian berhasil untuk banyak $\\vec z$, atau untuk semua $\\vec z$ yang pernah dicoba. Bila ada satu saja $\\vec z$ yang membuat $f(x, \\vec z) \\ne 0$ untuk semua $x$, maka $f$ tidak reguler.\nIngat juga bahwa keregularan hanya didefinisikan untuk fungsi total. Fungsi parsial yang macet di suatu tempat tidak disebut reguler, sekalipun ia punya nol untuk setiap $\\vec z$.",
+        "formula": "\\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0) \\qquad \\not\\Longrightarrow \\qquad \\exists x \\; \\forall \\vec z \\; (f(x, \\vec z) = 0)",
+        "formulaCaption": "Untuk setiap pesanan ada jawaban; tidak harus jawaban yang sama."
+      },
+      {
+        "id": "sec-ex-seven",
+        "badge": "Contoh · Kartu Kancing Isi Tujuh",
+        "title": "Sepuluh Kancing, Dua Kartu",
+        "analogy": "Di toko Bu Kamla, kancing kemeja dijual per kartu isi tujuh, satu kartu untuk satu kemeja. Pelanggan yang butuh sepuluh kancing harus membeli kartu utuh. Rani menulis resep untuk Si Ukur: mulai dari 0, cari bilangan pertama yang tidak kurang dari pesanan dan habis dibagi tujuh. Bu Kamla memeriksa resep itu dengan aturannya. Pemeriksaan di tiap langkah pasti selesai. Dan untuk pesanan $x$ berapa pun, tujuh kali $x$ pasti memenuhi syarat. “Lolos,” katanya. “Robotmu tak akan menginap di gulungan.”",
+        "explanation": "Contoh tambahan di luar naskah. Misalkan relasi $R(y, x)$ berlaku bila $x \\le y$ dan $7 \\mid y$. Relasi ini rekursif primitif, karena $\\le$ dan keterbagian rekursif primitif, dan relasi rekursif primitif tertutup terhadap konjungsi. Definisikan $f(y, x) = 1 \\mathbin{\\dot{-}} \\chi_R(y, x)$. Fungsi $f$ rekursif primitif, jadi total, dan $f(y, x) = 0$ tepat bila $R(y, x)$ berlaku.\nApakah $f$ reguler? Ambil sembarang $x$. Bilangan $y = 7x$ memenuhi $x \\le 7x$ dan $7 \\mid 7x$, jadi $f(7x, x) = 0$. Untuk setiap $x$ ada $y$, maka $f$ reguler.\nJejak untuk $x = 10$: $f(0, 10) = 1$ karena $0 < 10$; begitu pula sampai $f(9, 10) = 1$; $f(10, 10) = 1$ sampai $f(13, 10) = 1$ karena bukan kelipatan tujuh; $f(14, 10) = 0$. Jadi $\\mu y \\; f(y, 10) = 14$: dua kartu, empat belas kancing. Untuk $x = 14$, hasilnya $14$. Untuk $x = 0$, hasilnya $0$, karena $0$ habis dibagi tujuh: tak butuh kancing, tak beli kartu.",
+        "formula": "\\mu y \\; f(y, 10) = 14, \\qquad \\mu y \\; f(y, 14) = 14, \\qquad \\mu y \\; f(y, 0) = 0",
+        "formulaCaption": "Saksi keregularan: y = 7x selalu memenuhi syarat.",
+        "image": "/images/fungsi-rekursif-umum/section-kancing.webp",
+        "imageCaption": "Meja kaca toko kain Bu Kamla: kartu-kartu kancing kemeja berjajar, setiap kartu berisi tujuh kancing, dan lengan meteran kuningan Si Ukur yang mengambil dua kartu."
+      },
+      {
+        "id": "sec-ex-half",
+        "badge": "Contoh · Membelah Sama Panjang",
+        "title": "Sembilan Jengkal Tak Bisa Dibelah Dua",
+        "analogy": "Sekarang Bu Kamla memeriksa resep yang membuat Si Ukur menginap. Pemeriksaan di tiap jengkal sederhana: apakah dua kali jengkal ini sama dengan panjang pesanan? Pemeriksaan itu selalu selesai. Tetapi untuk pesanan sembilan jengkal, tak ada jengkal yang lolos, karena dua kali bilangan apa pun selalu genap. “Untuk pesanan genap memang selalu ketemu,” kata Bu Kamla, “tapi pesanan ganjil juga bisa datang. Jadi resep ini tidak lolos aturan.”",
+        "explanation": "Contoh tambahan di luar naskah. Definisikan $g(x, z) = |(x + x) - z|$. Fungsi ini rekursif primitif, jadi total, dan $g(x, z) = 0$ tepat bila $x + x = z$.\nFungsi $g$ tidak reguler. Untuk $z = 9$, atau bilangan ganjil mana pun, tidak ada $x$ dengan $x + x = z$, jadi $g(x, 9) \\ne 0$ untuk setiap $x$. Satu $z$ seperti itu sudah cukup untuk menggugurkan keregularan, walaupun untuk setiap $z$ genap pencariannya berhasil.\nPencarian pada $g$ tetap diizinkan dalam definisi fungsi rekursif parsial. Hasilnya adalah fungsi parsial $h(z) \\simeq \\mu x \\; g(x, z)$, yang bernilai $z/2$ untuk $z$ genap dan tak terdefinisi untuk $z$ ganjil. Fungsi $h$ rekursif parsial, tetapi bukan fungsi rekursif, karena tidak total.",
+        "formula": "h(z) \\simeq \\mu x \\; |(x + x) - z|, \\qquad h(8) = 4, \\qquad h(9) \\uparrow",
+        "formulaCaption": "Fungsi total yang tidak reguler: pencariannya menghasilkan fungsi parsial.",
+        "image": "/images/fungsi-rekursif-umum/section-gulungan.webp",
+        "imageCaption": "Malam di loteng: Si Ukur menyisir gulungan kain yang terus terurai melewati jendela, berubah menjadi jalan kain tanpa ujung di bawah langit berbintang."
+      },
+      {
+        "id": "sec-why-regular",
+        "badge": "Gagasan · Reguler Menjamin Total",
+        "title": "Mengapa Dua Syarat Itu Cukup",
+        "analogy": "Engkong Liem, yang biasanya diam saja, ikut menimbang. “Kalau setiap pemeriksaan pasti selesai, dan yang dicari pasti ada, robotnya cuma perlu jalan terus sampai ketemu. Yang pertama ketemu, itu jawabannya.” Rani mengangguk. “Dan kalau salah satu syarat tidak dipenuhi, Kong, selalu ada pesanan yang bikin robotnya menginap.”",
+        "explanation": "Mari periksa rangkuman naskah, bahwa fungsi reguler tepat fungsi-fungsi yang boleh dikenai pencarian tak terbatas dengan hasil akhir yang total.\nBila $f$ reguler, ambil sembarang $\\vec z$. Ada $x$ dengan $f(x, \\vec z) = 0$, dan karena $f$ total, semua nilai $f(0, \\vec z), \\dots, f(x, \\vec z)$ terdefinisi. Di antara bilangan-bilangan yang membuat $f$ bernilai nol ada yang terkecil, menurut prinsip bilangan terkecil yang dibuktikan dengan induksi. Maka $\\mu x \\; f(x, \\vec z)$ terdefinisi.\nSebaliknya, untuk fungsi total $f$: bila $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$, maka untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$, jadi $f$ reguler. Untuk fungsi total, “reguler” dan “pencariannya selalu berhasil” adalah dua cara menyebut hal yang sama.",
+        "formula": "f \\text{ total}: \\qquad f \\text{ reguler} \\iff \\mu x \\; f(x, \\vec z) \\downarrow \\text{ untuk setiap } \\vec z",
+        "formulaCaption": "Bagi fungsi total, reguler berarti pencariannya tak pernah macet."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Fungsi Rekursif Umum",
+        "title": "Buku Merah",
+        "analogy": "Rani menyalin Buku Biru ke buku nota bersampul merah milik Bu Kamla, dengan satu perubahan. Tiga gerak pangkal sama. Dua cara merakit sama. Cara mencari tetap ada, tetapi di depannya ada satu gerbang: sebelum resep pencarian ditulis, Rani harus menunjukkan bahwa yang dicari reguler. Engkong Liem membuka lemari dan mengeluarkan buku tua tulisan gurunya dulu, dengan judul yang hampir terhapus: Aturan Umum. “Gurumu dulu juga hati-hati begini, Ran. Namanya saja umum.”",
+        "explanation": "Inilah definisi utama bagian ini, diterjemahkan dari naskah.\nHimpunan fungsi rekursif umum adalah himpunan terkecil fungsi dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang dikenakan pada fungsi reguler.\nBandingkan dengan definisi fungsi rekursif parsial. Bahan pangkalnya sama: $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$. Dua cara merakit pertamanya sama. Bedanya hanya pada cara ketiga: $\\mu x \\; f(x, \\vec z)$ hanya boleh dibentuk bila $f$ sudah termasuk himpunan itu dan $f$ reguler.\nKata “terkecil” berarti, seperti di definisi-definisi induktif lain di bab ini, sebuah fungsi termasuk himpunan itu hanya bila ia bisa diperoleh dari bahan pangkal lewat penerapan cara-cara merakit sebanyak berhingga kali. Kata ini juga memberi kita alat bukti: induksi pada cara fungsi dibangun.",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i; \\quad \\text{komposisi}; \\quad \\text{rekursi primitif}; \\quad \\mu x \\; f(x, \\vec z) \\text{ hanya bila } f \\text{ reguler}",
+        "formulaCaption": "Fungsi rekursif umum: pencarian hanya boleh pada fungsi reguler."
+      },
+      {
+        "id": "sec-total-proof",
+        "badge": "Bukti · Selalu Bernilai",
+        "title": "Robot Buku Merah Tak Pernah Menginap",
+        "analogy": "Bang Jali, kurir yang setiap sore mengambil jas pesanan dari toko Engkong, mendengar perdebatan itu sambil menunggu. “Jadi kalau robotnya cuma pakai Buku Merah, saya nggak bakal nunggu sampai subuh?” Rani tertawa. “Nggak, Bang. Gerak pangkalnya selalu selesai. Rakitan dari yang selalu selesai juga selalu selesai. Dan pencariannya cuma yang pasti ketemu.”",
+        "explanation": "Naskah menulis: jelas bahwa setiap fungsi rekursif umum total. Berikut alasan lengkapnya, dengan induksi pada cara fungsi dibangun.\nFungsi pangkal: $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, dan $P^n_i(x_0, \\dots, x_{n-1}) = x_i$ terdefinisi di mana-mana.\nKomposisi: bila $h$ dan $g_0, \\dots, g_k$ total, maka setiap $g_i(\\vec x)$ terdefinisi, dan $h$ terdefinisi pada nilai-nilai itu, jadi $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi untuk setiap $\\vec x$.\nRekursi primitif: bila $f$ dan $g$ total dan $h(\\vec x, 0) = f(\\vec x)$, $h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))$, maka dengan induksi pada $y$, setiap $h(\\vec x, y)$ terdefinisi.\nPencarian: bila $f$ reguler, maka seperti di bagian sebelumnya, $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$.\nKarena himpunan fungsi rekursif umum adalah himpunan terkecil dengan sifat-sifat penutupan itu, dan himpunan fungsi total memuat bahan pangkal serta tertutup terhadap ketiga cara merakit di atas, setiap fungsi rekursif umum total.",
+        "formula": "f \\text{ rekursif umum} \\implies f(\\vec x) \\downarrow \\text{ untuk setiap } \\vec x",
+        "formulaCaption": "Bahan total, rakitan menjaga ketotalan, pencarian hanya pada fungsi reguler."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Perbandingan · Dua Buku Aturan",
+        "title": "Buku Biru dan Buku Merah di Meja Potong",
+        "analogy": "Malam itu Rani meletakkan kedua buku di meja potong Engkong. Buku Biru memeriksa satu hal saja: apakah resep yang sudah jadi selalu selesai untuk pesanan apa pun. Di dalamnya, sebuah resep boleh memakai pekerjaan antara yang macet pada pesanan tertentu, asal pekerjaan itu tak pernah dipanggil pada pesanan yang membuatnya macet. Buku Merah memeriksa setiap langkah. Tak ada pekerjaan antara yang boleh macet, di pesanan mana pun.",
+        "explanation": "Naskah merumuskan perbedaannya: dalam definisi fungsi rekursif, kita boleh memakai fungsi rekursif parsial di sepanjang jalan; satu-satunya syarat adalah fungsi yang dihasilkan di akhir total.\nDalam definisi fungsi rekursif umum, semua fungsi di sepanjang jalan pembangunan sudah total, karena setiap tahapnya adalah fungsi rekursif umum, dan setiap fungsi rekursif umum total.\nJadi Buku Biru adalah strategi “bangun bebas, saring di akhir”, dan Buku Merah adalah strategi “jaga setiap langkah”. Sekilas, Buku Merah lebih ketat: setiap resepnya juga sah menurut Buku Biru, tetapi tidak setiap resep Buku Biru sah menurut Buku Merah. Pertanyaannya: apakah Buku Merah benar-benar kehilangan sesuatu?",
+        "formula": "\\text{rekursif: } f \\text{ total di akhir} \\qquad \\text{rekursif umum: setiap tahap total}",
+        "formulaCaption": "Bukan soal fungsi akhirnya, melainkan soal jalan yang boleh dilalui.",
+        "image": "/images/fungsi-rekursif-umum/section-dua-buku.webp",
+        "imageCaption": "Meja potong kayu Engkong Liem pada malam hari: buku resep bersampul biru dan buku nota bersampul merah terbuka berdampingan di antara kapur jahit, gunting besar, dan pita ukur kuningan."
+      },
+      {
+        "id": "sec-detour",
+        "badge": "Contoh · Jalan Memutar",
+        "title": "Menggandakan Dulu, Baru Membelah",
+        "analogy": "Rani menunjukkan resep berbintang favoritnya dari Buku Biru: gandakan panjang pesanan, lalu belah dua hasilnya. Resep belah dua itu memang bisa macet, tetapi di sini ia hanya menerima bilangan genap, jadi selalu selesai. “Ini tidak boleh di Buku Merah, kan, Bu?” Bu Kamla membaca resepnya dua kali, lalu tertawa. “Tidak boleh. Tapi buat apa? Digandakan lalu dibelah, ujungnya panjang pesanan itu sendiri. Potong saja sepanjang pesanan.”",
+        "explanation": "Contoh tambahan di luar naskah. Ambil lagi $h(z) \\simeq \\mu x \\; |(x + x) - z|$, yang tak terdefinisi untuk $z$ ganjil. Definisikan $q(z) \\simeq h(z + z)$. Karena $z + z$ selalu genap, $q(z)$ selalu terdefinisi, dan $q(z) = z$.\nMenurut definisi fungsi rekursif, $q$ sah: ia rekursif parsial, sebagai komposisi $h$ dengan penjumlahan, dan ia total. Ia dibangun lewat $h$, sebuah fungsi parsial di tengah jalan.\nMenurut definisi fungsi rekursif umum, jalan ini tertutup, karena $h$ diperoleh dari pencarian pada fungsi $g$ yang tidak reguler. Tetapi $q$ sendiri tetap fungsi rekursif umum, lewat jalan lain: $q = P^1_0$, proyeksi yang mengembalikan argumennya. Bahkan pencarian yang reguler pun tersedia: $\\mu x \\; |(x + x) - (z + z)|$ selalu berhasil di $x = z$.\nPelajarannya: yang dibatasi Buku Merah adalah jalan, bukan tujuan. Fungsi yang sama sering bisa dicapai lewat jalan lain yang setiap langkahnya total.",
+        "formula": "q(z) \\simeq h(z + z) = z = P^1_0(z)",
+        "formulaCaption": "Jalan memutar lewat fungsi parsial, dan jalan lurus yang sampai di fungsi yang sama."
+      },
+      {
+        "id": "sec-strict",
+        "badge": "Jebakan · Nol Kali Macet",
+        "title": "Dikali Nol Tetap Harus Menunggu",
+        "analogy": "Bang Jali punya usul. “Gampang. Resep yang suka macet itu dikali nol saja. Nol kali apa pun kan nol, jadi pasti beres.” Rani menggeleng dan menyalakan Si Ukur dengan pesanan sembilan jengkal. Lengan meteran mulai menyisir. “Dia harus selesai membelah dulu, Bang, baru bisa mengalikan. Dan belahnya nggak pernah selesai.” Bang Jali menatap robot itu lama. “Kayak nunggu tanda tangan bos buat surat yang isinya mau dibuang.”",
+        "explanation": "Kesepakatan tentang komposisi fungsi parsial membuat usul Bang Jali gagal. Ambil $m(z) \\simeq \\mathrm{mult}(\\mathrm{zero}(z), h(z))$. Menurut kesepakatan, $m(z)$ terdefinisi hanya bila $\\mathrm{zero}(z)$ dan $h(z)$ keduanya terdefinisi. Untuk $z = 9$, $h(9) \\uparrow$, jadi $m(9) \\uparrow$, meski secara aljabar “$0 \\cdot \\text{apa pun} = 0$”.\nKesepakatan ini cocok dengan intuisi komputasi: untuk menghitung $h(g_0(\\vec x), \\dots, g_k(\\vec x))$, semua argumen dihitung dulu. Bila salah satu perhitungan tak berhenti, seluruh perhitungan tak berhenti.\nAkibatnya, dalam definisi fungsi rekursif, fungsi parsial di tengah jalan hanya aman bila ia tak pernah dipanggil pada masukan yang membuatnya macet, seperti $h$ pada $q(z) = h(z + z)$. Mengalikannya dengan nol tidak menolong.",
+        "formula": "m(z) \\simeq \\mathrm{mult}(\\mathrm{zero}(z), h(z)), \\qquad m(9) \\uparrow, \\qquad m(8) = 0",
+        "formulaCaption": "Komposisi menunggu semua argumennya; satu argumen macet, semuanya macet."
+      },
+      {
+        "id": "sec-misnomer",
+        "badge": "Sejarah · Salah Kaprah",
+        "title": "Namanya Umum, Isinya Hati-Hati",
+        "analogy": "Engkong Liem membalik-balik buku Aturan Umum gurunya. “Dulu, waktu buku ini ditulis, penjahit di sini cuma kenal pola kemeja dan pola celana. Aturan Umum itu umum dibanding dua pola itu. Sekarang orang punya Buku Biru, ya kelihatannya sempit.” Ia menunjuk ke luar jendela, ke arah gapura. “Kayak pasar ini. Waktu dibangun, ya baru. Sekarang umurnya dua ratus tahun, namanya tetap Pasar Baru.”",
+        "explanation": "Naskah menyebut kata “umum” sebagai peninggalan sejarah yang salah kaprah. Sekilas, definisi fungsi rekursif umum justru kurang umum daripada definisi fungsi rekursif, karena ia melarang jalan memutar lewat fungsi parsial.\nCatatan sejarah berikut pengayaan di luar naskah. Pada 1931 Kurt Gödel memakai kata rekursif untuk fungsi-fungsi yang kini disebut rekursif primitif. Pada 1934, dari usulan Jacques Herbrand, Gödel merumuskan kelas yang lebih luas lewat sistem persamaan dan menyebutnya fungsi rekursif umum: umum dibandingkan fungsi rekursif primitif. Pada 1936 Stephen Kleene memperkenalkan operator $\\mu$ dan menunjukkan bahwa kelas itu bisa diperoleh dengan pencarian tak terbatas yang selalu berhasil, yang kini kita sebut pencarian pada fungsi reguler.\nJadi nama itu lahir ketika pembandingnya adalah fungsi rekursif primitif. Dibandingkan dengan fungsi rekursif parsial yang datang belakangan, nama itu terdengar janggal, tetapi sudah terlanjur melekat.",
+        "formula": "\\text{rekursif primitif} \\;\\subsetneq\\; \\text{rekursif umum}",
+        "formulaCaption": "Umum dibandingkan rekursif primitif, itulah asal namanya."
+      },
+      {
+        "id": "sec-same",
+        "badge": "Teorema · Satu Himpunan",
+        "title": "Perbedaan yang Hanya Semu",
+        "analogy": "Rani masih penasaran. Ia membuat dua daftar di papan tulis loteng: semua pakaian yang bisa dijahit Si Ukur dengan resep berbintang Buku Biru, dan semua pakaian yang bisa dijahit dengan Buku Merah. Setiap kali ia menemukan resep berbintang yang tak sah di Buku Merah, seperti menggandakan lalu membelah, Bu Kamla menemukan resep Buku Merah lain untuk pakaian yang sama. Lewat tengah malam, Rani mulai curiga bahwa kedua daftar itu sama persis.",
+        "explanation": "Naskah menutup bagian ini dengan kabar baik: untungnya perbedaan itu hanya semu. Meski definisinya berbeda, himpunan fungsi rekursif umum dan himpunan fungsi rekursif adalah himpunan yang satu dan sama.\nIni pernyataan tentang himpunan fungsi, bukan tentang resep. Sebuah resep Buku Biru tertentu mungkin tidak sah di Buku Merah, tetapi fungsi yang dihitungnya, bila total, selalu punya resep lain yang sah di Buku Merah.\nNaskah tidak membuktikan fakta ini di bagian ini. Dua bagian berikut adalah pengayaan di luar naskah yang menjelaskan mengapa ia benar: satu arah mudah, satu arah memerlukan teorema bentuk normal Kleene.",
+        "formula": "\\{ f : f \\text{ rekursif umum} \\} \\;=\\; \\{ f : f \\text{ rekursif parsial dan total} \\}",
+        "formulaCaption": "Dua definisi berbeda, satu himpunan fungsi."
+      },
+      {
+        "id": "sec-easy-direction",
+        "badge": "Pengayaan · Arah Mudah",
+        "title": "Setiap Resep Merah Juga Resep Biru",
+        "analogy": "Arah pertama Rani periksa dalam lima menit. Setiap resep di Buku Merah juga sah di Buku Biru, karena Buku Biru membolehkan semua yang dibolehkan Buku Merah. Dan pakaian dari Buku Merah selalu jadi. Jadi setiap pakaian dari Buku Merah adalah pakaian berbintang di Buku Biru.",
+        "explanation": "Pengayaan di luar naskah. Kita tunjukkan bahwa setiap fungsi rekursif umum adalah fungsi rekursif.\nDengan induksi pada cara fungsi dibangun, setiap fungsi rekursif umum adalah fungsi rekursif parsial. Bahan pangkalnya sama. Komposisi dan rekursi primitif dari fungsi rekursif parsial menghasilkan fungsi rekursif parsial; untuk fungsi total, kesepakatan $\\simeq$ tak mengubah apa pun. Dan pencarian pada fungsi reguler hanyalah kasus khusus pencarian tak terbatas, yang diizinkan dalam definisi fungsi rekursif parsial untuk fungsi apa pun.\nLalu, seperti sudah ditunjukkan, setiap fungsi rekursif umum total. Fungsi rekursif parsial yang total adalah fungsi rekursif. Selesai.",
+        "formula": "\\text{rekursif umum} \\;\\subseteq\\; \\text{rekursif parsial} \\cap \\text{total} \\;=\\; \\text{rekursif}",
+        "formulaCaption": "Arah mudah: Buku Merah tidak pernah keluar dari Buku Biru."
+      },
+      {
+        "id": "sec-hard-direction",
+        "badge": "Pengayaan · Arah Sulit",
+        "title": "Nota yang Pasti Ada",
+        "analogy": "Arah sebaliknya baru Rani temukan menjelang subuh, ketika ia membuka laci nota Engkong. Setiap pesanan yang pernah jadi di toko itu punya nota: catatan lengkap ukuran, potongan, jahitan, sampai harga. Mencari nota sebuah pesanan memang bisa makan waktu, tetapi bila pesanan itu pasti jadi, notanya pasti ada. Dan nota yang benar bisa diperiksa langsung, baris demi baris. Rani berseru pelan supaya Engkong tidak terbangun: “Mencari nota pesanan yang pasti jadi itu pencarian Buku Merah!”",
+        "explanation": "Pengayaan di luar naskah. Kita ingin menunjukkan bahwa setiap fungsi rekursif adalah fungsi rekursif umum. Alatnya adalah teorema bentuk normal Kleene dari topik Bentuk Normal Fungsi Rekursif, yang buktinya baru diberikan di bab Teori Komputabilitas.\nTeorema itu menyatakan: ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga untuk setiap fungsi rekursif parsial $f$ ada $e$ dengan $f(x) \\simeq U(\\mu s \\; T(e, x, s))$ untuk setiap $x$. Secara intuitif, $T(e, x, s)$ berarti “$s$ adalah sandi catatan lengkap perhitungan fungsi berindeks $e$ pada masukan $x$”, dan $U(s)$ membaca hasilnya dari catatan itu.\nSekarang andaikan $f$ total. Untuk setiap $x$, perhitungan $f(x)$ berhenti, jadi ada $s$ dengan $T(e, x, s)$. Maka fungsi $k(s, x) = 1 \\mathbin{\\dot{-}} \\chi_T(e, x, s)$, dengan $e$ tetap, total dan reguler. Ia rekursif primitif, dan setiap fungsi rekursif primitif adalah fungsi rekursif umum, karena dibangun dari bahan dan cara merakit yang sama. Maka $\\mu s \\; k(s, x)$ rekursif umum, dan $f(x) = U(\\mu s \\; k(s, x))$ rekursif umum lewat komposisi.\nTeorema di naskah dirumuskan untuk fungsi satu argumen; untuk banyak argumen gagasannya sama, dengan versi teorema bentuk normal untuk banyak argumen.",
+        "formula": "f \\text{ total}: \\quad f(x) = U\\big(\\mu s \\; (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))\\big), \\quad 1 \\mathbin{\\dot{-}} \\chi_T(e, x, s) \\text{ reguler}",
+        "formulaCaption": "Satu pencarian reguler atas catatan perhitungan, lalu satu bacaan."
+      },
+      {
+        "id": "sec-bound",
+        "badge": "Catatan · Reguler dan Berbatas",
+        "title": "Kancing Punya Batas, Nota Tidak",
+        "analogy": "Bu Kamla menimbang temuan Rani. “Untuk kancing, saya tahu robotmu paling jauh menyisir sampai tujuh kali pesanan. Untuk nota, saya cuma tahu notanya ada. Di laci keberapa, siapa yang tahu?” Engkong Liem, yang ternyata sudah bangun, menyahut dari tangga. “Makanya pencarian yang pasti ketemu itu berguna, Kam. Kalau batasnya sudah tahu, nggak perlu Buku Merah. Buku resep yang lama, yang tanpa menyisir bebas, juga cukup.”",
+        "explanation": "Pengayaan di luar naskah. Pada contoh kancing, kita tahu batas atas pencariannya: $y = 7x$ pasti memenuhi syarat. Maka $\\mu y \\; f(y, x) = (\\min y < 7x + 1)\\, R(y, x)$, dan minimisasi terbatas dari topik sebelumnya sudah cukup: fungsi itu bahkan rekursif primitif.\nPencarian reguler menjadi penting justru ketika jawabannya pasti ada tetapi tidak ada batas atas yang bisa dihitung lebih dulu dengan fungsi rekursif primitif. Pencarian catatan perhitungan di arah sulit adalah contohnya.\nItulah sebabnya fungsi rekursif umum bisa lebih banyak daripada fungsi rekursif primitif. Bab ini sudah menunjukkan ada fungsi terhitung yang total tetapi tidak rekursif primitif; menurut kesamaan dua himpunan tadi, fungsi seperti itu pasti punya resep Buku Merah. Resep itu pasti memakai pencarian, sebab tanpa pencarian, Buku Merah hanya menghasilkan fungsi rekursif primitif.",
+        "formula": "\\mu y \\; f(y, x) = (\\min y < 7x + 1)\\, R(y, x) \\quad \\text{(contoh kancing: berbatas)}",
+        "formulaCaption": "Bila batasnya bisa dihitung lebih dulu, minimisasi terbatas sudah cukup."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Catatan · Memeriksa Keregularan",
+        "title": "Bukti Dulu, Baru Resep",
+        "analogy": "Ada satu hal yang membuat Rani gelisah. “Bu, Buku Biru bisa diperiksa siapa saja: tinggal lihat apakah resepnya disusun dari langkah yang sah. Buku Merah butuh bukti bahwa yang dicari pasti ada. Kalau nanti ada resep yang saya tidak bisa buktikan, bagaimana?” Bu Kamla mengangkat bahu. “Ya jangan ditulis dulu. Aturan saya memang hati-hati, Ran. Bukan aturan yang malas.”",
+        "explanation": "Pengayaan di luar naskah. Naskah menyebut pembatasan pencarian pada fungsi reguler sebagai pembatasan yang konservatif. Ada harga yang dibayar untuk kehati-hatian itu.\nKeregularan adalah syarat tentang semua masukan: untuk setiap $\\vec z$ ada $x$. Syarat seperti ini tidak bisa diperiksa dengan mencoba masukan satu per satu, karena masukannya tak hingga banyak. Ia harus dibuktikan, seperti kita membuktikan keregularan contoh kancing dengan saksi $y = 7x$.\nLebih jauh lagi, dalam teori komputabilitas diketahui bahwa secara umum tidak ada prosedur mekanis yang bisa memutuskan, untuk sembarang resep, apakah fungsinya reguler. Ini sejalan dengan masalah penghentian di topik sebelumnya. Akibatnya, definisi rekursif parsial bisa diperiksa langkah demi langkah dari bentuk resepnya, sedangkan definisi rekursif umum memuat syarat yang harus dibuktikan secara matematis di setiap pencarian.",
+        "formula": "f \\text{ reguler} \\quad : \\quad \\text{pernyataan tentang tak hingga banyak masukan, harus dibuktikan}",
+        "formulaCaption": "Keregularan tidak dibaca dari bentuk resep; ia harus dibuktikan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Bab Berikutnya",
+        "title": "Laci Nota yang Menunggu Dibuka",
+        "analogy": "Pagi harinya, Si Ukur sudah sibuk mengambil kartu-kartu kancing untuk pesanan Bu Kamla, dengan resep Buku Merah. Di papan tulis loteng, Rani menulis satu kalimat sebelum turun sarapan bakmi: untuk pakaian yang selalu jadi, Buku Biru sama dengan Buku Merah. Di bawahnya ia menambahkan dengan huruf lebih kecil: kunci jawabannya ada di laci nota. Laci itu, katanya kepada Engkong, akan ia bongkar habis minggu depan.",
+        "explanation": "Bagian ini menutup bab Fungsi Rekursif. Kita sudah melihat dua jalan menuju fungsi total: menyaring fungsi rekursif parsial yang total, atau membatasi pencarian tak terbatas pada fungsi reguler sejak awal. Keduanya menghasilkan himpunan fungsi yang sama.\nSekarang kamu bisa memeriksa apakah sebuah fungsi reguler dengan menunjukkan saksi untuk setiap masukan, menemukan masukan yang menggugurkan keregularan, menjelaskan mengapa setiap fungsi rekursif umum total, membedakan definisi fungsi rekursif umum dari definisi fungsi rekursif, dan menjelaskan mengapa perbedaan itu hanya semu.\nBab berikutnya, Teori Komputabilitas, membuka laci nota itu: bagaimana perhitungan disandikan sebagai bilangan, mengapa teorema bentuk normal benar, dan apa saja yang bisa dan tidak bisa dihitung oleh fungsi-fungsi yang kita rakit di bab ini.",
+        "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s))",
+        "formulaCaption": "Kunci kesamaan dua definisi, yang dibuktikan di bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Buku Biru dan Buku Merah",
+    "subtitle": "Sebuah cerpen tentang penjahit tua yang menyimpan setiap nota, cucunya yang merakit robot penjahit di loteng, pemilik toko kain yang tak pernah menyuruh mencari yang belum tentu ada, seorang kurir yang ingin mengalikan kemacetan dengan nol, dan satu malam ketika sebuah robot tak mau berhenti menyisir gulungan, di Pasar Baru",
+    "setting": "Pasar Baru di Sawah Besar, Jakarta Pusat, pada musim hujan menjelang Imlek: gapura tua di mulut jalan yang menyebut tahun 1820, deretan toko kain dengan gulungan bertumpuk sampai langit-langit, toko jahit jas sempit dengan meja potong kayu dan mesin jahit injak, kartu-kartu kancing di etalase kaca, Bakmi Gang Kelinci yang antreannya mengular, Gedung Filateli yang kini menjadi Pos Bloc dengan kedai kopi dan anak muda di tangganya, kali kecil di depan gapura, dan sebuah loteng di atas toko jahit tempat seorang robot penjahit berangka kayu dan berlengan meteran kuningan menyisir gulungan kain",
+    "backgroundImage": "/images/fungsi-rekursif-umum/cerpen-latar.webp",
+    "paragraphs": [
+      "Orang Jakarta jarang bertanya mengapa Pasar Baru disebut baru. Gapura di mulut jalannya menyebut tahun 1820, dan toko-toko di baliknya sudah melewati zaman sado, trem, oplet, dan sekarang ojek daring yang parkir berjajar di depan Gedung Filateli. Engkong Liem sudah lima puluh tiga tahun menjahit jas di sebuah gang di samping jalan utama pasar itu. Tokonya sempit, hanya muat meja potong kayu yang tepinya aus oleh kapur jahit, sebuah mesin jahit injak yang lebih tua daripada anaknya, tiga gantungan jas setengah jadi, dan satu lemari tinggi penuh laci. Di laci-laci itu Engkong menyimpan nota setiap pesanan yang pernah jadi, sejak tahun 1971. Tak seorang pun pernah membacanya lagi, tetapi tak seorang pun boleh membuangnya.",
+      "Rani, cucunya, pulang dari Bandung dengan ijazah teknik mekatronika dan tak mau bekerja di pabrik. Ia membersihkan loteng di atas toko, memasang meja kerja, dan merakit Si Ukur: robot penjahit setinggi pinggang dengan rangka kayu jati dari lemari kain yang sudah reyot, roda dari troli gulungan, dan lengan meteran kuningan yang bisa memanjang dan memendek seperti pita ukur yang hidup. Tenaganya mula-mula dari pedal mesin jahit injak yang ia sambung ke dinamo, sampai Engkong mengeluh betisnya pegal. Si Ukur bisa memotong, menjahit lurus, mengambil kancing, dan, yang paling Rani banggakan, merakit lengan robot kecil untuk penjahit-penjahit lain di Pasar Baru. Robot yang merakit robot, kata Rani. Bengkel Rekursif, kata papan kecil di tangga loteng.",
+      "Si Ukur hanya tahu tiga gerak pangkal: menaruh lengan di nol, maju satu jengkal, dan mengambil satu dari beberapa ukuran yang diberikan. Dari tiga gerak itu, Rani menyusun pekerjaan dengan dua cara. Pertama, menyambung: hasil satu pekerjaan menjadi bahan pekerjaan lain. Kedua, mengulang: kerjakan untuk nol, lalu untuk satu dari hasil untuk nol, lalu untuk dua dari hasil untuk satu, dan seterusnya. Lalu ada cara ketiga yang baru ia tambahkan bulan lalu: menyisir. Lengan meteran ditaruh di pangkal gulungan, dan Si Ukur memeriksa jengkal demi jengkal, nol, satu, dua, sampai menemukan yang dicari. Semua resep itu Rani tulis di sebuah buku bersampul biru. Di Buku Biru, menyisir boleh dipakai di mana saja, untuk mencari apa saja.",
+      "Masalahnya datang dari toko Bu Kamla Melwani di seberang gang. Keluarga Bu Kamla sudah tiga generasi berjualan kain di Pasar Baru; keluarganya datang dari Sindh tiga generasi lalu, dan Bu Kamla sendiri berbahasa Betawi lebih fasih daripada bahasa leluhurnya. Suatu sore, seorang pelanggannya memesan kain sembilan jengkal yang harus dibelah menjadi dua potong sama panjang, utuh per jengkal, untuk sepasang sarung bantal kembar. Bu Kamla mengirim pesanan itu ke loteng. Rani memasukkannya ke Si Ukur dengan resep belah dua dari Buku Biru: sisir gulungan, cari jengkal yang bila digandakan sama dengan panjang pesanan. Lalu ia pulang ke rumah ibunya di Kemayoran.",
+      "Si Ukur mulai menyisir. Nol dan nol, bukan sembilan. Satu dan satu, bukan. Dua dan dua, bukan. Empat dan empat, bukan. Lima dan lima, sudah lewat, tetapi resepnya tidak menyuruh berhenti bila lewat, hanya bila sama. Gulungan terus terurai dari troli, menuruni tangga loteng, melintasi lantai toko. Pukul dua pagi Engkong Liem terbangun oleh derit lengan meteran dan bunyi kain yang diseret. Ia naik ke loteng bersarung dan berkaus singlet, menemukan Si Ukur masih memeriksa jengkal kesekian ratus dengan kesabaran yang membuatnya merinding, dan mencabut kabelnya. Paginya, gulungan kain itu terhampar dari loteng sampai ke ambang pintu, seperti jalan yang tidak sampai ke mana-mana.",
+      "Bu Kamla menyeberang gang pukul delapan, membawa dua gelas teh susu jahe dan wajah yang tidak marah, hanya heran. Ia melihat kain yang terhampar, lalu melihat Rani yang menggulungnya kembali dengan mata sembap. “Ran,” katanya, “di toko saya, pegawai baru tidak pernah saya suruh mencari kain yang belum tentu ada. Kalau saya bilang cari biru telur asin, saya sudah tahu di rak mana ada biru telur asin. Kalau belum tentu ada, saya bilang tanya dulu.” Rani membela diri: belah dua untuk pesanan genap selalu berhasil. “Pesanan ganjil juga datang,” kata Bu Kamla. “Kamu tidak memilih pesanan. Pesanan yang memilih kamu.”",
+      "Hari itu juga, Bu Kamla menuliskan aturannya di halaman pertama sebuah buku nota bersampul merah, buku nota yang biasa ia pakai untuk mencatat utang pelanggan. Robot boleh disuruh menyisir hanya bila dua hal terjamin. Pertama, pemeriksaan di setiap jengkal pasti selesai. Kedua, untuk pesanan apa pun yang mungkin datang, yang dicari pasti ada di suatu tempat di gulungan. “Untuk setiap pesanan,” ia menggarisbawahi. “Bukan untuk pesanan hari ini saja.” Rani menyalin seluruh Buku Biru ke Buku Merah, tiga gerak pangkal dan dua cara merakit apa adanya, dan cara menyisir dengan gerbang di depannya: sebelum menulis resep menyisir, tunjukkan dulu bahwa yang dicari pasti ada.",
+      "Resep pertama yang lolos gerbang itu adalah resep kancing. Di etalase Bu Kamla, kancing kemeja dijual per kartu isi tujuh, satu kartu untuk satu kemeja. Pelanggan yang butuh sepuluh kancing harus membeli kartu utuh. Resepnya: sisir dari nol, cari bilangan pertama yang tidak kurang dari pesanan dan habis dibagi tujuh. Bu Kamla memeriksa. Pemeriksaan di tiap langkah pasti selesai. Dan untuk pesanan berapa pun, tujuh kali pesanan itu pasti memenuhi syarat. “Lolos,” katanya. Si Ukur menyisir untuk pesanan sepuluh dan berhenti di empat belas: dua kartu. Untuk pesanan nol ia berhenti di nol, dan Bang Jali, yang kebetulan lewat, tertawa sampai helmnya miring. “Nggak butuh kancing, nggak beli kartu. Robot pinter.”",
+      "Engkong Liem lalu melakukan sesuatu yang jarang ia lakukan: membuka lemari dan mengeluarkan sebuah buku tua bersampul kain yang judulnya hampir terhapus, Aturan Umum, tulisan tangan gurunya, penjahit Glodok yang mengajarinya memotong pola pada tahun enam puluhan. Isinya aturan-aturan menjahit yang luar biasa hati-hati: jangan memotong sebelum mengukur dua kali, jangan menjanjikan jas yang kainnya belum ada. “Namanya umum, Ran,” kata Engkong, “tapi isinya justru yang paling hati-hati. Waktu buku ini ditulis, penjahit di sini cuma kenal dua pola, kemeja dan celana. Dibanding dua pola itu, ya umum.” Ia menunjuk ke luar jendela loteng, ke arah gapura. “Kayak pasar ini. Waktu dibangun, ya baru.”",
+      "Rani tidak langsung puas. Malamnya ia meletakkan kedua buku di meja potong. Buku Merah jelas lebih sempit: setiap resepnya sah di Buku Biru, tetapi tidak sebaliknya. Ia menemukan contohnya sendiri dengan cepat, resep berbintang favoritnya: gandakan dulu panjang pesanan, lalu belah dua. Resep belah dua di dalamnya memang bisa macet, tetapi di sini ia hanya pernah menerima bilangan genap, jadi resep gabungannya selalu selesai. Sah di Buku Biru, tidak sah di Buku Merah. Ia membawanya ke Bu Kamla dengan bangga. Bu Kamla membacanya dua kali dan tertawa. “Digandakan lalu dibelah, hasilnya panjang pesanan itu sendiri. Potong saja sepanjang pesanan. Itu boleh di Buku Merah.”",
+      "Bang Jali punya jalan pintas sendiri. Sambil menunggu jas pesanan pelanggan di Menteng, ia mendengarkan perdebatan itu dan mengusulkan: resep yang suka macet dikali nol saja. Nol kali apa pun nol, jadi pasti beres. Rani menyalakan Si Ukur dengan resep usulan itu dan pesanan sembilan jengkal. Lengan meteran mulai menyisir lagi. “Dia harus selesai membelah dulu, Bang, baru bisa mengalikan,” kata Rani. “Dan belahnya nggak pernah selesai.” Bang Jali memandangi lengan kuningan itu beberapa lama, lalu mengangguk pelan. “Kayak nunggu tanda tangan bos buat surat yang isinya mau dibuang.” Rani mencabut kabelnya sebelum gulungan sampai ke tangga.",
+      "Pertanyaan yang tersisa lebih besar daripada kancing dan sarung bantal. Apakah ada pakaian yang bisa dijahit dengan resep berbintang Buku Biru, yang selalu jadi, tetapi tidak bisa dijahit dengan resep apa pun di Buku Merah? Rani membawa pertanyaan itu ke Pos Bloc, gedung kantor pos tua yang kini penuh kedai kopi dan anak muda, dan duduk di tangganya sampai kedai-kedai tutup. Di sana, di antara bis-bis surat tua berwarna oranye yang kini jadi hiasan, ia teringat laci-laci nota Engkong. Setiap pesanan yang pernah jadi punya nota: ukuran, potongan, jahitan, sampai harga, semua tercatat. Nota yang benar bisa diperiksa baris demi baris, tanpa menebak. Dan dari nota itu, hasil pesanan tinggal dibaca di baris terakhir.",
+      "Ia pulang setengah berlari dan membuka laci-laci itu dengan senter ponsel. Gagasannya begini. Ambil resep berbintang Buku Biru mana saja. Untuk setiap pesanan, karena resep itu selalu jadi, pasti ada nota lengkap jalannya pekerjaan. Mencari nota itu, laci demi laci, adalah menyisir. Pemeriksaan di setiap laci, apakah ini nota yang benar untuk resep ini dan pesanan ini, pasti selesai. Dan yang dicari pasti ada, untuk pesanan apa pun. Dua syarat Bu Kamla terpenuhi. Itu pencarian Buku Merah. Setelah notanya ketemu, hasilnya tinggal dibaca. Rani berseru pelan, terlalu pelan untuk membangunkan siapa pun kecuali Engkong, yang ternyata memang belum tidur.",
+      "Engkong mendengarkan dari anak tangga, lalu berkata bahwa ia tidak mengerti setengahnya, tetapi ia mengerti satu hal: nota yang disimpan lima puluh tahun ternyata ada gunanya. Bu Kamla, pagi harinya, minta Rani menuliskan semuanya dengan rapi, dan memeriksa setiap kalimat seperti memeriksa utang pelanggan. Ia hanya punya satu keberatan: bagaimana kita tahu pemeriksaan nota itu sendiri tidak pernah macet? Rani mengaku belum bisa membuktikannya sendiri; itu urusan buku-buku tebal tentang cara menyandikan pekerjaan menjadi bilangan. Tetapi ia tahu orang lain sudah membuktikannya, hampir seabad yang lalu. Untuk pakaian yang selalu jadi, Buku Biru dan Buku Merah menjahit hal yang sama.",
+      "Malam itu, sebelum tidur, Rani bermimpi tentang gulungan kain yang terurai dari loteng, melewati gapura, menyeberangi kali, dan terus memanjang ke laut bintang di atas Jakarta, jengkal demi jengkal, tanpa ujung. Di sebagian gulungan, ia tahu tak ada yang bisa ditemukan, dan ia tidak menyuruh siapa pun mencari di sana. Di sebagian lain, di suatu tempat yang belum terlihat, sehelai benang emas pasti tersulam, dan Si Ukur menyisir ke arahnya dengan tenang. Paginya, ia menulis di papan tulis loteng: untuk pakaian yang selalu jadi, Buku Biru sama dengan Buku Merah. Lalu ia turun sarapan bakmi bersama Engkong."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/fungsi-rekursif-umum/cerpen-intermezzo-1.webp",
+        "caption": "Pukul dua pagi di loteng toko jahit: Engkong Liem bersarung memegang kabel yang baru dicabut, Si Ukur terhenti dengan lengan meteran kuningan terjulur, dan gulungan kain terhampar menuruni tangga kayu ke lantai toko.",
+        "quote": "Kamu tidak memilih pesanan. Pesanan yang memilih kamu."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/fungsi-rekursif-umum/cerpen-intermezzo-2.webp",
+        "caption": "Malam di tangga Pos Bloc, gedung kantor pos tua di Pasar Baru: Rani duduk sendiri di antara bis surat tua berwarna oranye yang kini jadi hiasan, memandangi buku nota bersampul merah di pangkuannya.",
+        "quote": "Mencari nota pesanan yang pasti jadi itu pencarian Buku Merah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tiga gerak pangkal Si Ukur: lengan di nol, maju satu jengkal, ambil satu ukuran",
+        "texConcept": "Fungsi pangkal: nol, penerus, proyeksi",
+        "formula": "\\mathrm{zero}, \\quad \\mathrm{succ}, \\quad P^n_i",
+        "explanation": "Bahan dasar yang sama dipakai oleh fungsi rekursif primitif, rekursif parsial, dan rekursif umum."
+      },
+      {
+        "storyElement": "Menyambung dan mengulang pekerjaan",
+        "texConcept": "Komposisi dan rekursi primitif",
+        "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x)), \\qquad h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))",
+        "explanation": "Dua cara merakit yang sama di Buku Biru dan Buku Merah."
+      },
+      {
+        "storyElement": "Menyisir gulungan jengkal demi jengkal",
+        "texConcept": "Pencarian tak terbatas $\\mu$",
+        "formula": "\\mu x \\; f(x, \\vec z)",
+        "explanation": "Periksa $f(0, \\vec z)$, $f(1, \\vec z)$, dan seterusnya, sampai muncul nilai 0."
+      },
+      {
+        "storyElement": "Buku Biru: menyisir boleh di mana saja",
+        "texConcept": "Definisi fungsi rekursif parsial",
+        "formula": "\\text{tertutup terhadap komposisi, rekursi primitif, dan } \\mu",
+        "explanation": "Pencarian tak terbatas boleh dikenakan pada fungsi apa pun, sehingga hasilnya bisa parsial."
+      },
+      {
+        "storyElement": "Resep berbintang: yang selalu jadi untuk pesanan apa pun",
+        "texConcept": "Fungsi rekursif (total)",
+        "formula": "\\text{rekursif} = \\text{rekursif parsial} \\cap \\text{total}",
+        "explanation": "Disaring di akhir: hanya fungsi yang hasil akhirnya total."
+      },
+      {
+        "storyElement": "Pesanan sembilan jengkal dibelah dua, Si Ukur menyisir semalaman",
+        "texConcept": "Pencarian pada fungsi yang tidak reguler",
+        "formula": "h(z) \\simeq \\mu x \\; |(x + x) - z|, \\qquad h(9) \\uparrow",
+        "explanation": "Tak ada $x$ dengan $x + x = 9$, jadi pencariannya tak pernah berhenti."
+      },
+      {
+        "storyElement": "Engkong mencabut kabel pukul dua pagi",
+        "texConcept": "Fungsi parsial: tak terdefinisi berarti perhitungan tak berhenti",
+        "formula": "f(x) \\uparrow",
+        "explanation": "Tak ada momen ketika robot bisa menyatakan gagal; ia hanya terus menyisir."
+      },
+      {
+        "storyElement": "“Pesanan ganjil juga datang”",
+        "texConcept": "Keregularan menyangkut setiap masukan",
+        "formula": "\\forall z \\; \\exists x \\; (g(x, z) = 0) \\quad \\text{gagal di } z = 9",
+        "explanation": "Berhasil untuk semua bilangan genap tidak cukup; satu masukan gagal menggugurkan keregularan."
+      },
+      {
+        "storyElement": "Aturan Bu Kamla di halaman pertama buku merah",
+        "texConcept": "Fungsi reguler",
+        "formula": "f \\text{ total dan } \\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0)",
+        "explanation": "Syarat pertama: setiap pemeriksaan selesai. Syarat kedua: yang dicari pasti ada untuk setiap pesanan."
+      },
+      {
+        "storyElement": "Buku Merah: menyisir hanya di balik gerbang",
+        "texConcept": "Definisi fungsi rekursif umum",
+        "formula": "\\mu x \\; f(x, \\vec z) \\text{ hanya bila } f \\text{ reguler}",
+        "explanation": "Bahan dan dua cara merakit sama; pencarian dibatasi pada fungsi reguler."
+      },
+      {
+        "storyElement": "Kartu kancing isi tujuh",
+        "texConcept": "Contoh fungsi reguler",
+        "formula": "\\mu y \\; (x \\le y \\land 7 \\mid y), \\qquad y = 7x \\text{ saksi}",
+        "explanation": "Untuk setiap pesanan $x$, $7x$ memenuhi syarat, jadi pencariannya pasti berhenti; untuk $x = 10$ hasilnya $14$."
+      },
+      {
+        "storyElement": "Robot Buku Merah tak pernah menginap",
+        "texConcept": "Setiap fungsi rekursif umum total",
+        "formula": "f \\text{ rekursif umum} \\implies f(\\vec x) \\downarrow",
+        "explanation": "Induksi pada cara fungsi dibangun: bahan total, rakitan menjaga ketotalan, pencarian hanya pada fungsi reguler."
+      },
+      {
+        "storyElement": "Buku tua Aturan Umum yang isinya paling hati-hati",
+        "texConcept": "Kata “umum” yang salah kaprah",
+        "formula": "\\text{rekursif primitif} \\subsetneq \\text{rekursif umum}",
+        "explanation": "Namanya umum dibandingkan fungsi rekursif primitif, bukan dibandingkan fungsi rekursif parsial."
+      },
+      {
+        "storyElement": "Gapura Pasar Baru yang menyebut tahun 1820",
+        "texConcept": "Peninggalan sejarah dalam nama",
+        "explanation": "Seperti nama Pasar Baru, nama rekursif umum menyimpan sudut pandang zaman ketika ia diberikan."
+      },
+      {
+        "storyElement": "Gandakan dulu, baru belah dua",
+        "texConcept": "Fungsi total yang dibangun lewat fungsi parsial",
+        "formula": "q(z) \\simeq h(z + z) = z",
+        "explanation": "Sah sebagai fungsi rekursif, tidak sah sebagai jalan rekursif umum; tetapi $q = P^1_0$ rekursif umum lewat jalan lurus."
+      },
+      {
+        "storyElement": "Usul Bang Jali: kalikan dengan nol",
+        "texConcept": "Komposisi fungsi parsial menunggu semua argumennya",
+        "formula": "\\mathrm{mult}(\\mathrm{zero}(9), h(9)) \\uparrow",
+        "explanation": "Komposisi terdefinisi hanya bila setiap argumennya terdefinisi; nol kali macet tetap macet."
+      },
+      {
+        "storyElement": "Dua daftar pakaian yang ternyata sama",
+        "texConcept": "Himpunan fungsi rekursif umum sama dengan himpunan fungsi rekursif",
+        "formula": "\\text{rekursif umum} = \\text{rekursif}",
+        "explanation": "Naskah menyatakannya tanpa bukti: perbedaan dua definisi hanya semu."
+      },
+      {
+        "storyElement": "Laci-laci nota Engkong sejak 1971",
+        "texConcept": "Teorema bentuk normal Kleene (pengayaan)",
+        "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s))",
+        "explanation": "Setiap perhitungan yang berhenti punya catatan $s$; $T$ memeriksa catatan, $U$ membaca hasilnya. Bila $f$ total, pencarian catatan itu reguler."
+      },
+      {
+        "storyElement": "Keberatan Bu Kamla: apakah pemeriksaan nota pasti selesai?",
+        "texConcept": "$T$ rekursif primitif, dibuktikan di bab berikutnya",
+        "formula": "T(e, x, s) \\text{ rekursif primitif}",
+        "explanation": "Kunci arah sulit adalah bahwa memeriksa sebuah catatan perhitungan tidak memerlukan pencarian tak terbatas; buktinya di bab Teori Komputabilitas."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cici Burung Gereja dan Benang Emas",
+    "subtitle": "Dongeng ceria tentang seekor burung gereja kecil yang suka mencari, kucing tua penjaga gulungan kain di sebuah toko di Pasar Baru, dan aturan sederhana: carilah hanya yang pasti ada",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Gulungan di Toko Kain",
+        "text": "Di sebuah pasar tua yang namanya Pasar Baru, ada toko kain yang penuh gulungan warna-warni. Di atas tumpukan gulungan itu tidur Kakek Oyen, kucing jingga yang sudah sangat tua. Suatu pagi, Cici Burung Gereja hinggap di dekat telinganya. “Kek, Kek! Katanya di gulungan-gulungan ini ada benang emas tersembunyi. Aku mau mencarinya!” Kakek Oyen membuka sebelah matanya. “Boleh. Tapi cara mencarinya begini: mulai dari ujung, lompat selangkah demi selangkah, dan berhenti begitu kau melihat benang emas.”",
+        "image": "/images/fungsi-rekursif-umum/fabel-1.webp",
+        "parentTip": "Mencari selangkah demi selangkah dari awal adalah gagasan pencarian dalam matematika: periksa 0, lalu 1, lalu 2, sampai yang dicari ketemu. Ajak anak mencari sesuatu di deretan benda, satu per satu dari ujung."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Gulungan Merah yang Panjang Sekali",
+        "text": "Cici mulai di gulungan merah. Lompat, tidak ada. Lompat, tidak ada. Lompat, lompat, lompat. Gulungan merah itu panjang sekali, terus terurai sampai ke pintu, sampai ke jalan, sampai Cici capek dan matahari hampir tenggelam. Benang emasnya tidak pernah ketemu. Cici pulang dengan sayap lunglai. “Kek, aku sudah melompat seharian.” Kakek Oyen menjilat kakinya. “Di gulungan merah itu memang tidak ada benang emasnya, Cici. Kau bisa melompat sampai besok, sampai lusa, tetap tidak akan ketemu.”",
+        "image": "/images/fungsi-rekursif-umum/fabel-2.webp",
+        "parentTip": "Pencarian yang mencari sesuatu yang tidak ada tidak pernah selesai. Dalam matematika, hasil pencarian seperti itu disebut tidak terdefinisi. Tanyakan kepada anak: bagaimana rasanya mencari mainan yang ternyata tidak ada di kamar?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan Kakek Oyen",
+        "text": "Keesokan harinya Kakek Oyen mengajari Cici sebuah aturan. “Sebelum mencari, tanyakan dulu: apakah benang emas pasti ada di gulungan ini? Bukan mungkin ada. Pasti ada. Dan setiap lompatan harus lompatan yang pasti selesai, jangan lompatan yang membuatmu tersangkut.” Cici memiringkan kepala. “Kalau pasti ada, berarti aku pasti menemukannya?” “Betul,” kata Kakek Oyen. “Kalau pasti ada, dan kau terus melompat dari ujung, suatu saat kau pasti sampai di sana.”",
+        "image": "/images/fungsi-rekursif-umum/fabel-3.webp",
+        "parentTip": "Inilah aturan fungsi reguler: pencarian hanya dilakukan bila yang dicari pasti ada, untuk setiap kemungkinan. Dengan aturan itu, pencarian selalu selesai. Ajak anak menebak: di mana kita pasti menemukan sendok di rumah?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kartu Kancing Isi Tujuh",
+        "text": "Di meja kaca toko, kancing-kancing dijual per kartu, setiap kartu berisi tujuh kancing. Seekor tikus kecil butuh sepuluh kancing untuk rumahnya. Cici membantu menghitung: tujuh belum cukup, empat belas cukup! “Kalau butuh berapa pun,” kata Kakek Oyen, “kartu yang cukup pasti ada. Ambil saja kartu sebanyak kancing yang kau butuhkan, pasti lebih dari cukup.” Cici melompat dari kartu ke kartu, dan kali ini ia selalu pulang membawa jawaban.",
+        "image": "/images/fungsi-rekursif-umum/fabel-4.webp",
+        "parentTip": "Untuk kebutuhan berapa pun, selalu ada jumlah kartu yang cukup, jadi pencariannya pasti berhasil. Dalam matematika ini contoh pencarian yang reguler. Ajak anak menghitung: kalau satu kartu isi tujuh, berapa kartu untuk sepuluh kancing?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Jalan ke Toko yang Sama",
+        "text": "Sore itu, Cici melihat dua temannya pulang ke toko. Si Pipit lewat jalan berliku, melewati gang-gang yang kadang buntu, tetapi ia selalu tahu kapan harus berbelok, jadi ia selalu sampai. Si Gelatik hanya lewat jalan yang pasti tembus. Keduanya tiba di depan toko yang sama. “Jalannya beda,” kata Kakek Oyen sambil menguap, “tapi tempat yang bisa mereka capai sama saja. Jalan yang hati-hati tidak membuatmu kehilangan tujuan, Cici.” Cici tersenyum, lalu tidur di samping Kakek Oyen di atas gulungan biru.",
+        "image": "/images/fungsi-rekursif-umum/fabel-5.webp",
+        "parentTip": "Dua cara membangun fungsi, yang bebas lalu disaring dan yang hati-hati sejak awal, ternyata menghasilkan fungsi yang sama. Tanyakan kepada anak: apakah ada dua jalan berbeda dari rumah ke sekolah yang sampai di tempat yang sama?"
+      }
+    ],
+    "moral": "Sebelum mencari, pastikan dulu yang kau cari memang ada. Pencarian yang hati-hati selalu pulang membawa jawaban, dan kehati-hatian tidak membuatmu kehilangan apa pun yang bisa dicapai."
+  },
+  "poem": {
+    "title": "Sajak Gulungan di Pasar Baru",
+    "subtitle": "Sepuluh bait sajak kota tentang robot yang menyisir kain tanpa ujung, aturan yang hanya mengizinkan pencarian yang pasti ketemu, nama lama yang salah kaprah, dan dua buku yang ternyata menjahit hal yang sama, dari Pasar Baru",
+    "image": "/images/fungsi-rekursif-umum/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di bawah gapura yang menyebut seribu delapan ratus dua puluh,",
+          "pasar ini masih dipanggil baru oleh semua yang lewat,",
+          "seperti nama yang tak pernah diganti karena terlanjur sungguh,",
+          "seperti kata umum yang menyimpan zaman yang sudah lewat."
+        ]
+      },
+      {
+        "lines": [
+          "Di loteng, sebuah robot menaruh lengannya di nol,",
+          "maju satu jengkal, mengambil satu dari ukuran yang ada:",
+          "tiga gerak sederhana, dan dari situ semua pekerjaan disambung,",
+          "diulang, ditenun, menjadi resep yang tak pernah sama."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu ia belajar menyisir: nol, satu, dua, tiga,",
+          "berhenti di nol pertama yang dijawab gulungan,",
+          "dan bila gulungan tak pernah menjawab, ia terus juga,",
+          "sabar seperti malam yang tak tahu kapan bulan."
+        ]
+      },
+      {
+        "lines": [
+          "Sembilan jengkal tak bisa dibelah sama panjang,",
+          "dua kali apa pun selalu genap, kata angka;",
+          "robot itu tak tahu, ia hanya menyisir dan tak pulang,",
+          "sampai seorang kakek bersarung mencabut kabelnya."
+        ]
+      },
+      {
+        "lines": [
+          "Seorang ibu dari seberang gang menulis di buku merah:",
+          "jangan suruh mencari yang belum tentu ada.",
+          "Setiap langkah harus selesai, dan untuk pesanan apa pun, sebelum lelah,",
+          "yang dicari harus pasti menunggu di suatu jengkal sana."
+        ]
+      },
+      {
+        "lines": [
+          "Kancing dijual tujuh sekartu, dan untuk butuh berapa pun",
+          "tujuh kali butuh itu pasti cukup, pasti habis dibagi;",
+          "maka robot menyisir tanpa ragu, tanpa menghitung embun,",
+          "dan pulang di empat belas, dua kartu, sebelum pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Buku biru membolehkan jalan yang kadang buntu,",
+          "asal di ujungnya pakaian selalu jadi;",
+          "buku merah menjaga setiap langkah satu per satu,",
+          "tak ada jalan antara yang boleh mati."
+        ]
+      },
+      {
+        "lines": [
+          "Nol kali macet, kata kurir, tentu nol,",
+          "tetapi robot harus menunggu belahan selesai dulu;",
+          "di dunia yang menghitung, tak ada jalan yang dicolong:",
+          "satu bagian tak pulang, seluruh pesanan tertahan di situ."
+        ]
+      },
+      {
+        "lines": [
+          "Di laci-laci tua, setiap pesanan yang jadi punya nota,",
+          "dan nota yang benar bisa dibaca baris demi baris;",
+          "mencari nota pesanan yang pasti jadi, di antara berjuta,",
+          "adalah pencarian yang pasti berujung, betapa pun tipis."
+        ]
+      },
+      {
+        "lines": [
+          "Maka dua buku itu, yang satu bebas dan yang satu hati-hati,",
+          "menjahit pakaian yang sama bagi siapa pun yang menunggu;",
+          "nama umum tinggal sebagai kenangan, seperti pasar ini,",
+          "baru sejak dua abad lalu, dan tetap baru."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis sebagai sajak kota yang bebas, dengan bait empat baris dan rima yang longgar, supaya dekat dengan suara Pasar Baru: ramai, campur, dan penuh ingatan. Gulungan kain yang terurai menjadi citra utama untuk pencarian tak terbatas. Berturut-turut, sepuluh baitnya membawa gagasan topik ini: nama lama yang salah kaprah; fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ beserta komposisi dan rekursi primitif; pencarian tak terbatas $\\mu$ yang bisa tak berhenti; contoh $\\mu x \\; |(x + x) - 9|$ yang tak terdefinisi; definisi fungsi reguler dengan dua syaratnya; contoh reguler kelipatan tujuh dengan saksi $7x$; perbedaan definisi fungsi rekursif dan fungsi rekursif umum; kesepakatan komposisi fungsi parsial; gagasan teorema bentuk normal sebagai pencarian nota; dan kesamaan dua himpunan fungsi itu."
+  },
+  "verse": {
+    "surahTitle": "Pencarian yang Pasti Pulang",
+    "subtitle": "Sembilan ayat alegoris tentang mencari tanpa batas, aturan yang hanya membolehkan pencarian yang pasti berujung, nama yang lebih tua daripada maknanya, dan dua jalan yang sampai di tempat yang sama",
+    "invocation": "Dengan kesabaran seorang penjahit yang mengukur dua kali sebelum memotong, dan kejujuran sebuah nota yang mencatat setiap jahitan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pencari yang memeriksa satu demi satu dari awal. Bila yang dicarinya ada, ia pulang membawa jawaban; bila tidak ada, ia tak pernah pulang.",
+        "gloss": "Pencarian tak terbatas $\\mu x \\; f(x, \\vec z)$ terdefinisi bila ada $x$ yang memberi nilai 0, dan tak terdefinisi bila tidak ada."
+      },
+      {
+        "number": 2,
+        "text": "Ada yang membolehkan pencarian di mana saja, lalu memilih belakangan hanya hasil yang selalu pulang. Itu jalan yang lapang, tetapi penuh lorong buntu.",
+        "gloss": "Fungsi rekursif: fungsi rekursif parsial yang total. Fungsi parsial boleh dipakai di tengah jalan."
+      },
+      {
+        "number": 3,
+        "text": "Dan ada yang berkata: jangan kau suruh mencari, kecuali yang dicari pasti ada, bagi setiap yang meminta, dan setiap langkah pemeriksaannya pasti selesai.",
+        "gloss": "Fungsi total $f(x, \\vec z)$ reguler bila untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$."
+      },
+      {
+        "number": 4,
+        "text": "Bagi setiap yang meminta, jawabannya boleh berlainan; yang tak boleh hanyalah satu peminta yang pulang dengan tangan hampa.",
+        "gloss": "Urutan kuantornya “untuk setiap $\\vec z$ ada $x$”: $x$ boleh bergantung pada $\\vec z$, tetapi tak boleh ada $\\vec z$ tanpa $x$."
+      },
+      {
+        "number": 5,
+        "text": "Maka dibangunlah sebuah rumah dari tiga batu dasar dan dua cara menyusun, dan satu pintu pencarian yang hanya terbuka bagi pencarian yang pasti pulang.",
+        "gloss": "Fungsi rekursif umum: memuat $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, tertutup terhadap komposisi, rekursi primitif, dan $\\mu$ pada fungsi reguler."
+      },
+      {
+        "number": 6,
+        "text": "Tak seorang pun yang tinggal di rumah itu tersesat, sebab batunya utuh, susunannya utuh, dan pintunya hanya membuka jalan yang berujung.",
+        "gloss": "Setiap fungsi rekursif umum total, dengan induksi pada cara fungsi itu dibangun."
+      },
+      {
+        "number": 7,
+        "text": "Rumah itu diberi nama yang luas pada zaman ketika rumah-rumah lain masih sempit. Kini namanya terdengar janggal, namun tak seorang pun menggantinya.",
+        "gloss": "Kata “umum” adalah peninggalan sejarah: umum dibandingkan fungsi rekursif primitif, padahal sekilas kurang umum daripada definisi fungsi rekursif."
+      },
+      {
+        "number": 8,
+        "text": "Setiap pekerjaan yang selesai meninggalkan catatan. Barang siapa mencari catatan pekerjaan yang pasti selesai, pencariannya pun pasti pulang.",
+        "gloss": "Pengayaan: dengan teorema bentuk normal, $f(x) \\simeq U(\\mu s \\; T(e, x, s))$; bila $f$ total, pencarian $s$ ini reguler."
+      },
+      {
+        "number": 9,
+        "text": "Maka jalan yang lapang dan jalan yang hati-hati sampai di negeri yang sama. Kehati-hatian tidak mengurangi negeri itu sejengkal pun.",
+        "gloss": "Himpunan fungsi rekursif umum sama dengan himpunan fungsi rekursif; naskah menyatakannya tanpa bukti."
+      }
+    ],
+    "closingReflection": "Ada kebebasan yang membolehkan semua jalan, lalu menyaring di ujung siapa yang sampai. Ada kehati-hatian yang hanya membuka jalan yang pasti berujung. Yang mengejutkan, keduanya sampai di tempat yang sama. Kehati-hatian menuntut bukti di setiap pintu, dan bukti itu tidak selalu mudah ditemukan. Tetapi ia tidak merampas apa pun dari tujuan. Seperti nama sebuah pasar tua yang tetap disebut baru, nama-nama kita kadang tertinggal di belakang makna, dan tugas kita adalah mengingat dari mana nama itu datang."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Mencari yang Belum Tentu Ada?",
+    "setting": "Di loteng sebuah toko jahit di Pasar Baru, Jakarta, pada malam hujan, di antara gulungan kain dan meja potong kayu, dengan Si Ukur, robot penjahit berlengan meteran kuningan, yang diam di sudut, dua buku resep bersampul biru dan merah terbuka di meja, dan suara hujan di atap seng",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kau sudah mengenal pencarian tak terbatas $\\mu x \\; f(x, \\vec z)$. Ia memeriksa $f(0, \\vec z)$, $f(1, \\vec z)$, dan seterusnya. Kapan pencarian itu tidak pernah selesai?",
+        "choices": [
+          {
+            "label": "Bila tak ada $x$ dengan $f(x, \\vec z) = 0$, atau bila salah satu $f(x', \\vec z)$ yang diperiksa sebelum nol pertama tak terdefinisi.",
+            "nextId": "t2",
+            "insight": "Tepat. Ada dua cara gagal: yang dicari tidak ada, atau salah satu pemeriksaan di tengah jalan macet. Dalam kedua kasus $\\mu x \\; f(x, \\vec z)$ tak terdefinisi."
+          },
+          {
+            "label": "Tidak pernah; pencarian selalu menemukan sesuatu bila kita cukup sabar.",
+            "nextId": "t2",
+            "insight": "Sayangnya tidak. Untuk $f(x, z) = |(x + x) - z|$ dan $z = 9$, tak ada $x$ yang memberi nol. Sesabar apa pun, pencariannya tak pernah berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Fungsi rekursif parsial boleh memakai pencarian itu pada fungsi apa pun. Fungsi rekursif adalah yang total di antara mereka. Bila kita ingin fungsi total, adakah cara lain selain menyaringnya di akhir?",
+        "choices": [
+          {
+            "label": "Ada: batasi pencarian sejak awal, hanya pada fungsi yang pencariannya pasti berhasil.",
+            "nextId": "t3",
+            "insight": "Itulah jalan lain yang ditawarkan naskah. Untuk membuatnya tepat, kita perlu menyebut dengan jelas fungsi mana yang pencariannya pasti berhasil."
+          },
+          {
+            "label": "Tidak ada; pencarian tak terbatas selalu membawa fungsi parsial.",
+            "nextId": "t3",
+            "insight": "Pencarian bisa membawa fungsi parsial, tetapi tidak harus. Bila kita hanya mencari yang pasti ada, seperti kelipatan tujuh pertama yang tidak kurang dari $x$, hasilnya total."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Fungsi seperti itu oleh naskah disebut reguler. Coba rumuskan: kapan fungsi total $f(x, \\vec z)$ reguler?",
+        "choices": [
+          {
+            "label": "Bila untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$.",
+            "nextId": "t4",
+            "insight": "Benar, persis seperti naskah. Ditambah syarat bahwa $f$ total, ini menjamin $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$."
+          },
+          {
+            "label": "Bila ada $x$ sehingga $f(x, \\vec z) = 0$ untuk setiap $\\vec z$.",
+            "nextId": "t4",
+            "insight": "Itu syarat yang jauh lebih kuat: satu $x$ untuk semua $\\vec z$. Definisinya cukup meminta, untuk setiap $\\vec z$, sebuah $x$ yang boleh berbeda-beda."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Lihat kartu kancing di meja itu, tujuh kancing sekartu. Misalkan $f(y, x) = 0$ tepat bila $x \\le y$ dan $7 \\mid y$. Apakah $f$ reguler?",
+        "choices": [
+          {
+            "label": "Ya. Untuk setiap $x$, $y = 7x$ memenuhi $x \\le 7x$ dan $7 \\mid 7x$.",
+            "nextId": "t5",
+            "insight": "Tepat. Saksi $y = 7x$ bekerja untuk setiap $x$. Dan karena $f$ rekursif primitif, ia total. Untuk $x = 10$, pencariannya berhenti di $14$."
+          },
+          {
+            "label": "Tidak, karena untuk $x = 0$ tidak ada kartu yang dibutuhkan.",
+            "nextId": "t5",
+            "insight": "Untuk $x = 0$, $y = 0$ memenuhi syarat: $0 \\le 0$ dan $7 \\mid 0$. Jadi pencariannya berhenti di $0$. Setiap $x$ punya saksi, misalnya $7x$, maka $f$ reguler."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang $g(x, z) = |(x + x) - z|$. Pencariannya berhasil untuk setiap $z$ genap. Apakah $g$ reguler?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk $z$ ganjil, misalnya $9$, tak ada $x$ dengan $x + x = 9$.",
+            "nextId": "t6",
+            "insight": "Benar. Satu masukan tanpa jawaban sudah menggugurkan keregularan. Berhasil di semua bilangan genap tidak cukup."
+          },
+          {
+            "label": "Ya, karena untuk tak hingga banyak masukan pencariannya berhasil.",
+            "nextId": "t6",
+            "insight": "Tak hingga banyak tidak sama dengan semua. Keregularan menuntut setiap $z$; untuk $z = 9$, $g(x, 9) \\neq 0$ untuk setiap $x$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana naskah mendefinisikan fungsi rekursif umum?",
+        "choices": [
+          {
+            "label": "Himpunan terkecil yang memuat nol, penerus, dan proyeksi, tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang dikenakan pada fungsi reguler.",
+            "nextId": "t7",
+            "insight": "Tepat. Hanya satu perbedaan dengan fungsi rekursif parsial: pintu pencarian dijaga syarat reguler."
+          },
+          {
+            "label": "Semua fungsi rekursif parsial, karena kata umum berarti yang paling luas.",
+            "nextId": "t7",
+            "insight": "Nama itu menyesatkan. Fungsi rekursif umum dibangun seperti fungsi rekursif parsial, tetapi $\\mu$ hanya boleh dikenakan pada fungsi reguler. Hasilnya selalu total."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata: jelas setiap fungsi rekursif umum total. Mengapa jelas?",
+        "choices": [
+          {
+            "label": "Dengan induksi pada cara fungsi dibangun: bahan pangkalnya total, komposisi dan rekursi primitif menjaga ketotalan, dan pencarian pada fungsi reguler selalu berhasil.",
+            "nextId": "t8",
+            "insight": "Benar. Langkah pencarian adalah intinya: bila $f$ total dan reguler, untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$, dan yang terkecil di antaranya ada."
+          },
+          {
+            "label": "Karena setiap fungsi yang punya nama pasti total.",
+            "nextId": "t8",
+            "insight": "Bukan karena namanya. Alasannya induksi: setiap cara membangun fungsi rekursif umum membawa fungsi total ke fungsi total, termasuk $\\mu$, karena hanya dikenakan pada fungsi reguler."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apa beda definisi ini dengan definisi fungsi rekursif, bila keduanya sama-sama menghasilkan fungsi total?",
+        "choices": [
+          {
+            "label": "Fungsi rekursif boleh dibangun lewat fungsi parsial di tengah jalan, asal hasil akhirnya total. Fungsi rekursif umum menuntut setiap tahapnya total.",
+            "nextId": "t9",
+            "insight": "Persis seperti naskah. Buku Biru memeriksa hasil akhir; Buku Merah memeriksa setiap langkah."
+          },
+          {
+            "label": "Tidak ada bedanya sama sekali, hanya namanya.",
+            "nextId": "t9",
+            "insight": "Definisinya berbeda: yang satu mengizinkan jalan memutar lewat fungsi parsial, yang lain tidak. Apakah himpunan hasilnya berbeda, itu pertanyaan lain."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Ambil $h(z) \\simeq \\mu x \\; |(x + x) - z|$ dan $q(z) \\simeq h(z + z)$. Apakah $q$ fungsi rekursif? Apakah jalan ini sah untuk fungsi rekursif umum?",
+        "choices": [
+          {
+            "label": "$q$ rekursif, karena $q(z) = z$ selalu terdefinisi. Jalannya tidak sah untuk fungsi rekursif umum, tetapi $q = P^1_0$ rekursif umum lewat jalan lain.",
+            "nextId": "t10",
+            "insight": "Tepat. Yang dibatasi Buku Merah adalah jalan, bukan tujuan. Fungsi yang sama dicapai lewat jalan lurus."
+          },
+          {
+            "label": "$q$ tidak rekursif, karena dibangun dari $h$ yang parsial.",
+            "nextId": "t10",
+            "insight": "Definisi fungsi rekursif hanya menuntut hasil akhirnya total. Karena $z + z$ selalu genap, $h(z + z) = z$ selalu terdefinisi, jadi $q$ total dan rekursif."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Seorang kurir mengusulkan $m(z) \\simeq \\mathrm{mult}(\\mathrm{zero}(z), h(z))$, karena nol kali apa pun nol. Berapakah $m(9)$?",
+        "choices": [
+          {
+            "label": "Tak terdefinisi, karena komposisi hanya terdefinisi bila semua argumennya terdefinisi, dan $h(9) \\uparrow$.",
+            "nextId": "t11",
+            "insight": "Benar. Komposisi menunggu semua argumennya dihitung. Satu argumen macet, seluruhnya macet."
+          },
+          {
+            "label": "Nol, karena $0 \\cdot \\text{apa pun} = 0$.",
+            "nextId": "t11",
+            "insight": "Dalam aljabar biasa ya, tetapi untuk fungsi parsial berlaku kesepakatan: $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi. Karena $h(9) \\uparrow$, $m(9) \\uparrow$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah menyebut kata umum sebagai peninggalan sejarah yang salah kaprah. Mengapa salah kaprah?",
+        "choices": [
+          {
+            "label": "Karena sekilas definisinya justru kurang umum daripada definisi fungsi rekursif: ia melarang jalan lewat fungsi parsial.",
+            "nextId": "t12",
+            "insight": "Benar. Nama itu lahir ketika pembandingnya fungsi rekursif primitif. Dibandingkan definisi fungsi rekursif, ia terdengar janggal."
+          },
+          {
+            "label": "Karena fungsi rekursif umum sebenarnya tidak total.",
+            "nextId": "t12",
+            "insight": "Setiap fungsi rekursif umum total. Salah kaprahnya ada pada kata umum, sebab definisinya sekilas lebih sempit, bukan lebih luas."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir: apakah kehati-hatian itu membuat himpunan fungsi rekursif umum lebih kecil daripada himpunan fungsi rekursif? Renungkan nota-nota di laci penjahit tua itu.",
+        "choices": [
+          {
+            "label": "Tidak. Kedua himpunan sama. Arah sulitnya memakai teorema bentuk normal: bila $f$ total, pencarian catatan perhitungannya reguler.",
+            "nextId": "t13",
+            "insight": "Itulah kabar baik naskah: perbedaannya semu. Naskah menyatakannya tanpa bukti; gagasan buktinya, $f(x) = U(\\mu s \\; T(e, x, s))$ dengan pencarian yang reguler, adalah pengayaan yang dibuktikan lengkap di bab Teori Komputabilitas."
+          },
+          {
+            "label": "Ya, karena Buku Merah melarang lebih banyak jalan.",
+            "nextId": "t13",
+            "insight": "Melarang jalan tidak berarti kehilangan tujuan. Setiap fungsi rekursif bisa ditulis $U(\\mu s \\; T(e, x, s))$, dan bila ia total, pencarian itu reguler. Jadi kedua himpunan sama."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Maka kita belajar dua hal malam ini, sahabatku. Pertama, pencarian tanpa batas bisa dijinakkan: cukup mencari yang pasti ada, untuk setiap masukan, dan setiap fungsi yang dibangun dengan cara itu selalu bernilai. Kedua, kehati-hatian itu tidak mengurangi apa pun: fungsi rekursif umum dan fungsi rekursif adalah himpunan yang sama, walau namanya, seperti nama pasar di luar sana, tertinggal dari maknanya. Yang tersisa adalah membuka laci nota itu sendiri, dan itu tugas bab berikutnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rani · Bengkel Rekursif",
+    "authorHandle": "@rani_siukur",
+    "authorBio": "Cucu penjahit jas di Pasar Baru. Lulusan mekatronika. Merakit robot penjahit dari lemari kain bekas di loteng. Sedang belajar mencari hanya yang pasti ketemu.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam robot penjahitku menyisir gulungan kain sampai jam 2 pagi karena kusuruh membelah 9 jengkal jadi dua potong sama panjang. Engkongku yang cabut kabelnya. Dari situ aku belajar satu bab penting: FUNGSI REKURSIF UMUM. Utas:",
+        "likes": "1,2 rb",
+        "reposts": "311"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: pencarian tak terbatas μx f(x, z) memeriksa x = 0, 1, 2, ... sampai f bernilai 0. Kalau nolnya nggak pernah muncul, pencariannya nggak pernah berhenti. 9 jengkal dibelah sama panjang? x + x = 9 nggak punya jawaban. Robotku nggak salah, resepku yang salah.",
+        "formula": "\\mu x \\; |(x + x) - 9| \\;\\uparrow",
+        "likes": "842",
+        "reposts": "156",
+        "reply": {
+          "handle": "@engkong_liem",
+          "displayName": "Engkong Liem (akun dibikinin cucu)",
+          "time": "4 jam lalu",
+          "text": "Betis Engkong pegal naik tangga jam dua pagi. Tolong lain kali resepnya dicek dulu."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Bu Kamla (toko kain seberang, panutan) bikin aturan: robot cuma boleh mencari kalau (a) tiap pemeriksaan pasti selesai, dan (b) untuk SETIAP pesanan, yang dicari PASTI ADA. Di buku: fungsi total f disebut REGULER kalau untuk setiap z ada x dengan f(x, z) = 0.",
+        "formula": "f \\text{ reguler} \\iff f \\text{ total dan } \\forall \\vec z \\, \\exists x \\; (f(x, \\vec z) = 0)",
+        "likes": "731",
+        "reposts": "189"
+      },
+      {
+        "index": 4,
+        "text": "3/ Contoh yang lolos: kancing dijual per kartu isi 7. Cari y terkecil yang ≥ x dan habis dibagi 7. Pasti ketemu, soalnya 7x selalu memenuhi. x = 10 → 14 (dua kartu). x = 0 → 0 (nggak beli apa-apa, kata kurir langganan kami robotnya pinter).",
+        "formula": "\\mu y \\; (x \\le y \\land 7 \\mid y), \\qquad 7x \\text{ saksi}",
+        "likes": "655",
+        "reposts": "121",
+        "reply": {
+          "handle": "@kamla_kain_pasbar",
+          "displayName": "Kamla Melwani",
+          "time": "4 jam lalu",
+          "text": "Untuk setiap pesanan, Ran. Bukan untuk pesanan hari ini saja. Garis bawahi."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ FUNGSI REKURSIF UMUM = mulai dari nol, penerus, proyeksi; boleh komposisi, rekursi primitif, dan pencarian, TAPI pencariannya cuma boleh pada fungsi reguler. Akibatnya semua fungsi rekursif umum total: nggak ada yang macet. Buktinya induksi pada cara fungsinya dirakit.",
+        "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i \\;+\\; \\circ, \\; \\text{rek. primitif}, \\; \\mu_{\\text{reguler}}",
+        "likes": "590",
+        "reposts": "134"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bedanya sama FUNGSI REKURSIF (rekursif parsial yang total): di sana kamu boleh lewat fungsi yang kadang macet di tengah jalan, asal hasil akhirnya total. Contoh: gandakan dulu, baru belah dua. Pasti selesai (z + z selalu genap), tapi lewat fungsi yang bisa macet. Di Buku Merah, nggak boleh. Tapi ya hasilnya kan z sendiri, jadi pakai proyeksi aja.",
+        "formula": "q(z) \\simeq h(z + z) = z = P^1_0(z)",
+        "likes": "512",
+        "reposts": "98",
+        "reply": {
+          "handle": "@jali_kurir",
+          "displayName": "Bang Jali",
+          "time": "3 jam lalu",
+          "text": "Saya masih bilang dikali nol harusnya beres. Tapi robotnya nggak setuju, ya udah.",
+          "nestedReply": {
+            "handle": "@rani_siukur",
+            "displayName": "Rani · Bengkel Rekursif",
+            "time": "3 jam lalu",
+            "text": "Komposisi nunggu semua argumennya, Bang. 0 × (macet) = macet. Kayak nunggu tanda tangan bos buat surat yang mau dibuang"
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Plot twist: kata UMUM di sini salah kaprah, peninggalan sejarah. Sekilas definisinya malah LEBIH SEMPIT. Tapi untungnya bedanya cuma semu: himpunan fungsi rekursif umum = himpunan fungsi rekursif. Persis kayak Pasar Baru: berdiri sejak 1820, tetap namanya Baru.",
+        "formula": "\\text{rekursif umum} = \\text{rekursif}",
+        "likes": "1,0 rb",
+        "reposts": "276"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa sama? Bukunya nggak ngebuktiin di bagian ini. Gagasannya (pengayaan): setiap perhitungan yang selesai punya \"nota\" lengkap s, dan memeriksa nota itu nggak butuh pencarian bebas. Kalau fungsinya total, nyari notanya pasti ketemu = pencarian reguler. Laci nota Engkong sejak 1971 akhirnya berguna. Selesai. Sekarang aku mau makan bakmi.",
+        "formula": "f(x) \\simeq U(\\mu s \\; T(e, x, s))",
+        "likes": "934",
+        "reposts": "241"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari loteng sebuah toko jahit di Pasar Baru.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pencarian yang tak tahu apakah yang dicarinya ada, tak tahu pula kapan ia pulang.",
+        "resonance": "$\\mu x \\; f(x, \\vec z)$ tak terdefinisi bila tak ada $x$ dengan $f(x, \\vec z) = 0$."
+      },
+      {
+        "number": "02",
+        "text": "Jangan suruh mencari yang belum tentu ada.",
+        "resonance": "Fungsi rekursif umum hanya mengizinkan $\\mu$ pada fungsi reguler: untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$."
+      },
+      {
+        "number": "03",
+        "text": "Setiap peminta boleh mendapat jawaban yang berbeda, asal tak ada yang pulang dengan tangan hampa.",
+        "resonance": "Keregularan: $\\forall \\vec z \\; \\exists x$, bukan $\\exists x \\; \\forall \\vec z$."
+      },
+      {
+        "number": "04",
+        "text": "Berhasil di banyak tempat belum berarti berhasil di setiap tempat.",
+        "resonance": "$|(x + x) - z|$ berhasil untuk semua $z$ genap, tetapi gagal di $z = 9$; maka ia tidak reguler."
+      },
+      {
+        "number": "05",
+        "text": "Batu yang utuh, susunan yang utuh, pintu yang berujung: rumahnya tak pernah membuat orang tersesat.",
+        "resonance": "Setiap fungsi rekursif umum total, dengan induksi pada cara fungsi itu dibangun."
+      },
+      {
+        "number": "06",
+        "text": "Nol kali macet tetaplah macet.",
+        "resonance": "Komposisi fungsi parsial terdefinisi hanya bila semua argumennya terdefinisi: $\\mathrm{mult}(\\mathrm{zero}(9), h(9)) \\uparrow$."
+      },
+      {
+        "number": "07",
+        "text": "Yang dilarang adalah jalan, bukan tujuan.",
+        "resonance": "$q(z) \\simeq h(z + z)$ tak sah sebagai jalan rekursif umum, tetapi $q = P^1_0$ tetap rekursif umum."
+      },
+      {
+        "number": "08",
+        "text": "Sebuah nama bisa lebih tua daripada maknanya, dan tetap dipakai.",
+        "resonance": "Kata umum adalah peninggalan sejarah: himpunan fungsi rekursif umum sama dengan himpunan fungsi rekursif."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Laci Nota Sejak Tujuh Puluh Satu",
+    "subtitle": "Catatan batin seorang penjahit tua di Pasar Baru pada malam hujan, dari derit lengan meteran di loteng sampai cucunya yang berseru pelan di depan laci nota",
+    "paragraphs": [
+      "Krek, krek, krek, bunyi itu lagi dari loteng, jam berapa ini, dua, tangan meraba sarung di kursi, lutut kiri bunyi duluan sebelum kaki, tangga ini sudah berapa tahun, sejak toko dibeli tujuh puluh satu, krek, krek, robotnya Rani, Si Ukur, si lengan kuningan, kok belum tidur, kainnya, ya ampun kainnya terurai sampai tangga, sembilan jengkal dibelah dua, dibelah dua katanya, sembilan, mana bisa, guru dulu bilang ganjil jangan dibelah, potong satu lebih panjang, kasih tahu pelanggan, robot ini nggak tahu, robot ini cuma tahu cari, cari, cari, satu, dua, tiga, ratusan, sabar sekali, sabar yang bikin merinding, cabut, cabut kabelnya, sudah, diam, kain tergeletak seperti jalan ke mana-mana dan ke tidak mana-mana.",
+      "Kamla datang pagi bawa teh susu jahe, Kamla dari dulu begitu, kakeknya kenal kakekku, kain dari tokonya, kapur dari tokoku, jangan suruh cari yang belum tentu ada, katanya, betul, betul, Kam, aku juga nggak pernah janji jas kalau kainnya belum ada, Aturan Umum, buku guru, di lemari, sampulnya kain, judulnya hampir hilang, umum, umum dibanding apa, dibanding kemeja dan celana, dulu cuma itu, sekarang anak-anak punya buku biru, buku merah, buku nota, umum jadi kelihatan sempit, kayak pasar ini, baru, baru dari zaman sado, baru dari zaman Engkong masih bocah lari-lari di gapura, baru sampai sekarang, nama nggak ikut tua, orangnya yang tua.",
+      "Malam lagi, hujan lagi, aku nggak bisa tidur, Rani di bawah, di depan lemari laci, senter ponsel, tangannya bongkar nota, nota tujuh puluh tiga, jas Pak Haji Somad, nota delapan puluh delapan, kebaya pengantin anak Kamla, semua ada, setiap jahitan yang jadi ada notanya, aku yang nulis, aku yang simpan, orang bilang buang, aku bilang jangan, dan sekarang dia berseru pelan, pelan sekali, nota pesanan yang pasti jadi, pasti ada, kalau pasti ada pasti ketemu, buku merah, katanya, buku merah, aku nggak ngerti setengahnya, tapi aku ngerti nota itu ada gunanya, lima puluh tahun menyimpan, ternyata buat malam ini, tidur, tidur, besok bakmi, besok jas Pak Lurah, besok gulungan baru dari Kamla, yang pasti ada."
+    ]
+  },
+  "song": {
+    "title": "Cari yang Pasti Ada",
+    "artist": "Orkes Gambang Kromong Gapura Lama",
+    "album": "Almanak Fungsi Rekursif · Lagu Kedelapan Belas",
+    "tempo": "96 BPM · Irama gambang kromong",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/fungsi-rekursif-umum/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B83B2A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gulungan terurai dari loteng ke pintu,",
+          "Robot menyisir jengkal satu-satu,",
+          "Sembilan dibelah, mana mungkin sama,",
+          "Sampai subuh tiba, tak juga bersua."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cari yang pasti ada, Bang, cari yang pasti ada,",
+          "Untuk setiap pesanan, jawabannya tersedia,",
+          "Jangan menyisir kain yang tak punya tanda,",
+          "Pulang bawa jawaban, sebelum malam tiba."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kancing tujuh sekartu di etalase kaca,",
+          "Butuh sepuluh, ambil dua saja,",
+          "Tujuh kali butuh pasti lebih dari cukup,",
+          "Robot pun berhenti, gulungan pun tertutup."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku biru membolehkan jalan berliku,",
+          "Asal di ujungnya pakaian selalu jadi,",
+          "Buku merah menjaga setiap langkahmu,",
+          "Tak ada lorong buntu yang boleh dilalui."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Namanya umum, isinya hati-hati,",
+          "Kayak Pasar Baru, dua abad berdiri,",
+          "Nota di laci, pasti ada, pasti ketemu,",
+          "Dua buku menjahit kain yang satu."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Cari yang pasti ada, Bang, cari yang pasti ada,", "Biru dan merah, ujungnya sama."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai gambang kromong, musik Betawi yang lahir dari pertemuan Betawi dan Tionghoa peranakan, sama seperti Pasar Baru yang dihidupi banyak kaum. Gambang kayu memainkan pola menurun-naik yang terus berulang, seperti lengan meteran yang menyisir jengkal demi jengkal. Kromong, deretan gong kecil, hanya berbunyi di akhir setiap frasa, seperti tanda bahwa yang dicari sudah ketemu. Tehyan dan kongahyan, dua alat gesek berbatok kelapa, bersahutan pada Bait 3: yang satu berliku, yang lain lurus, lalu bertemu di nada yang sama di akhir bait. Pada Bait 1, gambang terus bermain tanpa kromong sampai suling memotongnya, seperti kabel yang dicabut. Bridge melambat dan kecrek berhenti, lalu Outro kembali ke reff dengan semua alat berbunyi bersama dan ditutup satu pukulan kromong."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Gulungan di Pasar Baru",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan melewati gapura tua di Pasar Baru, naik ke loteng sebuah toko jahit, lalu merasakan bagaimana pencarian yang tanpa batas bisa dijinakkan: hanya mencari yang pasti ada.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Di Bawah Gapura",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bawah gapura Pasar Baru menjelang senja. Di depanmu jalan panjang yang dipenuhi toko kain, toko sepatu, dan penjahit. Bau kain baru bercampur bau kuah bakmi dari sebuah gang. Gapura ini sudah dua abad, tetapi pasarnya tetap disebut baru. Tariklah napas, dan biarkan nama lama itu terasa akrab.",
+        "sensoryCue": "Rasakan udara lembap sesudah hujan dan dengarkan klakson motor yang jauh di belakangmu.",
+        "image": "/images/fungsi-rekursif-umum/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: adakah cara lain mendapatkan fungsi yang selalu bernilai, dan mengapa cara itu disebut umum?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Gulungan yang Terurai",
+        "durationSeconds": 35,
+        "prompt": "Naiklah ke loteng sebuah toko jahit. Di sana sebuah robot berlengan kuningan menyisir gulungan kain, jengkal demi jengkal. Satu, dua, tiga. Bayangkan gulungan itu tidak punya ujung, terus terurai melewati jendela. Bila yang dicari tidak ada, robot itu tidak akan pernah berhenti. Rasakan sejenak kesabaran yang tak berujung itu, lalu lepaskan.",
+        "sensoryCue": "Dengarkan derit pelan lengan meteran dan desir kain yang diseret di lantai kayu.",
+        "image": "/images/fungsi-rekursif-umum/section-gulungan.webp",
+        "conceptAnchor": "Pencarian tak terbatas $\\mu x \\; f(x, \\vec z)$ tak terdefinisi bila tak ada $x$ dengan $f(x, \\vec z) = 0$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kartu Kancing di Meja Kaca",
+        "durationSeconds": 35,
+        "prompt": "Sekarang turunlah ke toko kain di seberang gang. Di meja kaca, kartu-kartu kancing berjajar, tujuh kancing sekartu. Butuh berapa pun, selalu ada jumlah kartu yang cukup. Bayangkan robot itu mengambil kartu satu per satu dan berhenti dengan tenang, karena ia tahu jawabannya pasti ada.",
+        "sensoryCue": "Rasakan dinginnya kaca etalase dan bunyi kecil kancing yang beradu di kartu.",
+        "image": "/images/fungsi-rekursif-umum/section-kancing.webp",
+        "conceptAnchor": "Fungsi reguler: untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$, misalnya kelipatan tujuh dengan saksi $7x$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Buku di Meja Potong",
+        "durationSeconds": 40,
+        "prompt": "Kembalilah ke meja potong kayu. Dua buku terbuka berdampingan, bersampul biru dan merah. Buku biru membolehkan jalan berliku, asal ujungnya selalu sampai. Buku merah hanya membuka jalan yang setiap langkahnya pasti selesai. Bayangkan dua jalan itu ditarik dari dua buku, berliku dan lurus, lalu bertemu di satu titik di ujung meja.",
+        "sensoryCue": "Rasakan permukaan meja yang halus dan aus oleh kapur jahit puluhan tahun.",
+        "image": "/images/fungsi-rekursif-umum/section-dua-buku.webp",
+        "conceptAnchor": "Fungsi rekursif boleh dibangun lewat fungsi parsial; fungsi rekursif umum menuntut setiap tahap total. Himpunan keduanya sama."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Laci Nota di Malam Hari",
+        "durationSeconds": 40,
+        "prompt": "Terakhir, berdirilah di depan lemari tua penuh laci. Di setiap laci tersimpan nota pesanan yang pernah jadi. Setiap pesanan yang pasti jadi punya nota yang pasti ada. Bayangkan tanganmu membuka laci satu per satu, tanpa cemas, karena kau tahu yang dicari menunggu di suatu tempat. Tarik napas panjang, hembuskan pelan, dan biarkan kepastian itu menetap.",
+        "sensoryCue": "Hirup bau kertas tua dan kapur, dan dengarkan hujan yang mulai reda di atap seng.",
+        "image": "/images/fungsi-rekursif-umum/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Pengayaan: bila $f$ total, $f(x) = U(\\mu s \\; T(e, x, s))$ dengan pencarian yang reguler, sehingga setiap fungsi rekursif adalah fungsi rekursif umum."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang fungsi rekursif umum: apa itu fungsi reguler dan bagaimana memeriksanya, definisi fungsi rekursif umum dan mengapa semuanya total, bedanya dengan fungsi rekursif, jebakan-jebakan seperti urutan kuantor dan komposisi fungsi parsial, asal-usul nama “umum”, dan mengapa kedua definisi menghasilkan himpunan yang sama.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu fungsi reguler?",
+        "answer": "Fungsi total $f(x, \\vec z)$ disebut reguler bila untuk setiap barisan bilangan asli $\\vec z$ ada $x$ sehingga $f(x, \\vec z) = 0$. Artinya, pencarian tak terbatas $\\mu x \\; f(x, \\vec z)$ selalu menemukan jawaban, untuk masukan $\\vec z$ apa pun.",
+        "formula": "f \\text{ reguler} \\iff f \\text{ total dan } \\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu fungsi rekursif umum?",
+        "answer": "Himpunan fungsi rekursif umum adalah himpunan terkecil fungsi dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang dikenakan pada fungsi reguler.",
+        "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i; \\;\\; \\circ; \\;\\; \\text{rekursi primitif}; \\;\\; \\mu \\text{ pada fungsi reguler}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan fungsi rekursif parsial?",
+        "answer": "Bahan dan dua cara merakit pertamanya sama. Bedanya di pencarian tak terbatas: fungsi rekursif parsial boleh memakainya pada fungsi apa pun, sehingga hasilnya bisa tak terdefinisi di sebagian masukan; fungsi rekursif umum hanya boleh memakainya pada fungsi reguler, sehingga hasilnya selalu total."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah setiap fungsi rekursif umum total?",
+        "answer": "Ya. Naskah menyebutnya jelas. Buktinya induksi pada cara fungsi dibangun: nol, penerus, dan proyeksi total; komposisi dan rekursi primitif dari fungsi total menghasilkan fungsi total; dan bila $f$ reguler, untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$, semua nilai $f$ terdefinisi, sehingga $x$ terkecil seperti itu ada dan $\\mu x \\; f(x, \\vec z)$ terdefinisi."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mu x \\; f(x, \\vec z)$?",
+        "answer": "Bilangan $x$ terkecil sehingga $f(0, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada; tak terdefinisi bila tidak ada. Huruf $\\mu$ dibaca mu. Untuk relasi, $\\mu x \\; R(x, \\vec z)$ berarti $\\mu x \\; (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$, yaitu $x$ terkecil yang membuat $R(x, \\vec z)$ berlaku.",
+        "formula": "\\mu x \\; R(x, \\vec z) = \\mu x \\; (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $f(x) \\downarrow$, $f(x) \\uparrow$, dan $f(x) \\simeq g(x)$?",
+        "answer": "$f(x) \\downarrow$: $f$ terdefinisi di $x$. $f(x) \\uparrow$: $f$ tidak terdefinisi di $x$. $f(x) \\simeq g(x)$: keduanya tak terdefinisi, atau keduanya terdefinisi dan sama. Untuk fungsi total, $\\simeq$ sama dengan $=$, jadi di dunia fungsi rekursif umum kita bisa memakai $=$ saja.",
+        "formula": "f(x) \\simeq g(x) \\iff (f(x)\\uparrow \\land g(x)\\uparrow) \\lor (f(x)\\downarrow \\land g(x)\\downarrow \\land f(x) = g(x))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana cara membuktikan bahwa sebuah fungsi reguler?",
+        "answer": "Pastikan dulu fungsinya total, misalnya karena ia rekursif primitif. Lalu untuk sembarang $\\vec z$, tunjukkan sebuah saksi $x$ dengan $f(x, \\vec z) = 0$, sering berupa ungkapan dalam $\\vec z$. Untuk $f(y, x) = 0 \\iff x \\le y \\land 7 \\mid y$, saksinya $y = 7x$. Saksinya tidak harus yang terkecil; pencarian sendiri yang akan menemukan yang terkecil.",
+        "formula": "f(7x, x) = 0 \\text{ untuk setiap } x"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana cara membuktikan bahwa sebuah fungsi tidak reguler?",
+        "answer": "Cukup temukan satu $\\vec z$ yang membuat $f(x, \\vec z) \\ne 0$ untuk setiap $x$, atau tunjukkan bahwa $f$ tidak total. Untuk $g(x, z) = |(x + x) - z|$, ambil $z = 9$: $x + x$ selalu genap, jadi tak pernah sama dengan $9$.",
+        "formula": "g(x, 9) = |2x - 9| \\ge 1 \\text{ untuk setiap } x"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Kalau pencarian berhasil untuk tak hingga banyak masukan, apakah fungsinya reguler?",
+        "answer": "Belum tentu. Keregularan menuntut setiap masukan. $g(x, z) = |(x + x) - z|$ berhasil untuk setiap $z$ genap, yang jumlahnya tak hingga, tetapi gagal untuk setiap $z$ ganjil. Maka $g$ tidak reguler."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah reguler berarti ada satu $x$ yang membuat $f(x, \\vec z) = 0$ untuk semua $\\vec z$?",
+        "answer": "Tidak. Urutannya “untuk setiap $\\vec z$ ada $x$”: $x$ boleh berbeda untuk setiap $\\vec z$. Pada contoh kancing, pesanan $10$ dijawab $14$ dan pesanan $30$ dijawab $35$. Syarat “ada satu $x$ untuk semua $\\vec z$” jauh lebih kuat dan tidak dituntut.",
+        "formula": "\\forall \\vec z \\; \\exists x \\qquad \\text{bukan} \\qquad \\exists x \\; \\forall \\vec z"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah fungsi parsial bisa reguler?",
+        "answer": "Tidak, menurut definisi. Naskah mendefinisikan keregularan hanya untuk fungsi total. Ini penting: bila $f$ boleh parsial, pencarian bisa macet di sebuah $f(x', \\vec z)$ yang tak terdefinisi sebelum mencapai nol, meskipun nol itu ada."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bisakah fungsi yang kadang macet diselamatkan dengan mengalikannya dengan nol?",
+        "answer": "Tidak. Menurut kesepakatan komposisi fungsi parsial, $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi. Maka $\\mathrm{mult}(\\mathrm{zero}(z), h(z))$ tak terdefinisi setiap kali $h(z)$ tak terdefinisi. Secara komputasi: semua argumen harus dihitung dulu sebelum dikalikan.",
+        "formula": "\\mathrm{mult}(\\mathrm{zero}(9), h(9)) \\uparrow"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa padanan Buku Biru dan Buku Merah dalam cerita?",
+        "answer": "Buku Biru adalah definisi fungsi rekursif parsial: menyisir boleh di mana saja. Resep berbintangnya, yang selalu jadi untuk pesanan apa pun, adalah fungsi rekursif. Buku Merah adalah definisi fungsi rekursif umum: menyisir hanya boleh bila yang dicari pasti ada untuk setiap pesanan, yaitu bila fungsinya reguler."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa cerita ini berlatar Pasar Baru?",
+        "answer": "Karena Pasar Baru, yang berdiri sejak 1820 dan tetap disebut baru, adalah contoh nama yang menjadi peninggalan sejarah. Naskah menyebut kata “umum” dalam fungsi rekursif umum dengan cara yang sama: peninggalan sejarah yang salah kaprah, karena definisinya sekilas justru kurang umum."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah menyebut kata umum salah kaprah?",
+        "answer": "Karena dalam definisi fungsi rekursif kita boleh memakai fungsi rekursif parsial di sepanjang jalan, asal hasil akhirnya total, sedangkan definisi fungsi rekursif umum melarang itu. Sekilas, definisi yang disebut umum justru kurang umum. Catatan sejarah di luar naskah: nama itu berasal dari Gödel (1934), yang membandingkannya dengan fungsi rekursif primitif, bukan dengan fungsi rekursif parsial."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah himpunan fungsi rekursif umum lebih kecil daripada himpunan fungsi rekursif?",
+        "answer": "Tidak. Naskah menyatakan bahwa perbedaan definisinya hanya semu: himpunan fungsi rekursif umum dan himpunan fungsi rekursif adalah himpunan yang satu dan sama. Bukti tidak diberikan di bagian ini.",
+        "formula": "\\text{rekursif umum} = \\text{rekursif}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana gagasan bukti bahwa setiap fungsi rekursif adalah fungsi rekursif umum?",
+        "answer": "Pengayaan di luar naskah. Teorema bentuk normal Kleene memberi $T$ rekursif primitif dan $U$ rekursif primitif dengan $f(x) \\simeq U(\\mu s \\; T(e, x, s))$ untuk suatu $e$. Bila $f$ total, untuk setiap $x$ ada $s$ dengan $T(e, x, s)$, jadi $1 \\mathbin{\\dot{-}} \\chi_T(e, x, s)$, sebagai fungsi dari $s$ dan $x$, reguler. Pencarian di situ sah dalam definisi rekursif umum, dan $U$ diterapkan lewat komposisi.",
+        "formula": "f(x) = U\\big(\\mu s \\; (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))\\big)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi rekursif primitif juga rekursif umum?",
+        "answer": "Ya. Fungsi rekursif primitif dibangun dari nol, penerus, dan proyeksi lewat komposisi dan rekursi primitif saja, dan semua itu juga diizinkan dalam definisi fungsi rekursif umum. Sebaliknya tidak berlaku: bab ini sudah menunjukkan ada fungsi terhitung yang total tetapi tidak rekursif primitif, dan fungsi seperti itu, bila rekursif, adalah rekursif umum.",
+        "formula": "\\text{rekursif primitif} \\subsetneq \\text{rekursif umum}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bila sebuah pencarian reguler, apakah selalu bisa diganti minimisasi terbatas?",
+        "answer": "Hanya bila kita tahu batas atasnya lewat fungsi yang sudah ada. Pada contoh kancing, $7x$ adalah batas, jadi minimisasi terbatas cukup. Pengayaan di luar naskah: pencarian catatan perhitungan dalam teorema bentuk normal pasti berhasil bila fungsinya total, tetapi umumnya tak punya batas rekursif primitif; di situlah pencarian reguler menambah kekuatan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bisakah kita memeriksa secara mekanis apakah sebuah fungsi reguler?",
+        "answer": "Pengayaan di luar naskah: secara umum tidak. Keregularan menyangkut tak hingga banyak masukan, dan dalam teori komputabilitas diketahui bahwa tak ada prosedur mekanis yang memutuskannya untuk sembarang resep, sejalan dengan masalah penghentian. Karena itu keregularan harus dibuktikan secara matematis di setiap pencarian, dan naskah menyebut pembatasan ini konservatif."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi rekursif umum, bagian penutup bab Recursive Functions di Open Logic: pengertian fungsi reguler, definisi fungsi rekursif umum, pengamatan bahwa setiap fungsi rekursif umum total, perbandingan dengan definisi fungsi rekursif, catatan tentang kata “umum” yang salah kaprah, dan pernyataan bahwa kedua himpunan sama. Sebelumnya ada ingatan singkat dari topik Fungsi Rekursif Parsial. Sesudahnya ada catatan tambahan yang ditandai: bukti ketotalan, contoh reguler dan tak reguler, jalan memutar, jebakan komposisi, gagasan bukti kesamaan dua himpunan lewat teorema bentuk normal, catatan sejarah, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Fungsi Rekursif Parsial",
+        "body": "Dari topik Fungsi Rekursif Parsial: untuk fungsi parsial $f(x, \\vec z)$, $\\mu x \\; f(x, \\vec z)$ adalah $x$ terkecil sehingga $f(0, \\vec z), f(1, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada, dan tak terdefinisi bila tidak.\nHimpunan fungsi rekursif parsial adalah himpunan terkecil fungsi parsial dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nHimpunan fungsi rekursif adalah himpunan fungsi rekursif parsial yang total. Fungsi rekursif kadang disebut “rekursif total” untuk menegaskan bahwa ia terdefinisi di mana-mana.",
+        "formula": "\\text{rekursif} = \\{ f \\text{ rekursif parsial} : f \\text{ total} \\}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Fungsi Rekursif Umum",
+        "body": "Ada cara lain untuk memperoleh himpunan fungsi total. Katakanlah sebuah fungsi total $f(x, \\vec z)$ reguler bila untuk setiap barisan bilangan asli $\\vec z$ ada $x$ sehingga $f(x, \\vec z) = 0$. Dengan kata lain, fungsi-fungsi reguler tepat fungsi-fungsi yang padanya kita boleh menerapkan pencarian tak terbatas dan berakhir dengan fungsi total. Secara konservatif, kita bisa membatasi pencarian tak terbatas pada fungsi reguler:",
+        "formula": "f(x, \\vec z) \\text{ reguler} \\iff \\text{untuk setiap } \\vec z \\text{ ada } x \\text{ dengan } f(x, \\vec z) = 0"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Rekursif Umum",
+        "body": "Himpunan fungsi rekursif umum adalah himpunan terkecil fungsi dari bilangan asli ke bilangan asli (dengan berbagai banyak argumen) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas yang diterapkan pada fungsi reguler.",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i; \\quad \\text{komposisi}; \\quad \\text{rekursi primitif}; \\quad \\mu x \\; f(x, \\vec z) \\text{ untuk } f \\text{ reguler}"
+      },
+      {
+        "kind": "explain",
+        "title": "Perbandingan dengan Fungsi Rekursif",
+        "body": "Jelas bahwa setiap fungsi rekursif umum total. Perbedaan antara definisi fungsi rekursif umum dan definisi fungsi rekursif adalah bahwa pada definisi yang kedua kita boleh memakai fungsi rekursif parsial di sepanjang jalan; satu-satunya syarat adalah fungsi yang kita peroleh di akhir total. Jadi kata “umum”, sebuah peninggalan sejarah, adalah salah kaprah; di permukaan, definisi fungsi rekursif umum justru kurang umum daripada definisi fungsi rekursif. Tetapi untungnya perbedaan itu semu; meski definisinya berbeda, himpunan fungsi rekursif umum dan himpunan fungsi rekursif adalah himpunan yang satu dan sama.",
+        "formula": "\\{ f : f \\text{ rekursif umum} \\} = \\{ f : f \\text{ rekursif} \\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\vec z$ menyingkat deretan argumen $z_0, \\dots, z_{k-1}$; “barisan bilangan asli $\\vec z$” berarti pilihan nilai untuk semua argumen itu.\n$\\mu x$ dibaca “mu x”, x terkecil sehingga. Variabel $x$ di depannya adalah variabel yang disisir; $\\vec z$ tetap selama pencarian.\n$f(x) \\downarrow$ dibaca “$f$ terdefinisi di $x$”, $f(x) \\uparrow$ dibaca “$f$ tak terdefinisi di $x$”, dan $\\simeq$ berarti “sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama”.\n$\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ adalah fungsi nol, penerus, dan proyeksi ke argumen ke-$i$ dari $n$ argumen; $\\mathrm{mult}$ adalah perkalian; $x \\mathbin{\\dot{-}} y$ adalah pengurangan terpotong, yang bernilai $0$ bila $y \\ge x$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Bagian Syarat Reguler",
+        "body": "Syarat reguler punya dua bagian. Pertama, $f$ total: setiap nilai $f(x, \\vec z)$ terdefinisi, sehingga pencarian tak pernah macet di tengah jalan. Kedua, untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$: yang dicari selalu ada.\nBila hanya bagian kedua yang dipenuhi, pencarian bisa macet sebelum mencapai nol. Bila hanya bagian pertama yang dipenuhi, pencarian bisa menyisir selamanya. Dua bagian bersama-sama menjamin $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$.\nSebaliknya, bila $f$ total dan $\\mu x \\; f(x, \\vec z)$ terdefinisi untuk setiap $\\vec z$, maka nilai yang ditemukan adalah saksi $x$ untuk $\\vec z$, sehingga $f$ reguler. Inilah makna kalimat naskah: fungsi reguler tepat fungsi yang boleh dikenai pencarian tak terbatas dan berakhir dengan fungsi total."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Mengapa Setiap Fungsi Rekursif Umum Total",
+        "body": "Naskah menyebutnya jelas. Berikut rinciannya, dengan induksi pada cara fungsi dibangun; induksi ini sah karena himpunan fungsi rekursif umum adalah himpunan terkecil yang memuat fungsi pangkal dan tertutup terhadap ketiga operasi.\n1. Fungsi pangkal $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ terdefinisi di mana-mana.\n2. Bila $h, g_0, \\dots, g_k$ total, maka untuk setiap $\\vec x$ semua $g_i(\\vec x)$ terdefinisi dan $h$ terdefinisi pada nilai-nilainya, jadi komposisinya total.\n3. Bila $f$ dan $g$ total, dan $h(\\vec x, 0) = f(\\vec x)$, $h(\\vec x, y + 1) = g(\\vec x, y, h(\\vec x, y))$, maka dengan induksi pada $y$, $h(\\vec x, y)$ terdefinisi untuk setiap $y$.\n4. Bila $f$ reguler, ambil $\\vec z$. Ada $x$ dengan $f(x, \\vec z) = 0$. Karena himpunan bilangan seperti itu tak kosong, ia punya anggota terkecil $x_0$, dan karena $f$ total, $f(0, \\vec z), \\dots, f(x_0, \\vec z)$ terdefinisi. Maka $\\mu x \\; f(x, \\vec z) = x_0$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Kelipatan Tujuh Pertama",
+        "body": "Contoh di luar naskah. Misalkan $R(y, x) \\iff x \\le y \\land 7 \\mid y$. Relasi ini rekursif primitif. Definisikan $f(y, x) = 1 \\mathbin{\\dot{-}} \\chi_R(y, x)$; fungsi ini rekursif primitif, jadi total, dan bernilai $0$ tepat bila $R(y, x)$ berlaku.\nKeregularan: untuk setiap $x$, $y = 7x$ memenuhi $x \\le 7x$ dan $7 \\mid 7x$, jadi $f(7x, x) = 0$.\nJejak untuk $x = 10$: $f(0, 10) = \\dots = f(13, 10) = 1$ dan $f(14, 10) = 0$, jadi $\\mu y \\; f(y, 10) = 14$. Untuk $x = 0$: $f(0, 0) = 0$, jadi hasilnya $0$.\nMaka $k(x) = \\mu y \\; f(y, x)$, kelipatan tujuh terkecil yang tidak kurang dari $x$, adalah fungsi rekursif umum.",
+        "formula": "k(x) = \\mu y \\; (1 \\mathbin{\\dot{-}} \\chi_R(y, x)), \\qquad k(10) = 14, \\quad k(0) = 0"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Membelah Sama Panjang",
+        "body": "Contoh di luar naskah. Misalkan $g(x, z) = |(x + x) - z|$; fungsi ini rekursif primitif dan total, dan $g(x, z) = 0$ tepat bila $x + x = z$.\n$g$ tidak reguler: untuk $z = 9$, $x + x$ selalu genap, jadi $g(x, 9) \\ge 1$ untuk setiap $x$.\nPencarian $h(z) \\simeq \\mu x \\; g(x, z)$ sah dalam definisi fungsi rekursif parsial dan menghasilkan fungsi parsial: $h(z) = z/2$ untuk $z$ genap, dan $h(z) \\uparrow$ untuk $z$ ganjil. Dalam definisi fungsi rekursif umum, pencarian ini tidak diizinkan.",
+        "formula": "h(z) \\simeq \\mu x \\; |(x + x) - z|, \\qquad h(8) = 4, \\qquad h(9) \\uparrow"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Jalan Memutar Lewat Fungsi Parsial",
+        "body": "Contoh di luar naskah, untuk menggambarkan kalimat naskah tentang fungsi parsial “di sepanjang jalan”.\nDefinisikan $q(z) \\simeq h(z + z)$, dengan $h$ dari contoh sebelumnya. Karena $z + z$ genap, $q(z) = z$ untuk setiap $z$. Jadi $q$ rekursif parsial dan total, artinya rekursif, padahal pembangunannya melewati $h$ yang parsial.\nJalan ini tidak sah untuk fungsi rekursif umum. Tetapi $q = P^1_0$, dan proyeksi adalah fungsi pangkal; atau pakai pencarian reguler $\\mu x \\; |(x + x) - (z + z)|$, yang selalu berhasil di $x = z$. Fungsi yang sama, jalan yang lain.",
+        "formula": "q(z) \\simeq h(z + z) = z = P^1_0(z)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nol Kali Macet",
+        "body": "Kesepakatan dari topik Fungsi Rekursif Parsial: $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi jika dan hanya jika setiap $g_i$ terdefinisi di $\\vec x$ dan $h$ terdefinisi pada nilai-nilainya. Akibatnya $m(z) \\simeq \\mathrm{mult}(\\mathrm{zero}(z), h(z))$ tak terdefinisi di setiap $z$ ganjil, walau $0$ dikali bilangan apa pun adalah $0$. Dalam definisi fungsi rekursif, fungsi parsial di tengah jalan hanya aman bila ia tak pernah dipanggil pada masukan yang membuatnya tak terdefinisi.",
+        "formula": "m(9) \\simeq \\mathrm{mult}(0, h(9)) \\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Arah Mudah, Rekursif Umum Termasuk Rekursif",
+        "body": "Pengayaan di luar naskah. Dengan induksi pada cara fungsi dibangun, setiap fungsi rekursif umum adalah fungsi rekursif parsial: bahan pangkalnya sama, komposisi dan rekursi primitif sama, dan pencarian pada fungsi reguler adalah kasus khusus pencarian tak terbatas pada fungsi apa pun.\nKarena setiap fungsi rekursif umum juga total, ia adalah fungsi rekursif parsial yang total, yaitu fungsi rekursif.",
+        "formula": "\\text{rekursif umum} \\subseteq \\text{rekursif}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Arah Sulit, Rekursif Termasuk Rekursif Umum",
+        "body": "Pengayaan di luar naskah. Alatnya teorema bentuk normal Kleene (topik Bentuk Normal Fungsi Rekursif): ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga untuk setiap fungsi rekursif parsial $f$ ada $e$ dengan $f(x) \\simeq U(\\mu s \\; T(e, x, s))$ untuk setiap $x$.\nAndaikan $f$ rekursif, jadi total. Untuk setiap $x$, $f(x)$ terdefinisi, sehingga $\\mu s \\; T(e, x, s)$ terdefinisi: ada $s$ dengan $T(e, x, s)$. Maka fungsi $k(s, x) = 1 \\mathbin{\\dot{-}} \\chi_T(e, x, s)$, dengan $e$ tetap, reguler. Ia rekursif primitif, dan setiap fungsi rekursif primitif adalah fungsi rekursif umum.\nMaka $\\mu s \\; k(s, x)$ adalah fungsi rekursif umum, dan $f(x) = U(\\mu s \\; k(s, x))$ juga, lewat komposisi. Teorema di naskah dirumuskan untuk satu argumen; untuk banyak argumen, gagasannya sama dengan versi teorema untuk banyak argumen. Bukti teorema bentuk normal sendiri diberikan di bab Teori Komputabilitas.",
+        "formula": "f \\text{ total} \\implies f(x) = U\\big(\\mu s \\; (1 \\mathbin{\\dot{-}} \\chi_T(e, x, s))\\big) \\text{ dengan pencarian reguler}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Reguler dan Berbatas",
+        "body": "Pengayaan di luar naskah. Bila saksi keregularan bisa dibatasi oleh fungsi rekursif primitif, misalnya $7x$ pada contoh kancing, maka pencarian reguler bisa diganti minimisasi terbatas: $\\mu y \\; f(y, x) = (\\min y < 7x + 1)\\, R(y, x)$, dan hasilnya rekursif primitif. Pencarian reguler menambah kekuatan justru ketika jawaban pasti ada tetapi tak ada batas seperti itu, seperti pada pencarian catatan perhitungan di teorema bentuk normal. Karena ada fungsi rekursif yang tidak rekursif primitif, resep rekursif umumnya pasti memakai pencarian.",
+        "formula": "\\mu y \\; f(y, x) = (\\min y < 7x + 1)\\, R(y, x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Keregularan Harus Dibuktikan",
+        "body": "Pengayaan di luar naskah. Definisi fungsi rekursif parsial bisa diperiksa dari bentuk resepnya: apakah setiap langkah adalah fungsi pangkal, komposisi, rekursi primitif, atau pencarian. Definisi fungsi rekursif umum menambahkan syarat reguler di setiap pencarian, dan syarat itu menyangkut tak hingga banyak masukan. Dalam teori komputabilitas diketahui bahwa secara umum tidak ada prosedur mekanis yang memutuskan apakah sebuah fungsi yang diberikan lewat resep reguler. Jadi keregularan harus dibuktikan secara matematis, dan pembatasan yang naskah sebut konservatif ini datang dengan beban bukti."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Asal-Usul Nama",
+        "body": "Catatan sejarah di luar naskah. Pada 1931 Kurt Gödel memakai kata rekursif untuk fungsi yang kini disebut rekursif primitif. Pada 1934, dari usulan Jacques Herbrand, Gödel merumuskan kelas yang lebih luas lewat sistem persamaan dan menyebutnya fungsi rekursif umum: umum dibandingkan fungsi rekursif primitif. Pada 1936 Stephen Kleene memperkenalkan operator $\\mu$, membuktikan teorema bentuk normal, dan menunjukkan bahwa kelas itu bisa diperoleh dengan pencarian tak terbatas yang selalu berhasil. Nama itu bertahan, walau kini definisi lewat fungsi reguler berdampingan dengan definisi lewat fungsi rekursif parsial, yang sekilas lebih luas."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Reguler atau Tidak?",
+        "body": "Untuk setiap fungsi berikut, tentukan apakah ia reguler (sebagai fungsi dari $x$ dan $z$, dengan $x$ variabel yang disisir). Bila reguler, berikan saksi; bila tidak, berikan $z$ yang menggugurkannya.\n1. $f_1(x, z) = z \\mathbin{\\dot{-}} x$.\n2. $f_2(x, z) = |x \\cdot x - z|$.\n3. $f_3(x, z) = 1 \\mathbin{\\dot{-}} \\chi_R(x, z)$ dengan $R(x, z) \\iff z < x$.\nJawaban: (1) reguler, saksi $x = z$, karena $z \\mathbin{\\dot{-}} z = 0$; pencariannya malah berhenti di $x = z$ tepat. (2) tidak reguler, misalnya $z = 2$ bukan kuadrat. (3) reguler, saksi $x = z + 1$; pencariannya menghasilkan $z + 1$, fungsi penerus."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Menjejak Pencarian Reguler",
+        "body": "Dengan $k(x) = \\mu y \\; (x \\le y \\land 7 \\mid y)$, hitung $k(1)$, $k(7)$, $k(22)$, dan $k(49)$. Tuliskan pula untuk $k(22)$ berapa nilai $y$ yang diperiksa sebelum pencarian berhenti.\nJawaban: $k(1) = 7$, $k(7) = 7$, $k(22) = 28$, $k(49) = 49$. Untuk $k(22)$ diperiksa $y = 0, 1, \\dots, 28$, yaitu $29$ nilai."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Mencari Jalan Lurus",
+        "body": "Misalkan $h(z) \\simeq \\mu x \\; |(x + x) - z|$. Fungsi $p(z) \\simeq h(4z + 2)$ total. Tunjukkan bahwa $p$ rekursif dengan jalan memutar lewat $h$, lalu berikan pencarian reguler atau ungkapan tanpa pencarian yang menunjukkan $p$ rekursif umum.\nJawaban: $4z + 2$ genap, jadi $p(z) = 2z + 1$, total; maka $p$ rekursif parsial dan total. Jalan lurus: $p(z) = \\mathrm{succ}(z + z)$, yang rekursif primitif; atau pencarian reguler $\\mu x \\; |(x + x) - (4z + 2)|$, yang saksinya $2z + 1$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Fungsi Parsial yang Punya Nol",
+        "body": "Misalkan $f(x, z)$ bernilai $0$ bila $x = 1$, dan untuk $x = 0$ didefinisikan sebagai $h(z)$ dari latihan sebelumnya (tak terdefinisi untuk $z$ ganjil); untuk $x \\ge 2$ bernilai $1$. Untuk setiap $z$ ada $x$ dengan $f(x, z) = 0$. Apakah $\\mu x \\; f(x, z)$ terdefinisi untuk $z = 3$? Apakah $f$ reguler?\nJawaban: tidak terdefinisi, karena pencarian memeriksa $f(0, 3) \\simeq h(3)$ lebih dulu, dan $h(3) \\uparrow$. $f$ tidak reguler, karena keregularan hanya didefinisikan untuk fungsi total, dan $f$ tidak total."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Loteng Toko Jahit di Pasar Baru",
+        "body": "Di Pasar Baru, Sawah Besar, Jakarta Pusat, Rani Liem merakit Si Ukur, robot penjahit berlengan meteran kuningan, di loteng toko jahit kakeknya, Engkong Liem. Buku Biru, resep yang membolehkan menyisir di mana saja, adalah definisi fungsi rekursif parsial; resep berbintangnya adalah fungsi rekursif. Buku Merah milik Bu Kamla Melwani, yang hanya membolehkan menyisir bila yang dicari pasti ada untuk setiap pesanan, adalah definisi fungsi rekursif umum. Pesanan sembilan jengkal yang dibelah dua adalah pencarian yang tak reguler, kartu kancing isi tujuh adalah pencarian yang reguler, dan laci nota Engkong sejak 1971 adalah gagasan teorema bentuk normal yang membuat dua buku itu menjahit hal yang sama."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{General Recursive Functions}\n\nThere is another way to obtain a set of total functions. Say a total\nfunction $f(x,\\vec z)$ is \\emph{regular} if for every sequence of\nnatural numbers $\\vec z$, there is an $x$ such that $f(x,\\vec z) = 0$.\nIn other words, the regular functions are exactly those functions to\nwhich one can apply unbounded search, and end up with a total\nfunction. One can, conservatively, restrict unbounded search to\nregular functions:\n\n\\begin{defn}\n\\ollabel{defn:general-recursive}\nThe set of \\emph{general recursive functions} is the smallest set of\nfunctions from the natural numbers to the natural numbers (of various\narities) containing zero, successor, and projections, and closed under\ncomposition, primitive recursion, and unbounded search applied to\n\\emph{regular} functions.\n\\end{defn}\n\nClearly every general recursive function is total. The difference\nbetween \\olref{defn:general-recursive} and\n\\olref[par]{defn:recursive-fn} is that in the latter one is allowed to\nuse partial recursive functions along the way; the only requirement is\nthat the function you end up with at the end is total. So the word\n``general,'' a historic relic, is a misnomer; on the surface,\n\\olref{defn:general-recursive} is \\emph{less} general than\n\\olref[par]{defn:recursive-fn}. But, fortunately, the difference is\nillusory; though the definitions are different, the set of general\nrecursive functions and the set of recursive functions are one and the\nsame.",
+    "sourceExcerpts": [
+      {
+        "heading": "Regular Functions",
+        "text": "A total function is regular when, for every choice of the other arguments, some value of the searched argument makes it zero; these are exactly the functions on which unbounded search yields a total function.",
+        "formula": "\\forall \\vec z \\; \\exists x \\; (f(x, \\vec z) = 0)"
+      },
+      {
+        "heading": "General Recursive Functions",
+        "text": "The smallest set containing zero, successor and projections, closed under composition, primitive recursion, and unbounded search restricted to regular functions.",
+        "formula": "\\mu x \\; f(x, \\vec z), \\quad f \\text{ regular}"
+      },
+      {
+        "heading": "A Historic Misnomer",
+        "text": "Every general recursive function is total. Unlike the recursive functions, no partial functions may be used along the way, so the definition is on the surface less general than its name suggests."
+      },
+      {
+        "heading": "One and the Same Set",
+        "text": "Despite the different definitions, the general recursive functions and the recursive functions coincide; the section states this without proof.",
+        "formula": "\\text{general recursive} = \\text{recursive}"
+      }
+    ]
+  }
+}

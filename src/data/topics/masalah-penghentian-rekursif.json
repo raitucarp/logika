@@ -1,0 +1,1575 @@
+{
+  "sectionId": "cmp-rec-hlt",
+  "slug": "masalah-penghentian-rekursif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Api yang Tak Bisa Diramal Padamnya",
+  "originalTitle": "The Halting Problem",
+  "texPath": "content/computability/recursive-functions/halting-problem.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/halting-problem.tex",
+  "concepts": [
+    {
+      "id": "mph-problem",
+      "kind": "Penjelasan",
+      "label": "Masalah Penghentian",
+      "formula": "e,\\; n \\quad \\leadsto \\quad \\text{apakah perhitungan } e \\text{ pada masukan } n \\text{ berhenti?}",
+      "summary": "Masalah penghentian (bahasa Inggris: halting problem) adalah soal memutuskan, untuk sebuah spesifikasi $e$ dari fungsi yang dapat dihitung (misalnya sebuah program) dan sebuah bilangan $n$, apakah perhitungan fungsi itu pada masukan $n$ berhenti, yaitu menghasilkan sebuah nilai. Jawaban yang diminta hanya ya atau tidak.",
+      "connectionNote": "Pak Firman meminta Rohmah membuat Juru Tebak: mesin yang, untuk setiap lempeng perintah dan setiap masukan, menjawab apakah pelita robotnya kelak padam dengan membawa hasil."
+    },
+    {
+      "id": "mph-turing",
+      "kind": "Penjelasan",
+      "label": "Hasil Turing",
+      "formula": "h(e, n) = \\begin{cases} 1 & \\text{bila perhitungan } e \\text{ berhenti pada masukan } n \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Alan Turing terkenal karena membuktikan bahwa masalah ini sendiri tidak dapat diselesaikan oleh fungsi yang dapat dihitung: fungsi $h(e, n)$ di atas tidak terhitung. Naskah lalu membuktikan versi yang tepat untuk fungsi rekursif parsial. Catatan sejarah di luar naskah: makalah Turing terbit tahun 1936, dan istilah \"halting problem\" baru populer belakangan.",
+      "connectionNote": "Rohmah menulis nama Turing di papan tulis gudang tembakau, di bawah gambar pelita yang tak kunjung padam."
+    },
+    {
+      "id": "mph-index",
+      "kind": "Penjelasan",
+      "label": "Indeks sebagai Nomor Program",
+      "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))",
+      "summary": "Untuk fungsi rekursif parsial, peran spesifikasi program dimainkan oleh indeks $e$ dari teorema bentuk normal Kleene. Untuk setiap bilangan $e$, persamaan di atas mendefinisikan fungsi rekursif parsial $\\varphi_e$. Bila $f$ fungsi rekursif parsial dan persamaan $\\varphi_e(x) \\simeq f(x)$ berlaku untuk semua $x$, maka $e$ disebut indeks dari $f$.",
+      "connectionNote": "Setiap lempeng perintah kuningan di Bengkel Pelita dibaca sebagai satu bilangan: nomor lempeng itu adalah indeksnya."
+    },
+    {
+      "id": "mph-many",
+      "kind": "Penjelasan",
+      "label": "Setiap Fungsi, Tak Hingga Banyak Indeks",
+      "formula": "f \\text{ rekursif parsial} \\;\\Rightarrow\\; \\text{ada tak hingga banyak } e \\text{ dengan } \\varphi_e \\simeq f",
+      "summary": "Teorema bentuk normal menjamin bahwa setiap fungsi rekursif parsial $f\\colon \\mathbb{N} \\to \\mathbb{N}$ punya indeks. Bahkan setiap $f$ punya tak hingga banyak indeks, sebab satu pekerjaan bisa ditulis dengan banyak program yang berbeda. Jadi \"nomor program\" bukan nama tunggal sebuah fungsi.",
+      "connectionNote": "Rohmah menambahkan baris \"ketuk kosong\" ke sebuah lempeng: nomornya berubah, pekerjaan robotnya tidak."
+    },
+    {
+      "id": "mph-defn",
+      "kind": "Definisi",
+      "label": "Fungsi Berhenti",
+      "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Fungsi berhenti $h$ bernilai 1 bila $\\varphi_e(x)$ terdefinisi, yaitu perhitungan dengan indeks $e$ pada masukan $x$ berhenti dengan hasil, dan 0 bila tidak. Lambang $\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e(x)$ terdefinisi\", dan $\\varphi_e(x)\\uparrow$ dibaca \"$\\varphi_e(x)$ tak terdefinisi\".",
+      "connectionNote": "Juru Tebak yang diminta Pak Firman: lempeng $e$ dan masukan $x$ masuk, keluar 1 bila pelita robot kelak padam membawa hasil, 0 bila tidak."
+    },
+    {
+      "id": "mph-zero",
+      "kind": "Penjelasan",
+      "label": "Dua Alasan untuk Nol",
+      "formula": "h(e, x) = 0 \\quad \\text{bila } \\varphi_e(x)\\uparrow \\text{ atau } e \\text{ bukan indeks}",
+      "summary": "Perhatikan bahwa $h(e, x) = 0$ bila $\\varphi_e(x)$ tak terdefinisi, tetapi juga bila $e$ sama sekali bukan indeks sebuah fungsi rekursif parsial. Fungsi $h$ tidak pernah diam: untuk setiap pasangan $(e, x)$ ia memberi jawaban, 1 atau 0. Jadi $h$ adalah fungsi total.",
+      "connectionNote": "Lempeng yang retak atau berlubang acak tak bisa dijalankan sama sekali; Juru Tebak tetap harus menjawab 0 untuknya."
+    },
+    {
+      "id": "mph-examples",
+      "kind": "Contoh",
+      "label": "Pengayaan: Nilai h untuk Program yang Kita Kenal",
+      "formula": "\\varphi_a = \\mathrm{succ}: \\; h(a, x) = 1; \\qquad \\varphi_b(x) \\simeq \\mu y\\,(y \\cdot y = x): \\; h(b, x) = 1 \\iff x \\text{ kuadrat}",
+      "summary": "Untuk program tertentu, nilai $h$ sering bisa kita hitung sendiri dengan penalaran. Bila $a$ indeks fungsi penerus, $h(a, x) = 1$ untuk semua $x$. Bila $b$ indeks fungsi $\\mu y\\,(y \\cdot y = x)$, perhitungannya berhenti tepat bila $x$ bilangan kuadrat. Contoh ini pengayaan di luar naskah; ia menunjukkan bahwa yang mustahil hanyalah satu cara untuk semua program.",
+      "connectionNote": "Lempeng \"tambah satu\" kiriman Bu Sumarni pasti selesai; lempeng \"cari akar\" kiriman guru SD selesai hanya untuk kartu bernomor kuadrat."
+    },
+    {
+      "id": "mph-thm",
+      "kind": "Proposisi",
+      "label": "Fungsi Berhenti Tidak Rekursif Parsial",
+      "formula": "h \\text{ tidak rekursif parsial}",
+      "summary": "Teorema utama bagian ini: fungsi berhenti $h$ tidak rekursif parsial. Karena setiap fungsi rekursif juga rekursif parsial, $h$ apalagi tidak rekursif. Artinya, tak ada satu prosedur mekanis dari jenis ini yang menjawab masalah penghentian untuk semua program dan semua masukan sekaligus.",
+      "connectionNote": "Rohmah tidak gagal membuat Juru Tebak karena kurang pandai. Ia membuktikan bahwa tak ada lempeng mana pun yang bisa menjadi Juru Tebak."
+    },
+    {
+      "id": "mph-d",
+      "kind": "Penjelasan",
+      "label": "Bukti: Fungsi Pembalik d",
+      "formula": "d(y) = \\begin{cases} 1 & \\text{bila } h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}",
+      "summary": "Buktinya dengan kontradiksi. Andaikan $h$ rekursif parsial. Maka kita bisa mendefinisikan fungsi $d$ di atas. Fungsi $d$ bertanya kepada $h$ tentang program bernomor $y$ yang diberi masukan nomornya sendiri, $y$, lalu melakukan kebalikannya: berhenti bila $h$ bilang tidak berhenti, dan tak pernah berhenti bila $h$ bilang berhenti.",
+      "connectionNote": "Si Sungsang, robot rakitan Rohmah: ia bertanya kepada Juru Tebak, lalu selalu berbuat kebalikan dari tebakan itu."
+    },
+    {
+      "id": "mph-mu",
+      "kind": "Penjelasan",
+      "label": "Pencarian yang Tak Pernah Menemukan",
+      "formula": "\\mu x\\,(x \\neq x)\\uparrow",
+      "summary": "Tak ada bilangan $x$ yang memenuhi $x \\neq x$, jadi pencarian $\\mu x\\,(x \\neq x)$ tak pernah menemukan apa pun dan tak terdefinisi. Akibatnya, $d(y)$ tak terdefinisi tepat bila $h(y, y) \\neq 0$. Cabang kedua definisi $d$ adalah cara resmi untuk berkata \"jangan pernah berhenti\".",
+      "connectionNote": "Perintah Si Sungsang di cabang kedua: cari di seluruh gudang sebuah batu yang tidak sama dengan dirinya sendiri. Pelitanya menyala selamanya."
+    },
+    {
+      "id": "mph-props",
+      "kind": "Penjelasan",
+      "label": "Dua Sifat d",
+      "formula": "d(y)\\downarrow \\iff \\varphi_y(y)\\uparrow \\text{ atau } y \\text{ bukan indeks}; \\qquad d(y)\\uparrow \\iff \\varphi_y(y)\\downarrow",
+      "summary": "Dari definisinya, $d(y)$ terdefinisi tepat bila $\\varphi_y(y)$ tak terdefinisi atau $y$ bukan indeks fungsi rekursif parsial; dan $d(y)$ tak terdefinisi tepat bila $\\varphi_y(y)$ terdefinisi. Pada setiap $y$, perilaku $d$ dibalik dari perilaku program $y$ pada masukan $y$.",
+      "connectionNote": "Untuk setiap nomor lempeng $y$, Si Sungsang melakukan kebalikan dari robot $y$ yang diberi kartu masukan bernomor $y$."
+    },
+    {
+      "id": "mph-ed",
+      "kind": "Penjelasan",
+      "label": "Bukti: d Punya Indeks",
+      "formula": "\\varphi_{e_d} \\simeq d",
+      "summary": "Bila $h$ rekursif parsial, maka $d$ juga rekursif parsial, sebab $d$ dirakit dari $h$ dengan cara yang diizinkan. Maka, menurut teorema bentuk normal Kleene, $d$ punya indeks; sebut salah satunya $e_d$. Sekarang tanyakan: berapa nilai $h(e_d, e_d)$? Hanya ada dua kemungkinan, 0 dan 1.",
+      "connectionNote": "Fauzi, sepupu kecil Rohmah, bertanya polos: \"Kalau Si Sungsang dikasih nomornya sendiri, gimana?\""
+    },
+    {
+      "id": "mph-case1",
+      "kind": "Penjelasan",
+      "label": "Kasus h(e_d, e_d) = 1",
+      "formula": "h(e_d, e_d) = 1 \\Rightarrow \\varphi_{e_d}(e_d)\\downarrow \\Rightarrow d(e_d)\\downarrow \\Rightarrow h(e_d, e_d) = 0",
+      "summary": "Bila $h(e_d, e_d) = 1$, maka $\\varphi_{e_d}(e_d)$ terdefinisi. Tetapi $\\varphi_{e_d} \\simeq d$, dan $d(e_d)$ terdefinisi hanya bila $h(e_d, e_d) = 0$. Jadi $h(e_d, e_d) \\neq 1$.",
+      "connectionNote": "Bila Juru Tebak bilang \"padam\", Si Sungsang mulai mencari batu yang tak sama dengan dirinya, dan pelitanya tak pernah padam."
+    },
+    {
+      "id": "mph-case0",
+      "kind": "Penjelasan",
+      "label": "Kasus h(e_d, e_d) = 0",
+      "formula": "h(e_d, e_d) = 0 \\Rightarrow \\varphi_{e_d}(e_d)\\uparrow \\text{ (sebab } e_d \\text{ indeks)}, \\quad \\text{padahal } d(e_d) = 1",
+      "summary": "Bila $h(e_d, e_d) = 0$, maka $e_d$ bukan indeks, atau $e_d$ indeks dan $\\varphi_{e_d}(e_d)$ tak terdefinisi. Kemungkinan pertama tertutup, karena $e_d$ dipilih sebagai indeks $d$. Tetapi lagi-lagi $\\varphi_{e_d} \\simeq d$, dan $d(e_d)$ tak terdefinisi hanya bila $\\varphi_{e_d}(e_d)$ terdefinisi. Dengan $h(e_d, e_d) = 0$, justru $d(e_d) = 1$ terdefinisi. Bertentangan lagi.",
+      "connectionNote": "Bila Juru Tebak bilang \"tak padam\", Si Sungsang langsung mencetak 1 dan meniup pelitanya."
+    },
+    {
+      "id": "mph-conclude",
+      "kind": "Penjelasan",
+      "label": "Kesimpulan Bukti",
+      "formula": "h \\text{ rekursif parsial} \\;\\Rightarrow\\; \\bot",
+      "summary": "Kedua kemungkinan berujung pada pertentangan. Naskah merangkumnya: $e_d$ ternyata tak mungkin menjadi indeks sebuah fungsi rekursif parsial. Tetapi bila $h$ rekursif parsial, $d$ juga rekursif parsial, sehingga memilih indeks $e_d$ untuknya sah. Satu-satunya yang bisa disalahkan adalah andaian awal: $h$ tidak mungkin rekursif parsial.",
+      "connectionNote": "Kesimpulan Rohmah kepada Pak Firman: bukan Juru Tebak yang belum jadi; Juru Tebak memang tidak bisa ada."
+    },
+    {
+      "id": "mph-diagonal",
+      "kind": "Penjelasan",
+      "label": "Tautan: Diagonal Sekali Lagi",
+      "formula": "d(y) \\text{ dibalik dari } \\varphi_y(y) \\text{ di setiap } y",
+      "summary": "Bukti ini memakai gagasan diagonal yang sudah kamu kenal dari argumen Cantor dan dari bagian fungsi yang tidak rekursif primitif: buat sesuatu yang berbeda dari benda ke-$y$ tepat di tempat ke-$y$. Bedanya, di sini yang dibalik bukan nilai, melainkan terdefinisi atau tidaknya. Catatan ini tautan, bukan isi naskah bagian ini.",
+      "connectionNote": "Rohmah menggambar tabel lempeng di papan: baris nomor lempeng, kolom nomor masukan. Si Sungsang hanya membaca diagonalnya, lalu membaliknya."
+    },
+    {
+      "id": "mph-semi",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Menunggu Hanya Menjawab Ya",
+      "formula": "g(e, x) \\simeq \\mu s\\; T(e, x, s) \\qquad g(e, x)\\downarrow \\iff \\varphi_e(x)\\downarrow",
+      "summary": "Pengayaan di luar naskah. Mencari rekaman komputasi $s$ satu per satu memang menemukan jawaban \"ya, berhenti\" bila perhitungannya berhenti. Tetapi bila perhitungannya tidak berhenti, pencarian itu pun tidak berhenti, sehingga jawaban \"tidak\" tak pernah keluar. Separuh pertanyaan bisa dijawab dengan menunggu; separuh lainnya tidak.",
+      "connectionNote": "Pak Marsuki: \"Kalau padam, kau tahu. Kalau belum padam, kau tak tahu apa-apa. Empat puluh tahun aku menunggu api ini.\""
+    },
+    {
+      "id": "mph-specific",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Tak Terhitung Bukan Berarti Tak Pernah Diketahui",
+      "formula": "\\text{untuk } e, x \\text{ tertentu: sering bisa dijawab}; \\quad \\text{untuk semua sekaligus: tidak}",
+      "summary": "Teorema ini tidak berkata bahwa kita tak pernah bisa tahu apakah sebuah program tertentu berhenti. Untuk banyak program, jawabannya mudah. Yang mustahil adalah satu prosedur mekanis, dalam hal ini satu fungsi rekursif parsial, yang menjawab dengan benar untuk semua pasangan $(e, x)$.",
+      "connectionNote": "Rohmah masih bisa memeriksa lempeng-lempeng sederhana satu per satu. Yang mustahil adalah satu Juru Tebak untuk semua lempeng."
+    },
+    {
+      "id": "mph-partial-diag",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Diagonal yang Lolos karena Parsial",
+      "formula": "f(x) \\simeq \\varphi_x(x) + 1, \\qquad f(e) \\simeq \\varphi_e(e) + 1 \\text{ tak bertentangan bila keduanya } \\uparrow",
+      "summary": "Pengayaan yang menjawab janji di bagian fungsi rekursif parsial. Diagonal lama $f(x) = \\varphi_x(x) + 1$ tidak menghasilkan kontradiksi untuk fungsi parsial: bila $f = \\varphi_e$, maka $f(e) \\simeq \\varphi_e(e) + 1$ hanya memaksa $\\varphi_e(e)$ tak terdefinisi, dan dua hal tak terdefinisi tidak bertentangan. Fungsi berhenti $h$ yang total itulah yang menutup celah ini.",
+      "connectionNote": "Robot yang hanya \"menambah satu\" pada hasil robot lain bisa lolos: bila robot lain tak pernah padam, ia pun ikut tak pernah padam."
+    },
+    {
+      "id": "mph-church",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Dari Rekursif ke Terhitung",
+      "formula": "\\text{tidak rekursif} \\;\\xrightarrow{\\text{tesis Church–Turing}}\\; \\text{tidak terhitung}",
+      "summary": "Teorema naskah dirumuskan untuk fungsi rekursif parsial. Untuk menyimpulkan bahwa $h$ tidak terhitung dalam arti intuitif, yaitu tak ada prosedur mekanis apa pun yang menghitungnya, kita memakai tesis Church–Turing: setiap fungsi yang terhitung secara intuitif adalah fungsi rekursif. Catatan ini pengayaan di luar naskah.",
+      "connectionNote": "Pak Firman bertanya, \"Kalau pakai mesin yang lebih canggih?\" Rohmah menjawab, \"Mesin apa pun yang bekerja langkah demi langkah tetap bisa ditulis jadi lempeng.\""
+    },
+    {
+      "id": "mph-bounded",
+      "kind": "Penjelasan",
+      "label": "Tautan: Mengganti Pertanyaan dengan Batas",
+      "formula": "\\text{berhenti dalam } t \\text{ langkah?} \\quad \\text{selalu bisa diputuskan}",
+      "summary": "Bila pertanyaannya diganti menjadi \"apakah perhitungan berhenti dalam $t$ langkah?\", jawabannya bisa dicari tuntas, karena pencariannya terbatas, seperti pada minimisasi terbatas. Tetapi itu pertanyaan yang berbeda; masalah penghentian yang asli tetap tak terjawab. Catatan ini pengayaan di luar naskah.",
+      "connectionNote": "Festival Seribu Pelita akhirnya memakai lonceng tengah malam: pelita yang belum padam saat lonceng berbunyi ditutup dengan tudung kuningan."
+    },
+    {
+      "id": "mph-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Fungsi Rekursif Umum",
+      "formula": "\\mu x\\; f(x, \\vec z) \\text{ hanya untuk } f \\text{ yang reguler}",
+      "summary": "Bagian terakhir bab ini bertanya: bagaimana bila pencarian tanpa batas hanya boleh dipakai pada fungsi yang pasti menemukan jawaban? Kelas yang dihasilkan, fungsi rekursif umum, ternyata sama dengan kelas fungsi rekursif.",
+      "connectionNote": "Pelajaran Bengkel Pelita: hanya suruh robot mencari bila barangnya pasti ada."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 17",
+    "headline": "Tak Ada Juru Tebak untuk Semua Pelita",
+    "subheadline": "Di Larangan Tokol, Pamekasan, sebuah api menyala dari celah tanah dan, kata orang, tak pernah padam. Tak seorang pun bisa memastikannya hanya dengan menunggu. Topik ini membahas versi matematis dari pertanyaan itu: diberi nomor sebuah program dan sebuah masukan, apakah perhitungannya kelak berhenti? Sekarang kamu bisa merumuskan masalah penghentian sebagai fungsi h(e, x) yang bernilai 1 atau 0, menjelaskan mengapa h juga bernilai 0 untuk nomor yang bukan program, dan membuktikan sendiri, dengan robot pembalik yang diberi nomornya sendiri, bahwa tak ada fungsi rekursif parsial yang bisa menjadi h.",
+    "heroImage": "/images/masalah-penghentian-rekursif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Masalah penghentian sebagai fungsi",
+        "detail": "Diberi indeks $e$ dan masukan $x$, fungsi berhenti $h(e, x)$ bernilai 1 bila $\\varphi_e(x)\\downarrow$ dan 0 bila tidak. Pertanyaan \"apakah berhenti?\" menjadi pertanyaan tentang satu fungsi bernilai 1 atau 0."
+      },
+      {
+        "title": "Nomor program dari bentuk normal",
+        "detail": "Teorema bentuk normal Kleene memberi setiap bilangan $e$ fungsi $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$, dan setiap fungsi rekursif parsial punya tak hingga banyak indeks $e$."
+      },
+      {
+        "title": "Nol punya dua arti",
+        "detail": "$h(e, x) = 0$ bila $\\varphi_e(x)\\uparrow$, tetapi juga bila $e$ sama sekali bukan indeks. Jadi $h$ total: ia selalu menjawab."
+      },
+      {
+        "title": "Robot pembalik d",
+        "detail": "Andaikan $h$ rekursif parsial. Fungsi $d(y)$ bernilai 1 bila $h(y, y) = 0$ dan tak terdefinisi bila tidak, lewat $\\mu x\\,(x \\neq x)$. Maka $d$ rekursif parsial dan punya indeks $e_d$."
+      },
+      {
+        "title": "Dua kasus, dua kontradiksi",
+        "detail": "Bila $h(e_d, e_d) = 1$, maka $d(e_d)\\downarrow$, padahal itu hanya terjadi bila $h(e_d, e_d) = 0$. Bila $h(e_d, e_d) = 0$, maka $d(e_d) = 1$, padahal itu berarti $\\varphi_{e_d}(e_d)\\downarrow$. Jadi $h$ tidak rekursif parsial."
+      },
+      {
+        "title": "Mustahil untuk semua sekaligus",
+        "detail": "Teorema ini tidak melarang kita memeriksa program tertentu. Yang mustahil adalah satu prosedur mekanis yang benar untuk setiap program dan setiap masukan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Api yang Ditunggu Padam",
+      "body": "Di Desa Larangan Tokol, beberapa kilometer dari pusat kota Pamekasan, ada sepetak tanah berpagar tempat api menyala dari celah-celah bumi. Gas alam merembes dari bawah, dan apinya berkobar rendah di antara batu, siang dan malam. Orang menyebutnya Api Tak Kunjung Padam.\nBayangkan seorang pengunjung yang penasaran ingin tahu: apakah api ini kelak akan padam? Ia boleh duduk menunggu. Bila suatu hari apinya padam, ia mendapat jawaban \"ya\". Tetapi selama apinya masih menyala, menunggu tidak memberinya jawaban apa pun. Menunggu seminggu, setahun, atau seumur hidup tetap tidak membuktikan bahwa api itu tak akan padam esok pagi.\nTopik ini membahas pertanyaan serupa tentang perhitungan. Sebuah program dijalankan pada sebuah masukan. Apakah ia kelak berhenti dan memberi hasil, atau terus bekerja tanpa akhir? Alan Turing membuktikan bahwa tak ada prosedur mekanis yang bisa menjawab pertanyaan itu untuk semua program dan semua masukan. Kita akan membuktikan versi tepatnya untuk fungsi rekursif parsial, dengan argumen yang pendek dan cerdik: sebuah fungsi yang selalu berbuat kebalikan dari ramalan, lalu diberi nomornya sendiri."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: Juru Tebak ↔ robot pembalik yang diberi nomornya sendiri",
+      "initialTex": "h(e, x) = \\begin{cases} 1 & \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases} \\qquad (\\text{andaikan rekursif parsial})",
+      "swappedTex": "d(e_d)\\downarrow \\iff h(e_d, e_d) = 0 \\iff \\varphi_{e_d}(e_d)\\uparrow \\iff d(e_d)\\uparrow \\qquad (\\text{mustahil})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Larangan Tokol",
+        "title": "Api yang Tak Pernah Ditunggu Sampai Padam",
+        "analogy": "Di Desa Larangan Tokol, Kecamatan Tlanakan, tidak jauh dari kota Pamekasan di Pulau Madura, api menyala dari celah tanah di sebuah pelataran kecil berpagar. Pak Marsuki sudah puluhan tahun berjualan kopi dan jagung bakar di warung dekat situs itu. Di sekeliling desa, pada musim kemarau, ladang tembakau menghijau lalu menguning, dan daun-daun yang dipetik digantung di gudang-gudang bambu. Cucunya, Rohmah, baru pulang dari Surabaya. Di salah satu gudang tembakau tua milik keluarga, ia membuka Bengkel Pelita: tempat merakit robot-robot kecil dari kayu jati dan kuningan, masing-masing dengan pelita bersumbu di kepalanya. Pelita itu menyala selama robot bekerja, dan ditiup padam ketika robot selesai dan menyerahkan hasilnya.",
+        "explanation": "Bab ini, Fungsi Rekursif, sudah membangun dua kelas fungsi. Yang pertama, fungsi rekursif primitif, selalu berhenti. Yang kedua, fungsi rekursif parsial, memakai pencarian tanpa batas $\\mu$, sehingga sebagian perhitungannya bisa tidak pernah berhenti. Untuk masukan seperti itu, fungsinya tak terdefinisi.\nBagian sebelumnya, teorema bentuk normal Kleene, memberi setiap fungsi rekursif parsial sebuah nomor, yang disebut indeks. Nomor itu berperan seperti program yang ditulis sebagai bilangan.\nBagian ini mengajukan pertanyaan yang paling wajar sesudahnya: bila kita diberi nomor sebuah program dan sebuah masukan, bisakah kita menghitung apakah perhitungannya berhenti? Jawabannya tidak, dan buktinya hanya beberapa baris.",
+        "formula": "\\varphi_e(x)\\downarrow \\quad \\text{atau} \\quad \\varphi_e(x)\\uparrow\\;?",
+        "formulaCaption": "Berhenti dengan hasil, atau bekerja tanpa akhir?",
+        "image": "/images/masalah-penghentian-rekursif/hero.webp",
+        "imageCaption": "Senja di Larangan Tokol: api rendah yang menyala dari celah batu di pelataran berpagar, warung kopi Pak Marsuki di dekatnya, gudang tembakau bambu tempat Bengkel Pelita, dan robot-robot kecil berpelita yang berjalan di pematang ladang tembakau."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Gagasan · Masalah Penghentian",
+        "title": "Pertanyaan tentang Setiap Program",
+        "analogy": "Pak Firman datang dari Surabaya membawa map tebal. Ia panitia Festival Seribu Pelita yang akan digelar di alun-alun Pamekasan. Seribu robot Rohmah akan menjalankan lempeng perintah kiriman warga. \"Saya cuma butuh satu alat, Mbak,\" katanya. \"Masukkan lempengnya, masukkan kartu angkanya, alat itu bilang: robot ini nanti selesai atau tidak. Biar kami tahu pelita mana yang bakal menyala sampai pagi.\"",
+        "explanation": "Naskah membuka bagian ini dengan rumusan umum. Masalah penghentian adalah soal memutuskan, untuk sebuah spesifikasi $e$ dari fungsi yang dapat dihitung (misalnya sebuah program) dan sebuah bilangan $n$, apakah perhitungan fungsi itu pada masukan $n$ berhenti, yaitu menghasilkan sebuah nilai.\nPerhatikan bahwa soal ini bukan tentang satu program. Ia meminta satu cara yang bekerja untuk semua program $e$ dan semua masukan $n$ sekaligus. Jawabannya hanya ya atau tidak, jadi kita bisa menuliskannya sebagai fungsi bernilai 1 atau 0, persis seperti fungsi karakteristik yang kita pakai untuk relasi.\nAlat yang diminta Pak Firman adalah alat semacam itu. Ia tidak meminta Rohmah memeriksa satu lempeng; ia meminta satu alat untuk semua lempeng yang mungkin dikirim warga.",
+        "formula": "h(e, n) = \\begin{cases} 1 & \\text{bila perhitungan } e \\text{ berhenti pada masukan } n \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Masalah penghentian sebagai satu fungsi bernilai 1 atau 0."
+      },
+      {
+        "id": "sec-turing",
+        "badge": "Sejarah · Turing",
+        "title": "Pertanyaan yang Dijawab Tidak",
+        "analogy": "Malam itu Rohmah membuka catatan kuliahnya di meja gudang, di bawah lampu teplok. Ada satu nama yang ia garis bawahi dua kali bertahun-tahun lalu: Turing. Ia ingat dosennya berkata bahwa sebagian pertanyaan tentang mesin bisa dijawab dengan mesin, dan sebagian lagi tidak, dan bahwa perbedaan itu bisa dibuktikan, bukan sekadar diduga.",
+        "explanation": "Naskah menyebut hasil yang terkenal: Alan Turing membuktikan bahwa masalah ini sendiri tidak dapat diselesaikan oleh fungsi yang dapat dihitung. Artinya, fungsi $h(e, n)$ yang bernilai 1 bila perhitungan $e$ berhenti pada masukan $n$ dan 0 bila tidak, tidak terhitung.\nCatatan sejarah di luar naskah. Turing menerbitkan makalahnya \"On Computable Numbers, with an Application to the Entscheidungsproblem\" pada tahun 1936. Ia merumuskan soalnya untuk mesin yang kini disebut mesin Turing, dalam bentuk yang sedikit berbeda dari rumusan modern. Nama \"halting problem\" sendiri baru populer belakangan, antara lain lewat buku Martin Davis pada akhir 1950-an.\nNaskah tidak memakai mesin Turing di sini. Ia memakai bahasa bab ini: fungsi rekursif parsial dan indeksnya. Hasilnya sejalan: fungsi berhenti tidak rekursif parsial.",
+        "formula": "h(e, n) \\text{ tidak terhitung}",
+        "formulaCaption": "Hasil Turing, dalam rumusan naskah."
+      },
+      {
+        "id": "sec-index",
+        "badge": "Penjelasan · Indeks",
+        "title": "Lempeng Perintah sebagai Bilangan",
+        "analogy": "Setiap robot di Bengkel Pelita bekerja menurut sebuah lempeng kuningan yang dilubangi baris demi baris. Rohmah membaca lubang-lubang itu sebagai angka biner, dan seluruh lempeng menjadi satu bilangan bulat yang panjang. \"Ini nomor lempengnya,\" katanya kepada Pak Firman. \"Satu nomor, satu cara kerja. Robotnya cuma membaca lubang dan mengikuti.\"",
+        "explanation": "Untuk fungsi rekursif parsial, naskah berkata, peran spesifikasi program dimainkan oleh indeks $e$ dari teorema bentuk normal Kleene.\nIngat teorema itu: ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga untuk setiap fungsi rekursif parsial $f$ ada $e$ dengan $f(x) \\simeq U(\\mu s\\; T(e, x, s))$ untuk setiap $x$. Secara intuitif, $T(e, x, s)$ berkata \"$s$ adalah rekaman komputasi lengkap untuk program $e$ pada masukan $x$\", dan $U(s)$ membaca hasil akhir dari rekaman itu.\nUntuk setiap bilangan $e$, ruas kanan $U(\\mu s\\; T(e, x, s))$ mendefinisikan sebuah fungsi rekursif parsial dari $x$. Fungsi itu ditulis $\\varphi_e$. Bila $f$ fungsi rekursif parsial dan $\\varphi_e(x) \\simeq f(x)$ untuk semua $x$, maka $e$ disebut indeks $f$. Lambang $\\simeq$ berarti kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya.",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "formulaCaption": "Fungsi bernomor e: cari rekaman komputasi, lalu baca hasilnya.",
+        "image": "/images/masalah-penghentian-rekursif/section-lempeng.webp",
+        "imageCaption": "Lempeng-lempeng perintah kuningan berlubang di meja kerja Bengkel Pelita, satu di antaranya terselip di punggung robot jati kecil yang pelitanya menyala."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Penjelasan · Lempeng Kembar",
+        "title": "Satu Pekerjaan, Tak Hingga Banyak Nomor",
+        "analogy": "Fauzi, sepupu Rohmah yang berumur sepuluh tahun, menemukan dua lempeng dengan pola lubang berbeda. Ia memasangnya bergantian pada robot yang sama, memberi kartu masukan yang sama, dan mendapat hasil yang sama. \"Kok bisa, Mbak?\" Rohmah tertawa. \"Lempeng yang kedua itu lempeng yang pertama ditambah satu baris 'ketuk kosong'. Robotnya mengetuk meja sekali, lalu lanjut seperti biasa. Aku bisa tambah satu baris lagi, dua baris lagi, seribu baris lagi. Nomornya terus berubah, pekerjaannya tetap.\"",
+        "explanation": "Naskah menegaskan bahwa untuk setiap fungsi rekursif parsial $f\\colon \\mathbb{N} \\to \\mathbb{N}$ ada $e \\in \\mathbb{N}$ dengan $\\varphi_e(x) \\simeq f(x)$ untuk semua $x \\in \\mathbb{N}$. Bahkan, untuk setiap $f$ seperti itu tidak hanya ada satu, melainkan tak hingga banyak $e$ seperti itu.\nIni wajar. Indeks adalah nomor sebuah definisi atau program, bukan nomor sebuah fungsi. Satu fungsi bisa didefinisikan dengan banyak cara: menambah langkah yang tidak mengubah apa-apa, menyusun ulang komposisi, atau menyisipkan proyeksi yang tak perlu. Setiap cara mendapat nomornya sendiri.\nUntuk bukti nanti, yang kita butuhkan hanya separuh pertama: setiap fungsi rekursif parsial punya paling sedikit satu indeks.",
+        "formula": "\\varphi_{e_0} \\simeq \\varphi_{e_1} \\simeq \\varphi_{e_2} \\simeq \\cdots \\simeq f",
+        "formulaCaption": "Banyak nomor program, satu fungsi."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Fungsi Berhenti",
+        "title": "Juru Tebak yang Diminta",
+        "analogy": "Rohmah menggambar alat pesanan Pak Firman di papan tulis gudang: kotak kayu berlubang dua di atasnya. Lubang kiri untuk lempeng, lubang kanan untuk kartu masukan. Di depan kotak ada dua lampu kecil. \"Kalau lampu kanan menyala, artinya satu: robot ini nanti selesai, pelitanya padam membawa hasil. Kalau lampu kiri menyala, artinya nol: tidak.\" Ia menulis di atas kotak itu dengan kapur: Juru Tebak.",
+        "explanation": "Inilah definisi dari naskah. Fungsi berhenti $h$ didefinisikan oleh\n$h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan $h(e, x) = 0$ bila tidak.\nLambang $\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e(x)$ terdefinisi\": perhitungan dengan indeks $e$ pada masukan $x$ berhenti dan memberi nilai. Lambangnya yang berlawanan, $\\varphi_e(x)\\uparrow$, dibaca \"$\\varphi_e(x)$ tak terdefinisi\": perhitungannya tidak pernah selesai. Kedua lambang ini sudah kamu jumpai di bab Fungsi untuk fungsi parsial.\nDalam bahasa bagian relasi rekursif primitif, $h$ adalah fungsi karakteristik dari relasi dua tempat \"$\\varphi_e(x)$ terdefinisi\". Pertanyaan teorema nanti: apakah fungsi ini rekursif parsial?",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi berhenti: 1 untuk berhenti, 0 untuk selainnya.",
+        "image": "/images/masalah-penghentian-rekursif/section-tebak.webp",
+        "imageCaption": "Rancangan Juru Tebak di papan tulis dan versi kayunya di meja: kotak jati berlubang dua untuk lempeng dan kartu masukan, dengan dua lampu kecil, satu menyala emas dan satu padam."
+      },
+      {
+        "id": "sec-zero",
+        "badge": "Penjelasan · Dua Alasan untuk Nol",
+        "title": "Lempeng Retak Juga Dijawab",
+        "analogy": "Di antara kiriman warga, ada lempeng yang retak di tengah, dan ada pula yang lubangnya dibuat anak-anak sembarangan. Robot yang diberi lempeng seperti itu hanya berdiri diam: ia tak bisa membaca satu perintah pun, dan tak pernah menyerahkan hasil. \"Juru Tebak harus jawab apa untuk lempeng begini?\" tanya Pak Firman. \"Nol,\" jawab Rohmah. \"Pelitanya tidak akan padam membawa hasil. Itu saja yang ditanyakan.\"",
+        "explanation": "Naskah mencatat satu hal kecil yang penting: $h(e, x) = 0$ bila $\\varphi_e(x)$ tak terdefinisi, tetapi juga bila $e$ sama sekali bukan indeks sebuah fungsi rekursif parsial.\nJadi bunyi definisinya dibaca dengan teliti: \"1 bila $\\varphi_e(x)$ terdefinisi, 0 bila tidak\". Kata \"bila tidak\" mencakup semua keadaan selain berhenti dengan hasil, termasuk keadaan ketika nomor $e$ tidak mewakili program apa pun.\nAkibatnya, $h$ adalah fungsi total: untuk setiap pasangan bilangan $(e, x)$, ia memberi jawaban 1 atau 0. Ini penting untuk bukti nanti. Juru Tebak yang kita bayangkan tidak boleh diam atau menolak menjawab.",
+        "formula": "h(e, x) = 0 \\iff \\varphi_e(x)\\uparrow \\;\\text{ atau }\\; e \\text{ bukan indeks}",
+        "formulaCaption": "Nol mencakup perhitungan tanpa akhir dan nomor yang bukan program."
+      },
+      {
+        "id": "sec-examples",
+        "badge": "Contoh · Lempeng yang Kita Kenal",
+        "title": "Tiga Lempeng, Tiga Jawaban",
+        "analogy": "Sebelum mencoba membuat Juru Tebak, Rohmah menguji dirinya sendiri dengan tiga lempeng kiriman warga. Lempeng Bu Sumarni hanya menambah satu pada angka di kartu. Lempeng Pak Guru Hasan mencari bilangan yang kalau dikalikan dirinya sendiri sama dengan angka di kartu. Lempeng ketiga, kiriman anak-anak, menyuruh robot mencari bilangan yang lebih kecil dari nol. \"Tiga-tiganya bisa kujawab tanpa alat,\" katanya kepada Fauzi. \"Yang susah itu menjawab semua lempeng dengan satu alat.\"",
+        "explanation": "Contoh di luar naskah, untuk merasakan isi fungsi $h$ sebelum membuktikan teoremanya.\nPertama, misalkan $a$ salah satu indeks fungsi penerus, jadi $\\varphi_a(x) = x + 1$. Perhitungan ini selalu berhenti, jadi $h(a, x) = 1$ untuk setiap $x$.\nKedua, misalkan $b$ salah satu indeks fungsi $\\varphi_b(x) \\simeq \\mu y\\,(y \\cdot y = x)$. Pencarian ini berhenti tepat bila ada $y$ dengan $y \\cdot y = x$. Jadi $h(b, 9) = 1$, sebab $3 \\cdot 3 = 9$, sedangkan $h(b, 8) = 0$, sebab tak ada bilangan asli yang kuadratnya 8, dan pencariannya berjalan terus.\nKetiga, misalkan $c$ salah satu indeks fungsi $\\varphi_c(x) \\simeq \\mu y\\,(y + 1 = 0)$. Tak ada $y$ yang memenuhi, jadi $h(c, x) = 0$ untuk setiap $x$.\nKetiga jawaban ini kita peroleh dengan memahami program masing-masing. Teorema nanti tidak membantahnya. Ia hanya berkata bahwa tak ada satu fungsi rekursif parsial yang bisa menggantikan pemahaman itu untuk semua program sekaligus.",
+        "formula": "h(a, x) = 1, \\qquad h(b, 9) = 1, \\; h(b, 8) = 0, \\qquad h(c, x) = 0",
+        "formulaCaption": "Untuk program yang kita pahami, nilai h bisa dihitung dengan penalaran."
+      },
+      {
+        "id": "sec-thm",
+        "badge": "Teorema · Inti Bagian Ini",
+        "title": "Tak Ada Lempeng yang Bisa Menjadi Juru Tebak",
+        "analogy": "Tiga malam Rohmah mencoba. Setiap rancangan yang ia buat bisa menebak sebagian lempeng dengan benar, tetapi selalu ada lempeng yang membuatnya bingung. Malam keempat ia berhenti merancang dan mulai bertanya dengan cara lain: bagaimana kalau Juru Tebak memang tidak mungkin ada? Kalau begitu, ia tidak perlu mencari rancangan yang lebih pintar. Ia perlu bukti.",
+        "explanation": "Inilah teorema dari naskah.\nTeorema. Fungsi berhenti $h$ tidak rekursif parsial.\nKarena setiap fungsi rekursif adalah fungsi rekursif parsial yang total, akibatnya $h$ juga tidak rekursif. Padahal $h$ total. Jadi kita punya contoh fungsi total yang terdefinisi dengan jelas, tetapi berada di luar kelas fungsi rekursif.\nPerhatikan juga apa yang tidak dikatakan teorema. Ia tidak berkata bahwa kita tak pernah tahu apakah sebuah program tertentu berhenti. Ia berkata bahwa tidak ada satu fungsi rekursif parsial yang memberi jawaban benar untuk semua pasangan $(e, x)$.",
+        "formula": "h \\text{ tidak rekursif parsial}",
+        "formulaCaption": "Teorema masalah penghentian, versi fungsi rekursif."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Strategi · Bukti dengan Kontradiksi",
+        "title": "Andaikan Juru Tebak Ada",
+        "analogy": "Rohmah menjelaskan strateginya kepada kakeknya di warung, sambil membalik jagung di atas bara. \"Aku pura-pura Juru Tebak sudah jadi, Kek. Terus aku pakai dia sebagai suku cadang untuk robot lain. Robot baru itu kubuat nakal: apa pun yang ditebak Juru Tebak tentang dia, dia lakukan yang sebaliknya.\" Pak Marsuki mengangguk pelan. \"Kayak anak yang dibilang 'jangan', malah dikerjakan.\"",
+        "explanation": "Bukti naskah berjalan dengan kontradiksi. Kita mengandaikan $h$ rekursif parsial, lalu menurunkan sesuatu yang mustahil.\nRencananya tiga langkah.\n1. Dari $h$, rakit fungsi baru $d$ yang selalu berbuat kebalikan dari ramalan $h$ tentang program $y$ pada masukan $y$.\n2. Bila $h$ rekursif parsial, $d$ juga rekursif parsial, sehingga $d$ punya indeks $e_d$.\n3. Tanyakan kepada $h$ tentang $d$ pada masukan $e_d$, yaitu $h(e_d, e_d)$. Kedua jawaban yang mungkin, 1 dan 0, ternyata salah.\nLangkah ketiga adalah inti gagasan diagonal: sebuah program diberi nomornya sendiri sebagai masukan.",
+        "formula": "\\text{andaikan } h \\text{ rekursif parsial} \\;\\Rightarrow\\; d \\;\\Rightarrow\\; e_d \\;\\Rightarrow\\; h(e_d, e_d) \\in \\{0, 1\\} \\;\\Rightarrow\\; \\bot",
+        "formulaCaption": "Rangka bukti: andaikan, rakit, beri nomor, lalu tanyakan."
+      },
+      {
+        "id": "sec-d",
+        "badge": "Bukti · Langkah 1",
+        "title": "Si Sungsang, Robot yang Membantah",
+        "analogy": "Rohmah melubangi lempeng baru untuk robot yang ia namai Si Sungsang. Perintahnya pendek. Pertama: baca nomor di kartu masukan, sebut saja $y$. Kedua: tanyakan kepada Juru Tebak tentang lempeng bernomor $y$ yang diberi kartu bernomor $y$. Ketiga: kalau Juru Tebak menjawab nol, cetak angka 1 dan tiup pelita. Kalau Juru Tebak menjawab satu, carilah di seluruh gudang sebuah batu yang tidak sama dengan dirinya sendiri, dan jangan berhenti sebelum menemukannya.",
+        "explanation": "Bukti dari naskah. Bila $h$ rekursif parsial, kita bisa mendefinisikan\n$d(y) = 1$ bila $h(y, y) = 0$, dan $d(y) = \\mu x\\,(x \\neq x)$ bila tidak.\nFungsi $d$ hanya punya satu argumen, $y$. Ia memakai $y$ dua kali: sebagai nomor program dan sebagai masukannya. Itulah yang membuatnya \"diagonal\".\nCabang pertama mudah: bila $h$ berkata program $y$ tidak berhenti pada $y$, maka $d$ berhenti dengan nilai 1. Cabang kedua aneh tetapi disengaja: bila $h$ berkata program $y$ berhenti pada $y$, maka $d$ menjalankan pencarian yang tak pernah selesai.",
+        "formula": "d(y) = \\begin{cases} 1 & \\text{bila } h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi pembalik: berhenti bila diramal tidak berhenti, dan sebaliknya.",
+        "image": "/images/masalah-penghentian-rekursif/section-sungsang.webp",
+        "imageCaption": "Si Sungsang di lantai gudang tembakau: robot jati kecil dengan pelita yang menyala, memegang lempengnya sendiri di depan kotak Juru Tebak, sementara bayangan nilanya jatuh terbalik di dinding bambu."
+      },
+      {
+        "id": "sec-mu",
+        "badge": "Bukti · Pencarian Kosong",
+        "title": "Batu yang Tidak Sama dengan Dirinya",
+        "analogy": "Fauzi menonton Si Sungsang menjalankan cabang keduanya untuk pertama kali. Robot itu mengangkat batu pertama di lantai gudang, membandingkannya dengan dirinya sendiri, \"sama\", lalu meletakkannya. Batu kedua: sama. Batu ketiga: sama. \"Mbak, kapan dia ketemu?\" Rohmah menggeleng. \"Nggak akan pernah. Setiap batu ya sama dengan dirinya sendiri. Makanya pelitanya nggak akan padam.\"",
+        "explanation": "Naskah menjelaskan cabang kedua. Tak ada bilangan $x$ yang memenuhi $x \\neq x$. Maka tak ada $\\mu x\\,(x \\neq x)$, dan pencarian itu tak terdefinisi.\nIngat definisi pencarian tanpa batas: $\\mu x\\; R(x)$ adalah $x$ terkecil yang membuat $R(x)$ berlaku, dan tak terdefinisi bila tak ada $x$ seperti itu. Untuk $R(x) \\iff x \\neq x$, setiap pemeriksaan gagal, sehingga pencariannya tak pernah berhenti.\nAkibatnya: $d(y)$ tak terdefinisi jika dan hanya jika $h(y, y) \\neq 0$. Karena $h$ hanya bernilai 0 atau 1, ini sama dengan berkata $d(y)$ tak terdefinisi tepat bila $h(y, y) = 1$, dan $d(y) = 1$ tepat bila $h(y, y) = 0$.",
+        "formula": "\\mu x\\,(x \\neq x)\\uparrow \\qquad\\Rightarrow\\qquad d(y)\\uparrow \\iff h(y, y) \\neq 0",
+        "formulaCaption": "Pencarian yang dijamin gagal adalah cara resmi untuk tidak berhenti."
+      },
+      {
+        "id": "sec-props",
+        "badge": "Bukti · Dua Sifat",
+        "title": "Selalu Kebalikan, Satu Nomor demi Satu Nomor",
+        "analogy": "Rohmah menulis dua baris di papan, lalu menyuruh Fauzi membacanya keras-keras. \"Si Sungsang dengan kartu $y$ selesai, kalau robot $y$ dengan kartu $y$ tidak selesai, atau lempeng $y$ rusak. Si Sungsang dengan kartu $y$ tidak selesai, kalau robot $y$ dengan kartu $y$ selesai.\" Fauzi menyeringai. \"Jadi dia kayak cermin yang membalik?\" \"Persis. Tapi cerminnya cuma membalik satu hal: selesai atau tidak.\"",
+        "explanation": "Dari definisi $d$, naskah menurunkan dua sifat, dengan mengganti \"$h(y, y) = 0$\" dan \"$h(y, y) = 1$\" menurut definisi $h$:\n1. $d(y)$ terdefinisi jika dan hanya jika $\\varphi_y(y)$ tak terdefinisi atau $y$ bukan indeks fungsi rekursif parsial.\n2. $d(y)$ tak terdefinisi jika dan hanya jika $\\varphi_y(y)$ terdefinisi.\nSifat pertama datang dari cabang $h(y, y) = 0$, yang mencakup dua alasan untuk nol. Sifat kedua datang dari cabang $h(y, y) = 1$.\nDengan dua sifat ini, kita tak perlu lagi memikirkan isi $h$. Yang kita tahu: di setiap $y$, terdefinisi atau tidaknya $d$ adalah kebalikan dari terdefinisi atau tidaknya $\\varphi_y$ di titik yang sama.",
+        "formula": "d(y)\\downarrow \\iff \\varphi_y(y)\\uparrow \\text{ atau } y \\text{ bukan indeks}, \\qquad d(y)\\uparrow \\iff \\varphi_y(y)\\downarrow",
+        "formulaCaption": "Di setiap titik diagonal, d membalik perilaku program bernomor y."
+      },
+      {
+        "id": "sec-d-pr",
+        "badge": "Bukti · Langkah 2",
+        "title": "Juru Tebak sebagai Suku Cadang",
+        "analogy": "\"Tapi Si Sungsang curang,\" protes Fauzi. \"Dia pakai Juru Tebak!\" Rohmah mengangkat bahu. \"Justru itu intinya. Kalau Juru Tebak bisa dibuat dari lempeng, dia cuma suku cadang. Si Sungsang cuma menambahkan sedikit: baca kartu, gandakan nomornya, tanya, lalu belok kiri atau kanan. Semua itu juga bisa dilubangi di lempeng.\"",
+        "explanation": "Naskah berkata: bila $h$ rekursif parsial, maka $d$ juga rekursif parsial.\nMengapa? Karena $d$ dirakit dari $h$ dengan cara yang diizinkan dalam kelas fungsi rekursif parsial: komposisi, definisi per kasus, dan pencarian tanpa batas. Naskah tidak merinci rakitannya. Berikut satu cara, sebagai pengayaan di luar naskah:\n$d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))$.\nFungsi di dalam pencarian, $(x, y) \\mapsto h(y, y)$, tidak bergantung pada $x$. Bila $h(y, y) = 0$, pencarian berhenti di $x = 0$ dan $d(y) = \\mathrm{succ}(0) = 1$. Bila $h(y, y) = 1$, nilainya tak pernah 0, pencarian tak pernah berhenti, dan $d(y)$ tak terdefinisi. Rakitan ini hanya memakai $h$, proyeksi, komposisi, $\\mathrm{succ}$, dan $\\mu$, jadi rekursif parsial bila $h$ rekursif parsial.",
+        "formula": "d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))",
+        "formulaCaption": "Pengayaan: d sebagai rakitan resmi dari h."
+      },
+      {
+        "id": "sec-ed",
+        "badge": "Bukti · Langkah 3",
+        "title": "Nomor Lempeng Si Sungsang",
+        "analogy": "Rohmah menghitung lubang di lempeng Si Sungsang baris demi baris dan menulis bilangannya di pojok papan. Panjang sekali. Ia melingkarinya dan menyebutnya \"nomor Sungsang\". Fauzi, yang sejak tadi memutar-mutar kartu masukan di tangannya, tiba-tiba bertanya, \"Mbak, kalau Si Sungsang dikasih kartu bernomor nomornya sendiri, gimana?\" Gudang mendadak sunyi.",
+        "explanation": "Karena $d$ rekursif parsial, teorema bentuk normal Kleene menjamin bahwa $d$ punya indeks. Naskah menyebutnya $e_d$. Artinya, $\\varphi_{e_d}(x) \\simeq d(x)$ untuk setiap $x$.\nSekarang kita mengajukan pertanyaan Fauzi kepada $h$: berapa nilai $h(e_d, e_d)$? Pertanyaan itu berbunyi: apakah program bernomor $e_d$, yaitu $d$ sendiri, berhenti bila diberi masukan $e_d$, nomornya sendiri?\nKarena $h$ total dan hanya bernilai 0 atau 1, ada tepat dua kemungkinan. Kita periksa satu per satu.",
+        "formula": "\\varphi_{e_d} \\simeq d, \\qquad h(e_d, e_d) \\in \\{0, 1\\}",
+        "formulaCaption": "Program pembalik diberi nomornya sendiri."
+      },
+      {
+        "id": "sec-case1",
+        "badge": "Bukti · Kasus Satu",
+        "title": "Bila Juru Tebak Berkata Padam",
+        "analogy": "Rohmah memasukkan lempeng Si Sungsang ke lubang kiri Juru Tebak, dan kartu bernomor Sungsang ke lubang kanan, dalam bayangannya. \"Andaikan lampu kanan menyala: satu, pelita Si Sungsang nanti padam.\" Lalu ia menunjuk lempeng Si Sungsang. \"Tapi Si Sungsang juga bertanya ke Juru Tebak, dapat jawaban satu, dan langsung mencari batu yang tak sama dengan dirinya. Pelitanya tak akan padam. Juru Tebak salah.\"",
+        "explanation": "Kasus pertama dari naskah. Bila $h(e_d, e_d) = 1$, maka menurut definisi $h$, $\\varphi_{e_d}(e_d)$ terdefinisi.\nTetapi $\\varphi_{e_d} \\simeq d$, jadi $d(e_d)$ terdefinisi. Dan menurut definisi $d$, $d(e_d)$ terdefinisi jika dan hanya jika $h(e_d, e_d) = 0$.\nMaka $h(e_d, e_d) = 0$, padahal kita mulai dari $h(e_d, e_d) = 1$. Kesimpulan kasus ini: $h(e_d, e_d) \\neq 1$.",
+        "formula": "h(e_d, e_d) = 1 \\;\\Rightarrow\\; \\varphi_{e_d}(e_d)\\downarrow \\;\\Rightarrow\\; d(e_d)\\downarrow \\;\\Rightarrow\\; h(e_d, e_d) = 0",
+        "formulaCaption": "Jawaban 1 membatalkan dirinya sendiri."
+      },
+      {
+        "id": "sec-case0",
+        "badge": "Bukti · Kasus Nol",
+        "title": "Bila Juru Tebak Berkata Tak Padam",
+        "analogy": "\"Sekarang andaikan lampu kiri yang menyala: nol, pelita Si Sungsang tak akan padam.\" Rohmah mengetuk lempeng itu lagi. \"Lempeng ini tidak retak. Aku sendiri yang melubanginya. Jadi nol di sini cuma bisa berarti satu hal: Si Sungsang bekerja tanpa akhir. Padahal Si Sungsang bertanya, dapat jawaban nol, lalu langsung mencetak angka 1 dan meniup pelitanya. Juru Tebak salah lagi.\"",
+        "explanation": "Kasus kedua dari naskah. Bila $h(e_d, e_d) = 0$, maka menurut definisi $h$, ada dua kemungkinan: $e_d$ bukan indeks fungsi rekursif parsial, atau $e_d$ indeks dan $\\varphi_{e_d}(e_d)$ tak terdefinisi.\nKemungkinan pertama tertutup, sebab $e_d$ dipilih sebagai indeks $d$. Jadi $\\varphi_{e_d}(e_d)$ tak terdefinisi.\nTetapi lagi-lagi $\\varphi_{e_d} \\simeq d$. Menurut definisi $d$, karena $h(e_d, e_d) = 0$, kita punya $d(e_d) = 1$, terdefinisi. Maka $\\varphi_{e_d}(e_d)$ terdefinisi. Bertentangan. Dalam kata-kata naskah: $d(e_d)$ tak terdefinisi jika dan hanya jika $\\varphi_{e_d}(e_d)$ terdefinisi, dan keduanya tak mungkin berlaku sekaligus untuk fungsi yang sama.",
+        "formula": "h(e_d, e_d) = 0 \\;\\Rightarrow\\; d(e_d) = 1 \\;\\Rightarrow\\; \\varphi_{e_d}(e_d)\\downarrow \\;\\Rightarrow\\; h(e_d, e_d) = 1",
+        "formulaCaption": "Jawaban 0 juga membatalkan dirinya sendiri."
+      },
+      {
+        "id": "sec-conclude",
+        "badge": "Bukti · Kesimpulan",
+        "title": "Yang Salah adalah Andaiannya",
+        "analogy": "Pak Firman memandangi papan tulis lama sekali. \"Jadi alat saya nggak bisa dibuat?\" \"Nggak bisa, Pak. Bukan karena saya belum ketemu caranya. Karena kalau ada satu lempeng yang bisa jadi Juru Tebak, saya bisa pakai lempeng itu untuk merakit Si Sungsang, dan Si Sungsang membuat lempeng itu salah tentang dirinya sendiri.\"",
+        "explanation": "Naskah merangkum: ternyata $e_d$ tak mungkin menjadi indeks sebuah fungsi rekursif parsial. Tetapi bila $h$ rekursif parsial, $d$ juga rekursif parsial, sehingga mendefinisikan $e_d$ sebagai indeks $d$ itu sah. Kita harus menyimpulkan bahwa $h$ tidak mungkin rekursif parsial.\nPerhatikan susunan logikanya. Semua langkah bukti sah, kecuali satu yang hanya diandaikan: bahwa $h$ rekursif parsial. Dari andaian itu kita memperoleh sebuah fungsi $d$ yang terdefinisi di $e_d$ jika dan hanya jika tak terdefinisi di $e_d$. Karena itu mustahil, andaiannya yang gugur.\nTeorema terbukti: fungsi berhenti $h$ tidak rekursif parsial.",
+        "formula": "d(e_d)\\downarrow \\iff d(e_d)\\uparrow \\quad\\Rightarrow\\quad h \\text{ tidak rekursif parsial}",
+        "formulaCaption": "Kontradiksi yang menggugurkan andaian."
+      },
+      {
+        "id": "sec-table",
+        "badge": "Suplemen · Tabel Diagonal",
+        "title": "Membaca Diagonal Tabel Lempeng",
+        "analogy": "Untuk Fauzi, Rohmah menggambar tabel besar di papan. Barisnya nomor lempeng 0, 1, 2, 3, dan seterusnya. Kolomnya nomor kartu masukan 0, 1, 2, 3. Di setiap kotak ia menggambar pelita padam bila robot itu selesai, dan pelita menyala bila tidak. Lalu ia menarik garis miring dari pojok kiri atas. \"Si Sungsang cuma membaca kotak-kotak di garis ini, dan membalik semuanya.\"",
+        "explanation": "Suplemen di luar naskah, untuk melihat bukti yang sama dari sudut lain. Bayangkan tabel dengan baris $\\varphi_0, \\varphi_1, \\varphi_2, \\dots$ dan kolom masukan $0, 1, 2, \\dots$. Di setiap kotak, tulis $\\downarrow$ atau $\\uparrow$.\nMisalnya, di diagonal: $\\varphi_0(0)\\downarrow$, $\\varphi_1(1)\\uparrow$, $\\varphi_2(2)\\uparrow$, $\\varphi_3(3)\\downarrow$. Bila $h$ ada, maka $d$ memberi: $d(0)\\uparrow$, $d(1) = 1$, $d(2) = 1$, $d(3)\\uparrow$. Jadi $d$ berbeda dari $\\varphi_0$ di 0, dari $\\varphi_1$ di 1, dari $\\varphi_2$ di 2, dari $\\varphi_3$ di 3, dan seterusnya.\nMaka $d$ berbeda dari setiap $\\varphi_y$, padahal setiap fungsi rekursif parsial muncul di suatu baris. Jadi $d$ tidak rekursif parsial, dan karena $d$ dirakit dari $h$, $h$ pun tidak. Ini argumen yang sama dengan bukti naskah: baris $e_d$ adalah tempat $d$ seharusnya berada.",
+        "formula": "\\varphi_y(y)\\downarrow \\Rightarrow d(y)\\uparrow, \\qquad \\varphi_y(y)\\uparrow \\Rightarrow d(y) = 1",
+        "formulaCaption": "Diagonal dibalik: d tak cocok dengan baris mana pun."
+      },
+      {
+        "id": "sec-wait",
+        "badge": "Jebakan · Menunggu Tidak Cukup",
+        "title": "Empat Puluh Tahun Menunggu Api",
+        "analogy": "Rohmah sempat berpikir Juru Tebak bisa dibuat dengan cara paling jujur: jalankan saja robotnya dan tunggu. Pak Marsuki tertawa kecil mendengarnya. \"Kalau padam, kau tahu. Kalau belum padam, kau tak tahu apa-apa. Empat puluh tahun aku menunggu api ini, Nduk. Sampai hari ini aku belum bisa bilang ia tak akan padam besok.\"",
+        "explanation": "Pengayaan di luar naskah, tetapi penting untuk menghindari salah paham. Teorema bentuk normal sudah memberi cara mencari rekaman komputasi: $g(e, x) \\simeq \\mu s\\; T(e, x, s)$. Fungsi $g$ rekursif parsial, dan $g(e, x)$ terdefinisi tepat bila $\\varphi_e(x)$ terdefinisi.\nJadi \"menunggu\" memang memberi jawaban ya: bila perhitungan berhenti, pencarian menemukan rekamannya, dan kita bisa mengeluarkan 1. Tetapi bila perhitungan tidak berhenti, pencarian pun tidak berhenti. Kita tak pernah sampai pada saat ketika boleh berkata 0.\nDengan kata lain, fungsi parsial yang bernilai 1 bila $\\varphi_e(x)\\downarrow$ dan tak terdefinisi bila tidak, adalah rekursif parsial. Yang tidak rekursif parsial adalah versi totalnya, $h$, yang wajib menjawab 0 juga.",
+        "formula": "\\text{\"1 bila } \\varphi_e(x)\\downarrow\\text{, diam bila tidak\"} \\text{ rekursif parsial;} \\quad h \\text{ tidak}",
+        "formulaCaption": "Menunggu bisa menjawab ya, tetapi tak pernah bisa menjawab tidak."
+      },
+      {
+        "id": "sec-specific",
+        "badge": "Jebakan · Untuk Semua Sekaligus",
+        "title": "Lempeng Satu per Satu Masih Bisa Diperiksa",
+        "analogy": "Pak Firman belum menyerah. \"Lempeng kiriman Bu Sumarni itu cuma 'tambah satu'. Itu pasti selesai, kan?\" \"Pasti,\" jawab Rohmah. \"Lempeng itu bisa saya periksa dengan mata. Banyak lempeng bisa. Yang mustahil itu satu alat yang benar untuk semua lempeng, termasuk lempeng yang sengaja dibuat untuk mengakalinya.\"",
+        "explanation": "Jebakan yang umum adalah membaca teorema ini terlalu jauh. Teorema berbicara tentang satu fungsi $h$ untuk semua pasangan $(e, x)$. Ia tidak melarang kita membuktikan, untuk program tertentu, bahwa program itu berhenti atau tidak.\nContohnya, bila $e$ indeks dari fungsi rekursif primitif, maka $\\varphi_e(x)$ selalu terdefinisi. Bila $e$ indeks dari fungsi yang didefinisikan dengan $\\mu x\\,(x \\neq x)$ saja, maka $\\varphi_e(x)$ tak pernah terdefinisi. Kedua fakta itu kita ketahui dengan penalaran, bukan dengan $h$.\nYang tidak ada adalah satu prosedur mekanis seragam yang menangani semuanya. Setiap calon prosedur seperti itu bisa dikalahkan oleh fungsi pembalik yang dirakit dari prosedur itu sendiri.",
+        "formula": "\\text{tak ada satu } h \\text{ rekursif parsial untuk semua } (e, x)",
+        "formulaCaption": "Mustahil secara seragam, bukan mustahil di setiap kasus."
+      },
+      {
+        "id": "sec-partial-diag",
+        "badge": "Lanjutan · Diagonal untuk Fungsi Parsial",
+        "title": "Mengapa Robot Penambah Satu Bisa Lolos",
+        "analogy": "Fauzi mengusulkan robot yang lebih sederhana dari Si Sungsang: tidak usah bertanya ke Juru Tebak, cukup jalankan robot $y$ dengan kartu $y$, lalu tambahkan satu pada hasilnya. \"Pasti beda dari semua robot, kan, Mbak?\" Rohmah berpikir sebentar. \"Kalau robot $y$ nggak pernah selesai, robotmu juga ikut nggak pernah selesai. Dua-duanya sama-sama diam. Nggak ada bedanya.\"",
+        "explanation": "Pengayaan di luar naskah, yang menjawab janji di bagian fungsi rekursif parsial: mengapa argumen diagonal dari bagian fungsi yang tidak rekursif primitif tidak berlaku begitu saja untuk fungsi parsial?\nFungsi $f(x) \\simeq \\varphi_x(x) + 1$ memang rekursif parsial. Bila $f = \\varphi_e$, maka $f(e) \\simeq \\varphi_e(e) + 1$. Untuk fungsi total, itu mustahil. Tetapi untuk fungsi parsial, persamaan itu dipenuhi dengan damai bila $\\varphi_e(e)$ tak terdefinisi: kedua ruas sama-sama tak terdefinisi, dan $\\simeq$ mengizinkannya. Jadi tak ada kontradiksi; yang kita pelajari hanyalah $\\varphi_e(e)\\uparrow$.\nBukti naskah menutup celah ini dengan memakai $h$, yang total. Fungsi $d$ tidak menunggu hasil $\\varphi_y(y)$; ia bertanya kepada $h$, yang selalu menjawab. Karena itu $d$ bisa membalik terdefinisi atau tidaknya, bukan hanya nilainya.",
+        "formula": "f(e) \\simeq \\varphi_e(e) + 1 \\text{ dengan } \\varphi_e(e)\\uparrow: \\quad \\text{tak bertentangan}",
+        "formulaCaption": "Diagonal biasa lolos untuk fungsi parsial; diagonal lewat h tidak."
+      },
+      {
+        "id": "sec-church",
+        "badge": "Lanjutan · Tesis Church–Turing",
+        "title": "Mesin Apa pun Bisa Ditulis Jadi Lempeng",
+        "analogy": "\"Kalau saya pesan mesin yang lebih canggih dari Jepang?\" tanya Pak Firman. Rohmah tersenyum. \"Mesin apa pun yang bekerja langkah demi langkah, dengan aturan yang jelas, bisa saya tulis jadi lempeng, Pak. Lempengnya mungkin panjang sekali, tapi tetap lempeng. Dan begitu jadi lempeng, Si Sungsang bisa memakainya.\"",
+        "explanation": "Pengayaan di luar naskah. Teorema naskah dirumuskan untuk fungsi rekursif parsial. Naskah membuka bagian ini dengan hasil Turing tentang fungsi yang dapat dihitung dalam arti umum. Jembatan antara keduanya adalah tesis Church–Turing: setiap fungsi yang dapat dihitung oleh prosedur mekanis, dalam arti intuitif, adalah fungsi rekursif.\nTesis ini bukan teorema, sebab \"dapat dihitung secara intuitif\" bukan pengertian matematis yang tepat. Tetapi bukti-bukti di bab ini dan bab-bab sesudahnya menunjukkan bahwa model-model komputasi yang berbeda, seperti fungsi rekursif dan mesin Turing, menghasilkan kelas fungsi yang sama. Dengan menerima tesis itu, \"$h$ tidak rekursif\" bisa dibaca sebagai \"$h$ tidak terhitung\".",
+        "formula": "h \\text{ tidak rekursif} \\;+\\; \\text{tesis Church–Turing} \\;\\Rightarrow\\; h \\text{ tidak terhitung}",
+        "formulaCaption": "Dari kelas fungsi rekursif ke keterhitungan dalam arti luas."
+      },
+      {
+        "id": "sec-bounded",
+        "badge": "Tautan · Mengganti Pertanyaan",
+        "title": "Lonceng Tengah Malam",
+        "analogy": "Festival tetap berjalan. Usul Rohmah diterima panitia: setiap robot diberi waktu sampai lonceng tengah malam. Pelita yang masih menyala saat lonceng berbunyi ditutup dengan tudung kuningan, dan robotnya dicatat \"belum selesai\". \"Ini bukan Juru Tebak,\" kata Rohmah. \"Ini cuma pertanyaan yang lebih kecil: selesai sebelum tengah malam atau tidak? Pertanyaan kecil itu selalu bisa dijawab.\"",
+        "explanation": "Tautan ke bagian-bagian sebelumnya, di luar naskah bagian ini. Pertanyaan \"apakah perhitungan $e$ pada masukan $x$ berhenti dalam paling banyak $t$ langkah?\" selalu bisa diputuskan, karena jawabannya cukup dicari di antara rekaman komputasi yang terbatas jumlahnya. Ini serupa dengan kuantor terbatas dan minimisasi terbatas: pencarian dengan batas yang diketahui sebelum mulai selalu tuntas.\nTetapi pertanyaan itu berbeda dari masalah penghentian. Perhitungan yang belum berhenti dalam $t$ langkah bisa saja berhenti di langkah $t + 1$, atau tidak pernah. Batas waktu mengubah pertanyaannya; ia tidak menjawab pertanyaan yang asli.",
+        "formula": "\\text{berhenti dalam } t \\text{ langkah? (terputuskan)} \\quad \\ne \\quad \\text{berhenti kapan pun? (tidak)}",
+        "formulaCaption": "Batas waktu menjawab pertanyaan yang lain."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya · Fungsi Rekursif Umum",
+        "title": "Hanya Mencari bila Pasti Ketemu",
+        "analogy": "Pada malam penutupan festival, Pak Marsuki memberi nasihat yang ia pelajari dari empat puluh tahun berjualan jagung: \"Jangan suruh orang mencari sesuatu yang belum tentu ada. Suruh mencari kalau barangnya pasti ada. Nanti ia pasti pulang.\" Rohmah mencatatnya. Bagian terakhir bab ini, katanya, membahas persis gagasan itu.",
+        "explanation": "Masalah penghentian muncul karena pencarian tanpa batas boleh dipakai pada fungsi apa pun, termasuk yang tak pernah bernilai 0. Bagian berikutnya membatasi pencarian itu: $\\mu x\\; f(x, \\vec z)$ hanya boleh dipakai bila $f$ reguler, yaitu untuk setiap $\\vec z$ selalu ada $x$ dengan $f(x, \\vec z) = 0$.\nFungsi yang dibangun dengan pembatasan ini disebut fungsi rekursif umum, dan semuanya total. Naskah bagian itu menyatakan bahwa kelas ini sama dengan kelas fungsi rekursif. Catatan di luar naskah: apakah sebuah $f$ reguler tidak bisa diperiksa secara mekanis untuk semua $f$ sekaligus, sebuah gema dari masalah penghentian yang baru kita buktikan.",
+        "formula": "\\mu x\\; f(x, \\vec z) \\text{ dengan } f \\text{ reguler}: \\; \\forall \\vec z\\; \\exists x\\; (f(x, \\vec z) = 0)",
+        "formulaCaption": "Pencarian tanpa batas yang dijamin menemukan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Juru Tebak dan Api yang Tak Kunjung Padam",
+    "subtitle": "Sebuah cerpen tentang seorang perakit robot yang pulang ke desa kakeknya, sebuah alat peramal yang dipesan panitia festival, robot kecil yang selalu membantah ramalan, pertanyaan polos seorang bocah, dan api yang tak pernah bisa ditunggu sampai padam, di Pamekasan",
+    "setting": "Desa Larangan Tokol, Kecamatan Tlanakan, Pamekasan, Madura, pada puncak musim kemarau: pelataran berpagar tempat api menyala dari celah batu siang dan malam, warung kopi dan jagung bakar Pak Marsuki di dekatnya, ladang tembakau yang daunnya mulai dipetik, gudang-gudang bambu tempat daun tembakau digantung, sebuah gudang tua yang diubah menjadi Bengkel Pelita dengan robot-robot jati berpelita dan lempeng perintah kuningan berlubang, kain batik tulis Pamekasan bermotif merah yang dijemur di halaman, dan pada malam festival, alun-alun kota di sekitar Monumen Arek Lancor yang dipenuhi seribu pelita kecil",
+    "backgroundImage": "/images/masalah-penghentian-rekursif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pada musim kemarau, angin di Larangan Tokol membawa bau daun tembakau yang dijemur. Di sebuah pelataran berpagar di tepi desa, api menyala dari celah-celah batu, rendah dan kebiruan di pangkalnya, kuning di ujungnya. Gas merembes dari bawah tanah, dan apinya tak pernah diam: berkedip, menunduk ditiup angin, lalu tegak lagi. Orang menyebutnya Api Tak Kunjung Padam. Pak Marsuki sudah puluhan tahun berjualan kopi dan jagung bakar di warung kecil dekat pelataran itu. Ia hafal semua wajah api itu: wajah pagi yang pucat, wajah siang yang hampir tak terlihat di bawah matahari, wajah malam yang menari. Kalau ada pengunjung bertanya sejak kapan api itu menyala, ia selalu menjawab dengan senyum yang sama: \"Sejak sebelum saya lahir, kata orang tua. Sampai kapan, saya tidak tahu.\"",
+      "Cucunya, Rohmah, pulang dari Surabaya pada awal kemarau dengan dua koper dan satu gagasan. Gudang tembakau tua milik keluarga, yang sudah bertahun-tahun kosong, ia ubah menjadi Bengkel Pelita. Di sana ia merakit robot-robot kecil setinggi lutut dari kayu jati sisa dan kuningan bekas. Setiap robot membawa pelita kecil bersumbu di kepalanya. Pelita itu dinyalakan ketika robot mulai bekerja, dan robot sendiri yang meniupnya ketika pekerjaannya selesai, lalu menyerahkan secarik kertas berisi hasil hitungannya. Cara kerja setiap robot ditentukan oleh lempeng kuningan yang diselipkan di punggungnya, lempeng yang dilubangi baris demi baris. Rohmah membaca lubang-lubang itu sebagai angka biner, sehingga setiap lempeng menjadi satu bilangan. \"Nomor lempeng,\" katanya kepada kakeknya. \"Satu nomor, satu cara kerja.\"",
+      "Fauzi, sepupunya yang berumur sepuluh tahun, menjadi pengunjung tetap bengkel itu. Ia yang pertama menemukan keanehan kecil: dua lempeng dengan pola lubang berbeda membuat robot yang sama melakukan pekerjaan yang sama persis. Rohmah menunjukkan rahasianya. Lempeng kedua hanyalah lempeng pertama ditambah satu baris perintah \"ketuk kosong\": robot mengetuk meja sekali, lalu melanjutkan seperti biasa. \"Aku bisa tambah satu baris lagi, seratus baris lagi,\" katanya. \"Nomornya terus berubah. Pekerjaannya tetap. Satu pekerjaan punya tak terhingga banyak nomor.\" Fauzi mengangguk dengan wajah orang yang baru diberi tahu bahwa satu kucing bisa punya seribu nama panggilan.",
+      "Pertengahan kemarau, Pak Firman datang dari Surabaya membawa map tebal dan kemeja batik yang terlalu rapi untuk gudang tembakau. Ia panitia Festival Seribu Pelita, perayaan yang akan digelar di alun-alun Pamekasan, di sekitar Monumen Arek Lancor. Seribu robot Rohmah akan berbaris di alun-alun dan menjalankan lempeng-lempeng perintah yang dikirim warga dari seluruh kabupaten: lempeng penjumlah, lempeng penghitung hari pasaran, lempeng pencari bilangan yang aneh-aneh. \"Masalahnya cuma satu, Mbak,\" kata Pak Firman. \"Petugas keamanan tidak mau ada api menyala tanpa tahu sampai kapan. Saya butuh alat. Masukkan lempeng dan kartu angkanya, alat itu bilang: robot ini nanti selesai, atau tidak pernah selesai. Satu atau nol. Untuk semua lempeng kiriman warga.\"",
+      "Malam itu Rohmah menggambar alat pesanan itu di papan tulis gudang: kotak kayu dengan dua lubang di atasnya, satu untuk lempeng dan satu untuk kartu masukan, dan dua lampu kecil di depan. Ia menamainya Juru Tebak. Lampu kanan berarti satu: robot itu kelak meniup pelitanya dan menyerahkan hasil. Lampu kiri berarti nol: tidak. Di bawah gambar itu ia menulis aturan yang diminta Pak Firman, lalu menambahkan satu catatan kecil: lempeng retak atau lempeng yang dilubangi sembarangan juga harus dijawab nol, sebab robot yang diberi lempeng seperti itu hanya berdiri diam dan tak pernah menyerahkan hasil apa pun. Juru Tebak tidak boleh ragu dan tidak boleh diam. Untuk setiap lempeng dan setiap kartu, ia harus menyalakan tepat satu lampu.",
+      "Rancangan pertamanya adalah yang paling jujur: jalankan saja robotnya dan tunggu. Bila pelitanya padam, nyalakan lampu kanan. Ia menceritakannya kepada kakeknya di warung, sambil membalik jagung di atas bara. Pak Marsuki tertawa kecil dan menunjuk ke pelataran, ke api yang menari di celah batu. \"Kalau padam, kau tahu,\" katanya. \"Kalau belum padam, kau tak tahu apa-apa. Puluhan tahun aku menunggu api itu, Nduk. Sampai malam ini aku belum bisa bilang ia tak akan padam besok pagi.\" Rohmah terdiam. Rancangannya bisa menyalakan lampu kanan, tetapi tak pernah tahu kapan boleh menyalakan lampu kiri. Juru Tebak seperti itu, untuk sebagian lempeng, akan menunggu selamanya.",
+      "Tiga malam berikutnya ia mencoba rancangan yang lebih cerdik. Ia mengajari Juru Tebak mengenali pola-pola lempeng: perulangan yang jelas berujung, pencarian yang jelas mustahil, lempeng yang retak. Setiap rancangan bisa menebak sebagian lempeng dengan benar, dan setiap kali selalu ada lempeng lain yang membuatnya bingung. Pada malam keempat ia meletakkan kapur dan duduk di lantai gudang, di antara gulungan kawat kuningan dan bau tembakau kering. Ia bertanya dengan cara yang berbeda: bagaimana kalau Juru Tebak memang tidak mungkin ada? Kalau begitu, ia tidak perlu rancangan yang lebih pintar. Ia perlu bukti. Dan satu-satunya cara yang ia tahu untuk membuktikan bahwa sesuatu mustahil adalah berpura-pura sesuatu itu ada, lalu menunggu sampai kepura-puraan itu runtuh sendiri.",
+      "Maka ia berpura-pura. Andaikan Juru Tebak sudah jadi, sebuah lempeng yang benar untuk setiap lempeng dan setiap kartu. Kalau begitu, Juru Tebak hanyalah suku cadang, dan suku cadang boleh dipakai untuk merakit robot lain. Rohmah melubangi lempeng baru untuk robot yang ia namai Si Sungsang. Perintahnya pendek. Baca nomor di kartu masukan, sebut saja y. Tanyakan kepada Juru Tebak tentang lempeng bernomor y yang diberi kartu bernomor y. Kalau Juru Tebak menjawab nol, cetak angka satu dan tiup pelita. Kalau Juru Tebak menjawab satu, cari di seluruh gudang sebuah batu yang tidak sama dengan dirinya sendiri, dan jangan berhenti sebelum menemukannya. Fauzi, yang membaca perintah terakhir itu, tertawa terbahak-bahak. \"Mana ada batu yang nggak sama dengan dirinya sendiri, Mbak?\" \"Memang nggak ada,\" jawab Rohmah. \"Makanya pelitanya nggak akan pernah padam.\"",
+      "Fauzi diam sebentar, memutar-mutar kartu masukan di tangannya. Lalu ia mengajukan pertanyaan yang kelak diceritakan Rohmah kepada siapa saja yang mau mendengar: \"Mbak, kalau Si Sungsang dikasih kartu bernomor nomornya sendiri, gimana?\" Rohmah menghitung lubang di lempeng Si Sungsang baris demi baris dan menulis bilangannya di pojok papan tulis, panjang sekali, lalu melingkarinya. Nomor Sungsang. Dalam bayangannya, ia memasukkan lempeng Si Sungsang ke lubang kiri Juru Tebak dan kartu bernomor Sungsang ke lubang kanan. Gudang mendadak sunyi, hanya terdengar desis pelita robot-robot yang sedang bekerja di rak.",
+      "\"Andaikan lampu kanan yang menyala,\" katanya pelan, lebih kepada dirinya sendiri daripada kepada Fauzi. \"Juru Tebak bilang: Si Sungsang dengan kartu nomornya sendiri nanti selesai. Tapi Si Sungsang juga bertanya ke Juru Tebak, dapat jawaban satu, lalu pergi mencari batu yang tak sama dengan dirinya. Pelitanya tak akan padam. Juru Tebak salah.\" Ia mengetuk papan. \"Andaikan lampu kiri. Juru Tebak bilang: tidak selesai. Lempeng ini nggak retak, aku sendiri yang melubanginya, jadi nol cuma bisa berarti Si Sungsang bekerja tanpa akhir. Tapi Si Sungsang bertanya, dapat jawaban nol, lalu langsung mencetak angka satu dan meniup pelitanya. Juru Tebak salah lagi.\" Fauzi menatap papan dengan mulut terbuka. \"Jadi Juru Tebak salah terus?\" \"Bukan salah terus. Juru Tebak itu nggak bisa ada. Kalau ada, dia salah tentang Si Sungsang, padahal Si Sungsang dirakit dari dia sendiri.\"",
+      "Esoknya Rohmah menjelaskan semuanya kepada Pak Firman di meja warung, dengan papan tulis kecil yang ia bawa dari gudang. Pak Firman lama memandangi dua kasus itu, seperti orang yang mencari celah dalam surat perjanjian. \"Kalau saya pesan mesin yang lebih canggih dari luar negeri?\" \"Mesin apa pun yang bekerja langkah demi langkah dengan aturan yang jelas bisa saya tulis jadi lempeng, Pak. Lempengnya mungkin panjang sekali, tapi tetap lempeng. Dan begitu jadi lempeng, Si Sungsang bisa memakainya.\" \"Jadi tidak ada yang bisa?\" \"Untuk lempeng satu-satu, sering bisa. Lempeng kiriman Bu Sumarni yang cuma menambah satu itu pasti selesai. Saya bisa periksa dengan mata. Yang mustahil itu satu alat yang benar untuk semua lempeng sekaligus.\"",
+      "Pak Firman mengeluarkan saputangan dan mengelap keningnya. Lalu, untuk pertama kalinya sejak datang, ia tertawa. \"Ya sudah. Kalau nggak bisa ditebak, kita kasih batas saja.\" Mereka menyepakati aturan baru. Setiap robot di alun-alun boleh bekerja sampai lonceng tengah malam. Pelita yang masih menyala saat lonceng berbunyi akan ditutup dengan tudung kuningan, dan robotnya dicatat \"belum selesai\". Rohmah menulisnya di papan dengan hati-hati: ini bukan Juru Tebak. Ini hanya pertanyaan yang lebih kecil, selesai sebelum tengah malam atau tidak, dan pertanyaan kecil seperti itu selalu bisa dijawab, karena cukup ditunggu sampai lonceng. Yang tidak bisa dijawab tetap tidak terjawab: robot yang ditutup tudungnya mungkin saja akan selesai lima menit kemudian, atau tidak pernah.",
+      "Malam festival, alun-alun Pamekasan berubah menjadi lautan cahaya kecil. Seribu robot jati berbaris di sekeliling Monumen Arek Lancor, masing-masing dengan pelitanya, dan warga berdesakan membawa anak-anak untuk melihat lempeng kiriman mereka bekerja. Satu demi satu pelita padam, dan robot-robot menyerahkan kertas hasilnya kepada pemilik lempeng: jumlah, hari pasaran, bilangan prima yang ke sekian. Sebagian pelita terus menyala. Ketika lonceng tengah malam berbunyi, para petugas berkeliling dengan tudung kuningan. Rohmah, yang berdiri di dekat monumen, menengadah. Asap tipis dari seribu sumbu naik ke langit kemarau yang bersih, dan sesaat ia membayangkan langit itu penuh pelita: sebagian padam, sebagian menyala, dan tak seorang pun, di bumi atau di langit, punya satu cara untuk meramal semuanya.",
+      "Menjelang subuh, ia pulang ke Larangan Tokol dan menemukan kakeknya sudah membuka warung. Mereka duduk berdua menghadap pelataran. Api di celah batu masih menyala, kebiruan di pangkalnya, tak peduli pada festival, robot, atau bukti. \"Jadi alatmu nggak jadi dibuat,\" kata Pak Marsuki. \"Nggak jadi, Kek. Ada orang Inggris, Turing namanya, yang membuktikan hal yang mirip hampir seratus tahun lalu. Aku cuma membuktikannya lagi untuk robot-robotku.\" Pak Marsuki menuang kopi ke dua gelas. \"Aku nggak ngerti bukti. Tapi aku ngerti api ini. Kalau padam, aku tahu. Kalau belum, aku cuma bisa jualan jagung sambil nunggu.\" Rohmah tertawa. Untuk pertama kalinya, nasihat kakeknya terdengar seperti teorema.",
+      "Siang harinya, di buku catatannya, Rohmah menulis ringkasan dalam bahasa kuliahnya dulu. Setiap fungsi rekursif parsial punya nomor, indeks, dan tak hingga banyak nomor. Fungsi berhenti bernilai satu bila perhitungan bernomor e pada masukan x berhenti, dan nol bila tidak, termasuk bila e bukan nomor program. Andaikan fungsi itu rekursif parsial, rakit fungsi pembalik d yang berhenti tepat bila ramalannya bilang tidak, beri d nomornya sendiri, dan kedua jawaban runtuh. Maka fungsi berhenti tidak rekursif parsial. Di bawahnya, ia menambahkan satu baris dari kakeknya: hanya suruh mencari bila barangnya pasti ada. Ia menggarisbawahinya. Kata dosennya dulu, gagasan itu punya nama sendiri: fungsi rekursif umum."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/masalah-penghentian-rekursif/cerpen-intermezzo-1.webp",
+        "caption": "Warung Pak Marsuki di dekat pelataran Api Tak Kunjung Padam: Rohmah menunjukkan lempeng kuningan kepada kakeknya yang sedang membalik jagung di atas bara, sementara api di celah batu menari di belakang mereka.",
+        "quote": "Kalau padam, kau tahu. Kalau belum padam, kau tak tahu apa-apa."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/masalah-penghentian-rekursif/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Bengkel Pelita: Fauzi memegang kartu masukan di depan Si Sungsang, Rohmah menunjuk dua kasus di papan tulis, dan pelita-pelita robot di rak bambu menyala dan padam.",
+        "quote": "Kalau Si Sungsang dikasih kartu bernomor nomornya sendiri, gimana?"
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Api Tak Kunjung Padam: bila padam kau tahu, bila belum kau tak tahu apa-apa",
+        "texConcept": "Perhitungan yang berhenti atau tidak berhenti",
+        "formula": "\\varphi_e(x)\\downarrow \\quad \\text{atau} \\quad \\varphi_e(x)\\uparrow",
+        "explanation": "Berhenti bisa disaksikan; tidak berhenti tak pernah bisa disaksikan dengan menunggu."
+      },
+      {
+        "storyElement": "Robot yang meniup pelitanya dan menyerahkan kertas hasil",
+        "texConcept": "Perhitungan yang terdefinisi, $\\varphi_e(x)\\downarrow$",
+        "formula": "\\varphi_e(x)\\downarrow",
+        "explanation": "Perhitungan dengan indeks $e$ pada masukan $x$ berhenti dan memberi nilai."
+      },
+      {
+        "storyElement": "Lempeng kuningan berlubang yang dibaca sebagai satu bilangan",
+        "texConcept": "Indeks $e$ dari teorema bentuk normal",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "explanation": "Setiap bilangan $e$ menentukan fungsi rekursif parsial $\\varphi_e$."
+      },
+      {
+        "storyElement": "Baris \"ketuk kosong\": nomor berubah, pekerjaan tetap",
+        "texConcept": "Tak hingga banyak indeks untuk setiap fungsi",
+        "formula": "\\varphi_{e_0} \\simeq \\varphi_{e_1} \\simeq \\cdots \\simeq f",
+        "explanation": "Setiap fungsi rekursif parsial punya tak hingga banyak indeks."
+      },
+      {
+        "storyElement": "Permintaan Pak Firman: satu alat untuk semua lempeng kiriman warga",
+        "texConcept": "Masalah penghentian",
+        "formula": "(e, x) \\mapsto \\text{berhenti atau tidak?}",
+        "explanation": "Satu cara yang bekerja untuk semua program dan semua masukan sekaligus."
+      },
+      {
+        "storyElement": "Juru Tebak dengan lampu kanan (satu) dan lampu kiri (nol)",
+        "texConcept": "Fungsi berhenti $h$",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "explanation": "Fungsi bernilai 1 atau 0 yang menjawab pertanyaan penghentian."
+      },
+      {
+        "storyElement": "Lempeng retak juga harus dijawab nol",
+        "texConcept": "$h(e, x) = 0$ bila $e$ bukan indeks",
+        "formula": "h(e, x) = 0 \\text{ bila } e \\text{ bukan indeks}",
+        "explanation": "Nol mencakup perhitungan tanpa akhir dan nomor yang bukan program; $h$ total."
+      },
+      {
+        "storyElement": "Rancangan pertama: jalankan saja dan tunggu",
+        "texConcept": "Pencarian rekaman komputasi (pengayaan)",
+        "formula": "\\mu s\\; T(e, x, s)",
+        "explanation": "Menemukan jawaban ya bila berhenti, tetapi tak pernah sampai pada jawaban tidak."
+      },
+      {
+        "storyElement": "Berpura-pura Juru Tebak sudah jadi",
+        "texConcept": "Andaian bukti: $h$ rekursif parsial",
+        "formula": "\\text{andaikan } h \\text{ rekursif parsial}",
+        "explanation": "Bukti dengan kontradiksi dimulai dari andaian yang kelak digugurkan."
+      },
+      {
+        "storyElement": "Si Sungsang: tanya Juru Tebak tentang lempeng y dengan kartu y, lalu lakukan kebalikannya",
+        "texConcept": "Fungsi pembalik $d$",
+        "formula": "d(y) = \\begin{cases} 1 & h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}",
+        "explanation": "$d$ berhenti tepat bila $h$ meramal program $y$ tidak berhenti pada $y$."
+      },
+      {
+        "storyElement": "Mencari batu yang tidak sama dengan dirinya sendiri",
+        "texConcept": "Pencarian kosong $\\mu x\\,(x \\neq x)$",
+        "formula": "\\mu x\\,(x \\neq x)\\uparrow",
+        "explanation": "Tak ada $x$ dengan $x \\neq x$, jadi pencarian tak pernah selesai."
+      },
+      {
+        "storyElement": "Juru Tebak sebagai suku cadang Si Sungsang",
+        "texConcept": "$d$ rekursif parsial bila $h$ rekursif parsial",
+        "formula": "d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(y, y))",
+        "explanation": "$d$ dirakit dari $h$ lewat cara yang diizinkan; rumus ini pengayaan."
+      },
+      {
+        "storyElement": "Nomor Sungsang yang dilingkari di pojok papan",
+        "texConcept": "Indeks $e_d$ dari $d$",
+        "formula": "\\varphi_{e_d} \\simeq d",
+        "explanation": "Menurut teorema bentuk normal, $d$ punya indeks."
+      },
+      {
+        "storyElement": "Pertanyaan Fauzi: Si Sungsang diberi kartu bernomor nomornya sendiri",
+        "texConcept": "Nilai $h(e_d, e_d)$",
+        "formula": "h(e_d, e_d) \\in \\{0, 1\\}",
+        "explanation": "Program pembalik diberi indeksnya sendiri sebagai masukan."
+      },
+      {
+        "storyElement": "Lampu kanan menyala, padahal Si Sungsang lalu mencari tanpa akhir",
+        "texConcept": "Kasus $h(e_d, e_d) = 1$",
+        "formula": "h(e_d, e_d) = 1 \\Rightarrow d(e_d)\\downarrow \\Rightarrow h(e_d, e_d) = 0",
+        "explanation": "Jawaban 1 bertentangan dengan dirinya sendiri."
+      },
+      {
+        "storyElement": "Lampu kiri menyala, padahal Si Sungsang lalu meniup pelitanya",
+        "texConcept": "Kasus $h(e_d, e_d) = 0$",
+        "formula": "h(e_d, e_d) = 0 \\Rightarrow d(e_d) = 1 \\Rightarrow \\varphi_{e_d}(e_d)\\downarrow",
+        "explanation": "Jawaban 0 juga bertentangan, karena $e_d$ memang indeks."
+      },
+      {
+        "storyElement": "\"Juru Tebak itu nggak bisa ada\"",
+        "texConcept": "Teorema: $h$ tidak rekursif parsial",
+        "formula": "h \\text{ tidak rekursif parsial}",
+        "explanation": "Andaian awal yang gugur."
+      },
+      {
+        "storyElement": "Mesin canggih dari luar negeri tetap bisa ditulis jadi lempeng",
+        "texConcept": "Tesis Church–Turing (pengayaan)",
+        "formula": "\\text{terhitung} \\Rightarrow \\text{rekursif}",
+        "explanation": "Dengan tesis ini, $h$ tidak terhitung dalam arti intuitif."
+      },
+      {
+        "storyElement": "Lempeng Bu Sumarni yang cuma menambah satu pasti selesai",
+        "texConcept": "Kasus tertentu masih bisa diperiksa",
+        "formula": "\\varphi_e \\text{ rekursif primitif} \\Rightarrow \\varphi_e(x)\\downarrow",
+        "explanation": "Yang mustahil hanya satu prosedur seragam untuk semua program."
+      },
+      {
+        "storyElement": "Lonceng tengah malam dan tudung kuningan",
+        "texConcept": "Pertanyaan berbatas: berhenti dalam t langkah",
+        "formula": "\\text{berhenti dalam } t \\text{ langkah?}",
+        "explanation": "Selalu bisa dijawab, tetapi bukan masalah penghentian yang asli."
+      },
+      {
+        "storyElement": "\"Hanya suruh mencari bila barangnya pasti ada\"",
+        "texConcept": "Fungsi reguler dan fungsi rekursif umum, bagian berikutnya",
+        "formula": "\\forall \\vec z\\; \\exists x\\; (f(x, \\vec z) = 0)",
+        "explanation": "Pencarian tanpa batas yang dijamin menemukan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Sekar si Bekisar dan Nek Hantu Peramal",
+    "subtitle": "Dongeng ceria tentang seekor bekisar kecil yang suka bertanya, burung hantu tua yang mengaku bisa meramal setiap pelita, dan satu pelita bandel yang selalu berbuat kebalikan dari ramalan",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Ada pertanyaan yang bisa dijawab dengan sabar menunggu, dan ada pertanyaan yang tak bisa dijawab dengan menunggu saja. Tak ada peramal yang bisa benar tentang semua hal, apalagi tentang sesuatu yang mendengar ramalannya lalu sengaja berbuat sebaliknya. Kalau tak bisa diramal, buatlah aturan yang adil: beri batas waktu, lalu beristirahat bersama.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Padang Pelita",
+        "text": "Di tepi ladang tembakau ada padang kecil yang hangat. Di sana anak-anak hewan menyalakan pelita setiap malam. Ada pelita kecil, ada pelita besar, ada pelita bersumbu pendek dan bersumbu panjang. Sekar si Bekisar, ayam kecil berbulu hijau berkilau dengan ekor yang bergoyang, suka sekali bertanya. \"Kapan pelita-pelita ini padam?\" tanyanya kepada semua orang. Tak ada yang tahu, sampai seekor burung hantu tua mendarat di dahan asam. Namanya Nek Hantu.",
+        "image": "/images/masalah-penghentian-rekursif/fabel-1.webp",
+        "parentTip": "Pelita yang menyala lalu padam mirip dengan sebuah pekerjaan yang dimulai lalu selesai. Tanyakan kepada anak: apa saja di rumah yang menyala lalu padam sendiri, dan apa yang menyala terus?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nek Hantu Meramal",
+        "text": "\"Aku bisa meramal semua pelita,\" kata Nek Hantu sambil mengedipkan matanya yang bulat besar. \"Pelita bersumbu pendek itu akan padam sebelum bulan naik.\" Benar! Pelita itu padam. \"Pelita kecil milik Si Kambing akan padam ketika ia selesai menghitung bintang.\" Benar lagi! Anak-anak hewan bersorak. Pak Sapi yang besar dan tenang mengangguk-angguk. \"Hebat sekali Nek Hantu,\" katanya. Sekar memandangi Nek Hantu lama sekali. \"Benarkah Nenek bisa meramal semua pelita? Semua-muanya?\"",
+        "image": "/images/masalah-penghentian-rekursif/fabel-2.webp",
+        "parentTip": "Meramal satu atau dua pelita memang bisa. Pertanyaan Sekar lebih besar: bisakah satu peramal benar tentang semua pelita? Ajak anak menebak pelita mana yang padam duluan, lalu bandingkan dengan kenyataan."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pelita Sungsang",
+        "text": "Sekar punya ide. Ia membuat pelita kecil dari tempurung kelapa, lalu mengajak seekor kunang-kunang tinggal di dalamnya. Kunang-kunang itu bandel sekali. \"Dengar baik-baik,\" kata Sekar kepadanya. \"Kalau Nek Hantu bilang kau akan padam, jangan padam. Menyalalah terus. Kalau Nek Hantu bilang kau tak akan padam, padamlah saat itu juga.\" Kunang-kunang itu tertawa kecil. \"Aku suka permainan ini!\" Sekar menamai pelitanya Pelita Sungsang.",
+        "image": "/images/masalah-penghentian-rekursif/fabel-3.webp",
+        "parentTip": "Pelita Sungsang selalu berbuat kebalikan dari ramalan. Dalam matematika, inilah gagasan di balik bukti bahwa tidak ada peramal yang benar tentang semua perhitungan. Mainkan permainan \"kebalikan\" bersama anak: kalau kamu bilang duduk, ia berdiri."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Nek Hantu Kebingungan",
+        "text": "Sekar membawa Pelita Sungsang ke depan Nek Hantu. \"Nek, apakah pelita ini akan padam?\" Nek Hantu membuka mulut. \"Akan pa...\" Kunang-kunang di dalamnya langsung bersinar makin terang. Nek Hantu cepat-cepat berkata, \"Eh, tidak akan padam!\" Pip! Pelita itu langsung padam. Nek Hantu menggaruk kepalanya dengan sayap. Ia mencoba lagi, dan lagi. Apa pun ramalannya, Pelita Sungsang berbuat sebaliknya. Akhirnya Nek Hantu tertawa terkekeh-kekeh. \"Kau pintar, Sekar. Tak ada peramal yang bisa benar tentang semua pelita, sebab ada pelita yang mendengar ramalanku.\"",
+        "image": "/images/masalah-penghentian-rekursif/fabel-4.webp",
+        "parentTip": "Nek Hantu tidak bodoh. Ramalan apa pun pasti dibantah oleh pelita yang dibuat khusus untuk membantahnya. Tanyakan kepada anak: kalau kamu Nek Hantu, ramalan apa yang akan kamu berikan? Apakah ada jawaban yang aman?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Batas Bulan di Atas Pohon",
+        "text": "\"Lalu bagaimana kita tahu kapan boleh tidur?\" tanya anak-anak hewan. Pak Sapi punya usul. \"Kita tidak usah meramal. Kita pakai aturan saja. Ketika bulan sampai di atas pohon asam, semua pelita kita tiup bersama-sama.\" Semua setuju. Malam itu mereka menunggu sambil bernyanyi. Ketika bulan sampai di atas pohon asam, mereka meniup semua pelita, termasuk Pelita Sungsang, yang kali ini ikut tertawa. Lalu semuanya tidur nyenyak, berdesakan di bawah sayap Nek Hantu.",
+        "image": "/images/masalah-penghentian-rekursif/fabel-5.webp",
+        "parentTip": "Kalau sesuatu tak bisa diramal, kita bisa membuat batas waktu yang adil. Dalam matematika, menanyakan apakah sebuah pekerjaan selesai sebelum batas tertentu selalu bisa dijawab. Buat aturan tidur bersama anak: \"ketika jarum jam sampai di sini, lampu dimatikan.\""
+      }
+    ]
+  },
+  "poem": {
+    "title": "Sajak Api di Larangan Tokol",
+    "subtitle": "Sepuluh bait sajak bebas tentang api yang tak bisa ditunggu sampai padam, lempeng yang menjadi bilangan, peramal yang dipesan, robot yang membantah ramalannya, dan nomor yang diberikan kepada dirinya sendiri, dari Pamekasan",
+    "image": "/images/masalah-penghentian-rekursif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di celah batu ada api yang tak pernah pamit,",
+          "kebiruan di akarnya, kuning di ujung yang menari.",
+          "Orang tua duduk menunggu sejak rambutnya legam,",
+          "dan sampai kini ia tak tahu apakah api itu akan padam."
+        ]
+      },
+      {
+        "lines": [
+          "Bila padam, ia akan tahu dalam sekejap.",
+          "Bila belum, menunggu tak memberinya apa-apa,",
+          "sebab satu malam lagi tak pernah menjadi bukti",
+          "bahwa esok pagi apinya masih menyala."
+        ]
+      },
+      {
+        "lines": [
+          "Di gudang tembakau, lempeng kuningan dilubangi,",
+          "baris demi baris, lalu dibaca sebagai bilangan.",
+          "Satu nomor, satu cara kerja; dan satu pekerjaan",
+          "bersembunyi di balik nomor yang tak terhitung banyaknya."
+        ]
+      },
+      {
+        "lines": [
+          "Datanglah orang kota memesan seorang peramal:",
+          "masukkan lempeng, masukkan angka, katakan satu atau nol.",
+          "Satu bila pelita kelak padam membawa hasil,",
+          "nol bila tidak, atau bila lempengnya retak sejak awal."
+        ]
+      },
+      {
+        "lines": [
+          "Andaikan peramal itu ada, kata si perakit,",
+          "maka ia hanyalah satu suku cadang lagi.",
+          "Dan suku cadang boleh dipasang di punggung siapa saja,",
+          "juga di punggung robot yang gemar membantah."
+        ]
+      },
+      {
+        "lines": [
+          "Si Sungsang membaca angka, lalu bertanya kepada peramal",
+          "tentang lempeng bernomor itu, diberi angka yang sama.",
+          "Bila jawabnya nol, ia mencetak satu dan meniup pelita.",
+          "Bila jawabnya satu, ia pergi mencari tanpa kembali."
+        ]
+      },
+      {
+        "lines": [
+          "Carilah batu yang tidak sama dengan dirinya,",
+          "begitu bunyi perintahnya, dan setiap batu menjawab: sama.",
+          "Pencarian yang dijamin gagal",
+          "adalah cara paling jujur untuk tak pernah selesai."
+        ]
+      },
+      {
+        "lines": [
+          "Lalu seorang bocah bertanya dengan kartu di tangan:",
+          "bagaimana bila Si Sungsang diberi nomornya sendiri?",
+          "Satu, dan pelitanya menyala selamanya.",
+          "Nol, dan pelitanya padam saat itu juga."
+        ]
+      },
+      {
+        "lines": [
+          "Bukan peramal yang salah hitung, tetapi andaian yang runtuh:",
+          "tak ada lempeng yang bisa menebak semua lempeng,",
+          "sebab dari tebakan apa pun dapat dirakit",
+          "satu robot kecil yang membuktikannya keliru."
+        ]
+      },
+      {
+        "lines": [
+          "Maka di alun-alun dipasang lonceng tengah malam,",
+          "bukan untuk meramal, hanya untuk memberi batas.",
+          "Dan di Larangan Tokol, api itu masih menyala,",
+          "diam-diam mengajarkan teorema kepada penjual jagung."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis sebagai sajak bebas berbait empat baris. Iramanya lambat dan berulang, seperti orang yang menunggu api di malam hari, dengan rima longgar di beberapa tempat. Kesepuluh baitnya mengikuti jalan pikiran topik ini: perhitungan yang berhenti atau tidak, $\\varphi_e(x)\\downarrow$ atau $\\varphi_e(x)\\uparrow$; mengapa menunggu hanya bisa menjawab ya; indeks $e$ sebagai bilangan program dan tak hingga banyak indeks untuk satu fungsi; fungsi berhenti $h(e, x)$ yang bernilai 1 atau 0, termasuk 0 untuk nomor yang bukan program; andaian bahwa $h$ rekursif parsial sehingga bisa dipakai sebagai bahan; fungsi pembalik $d$; pencarian kosong $\\mu x\\,(x \\neq x)$; dua kasus $h(e_d, e_d) = 1$ dan $h(e_d, e_d) = 0$; kesimpulan bahwa $h$ tidak rekursif parsial; dan penutup tentang batas waktu, yang menjawab pertanyaan berbatas, bukan masalah penghentian."
+  },
+  "verse": {
+    "surahTitle": "Api yang Tak Diramal",
+    "subtitle": "Sembilan ayat alegoris tentang perhitungan yang berhenti atau tidak, nomor-nomor program, peramal yang mustahil, dan pembalik yang diberi namanya sendiri",
+    "invocation": "Dengan kesabaran penjaga api yang menunggu tanpa kepastian, dan kejujuran akal yang berani berkata: ini mustahil.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah api yang menyala dari celah bumi. Bila ia padam, kau mengetahuinya seketika. Bila ia belum padam, penantianmu tidak mengajarkan apa pun tentang esok.",
+        "gloss": "$\\varphi_e(x)\\downarrow$ bisa disaksikan; $\\varphi_e(x)\\uparrow$ tak pernah bisa disaksikan dengan menunggu."
+      },
+      {
+        "number": 2,
+        "text": "Setiap cara kerja dapat dituliskan sebagai satu bilangan, dan satu pekerjaan dapat dituliskan dengan bilangan yang tak terhingga banyaknya.",
+        "gloss": "Indeks $e$ dengan $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$; setiap fungsi rekursif parsial punya tak hingga banyak indeks."
+      },
+      {
+        "number": 3,
+        "text": "Lalu orang meminta seorang peramal: katakan satu bagi yang kelak berhenti, dan nol bagi yang tidak, juga bagi tulisan yang bukan cara kerja sama sekali.",
+        "gloss": "Fungsi berhenti $h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan $0$ bila tidak, termasuk bila $e$ bukan indeks."
+      },
+      {
+        "number": 4,
+        "text": "Andaikan peramal itu ada. Maka ia pun sebuah cara kerja, dan cara kerja boleh dipakai sebagai bahan bagi cara kerja yang lain.",
+        "gloss": "Andaikan $h$ rekursif parsial; maka $h$ boleh dipakai merakit fungsi rekursif parsial baru."
+      },
+      {
+        "number": 5,
+        "text": "Rakitlah sang pembantah: ia bertanya kepada peramal tentang setiap nomor yang diberi nomornya sendiri, lalu berbuat sebaliknya.",
+        "gloss": "$d(y) = 1$ bila $h(y, y) = 0$, dan $d(y) = \\mu x\\,(x \\neq x)$ bila tidak."
+      },
+      {
+        "number": 6,
+        "text": "Ketika ia diramal akan berhenti, ia mencari sesuatu yang tidak sama dengan dirinya sendiri, dan pencarian itu tak pernah berujung.",
+        "gloss": "Tak ada $x$ dengan $x \\neq x$, jadi $\\mu x\\,(x \\neq x)$ tak terdefinisi; $d(y)\\uparrow$ tepat bila $\\varphi_y(y)\\downarrow$."
+      },
+      {
+        "number": 7,
+        "text": "Sang pembantah pun punya nomornya sendiri. Berikanlah nomor itu kepadanya, dan tanyakanlah kepada peramal tentang dirinya.",
+        "gloss": "$d$ rekursif parsial, jadi punya indeks $e_d$ dengan $\\varphi_{e_d} \\simeq d$; perhatikan $h(e_d, e_d)$."
+      },
+      {
+        "number": 8,
+        "text": "Bila peramal berkata satu, sang pembantah tak pernah berhenti. Bila peramal berkata nol, sang pembantah berhenti saat itu juga. Tiada jawaban yang selamat.",
+        "gloss": "$h(e_d, e_d) = 1$ memberi $d(e_d)\\uparrow$; $h(e_d, e_d) = 0$ memberi $d(e_d) = 1$. Keduanya bertentangan."
+      },
+      {
+        "number": 9,
+        "text": "Maka ketahuilah: tiada peramal yang benar tentang setiap cara kerja. Yang dapat kau lakukan hanyalah memberi batas, dan menerima bahwa batas menjawab pertanyaan yang lain.",
+        "gloss": "$h$ tidak rekursif parsial. Pertanyaan berbatas \"berhenti dalam $t$ langkah?\" selalu terputuskan, tetapi berbeda dari masalah penghentian."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati yang lahir dari sebuah bukti. Kita biasa mengira bahwa pertanyaan yang jelas pasti punya cara menjawab yang jelas, asal kita cukup pandai. Bukti tentang masalah penghentian berkata lain: ada pertanyaan yang jelas, yang jawabannya selalu ya atau tidak, tetapi tak ada satu cara mekanis pun yang menjawabnya dengan benar untuk semua kasus. Kesadaran ini tidak membuat kita berhenti bekerja. Kita masih bisa memeriksa satu per satu, menunggu dengan sabar, dan memasang batas yang adil. Yang berubah hanyalah kita tidak lagi berpura-pura punya peramal."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Kita Meramal Setiap Perhitungan?",
+    "setting": "Di pelataran Api Tak Kunjung Padam di Larangan Tokol pada malam kemarau, dekat warung kopi yang masih buka, dengan api yang menari di celah batu, bau daun tembakau dari gudang-gudang bambu, dan sebuah robot jati kecil yang pelitanya masih menyala di atas bangku",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita duduk di depan api yang kata orang tak pernah padam. Andaikan engkau ingin tahu apakah ia kelak padam. Bila engkau menunggu, jawaban apa yang bisa engkau peroleh?",
+        "choices": [
+          {
+            "label": "Bila apinya padam, aku tahu jawabannya ya. Bila belum, aku belum tahu apa-apa.",
+            "nextId": "t2",
+            "insight": "Tepat. Menunggu bisa membuktikan \"ya, berhenti\", tetapi tak pernah membuktikan \"tidak, tak akan berhenti\". Ingat ketimpangan ini; ia akan muncul lagi untuk perhitungan."
+          },
+          {
+            "label": "Bila aku menunggu cukup lama, aku pasti tahu.",
+            "nextId": "t2",
+            "insight": "Berapa lama yang cukup? Bila apinya belum padam setelah seratus tahun, ia masih bisa padam pada tahun keseratus satu. Menunggu hanya menjawab ya, tak pernah menjawab tidak."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang ganti api dengan perhitungan. Masalah penghentian bertanya: diberi spesifikasi $e$ sebuah fungsi yang dapat dihitung dan bilangan $n$, apakah perhitungan pada $n$ berhenti? Apa yang sebenarnya diminta pertanyaan ini?",
+        "choices": [
+          {
+            "label": "Satu cara yang menjawab dengan benar untuk semua program $e$ dan semua masukan $n$ sekaligus.",
+            "nextId": "t3",
+            "insight": "Benar. Yang diminta bukan jawaban untuk satu program, melainkan satu fungsi $h(e, n)$ yang bernilai 1 atau 0 untuk setiap pasangan."
+          },
+          {
+            "label": "Cara untuk memeriksa apakah satu program tertentu berhenti.",
+            "nextId": "t3",
+            "insight": "Untuk satu program, sering kali kita bisa menjawab dengan penalaran. Masalah penghentian meminta lebih: satu cara mekanis yang benar untuk semua program dan semua masukan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Untuk fungsi rekursif parsial, apa yang memainkan peran \"spesifikasi program\" itu?",
+        "choices": [
+          {
+            "label": "Indeks $e$ dari teorema bentuk normal: $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$.",
+            "nextId": "t4",
+            "insight": "Tepat. Setiap bilangan $e$ menentukan fungsi rekursif parsial $\\varphi_e$, dan setiap fungsi rekursif parsial muncul sebagai $\\varphi_e$ untuk tak hingga banyak $e$."
+          },
+          {
+            "label": "Nilai fungsi itu pada masukan $0$.",
+            "nextId": "t4",
+            "insight": "Nilai di satu titik tak cukup untuk menentukan sebuah fungsi. Naskah memakai indeks $e$ dari teorema bentuk normal Kleene, yaitu nomor yang menyandikan definisi atau programnya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Fungsi berhenti didefinisikan sebagai $h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan $0$ bila tidak. Berapa $h(e, x)$ bila $e$ sama sekali bukan indeks sebuah fungsi rekursif parsial?",
+        "choices": [
+          {
+            "label": "$0$, karena \"bila tidak\" mencakup semua keadaan selain berhenti dengan hasil.",
+            "nextId": "t5",
+            "insight": "Benar, dan naskah mencatatnya secara khusus. Akibatnya $h$ total: ia selalu memberi jawaban 1 atau 0, tak pernah diam."
+          },
+          {
+            "label": "Tak terdefinisi, karena tak ada program yang perlu diperiksa.",
+            "nextId": "t5",
+            "insight": "Definisi $h$ tidak memberi ruang untuk diam: nilainya 1 bila $\\varphi_e(x)$ terdefinisi, dan 0 dalam semua keadaan lain. Jadi $h(e, x) = 0$ juga bila $e$ bukan indeks, dan $h$ total."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Andaikan $h$ rekursif parsial. Seorang perakit lalu mendefinisikan $d(y) = 1$ bila $h(y, y) = 0$, dan $d(y) = \\mu x\\,(x \\neq x)$ bila tidak. Apa yang dilakukan cabang kedua?",
+        "choices": [
+          {
+            "label": "Tidak pernah berhenti, karena tak ada $x$ dengan $x \\neq x$, jadi $\\mu x\\,(x \\neq x)$ tak terdefinisi.",
+            "nextId": "t6",
+            "insight": "Tepat. Cabang kedua adalah cara resmi untuk berkata \"jangan pernah berhenti\". Jadi $d(y)$ tak terdefinisi tepat bila $h(y, y) \\neq 0$."
+          },
+          {
+            "label": "Mengeluarkan 0, karena $0$ adalah bilangan terkecil.",
+            "nextId": "t6",
+            "insight": "Pencarian $\\mu x$ hanya mengeluarkan $x$ yang memenuhi syaratnya. Untuk $x = 0$, syarat $0 \\neq 0$ tidak berlaku, dan begitu pula untuk setiap bilangan lain. Maka pencarian tak pernah berhenti dan $d(y)$ tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila $h$ rekursif parsial, apakah $d$ juga rekursif parsial?",
+        "choices": [
+          {
+            "label": "Ya. $d$ dirakit dari $h$ dengan definisi per kasus dan pencarian tanpa batas, yang semuanya diizinkan.",
+            "nextId": "t7",
+            "insight": "Benar. Satu rakitan resminya, sebagai pengayaan: $d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))$. Pencarian berhenti di $x = 0$ bila $h(y, y) = 0$, dan tak pernah berhenti bila $h(y, y) = 1$."
+          },
+          {
+            "label": "Tidak, karena $d$ kadang tak terdefinisi.",
+            "nextId": "t7",
+            "insight": "Fungsi rekursif parsial memang boleh tak terdefinisi di sebagian masukan; itulah arti \"parsial\". Karena $d$ dirakit dari $h$ dengan cara yang diizinkan, $d$ rekursif parsial bila $h$ rekursif parsial."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Maka, menurut teorema bentuk normal, $d$ punya indeks; sebut saja $e_d$, sehingga $\\varphi_{e_d} \\simeq d$. Pertanyaan apa yang sekarang patut diajukan kepada $h$?",
+        "choices": [
+          {
+            "label": "Berapa $h(e_d, e_d)$: apakah $d$ berhenti bila diberi nomornya sendiri?",
+            "nextId": "t8",
+            "insight": "Itulah langkah diagonalnya. Karena $h$ total dan bernilai 0 atau 1, ada tepat dua kemungkinan untuk diperiksa."
+          },
+          {
+            "label": "Berapa $h(0, 0)$, karena 0 adalah tempat yang wajar untuk mulai.",
+            "nextId": "t8",
+            "insight": "$h(0, 0)$ bercerita tentang program bernomor 0, bukan tentang $d$. Kekuatan $d$ muncul ketika ia ditanyakan tentang dirinya sendiri: $h(e_d, e_d)$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Andaikan $h(e_d, e_d) = 1$. Apa akibatnya?",
+        "choices": [
+          {
+            "label": "$\\varphi_{e_d}(e_d)\\downarrow$, jadi $d(e_d)\\downarrow$. Tetapi $d(e_d)$ terdefinisi hanya bila $h(e_d, e_d) = 0$. Bertentangan.",
+            "nextId": "t9",
+            "insight": "Tepat, persis kasus pertama naskah. Maka $h(e_d, e_d) \\neq 1$."
+          },
+          {
+            "label": "$d(e_d) = 1$, dan semuanya baik-baik saja.",
+            "nextId": "t9",
+            "insight": "Periksa lagi definisi $d$: nilai 1 hanya keluar bila $h(e_d, e_d) = 0$. Bila $h(e_d, e_d) = 1$, $d$ menjalankan $\\mu x\\,(x \\neq x)$ dan tak terdefinisi, padahal $h$ meramal ia berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dan bila $h(e_d, e_d) = 0$?",
+        "choices": [
+          {
+            "label": "Karena $e_d$ memang indeks, $\\varphi_{e_d}(e_d)\\uparrow$. Tetapi menurut definisi $d$, $d(e_d) = 1$ terdefinisi. Bertentangan lagi.",
+            "nextId": "t10",
+            "insight": "Benar. Kemungkinan \"$e_d$ bukan indeks\" sudah tertutup sejak $e_d$ dipilih sebagai indeks $d$. Kedua jawaban runtuh."
+          },
+          {
+            "label": "Mungkin $e_d$ bukan indeks, jadi tak ada masalah.",
+            "nextId": "t10",
+            "insight": "$e_d$ dipilih justru sebagai indeks $d$, yang sah karena $d$ rekursif parsial. Jadi $h(e_d, e_d) = 0$ berarti $\\varphi_{e_d}(e_d)\\uparrow$, padahal $d(e_d) = 1$. Kontradiksi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kedua kemungkinan berujung pada kontradiksi. Apa yang harus kita simpulkan?",
+        "choices": [
+          {
+            "label": "Andaian awal salah: $h$ tidak rekursif parsial.",
+            "nextId": "t11",
+            "insight": "Itulah teoremanya. Semua langkah lain sah; satu-satunya yang hanya diandaikan adalah bahwa $h$ rekursif parsial."
+          },
+          {
+            "label": "Kita salah memilih $e_d$; mungkin indeks yang lain akan berhasil.",
+            "nextId": "t11",
+            "insight": "Argumennya berlaku untuk indeks $d$ mana pun. Masalahnya bukan pada pilihan $e_d$, melainkan pada andaian bahwa $h$ rekursif parsial. Andaian itulah yang gugur."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seseorang berkata: \"Kalau begitu, kita tak pernah bisa tahu apakah program apa pun berhenti.\" Setujukah engkau?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk banyak program tertentu kita bisa tahu. Yang mustahil adalah satu prosedur mekanis yang benar untuk semua pasangan $(e, x)$.",
+            "nextId": "t12",
+            "insight": "Tepat. Misalnya program untuk fungsi rekursif primitif selalu berhenti. Teorema ini menolak keseragaman, bukan menolak setiap pengetahuan."
+          },
+          {
+            "label": "Setuju, teorema ini berkata semua pertanyaan penghentian tak terjawab.",
+            "nextId": "t12",
+            "insight": "Itu membaca teorema terlalu jauh. Ia hanya berkata bahwa fungsi $h$ untuk semua pasangan tidak rekursif parsial. Untuk program tertentu, seperti penjumlah sederhana, kita bisa membuktikan bahwa ia berhenti."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang bukti yang pendek dan dalam. Masalah penghentian ditulis sebagai fungsi $h(e, x)$ yang bernilai 1 bila $\\varphi_e(x)\\downarrow$ dan 0 bila tidak, termasuk bila $e$ bukan indeks. Bila $h$ rekursif parsial, fungsi pembalik $d$ juga rekursif parsial dan punya indeks $e_d$; dan pada $e_d$, $d$ terdefinisi jika dan hanya jika tak terdefinisi. Maka $h$ tidak rekursif parsial. Menunggu hanya bisa menjawab ya, dan batas waktu hanya menjawab pertanyaan yang lebih kecil. Di bagian berikutnya, kita akan bertanya: bagaimana bila kita hanya boleh mencari ketika pencarian itu dijamin menemukan?"
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rohmah · Bengkel Pelita",
+    "authorHandle": "@rohmah_pelita",
+    "authorBio": "Perakit robot jati berpelita di gudang tembakau kakek, Pamekasan. Alumni informatika. Baru saja menolak pesanan alat peramal, dengan bukti.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu lalu panitia festival pesan alat ke bengkelku: masukkan lempeng perintah + kartu angka, alat itu bilang robotnya nanti SELESAI atau TIDAK PERNAH SELESAI. Aku tolak. Bukan karena malas. Karena alat itu terbukti MUSTAHIL. Utas tentang MASALAH PENGHENTIAN:",
+        "likes": "1,2 rb",
+        "reposts": "341"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap lempeng di bengkelku dibaca sebagai satu bilangan. Di kuliah namanya INDEKS: φₑ adalah fungsi rekursif parsial bernomor e (dari teorema bentuk normal Kleene). Satu fungsi punya tak hingga banyak indeks. Tambah baris \"ketuk kosong\", nomor berubah, kerjanya sama.",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))",
+        "likes": "486",
+        "reposts": "97"
+      },
+      {
+        "index": 3,
+        "text": "2/ Alat pesanan panitia = FUNGSI BERHENTI h(e, x): 1 kalau φₑ(x) terdefinisi (robot selesai bawa hasil), 0 kalau tidak. Termasuk 0 kalau lempengnya retak/bukan program. Jadi h selalu jawab. Nggak boleh diam.",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "likes": "552",
+        "reposts": "118",
+        "reply": {
+          "handle": "@marsuki_jagung",
+          "displayName": "Pak Marsuki (dibuatin akun cucu)",
+          "time": "4 jam lalu",
+          "text": "Api di depan warung saya juga nggak bisa ditebak. Kalau padam saya tahu. Kalau belum ya saya jualan jagung."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Buktinya pura-pura dulu: ANDAIKAN h bisa dibuat jadi lempeng. Terus aku rakit robot SI SUNGSANG: baca angka y, tanya h soal lempeng y dengan kartu y. Kalau jawabnya 0 → cetak 1, tiup pelita. Kalau jawabnya 1 → cari batu yang nggak sama dengan dirinya sendiri (nggak bakal ketemu, nyala selamanya).",
+        "formula": "d(y) = \\begin{cases} 1 & h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}",
+        "likes": "731",
+        "reposts": "164"
+      },
+      {
+        "index": 5,
+        "text": "4/ Si Sungsang dirakit dari h, jadi kalau h lempeng, Si Sungsang juga lempeng. Punya nomor sendiri, e_d. Lalu sepupuku (10 th!) nanya: \"Kalau Si Sungsang dikasih kartu nomornya sendiri?\" Itu dia. Pertanyaan paling penting minggu ini datang dari bocah SD.",
+        "likes": "1,4 rb",
+        "reposts": "402",
+        "reply": {
+          "handle": "@fauzi_tlanakan",
+          "displayName": "Fauzi",
+          "time": "3 jam lalu",
+          "text": "aku cuma iseng mbak",
+          "nestedReply": {
+            "handle": "@rohmah_pelita",
+            "displayName": "Rohmah · Bengkel Pelita",
+            "time": "3 jam lalu",
+            "text": "Iseng yang tepat itu namanya argumen diagonal, Zi."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Kasus h(e_d, e_d) = 1: h bilang Si Sungsang selesai. Tapi Si Sungsang dapat jawaban 1 → cari batu selamanya → TIDAK selesai. Kasus h(e_d, e_d) = 0: h bilang tidak selesai. Tapi Si Sungsang dapat 0 → cetak 1 → SELESAI. Dua-duanya salah. Jadi h tidak rekursif parsial. Selesai.",
+        "formula": "h(e_d, e_d) = 1 \\Rightarrow d(e_d)\\uparrow, \\qquad h(e_d, e_d) = 0 \\Rightarrow d(e_d)\\downarrow",
+        "likes": "968",
+        "reposts": "251"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang sering salah paham: ini BUKAN berarti kita nggak pernah tahu program mana yang berhenti. Lempeng \"tambah satu\" jelas selesai. Yang mustahil itu SATU alat yang benar untuk SEMUA lempeng. Dan \"jalankan aja terus tunggu\" cuma bisa jawab YA, nggak pernah bisa jawab TIDAK.",
+        "likes": "644",
+        "reposts": "139",
+        "reply": {
+          "handle": "@firman_festival",
+          "displayName": "Firman · Panitia Seribu Pelita",
+          "time": "2 jam lalu",
+          "text": "Saya saksinya. Akhirnya kami pakai lonceng tengah malam. Yang belum padam ditutup tudung. Aman."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Lonceng tengah malam itu BUKAN juru tebak, cuma pertanyaan lebih kecil: selesai sebelum jam 12 atau nggak? Itu selalu bisa dijawab. Topik berikutnya di bab ini: gimana kalau kita cuma boleh nyuruh mencari kalau barangnya PASTI ada. Kata kakekku, itu nasihat lama.",
+        "likes": "1,1 rb",
+        "reposts": "288"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pelataran api di Larangan Tokol.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Menunggu bisa membuktikan bahwa api padam, tetapi tak pernah membuktikan bahwa ia tak akan padam.",
+        "resonance": "Pencarian rekaman $\\mu s\\; T(e, x, s)$ menemukan jawaban bila $\\varphi_e(x)\\downarrow$, tetapi tak pernah berhenti bila $\\varphi_e(x)\\uparrow$."
+      },
+      {
+        "number": "02",
+        "text": "Satu pekerjaan bisa ditulis dengan tak terhingga banyak nomor.",
+        "resonance": "Setiap fungsi rekursif parsial $f$ punya tak hingga banyak indeks $e$ dengan $\\varphi_e \\simeq f$."
+      },
+      {
+        "number": "03",
+        "text": "Peramal yang baik tidak boleh diam; tulisan yang bukan perintah pun harus dijawab.",
+        "resonance": "$h(e, x) = 0$ juga bila $e$ bukan indeks; $h$ adalah fungsi total."
+      },
+      {
+        "number": "04",
+        "text": "Setiap peramal yang bisa dirakit dapat dijadikan suku cadang bagi pembantahnya sendiri.",
+        "resonance": "Bila $h$ rekursif parsial, fungsi pembalik $d$ yang dirakit dari $h$ juga rekursif parsial."
+      },
+      {
+        "number": "05",
+        "text": "Mencari sesuatu yang tidak sama dengan dirinya sendiri adalah cara paling jujur untuk tak pernah selesai.",
+        "resonance": "$\\mu x\\,(x \\neq x)$ tak terdefinisi, karena tak ada $x$ dengan $x \\neq x$."
+      },
+      {
+        "number": "06",
+        "text": "Pertanyaan paling berbahaya bagi seorang peramal adalah pertanyaan tentang dirinya sendiri.",
+        "resonance": "Pada indeks $e_d$ milik $d$: $d(e_d)\\downarrow \\iff h(e_d, e_d) = 0 \\iff d(e_d)\\uparrow$."
+      },
+      {
+        "number": "07",
+        "text": "Mustahil untuk semua sekaligus tidak berarti mustahil untuk masing-masing.",
+        "resonance": "$h$ tidak rekursif parsial, tetapi penghentian program tertentu sering bisa dibuktikan."
+      },
+      {
+        "number": "08",
+        "text": "Batas waktu tidak menjawab pertanyaan yang lama; ia mengajukan pertanyaan yang baru.",
+        "resonance": "\"Berhenti dalam $t$ langkah?\" selalu terputuskan, tetapi berbeda dari masalah penghentian."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Api di Depan Warung dan Lempeng yang Membantah",
+    "subtitle": "Catatan batin seorang perakit robot pada malam ketika ia berhenti merancang alat peramal dan mulai membuktikan bahwa alat itu tak bisa ada, di gudang tembakau Larangan Tokol",
+    "paragraphs": [
+      "Lampu kanan satu, lampu kiri nol, gampang kalau ditulis di papan, susah kalau harus dirakit, tiga malam aku coba, setiap rancangan benar untuk sebagian lempeng, salah untuk sebagian lagi, yang perulangannya jelas berujung bisa ditebak, yang mencari mustahil bisa ditebak, yang retak bisa ditebak, tapi selalu ada saja lempeng yang membuat rancanganku bingung, dan setiap kali aku menambal satu celah, celah baru muncul di tempat lain, seperti atap gudang ini kalau musim hujan, lalu Kakek bilang kalau padam kau tahu, kalau belum kau tak tahu apa-apa, dan kalimat itu terus berputar di kepalaku, kalau belum kau tak tahu apa-apa, kalau belum, kalau belum, berapa lama pun aku menunggu, lampu kiri tak pernah punya alasan untuk menyala.",
+      "Bagaimana kalau dibalik, bagaimana kalau aku berhenti mencari rancangan dan mulai mencari bukti, pura-pura saja Juru Tebak sudah jadi, sebuah lempeng yang selalu benar, kalau begitu ia cuma suku cadang, dan suku cadang bisa dipasang di punggung siapa saja, juga di punggung robot yang suka membantah, Si Sungsang, ya, namanya Si Sungsang, baca angka, tanya Juru Tebak tentang lempeng bernomor angka itu dengan kartu bernomor angka yang sama, kalau jawabnya nol, cetak satu, tiup pelita, kalau jawabnya satu, cari batu yang tidak sama dengan dirinya sendiri, Fauzi tertawa membaca baris itu, mana ada batu begitu, memang tidak ada, justru itu, pelitanya tak akan padam, lalu Fauzi diam, kartu di tangannya berputar-putar, dan ia bertanya hal yang sejak tadi berdiri di ujung lidahku tanpa berani turun: kalau Si Sungsang dikasih nomornya sendiri, gimana.",
+      "Nomor Sungsang, kulingkari di pojok papan, panjang sekali, lalu aku masukkan, dalam bayangan, lempengnya ke lubang kiri dan kartunya ke lubang kanan, lampu kanan, ia bilang selesai, tapi Si Sungsang bertanya, dapat satu, pergi mencari selamanya, tidak selesai, lampu kiri, ia bilang tidak selesai, lempengnya tidak retak, aku sendiri yang melubangi, jadi nol berarti tanpa akhir, tapi Si Sungsang dapat nol, mencetak satu, meniup pelita, selesai, dua lampu, dua kebohongan, dan tiba-tiba aku tidak lagi merasa gagal, aku merasa lega, seperti orang yang akhirnya diizinkan berhenti menggali sumur di tanah yang memang tak berair, di luar, api di pelataran masih menyala, Kakek mungkin masih duduk di warung, dan besok aku harus menjelaskan kepada Pak Firman bahwa alat pesanannya bukan belum jadi, tetapi tidak bisa ada, dan mungkin aku akan memakai kalimat Kakek, kalau padam kau tahu, kalau belum kau tak tahu apa-apa, karena ternyata kalimat itu, kalau ditulis dengan benar, adalah sebuah teorema."
+    ]
+  },
+  "song": {
+    "title": "Pelita Sungsang",
+    "artist": "Orkes Pesisir Larangan Tokol",
+    "album": "Almanak Fungsi Rekursif · Lagu Ketujuh Belas",
+    "tempo": "96 BPM · Irama dangdut pesisir",
+    "keySignature": "A Minor",
+    "coverImage": "/images/masalah-penghentian-rekursif/lagu-cover.webp",
+    "gradientFrom": "#1F3A4A",
+    "gradientTo": "#C0782E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di celah batu ada api menyala,",
+          "Kakek menunggu dari muda sampai tua,",
+          "Kalau padam, tahulah ia seketika,",
+          "Kalau belum, tak ada yang bisa berkata."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pelita sungsang, pelita sungsang,",
+          "Diramal padam, ia terus terang,",
+          "Diramal menyala, ia padam seketika,",
+          "Tak ada peramal yang benar selamanya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lempeng kuningan dilubangi rapi,",
+          "Satu nomor, satu kerja pasti,",
+          "Satu atau nol, begitu pesanannya,",
+          "Juru Tebak untuk semua lempengnya."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cari batu yang tak sama dirinya,",
+          "Sampai kiamat tak akan ada,",
+          "Beri si sungsang nomornya sendiri,",
+          "Runtuhlah peramal, runtuh sekali."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bukan salah hitung, bukan kurang pandai,",
+          "Andaiannya sendiri yang tak bisa sampai,",
+          "Satu-satu lempeng masih bisa diperiksa,",
+          "Semua sekaligus, tak ada yang bisa."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lonceng tengah malam, tudung pun dipasang,", "Api di Tokol tetap menyala tenang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai dangdut pesisir yang akrab di kampung-kampung Madura: kendang berirama lincah, gitar melodi yang meliuk, dan tiupan saronen, alat musik tiup berlidah ganda khas Madura, yang membuka lagu dengan nada tinggi yang bergetar seperti nyala api. Bait 1 dinyanyikan pelan, hampir bercerita, hanya diiringi gitar dan kendang tipis. Reff meledak bersama saronen dan tepuk tangan, dan pada kata \"sungsang\" melodi naik lalu tiba-tiba turun, membalik arah seperti pelita yang membantah ramalan. Bait 3 menahan satu nada panjang pada \"tak akan ada\", lalu kendang berhenti sejenak sebelum baris tentang nomor sendiri. Bridge melambat, menyisakan suara dan gitar. Outro kembali ke saronen sendirian, memainkan satu nada panjang yang tidak diakhiri, seperti api yang masih menyala ketika lagu sudah selesai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Api, Lempeng, dan Pembantah",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari pelataran api di Larangan Tokol ke gudang tembakau tempat robot-robot kecil bekerja, lalu merasakan mengapa tak ada peramal yang bisa benar tentang semua perhitungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Api di Celah Batu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pelataran kecil di tepi desa pada malam kemarau. Di depanmu, api menyala dari celah-celah batu, kebiruan di pangkalnya, kuning di ujungnya. Angin membawa bau daun tembakau kering. Tariklah napas. Tanyakan dalam hati: apakah api ini akan padam? Lalu sadari bahwa menunggu tidak memberimu jawaban tidak.",
+        "sensoryCue": "Rasakan hangat api di wajahmu dan dinginnya udara malam di punggungmu.",
+        "image": "/images/masalah-penghentian-rekursif/guided-1.webp",
+        "conceptAnchor": "Perhitungan bisa berhenti, $\\varphi_e(x)\\downarrow$, atau tidak pernah berhenti, $\\varphi_e(x)\\uparrow$; menunggu hanya bisa menjawab ya."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Lempeng di Telapak Tangan",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke gudang tembakau di dekat situ. Di meja kayu, ambil satu lempeng kuningan yang dilubangi baris demi baris. Rasakan lubang-lubangnya dengan ujung jarimu. Lempeng ini adalah satu bilangan, satu cara kerja. Bayangkan menambahkan satu baris kosong: bilangannya berubah, tetapi cara kerjanya tetap.",
+        "sensoryCue": "Rasakan dinginnya kuningan dan tepi lubang yang halus di ujung jarimu.",
+        "image": "/images/masalah-penghentian-rekursif/section-lempeng.webp",
+        "conceptAnchor": "Indeks $e$: $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$, dan setiap fungsi punya tak hingga banyak indeks."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kotak dengan Dua Lampu",
+        "durationSeconds": 40,
+        "prompt": "Di ujung meja ada kotak kayu dengan dua lubang dan dua lampu kecil. Bayangkan kotak itu berjanji: masukkan lempeng apa pun dan kartu angka apa pun, dan aku akan menyalakan lampu kanan bila robotnya kelak selesai, lampu kiri bila tidak, bahkan bila lempengnya retak. Perhatikan betapa besar janji itu: untuk semua lempeng, tanpa kecuali.",
+        "sensoryCue": "Dengarkan desis pelita-pelita kecil di rak bambu di belakangmu.",
+        "image": "/images/masalah-penghentian-rekursif/section-tebak.webp",
+        "conceptAnchor": "Fungsi berhenti $h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$ dan $0$ bila tidak, termasuk bila $e$ bukan indeks."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Robot yang Membantah",
+        "durationSeconds": 45,
+        "prompt": "Sekarang lihat robot kecil di lantai, Si Sungsang. Ia membaca sebuah angka, bertanya kepada kotak itu, lalu selalu berbuat sebaliknya. Bila kotak bilang ia akan selesai, ia pergi mencari batu yang tidak sama dengan dirinya sendiri, selamanya. Bila kotak bilang ia tak akan selesai, ia meniup pelitanya saat itu juga. Bayangkan kartu bernomor lempeng Si Sungsang sendiri diselipkan ke tangannya. Rasakan bagaimana kotak itu tak punya jawaban yang selamat.",
+        "sensoryCue": "Rasakan napasmu tertahan sejenak, lalu lepaskan perlahan.",
+        "image": "/images/masalah-penghentian-rekursif/section-sungsang.webp",
+        "conceptAnchor": "$d(y) = 1$ bila $h(y, y) = 0$, $\\mu x\\,(x \\neq x)$ bila tidak; pada indeks $e_d$, kedua jawaban $h$ bertentangan."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lonceng dan Api yang Tetap Menyala",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah lagi ke pelataran. Di kejauhan, lonceng tengah malam berbunyi dari alun-alun kota, dan orang-orang menutup pelita yang belum padam. Itu bukan ramalan, hanya batas. Api di celah batu di depanmu masih menyala, tenang. Tariklah napas panjang dan terimalah: ada pertanyaan yang jelas, tetapi tak ada satu cara pun untuk menjawab semuanya. Dan itu tidak apa-apa.",
+        "sensoryCue": "Dengarkan gema lonceng yang jauh dan derak kecil api di batu.",
+        "conceptAnchor": "$h$ tidak rekursif parsial; pertanyaan berbatas \"berhenti dalam $t$ langkah?\" selalu terputuskan, tetapi berbeda."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang masalah penghentian: apa yang sebenarnya ditanyakan, apa itu indeks dan $\\varphi_e$, bagaimana membaca $\\downarrow$, $\\uparrow$, dan $\\simeq$, mengapa $h$ juga bernilai 0 untuk nomor yang bukan program, langkah demi langkah bukti dengan fungsi pembalik $d$, jebakan-jebakan yang lazim, sampai hubungannya dengan argumen diagonal, tesis Church–Turing, dan bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu masalah penghentian?",
+        "answer": "Masalah penghentian adalah soal memutuskan, untuk sebuah spesifikasi $e$ dari fungsi yang dapat dihitung (misalnya sebuah program) dan sebuah bilangan $n$, apakah perhitungan fungsi itu pada masukan $n$ berhenti, yaitu menghasilkan sebuah nilai. Yang diminta adalah satu cara yang benar untuk semua $e$ dan semua $n$ sekaligus.",
+        "formula": "(e, n) \\mapsto \\text{berhenti atau tidak?}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Teorema bahwa fungsi berhenti $h$ tidak rekursif parsial. Fungsi $h(e, x)$ bernilai 1 bila $\\varphi_e(x)$ terdefinisi dan 0 bila tidak. Jadi tidak ada fungsi rekursif parsial, dan karena itu juga tidak ada fungsi rekursif, yang menjawab masalah penghentian untuk semua pasangan $(e, x)$.",
+        "formula": "h \\text{ tidak rekursif parsial}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu indeks dan $\\varphi_e$?",
+        "answer": "Teorema bentuk normal Kleene memberi relasi rekursif primitif $T$ dan fungsi rekursif primitif $U$ sehingga, untuk setiap bilangan $e$, $\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$ adalah fungsi rekursif parsial, dan setiap fungsi rekursif parsial $f$ sama dengan $\\varphi_e$ untuk suatu $e$. Bilangan $e$ seperti itu disebut indeks $f$. Ia berperan seperti nomor program.",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa satu fungsi punya tak hingga banyak indeks?",
+        "answer": "Karena indeks adalah nomor sebuah definisi atau program, bukan nomor fungsinya. Satu fungsi bisa didefinisikan dengan banyak cara, misalnya dengan menyisipkan langkah yang tidak mengubah apa-apa. Setiap cara mendapat nomor sendiri. Naskah menyatakan bahwa untuk setiap fungsi rekursif parsial ada tak hingga banyak indeks.",
+        "formula": "\\varphi_{e_0} \\simeq \\varphi_{e_1} \\simeq \\varphi_{e_2} \\simeq \\cdots"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\varphi_e(x)\\downarrow$, $\\varphi_e(x)\\uparrow$, dan $\\simeq$?",
+        "answer": "$\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e(x)$ terdefinisi\": perhitungannya berhenti dan memberi nilai. $\\varphi_e(x)\\uparrow$ dibaca \"$\\varphi_e(x)$ tak terdefinisi\": perhitungannya tidak pernah selesai. $f(x) \\simeq g(x)$ berarti kedua ruas sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama nilainya.",
+        "formula": "\\varphi_e(x)\\downarrow, \\qquad \\varphi_e(x)\\uparrow, \\qquad f(x) \\simeq g(x)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana definisi fungsi berhenti?",
+        "answer": "$h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan $h(e, x) = 0$ bila tidak. Naskah menekankan bahwa nilai 0 muncul bila $\\varphi_e(x)$ tak terdefinisi, tetapi juga bila $e$ sama sekali bukan indeks sebuah fungsi rekursif parsial.",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa fungsi $d$ dalam bukti, dan mengapa memakai $\\mu x\\,(x \\neq x)$?",
+        "answer": "$d(y) = 1$ bila $h(y, y) = 0$, dan $d(y) = \\mu x\\,(x \\neq x)$ bila tidak. Tak ada bilangan $x$ dengan $x \\neq x$, jadi pencarian itu tak pernah menemukan apa pun dan tak terdefinisi. Cabang kedua adalah cara resmi untuk membuat $d$ tidak berhenti tepat bila $h(y, y) \\neq 0$.",
+        "formula": "d(y) = \\begin{cases} 1 & \\text{bila } h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa dua sifat $d$ yang dipakai naskah?",
+        "answer": "Pertama, $d(y)$ terdefinisi jika dan hanya jika $\\varphi_y(y)$ tak terdefinisi atau $y$ bukan indeks fungsi rekursif parsial. Kedua, $d(y)$ tak terdefinisi jika dan hanya jika $\\varphi_y(y)$ terdefinisi. Keduanya langsung dari definisi $d$ dan $h$.",
+        "formula": "d(y)\\uparrow \\iff \\varphi_y(y)\\downarrow"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang terjadi pada kasus $h(e_d, e_d) = 1$ dan $h(e_d, e_d) = 0$?",
+        "answer": "Bila $h(e_d, e_d) = 1$, maka $\\varphi_{e_d}(e_d)\\downarrow$, jadi $d(e_d)\\downarrow$, padahal $d(e_d)$ terdefinisi hanya bila $h(e_d, e_d) = 0$. Bila $h(e_d, e_d) = 0$, maka, karena $e_d$ indeks, $\\varphi_{e_d}(e_d)\\uparrow$; tetapi definisi $d$ memberi $d(e_d) = 1$, terdefinisi. Kedua kasus bertentangan.",
+        "formula": "d(e_d)\\downarrow \\iff h(e_d, e_d) = 0 \\iff d(e_d)\\uparrow"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti kita tak pernah bisa tahu apakah sebuah program berhenti?",
+        "answer": "Tidak. Untuk banyak program tertentu kita bisa membuktikan bahwa ia berhenti atau tidak. Misalnya, indeks dari fungsi rekursif primitif selalu memberi perhitungan yang berhenti. Teorema hanya berkata bahwa tak ada satu fungsi rekursif parsial yang menjawab dengan benar untuk semua pasangan $(e, x)$ sekaligus.",
+        "formula": "\\text{tak ada satu } h \\text{ untuk semua } (e, x)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak cukup menjalankan programnya dan menunggu?",
+        "answer": "Menunggu hanya memberi jawaban \"ya, berhenti\". Bila perhitungannya tidak berhenti, menunggu pun tak pernah selesai, sehingga kita tak pernah sampai pada saat ketika boleh menjawab 0. Catatan di luar naskah: fungsi yang bernilai 1 bila $\\varphi_e(x)\\downarrow$ dan tak terdefinisi bila tidak memang rekursif parsial, lewat $\\mu s\\; T(e, x, s)$. Yang tidak rekursif parsial adalah versi totalnya, $h$.",
+        "formula": "\\mu s\\; T(e, x, s)\\downarrow \\iff \\varphi_e(x)\\downarrow"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa bukti tidak berhenti di kemungkinan \"$e_d$ bukan indeks\"?",
+        "answer": "Karena kemungkinan itu sudah tertutup. Bila $h$ rekursif parsial, $d$ juga rekursif parsial, dan teorema bentuk normal menjamin $d$ punya indeks. $e_d$ dipilih justru sebagai indeks itu. Jadi pada kasus $h(e_d, e_d) = 0$, satu-satunya pembacaan yang tersisa adalah $\\varphi_{e_d}(e_d)\\uparrow$.",
+        "formula": "\\varphi_{e_d} \\simeq d"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah cukup bila $h$ hanya diganti dengan fungsi yang lebih pintar?",
+        "answer": "Tidak. Argumennya berlaku untuk calon $h$ mana pun yang rekursif parsial. Dari setiap calon seperti itu bisa dirakit fungsi pembalik $d$ yang membuatnya salah tentang $d$ sendiri. Masalahnya bukan kurang pintar, melainkan bentuk pertanyaannya.",
+        "formula": "\\text{setiap calon } h' \\;\\Rightarrow\\; d' \\;\\Rightarrow\\; h'(e_{d'}, e_{d'}) \\text{ salah}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan Juru Tebak dan Si Sungsang dengan bukti?",
+        "answer": "Juru Tebak adalah fungsi berhenti $h$: lempeng $e$ dan kartu $x$ masuk, keluar 1 bila robot kelak meniup pelitanya membawa hasil, 0 bila tidak. Si Sungsang adalah fungsi pembalik $d$: ia bertanya kepada Juru Tebak tentang lempeng $y$ dengan kartu $y$, lalu berbuat sebaliknya. Nomor lempeng Si Sungsang adalah $e_d$, dan pertanyaan Fauzi adalah $h(e_d, e_d)$.",
+        "formula": "\\text{Juru Tebak} = h, \\quad \\text{Si Sungsang} = d, \\quad \\text{nomor Sungsang} = e_d"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa Api Tak Kunjung Padam cocok sebagai gambaran?",
+        "answer": "Karena api itu memperlihatkan ketimpangan yang sama dengan perhitungan. Bila padam, orang langsung tahu. Bila belum padam, menunggu berapa lama pun tidak membuktikan bahwa ia tak akan padam. Perhitungan yang berhenti bisa disaksikan; perhitungan yang tidak berhenti tak pernah bisa disaksikan dengan menunggu saja.",
+        "formula": "\\varphi_e(x)\\downarrow \\text{ dapat disaksikan}, \\quad \\varphi_e(x)\\uparrow \\text{ tidak}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Di mana gagasan diagonalnya?",
+        "answer": "Fungsi $d$ memakai argumennya dua kali: $y$ sebagai nomor program dan sebagai masukan. Di setiap $y$, $d$ membalik terdefinisi atau tidaknya $\\varphi_y(y)$, kotak diagonal tabel $\\varphi_y(x)$. Maka $d$ berbeda dari setiap $\\varphi_y$, padahal bila $h$ rekursif parsial, $d$ seharusnya muncul sebagai $\\varphi_{e_d}$. Ini kerabat argumen Cantor dan argumen di bagian fungsi yang tidak rekursif primitif.",
+        "formula": "d(y) \\not\\simeq \\varphi_y(y) \\text{ untuk setiap } y"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa diagonal $f(x) \\simeq \\varphi_x(x) + 1$ tidak cukup untuk fungsi parsial?",
+        "answer": "Catatan di luar naskah. Bila $f = \\varphi_e$, maka $f(e) \\simeq \\varphi_e(e) + 1$. Untuk fungsi parsial, ini tidak bertentangan bila $\\varphi_e(e)$ tak terdefinisi, sebab kedua ruas sama-sama tak terdefinisi. Bukti naskah memakai $h$, yang total, sehingga $d$ bisa membalik terdefinisi atau tidaknya, bukan hanya nilainya.",
+        "formula": "f(e) \\simeq \\varphi_e(e) + 1 \\text{ dipenuhi oleh } \\varphi_e(e)\\uparrow"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana $d$ bisa ditulis secara resmi dari $h$?",
+        "answer": "Pengayaan di luar naskah. Salah satu cara: $d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))$. Fungsi di dalam pencarian bernilai $h(y, y)$ untuk setiap $x$. Bila $h(y, y) = 0$, pencarian berhenti di $x = 0$ dan $d(y) = 1$. Bila $h(y, y) = 1$, pencarian tak pernah berhenti. Hanya komposisi, proyeksi, penerus, dan $\\mu$ yang dipakai.",
+        "formula": "d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Teorema ini tentang fungsi rekursif parsial. Bagaimana dengan \"tidak dapat dihitung\" secara umum?",
+        "answer": "Naskah membuka bagian ini dengan hasil Turing bahwa $h$ tidak terhitung. Jembatannya, sebagai pengayaan, adalah tesis Church–Turing: setiap fungsi yang dapat dihitung secara intuitif adalah fungsi rekursif. Dengan menerima tesis itu, \"$h$ tidak rekursif\" berarti tak ada prosedur mekanis apa pun yang menghitung $h$.",
+        "formula": "h \\text{ tidak rekursif} \\Rightarrow h \\text{ tidak terhitung (dengan tesis Church–Turing)}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Fungsi rekursif umum. Pencarian tanpa batas $\\mu x\\; f(x, \\vec z)$ hanya boleh dipakai pada fungsi reguler, yaitu fungsi total yang untuk setiap $\\vec z$ pasti punya $x$ dengan $f(x, \\vec z) = 0$. Semua fungsi yang dihasilkan total, dan naskah menyatakan bahwa himpunannya sama dengan himpunan fungsi rekursif.",
+        "formula": "\\forall \\vec z\\; \\exists x\\; (f(x, \\vec z) = 0)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang masalah penghentian, bagian dari bab Recursive Functions di Open Logic: rumusan umum masalah penghentian dan hasil Turing, peran indeks dari teorema bentuk normal Kleene, definisi fungsi berhenti $h$ dan catatan bahwa $h(e, x) = 0$ juga untuk nomor yang bukan indeks, teorema bahwa $h$ tidak rekursif parsial, dan buktinya dengan fungsi pembalik $d$. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, rakitan resmi $d$, tabel diagonal, mengapa menunggu hanya menjawab ya, diagonal untuk fungsi parsial, tesis Church–Turing, catatan sejarah, pertanyaan berbatas, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Masalah Penghentian",
+        "body": "Masalah penghentian secara umum adalah soal memutuskan, diberi spesifikasi $e$ (misalnya sebuah program) dari sebuah fungsi yang dapat dihitung dan sebuah bilangan $n$, apakah perhitungan fungsi itu pada masukan $n$ berhenti, yaitu menghasilkan sebuah hasil. Alan Turing terkenal karena membuktikan bahwa masalah ini sendiri tidak dapat diselesaikan oleh fungsi yang dapat dihitung, yaitu bahwa fungsi\n$h(e, n) = 1$ bila perhitungan $e$ berhenti pada masukan $n$, dan $0$ bila tidak,\ntidak dapat dihitung.",
+        "formula": "h(e, n) = \\begin{cases} 1 & \\text{bila perhitungan } e \\text{ berhenti pada masukan } n \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Indeks dari Teorema Bentuk Normal",
+        "body": "Dalam konteks fungsi rekursif parsial, peran spesifikasi sebuah program bisa dimainkan oleh indeks $e$ yang diberikan dalam teorema bentuk normal Kleene. Bila $f$ fungsi rekursif parsial, setiap $e$ yang membuat persamaan dalam teorema bentuk normal berlaku adalah indeks dari $f$. Diberi bilangan $e$, teorema bentuk normal menyatakan bahwa\n$\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))$\nadalah rekursif parsial, dan untuk setiap fungsi rekursif parsial $f\\colon \\mathbb{N} \\to \\mathbb{N}$ ada $e \\in \\mathbb{N}$ sehingga $\\varphi_e(x) \\simeq f(x)$ untuk semua $x \\in \\mathbb{N}$. Bahkan, untuk setiap $f$ seperti itu tidak hanya ada satu, melainkan tak hingga banyak $e$ seperti itu.",
+        "formula": "\\varphi_e(x) \\simeq U(\\mu s\\; T(e, x, s))"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Berhenti",
+        "body": "Fungsi berhenti $h$ didefinisikan oleh\n$h(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan\n$h(e, x) = 0$ bila tidak.",
+        "formula": "h(e, x) = \\begin{cases} 1 & \\text{bila } \\varphi_e(x)\\downarrow \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Dua Alasan untuk Nol",
+        "body": "Perhatikan bahwa $h(e, x) = 0$ bila $\\varphi_e(x)\\uparrow$, tetapi juga bila $e$ sama sekali bukan indeks sebuah fungsi rekursif parsial.",
+        "formula": "h(e, x) = 0 \\iff \\varphi_e(x)\\uparrow \\text{ atau } e \\text{ bukan indeks}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema: Masalah Penghentian",
+        "body": "Fungsi berhenti $h$ tidak rekursif parsial.",
+        "formula": "h \\text{ tidak rekursif parsial}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah): Fungsi Pembalik",
+        "body": "Bila $h$ rekursif parsial, kita dapat mendefinisikan\n$d(y) = 1$ bila $h(y, y) = 0$, dan\n$d(y) = \\mu x\\,(x \\neq x)$ bila tidak.\nKarena tidak ada bilangan $x$ yang memenuhi $x \\neq x$, tidak ada $\\mu x\\,(x \\neq x)$, sehingga $d(y)\\uparrow$ jika dan hanya jika $h(y, y) \\neq 0$. Dari definisi ini diperoleh bahwa\n1. $d(y)\\downarrow$ jika dan hanya jika $\\varphi_y(y)\\uparrow$ atau $y$ bukan indeks sebuah fungsi rekursif parsial.\n2. $d(y)\\uparrow$ jika dan hanya jika $\\varphi_y(y)\\downarrow$.",
+        "formula": "d(y) = \\begin{cases} 1 & \\text{bila } h(y, y) = 0 \\\\ \\mu x\\,(x \\neq x) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah): Dua Kasus",
+        "body": "Bila $h$ rekursif parsial, maka $d$ juga rekursif parsial. Jadi, menurut teorema bentuk normal Kleene, $d$ punya indeks $e_d$. Perhatikan nilai $h(e_d, e_d)$. Ada dua kemungkinan, $0$ dan $1$.\n1. Bila $h(e_d, e_d) = 1$, maka $\\varphi_{e_d}(e_d)\\downarrow$. Tetapi $\\varphi_{e_d} \\simeq d$, dan $d(e_d)$ terdefinisi jika dan hanya jika $h(e_d, e_d) = 0$. Jadi $h(e_d, e_d) \\neq 1$.\n2. Bila $h(e_d, e_d) = 0$, maka $e_d$ bukan indeks sebuah fungsi rekursif parsial, atau $e_d$ indeks dan $\\varphi_{e_d}(e_d)\\uparrow$. Tetapi lagi-lagi $\\varphi_{e_d} \\simeq d$, dan $d(e_d)$ tak terdefinisi jika dan hanya jika $\\varphi_{e_d}(e_d)\\downarrow$.",
+        "formula": "\\varphi_{e_d} \\simeq d, \\qquad h(e_d, e_d) \\in \\{0, 1\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah): Kesimpulan",
+        "body": "Akhirnya, $e_d$ ternyata tidak mungkin menjadi indeks sebuah fungsi rekursif parsial. Tetapi bila $h$ rekursif parsial, $d$ juga rekursif parsial, sehingga definisi kita tentang $e_d$ sebagai indeksnya sah. Kita harus menyimpulkan bahwa $h$ tidak mungkin rekursif parsial.",
+        "formula": "h \\text{ rekursif parsial} \\;\\Rightarrow\\; \\bot"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\varphi_e$ dibaca fi e: fungsi rekursif parsial dengan indeks $e$. $\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e(x)$ terdefinisi\", dan $\\varphi_e(x)\\uparrow$ dibaca \"$\\varphi_e(x)$ tak terdefinisi\". $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi, atau keduanya terdefinisi dan sama. $\\mu x\\; R(x)$ adalah $x$ terkecil yang membuat $R(x)$ berlaku, dan tak terdefinisi bila tak ada. $T(e, x, s)$ dan $U(s)$ adalah relasi dan fungsi rekursif primitif dari teorema bentuk normal: kira-kira, \"$s$ menyandikan perhitungan lengkap program $e$ pada masukan $x$\", dan \"hasil akhir yang tercatat dalam $s$\". $e_d$ adalah indeks yang dipilih untuk fungsi $d$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Nilai h untuk Tiga Program",
+        "body": "Contoh di luar naskah. Misalkan $a$ indeks fungsi penerus, $b$ indeks fungsi $\\varphi_b(x) \\simeq \\mu y\\,(y \\cdot y = x)$, dan $c$ indeks fungsi $\\varphi_c(x) \\simeq \\mu y\\,(y + 1 = 0)$. Maka $h(a, x) = 1$ untuk setiap $x$, karena penerus selalu terdefinisi; $h(b, x) = 1$ tepat bila $x$ bilangan kuadrat, misalnya $h(b, 9) = 1$ dan $h(b, 8) = 0$; dan $h(c, x) = 0$ untuk setiap $x$, karena tak ada $y$ dengan $y + 1 = 0$. Nilai-nilai ini kita peroleh dengan memahami programnya. Teorema naskah tidak membantahnya; ia berkata bahwa tak ada satu fungsi rekursif parsial yang menghasilkan semua nilai $h$ sekaligus.",
+        "formula": "h(a, x) = 1, \\quad h(b, 9) = 1, \\quad h(b, 8) = 0, \\quad h(c, x) = 0"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Bukti Ini Tidak Melingkar",
+        "body": "Pengayaan di luar naskah. Pembaca kadang curiga: bukankah $d$ \"memakai dirinya sendiri\", sehingga definisinya melingkar? Tidak. Definisi $d$ hanya memakai $h$ dan argumen $y$; ia sama sekali tidak menyebut $e_d$. Indeks $e_d$ baru dicari sesudah $d$ selesai didefinisikan, dengan bantuan teorema bentuk normal. Yang bersifat \"merujuk diri\" hanyalah langkah terakhir: memberi $d$ masukan berupa indeksnya sendiri. Langkah itu sah, sebab $d$ menerima bilangan apa pun sebagai masukan, dan $e_d$ hanyalah satu bilangan.",
+        "formula": "d \\text{ didefinisikan dulu, } e_d \\text{ dicari kemudian, lalu } d(e_d)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: d sebagai Rakitan Resmi",
+        "body": "Pengayaan di luar naskah. Naskah cukup berkata bahwa $d$ rekursif parsial bila $h$ rekursif parsial. Satu rakitan yang memperlihatkannya:\n$d(y) \\simeq \\mathrm{succ}(\\mu x\\; g(x, y))$, dengan $g(x, y) = h(P^2_1(x, y), P^2_1(x, y)) = h(y, y)$.\nFungsi $g$ diperoleh dari $h$ dan proyeksi lewat komposisi. Pencarian $\\mu x\\; g(x, y)$ mencari $x$ terkecil dengan $g(x, y) = 0$. Bila $h(y, y) = 0$, sudah $x = 0$ memenuhi, jadi hasilnya 0 dan $d(y) = \\mathrm{succ}(0) = 1$. Bila $h(y, y) = 1$, tak ada $x$ yang memenuhi, sehingga $d(y)$ tak terdefinisi. Ini persis $d$ dari naskah, dan hanya memakai bahan yang diizinkan untuk fungsi rekursif parsial.",
+        "formula": "d(y) \\simeq \\mathrm{succ}(\\mu x\\; h(P^2_1(x, y), P^2_1(x, y)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Tabel Diagonal",
+        "body": "Bayangkan tabel dengan baris $\\varphi_0, \\varphi_1, \\varphi_2, \\dots$ dan kolom masukan $0, 1, 2, \\dots$; di setiap kotak tertulis $\\downarrow$ atau $\\uparrow$. Fungsi $d$ hanya membaca kotak diagonal $\\varphi_y(y)$ dan membalik keadaannya: bila $\\varphi_y(y)\\downarrow$, maka $d(y)\\uparrow$; bila $\\varphi_y(y)\\uparrow$, maka $d(y) = 1$.\nContoh: bila diagonalnya berbunyi $\\downarrow, \\uparrow, \\uparrow, \\downarrow, \\dots$, maka $d$ berbunyi $\\uparrow, 1, 1, \\uparrow, \\dots$. Karena itu $d$ tidak sama dengan baris mana pun: ia berbeda dari $\\varphi_y$ tepat di kolom $y$. Bila $h$ rekursif parsial, $d$ seharusnya muncul sebagai baris $e_d$, dan di kotak $(e_d, e_d)$ ia harus berbeda dari dirinya sendiri. Itulah bukti naskah dalam bentuk gambar.",
+        "formula": "\\varphi_y(y)\\downarrow \\Rightarrow d(y)\\uparrow, \\qquad \\varphi_y(y)\\uparrow \\Rightarrow d(y) = 1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menunggu Hanya Menjawab Ya",
+        "body": "Pengayaan di luar naskah. Fungsi $g(e, x) \\simeq \\mu s\\; T(e, x, s)$ rekursif parsial, dan $g(e, x)$ terdefinisi tepat bila $\\varphi_e(x)$ terdefinisi. Jadi fungsi parsial\n$h^+(e, x) = 1$ bila $\\varphi_e(x)\\downarrow$, dan tak terdefinisi bila tidak,\nadalah rekursif parsial: $h^+(e, x) \\simeq \\mathrm{succ}(\\mathrm{Zero}(g(e, x)))$. Ia mencari rekaman komputasi satu per satu dan menjawab 1 begitu menemukannya. Yang tidak bisa adalah menjawab 0: bila perhitungan tak pernah berhenti, pencarian pun tak pernah berhenti. Teorema naskah menunjukkan bahwa kekurangan ini tak bisa ditambal: tak ada fungsi rekursif parsial yang menjawab 0 tepat pada saat yang benar.",
+        "formula": "h^+(e, x) \\simeq \\mathrm{succ}(\\mathrm{Zero}(\\mu s\\; T(e, x, s)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Diagonal untuk Fungsi Parsial",
+        "body": "Pengayaan di luar naskah, menjawab janji di bagian fungsi rekursif parsial. Argumen diagonal di bagian fungsi yang tidak rekursif primitif memakai fungsi $x \\mapsto f_x(x) + 1$. Versi parsialnya, $f(x) \\simeq \\varphi_x(x) + 1$, memang rekursif parsial, tetapi tidak menghasilkan kontradiksi. Bila $f = \\varphi_e$, maka $f(e) \\simeq \\varphi_e(e) + 1$, dan persamaan itu terpenuhi bila $\\varphi_e(e)$ tak terdefinisi: kedua ruasnya sama-sama tak terdefinisi. Jadi daftar $\\varphi_0, \\varphi_1, \\dots$ boleh memuat semua fungsi rekursif parsial tanpa bertentangan dengan diagonal. Yang tidak bisa ada adalah fungsi total $h$ yang memberi tahu di mana kotak-kotak tak terdefinisi itu berada.",
+        "formula": "f(e) \\simeq \\varphi_e(e) + 1 \\text{ terpenuhi oleh } \\varphi_e(e)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tesis Church–Turing",
+        "body": "Pengayaan di luar naskah. Teorema naskah berbicara tentang fungsi rekursif parsial, sedangkan kalimat pembuka naskah berbicara tentang fungsi yang dapat dihitung. Jembatannya adalah tesis Church–Turing: setiap fungsi yang dapat dihitung oleh prosedur mekanis, dalam arti intuitif, adalah fungsi rekursif. Tesis ini tidak bisa dibuktikan, sebab salah satu ruasnya bukan pengertian matematis yang tepat, tetapi ia didukung oleh kenyataan bahwa model-model komputasi yang berbeda, seperti fungsi rekursif dan mesin Turing, menghasilkan kelas fungsi yang sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Di luar naskah. Alan Turing menerbitkan \"On Computable Numbers, with an Application to the Entscheidungsproblem\" pada tahun 1936. Di sana ia mendefinisikan mesin yang kini menyandang namanya dan menunjukkan bahwa pertanyaan tertentu tentang perilaku mesin-mesin itu tidak bisa dijawab oleh mesin, lalu memakai hasil itu untuk menjawab Entscheidungsproblem dari Hilbert secara negatif. Rumusannya sedikit berbeda dari rumusan modern \"apakah program berhenti\", dan nama \"halting problem\" baru populer belakangan, antara lain lewat buku Martin Davis pada akhir 1950-an. Pada tahun yang sama, 1936, Kleene menerbitkan teorema bentuk normal yang dipakai di bagian ini."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Pertanyaan Berbatas",
+        "body": "Di luar naskah bagian ini. Relasi \"$\\varphi_e(x)$ berhenti dengan rekaman komputasi yang sandinya kurang dari $t$\", yaitu $(\\exists s < t)\\, T(e, x, s)$, adalah relasi rekursif primitif, karena $T$ rekursif primitif dan kuantor terbatas mempertahankan sifat itu. Jadi pertanyaan \"apakah berhenti sebelum batas $t$?\" selalu bisa diputuskan. Tetapi relasi tanpa batas, $(\\exists s)\\, T(e, x, s)$, adalah persis \"$\\varphi_e(x)$ terdefinisi\", dan fungsi karakteristiknya, untuk indeks $e$, adalah $h$. Batas mengubah pertanyaannya; ia tidak menjawab pertanyaan yang asli.",
+        "formula": "(\\exists s < t)\\, T(e, x, s) \\text{ rekursif primitif}, \\qquad (\\exists s)\\, T(e, x, s) \\text{ tidak terputuskan}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Penghentian pada Nol",
+        "body": "Misalkan $h_0(e) = 1$ bila $\\varphi_e(0)\\downarrow$ dan $0$ bila tidak. Seseorang berkata: \"Bukti naskah memakai $h(y, y)$; untuk $h_0$ yang hanya satu argumen, buktinya tidak berlaku.\" Jelaskan mengapa bukti naskah memang tidak bisa disalin begitu saja untuk $h_0$. Petunjuk: apa yang dibutuhkan $d$ dari $h$? Catatan: $h_0$ ternyata juga tidak rekursif, tetapi buktinya memerlukan alat yang belum dibahas di bab ini."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Pembalik yang Lain",
+        "body": "Andaikan $h$ rekursif parsial dan definisikan $d'(y) = \\mu x\\,(x \\neq x)$ bila $h(y, y) = 1$, dan $d'(y) = 7$ bila $h(y, y) = 0$. Ulangi bukti naskah dengan $d'$ menggantikan $d$. Bagian mana yang berubah, dan bagian mana yang tetap? Lalu jelaskan mengapa definisi $d''(y) = 1$ bila $h(y, y) = 1$, dan $\\mu x\\,(x \\neq x)$ bila tidak, tidak menghasilkan kontradiksi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Indeks Kembar",
+        "body": "Naskah menyatakan bahwa setiap fungsi rekursif parsial punya tak hingga banyak indeks. Tanpa memakai rincian $T$ dan $U$, jelaskan dengan kata-katamu sendiri mengapa hal ini masuk akal: dari satu definisi sebuah fungsi rekursif parsial, bagaimana kamu membuat definisi lain yang berbeda tetapi menghasilkan fungsi yang sama? Gunakan komposisi dengan fungsi proyeksi sebagai bahan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Pelita di Larangan Tokol",
+        "body": "Dalam cerita, Pak Marsuki berjualan kopi dan jagung bakar di dekat Api Tak Kunjung Padam di Larangan Tokol, Pamekasan, dan cucunya Rohmah merakit robot-robot jati berpelita di gudang tembakau tua. Lempeng perintah kuningan adalah indeks $e$, dan baris \"ketuk kosong\" memperlihatkan bahwa satu pekerjaan punya banyak indeks. Pelita yang ditiup bersama kertas hasil adalah $\\varphi_e(x)\\downarrow$. Juru Tebak pesanan Pak Firman adalah fungsi berhenti $h$, yang juga harus menjawab 0 untuk lempeng retak. Rancangan \"jalankan dan tunggu\" hanya bisa menjawab ya, seperti api yang tak bisa ditunggu sampai padam. Si Sungsang adalah fungsi pembalik $d$, perintah \"cari batu yang tidak sama dengan dirinya sendiri\" adalah $\\mu x\\,(x \\neq x)$, nomor Sungsang adalah $e_d$, dan pertanyaan Fauzi adalah $h(e_d, e_d)$. Lonceng tengah malam di festival adalah pertanyaan berbatas, dan nasihat Pak Marsuki, \"hanya suruh mencari bila barangnya pasti ada\", menunjuk ke fungsi rekursif umum di bagian berikutnya."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Halting Problem}\n\nThe \\emph{halting problem} in general is the problem of deciding,\ngiven the specification~$e$ (e.g., program) of a computable function\nand a number~$n$, whether the computation of the function on input~$n$\nhalts, i.e., produces a result.  Famously, Alan Turing proved that\nthis problem itself cannot be solved by a computable function, i.e.,\nthe function\n\\[\nh(e, n) =\n\\begin{cases}\n1 & \\text{if computation $e$ halts on input $n$}\\\\\n0 & \\text{otherwise,}\n\\end{cases}\n\\]\nis not computable.\n\nIn the context of partial recursive functions, the role of the\nspecification of a program may be played by the index~$e$ given in\nKleene's normal form theorem.  [...]\n\\[\n\\cfind{e}(x) \\simeq U(\\mu s \\; T(e, x, s))\n\\]\nis partial recursive, and for every partial recursive $f\\colon \\Nat\n\\to \\Nat$, there is an $e \\in \\Nat$ such that $\\cfind{e}(x) \\simeq\nf(x)$ for all~$x \\in \\Nat$.  In fact, for each such $f$ there is not\njust one, but infinitely many such~$e$.  The \\emph{halting function}~$h$\nis defined by\n\\[\nh(e, x) =\n\\begin{cases}\n1 & \\text{if $\\cfind{e}(x) \\fdefined$}\\\\\n0 & \\text{otherwise.}\n\\end{cases}\n\\]\nNote that $h(e, x) = 0$ if $\\cfind{e}(x) \\fundefined$, but also\nwhen~$e$ is not the index of a partial recursive function at all.\n\n\\begin{thm}\n\\ollabel{thm:halting-problem}\nThe halting function~$h$ is not partial recursive.\n\\end{thm}\n\n\\begin{proof}\nIf $h$\nwere partial recursive, we could define\n\\[\nd(y) =\n\\begin{cases}\n1 & \\text{if $h(y, y) = 0$}\\\\\n\\umin{x}{x \\neq x} & \\text{otherwise.}\n\\end{cases}\n\\]\nSince no number $x$ satisfies $x \\neq x$, there is no $\\umin{x}{x \\neq\nx}$, and so $d(y) \\fundefined$ iff $h(y,y) \\neq 0$. From this\ndefinition it follows that\n\\begin{enumerate}\n\\item $d(y) \\fdefined$ iff $\\cfind{y}(y) \\fundefined$ or $y$ is\n  not the index of a partial recursive function.\n\\item $d(y) \\fundefined$ iff $\\cfind{y}(y) \\fdefined$.\n\\end{enumerate}\nIf $h$ were partial recursive, then $d$ would be partial recursive as\nwell.  Thus, by the Kleene normal form theorem, it has an index~$e_d$.\nConsider the value of $h(e_d, e_d)$. There are two possible cases, $0$\nand~$1$.\n\\begin{enumerate}\n\\item If $h(e_d, e_d) = 1$ then $\\cfind{e_d}(e_d) \\fdefined$.  But\n  $\\cfind{e_d} \\simeq d$, and $d(e_d)$ is defined iff $h(e_d, e_d) = 0$.\n  So $h(e_d, e_d) \\neq 1$.\n\\item If $h(e_d, e_d) = 0$ then either $e_d$ is not the index of a\n  partial recursive function, or it is and $\\cfind{e_d}(e_d)\n  \\fundefined$. But again, $\\cfind{e_d} \\simeq d$, and $d(e_d)$ is undefined\n  iff $\\cfind{e_d}(e_d) \\fdefined$.\n\\end{enumerate}\nThe upshot is that $e_d$ cannot, after all, be the index of a partial\nrecursive function.  But if $h$ were partial recursive, $d$ would be\ntoo, and so our definition of $e_d$ as an index of it would be\nadmissible.  We must conclude that $h$ cannot be partial recursive.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Halting Problem",
+        "text": "Deciding, for a program specification e and a number n, whether the computation on input n halts. Turing showed that no computable function solves this problem.",
+        "formula": "h(e, n) \\in \\{0, 1\\}"
+      },
+      {
+        "heading": "Indices and the Halting Function",
+        "text": "Indices from Kleene's normal form theorem play the role of programs; every partial recursive function has infinitely many. The halting function is 1 when the computation is defined and 0 otherwise, including when e is not an index.",
+        "formula": "h(e, x) = 1 \\iff \\varphi_e(x)\\downarrow"
+      },
+      {
+        "heading": "The Diagonal Function",
+        "text": "Assuming h partial recursive, d(y) halts with value 1 when h(y, y) = 0 and searches for an x with x different from x otherwise, so d diverges exactly where program y halts on y.",
+        "formula": "d(y)\\uparrow \\iff \\varphi_y(y)\\downarrow"
+      },
+      {
+        "heading": "The Contradiction",
+        "text": "d would be partial recursive with some index e_d, and both possible values of h(e_d, e_d) lead to contradiction; hence h is not partial recursive.",
+        "formula": "h(e_d, e_d) \\in \\{0, 1\\} \\Rightarrow \\bot"
+      }
+    ]
+  }
+}

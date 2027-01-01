@@ -1,0 +1,1580 @@
+{
+  "sectionId": "cmp-thy-ces",
+  "slug": "himpunan-tercacah-terhitung",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Semua Kereta Akhirnya Diserukan",
+  "originalTitle": "Computably Enumerable Sets",
+  "texPath": "content/computability/computability-theory/ce-sets.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/ce-sets.tex",
+  "concepts": [
+    {
+      "id": "ces-recall",
+      "kind": "Penjelasan",
+      "label": "Bekal: Terhitung Berarti Total",
+      "formula": "f\\colon \\mathbb{N} \\to \\mathbb{N} \\text{ terhitung} \\iff f \\text{ terhitung parsial dan } f(x)\\downarrow \\text{ untuk setiap } x",
+      "summary": "Menurut kesepakatan pengantar bab, fungsi $f\\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila bisa dihitung dalam suatu model komputasi, dan bila $f$ total kita cukup menyebutnya terhitung. Jadi dalam definisi bagian ini, \"fungsi terhitung\" berarti fungsi yang selalu memberi nilai: $f(x)\\downarrow$ untuk setiap $x$.",
+      "connectionNote": "Si Woro, robot penyeru di Stasiun Kutoarjo, wajib menyerukan satu nomor pada setiap ketukan jam peron. Ia tak pernah diam, seperti fungsi total yang tak pernah tak terdefinisi."
+    },
+    {
+      "id": "ces-computable-set",
+      "kind": "Penjelasan",
+      "label": "Bekal: Himpunan Terhitung",
+      "formula": "S \\text{ terhitung} \\iff \\chi_S(x) = \\begin{cases} 1 & x \\in S \\\\ 0 & x \\notin S \\end{cases} \\text{ terhitung}",
+      "summary": "Di bagian sebelumnya, himpunan $S \\subseteq \\mathbb{N}$ disebut terhitung, atau terputuskan, bila fungsi karakteristiknya $\\chi_S$ terhitung. Penentu seperti itu selalu selesai dengan jawaban $1$ (anggota) atau $0$ (bukan anggota). Bagian ini memperkenalkan cara kedua untuk \"menguasai\" sebuah himpunan: bukan memutuskan, tetapi menyerukan anggotanya satu per satu.",
+      "connectionNote": "Buku Gapeka di meja Mbak Wening, dibuka pada nomor sandi kereta mana pun, selalu menjawab: singgah di Kutoarjo atau tidak."
+    },
+    {
+      "id": "ces-defn",
+      "kind": "Definisi",
+      "label": "Himpunan Tercacah Terhitung",
+      "formula": "S \\text{ tercacah terhitung} \\iff S = \\emptyset \\;\\text{ atau }\\; S = \\operatorname{ran}(f) \\text{ untuk suatu } f\\colon \\mathbb{N} \\to \\mathbb{N} \\text{ terhitung}",
+      "summary": "Sebuah himpunan disebut tercacah terhitung (computably enumerable) bila ia kosong atau merupakan daerah hasil, atau jangkauan, sebuah fungsi terhitung. Daerah hasil $f$ adalah himpunan semua nilai yang benar-benar dicapai: $\\operatorname{ran}(f) = \\{ f(x) : x \\in \\mathbb{N} \\}$.",
+      "connectionNote": "Himpunan kereta yang singgah di Kutoarjo tercacah terhitung bila ada penyeru seperti Si Woro yang, ketukan demi ketukan, menyerukan tepat kereta-kereta itu."
+    },
+    {
+      "id": "ces-history",
+      "kind": "Penjelasan",
+      "label": "Nama Lama: Tercacah Rekursif",
+      "formula": "\\text{c.e. (computably enumerable)} \\;=\\; \\text{r.e. (recursively enumerable)}",
+      "summary": "Himpunan tercacah terhitung juga disebut tercacah rekursif (recursively enumerable). Itulah istilah aslinya, dan kini kedua istilah sama-sama lazim, begitu pula singkatannya, \"c.e.\" dan \"r.e.\".",
+      "connectionNote": "Mbah Darmo masih menyebut Si Woro \"penyeru rekursif\", nama dari zaman bengkel lama; Danang menyebutnya \"penyeru terhitung\". Robotnya sama."
+    },
+    {
+      "id": "ces-enumerates",
+      "kind": "Penjelasan",
+      "label": "f Mencacah Anggota S",
+      "formula": "S = \\operatorname{ran}(f) = \\{ f(0), f(1), f(2), \\dots \\}",
+      "summary": "Bila $S$ daerah hasil fungsi terhitung $f$, maka $S = \\{ f(0), f(1), f(2), \\dots \\}$. Kita bisa memandang $f$ sebagai pencacah: pada langkah ke-$x$ ia menyebut satu anggota, $f(x)$. Setiap anggota $S$ disebut pada suatu langkah, dan tak ada yang bukan anggota yang pernah disebut.",
+      "connectionNote": "Ketukan ke-x jam peron adalah masukan x; nomor yang diserukan Si Woro pada ketukan itu adalah f(x)."
+    },
+    {
+      "id": "ces-not-increasing",
+      "kind": "Penjelasan",
+      "label": "Tak Harus Urut Naik",
+      "formula": "f(0), f(1), f(2), \\dots \\text{ boleh dalam urutan apa saja}",
+      "summary": "Menurut definisi, $f$ tidak harus fungsi naik. Pencacahan anggota $S$ tidak perlu berurutan dari kecil ke besar: $f(1)$ boleh lebih kecil daripada $f(0)$.",
+      "connectionNote": "Si Woro boleh menyerukan kereta bersandi 12 sebelum kereta bersandi 3. Yang dinilai hanya kereta mana saja yang pernah diserukan."
+    },
+    {
+      "id": "ces-repeat",
+      "kind": "Penjelasan",
+      "label": "Boleh Berulang",
+      "formula": "f(x) = f(y) \\text{ untuk } x \\neq y \\text{ diperbolehkan}",
+      "summary": "Fungsi $f$ bahkan tidak harus injektif: pengulangan dalam pencacahan $f(0), f(1), f(2), \\dots$ diperbolehkan. Satu anggota boleh disebut berkali-kali, bahkan tak hingga kali.",
+      "connectionNote": "Penumpang di ruang tunggu mendengar nama Sawunggalih berkali-kali dalam sejam. Daftarnya tetap benar."
+    },
+    {
+      "id": "ces-constant",
+      "kind": "Contoh",
+      "label": "Fungsi Konstan Mencacah Satu Anggota",
+      "formula": "f(x) = 0 \\;\\Longrightarrow\\; \\operatorname{ran}(f) = \\{ 0 \\}",
+      "summary": "Contoh dari naskah: fungsi konstan $f(x) = 0$ mencacah himpunan $\\{ 0 \\}$. Pencacahannya $0, 0, 0, \\dots$, berulang tanpa henti, dan daerah hasilnya hanya berisi satu bilangan.",
+      "connectionNote": "Purwarupa pertama Danang, Si Woro Cilik, hanya bisa menyerukan lori langsir bersandi nol. Daftarnya tetap sah: daftar satu kendaraan."
+    },
+    {
+      "id": "ces-empty",
+      "kind": "Penjelasan",
+      "label": "Mengapa Himpunan Kosong Disebut Tersendiri",
+      "formula": "f\\colon \\mathbb{N} \\to \\mathbb{N} \\text{ total} \\;\\Longrightarrow\\; f(0) \\in \\operatorname{ran}(f) \\neq \\emptyset",
+      "summary": "Pengayaan yang menjelaskan klausa \"kosong\" dalam definisi. Fungsi terhitung itu total, jadi $f(0)$ terdefinisi dan $f(0) \\in \\operatorname{ran}(f)$. Akibatnya daerah hasil fungsi terhitung tak pernah kosong. Supaya $\\emptyset$ ikut tercacah terhitung, definisi menyebutnya secara terpisah.",
+      "connectionNote": "Di halte tua yang tak lagi disinggahi kereta, penyeru yang wajib bersuara setiap ketukan hanya bisa berbohong. Daftar kosong diakui tanpa penyeru."
+    },
+    {
+      "id": "ces-examples",
+      "kind": "Contoh",
+      "label": "Beberapa Pencacah Sederhana",
+      "formula": "2x \\mapsto \\text{genap}, \\quad x^2 \\mapsto \\text{kuadrat}, \\quad x \\bmod 3 \\mapsto \\{0,1,2\\}, \\quad \\lfloor x/2 \\rfloor \\mapsto \\mathbb{N}",
+      "summary": "Pengayaan di luar naskah. Fungsi $f(x) = 2x$ mencacah bilangan genap, $f(x) = x^2$ mencacah bilangan kuadrat, $f(x) = x \\bmod 3$ mencacah $\\{0, 1, 2\\}$ dengan pengulangan, dan $f(x) = \\lfloor x/2 \\rfloor$ mencacah seluruh $\\mathbb{N}$ dengan setiap bilangan disebut dua kali. Semua fungsi ini terhitung, jadi semua himpunan itu tercacah terhitung.",
+      "connectionNote": "Di papan Bengkel Rekursif, Danang menggambar empat penyeru latihan, masing-masing dengan aturan seruan yang berbeda."
+    },
+    {
+      "id": "ces-many",
+      "kind": "Contoh",
+      "label": "Satu Himpunan, Banyak Pencacah",
+      "formula": "\\operatorname{ran}(2x) = \\operatorname{ran}\\big(2\\lfloor x/2 \\rfloor\\big) = \\{0, 2, 4, \\dots\\}",
+      "summary": "Pengayaan. Sebuah himpunan tercacah terhitung punya banyak pencacah. Bilangan genap dicacah oleh $2x$ (rapi, tanpa ulang) dan oleh $2\\lfloor x/2 \\rfloor$ (setiap bilangan dua kali). Definisi hanya menuntut adanya satu pencacah, tidak peduli yang mana.",
+      "connectionNote": "Pagi hari Mbak Wening menyerukan daftar singgah dengan urutan jadwal; sore hari Si Woro dengan urutan lain. Daftar keretanya sama."
+    },
+    {
+      "id": "ces-finite",
+      "kind": "Contoh",
+      "label": "Himpunan Berhingga Tercacah Terhitung",
+      "formula": "\\{ 3, 5, 7 \\}: \\quad 3, 5, 7, 7, 7, \\dots",
+      "summary": "Pengayaan. Setiap himpunan berhingga tercacah terhitung: $\\emptyset$ menurut definisi, dan $\\{ s_0, \\dots, s_{k-1} \\}$ dengan $k \\geq 1$ dicacah oleh $f(x) = s_x$ untuk $x < k$ dan $f(x) = s_{k-1}$ untuk $x \\geq k$. Pencacah total untuk himpunan berhingga yang tak kosong pasti mengulang sebagian anggota tak hingga kali.",
+      "connectionNote": "Di halte kecil dengan tiga kereta, Si Woro Loro menyerukan tiga, lima, tujuh, lalu tujuh selamanya."
+    },
+    {
+      "id": "ces-prop",
+      "kind": "Proposisi",
+      "label": "Setiap Himpunan Terhitung Tercacah Terhitung",
+      "formula": "S \\text{ terhitung} \\;\\Longrightarrow\\; S \\text{ tercacah terhitung}",
+      "summary": "Setiap himpunan terhitung juga tercacah terhitung. Bila kita bisa memutuskan keanggotaan, kita bisa menyerukan para anggota.",
+      "connectionNote": "Dengan Gapeka yang selalu menjawab ya atau tidak, Danang bisa memprogram Si Woro menyerukan tepat kereta-kereta yang singgah."
+    },
+    {
+      "id": "ces-proof-f",
+      "kind": "Definisi",
+      "label": "Penyeru dengan Anggota Cadangan",
+      "formula": "f(x) = \\begin{cases} x & \\text{bila } \\chi_S(x) = 1 \\\\ a & \\text{selainnya} \\end{cases}, \\qquad a \\in S",
+      "summary": "Inti bukti naskah. Bila $S$ kosong, $S$ tercacah terhitung menurut definisi. Bila tidak, ambil sembarang anggota $a$ dari $S$ dan definisikan $f(x) = x$ bila $\\chi_S(x) = 1$, dan $f(x) = a$ selainnya. Pada setiap bilangan yang bukan anggota, $f$ menyebut anggota cadangan $a$.",
+      "connectionNote": "Bila Gapeka menjawab \"tidak singgah\", Si Woro menyerukan saja Sawunggalih, kereta yang pasti singgah."
+    },
+    {
+      "id": "ces-proof-computable",
+      "kind": "Penjelasan",
+      "label": "Mengapa f Terhitung",
+      "formula": "f(x) = \\chi_S(x) \\cdot x + \\big(1 \\mathbin{\\dot{-}} \\chi_S(x)\\big) \\cdot a",
+      "summary": "Naskah cukup berkata bahwa $f$ terhitung. Sebagai pengayaan: $f$ didefinisikan per kasus dengan syarat $\\chi_S(x) = 1$ yang terhitung, dan bisa ditulis sebagai komposisi $\\chi_S(x) \\cdot x + (1 \\mathbin{\\dot{-}} \\chi_S(x)) \\cdot a$ dari fungsi-fungsi terhitung: $\\chi_S$, perkalian, penjumlahan, pengurangan terpotong, dan konstanta $a$. Karena $\\chi_S$ total, $f$ pun total.",
+      "connectionNote": "Si Woro tak pernah macet: setiap ketukan ia membuka Gapeka, yang selalu menjawab, lalu menyerukan salah satu dari dua nomor."
+    },
+    {
+      "id": "ces-proof-range",
+      "kind": "Penjelasan",
+      "label": "Daerah Hasil f Tepat S",
+      "formula": "\\operatorname{ran}(f) \\subseteq S \\;\\text{ dan }\\; S \\subseteq \\operatorname{ran}(f)",
+      "summary": "Melengkapi kalimat naskah \"$S$ adalah daerah hasil $f$\". Setiap nilai $f$ anggota $S$: nilainya $x$ dengan $x \\in S$, atau $a \\in S$. Sebaliknya, setiap anggota $y \\in S$ dicapai, sebab $\\chi_S(y) = 1$ sehingga $f(y) = y$. Jadi $\\operatorname{ran}(f) = S$.",
+      "connectionNote": "Si Woro tak pernah menyerukan kereta yang tidak singgah, dan setiap kereta yang singgah pasti diserukan, paling lambat pada ketukan yang sama dengan nomor sandinya."
+    },
+    {
+      "id": "ces-walk",
+      "kind": "Contoh",
+      "label": "Contoh Berjalan: Bilangan Prima",
+      "formula": "a = 2: \\quad f(0), f(1), \\dots, f(11) = 2, 2, 2, 3, 2, 5, 2, 7, 2, 2, 2, 11",
+      "summary": "Pengayaan. Himpunan bilangan prima terhitung. Pilih anggota cadangan $a = 2$. Penyeru dari bukti naskah menghasilkan $2, 2, 2, 3, 2, 5, 2, 7, 2, 2, 2, 11, \\dots$: setiap prima muncul di posisi dirinya sendiri, dan semua posisi lain diisi $2$. Daerah hasilnya tepat himpunan bilangan prima.",
+      "connectionNote": "Pada hari uji coba, penumpang menghitung: dari dua belas seruan pertama, delapan kali Sawunggalih."
+    },
+    {
+      "id": "ces-one-way",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya Belum Tentu",
+      "formula": "S \\text{ tercacah terhitung} \\;\\not\\Longrightarrow\\; S \\text{ terhitung (secara umum)}",
+      "summary": "Proposisi bagian ini berjalan satu arah. Dari pencacah $f$, kita bisa menunggu sebuah bilangan $y$ muncul di $f(0), f(1), f(2), \\dots$; bila $y \\in S$, penantian itu berakhir, tetapi bila $y \\notin S$, kita tak pernah mendapat jawaban \"tidak\". Bagian-bagian berikutnya membuktikan bahwa memang ada himpunan tercacah terhitung yang tidak terhitung.",
+      "connectionNote": "Penumpang yang menunggu nama keretanya diserukan akan mendengarnya bila keretanya singgah. Bila tidak, ia hanya terus menunggu."
+    },
+    {
+      "id": "ces-search",
+      "kind": "Penjelasan",
+      "label": "Pratinjau: Menunggu Seruan",
+      "formula": "g(y) \\simeq \\mu x\\, (f(x) = y), \\qquad \\operatorname{dom}(g) = \\operatorname{ran}(f)",
+      "summary": "Pengayaan yang mengintip bagian berikutnya. Dari pencacah $f$, fungsi $g(y) \\simeq \\mu x\\, (f(x) = y)$ terhitung parsial, dan $g(y)\\downarrow$ tepat bila $y \\in S$. Jadi setiap himpunan tercacah terhitung adalah domain sebuah fungsi terhitung parsial; itulah salah satu definisi setara di bagian berikutnya.",
+      "connectionNote": "Si Tunggu membunyikan lonceng begitu nomor yang ditunggunya diserukan, dan duduk selamanya bila nomor itu tak pernah datang."
+    },
+    {
+      "id": "ces-increasing",
+      "kind": "Latihan",
+      "label": "Latihan: Pencacah yang Naik",
+      "formula": "f \\text{ terhitung dan naik tegas} \\;\\Longrightarrow\\; \\operatorname{ran}(f) \\text{ terhitung}",
+      "summary": "Latihan pengayaan. Buktikan: bila $f$ terhitung dan naik tegas, $f(0) < f(1) < f(2) < \\cdots$, maka $\\operatorname{ran}(f)$ terhitung. Petunjuk: tunjukkan dengan induksi bahwa $f(n) \\geq n$, lalu perhatikan bahwa $y \\in \\operatorname{ran}(f)$ jika dan hanya jika $y$ salah satu dari $f(0), \\dots, f(y)$. Inilah sebabnya kebebasan urutan dalam definisi bukan perkara kecil.",
+      "connectionNote": "Seandainya Si Woro wajib menyerukan nomor dari kecil ke besar, penumpang bisa pulang begitu nomor yang lebih besar dari nomornya terdengar."
+    },
+    {
+      "id": "ces-injective",
+      "kind": "Penjelasan",
+      "label": "Pengulangan Bisa Dibuang bila S Tak Hingga",
+      "formula": "g(n + 1) = f\\big(\\mu m\\, [f(m) \\notin \\{ g(0), \\dots, g(n) \\}]\\big)",
+      "summary": "Pengayaan. Bila $S$ tak hingga dan dicacah oleh $f$ terhitung, fungsi $g$ di atas terhitung, total, injektif, dan $\\operatorname{ran}(g) = S$; pencariannya selalu berhenti karena selalu ada anggota baru. Untuk himpunan berhingga yang tak kosong, pencarian itu macet, maka definisi mengizinkan pengulangan.",
+      "connectionNote": "Si Woro Tanpa Ulang bekerja di Kutoarjo yang keretanya banyak, tetapi akan terdiam di halte kecil dengan tiga kereta."
+    },
+    {
+      "id": "ces-countable",
+      "kind": "Penjelasan",
+      "label": "Tautan: Enumerasi dan Terbilang",
+      "formula": "\\{ S \\subseteq \\mathbb{N} : S \\text{ tercacah terhitung} \\} \\text{ terbilang}, \\quad \\wp(\\mathbb{N}) \\text{ tak terbilang}",
+      "summary": "Pengayaan yang menautkan dengan bab ukuran himpunan. Di sana, himpunan terbilang adalah himpunan yang kosong atau punya enumerasi, yaitu fungsi surjektif dari bilangan asli ke himpunan itu. Definisi bagian ini versi efektifnya: enumerasinya harus terhitung. Karena fungsi terhitung hanya sebanyak terbilang, himpunan tercacah terhitung pun hanya terbilang banyaknya, sedangkan himpunan bagian $\\mathbb{N}$ tak terbilang banyaknya. Jadi kebanyakan himpunan bilangan tidak tercacah terhitung.",
+      "connectionNote": "Setiap daftar kereta adalah daftar, tetapi hanya daftar yang bisa diserukan oleh suatu robot berprogram yang tercacah terhitung."
+    },
+    {
+      "id": "ces-latihan",
+      "kind": "Latihan",
+      "label": "Latihan: Menyusun Pencacah",
+      "formula": "\\{3, 5, 7\\}, \\quad \\{ 3k : k \\in \\mathbb{N} \\}, \\quad \\{ x : x \\text{ prima} \\}",
+      "summary": "Latihan pengayaan. (1) Tuliskan fungsi terhitung yang daerah hasilnya $\\{3, 5, 7\\}$. (2) Tuliskan dua pencacah berbeda untuk kelipatan tiga, satu tanpa pengulangan dan satu dengan pengulangan. (3) Terapkan bukti naskah pada himpunan kelipatan tiga dengan $a = 0$ dan tuliskan sepuluh nilai pertama. (4) Mengapa bukti gagal bila $a$ dipilih di luar $S$?",
+      "connectionNote": "Danang memberi tugas yang sama kepada anggota baru Bengkel Rekursif cabang Kutoarjo sebelum mereka boleh menyentuh Si Woro."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 10",
+    "headline": "Daftar yang Boleh Acak dan Boleh Berulang",
+    "subheadline": "Di Stasiun Kutoarjo, Purworejo, suara Mbak Wening serak menjelang libur akhir tahun. Adiknya, Danang, membawa Si Woro, robot penyeru dari Bengkel Rekursif yang wajib menyerukan satu nomor kereta pada setiap ketukan jam peron. Urutannya kacau dan nama Sawunggalih terdengar berkali-kali, tetapi tak satu pun kereta yang singgah terlewat. Bagian ini memperkenalkan himpunan tercacah terhitung: himpunan yang kosong atau merupakan daerah hasil sebuah fungsi terhitung f, sehingga S = {f(0), f(1), f(2), …}. Sesudahnya kamu bisa mengabsen anggota sebuah himpunan dalam urutan apa pun dan dengan pengulangan, menjelaskan mengapa himpunan kosong disebut tersendiri, dan mengubah penentu ya atau tidak menjadi penyeru anggota, sehingga setiap himpunan terhitung terbukti tercacah terhitung.",
+    "heroImage": "/images/himpunan-tercacah-terhitung/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tercacah terhitung berarti bisa diserukan",
+        "detail": "Himpunan $S$ tercacah terhitung bila $S$ kosong atau $S = \\operatorname{ran}(f)$ untuk suatu fungsi terhitung $f$. Maka $S = \\{ f(0), f(1), f(2), \\dots \\}$: pada langkah ke-$x$ fungsi itu menyebut anggota $f(x)$."
+      },
+      {
+        "title": "Urutan bebas, pengulangan boleh",
+        "detail": "Pencacah tidak harus naik dan tidak harus injektif. Fungsi konstan $f(x) = 0$ mencacah $\\{ 0 \\}$ dengan menyebut $0$ tanpa henti. Yang dinilai hanya himpunan nilai yang pernah disebut."
+      },
+      {
+        "title": "Himpunan kosong diakui tersendiri",
+        "detail": "Fungsi terhitung itu total, jadi selalu punya nilai $f(0)$ dan daerah hasilnya tak pernah kosong. Klausa \"kosong atau\" memastikan $\\emptyset$ ikut tercacah terhitung."
+      },
+      {
+        "title": "Dari penentu ke penyeru",
+        "detail": "Bila $S$ terhitung dan tak kosong, ambil $a \\in S$ dan definisikan $f(x) = x$ bila $\\chi_S(x) = 1$, $f(x) = a$ selainnya. Fungsi ini terhitung dan $\\operatorname{ran}(f) = S$. Jadi setiap himpunan terhitung tercacah terhitung."
+      },
+      {
+        "title": "Anggota cadangan mengisi kekosongan",
+        "detail": "Fungsi total wajib memberi nilai pada setiap masukan, termasuk bilangan yang bukan anggota. Anggota cadangan $a$ mengisi tempat-tempat itu tanpa menambah anggota baru ke daerah hasil."
+      },
+      {
+        "title": "Satu arah, bukan dua",
+        "detail": "Pencacah memberi jawaban \"ya\" yang pasti tiba bagi anggota, tetapi tidak memberi jawaban \"tidak\" bagi yang bukan anggota. Bagian-bagian berikutnya membuktikan ada himpunan tercacah terhitung yang tidak terhitung."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Himpunan yang Dihasilkan, Bukan Diputuskan",
+      "body": "Pada 1944, Emil Post menerbitkan makalah \"Recursively Enumerable Sets of Positive Integers and Their Decision Problems\" di Bulletin of the American Mathematical Society. Post, ahli logika kelahiran Polandia yang mengajar di New York, sudah lama memikirkan sistem-sistem yang menghasilkan untaian lambang satu per satu. Dalam makalah itu ia menjadikan himpunan tercacah rekursif sebagai pokok pembicaraan: himpunan yang anggotanya bisa dihasilkan satu demi satu oleh suatu proses efektif, tanpa jaminan bahwa kita bisa memutuskan apakah sebuah bilangan tertentu termasuk di dalamnya. Pertanyaan-pertanyaan Post tentang tingkat-tingkat ketakterputusan di antara himpunan-himpunan ini menghidupkan cabang penelitian selama puluhan tahun.\nSetengah abad kemudian, pada 1996, Robert Soare menulis \"Computability and Recursion\" di Bulletin of Symbolic Logic. Ia mengusulkan agar kata \"rekursif\" diganti \"terhitung\" untuk gagasan-gagasan pokok bidang ini, karena kata \"terhitung\" lebih tepat menangkap maksudnya. Sejak itu \"computably enumerable\" makin sering dipakai berdampingan dengan istilah lama \"recursively enumerable\", persis seperti yang dicatat naskah Open Logic. Catatan sejarah ini pengayaan di luar naskah. Kita akan menelusuri gagasannya di sebuah stasiun kereta di Purworejo, tempat seorang robot penyeru tak pernah boleh diam."
+    },
+    "quickDemo": {
+      "swapLabel": "Ganti penyeru: rapi ↔ dari penentu ya/tidak",
+      "initialTex": "f(x) = 2x:\\quad 0,\\ 2,\\ 4,\\ 6,\\ 8,\\ \\dots \\qquad \\operatorname{ran}(f) = \\{0, 2, 4, \\dots\\}",
+      "swappedTex": "g(x) = \\begin{cases} x & \\chi_{\\text{genap}}(x) = 1 \\\\ 0 & \\text{selainnya} \\end{cases}:\\quad 0,\\ 0,\\ 2,\\ 0,\\ 4,\\ 0,\\ \\dots \\qquad \\operatorname{ran}(g) = \\{0, 2, 4, \\dots\\}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kutoarjo",
+        "title": "Suara yang Serak di Peron",
+        "analogy": "Stasiun Kutoarjo di Kabupaten Purworejo, Jawa Tengah, adalah tempat kereta lokal ke arah Yogyakarta berangkat dan tempat kereta jarak jauh singgah sebentar. Di depan stasiun, Bu Sri menjual dawet ireng yang hitam karena abu merang dan clorot manis dalam gulungan janur. Di ruang tunggu, suara Mbak Wening, petugas informasi, akrab di telinga penumpang. Menjelang libur akhir tahun, suara itu serak. Danang, adiknya yang kelas dua SMP, datang membawa Si Woro, robot penyeru rakitan Bengkel Rekursif cabang Kutoarjo. Tugasnya sederhana: terus-menerus menyerukan daftar kereta yang singgah di Kutoarjo, agar penumpang yang menunggu tahu kereta mana yang bisa mereka naiki.",
+        "explanation": "Bagian sebelumnya membawa keterhitungan dari fungsi ke himpunan: $S \\subseteq \\mathbb{N}$ terhitung bila fungsi karakteristiknya $\\chi_S$ terhitung. Penentu seperti itu menjawab setiap pertanyaan keanggotaan dengan \"ya\" atau \"tidak\".\nBagian ini memperkenalkan cara lain untuk menguasai sebuah himpunan. Bukan menjawab pertanyaan, tetapi menyebut anggotanya satu per satu, tanpa henti. Himpunan yang anggotanya bisa disebut dengan cara itu oleh sebuah fungsi terhitung disebut himpunan tercacah terhitung (computably enumerable).\nNaskah bagian ini pendek: satu definisi, satu catatan sejarah, satu penjelasan tentang arti definisi, dan satu bukti bahwa setiap himpunan terhitung tercacah terhitung. Di halaman ini kita membaca semuanya pelan-pelan, menambah contoh dan latihan yang ditandai sebagai pengayaan, dan menyiapkan bekal untuk bagian-bagian berikutnya.",
+        "formula": "S \\text{ terhitung: penentu } \\chi_S \\qquad \\text{vs} \\qquad S \\text{ tercacah terhitung: penyeru } f",
+        "formulaCaption": "Dua cara menguasai himpunan: memutuskan anggota, atau menyerukan anggota.",
+        "image": "/images/himpunan-tercacah-terhitung/hero.webp",
+        "imageCaption": "Stasiun Kutoarjo pada senja libur akhir tahun: peron panjang beratap lengkung, penumpang menunggu dengan tas dan kardus, gerobak dawet ireng di halaman depan, dan di ruang tunggu sebuah robot ramping berkepala corong kuningan yang menyerukan nomor kereta, sementara di atas atap peron rel cahaya menjulur ke laut bintang."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Fungsi dan Himpunan Terhitung",
+        "title": "Penyeru yang Tak Pernah Diam",
+        "analogy": "Danang menjelaskan aturan pertama Si Woro kepada kakaknya. \"Setiap ketukan jam peron, Mbak, Si Woro wajib menyerukan satu nomor. Wajib. Kalau ia diam satu ketukan saja, penumpang mengira pengeras suaranya rusak dan berbondong-bondong ke loket.\" Mbak Wening tertawa serak. \"Jadi robotmu tidak boleh berpikir lama-lama.\" \"Boleh berpikir, Mbak, asal sebelum ketukan berikutnya sudah ada nomor yang keluar.\"",
+        "explanation": "Mari ingat kesepakatan pengantar bab. Fungsi $f\\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila bisa dihitung dalam suatu model komputasi. Kita menulis $f(x)\\downarrow$ bila $f$ terdefinisi di $x$ dan $f(x)\\uparrow$ bila tidak. Bila $f$ total, yaitu $f(x)\\downarrow$ untuk setiap $x$, kita cukup menyebutnya terhitung.\nKesepakatan ini penting untuk definisi bagian ini. Kata \"fungsi terhitung\" dalam definisi himpunan tercacah terhitung berarti fungsi terhitung yang total. Pencacahnya harus memberi nilai pada setiap langkah $x = 0, 1, 2, \\dots$, tanpa pernah macet.\nDari bagian sebelumnya kita juga membawa fungsi karakteristik: $\\chi_S(x) = 1$ bila $x \\in S$ dan $\\chi_S(x) = 0$ bila $x \\notin S$. Himpunan $S$ terhitung, atau terputuskan, bila $\\chi_S$ terhitung. Fungsi ini akan menjadi bahan utama bukti di akhir bagian.",
+        "formula": "f \\text{ terhitung} \\iff f \\text{ terhitung parsial dan } f(x)\\downarrow \\text{ untuk setiap } x \\in \\mathbb{N}",
+        "formulaCaption": "Pencacah dalam definisi harus total: satu nilai pada setiap langkah."
+      },
+      {
+        "id": "sec-def",
+        "badge": "Definisi · Tercacah Terhitung",
+        "title": "Daftar Singgah Kutoarjo",
+        "analogy": "Di Bengkel Rekursif, setiap kereta diberi nomor sandi: lori langsir mendapat sandi nol, kereta lokal dan kereta jarak jauh mendapat bilangan-bilangan lain. Himpunan S berisi nomor sandi semua kereta yang singgah di Kutoarjo. Danang menulis di papan: Si Woro menyerukan f(0) pada ketukan pertama, f(1) pada ketukan kedua, dan seterusnya. Daftar singgah dikatakan bisa diserukan bila ada robot seperti itu yang, cepat atau lambat, menyerukan setiap kereta yang singgah dan tidak pernah menyerukan kereta yang tidak singgah.",
+        "explanation": "Inilah definisi dari naskah.\nDefinisi. Sebuah himpunan disebut tercacah terhitung (computably enumerable) bila ia kosong atau merupakan daerah hasil sebuah fungsi terhitung.\nDaerah hasil, atau jangkauan, fungsi $f$ adalah himpunan semua nilai yang benar-benar dicapai $f$: $\\operatorname{ran}(f) = \\{ f(x) : x \\in \\mathbb{N} \\}$. Istilah ini kita kenal dari bab fungsi. Jadi $S$ tercacah terhitung bila $S = \\emptyset$, atau ada fungsi terhitung $f\\colon \\mathbb{N} \\to \\mathbb{N}$ dengan $S = \\operatorname{ran}(f)$.\nPerhatikan dua bagian dari \"$S = \\operatorname{ran}(f)$\". Setiap anggota $S$ adalah nilai $f$ di suatu tempat: untuk setiap $y \\in S$ ada $x$ dengan $f(x) = y$. Dan setiap nilai $f$ adalah anggota $S$: untuk setiap $x$, $f(x) \\in S$. Yang pertama menjamin tak ada anggota yang terlewat, yang kedua menjamin tak ada penyusup.",
+        "formula": "S \\text{ tercacah terhitung} \\iff S = \\emptyset \\;\\lor\\; \\exists f \\text{ terhitung}\\; S = \\operatorname{ran}(f)",
+        "formulaCaption": "Kosong, atau daerah hasil sebuah fungsi terhitung.",
+        "image": "/images/himpunan-tercacah-terhitung/section-peron.webp",
+        "imageCaption": "Peron Kutoarjo dari ujung ruang tunggu: Si Woro, robot ramping dari kayu jati dan kuningan berkepala corong pengeras suara, berdiri di samping jam peron bundar, dan dari corongnya mengalir untaian keping cahaya yang masing-masing melayang ke arah satu kereta yang berhenti di jalur."
+      },
+      {
+        "id": "sec-name",
+        "badge": "Sejarah · Rekursif dan Terhitung",
+        "title": "Dua Nama untuk Satu Robot",
+        "analogy": "Mbah Darmo, kakek Wening dan Danang, pensiunan juru langsir yang dulu menghabiskan puluhan tahun mendorong dan menarik gerbong di emplasemen Kutoarjo, menyebut Si Woro \"penyeru rekursif\". Nama itu ia dengar dari buku petunjuk bengkel yang lama. Danang, yang membaca buku petunjuk yang baru, menyebutnya \"penyeru terhitung\". Di papan bengkel, keduanya ditulis berdampingan: c.e. dan r.e.",
+        "explanation": "Naskah menambahkan catatan sejarah. Himpunan tercacah terhitung juga disebut tercacah rekursif (recursively enumerable). Itulah istilah aslinya, dan kini keduanya sama-sama lazim dipakai, begitu pula singkatannya: \"c.e.\" untuk computably enumerable dan \"r.e.\" untuk recursively enumerable.\nPergantian nama ini sejalan dengan pengantar bab, yang mencatat bahwa teori komputabilitas dulu dikenal sebagai teori rekursi. Kata \"rekursif\" berasal dari fungsi rekursif, salah satu model komputasi yang paling awal. Kata \"terhitung\" menegaskan bahwa yang dimaksud adalah apa yang bisa dihitung, model mana pun yang dipakai.\nDi buku-buku lama kamu akan menemukan \"himpunan r.e.\", di buku-buku baru \"himpunan c.e.\". Isinya sama persis. Di almanak ini kita memakai \"tercacah terhitung\".",
+        "formula": "\\text{c.e.} = \\text{computably enumerable} = \\text{recursively enumerable} = \\text{r.e.}",
+        "formulaCaption": "Dua nama dan dua singkatan untuk satu gagasan."
+      },
+      {
+        "id": "sec-list",
+        "badge": "Penjelasan · Pencacah",
+        "title": "Ketukan demi Ketukan",
+        "analogy": "Danang memutar rekaman seruan Si Woro dari pagi tadi dan menuliskannya di papan: ketukan nol, sandi dua belas; ketukan satu, sandi tujuh; ketukan dua, sandi tiga; ketukan tiga, sandi tujuh lagi. \"Ini daftarnya, Mbak. Bukan daftar yang ditulis di kertas, tapi daftar yang diucapkan. Tak pernah selesai, tapi setiap kereta yang singgah ada di dalamnya.\"",
+        "explanation": "Naskah meminta kita memikirkan arti definisi dan mengapa istilahnya tepat. Gagasannya: bila $S$ daerah hasil fungsi terhitung $f$, maka\n$S = \\{ f(0), f(1), f(2), \\dots \\}$,\nsehingga $f$ bisa dipandang sebagai fungsi yang \"mencacah\" anggota-anggota $S$. Pada langkah $0$ ia menyebut $f(0)$, pada langkah $1$ menyebut $f(1)$, dan seterusnya.\nKata \"mencacah\" di sini berarti mendaftar satu per satu, seperti petugas yang mencacah isi gudang. Kata \"terhitung\" di depannya menegaskan bahwa daftar itu dibuat oleh prosedur mekanis: untuk setiap langkah $x$, nilai $f(x)$ bisa dihitung. Daftar yang dibuat dengan cara itu tak pernah selesai bila $S$ tak hingga, tetapi setiap anggota $S$ muncul di dalamnya pada suatu langkah berhingga.",
+        "formula": "f(0),\\ f(1),\\ f(2),\\ f(3),\\ \\dots \\qquad \\text{mencacah} \\qquad S = \\operatorname{ran}(f)",
+        "formulaCaption": "Daftar yang diucapkan langkah demi langkah, tak pernah selesai tetapi tak melewatkan anggota."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Penjelasan · Urutan Bebas",
+        "title": "Sandi Dua Belas Sebelum Sandi Tiga",
+        "analogy": "Seorang bapak di ruang tunggu protes. \"Robotnya kok acak? Tadi dua belas, lalu tujuh, lalu tiga. Mbok diurutkan.\" Danang menjelaskan dengan sopan: daftar singgah tidak menjanjikan urutan. Si Woro hanya menjanjikan bahwa nomor bapak itu, kalau keretanya memang singgah, pasti diserukan suatu saat. Mbak Wening menambahkan, \"Pak, saya sendiri kalau menyerukan daftar juga ikut jadwal, bukan ikut nomor.\"",
+        "explanation": "Catatan pertama naskah: menurut definisi, $f$ tidak harus fungsi naik. Pencacahan tidak harus berurutan dari kecil ke besar. Boleh saja $f(0) = 12$, $f(1) = 7$, $f(2) = 3$.\nKebebasan ini bukan kelonggaran kecil. Bayangkan sebuah fungsi terhitung yang nilainya ditentukan oleh hasil komputasi yang rumit, misalnya \"bilangan yang dihasilkan program ke-sekian setelah sekian langkah\". Kita tidak tahu sebelumnya kapan sebuah bilangan kecil akan muncul. Kalau definisi menuntut urutan naik, pencacah harus menunggu sampai yakin tak ada lagi bilangan kecil yang akan datang, dan penantian seperti itu bisa tak pernah berakhir.\nLatihan di akhir halaman ini memperlihatkan seberapa besar bedanya: bila sebuah himpunan tak hingga punya pencacah terhitung yang naik tegas, himpunan itu bahkan terhitung. Jadi tuntutan urutan naik akan mengubah gagasan yang kita definisikan.",
+        "formula": "f(0) = 12,\\; f(1) = 7,\\; f(2) = 3,\\; \\dots \\quad \\text{sah: } f \\text{ tak harus naik}",
+        "formulaCaption": "Urutan seruan tidak dinilai; hanya himpunan yang diserukan."
+      },
+      {
+        "id": "sec-repeat",
+        "badge": "Penjelasan · Pengulangan",
+        "title": "Sawunggalih Lagi, Sawunggalih Lagi",
+        "analogy": "Bu Sri, sambil menuang dawet ireng ke gelas, menghitung dengan jari. \"Sejam ini Sawunggalih sudah disebut enam kali, Mas Danang. Kereta lain cuma sekali.\" Danang mengangguk. \"Tidak apa-apa, Bu. Sawunggalih memang singgah. Disebut enam kali atau seratus kali, daftarnya tetap sama: Sawunggalih ada di dalamnya.\"",
+        "explanation": "Catatan kedua naskah: $f$ bahkan tidak harus injektif. Pengulangan dalam pencacahan $f(0), f(1), f(2), \\dots$ diperbolehkan. Satu anggota boleh muncul di banyak langkah, bahkan di tak hingga banyak langkah.\nIni sejalan dengan cara himpunan bekerja. Himpunan $\\{ 7, 7, 3 \\}$ sama dengan $\\{ 3, 7 \\}$; sebuah himpunan tidak mencatat berapa kali anggotanya disebut. Daerah hasil $f$ hanya mencatat nilai mana saja yang pernah dicapai, bukan berapa kali.\nKebebasan ini juga penting secara teknis. Bila sebuah pencacah dibuat dari prosedur yang \"mencoba\" banyak kemungkinan, sering kali hasil yang sama muncul dari percobaan yang berbeda. Membuang pengulangan menuntut kita mengingat semua yang sudah disebut dan memeriksa setiap nilai baru, dan untuk himpunan berhingga pemeriksaan itu bahkan bisa membuat pencacah macet karena tak ada lagi nilai baru yang muncul. Definisi membebaskan kita dari urusan itu.",
+        "formula": "f(1) = f(3) = f(5) = 7 \\quad \\text{sah: } f \\text{ tak harus injektif}",
+        "formulaCaption": "Satu anggota boleh disebut berkali-kali; himpunan tak menghitung pengulangan."
+      },
+      {
+        "id": "sec-constant",
+        "badge": "Contoh · Fungsi Konstan",
+        "title": "Si Woro Cilik dan Lori Langsir",
+        "analogy": "Purwarupa pertama Danang, Si Woro Cilik, hanya bisa menyerukan satu nomor: sandi nol, lori langsir yang setiap hari mondar-mandir di emplasemen. \"Nol, nol, nol, nol,\" seru robot kecil itu sepanjang hari. Mbah Darmo terkekeh. \"Itu tetap daftar, Le. Daftar yang isinya cuma lori langsir. Dulu waktu Mbah masih menarik lori, Mbah juga cuma kenal satu jalan.\"",
+        "explanation": "Naskah memberi contoh: fungsi konstan $f(x) = 0$ mencacah himpunan $\\{ 0 \\}$.\nMari periksa. Fungsi $f(x) = 0$ terhitung: ia total dan nilainya bisa dihitung tanpa usaha apa pun. Pencacahannya adalah $0, 0, 0, 0, \\dots$. Nilai yang pernah dicapai hanya $0$, jadi $\\operatorname{ran}(f) = \\{ 0 \\}$. Maka $\\{ 0 \\}$ tercacah terhitung.\nContoh kecil ini memperlihatkan kedua catatan sekaligus. Pencacahnya tidak naik (ia diam di tempat) dan tidak injektif (ia mengulang satu nilai tanpa henti). Dengan cara yang sama, fungsi konstan $f(x) = c$ mencacah $\\{ c \\}$ untuk setiap bilangan $c$: setiap himpunan beranggota satu tercacah terhitung.",
+        "formula": "f(x) = 0:\\quad 0, 0, 0, 0, \\dots \\qquad \\operatorname{ran}(f) = \\{ 0 \\}",
+        "formulaCaption": "Contoh naskah: pencacah yang mengulang satu nilai selamanya."
+      },
+      {
+        "id": "sec-empty",
+        "badge": "Membaca Definisi · Himpunan Kosong",
+        "title": "Halte yang Tak Lagi Disinggahi",
+        "analogy": "Danang bertanya kepada kakeknya tentang halte kecil di jalur lama yang sudah bertahun-tahun tak disinggahi kereta. \"Kalau Si Woro ditaruh di sana, Mbah, dia harus menyerukan apa?\" Mbah Darmo berpikir. \"Apa saja yang ia serukan pasti bohong, karena tak ada kereta yang singgah. Tapi ia wajib bersuara setiap ketukan.\" Danang mengangguk pelan. \"Berarti daftar kosong tidak bisa diserukan oleh Si Woro. Harus diakui dengan cara lain.\"",
+        "explanation": "Pengayaan yang menjelaskan klausa pertama definisi. Mengapa naskah menulis \"kosong atau daerah hasil fungsi terhitung\", bukan cukup \"daerah hasil fungsi terhitung\"?\nKarena fungsi terhitung itu total. Fungsi total $f\\colon \\mathbb{N} \\to \\mathbb{N}$ terdefinisi di $0$, jadi $f(0)$ sebuah bilangan dan $f(0) \\in \\operatorname{ran}(f)$. Akibatnya daerah hasil fungsi terhitung tak pernah kosong. Tanpa klausa \"kosong\", himpunan $\\emptyset$ tidak akan tercacah terhitung, padahal $\\emptyset$ jelas yang paling mudah: tak ada yang perlu disebut.\nAda cara lain untuk mengakui $\\emptyset$, yaitu memakai fungsi terhitung parsial: fungsi yang tak terdefinisi di mana pun punya daerah hasil kosong. Bagian berikutnya, tentang definisi-definisi setara, menempuh jalan itu. Dengan fungsi total, klausa tersendiri adalah cara yang paling sederhana.",
+        "formula": "f \\text{ total} \\;\\Rightarrow\\; f(0) \\in \\operatorname{ran}(f) \\;\\Rightarrow\\; \\operatorname{ran}(f) \\neq \\emptyset",
+        "formulaCaption": "Fungsi total tak bisa mencacah himpunan kosong, maka definisi menyebutnya tersendiri."
+      },
+      {
+        "id": "sec-examples",
+        "badge": "Contoh · Penyeru Latihan",
+        "title": "Empat Robot di Papan Bengkel",
+        "analogy": "Untuk anggota baru Bengkel Rekursif, Danang menggambar empat penyeru latihan di papan. Penyeru Genap menyerukan dua kali nomor ketukan. Penyeru Kuadrat menyerukan nomor ketukan dikali dirinya sendiri. Penyeru Tiga Warna menyerukan sisa bagi nomor ketukan oleh tiga. Penyeru Kembar menyerukan setengah nomor ketukan, dibulatkan ke bawah. \"Tebak,\" katanya, \"daftar apa yang diserukan masing-masing?\"",
+        "explanation": "Contoh-contoh ini pengayaan di luar naskah.\nPenyeru Genap: $f(x) = 2x$ menghasilkan $0, 2, 4, 6, \\dots$, jadi $\\operatorname{ran}(f)$ adalah himpunan bilangan genap.\nPenyeru Kuadrat: $f(x) = x^2$ menghasilkan $0, 1, 4, 9, 16, \\dots$, jadi $\\operatorname{ran}(f)$ adalah himpunan bilangan kuadrat.\nPenyeru Tiga Warna: $f(x) = x \\bmod 3$ menghasilkan $0, 1, 2, 0, 1, 2, \\dots$, jadi $\\operatorname{ran}(f) = \\{ 0, 1, 2 \\}$. Himpunan berhingga pun bisa dicacah oleh fungsi total, asal setiap anggotanya diulang.\nPenyeru Kembar: $f(x) = \\lfloor x/2 \\rfloor$ menghasilkan $0, 0, 1, 1, 2, 2, \\dots$, jadi $\\operatorname{ran}(f) = \\mathbb{N}$, dengan setiap bilangan disebut dua kali.\nKeempat fungsi itu terhitung, bahkan rekursif primitif. Jadi keempat himpunan itu tercacah terhitung.",
+        "formula": "\\operatorname{ran}(2x) = \\text{genap}, \\quad \\operatorname{ran}(x^2) = \\text{kuadrat}, \\quad \\operatorname{ran}(x \\bmod 3) = \\{0,1,2\\}, \\quad \\operatorname{ran}(\\lfloor x/2 \\rfloor) = \\mathbb{N}",
+        "formulaCaption": "Empat pencacah sederhana dan daerah hasilnya."
+      },
+      {
+        "id": "sec-many",
+        "badge": "Contoh · Banyak Penyeru",
+        "title": "Pagi oleh Mbak Wening, Sore oleh Si Woro",
+        "analogy": "Pagi hari, sebelum suaranya habis, Mbak Wening menyerukan daftar singgah dengan urutan jadwal: kereta paling pagi dulu. Sore hari Si Woro menyerukannya dengan urutan yang menurut penumpang kacau. Kepala stasiun bertanya, daftar mana yang benar. Danang menjawab, \"Dua-duanya, Pak. Kereta yang disebut sama. Cuma cara menyebutnya yang beda.\"",
+        "explanation": "Pengayaan. Sebuah himpunan tercacah terhitung punya banyak pencacah, bahkan tak hingga banyak. Bilangan genap dicacah oleh $f(x) = 2x$, yang rapi dan tanpa pengulangan, dan juga oleh $g(x) = 2\\lfloor x/2 \\rfloor$, yang menghasilkan $0, 0, 2, 2, 4, 4, \\dots$. Keduanya terhitung, dan $\\operatorname{ran}(f) = \\operatorname{ran}(g)$.\nDefinisi hanya menuntut adanya paling sedikit satu fungsi terhitung yang daerah hasilnya $S$. Ia tidak memilih pencacah mana yang \"benar\". Maka untuk menunjukkan sebuah himpunan tercacah terhitung, cukup sebutkan satu pencacah dan periksa dua hal: setiap nilainya anggota, dan setiap anggota adalah nilainya.\nSebaliknya, untuk menunjukkan sebuah himpunan tidak tercacah terhitung, kita harus menunjukkan bahwa tidak ada satu pun fungsi terhitung yang daerah hasilnya himpunan itu. Pekerjaan itu jauh lebih berat dan akan dikerjakan di bagian-bagian berikutnya.",
+        "formula": "f(x) = 2x,\\quad g(x) = 2\\lfloor x/2 \\rfloor, \\qquad \\operatorname{ran}(f) = \\operatorname{ran}(g) = \\{0, 2, 4, \\dots\\}",
+        "formulaCaption": "Dua pencacah berbeda, satu himpunan."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Pengayaan · Himpunan Berhingga",
+        "title": "Tiga Kereta di Halte Kecil",
+        "analogy": "Di sebuah halte kecil di dekat Kutoarjo, hanya tiga kereta lokal yang singgah setiap hari, bersandi 3, 5, dan 7. Danang memasang Si Woro Loro, adik Si Woro dari bengkel yang sama, di sana. \"Tiga, lima, tujuh,\" serunya pada tiga ketukan pertama. Pada ketukan keempat, ia tak punya kereta baru untuk disebut, tetapi tak boleh diam. \"Tujuh,\" serunya. \"Tujuh. Tujuh.\" Kepala halte mengangkat bahu. \"Ya sudah, yang penting ketiganya sudah disebut.\"",
+        "explanation": "Pengayaan di luar naskah. Setiap himpunan berhingga tercacah terhitung. Himpunan kosong tercacah terhitung menurut definisi. Untuk $S = \\{ s_0, s_1, \\dots, s_{k-1} \\}$ dengan $k \\geq 1$, definisikan\n$f(x) = s_x$ bila $x < k$, dan $f(x) = s_{k-1}$ bila $x \\geq k$.\nFungsi ini terhitung: ia ditentukan oleh daftar berhingga $s_0, \\dots, s_{k-1}$ dan satu perbandingan $x < k$. Daerah hasilnya tepat $S$. Untuk $\\{ 3, 5, 7 \\}$, pencacahnya $3, 5, 7, 7, 7, \\dots$.\nContoh ini memperlihatkan mengapa pengulangan bukan sekadar diizinkan, tetapi kadang wajib. Fungsi total pada $\\mathbb{N}$ punya tak hingga banyak masukan. Bila daerah hasilnya berhingga, sebagian nilai harus diulang tak hingga kali. Seandainya definisi menuntut pencacah injektif, tak satu pun himpunan berhingga yang tak kosong akan tercacah terhitung. Jalan lain untuk sampai ke kesimpulan yang sama: himpunan berhingga terhitung, lalu pakai proposisi naskah.",
+        "formula": "S = \\{ s_0, \\dots, s_{k-1} \\}: \\quad f(x) = \\begin{cases} s_x & x < k \\\\ s_{k-1} & x \\geq k \\end{cases}",
+        "formulaCaption": "Himpunan berhingga dicacah dengan mengulang anggota terakhir selamanya."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Dari Penentu ke Penyeru",
+        "title": "Gapeka di Meja Mbak Wening",
+        "analogy": "Di meja informasi ada Gapeka, grafik perjalanan kereta api, yang di Bengkel Rekursif disalin menjadi buku sandi. Buka buku itu pada nomor sandi kereta mana pun, dan buku itu selalu menjawab: singgah di Kutoarjo, atau tidak. Danang berpikir: kalau buku itu selalu menjawab, bisakah Si Woro diprogram memakai buku itu untuk menyerukan tepat kereta-kereta yang singgah?",
+        "explanation": "Naskah kemudian membuktikan sebuah proposisi.\nProposisi. Setiap himpunan terhitung tercacah terhitung.\nBunyi proposisi ini: bila kita punya penentu, kita bisa membuat penyeru. Penentunya adalah fungsi karakteristik $\\chi_S$ yang terhitung, yang untuk setiap bilangan menjawab $1$ atau $0$. Penyerunya adalah fungsi terhitung $f$ yang daerah hasilnya $S$.\nDalam bahasa Kemahiran: kita belajar mengalihkan penentu keanggotaan menjadi pemanggil anggota. Buktinya pendek, tetapi memuat satu gagasan kecil yang cerdik, yaitu anggota cadangan. Kita membacanya langkah demi langkah di bagian-bagian berikut.",
+        "formula": "\\chi_S \\text{ terhitung} \\;\\Longrightarrow\\; S = \\emptyset \\;\\lor\\; \\exists f \\text{ terhitung}\\; S = \\operatorname{ran}(f)",
+        "formulaCaption": "Setiap himpunan terhitung tercacah terhitung.",
+        "image": "/images/himpunan-tercacah-terhitung/section-gapeka.webp",
+        "imageCaption": "Meja informasi stasiun di bawah lampu kuning: buku Gapeka tebal terbuka di atas kain lurik, garis-garis miring perjalanan kereta melintasi halamannya tanpa huruf atau angka yang terbaca, dan di sampingnya tangan kuningan Si Woro menunjuk satu garis yang berkilau keemasan."
+      },
+      {
+        "id": "sec-proof-empty",
+        "badge": "Bukti · Kasus Kosong",
+        "title": "Tak Ada Kereta, Tak Ada Masalah",
+        "analogy": "Danang memulai dari kasus yang paling mudah. \"Kalau ada stasiun yang tak disinggahi kereta mana pun, Gapeka-nya selalu menjawab tidak. Daftarnya kosong. Dan daftar kosong sudah diakui definisi, tanpa perlu Si Woro.\" Mbak Wening mengangguk. \"Jadi yang perlu dipikirkan cuma stasiun yang disinggahi paling sedikit satu kereta.\"",
+        "explanation": "Andaikan $S$ terhitung. Bukti naskah dibagi dua kasus.\nKasus pertama: $S$ kosong. Maka menurut definisi, $S$ tercacah terhitung. Tak ada yang perlu dibuktikan.\nKasus kedua: $S$ tidak kosong. Maka ada paling sedikit satu anggota, dan naskah meminta kita mengambil sembarang anggota $a$ dari $S$. Kita tidak perlu tahu cara menemukan $a$ secara mekanis; cukup bahwa $a$ ada. Bilangan $a$ ini akan menjadi konstanta tetap dalam definisi pencacah.\nCatatan kecil: bukti ini tidak menuntut kita memutuskan apakah $S$ kosong atau tidak. Kita hanya membagi kasus dalam penalaran. Pada masing-masing kasus, himpunan $S$ terbukti tercacah terhitung, dan itu cukup.",
+        "formula": "S = \\emptyset \\;\\Rightarrow\\; \\text{selesai}; \\qquad S \\neq \\emptyset \\;\\Rightarrow\\; \\text{ambil } a \\in S",
+        "formulaCaption": "Dua kasus: kosong diakui definisi, tak kosong memberi anggota cadangan."
+      },
+      {
+        "id": "sec-proof-f",
+        "badge": "Bukti · Anggota Cadangan",
+        "title": "Kalau Tidak Singgah, Serukan Sawunggalih",
+        "analogy": "Program baru Si Woro: pada ketukan ke-x, buka buku sandi pada nomor x. Kalau jawabannya \"singgah\", serukan nomor x. Kalau jawabannya \"tidak singgah\", jangan diam, karena Si Woro tak boleh diam. Serukan saja Sawunggalih, kereta yang pasti singgah di Kutoarjo setiap hari. \"Sawunggalih itu cadangan kita,\" kata Danang. \"Menyebutnya tak pernah salah.\"",
+        "explanation": "Inilah fungsi yang didefinisikan naskah:\n$f(x) = x$ bila $\\chi_S(x) = 1$, dan $f(x) = a$ selainnya.\nBacalah per masukan. Untuk setiap bilangan $x$, tanyakan kepada penentu $\\chi_S$ apakah $x$ anggota $S$. Bila ya, sebut $x$ sendiri. Bila tidak, sebut anggota cadangan $a$.\nMengapa perlu cadangan? Karena pencacah harus total: ia wajib memberi nilai pada setiap masukan $x$, termasuk masukan yang bukan anggota $S$. Pada masukan seperti itu kita tak boleh menyebut $x$, karena $x$ penyusup. Kita juga tak boleh diam, karena diam berarti tak terdefinisi. Jalan keluarnya, sebut sesuatu yang pasti benar: anggota $a$ yang sudah kita pegang.",
+        "formula": "f(x) = \\begin{cases} x & \\text{bila } \\chi_S(x) = 1 \\\\ a & \\text{selainnya} \\end{cases}",
+        "formulaCaption": "Fungsi dari bukti naskah: sebut x bila anggota, sebut a bila bukan.",
+        "image": "/images/himpunan-tercacah-terhitung/section-cadangan.webp",
+        "imageCaption": "Dua jalur di peron: di jalur pertama sebuah kereta lokal berhenti dan keping cahaya dari corong Si Woro mendarat di atasnya, di jalur kedua tak ada kereta dan keping cahaya berbelok melengkung ke kereta Sawunggalih yang setia menunggu di ujung peron, satu-satunya benda yang bersepuh emas tipis."
+      },
+      {
+        "id": "sec-proof-computable",
+        "badge": "Bukti · f Terhitung",
+        "title": "Si Woro Tak Pernah Macet",
+        "analogy": "Kepala stasiun masih ragu. \"Bagaimana kalau buku sandinya lama menjawab dan Si Woro telat?\" Danang membuka halaman pertama buku itu. \"Buku ini selalu menjawab, Pak. Itu syaratnya sejak awal. Si Woro tinggal membaca jawabannya, lalu memilih satu dari dua nomor: nomor ketukan atau Sawunggalih. Tak ada yang bisa membuatnya macet.\"",
+        "explanation": "Naskah menyatakan bahwa $f$ terhitung. Sebagai pengayaan, inilah alasannya.\nPertama, $f$ total. Untuk setiap $x$, $\\chi_S(x)$ terdefinisi dan bernilai $0$ atau $1$, karena $\\chi_S$ terhitung dan karena itu total. Pada kedua kemungkinan, $f(x)$ diberi nilai: $x$ atau $a$.\nKedua, $f$ bisa dihitung. Secara informal: hitung $\\chi_S(x)$, lalu keluarkan $x$ atau $a$ sesuai hasilnya. Secara lebih rinci, $f$ bisa ditulis sebagai\n$f(x) = \\chi_S(x) \\cdot x + (1 \\mathbin{\\dot{-}} \\chi_S(x)) \\cdot a$.\nBila $\\chi_S(x) = 1$, suku pertama bernilai $x$ dan suku kedua $0$. Bila $\\chi_S(x) = 0$, suku pertama $0$ dan suku kedua $a$. Rumus ini adalah komposisi dari $\\chi_S$, perkalian, penjumlahan, pengurangan terpotong, dan konstanta $a$, yang semuanya terhitung. Karena komposisi fungsi-fungsi terhitung terhitung, $f$ terhitung.",
+        "formula": "f(x) = \\chi_S(x) \\cdot x + \\big(1 \\mathbin{\\dot{-}} \\chi_S(x)\\big) \\cdot a",
+        "formulaCaption": "Definisi per kasus ditulis sebagai komposisi fungsi-fungsi terhitung."
+      },
+      {
+        "id": "sec-proof-range",
+        "badge": "Bukti · Daerah Hasil",
+        "title": "Tak Ada Penyusup, Tak Ada yang Terlewat",
+        "analogy": "Danang menulis dua janji Si Woro di papan. Janji pertama: Si Woro tak pernah menyerukan kereta yang tidak singgah. Janji kedua: setiap kereta yang singgah pasti diserukan, paling lambat pada ketukan yang sama dengan nomor sandinya. Mbah Darmo membaca keduanya dan berkata, \"Juru langsir yang baik juga begitu, Le. Tidak salah gerbong, tidak ketinggalan gerbong.\"",
+        "explanation": "Naskah menutup bukti dengan kalimat \"$S$ adalah daerah hasil $f$\". Mari kita lengkapi dengan dua inklusi.\n$\\operatorname{ran}(f) \\subseteq S$: ambil sembarang nilai $f(x)$. Bila $\\chi_S(x) = 1$, maka $f(x) = x$ dan $x \\in S$. Bila tidak, maka $f(x) = a$, dan $a \\in S$ karena kita memilihnya dari $S$. Pada kedua kasus, $f(x) \\in S$.\n$S \\subseteq \\operatorname{ran}(f)$: ambil sembarang $y \\in S$. Maka $\\chi_S(y) = 1$, sehingga $f(y) = y$. Jadi $y$ adalah nilai $f$ di masukan $y$ sendiri, dan $y \\in \\operatorname{ran}(f)$.\nKedua inklusi memberi $\\operatorname{ran}(f) = S$. Karena $f$ terhitung, $S$ tercacah terhitung. Bersama kasus kosong, ini membuktikan proposisi: setiap himpunan terhitung tercacah terhitung.",
+        "formula": "f(x) \\in \\{ x, a \\} \\subseteq S \\text{ bila } x \\in S, \\quad f(x) = a \\in S \\text{ bila } x \\notin S; \\qquad y \\in S \\Rightarrow f(y) = y",
+        "formulaCaption": "Setiap nilai anggota S, dan setiap anggota S muncul di posisi dirinya sendiri."
+      },
+      {
+        "id": "sec-walk",
+        "badge": "Contoh Berjalan · Bilangan Prima",
+        "title": "Dua Belas Seruan Pertama",
+        "analogy": "Pada hari uji coba, Danang memasang Si Woro dengan buku sandi latihan: himpunan bilangan prima, dengan sandi 2 sebagai cadangan. Bu Sri mencatat seruan-seruan pertama di bungkus clorot. \"Dua, dua, dua, tiga, dua, lima, dua, tujuh, dua, dua, dua, sebelas.\" Ia menggeleng. \"Delapan kali dua, Mas.\" Danang tersenyum. \"Tapi tiga, lima, tujuh, dan sebelas muncul tepat di tempatnya sendiri, Bu.\"",
+        "explanation": "Contoh pengayaan yang menjalankan bukti naskah pada himpunan konkret. Himpunan bilangan prima $S = \\{ 2, 3, 5, 7, 11, \\dots \\}$ terhitung: untuk memeriksa apakah $x$ prima, cukup coba semua pembagi dari $2$ sampai $x - 1$. Ambil anggota cadangan $a = 2$.\nPenyeru dari bukti: $f(x) = x$ bila $x$ prima, $f(x) = 2$ selainnya. Nilai-nilai pertamanya:\n$f(0) = 2$, $f(1) = 2$, $f(2) = 2$, $f(3) = 3$, $f(4) = 2$, $f(5) = 5$, $f(6) = 2$, $f(7) = 7$, $f(8) = 2$, $f(9) = 2$, $f(10) = 2$, $f(11) = 11$.\nPerhatikan $f(2) = 2$: di sini $2$ disebut karena ia prima, bukan sebagai cadangan, tetapi nilainya sama. Setiap prima $p$ muncul di posisi $p$. Semua posisi lain diisi cadangan. Daerah hasilnya tepat himpunan bilangan prima, dengan $2$ diulang tak hingga kali. Pencacah ini tidak naik dan tidak injektif, persis seperti yang diizinkan definisi.",
+        "formula": "2,\\ 2,\\ 2,\\ 3,\\ 2,\\ 5,\\ 2,\\ 7,\\ 2,\\ 2,\\ 2,\\ 11,\\ \\dots \\qquad \\operatorname{ran}(f) = \\{ p : p \\text{ prima} \\}",
+        "formulaCaption": "Prima muncul di posisinya sendiri; cadangan 2 mengisi sisanya."
+      },
+      {
+        "id": "sec-why-a",
+        "badge": "Membaca Bukti · Pilihan Cadangan",
+        "title": "Mengapa Bukan Lori Langsir",
+        "analogy": "Anggota baru bengkel usul mengganti cadangan dengan lori langsir bersandi nol, karena lebih pendek diucapkan. Danang menggeleng. \"Lori langsir tidak ada di daftar singgah penumpang. Kalau Si Woro menyerukannya, itu penyusup. Cadangan harus kereta yang benar-benar singgah. Yang mana saja boleh, asal anggota.\"",
+        "explanation": "Pengayaan tentang syarat $a \\in S$. Andaikan kita memilih cadangan $b \\notin S$ dan mendefinisikan $f(x) = x$ bila $\\chi_S(x) = 1$, $f(x) = b$ selainnya. Bila $S \\neq \\mathbb{N}$, ada $x \\notin S$ sehingga $f(x) = b$, dan $b$ menyusup ke daerah hasil. Maka $\\operatorname{ran}(f) = S \\cup \\{ b \\} \\neq S$. Bukti gagal.\nPilihan anggota mana pun boleh. Untuk bilangan genap, $a = 0$ memberi $0, 0, 2, 0, 4, 0, \\dots$, sedangkan $a = 4$ memberi $4, 4, 2, 4, 4, 4, 6, \\dots$. Daerah hasil keduanya sama: bilangan genap.\nDi sinilah tampak mengapa kasus kosong harus dipisah. Bila $S = \\emptyset$, tak ada anggota yang bisa dijadikan cadangan, dan setiap nilai yang disebut pasti penyusup. Dua kasus dalam bukti naskah mencerminkan dua klausa dalam definisi.",
+        "formula": "b \\notin S,\\; S \\neq \\mathbb{N} \\;\\Rightarrow\\; \\operatorname{ran}(f) = S \\cup \\{ b \\} \\neq S",
+        "formulaCaption": "Cadangan di luar S menyusup ke daerah hasil; cadangan harus anggota."
+      },
+      {
+        "id": "sec-one-way",
+        "badge": "Jebakan · Arah Sebaliknya",
+        "title": "Penumpang yang Menunggu Nama Keretanya",
+        "analogy": "Seorang ibu dengan dua anak menunggu sejak sore. \"Mbak, kereta saya kok belum disebut?\" Mbak Wening memeriksa: kereta itu tidak singgah di Kutoarjo, harus naik dari stasiun lain. \"Untung Ibu bertanya ke saya,\" katanya. \"Kalau Ibu cuma menunggu Si Woro, Ibu bisa menunggu sampai tahun depan. Si Woro hanya menyebut yang singgah. Ia tak pernah bilang mana yang tidak.\"",
+        "explanation": "Proposisi bagian ini berjalan satu arah: terhitung menyiratkan tercacah terhitung. Bagaimana dengan arah sebaliknya?\nAndaikan kita hanya punya pencacah $f$ untuk $S$ dan ingin tahu apakah $y \\in S$. Kita bisa menghitung $f(0), f(1), f(2), \\dots$ satu per satu dan berhenti begitu $y$ muncul. Bila $y \\in S$, penantian ini pasti berakhir, karena $y = f(x)$ untuk suatu $x$. Bila $y \\notin S$, penantian ini tak pernah berakhir, dan tak ada saat ketika kita boleh berkata \"tidak\", sebab $y$ masih mungkin muncul di langkah berikutnya.\nJadi pencacah memberi jawaban \"ya\" yang pasti tiba bagi anggota, tetapi tidak memberi jawaban \"tidak\". Bagian tentang definisi-definisi setara menyebut sifat ini semi-terputuskan (semi-decidable). Bagian-bagian berikutnya membuktikan bahwa kekurangan ini sungguhan: ada himpunan tercacah terhitung yang tidak terhitung. Contoh pentingnya berasal dari masalah penghentian.",
+        "formula": "y \\in S \\;\\Rightarrow\\; \\exists x\\; (f(x) = y) \\text{ (penantian berakhir)}; \\qquad y \\notin S \\;\\Rightarrow\\; \\text{penantian tak berakhir}",
+        "formulaCaption": "Pencacah menjawab ya bagi anggota, tetapi tak pernah menjawab tidak."
+      },
+      {
+        "id": "sec-search",
+        "badge": "Pratinjau · Menunggu Seruan",
+        "title": "Penunggu yang Hanya Bisa Berkata Ya",
+        "analogy": "Danang merakit robot kedua, Si Tunggu, yang duduk di samping Si Woro. Tugasnya menunggu satu nomor. Ia diberi nomor sandi sebuah kereta, lalu mendengarkan seruan Si Woro ketukan demi ketukan. Begitu nomor itu terdengar, Si Tunggu membunyikan lonceng dan menyalakan lampu hijau. Kalau nomor itu tak pernah terdengar, Si Tunggu duduk selamanya, tanpa lonceng, tanpa lampu. \"Robot ini tidak pernah salah,\" kata Mbak Wening, \"tapi juga tidak pernah bilang tidak.\"",
+        "explanation": "Pengayaan yang mengintip bagian berikutnya. Bila $f$ pencacah terhitung untuk $S$, definisikan\n$g(y) \\simeq \\mu x\\, (f(x) = y)$,\nyaitu $x$ terkecil sehingga $f(x) = y$, bila ada. Karena $f$ total dan relasi $f(x) = y$ terhitung, $g$ terhitung parsial: ia mencari $x = 0, 1, 2, \\dots$ sampai menemukan $f(x) = y$.\nBila $y \\in S$, ada $x$ dengan $f(x) = y$, jadi pencarian berhenti dan $g(y)\\downarrow$. Bila $y \\notin S$, pencarian tak pernah berhenti dan $g(y)\\uparrow$. Jadi domain $g$ tepat $S$: setiap himpunan tercacah terhitung adalah domain sebuah fungsi terhitung parsial.\nItulah salah satu arah dari teorema definisi-definisi setara di bagian berikutnya, dan menjelaskan nama \"semi-terputuskan\": jawaban \"ya\" pasti tiba, jawaban \"tidak\" tak pernah datang. Di bagian itu pula didefinisikan $W_e = \\{ x : \\varphi_e(x)\\downarrow \\}$, sehingga setiap himpunan tercacah terhitung sama dengan $W_e$ untuk suatu $e$.",
+        "formula": "g(y) \\simeq \\mu x\\, (f(x) = y), \\qquad g(y)\\downarrow \\iff y \\in \\operatorname{ran}(f) = S",
+        "formulaCaption": "Menunggu seruan adalah fungsi terhitung parsial yang domainnya S."
+      },
+      {
+        "id": "sec-increasing",
+        "badge": "Pengayaan · Penyeru yang Urut",
+        "title": "Kalau Si Woro Wajib Urut",
+        "analogy": "Kepala stasiun usul: bagaimana kalau Si Woro diwajibkan menyerukan nomor dari kecil ke besar? Danang berpikir sejenak. \"Kalau begitu, Pak, penumpang tak perlu menunggu selamanya. Begitu Si Woro menyebut nomor yang lebih besar dari nomor keretanya dan nomornya belum disebut, ia tahu keretanya tidak singgah.\" Mbak Wening menyela. \"Tapi daftar singgah yang bisa diurutkan seperti itu berarti sudah bisa diputuskan sejak awal.\"",
+        "explanation": "Pengayaan di luar naskah. Andaikan $f$ terhitung dan naik tegas: $f(0) < f(1) < f(2) < \\cdots$. Maka $S = \\operatorname{ran}(f)$ terhitung.\nAlasannya: dengan induksi, $f(n) \\geq n$ untuk setiap $n$. Untuk $n = 0$ jelas $f(0) \\geq 0$. Bila $f(n) \\geq n$, maka $f(n+1) > f(n) \\geq n$, sehingga $f(n+1) \\geq n+1$.\nSekarang, untuk menguji $y$, cukup hitung $f(0), f(1), \\dots, f(y)$. Bila $y$ muncul di antaranya, $y \\in S$. Bila tidak, maka $y \\notin S$: untuk $x > y$ berlaku $f(x) > f(y) \\geq y$, jadi $f(x) \\neq y$. Pencarian ini selalu berhenti setelah $y + 1$ langkah, jadi $\\chi_S$ terhitung.\nPelajarannya: kebebasan urutan dalam definisi bukan sekadar kemudahan. Tanpa kebebasan itu, \"tercacah terhitung\" untuk himpunan tak hingga akan berarti \"terhitung\", dan gagasan baru di bagian ini akan hilang.",
+        "formula": "f \\text{ naik tegas} \\;\\Rightarrow\\; f(n) \\geq n \\;\\Rightarrow\\; \\big( y \\in \\operatorname{ran}(f) \\iff y \\in \\{ f(0), \\dots, f(y) \\} \\big)",
+        "formulaCaption": "Pencacah yang naik tegas memberi penentu: cukup periksa y + 1 seruan pertama."
+      },
+      {
+        "id": "sec-injective",
+        "badge": "Pengayaan · Membuang Pengulangan",
+        "title": "Si Woro Tanpa Ulang",
+        "analogy": "Bu Sri meminta versi Si Woro yang tidak mengulang-ulang Sawunggalih. Danang menambah satu buku catatan di dada robot itu. Sebelum menyerukan, Si Woro Tanpa Ulang mendengarkan Si Woro yang lama, mencocokkan nomor yang terdengar dengan buku catatannya, dan hanya menyerukan nomor yang belum pernah ia serukan. \"Bisa, Bu,\" kata Danang, \"karena kereta yang singgah di Kutoarjo banyak sekali dan nomor baru pasti datang. Di halte tiga kereta tadi, Si Woro Tanpa Ulang akan diam sesudah seruan ketiga, dan robot yang diam itu melanggar aturan.\"",
+        "explanation": "Pengayaan di luar naskah. Bila $S$ tak hingga dan $f$ pencacah terhitung untuk $S$, ada pencacah terhitung yang injektif. Definisikan\n$g(0) = f(0)$, dan $g(n + 1) = f(m)$ dengan $m$ terkecil sehingga $f(m) \\notin \\{ g(0), \\dots, g(n) \\}$.\nKarena $S$ tak hingga, $\\{ g(0), \\dots, g(n) \\}$ tak memuat semua anggota $S$, jadi $m$ seperti itu selalu ada dan pencarian selalu berhenti. Maka $g$ total dan terhitung. Ia injektif karena setiap nilai barunya berbeda dari semua nilai sebelumnya. Daerah hasilnya $S$: setiap nilai $g$ adalah nilai $f$, dan setiap nilai $f(m)$ muncul sebagai nilai $g$ paling lambat pada langkah ke-$m$.\nUntuk himpunan berhingga yang tak kosong, cara ini macet sesudah semua anggota disebut, karena tak ada lagi nilai baru. Itulah alasan teknis lain mengapa definisi naskah mengizinkan pengulangan: dengan pengulangan, himpunan berhingga dan tak hingga diperlakukan sama.",
+        "formula": "g(n + 1) = f\\big(\\mu m\\, [f(m) \\notin \\{ g(0), \\dots, g(n) \\}]\\big) \\quad (S \\text{ tak hingga})",
+        "formulaCaption": "Untuk himpunan tak hingga, pengulangan bisa dibuang tanpa kehilangan keterhitungan."
+      },
+      {
+        "id": "sec-countable",
+        "badge": "Tautan · Bab Ukuran Himpunan",
+        "title": "Enumerasi yang Bisa Diserukan Mesin",
+        "analogy": "Danang ingat pelajaran tentang himpunan terbilang: himpunan yang anggotanya bisa dideretkan, satu, dua, tiga, tanpa ada yang tertinggal. \"Bedanya apa dengan Si Woro, Mbah?\" Mbah Darmo, yang tak pernah belajar teori himpunan tapi hafal setiap gerbong di emplasemen, menjawab dengan caranya sendiri. \"Daftar yang cuma ada di angan-angan itu satu hal, Le. Daftar yang bisa diucapkan robotmu itu hal lain.\"",
+        "explanation": "Pengayaan yang menautkan dengan bab ukuran himpunan. Di sana, himpunan $A$ disebut terbilang bila $A$ kosong atau ada fungsi surjektif dari bilangan asli ke $A$, yang disebut enumerasi. Bentuk definisinya sama dengan definisi bagian ini: \"kosong, atau daerah hasil sebuah fungsi\". Bedanya satu kata: di sini fungsinya harus terhitung.\nSetiap himpunan bagian $\\mathbb{N}$ terbilang, jadi dalam arti bab ukuran himpunan setiap $S \\subseteq \\mathbb{N}$ punya enumerasi. Tetapi kebanyakan enumerasi itu tak bisa dijalankan oleh prosedur mekanis mana pun.\nHitungannya: setiap fungsi terhitung punya indeks, jadi fungsi terhitung hanya terbilang banyaknya. Setiap himpunan tercacah terhitung yang tak kosong adalah daerah hasil salah satunya, jadi himpunan tercacah terhitung juga hanya terbilang banyaknya. Sementara itu, menurut teorema Cantor, $\\wp(\\mathbb{N})$ tak terbilang. Maka kebanyakan himpunan bilangan tidak tercacah terhitung. Argumen hitungan ini tidak menunjuk satu contoh konkret; contoh konkret datang dari masalah penghentian di bagian-bagian berikutnya.",
+        "formula": "\\text{terbilang: } A = \\emptyset \\lor \\exists f \\text{ surjektif}; \\qquad \\text{tercacah terhitung: } S = \\emptyset \\lor \\exists f \\text{ terhitung},\\; S = \\operatorname{ran}(f)",
+        "formulaCaption": "Definisi yang sama, ditambah satu tuntutan: enumerasinya harus bisa dihitung."
+      },
+      {
+        "id": "sec-notions",
+        "badge": "Rangkuman · Empat Gagasan",
+        "title": "Jangan Tertukar di Peron",
+        "analogy": "Di dinding Bengkel Rekursif, Danang menempel empat gambar. Robot yang kadang diam: fungsi terhitung parsial. Robot yang tak pernah diam: fungsi terhitung. Buku sandi yang selalu menjawab ya atau tidak: himpunan terhitung. Si Woro yang terus menyerukan: himpunan tercacah terhitung. Di bawahnya ia menulis pesan untuk anggota baru: jangan tertukar.",
+        "explanation": "Naskah di bagian sebelumnya mengingatkan bahwa kini kita punya beberapa gagasan keterhitungan, dan meminta kita tidak mencampuradukkannya. Dengan bagian ini, ada empat.\nFungsi terhitung parsial: $f\\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ yang bisa dihitung, boleh tak terdefinisi di sebagian masukan.\nFungsi terhitung: fungsi terhitung parsial yang total.\nHimpunan terhitung (terputuskan): $S$ dengan $\\chi_S$ terhitung. Untuk setiap $x$, kita mendapat jawaban \"ya\" atau \"tidak\".\nHimpunan tercacah terhitung: $S$ kosong atau $S = \\operatorname{ran}(f)$ untuk $f$ terhitung. Kita mendapat daftar anggota yang tak pernah selesai, dan untuk setiap anggota jawaban \"ya\" pasti tiba, tetapi tak ada jawaban \"tidak\".\nHubungan yang sudah terbukti: setiap himpunan terhitung tercacah terhitung. Hubungan yang akan dibuktikan: tidak sebaliknya.",
+        "formula": "\\text{terhitung parsial} \\supseteq \\text{terhitung (fungsi)}; \\qquad \\text{terhitung (himpunan)} \\subseteq \\text{tercacah terhitung}",
+        "formulaCaption": "Dua gagasan untuk fungsi, dua untuk himpunan; jangan tertukar."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Malam Pergantian Tahun di Peron",
+        "analogy": "Malam terakhir tahun itu, kereta tambahan datang silih berganti dan Si Woro terus menyerukan nomor demi nomor. Suara Mbak Wening sudah pulih, tetapi ia membiarkan robot itu bekerja. Danang tertidur di bangku ruang tunggu dan bermimpi tentang peron tanpa ujung di laut bintang, tempat kereta segala nomor singgah dan setiap nomor, cepat atau lambat, diserukan. Di sampingnya, Mbah Darmo bersenandung lagu Dolalak dari masa mudanya.",
+        "explanation": "Bagian ini mendefinisikan himpunan tercacah terhitung: himpunan yang kosong atau merupakan daerah hasil fungsi terhitung. Pencacahnya tidak harus naik dan tidak harus injektif; fungsi konstan $f(x) = 0$ mencacah $\\{ 0 \\}$. Bagian ini juga membuktikan bahwa setiap himpunan terhitung tercacah terhitung, dengan pencacah $f(x) = x$ bila $\\chi_S(x) = 1$ dan $f(x) = a$ selainnya.\nBagian berikutnya memberi beberapa definisi lain yang setara. Sebuah himpunan tercacah terhitung jika dan hanya jika ia daerah hasil fungsi terhitung parsial, jika dan hanya jika ia kosong atau daerah hasil fungsi rekursif primitif, dan jika dan hanya jika ia domain sebuah fungsi terhitung parsial. Bentuk terakhir memberi cara mendaftar semua himpunan tercacah terhitung: $W_e = \\{ x : \\varphi_e(x)\\downarrow \\}$.\nSesudah itu bab ini membuktikan bahwa ada himpunan yang tidak terhitung, bahwa himpunan tercacah terhitung tertutup terhadap gabungan dan irisan tetapi tidak terhadap komplemen, lalu masuk ke ketereduksian dan teorema Rice. Semuanya berdiri di atas gagasan sederhana yang kita baca hari ini: daftar yang boleh acak, boleh berulang, dan tak pernah selesai.",
+        "formula": "S \\text{ tercacah terhitung} \\iff S = W_e = \\{ x : \\varphi_e(x)\\downarrow \\} \\text{ untuk suatu } e \\quad (\\text{bagian berikutnya})",
+        "formulaCaption": "Dari daerah hasil ke domain: pratinjau definisi setara di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Si Woro dan Daftar yang Tak Pernah Selesai",
+    "subtitle": "Sebuah cerpen tentang petugas informasi stasiun yang kehilangan suaranya menjelang libur akhir tahun, adiknya yang merakit robot penyeru yang tak boleh diam, kakek mereka yang pensiunan juru langsir, dan penjual dawet ireng yang menghitung berapa kali nama Sawunggalih diserukan di Stasiun Kutoarjo.",
+    "setting": "Kutoarjo, Kabupaten Purworejo, Jawa Tengah, pada pekan libur akhir tahun: stasiun dengan peron panjang beratap lengkung, jam peron bundar yang berdetak keras, ruang tunggu penuh penumpang dengan kardus dan tas jinjing, kereta lokal ke arah Yogyakarta dan kereta jarak jauh yang singgah sebentar; di halaman depan gerobak dawet ireng Bu Sri dengan tumpukan clorot dalam gulungan janur; di belakang emplasemen sebuah gudang barang tua yang kini menjadi Bengkel Rekursif cabang Kutoarjo, tempat anak-anak merakit robot dari kayu jati sisa bantalan rel dan kuningan bekas lonceng stasiun; dan di rumah Mbah Darmo, foto lama kelompok Dolalak dengan kostum hitam dan kacamata gelap.",
+    "backgroundImage": "/images/himpunan-tercacah-terhitung/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kutoarjo, hari dimulai dengan suara Mbak Wening. Pukul lima pagi, sebelum kereta lokal pertama berangkat ke arah Yogyakarta, suaranya sudah terdengar dari pengeras suara di atas peron, menyebut kereta yang akan datang, jalur yang dipakai, dan pesan agar penumpang tidak melewati garis kuning. Penumpang tetap hafal suaranya. Pedagang di halaman depan menyetel jam tangan mereka menurut suaranya. Bu Sri, yang sejak muda berjualan dawet ireng di depan stasiun, bilang dawetnya terasa kurang manis kalau Mbak Wening sedang cuti.",
+      "Menjelang libur akhir tahun, suara itu serak. Kereta tambahan datang silih berganti, penumpang berjejal sampai ke halaman, dan Mbak Wening harus berbicara hampir tanpa henti dari subuh sampai tengah malam. Pada hari ketiga, ia hanya bisa berbisik. Kepala stasiun menyuruhnya istirahat, tetapi tak ada pengganti yang hafal daftar kereta sebaik dia. Di ruang tunggu, para penumpang mulai bingung: kereta mana yang singgah di Kutoarjo, mana yang hanya lewat?",
+      "Sore itu Danang, adiknya yang kelas dua SMP, datang menenteng sebuah kotak kayu besar. Danang anggota Bengkel Rekursif cabang Kutoarjo, sekelompok anak yang setiap sore berkumpul di bekas gudang barang di belakang emplasemen untuk merakit robot dari kayu jati sisa bantalan rel dan kuningan bekas. Dari kotak itu ia mengeluarkan robot ramping setinggi dada orang dewasa. Kepalanya corong pengeras suara dari kuningan, badannya bilah-bilah jati yang disambung pasak, dan di dadanya tergantung lonceng kecil, peninggalan lonceng stasiun zaman dulu. \"Namanya Si Woro, Mbak,\" kata Danang. \"Dari woro-woro.\"",
+      "Danang menjelaskan cara kerja Si Woro. Setiap kereta diberi nomor sandi oleh bengkel: lori langsir yang mondar-mandir di emplasemen mendapat sandi nol, kereta-kereta lain mendapat bilangan-bilangan lain. Si Woro mendengarkan jam peron. Setiap kali jam itu berdetak satu ketukan, Si Woro wajib menyerukan satu nomor. \"Wajib, Mbak. Tidak boleh diam. Kalau diam satu ketukan saja, penumpang kira pengeras suaranya rusak.\" Tugas Si Woro bukan mengumumkan jadwal. Tugasnya menyerukan daftar singgah: semua kereta yang singgah di Kutoarjo, terus-menerus, supaya siapa pun yang menunggu cepat atau lambat mendengar keretanya disebut.",
+      "Si Woro mulai bekerja pukul empat sore. \"Dua belas,\" serunya pada ketukan pertama. \"Tujuh,\" pada ketukan kedua. \"Tiga.\" \"Tujuh.\" \"Sembilan belas.\" \"Tujuh.\" Seorang bapak bertopi di bangku depan mengernyit. \"Robotnya kok acak? Mbok diurutkan dari kecil.\" Danang menghampirinya dengan sopan. \"Daftarnya memang tidak urut, Pak. Yang dijanjikan Si Woro cuma satu: kalau kereta Bapak singgah di sini, nomornya pasti disebut, cepat atau lambat. Dan Si Woro tidak pernah menyebut kereta yang tidak singgah.\"",
+      "Bu Sri, yang ikut menonton dari balik gerobaknya, menghitung dengan jari. \"Mas Danang, tujuh itu Sawunggalih, ya? Sudah disebut lima kali dalam setengah jam. Kereta lain cuma sekali.\" Danang tertawa. \"Iya, Bu. Sawunggalih memang singgah setiap hari. Disebut lima kali atau lima ratus kali, daftarnya tetap sama. Sawunggalih ada di dalamnya, itu saja yang penting.\" Bu Sri menggeleng-geleng sambil menuang dawet. \"Robotmu itu kayak tukang parkir yang cuma hafal satu nama.\"",
+      "Malamnya, di rumah, Mbah Darmo mendengar cerita itu sambil menyesap kopi tubruk. Mbah Darmo pensiunan juru langsir. Puluhan tahun ia mendorong dan menarik gerbong di emplasemen Kutoarjo, menyambung dan melepas rangkaian, hafal setiap wesel dan setiap gerbong. Di dinding rumahnya tergantung foto lama: Mbah Darmo muda dalam kostum hitam bergaya serdadu, kacamata gelap, berdiri di antara penari Dolalak dengan jidur di pangkuannya. \"Dulu Mbah juga bikin robot,\" katanya, \"tapi cuma yang kecil, Si Woro Cilik. Kamu ingat?\"",
+      "Danang ingat. Si Woro Cilik adalah purwarupa pertamanya, robot sebesar termos yang hanya bisa menyerukan satu nomor: nol, lori langsir. \"Nol, nol, nol, nol,\" serunya sepanjang hari, sampai ibu mereka memindahkannya ke gudang. Waktu itu Danang malu. Mbah Darmo justru membelanya. \"Itu tetap daftar, Le. Daftar yang isinya cuma lori langsir. Diulang seribu kali pun isinya satu. Mbah dulu juga begitu, seumur hidup cuma kenal satu emplasemen.\" Malam ini Danang baru mengerti maksud kakeknya: daftar diukur dari apa yang disebut, bukan dari berapa kali atau dalam urutan apa.",
+      "Pertanyaan berikutnya datang dari Mbak Wening, yang suaranya mulai pulih sedikit. \"Le, Si Woro-mu itu tahu dari mana kereta mana yang singgah?\" Danang membuka tas dan mengeluarkan buku tebal bersampul biru. \"Dari buku sandi, Mbak. Salinan Gapeka yang di meja Mbak.\" Gapeka, grafik perjalanan kereta api, memuat garis-garis miring perjalanan setiap kereta. Bengkel menyalinnya menjadi buku sandi: buka pada nomor sandi kereta mana pun, dan buku itu menjawab dengan satu kata, singgah atau tidak. \"Buku ini selalu menjawab, Mbak. Tidak pernah bilang tidak tahu.\"",
+      "\"Lalu caranya?\" tanya Mbak Wening. Danang menjelaskan program yang ia tulis minggu lalu. Pada ketukan ke-nol, Si Woro membuka buku sandi pada nomor nol. Pada ketukan ke-satu, pada nomor satu. Dan seterusnya, satu nomor untuk setiap ketukan. Bila buku menjawab singgah, Si Woro menyerukan nomor itu. Bila buku menjawab tidak, Si Woro tidak boleh diam, dan tidak boleh menyebut nomor yang tidak singgah. \"Jadi dia menyerukan Sawunggalih,\" kata Danang. \"Sawunggalih itu cadangan kami. Pasti singgah. Menyebutnya tak pernah salah.\"",
+      "Mbak Wening tertawa pelan, lalu batuk. \"Pantas Bu Sri protes.\" Ia mengambil kertas dan menulis dua janji Si Woro. Janji pertama: tak pernah menyerukan kereta yang tidak singgah, karena yang diserukan selalu nomor yang dijawab singgah, atau Sawunggalih. Janji kedua: setiap kereta yang singgah pasti diserukan, paling lambat pada ketukan yang sama dengan nomor sandinya, karena pada ketukan itu buku sandi dibuka pada nomornya dan menjawab singgah. Mbah Darmo membaca kertas itu dari balik kacamata. \"Juru langsir yang baik juga begitu. Tidak salah gerbong, tidak ketinggalan gerbong.\"",
+      "Esok harinya, kepala stasiun datang ke ruang tunggu dengan muka khawatir. \"Bagaimana kalau buku sandinya kelamaan dan robotnya telat menyerukan?\" Danang membuka halaman pertama buku sandi. \"Buku ini selalu menjawab, Pak. Itu syarat dari bengkel sejak awal: kalau buku sandinya bisa diam, kami tidak mau memakainya. Si Woro tinggal membaca jawabannya, lalu memilih satu dari dua nomor. Tak ada yang bisa membuatnya macet.\" Kepala stasiun mengangguk, lalu bertanya hal yang lebih sulit. \"Kalau Si Woro ditaruh di halte tua di jalur lama, yang sudah tak disinggahi kereta, dia menyerukan apa?\"",
+      "Danang terdiam lama. Di halte seperti itu, buku sandinya selalu menjawab tidak. Tak ada kereta yang bisa dijadikan cadangan. Apa pun yang diserukan Si Woro pasti bohong, padahal ia wajib bersuara setiap ketukan. \"Di sana Si Woro tidak bisa dipakai, Pak,\" jawabnya akhirnya. \"Daftar singgah halte itu kosong. Daftar kosong tetap daftar, tapi bukan daftar yang bisa diserukan robot yang tak boleh diam. Kita cukup menempel papan: tidak ada kereta singgah.\" Kepala stasiun tersenyum. \"Papan itu sudah ada dari dulu, Le.\"",
+      "Siang itu seorang ibu dengan dua anak kecil menghampiri meja informasi. \"Mbak, kereta saya kok belum disebut-sebut sejak tadi?\" Mbak Wening memeriksa tiket itu dan menemukan masalahnya: kereta itu tidak singgah di Kutoarjo. Si ibu harus naik dari stasiun lain. Setelah si ibu pergi dengan becak, Mbak Wening memandangi Si Woro lama. Robot itu terus bekerja, menyerukan nomor demi nomor. Kalau si ibu hanya menunggu, pikir Mbak Wening, ia bisa menunggu sampai tahun depan. Si Woro hanya menyebut kereta yang singgah. Ia tak pernah bilang mana yang tidak.",
+      "Malamnya Mbak Wening menceritakan itu kepada Danang. Danang mengangguk pelan. \"Buku sandi bisa bilang ya dan tidak. Si Woro cuma bisa bilang ya. Dari buku sandi kita bisa bikin Si Woro. Tapi dari Si Woro saja, kita tidak bisa bikin buku sandi.\" Ia berhenti sebentar. \"Kecuali kalau Si Woro menyebut nomor dari kecil ke besar. Kalau begitu, begitu ia lewat nomor ibu tadi tanpa menyebutnya, kita tahu jawabannya tidak.\" Mbak Wening mengangkat alis. \"Berarti robot yang urut itu sebenarnya buku sandi yang menyamar.\"",
+      "Pada malam terakhir tahun itu, stasiun penuh sesak. Kereta tambahan datang dan pergi, dan Si Woro terus menyerukan nomor demi nomor di bawah jam peron. Suara Mbak Wening sudah pulih, tetapi ia membiarkan robot itu bekerja dan hanya sesekali menyela untuk pengumuman jalur. Bu Sri kehabisan clorot sebelum pukul sepuluh. Mbah Darmo duduk di bangku ruang tunggu, bersenandung lagu Dolalak dari masa mudanya, bait yang sama diulang-ulang dalam urutan yang ia ganti sesukanya. \"Lagu juga begitu,\" katanya kepada siapa saja yang mau mendengar. \"Yang penting semua baitnya pernah dinyanyikan.\"",
+      "Danang tertidur di bangku, kepalanya di pangkuan kakeknya. Ia bermimpi berdiri di sebuah peron yang tak berujung, terentang di atas laut bintang. Di sepanjang peron itu kereta-kereta datang dari segala arah, masing-masing bernomor, dan Si Woro yang sebesar menara menyerukan nomor mereka satu per satu, dalam urutan yang tak bisa ditebak, sebagian diulang-ulang, tanpa pernah selesai. Tak ada kereta yang singgah tanpa pada suatu saat diserukan. Tak ada seruan untuk kereta yang tak pernah datang. Di ujung peron yang tak kelihatan, kereta Sawunggalih menunggu dengan sabar, bersinar keemasan, siap disebut kapan pun tak ada nomor lain.",
+      "Ketika ia bangun, kembang api pergantian tahun sudah reda dan Si Woro masih bekerja. \"Tujuh,\" serunya. \"Tiga.\" \"Tujuh.\" Danang tersenyum dan menutup mata lagi. Di sampingnya, Mbak Wening berbisik kepada Mbah Darmo, \"Robot itu tidak akan pernah selesai, Mbah.\" Mbah Darmo mengangguk. \"Memang bukan tugasnya selesai, Nduk. Tugasnya memastikan tak ada yang terlewat.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/himpunan-tercacah-terhitung/cerpen-intermezzo-1.webp",
+        "caption": "Sore di ruang tunggu Stasiun Kutoarjo: Si Woro menyerukan nomor di bawah jam peron, Danang berjongkok menjelaskan kepada seorang bapak bertopi, dan di halaman depan Bu Sri menghitung dengan jari di balik gerobak dawet ireng.",
+        "quote": "Disebut lima kali atau lima ratus kali, daftarnya tetap sama."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/himpunan-tercacah-terhitung/cerpen-intermezzo-2.webp",
+        "caption": "Malam di rumah Mbah Darmo: buku sandi bersampul biru terbuka di meja, Mbak Wening menulis dua janji Si Woro di selembar kertas, dan dari dinding foto lama kelompok Dolalak memandang mereka.",
+        "quote": "Tidak salah gerbong, tidak ketinggalan gerbong."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Nomor sandi yang diberikan bengkel kepada setiap kereta",
+        "texConcept": "Himpunan bilangan asli sebagai bahan",
+        "formula": "S \\subseteq \\mathbb{N}",
+        "explanation": "Teori komputabilitas berbicara tentang himpunan bilangan asli; benda lain, seperti kereta, ikut dibicarakan lewat sandi bilangannya."
+      },
+      {
+        "storyElement": "Daftar singgah: semua kereta yang singgah di Kutoarjo",
+        "texConcept": "Himpunan S yang hendak dicacah",
+        "formula": "S = \\{ x : \\text{kereta bersandi } x \\text{ singgah} \\}",
+        "explanation": "Himpunan yang anggotanya ingin diserukan satu per satu."
+      },
+      {
+        "storyElement": "Ketukan jam peron ke-0, ke-1, ke-2, …",
+        "texConcept": "Masukan pencacah",
+        "formula": "x = 0, 1, 2, \\dots",
+        "explanation": "Setiap langkah pencacahan diberi nomor bilangan asli."
+      },
+      {
+        "storyElement": "Si Woro wajib menyerukan satu nomor setiap ketukan, tak boleh diam",
+        "texConcept": "Pencacah adalah fungsi terhitung yang total",
+        "formula": "f(x)\\downarrow \\text{ untuk setiap } x",
+        "explanation": "Menurut kesepakatan bab, \"terhitung\" berarti terhitung dan total; diam satu ketukan berarti tak terdefinisi."
+      },
+      {
+        "storyElement": "Nomor yang diserukan pada ketukan ke-x",
+        "texConcept": "Nilai pencacah",
+        "formula": "f(x)",
+        "explanation": "Pada langkah ke-x, pencacah menyebut satu anggota S."
+      },
+      {
+        "storyElement": "Semua nomor yang pernah diserukan Si Woro",
+        "texConcept": "Daerah hasil",
+        "formula": "\\operatorname{ran}(f) = \\{ f(0), f(1), f(2), \\dots \\}",
+        "explanation": "Himpunan nilai yang pernah dicapai, tanpa memperhatikan urutan atau pengulangan."
+      },
+      {
+        "storyElement": "Daftar singgah bisa diserukan oleh robot berprogram",
+        "texConcept": "Himpunan tercacah terhitung",
+        "formula": "S = \\emptyset \\lor \\exists f \\text{ terhitung},\\; S = \\operatorname{ran}(f)",
+        "explanation": "Definisi naskah: kosong atau daerah hasil sebuah fungsi terhitung."
+      },
+      {
+        "storyElement": "Penyeru rekursif kata Mbah Darmo, penyeru terhitung kata Danang",
+        "texConcept": "Dua nama: c.e. dan r.e.",
+        "explanation": "Himpunan tercacah terhitung juga disebut tercacah rekursif; itulah istilah aslinya."
+      },
+      {
+        "storyElement": "\"Dua belas, tujuh, tiga\": urutan yang dikeluhkan bapak bertopi",
+        "texConcept": "Pencacah tak harus naik",
+        "explanation": "Definisi tidak menuntut urutan dari kecil ke besar."
+      },
+      {
+        "storyElement": "Sawunggalih disebut lima kali dalam setengah jam",
+        "texConcept": "Pencacah tak harus injektif",
+        "explanation": "Pengulangan diperbolehkan; himpunan tidak mencatat berapa kali anggotanya disebut."
+      },
+      {
+        "storyElement": "Si Woro Cilik: \"Nol, nol, nol, nol\"",
+        "texConcept": "Fungsi konstan mencacah himpunan beranggota satu",
+        "formula": "f(x) = 0 \\Rightarrow \\operatorname{ran}(f) = \\{ 0 \\}",
+        "explanation": "Contoh dari naskah."
+      },
+      {
+        "storyElement": "Halte tua tempat Si Woro tak bisa dipakai",
+        "texConcept": "Himpunan kosong disebut tersendiri dalam definisi",
+        "formula": "\\operatorname{ran}(f) \\neq \\emptyset \\text{ untuk } f \\text{ total}",
+        "explanation": "Fungsi total selalu punya nilai, jadi tak bisa mencacah himpunan kosong; definisi mengakuinya dengan klausa tersendiri."
+      },
+      {
+        "storyElement": "Buku sandi salinan Gapeka yang selalu menjawab singgah atau tidak",
+        "texConcept": "Fungsi karakteristik yang terhitung",
+        "formula": "\\chi_S(x) \\in \\{ 0, 1 \\}",
+        "explanation": "S terhitung: penentu keanggotaannya selalu selesai dengan jawaban."
+      },
+      {
+        "storyElement": "Sawunggalih sebagai cadangan yang pasti singgah",
+        "texConcept": "Anggota cadangan a ∈ S",
+        "formula": "a \\in S",
+        "explanation": "Bukti naskah mengambil sembarang anggota S bila S tak kosong."
+      },
+      {
+        "storyElement": "Program Si Woro: buka buku pada nomor ketukan; singgah → serukan nomor itu; tidak → serukan Sawunggalih",
+        "texConcept": "Pencacah dari bukti naskah",
+        "formula": "f(x) = x \\text{ bila } \\chi_S(x) = 1, \\quad f(x) = a \\text{ selainnya}",
+        "explanation": "Fungsi terhitung yang daerah hasilnya tepat S."
+      },
+      {
+        "storyElement": "Dua janji Si Woro di kertas Mbak Wening",
+        "texConcept": "Dua inklusi: ran(f) ⊆ S dan S ⊆ ran(f)",
+        "explanation": "Tak ada penyusup karena setiap nilai adalah x ∈ S atau a ∈ S; tak ada yang terlewat karena f(y) = y untuk setiap y ∈ S."
+      },
+      {
+        "storyElement": "Ibu yang menunggu kereta yang tak pernah disebut",
+        "texConcept": "Pencacah tidak memberi jawaban \"tidak\"",
+        "explanation": "Menunggu sebuah bilangan muncul dalam pencacahan berakhir bila ia anggota, tetapi tak pernah berakhir bila bukan anggota."
+      },
+      {
+        "storyElement": "\"Robot yang urut itu sebenarnya buku sandi yang menyamar\"",
+        "texConcept": "Pencacah naik tegas memberi penentu",
+        "formula": "f \\text{ naik tegas} \\Rightarrow \\operatorname{ran}(f) \\text{ terhitung}",
+        "explanation": "Contoh pengayaan: karena f(n) ≥ n, cukup periksa f(0), …, f(y) untuk memutuskan apakah y anggota."
+      },
+      {
+        "storyElement": "Peron tak berujung di laut bintang dalam mimpi Danang",
+        "texConcept": "Pencacahan himpunan tak hingga tak pernah selesai",
+        "explanation": "Setiap anggota muncul pada langkah berhingga, tetapi daftar seluruhnya tak pernah rampung."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Jalak Penyeru di Sawah Bogowonto",
+    "subtitle": "Dongeng ceria di sawah dekat rel kereta di Purworejo tentang seekor jalak suren yang harus memanggil anggota paduan suara sawah setiap kali kereta lewat, kambing Kaligesing bertelinga panjang yang namanya disebut terlalu sering, dan kura-kura tua yang punya buku anggota.",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Memanggil teman tidak harus berurutan, dan memanggil teman yang sama berkali-kali pun tidak apa-apa. Yang penting tak ada teman yang terlewat dan tak ada yang salah dipanggil.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tugas Jalak Suren",
+        "text": "Di sawah dekat rel kereta, tak jauh dari Kali Bogowonto, para binatang membentuk paduan suara. Malam nanti mereka akan bernyanyi di bawah bintang. Jalak Suren mendapat tugas penting: memanggil anggota paduan suara supaya mereka berkumpul. Aturannya satu. \"Setiap kali kereta lewat dan berbunyi tut-tut, kamu harus memanggil satu nama,\" kata Kura-kura Tua. \"Tidak boleh diam!\"",
+        "image": "/images/himpunan-tercacah-terhitung/fabel-1.webp",
+        "parentTip": "Jalak Suren harus memanggil satu nama setiap kali kereta lewat. Tanyakan kepada anak: kalau setiap kali bel berbunyi kamu harus menyebut satu nama teman, nama siapa yang akan kamu sebut?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Panggilan yang Acak",
+        "text": "Tut-tut! \"Katak!\" seru Jalak. Tut-tut! \"Jangkrik!\" Tut-tut! \"Katak!\" Tut-tut! \"Kambing Gesing!\" Kambing Gesing, kambing Kaligesing yang telinganya panjang terkulai, mengunyah rumput dengan heran. \"Jalak, kenapa tidak urut? Katak dipanggil dua kali!\" Kura-kura Tua tersenyum. \"Tidak apa-apa. Yang penting semua anggota dipanggil, dan tidak ada yang bukan anggota ikut dipanggil.\"",
+        "image": "/images/himpunan-tercacah-terhitung/fabel-2.webp",
+        "parentTip": "Urutan panggilan boleh acak dan nama boleh disebut lebih dari sekali. Ajak anak bermain: sebut nama anggota keluarga secara acak, lalu tanyakan siapa saja yang sudah disebut."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jangkrik Kecil Bertanya",
+        "text": "Jangkrik Kecil bertanya, \"Kalau Jalak cuma memanggil aku terus, jangkrik, jangkrik, jangkrik, bagaimana?\" Kura-kura Tua menjawab, \"Berarti paduan suaranya hanya kamu seorang. Tetap paduan suara, tapi kecil sekali.\" Semua tertawa. Lalu Belut bertanya, \"Kalau tidak ada anggota sama sekali?\" \"Kalau begitu Jalak tidak perlu memanggil siapa-siapa,\" kata Kura-kura. \"Malam ini tidak ada yang bernyanyi.\"",
+        "image": "/images/himpunan-tercacah-terhitung/fabel-3.webp",
+        "parentTip": "Kalau yang dipanggil selalu nama yang sama, kelompoknya hanya berisi satu anggota. Tanyakan: kalau kita hanya memanggil nama kucing berkali-kali, siapa saja yang datang?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Buku Anggota Kura-kura",
+        "text": "Jalak Suren mulai bingung. \"Aku tidak hafal semua anggota!\" Kura-kura Tua mengeluarkan buku anggota dari tempurungnya. \"Tanyakan saja kepada buku ini. Buku ini selalu menjawab ya atau tidak.\" Maka setiap kali kereta lewat, Jalak membuka satu halaman. Kalau buku bilang ya, Jalak memanggil binatang itu. Kalau buku bilang tidak, Jalak tetap harus bersuara. Ia memanggil saja ketua paduan suara: \"Kambing Gesing!\" Kambing Gesing pasti anggota.",
+        "image": "/images/himpunan-tercacah-terhitung/fabel-4.webp",
+        "parentTip": "Kalau buku bilang tidak, Jalak memanggil teman yang pasti anggota supaya tidak salah. Tanyakan kepada anak: mengapa Jalak tidak memanggil saja binatang yang bukan anggota?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Konser di Bawah Bintang",
+        "text": "\"Kambing Gesing! Katak! Kambing Gesing! Kambing Gesing! Jangkrik!\" Kambing Gesing tertawa sampai telinganya bergoyang. \"Namaku dipanggil paling sering!\" Malam itu, di bawah bintang-bintang dan bunyi kereta yang lewat jauh, semua anggota paduan suara sudah datang. Tak ada yang terlewat. Tak ada yang salah dipanggil. Mereka bernyanyi bersama, dan Jalak Suren, yang sudah lelah memanggil, bernyanyi paling keras.",
+        "image": "/images/himpunan-tercacah-terhitung/fabel-5.webp",
+        "parentTip": "Semua anggota datang walaupun panggilannya acak dan berulang. Tanyakan kepada anak: apa yang paling penting dari tugas Jalak, urutannya atau tidak ada teman yang terlewat?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Peron Kutoarjo",
+    "subtitle": "Sepuluh bait pantun dari Stasiun Kutoarjo tentang robot penyeru yang tak boleh diam, urutan yang acak, nama yang diulang, halte yang kosong, dan buku sandi yang mengubah penentu menjadi penyeru.",
+    "image": "/images/himpunan-tercacah-terhitung/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Dawet ireng di depan stasiun,",
+          "Hitam warnanya dari abu merang;",
+          "Si Woro berseru sepanjang tahun,",
+          "Satu nomor setiap jam berdentang."
+        ]
+      },
+      {
+        "lines": [
+          "Clorot manis dalam janur,",
+          "Digulung rapat oleh tangan ibu;",
+          "Daftar singgah tak perlu teratur,",
+          "Asal tak ada yang terlewat satu."
+        ]
+      },
+      {
+        "lines": [
+          "Kereta lokal berangkat pagi-pagi,",
+          "Menuju timur lewat persawahan;",
+          "Nomor besar boleh disebut lebih dini,",
+          "Nomor kecil menyusul kemudian."
+        ]
+      },
+      {
+        "lines": [
+          "Bu Sri menghitung dengan jari,",
+          "Gelas dawet berjajar di meja;",
+          "Sawunggalih disebut berkali-kali,",
+          "Daftar singgahnya tetap yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Lori langsir mondar-mandir,",
+          "Di emplasemen setiap pagi;",
+          "Robot kecil menyebut nol tak berakhir,",
+          "Daftarnya cuma satu isi."
+        ]
+      },
+      {
+        "lines": [
+          "Halte tua sunyi di jalur lama,",
+          "Rumput tumbuh di sela bantalan;",
+          "Daftar kosong diakui juga,",
+          "Tanpa penyeru, tanpa seruan."
+        ]
+      },
+      {
+        "lines": [
+          "Gapeka terbuka di meja kayu,",
+          "Garis miring kereta melintas;",
+          "Buku sandi menjawab selalu,",
+          "Ya atau tidak, jawabnya tegas."
+        ]
+      },
+      {
+        "lines": [
+          "Jidur Dolalak dipukul pelan,",
+          "Penari berbaris kacamata hitam;",
+          "Bila tidak singgah, sebut cadangan,",
+          "Sawunggalih setia menunggu malam."
+        ]
+      },
+      {
+        "lines": [
+          "Ibu menunggu di bangku panjang,",
+          "Kereta tak singgah, ia tak tahu;",
+          "Penyeru menyebut yang datang,",
+          "Yang tidak datang tak pernah diaku."
+        ]
+      },
+      {
+        "lines": [
+          "Peron panjang di laut bintang,",
+          "Kereta datang dari segala arah;",
+          "Daftar ini tak pernah usai berkumandang,",
+          "Tapi tak satu pun terlewat sudah."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini memakai bentuk pantun, puisi lisan Melayu yang hidup di seluruh Nusantara: empat baris dengan rima a-b-a-b, dua baris pertama sebagai sampiran dan dua baris terakhir sebagai isi. Sampirannya diambil dari Stasiun Kutoarjo dan sekitarnya di Purworejo: dawet ireng yang hitam karena abu merang, clorot dalam gulungan janur, kereta lokal, lori langsir, halte tua, Gapeka, dan tari Dolalak dengan jidur dan penari berkacamata hitam. Isinya mengikuti urutan naskah: penyeru yang wajib bersuara setiap langkah (fungsi terhitung yang total), urutan bebas (pencacah tak harus naik), pengulangan (pencacah tak harus injektif), fungsi konstan yang mencacah satu anggota, himpunan kosong yang diakui tersendiri, penentu ya atau tidak (fungsi karakteristik), anggota cadangan dalam bukti, dan bait pengayaan tentang pencacah yang tak memberi jawaban tidak. Bait terakhir menggemakan mimpi Danang: daftar himpunan tak hingga tak pernah selesai, tetapi setiap anggota muncul pada suatu langkah."
+  },
+  "verse": {
+    "surahTitle": "Seruan yang Tak Melewatkan",
+    "subtitle": "Sembilan ayat alegoris tentang penyeru yang tak boleh diam, urutan yang dilepaskan, nama yang diulang tanpa mengurangi kebenaran, ruang yang kosong, dan cadangan yang setia.",
+    "invocation": "Dengan kesabaran penyeru yang tak pernah selesai menyebut, dan ketenangan penanti yang percaya namanya akan disebut bila memang termasuk.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah penyeru yang diberi satu perintah: pada setiap ketukan, sebutlah satu nama. Ia tidak diberi waktu untuk diam.",
+        "gloss": "Pencacah adalah fungsi terhitung, dan menurut kesepakatan bab, terhitung berarti total: $f(x)\\downarrow$ untuk setiap $x$."
+      },
+      {
+        "number": 2,
+        "text": "Yang ia sebut adalah himpunan itu, tidak lebih dan tidak kurang. Tak seorang pun yang termasuk dibiarkan tak tersebut, dan tak seorang pun yang tidak termasuk disebut namanya.",
+        "gloss": "Definisi naskah: $S$ tercacah terhitung bila $S = \\emptyset$ atau $S = \\operatorname{ran}(f)$ untuk suatu $f$ terhitung, sehingga $S = \\{ f(0), f(1), f(2), \\dots \\}$."
+      },
+      {
+        "number": 3,
+        "text": "Ia tidak diwajibkan menyebut yang kecil sebelum yang besar. Urutan dilepaskan darinya, supaya ia tidak menunggu yang belum tentu datang.",
+        "gloss": "Pencacah tidak harus naik. Kebebasan ini hakiki: pencacah naik tegas yang terhitung justru membuat $\\operatorname{ran}(f)$ terhitung (pengayaan)."
+      },
+      {
+        "number": 4,
+        "text": "Ia boleh menyebut satu nama berulang kali. Pengulangan tidak menambah apa pun pada himpunan, dan tidak mengurangi kebenarannya.",
+        "gloss": "Pencacah tidak harus injektif; himpunan tidak mencatat berapa kali anggotanya disebut."
+      },
+      {
+        "number": 5,
+        "text": "Ada penyeru yang hanya mengenal satu nama dan menyebutnya selamanya. Daftarnya pendek, tetapi tetap daftar yang benar.",
+        "gloss": "Contoh naskah: fungsi konstan $f(x) = 0$ mencacah $\\{ 0 \\}$."
+      },
+      {
+        "number": 6,
+        "text": "Dan bila tak ada yang patut disebut, penyeru yang tak boleh diam hanya akan berdusta. Maka ruang yang kosong diakui tanpa penyeru.",
+        "gloss": "Daerah hasil fungsi total tak pernah kosong, karena $f(0)$ selalu terdefinisi. Klausa \"kosong atau\" dalam definisi mengakui $\\emptyset$ secara tersendiri."
+      },
+      {
+        "number": 7,
+        "text": "Siapa yang memegang kitab yang selalu menjawab ya atau tidak, ia dapat mengangkat penyeru: tanyakan pada kitab itu satu demi satu, sebut yang dijawab ya.",
+        "gloss": "Bila $S$ terhitung, fungsi karakteristik $\\chi_S$ terhitung, dan dari situ pencacah dibangun: $f(x) = x$ bila $\\chi_S(x) = 1$."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila kitab menjawab tidak, sebutlah nama yang setia, yang pasti termasuk. Kesetiaan cadangan itulah yang menjaga penyeru tetap jujur dan tetap bersuara.",
+        "gloss": "Bila $\\chi_S(x) = 0$, pencacah menyebut anggota cadangan $a \\in S$. Maka $\\operatorname{ran}(f) = S$ dan $f$ tetap total; setiap himpunan terhitung tercacah terhitung."
+      },
+      {
+        "number": 9,
+        "text": "Namun penanti yang namanya tak termasuk tidak akan pernah mendengar kata tidak. Penyeru hanya membawa kabar kedatangan, bukan kabar ketidakhadiran.",
+        "gloss": "Arah sebaliknya tidak berlaku secara umum: pencacah memberi jawaban \"ya\" yang pasti tiba, tetapi tak memberi jawaban \"tidak\". Bagian-bagian berikutnya membuktikan ada himpunan tercacah terhitung yang tidak terhitung."
+      }
+    ],
+    "closingReflection": "Ada kerendahan hati dalam definisi ini. Kita melepaskan tuntutan untuk menyebut segala sesuatu dengan rapi, berurutan, tanpa ulang, dan sebagai gantinya kita mendapat sesuatu yang lebih jujur: daftar yang tak melewatkan satu pun, walaupun tak pernah selesai. Penyeru tidak berjanji kapan sebuah nama akan disebut, hanya bahwa nama itu akan disebut bila memang termasuk. Dan dari setiap kitab yang mampu menjawab ya atau tidak, kita bisa mengangkat penyeru seperti itu, cukup dengan satu nama cadangan yang setia. Tetapi jalan ini searah. Penyeru membawa kabar tentang yang datang, dan tak pernah tentang yang tidak datang. Di sanalah, pada jarak antara menyebut dan memutuskan, bagian-bagian berikutnya akan menemukan batas-batas pertama dari apa yang bisa dihitung."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Artinya Menyerukan Sebuah Himpunan?",
+    "setting": "Di ruang tunggu Stasiun Kutoarjo pada malam sesudah hari uji coba Si Woro. Jam peron berdetak di dinding, Si Woro menyerukan nomor demi nomor dengan suara pelan, dan dua gelas dawet ireng tinggal setengah di bangku panjang. Sokrates, pengunjung yang tertinggal kereta terakhir, mengajak seorang murid berbincang sambil menunggu pagi.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, robot itu menyerukan satu nomor pada setiap ketukan, tak pernah diam. Bila kita sebut nomor yang ia serukan pada ketukan ke-$x$ sebagai $f(x)$, fungsi macam apakah $f$ itu?",
+        "choices": [
+          {
+            "label": "Fungsi total: untuk setiap ketukan x ada nilai f(x). Dan karena robot itu mengikuti program, f terhitung.",
+            "nextId": "t2",
+            "insight": "Tepat. Menurut kesepakatan bab, fungsi terhitung parsial yang total cukup disebut terhitung. Pencacah dalam definisi bagian ini harus seperti itu: $f(x)\\downarrow$ untuk setiap $x$."
+          },
+          {
+            "label": "Fungsi parsial, karena robot bisa saja berhenti menyerukan.",
+            "nextId": "t2",
+            "insight": "Robot ini justru dirancang tak pernah diam. Definisi naskah memakai fungsi terhitung, dan dalam bab ini \"terhitung\" berarti total. Fungsi parsial baru muncul di bagian berikutnya, sebagai salah satu definisi yang setara."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, himpunan apa yang \"diserukan\" robot itu? Apakah daftar seruannya, $f(0), f(1), f(2), \\dots$, ataukah sesuatu yang lain?",
+        "choices": [
+          {
+            "label": "Himpunan semua nilai yang pernah diserukan: daerah hasil f, yaitu {f(0), f(1), f(2), …}.",
+            "nextId": "t3",
+            "insight": "Benar. Barisan seruan adalah cara menyebut; yang disebut adalah himpunan $\\operatorname{ran}(f)$. Naskah menulis $S = \\{ f(0), f(1), f(2), \\dots \\}$, dan berkata bahwa $f$ \"mencacah\" $S$."
+          },
+          {
+            "label": "Barisan seruan itu sendiri, lengkap dengan urutan dan pengulangannya.",
+            "nextId": "t3",
+            "insight": "Barisan itu milik pencacah, bukan milik himpunan. Himpunan $\\{ 7, 3, 7 \\}$ sama dengan $\\{ 3, 7 \\}$. Definisi hanya menanyakan nilai mana yang pernah muncul: $\\operatorname{ran}(f)$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Murid",
+        "text": "Jadi himpunan tercacah terhitung adalah daerah hasil sebuah fungsi terhitung. Itu saja definisinya?",
+        "nextId": "t4"
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Hampir. Naskah menulis: \"kosong atau daerah hasil fungsi terhitung\". Mengapa kata \"kosong\" perlu disebut tersendiri?",
+        "choices": [
+          {
+            "label": "Karena fungsi terhitung itu total, jadi f(0) selalu ada dan daerah hasilnya tak pernah kosong.",
+            "nextId": "t5",
+            "insight": "Tepat. $f(0) \\in \\operatorname{ran}(f)$, jadi $\\operatorname{ran}(f) \\neq \\emptyset$. Tanpa klausa itu, himpunan kosong, himpunan yang paling mudah disebut, malah tidak tercacah terhitung."
+          },
+          {
+            "label": "Karena himpunan kosong tidak terhitung.",
+            "nextId": "t5",
+            "insight": "Himpunan kosong terhitung: $\\chi_\\emptyset(x) = 0$ untuk setiap $x$, fungsi konstan yang jelas terhitung. Masalahnya ada di sisi pencacah: fungsi total selalu punya nilai, jadi daerah hasilnya tak pernah kosong."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Seorang bapak mengeluh karena robot itu menyerukan $12$, lalu $7$, lalu $3$. Apakah urutan seperti itu melanggar definisi?",
+        "choices": [
+          {
+            "label": "Tidak. Naskah berkata f tidak harus fungsi naik; pencacahan boleh dalam urutan apa saja.",
+            "nextId": "t6",
+            "insight": "Benar. Dan kebebasan ini hakiki: bila pencacah sebuah himpunan tak hingga wajib naik tegas, himpunan itu malah terhitung, karena $f(n) \\geq n$ memungkinkan kita berhenti mencari setelah $f(y)$."
+          },
+          {
+            "label": "Ya. Sebuah daftar yang baik harus urut.",
+            "nextId": "t6",
+            "insight": "Naskah secara khusus menyatakan bahwa $f$ tidak harus naik. Daftar yang urut memang enak dibaca, tetapi menuntut urutan akan mengubah gagasan yang didefinisikan: banyak pencacah wajar tak bisa tahu kapan bilangan kecil akan muncul."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan bila robot kecil buatan Danang hanya menyerukan $0, 0, 0, \\dots$ sepanjang hari, himpunan apakah yang ia cacah?",
+        "choices": [
+          {
+            "label": "Himpunan {0}. Fungsi konstan f(x) = 0 terhitung dan daerah hasilnya {0}.",
+            "nextId": "t7",
+            "insight": "Ini contoh dari naskah sendiri. Pencacah itu tidak naik dan tidak injektif, namun sah. Dengan cara yang sama, $f(x) = c$ mencacah $\\{ c \\}$."
+          },
+          {
+            "label": "Tidak ada himpunan, karena seruannya tidak membawa informasi baru.",
+            "nextId": "t7",
+            "insight": "Seruan yang berulang tetap menyebut sesuatu: bilangan $0$. Daerah hasil $f(x) = 0$ adalah $\\{ 0 \\}$, himpunan beranggota satu. Naskah memakai contoh ini untuk menunjukkan bahwa pengulangan diperbolehkan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Murid",
+        "text": "Sekarang aku paham definisinya. Tapi bagaimana Danang membuat robotnya menyerukan tepat kereta yang singgah?",
+        "nextId": "t8"
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ia punya buku sandi yang selalu menjawab \"singgah\" atau \"tidak\" untuk nomor mana pun, yaitu fungsi karakteristik $\\chi_S$ yang terhitung. Pada ketukan ke-$x$, robot membuka buku pada nomor $x$. Bila jawabannya ya, apa yang sebaiknya diserukan?",
+        "choices": [
+          {
+            "label": "Nomor x itu sendiri, karena x anggota S.",
+            "nextId": "t9",
+            "insight": "Benar. Maka setiap anggota $y \\in S$ diserukan paling lambat pada ketukan ke-$y$: $f(y) = y$. Inilah yang menjamin $S \\subseteq \\operatorname{ran}(f)$."
+          },
+          {
+            "label": "Anggota terkecil S, supaya urut.",
+            "nextId": "t9",
+            "insight": "Bila selalu menyerukan anggota terkecil, robot hanya menyebut satu anggota, dan anggota lain tak pernah disebut. Untuk menjamin setiap anggota muncul, serukan $x$ sendiri saat buku menjawab ya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dan bila buku menjawab tidak? Robot tak boleh diam.",
+        "choices": [
+          {
+            "label": "Serukan anggota cadangan a yang sudah diketahui ada di S, misalnya Sawunggalih.",
+            "nextId": "t10",
+            "insight": "Tepat, inilah bukti naskah: $f(x) = x$ bila $\\chi_S(x) = 1$, dan $f(x) = a$ selainnya, dengan $a$ sembarang anggota $S$. Cadangan menjaga $f$ total tanpa memasukkan penyusup."
+          },
+          {
+            "label": "Serukan nomor x juga, tapi dengan suara pelan.",
+            "nextId": "t10",
+            "insight": "Nomor $x$ yang bukan anggota akan menjadi penyusup di daerah hasil, berapa pun pelannya. Fungsi tidak punya volume; yang ada hanya nilai. Nilai di masukan seperti itu harus anggota $S$, maka dipakai cadangan $a \\in S$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa cadangan itu harus anggota $S$? Tidakkah lori langsir bersandi $0$ sama baiknya, karena lebih pendek diucapkan?",
+        "choices": [
+          {
+            "label": "Bila 0 bukan anggota S dan ada bilangan yang bukan anggota, 0 akan menyusup ke daerah hasil, sehingga ran(f) = S ∪ {0} ≠ S.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah juga sebabnya kasus kosong dipisah: bila $S = \\emptyset$, tak ada cadangan yang sah, dan setiap seruan pasti penyusup. Dua kasus bukti mencerminkan dua klausa definisi."
+          },
+          {
+            "label": "Tidak masalah, karena cadangan hanya pengisi.",
+            "nextId": "t11",
+            "insight": "Pengisi pun ikut masuk daerah hasil. Bila $0 \\notin S$ dan ada $x \\notin S$, maka $f(x) = 0$ dan $0 \\in \\operatorname{ran}(f)$, padahal $0 \\notin S$. Daerah hasilnya menjadi $S \\cup \\{ 0 \\}$, bukan $S$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah $f$ itu terhitung?",
+        "choices": [
+          {
+            "label": "Ya. Ia total karena χ_S total, dan bisa ditulis χ_S(x)·x + (1 ∸ χ_S(x))·a, komposisi fungsi-fungsi terhitung.",
+            "nextId": "t12",
+            "insight": "Benar. Naskah cukup menyatakan $f$ terhitung; rumus komposisi itu pengayaan yang memperlihatkan alasannya. Bila $\\chi_S(x) = 1$ hasilnya $x$, bila $\\chi_S(x) = 0$ hasilnya $a$."
+          },
+          {
+            "label": "Belum tentu, karena a dipilih sembarang.",
+            "nextId": "t12",
+            "insight": "Bilangan $a$ dipilih sekali dan sesudah itu tetap, sebuah konstanta. Fungsi konstan terhitung, jadi $f(x) = \\chi_S(x) \\cdot x + (1 \\mathbin{\\dot{-}} \\chi_S(x)) \\cdot a$ terhitung. Kita tidak perlu tahu cara menemukan $a$ secara mekanis; cukup bahwa $a$ ada."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Murid",
+        "text": "Jadi setiap himpunan terhitung tercacah terhitung. Apakah sebaliknya juga benar? Bila aku punya penyeru, bisakah aku membuat buku sandi?",
+        "nextId": "t13"
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Coba bayangkan ibu yang menunggu keretanya diserukan. Bila keretanya singgah, ia akan mendengarnya pada suatu ketukan. Bila tidak, kapankah ia boleh yakin dan pulang? Pencacah memberi kita jawaban \"ya\" yang pasti tiba, tetapi tidak jawaban \"tidak\". Bagian-bagian berikutnya membuktikan bahwa kekurangan ini sungguhan: ada himpunan yang bisa diserukan tetapi tak terputuskan. Sampai saat itu, ingatlah satu hal dari malam ini: memutuskan selalu bisa diubah menjadi menyerukan, cukup dengan satu nama cadangan yang setia."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Danang · Bengkel Rekursif Kutoarjo",
+    "authorHandle": "@danang_woro",
+    "authorBio": "Kelas 2 SMP di Kutoarjo. Cucu pensiunan juru langsir, adik petugas informasi stasiun. Merakit robot dari kayu jati bekas bantalan rel dan kuningan bekas lonceng. Robot saya tidak boleh diam.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Suara kakakku habis menjelang libur akhir tahun, padahal dia yang biasa menyerukan daftar kereta di Stasiun Kutoarjo. Aku bawa Si Woro, robot penyeru dari bengkel. Urutannya acak, Sawunggalih disebut terus, tapi daftar keretanya benar. Utas soal HIMPUNAN TERCACAH TERHITUNG 🧵",
+        "likes": "3,1 rb",
+        "reposts": "702"
+      },
+      {
+        "index": 2,
+        "text": "1/ Definisinya. Himpunan S tercacah terhitung kalau S kosong, atau S daerah hasil fungsi terhitung f. Artinya S = {f(0), f(1), f(2), …}. Si Woro menyerukan f(x) pada ketukan ke-x jam peron. Fungsi terhitung di bab ini selalu total: Si Woro tidak boleh diam satu ketukan pun.",
+        "formula": "S = \\emptyset \\;\\lor\\; S = \\operatorname{ran}(f) = \\{ f(0), f(1), f(2), \\dots \\}",
+        "likes": "1,6 rb",
+        "reposts": "341"
+      },
+      {
+        "index": 3,
+        "text": "2/ Urutan bebas. Si Woro boleh menyerukan sandi 12 dulu, baru sandi 3. Seorang bapak protes, tapi naskahnya jelas: f tidak harus fungsi naik. Yang dinilai cuma kereta mana yang pernah diserukan.",
+        "likes": "988",
+        "reposts": "176",
+        "reply": {
+          "handle": "@bapak_bertopi_kta",
+          "displayName": "Pak Har",
+          "time": "4 jam",
+          "text": "Tetap saja bikin bingung, Le. Tapi ya sudah, kereta saya akhirnya disebut juga.",
+          "nestedReply": {
+            "handle": "@danang_woro",
+            "displayName": "Danang",
+            "time": "4 jam",
+            "text": "Nah, itu janjinya, Pak. Cepat atau lambat pasti disebut 🙏"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Pengulangan boleh. Bu Sri yang jual dawet ireng di depan stasiun menghitung: Sawunggalih disebut 6 kali sejam. Tidak apa-apa. f tidak harus injektif. Himpunan {7, 7, 3} sama saja dengan {3, 7}.",
+        "likes": "1,2 rb",
+        "reposts": "214"
+      },
+      {
+        "index": 5,
+        "text": "4/ Contoh dari naskah: fungsi konstan f(x) = 0 mencacah {0}. Robot pertamaku, Si Woro Cilik, cuma bisa bilang \"nol, nol, nol\" (sandi lori langsir). Kata Mbah, itu tetap daftar, isinya satu.",
+        "formula": "f(x) = 0 \\;\\Rightarrow\\; \\operatorname{ran}(f) = \\{ 0 \\}",
+        "likes": "1,4 rb",
+        "reposts": "263"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kenapa \"kosong\" disebut sendiri? Karena fungsi total selalu punya f(0), jadi daerah hasilnya tidak pernah kosong. Di halte tua yang tidak disinggahi kereta, Si Woro tidak bisa dipakai: apa pun yang ia serukan pasti bohong. Daftar kosong diakui definisi tanpa robot.",
+        "likes": "903",
+        "reposts": "158"
+      },
+      {
+        "index": 7,
+        "text": "6/ Proposisi: setiap himpunan terhitung tercacah terhitung. Kakakku punya buku sandi (salinan Gapeka) yang selalu menjawab singgah/tidak. Programku: ketukan ke-x, buka buku di nomor x. Singgah → serukan x. Tidak → serukan Sawunggalih (anggota cadangan a).",
+        "formula": "f(x) = \\begin{cases} x & \\chi_S(x) = 1 \\\\ a & \\text{selainnya} \\end{cases}",
+        "likes": "2,2 rb",
+        "reposts": "517"
+      },
+      {
+        "index": 8,
+        "text": "7/ Dua janji. Tidak ada penyusup: setiap seruan adalah x yang singgah, atau a yang pasti singgah. Tidak ada yang terlewat: kereta bersandi y yang singgah diserukan paling lambat di ketukan ke-y, karena f(y) = y. Jadi ran(f) = S. Cadangannya HARUS kereta yang singgah, kalau tidak dia ikut menyusup.",
+        "likes": "1,7 rb",
+        "reposts": "389"
+      },
+      {
+        "index": 9,
+        "text": "8/ Tapi jangan dibalik. Ada ibu yang menunggu keretanya diserukan, padahal keretanya tidak singgah. Si Woro tidak pernah bilang \"tidak\". Penyeru cuma memberi jawaban ya yang pasti datang. Katanya, nanti di bab ini dibuktikan ada himpunan yang bisa diserukan tapi tidak terputuskan. Aku penasaran. Selamat tahun baru dari Kutoarjo 🚉",
+        "likes": "2,6 rb",
+        "reposts": "611"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari peron Stasiun Kutoarjo.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebuah daftar tidak dinilai dari urutannya, tetapi dari siapa yang tak pernah terlewat.",
+        "resonance": "$S$ tercacah terhitung bila $S = \\operatorname{ran}(f)$ untuk suatu $f$ terhitung; pencacah tak harus naik."
+      },
+      {
+        "number": "02",
+        "text": "Menyebut satu nama seribu kali tidak menambah satu orang pun ke dalam rombongan.",
+        "resonance": "Pencacah tak harus injektif; himpunan tidak mencatat pengulangan."
+      },
+      {
+        "number": "03",
+        "text": "Penyeru yang tak boleh diam tidak bisa menjaga halte yang tak disinggahi siapa pun.",
+        "resonance": "Fungsi total selalu punya nilai $f(0)$, jadi daerah hasilnya tak kosong; $\\emptyset$ diakui dengan klausa tersendiri."
+      },
+      {
+        "number": "04",
+        "text": "Siapa yang bisa berkata ya dan tidak, bisa belajar menyerukan; cukup ia punya satu nama cadangan yang setia.",
+        "resonance": "Setiap himpunan terhitung tercacah terhitung: $f(x) = x$ bila $\\chi_S(x) = 1$, $f(x) = a$ selainnya."
+      },
+      {
+        "number": "05",
+        "text": "Pengisi kekosongan pun harus orang dalam; kalau tidak, ia menjadi penyusup.",
+        "resonance": "Cadangan harus anggota: bila $b \\notin S$, daerah hasilnya menjadi $S \\cup \\{ b \\}$."
+      },
+      {
+        "number": "06",
+        "text": "Setiap nama yang termasuk akan dipanggil paling lambat pada gilirannya sendiri.",
+        "resonance": "Dalam bukti naskah, $f(y) = y$ untuk setiap $y \\in S$."
+      },
+      {
+        "number": "07",
+        "text": "Penyeru membawa kabar kedatangan, tidak pernah kabar ketidakhadiran.",
+        "resonance": "Pencacah memberi jawaban \"ya\" yang pasti tiba, tetapi tidak jawaban \"tidak\"; arah sebaliknya tidak berlaku secara umum."
+      },
+      {
+        "number": "08",
+        "text": "Daftar yang harus urut sebenarnya hakim yang menyamar.",
+        "resonance": "Bila pencacah terhitung naik tegas, $f(n) \\geq n$, dan keanggotaan bisa diputuskan dengan memeriksa $f(0), \\dots, f(y)$ (pengayaan)."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Nomor Tujuh, Nomor Tujuh Lagi",
+    "subtitle": "Catatan batin seorang petugas informasi stasiun yang kehilangan suaranya, pada malam ketika robot adiknya terus menyerukan nomor demi nomor di ruang tunggu Kutoarjo.",
+    "paragraphs": [
+      "Tujuh, katanya, tujuh lagi, dan aku hampir tertawa kalau saja tenggorokanku tidak seperti diamplas, sebelas tahun aku menyerukan kereta di peron ini dan tak pernah sekali pun aku menyebut satu kereta enam kali dalam sejam, aku selalu urut, selalu menurut jadwal, kereta paling pagi dulu, lalu yang berikutnya, karena begitulah aku diajari dan begitulah penumpang terbiasa, dan sekarang robot kayu jati setinggi dadaku menyebut dua belas lalu tiga lalu tujuh, seperti anak kecil yang membaca buku dari tengah, dan anehnya tidak ada yang salah, setiap kereta yang singgah akhirnya disebut, setiap kereta yang ia sebut memang singgah, dan aku yang bertahun-tahun merasa urutan adalah separuh dari pekerjaanku harus mengakui bahwa urutan cuma kebiasaan.",
+      "Danang bilang Si Woro tidak boleh diam, dan aku mengerti itu lebih dari siapa pun, karena aku pun tidak boleh diam, setiap jeda di pengeras suara membuat penumpang gelisah, dan pada hari ketiga ketika suaraku tinggal bisikan aku merasa seperti robot yang macet, lalu adikku menunjukkan programnya, buka buku sandi di nomor ketukan, kalau singgah sebut nomornya, kalau tidak sebut Sawunggalih, dan aku tertawa sampai batuk karena itu persis yang kulakukan diam-diam bertahun-tahun, setiap kali aku lupa kereta berikutnya aku menyebut Sawunggalih, kereta yang pasti datang, nama yang tak mungkin salah, cadangan yang setia, hanya saja aku tak pernah tahu bahwa kebiasaan kecil itu punya nama dan bukti.",
+      "Lalu ibu dengan dua anak itu, yang menunggu sejak sore dan keretanya tak pernah disebut, dan aku sadar betapa jahatnya penyeru bagi orang yang menunggu sesuatu yang tak akan datang, sebab penyeru tak pernah bilang tidak, ia hanya diam tentang yang tidak ada dan terus menyebut yang ada, dan orang bisa menunggu selamanya di antara dua seruan, untung ibu itu bertanya kepadaku, kepada buku sandi, kepada sesuatu yang bisa menjawab tidak, dan aku berpikir mungkin itulah bedanya aku dan Si Woro, bukan suara, bukan urutan, tapi kesanggupan untuk berkata maaf, Bu, kereta Ibu tidak singgah di sini, dan malam ini, ketika Mbah bersenandung Dolalak dan Danang tertidur di bangku, aku membiarkan robot itu bekerja, karena untuk malam ini cukuplah tak ada yang terlewat."
+    ]
+  },
+  "song": {
+    "title": "Tak Ada yang Terlewat",
+    "artist": "Grup Dolalak Muda Kutoarjo",
+    "album": "Almanak Teori Komputabilitas · Lagu Kesepuluh",
+    "tempo": "112 BPM · Irama Dolalak Purworejo",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/himpunan-tercacah-terhitung/lagu-cover.webp",
+    "gradientFrom": "#181C26",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di Kutoarjo jam peron berdetak,",
+          "Suara Mbak Wening serak dan retak,",
+          "Danang datang dari bengkel di belakang,",
+          "Membawa Si Woro bercorong kuningan terang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap ketukan satu nomor diserukan,",
+          "Tak boleh diam, itulah aturan,",
+          "Dua belas, tujuh, tiga silih berganti,",
+          "Urutannya bebas, daftarnya tetap pasti."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Tak ada yang terlewat, tak ada yang menyusup,",
+          "Kereta yang singgah pasti disebut,",
+          "Biar acak, biar berulang, daftarnya tetap hidup,",
+          "Tak pernah selesai, tapi tak pernah luput."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku sandi di meja tak pernah ragu,",
+          "Singgah atau tidak, jawabnya selalu,",
+          "Kalau tidak singgah, Si Woro tak diam,",
+          "Sawunggalih disebut, setia sampai malam."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di halte tua tak ada yang datang,",
+          "Robot yang wajib bersuara tak dipasang,",
+          "Ibu menunggu keretanya disebut,",
+          "Penyeru tak pernah berkata tidak, hanya diam yang larut."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Peron tanpa ujung di laut bintang,", "Setiap kereta yang singgah, namanya pasti datang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama Dolalak, kesenian khas Purworejo yang tariannya dibawakan oleh penari berkostum hitam bergaya serdadu zaman kolonial dengan kacamata gelap. Iringannya ditopang alat perkusi seperti rebana, kendang, dan jidur, dengan nyanyian bait-bait syair yang sering diulang dan dibalas. Pola bait yang berulang itu cocok dengan gagasan bagian ini: dalam pertunjukan, bait yang sama boleh dinyanyikan berkali-kali dan dalam urutan yang berbeda, asalkan semua bait pernah terdengar, seperti pencacah yang tak harus naik dan tak harus injektif. Tempo sedang yang mantap meniru detak jam peron, satu ketukan satu seruan. Reff dinyanyikan bersahutan antara penyanyi utama dan seluruh grup, seperti seruan Si Woro dan gema penumpang di ruang tunggu. Bridge turun pelan untuk halte tua yang kosong dan ibu yang menunggu, lalu outro kembali ke detak jidur yang perlahan menghilang di peron tanpa ujung."
+  },
+  "guidedImagery": {
+    "title": "Menunggu di Peron Kutoarjo",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari halaman depan sebuah stasiun kecil ke ruang tunggu, mendengarkan seorang penyeru yang tak pernah diam, dan menemukan bahwa daftar yang tak pernah selesai pun bisa memberi rasa tenang. Bernapaslah pelan, dan biarkan setiap gambaran datang sendiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Halaman Depan Stasiun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di halaman depan Stasiun Kutoarjo pada sore hari. Di dekat pintu masuk ada gerobak dawet ireng, gelas-gelasnya berjajar, dan tumpukan clorot dalam gulungan janur. Dari dalam stasiun terdengar detak jam peron, pelan dan teratur. Penumpang datang dan pergi dengan tas dan kardus.",
+        "sensoryCue": "Rasakan dinginnya gelas dawet di telapak tangan dan manis gula jawa di lidah.",
+        "image": "/images/himpunan-tercacah-terhitung/guided-1.webp",
+        "conceptAnchor": "Himpunan kereta yang singgah, S, yang hendak diserukan anggotanya"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Penyeru di Bawah Jam",
+        "durationSeconds": 30,
+        "prompt": "Masuklah ke ruang tunggu. Di bawah jam peron berdiri robot ramping dari kayu jati dengan kepala corong kuningan. Setiap kali jam berdetak, ia menyerukan satu nomor. Tidak pernah diam. Dengarkan beberapa seruan: dua belas, tujuh, tiga, tujuh lagi. Jangan mencoba mengurutkannya. Biarkan saja mengalir.",
+        "sensoryCue": "Dengarkan detak jam dan seruan robot yang datang bergantian, satu detak satu suara.",
+        "conceptAnchor": "Pencacah terhitung yang total: $f(0), f(1), f(2), \\dots$, tak harus naik dan tak harus injektif"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Nama yang Kembali",
+        "durationSeconds": 30,
+        "prompt": "Perhatikan satu nomor yang terus kembali, tujuh, tujuh, tujuh, nomor kereta yang pasti datang setiap hari. Rasakan bahwa pengulangan itu tidak mengganggu. Setiap kali nomor itu kembali, daftar tidak bertambah dan tidak berkurang. Daftar hanya mencatat siapa yang pernah disebut.",
+        "sensoryCue": "Tarik napas setiap kali nomor yang sama terdengar, dan hembuskan perlahan.",
+        "conceptAnchor": "Daerah hasil: $\\operatorname{ran}(f)$ tidak mencatat urutan atau pengulangan"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Buku yang Selalu Menjawab",
+        "durationSeconds": 30,
+        "prompt": "Di meja informasi ada buku tebal yang terbuka. Bayangkan robot itu menengok ke buku setiap detak: nomor ini singgah? Bila ya, ia menyebut nomor itu. Bila tidak, ia menyebut nama yang setia, kereta yang pasti datang. Tak pernah salah, tak pernah diam. Rasakan betapa sederhananya aturan itu.",
+        "sensoryCue": "Bayangkan bunyi halaman buku yang dibalik, ringan dan kering, di sela detak jam.",
+        "conceptAnchor": "Bukti naskah: $f(x) = x$ bila $\\chi_S(x) = 1$, $f(x) = a$ selainnya"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Peron di Laut Bintang",
+        "durationSeconds": 45,
+        "prompt": "Sekarang biarkan peron memanjang, terus memanjang, sampai ujungnya hilang di laut bintang. Kereta datang dari segala arah, dan penyeru tetap menyebut nomor mereka satu per satu. Daftar ini tak akan pernah selesai. Namun setiap kereta yang singgah, cepat atau lambat, mendengar namanya disebut. Tidak ada yang terlewat. Biarkan rasa tenang itu tinggal sebentar, lalu kembalilah perlahan ke ruanganmu.",
+        "sensoryCue": "Rasakan angin malam di wajah dan cahaya bintang yang lembut di kelopak mata.",
+        "conceptAnchor": "Pencacahan himpunan tak hingga tak pernah selesai, tetapi setiap anggota muncul pada langkah berhingga"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang himpunan tercacah terhitung: dari bunyi definisi dan arti kata \"mencacah\", kebebasan urutan dan pengulangan, alasan himpunan kosong disebut tersendiri, langkah-langkah bukti bahwa setiap himpunan terhitung tercacah terhitung, sampai jebakan arah sebaliknya, tautan dengan himpunan terbilang, dan latihan. Jawaban yang melampaui naskah ditandai sebagai pengayaan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa definisi himpunan tercacah terhitung?",
+        "answer": "Sebuah himpunan disebut tercacah terhitung (computably enumerable) bila ia kosong atau merupakan daerah hasil sebuah fungsi terhitung. Jadi $S$ tercacah terhitung bila $S = \\emptyset$, atau ada fungsi terhitung $f\\colon \\mathbb{N} \\to \\mathbb{N}$ dengan $S = \\operatorname{ran}(f) = \\{ f(0), f(1), f(2), \\dots \\}$.",
+        "formula": "S = \\emptyset \\;\\lor\\; \\exists f \\text{ terhitung}\\; S = \\operatorname{ran}(f)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti \"daerah hasil\"?",
+        "answer": "Daerah hasil, atau jangkauan, fungsi $f$ adalah himpunan semua nilai yang benar-benar dicapai $f$: $\\operatorname{ran}(f) = \\{ f(x) : x \\in \\mathbb{N} \\}$. Bilangan $y$ termasuk daerah hasil bila ada masukan $x$ dengan $f(x) = y$. Istilah ini sudah kita kenal dari bab fungsi.",
+        "formula": "y \\in \\operatorname{ran}(f) \\iff \\exists x\\; (f(x) = y)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apakah \"fungsi terhitung\" di definisi boleh parsial?",
+        "answer": "Tidak. Menurut kesepakatan pengantar bab, fungsi terhitung parsial yang total cukup disebut terhitung, dan definisi memakai kata \"terhitung\". Jadi pencacahnya total: $f(x)\\downarrow$ untuk setiap $x$. Bagian berikutnya menunjukkan bahwa memakai fungsi terhitung parsial ternyata memberi kelas himpunan yang sama, tetapi itu sebuah teorema, bukan bagian dari definisi ini."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa disebut \"tercacah\"?",
+        "answer": "Karena fungsi $f$ bisa dipandang sebagai pencacah anggota-anggota $S$: pada langkah $0$ ia menyebut $f(0)$, pada langkah $1$ menyebut $f(1)$, dan seterusnya. Naskah menulis $S = \\{ f(0), f(1), f(2), \\dots \\}$ dan berkata bahwa $f$ \"mencacah\" (enumerate) anggota $S$. Kata \"terhitung\" menegaskan bahwa pencacahan itu dijalankan oleh prosedur mekanis."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa hubungan istilah c.e. dan r.e.?",
+        "answer": "Keduanya nama untuk hal yang sama. \"Recursively enumerable\" (r.e., tercacah rekursif) adalah istilah aslinya, \"computably enumerable\" (c.e., tercacah terhitung) istilah yang lebih baru. Naskah mencatat bahwa kini keduanya sama-sama lazim, begitu pula singkatannya."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan naskah di bagian ini?",
+        "answer": "Proposisi bahwa setiap himpunan terhitung tercacah terhitung. Bila $S$ kosong, selesai menurut definisi. Bila tidak, ambil $a \\in S$ dan definisikan $f(x) = x$ bila $\\chi_S(x) = 1$, $f(x) = a$ selainnya. Fungsi $f$ terhitung dan $S$ adalah daerah hasilnya.",
+        "formula": "S \\text{ terhitung} \\;\\Rightarrow\\; S \\text{ tercacah terhitung}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Analogi",
+        "question": "Dalam cerita Stasiun Kutoarjo, apa padanan setiap unsur definisi?",
+        "answer": "Himpunan $S$ adalah daftar nomor sandi kereta yang singgah di Kutoarjo. Ketukan jam peron ke-$x$ adalah masukan $x$. Nomor yang diserukan Si Woro pada ketukan itu adalah $f(x)$. Aturan \"tak boleh diam\" adalah totalitas $f$. Semua nomor yang pernah diserukan adalah $\\operatorname{ran}(f)$. Daftar singgah tercacah terhitung bila ada robot berprogram yang seruannya tepat daftar itu."
+      },
+      {
+        "id": "faq-8",
+        "category": "Analogi",
+        "question": "Dalam cerita, apa padanan anggota cadangan a?",
+        "answer": "Kereta Sawunggalih, yang pasti singgah di Kutoarjo. Bila buku sandi menjawab \"tidak singgah\" untuk nomor ketukan $x$, Si Woro tidak boleh diam dan tidak boleh menyebut $x$, jadi ia menyerukan Sawunggalih. Karena Sawunggalih anggota daftar, seruan itu tak pernah salah. Itulah sebabnya Sawunggalih terdengar sangat sering."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $S = \\{ f(0), f(1), f(2), \\dots \\}$?",
+        "answer": "Sebagai \"S adalah himpunan yang anggotanya f dari nol, f dari satu, f dari dua, dan seterusnya\". Tanda kurung kurawal menyatakan himpunan, jadi urutan penulisan dan pengulangan tidak berarti: bila $f(0) = f(2) = 7$, bilangan $7$ cukup dihitung sekali sebagai anggota. Penulisan ini sama dengan $\\operatorname{ran}(f)$.",
+        "formula": "\\{ f(0), f(1), f(2), \\dots \\} = \\{ f(x) : x \\in \\mathbb{N} \\} = \\operatorname{ran}(f)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\chi_S$ dalam bukti?",
+        "answer": "Fungsi karakteristik $S$: $\\chi_S(x) = 1$ bila $x \\in S$ dan $\\chi_S(x) = 0$ bila $x \\notin S$. Di naskah Open Logic ditulis dengan makro $\\mathrm{Char}$, dan di almanak ini dengan $\\chi_S$. Himpunan $S$ terhitung bila $\\chi_S$ terhitung; itulah anggapan awal bukti.",
+        "formula": "\\chi_S(x) = \\begin{cases} 1 & x \\in S \\\\ 0 & x \\notin S \\end{cases}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis pencacah dari bukti sebagai satu rumus?",
+        "answer": "Pengayaan: $f(x) = \\chi_S(x) \\cdot x + (1 \\mathbin{\\dot{-}} \\chi_S(x)) \\cdot a$, dengan $\\mathbin{\\dot{-}}$ pengurangan terpotong. Bila $\\chi_S(x) = 1$ hasilnya $x + 0 = x$, bila $\\chi_S(x) = 0$ hasilnya $0 + a = a$. Rumus ini memperlihatkan $f$ sebagai komposisi fungsi-fungsi terhitung, jadi $f$ terhitung.",
+        "formula": "f(x) = \\chi_S(x) \\cdot x + \\big(1 \\mathbin{\\dot{-}} \\chi_S(x)\\big) \\cdot a"
+      },
+      {
+        "id": "faq-12",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\downarrow$ dan $\\uparrow$ yang muncul di halaman ini?",
+        "answer": "$f(x)\\downarrow$ berarti $f$ terdefinisi di $x$ (komputasinya berhenti dengan sebuah nilai), dan $f(x)\\uparrow$ berarti tidak terdefinisi. Untuk pencacah dalam definisi bagian ini selalu berlaku $f(x)\\downarrow$, karena pencacahnya total. Notasi $\\varphi_e(x)\\downarrow$ akan dipakai di bagian berikutnya untuk mendefinisikan $W_e = \\{ x : \\varphi_e(x)\\downarrow \\}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah pencacah harus menyebut anggota dari kecil ke besar?",
+        "answer": "Tidak. Naskah menegaskan bahwa $f$ tidak harus fungsi naik. Boleh $f(0) = 12$, $f(1) = 7$, $f(2) = 3$. Bahkan, sebagai pengayaan, bila sebuah himpunan punya pencacah terhitung yang naik tegas, himpunan itu terhitung; jadi menuntut urutan naik akan mengubah gagasan yang didefinisikan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apakah pencacah boleh menyebut anggota yang sama berkali-kali?",
+        "answer": "Boleh. Naskah menegaskan bahwa $f$ bahkan tidak harus injektif. Contohnya fungsi konstan $f(x) = 0$, yang menyebut $0$ tanpa henti dan mencacah $\\{ 0 \\}$. Pengulangan tidak menambah atau mengurangi daerah hasil.",
+        "formula": "f(x) = 0 \\;\\Rightarrow\\; \\operatorname{ran}(f) = \\{ 0 \\}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Mengapa himpunan kosong tidak cukup dicakup oleh \"daerah hasil fungsi terhitung\"?",
+        "answer": "Karena fungsi terhitung itu total, sehingga $f(0)$ terdefinisi dan $f(0) \\in \\operatorname{ran}(f)$. Daerah hasil fungsi total tak pernah kosong. Maka definisi menambah klausa \"kosong atau\" supaya $\\emptyset$ ikut tercacah terhitung. Penjelasan ini pengayaan; naskah cukup menuliskan klausa itu."
+      },
+      {
+        "id": "faq-16",
+        "category": "Jebakan Umum",
+        "question": "Dalam bukti, bolehkah anggota cadangan a dipilih di luar S?",
+        "answer": "Tidak. Bila $b \\notin S$ dipakai sebagai cadangan dan ada bilangan yang bukan anggota $S$, maka $b$ muncul sebagai nilai di bilangan itu dan menyusup ke daerah hasil: $\\operatorname{ran}(f) = S \\cup \\{ b \\} \\neq S$. Cadangan harus anggota $S$. Anggota mana saja boleh."
+      },
+      {
+        "id": "faq-17",
+        "category": "Jebakan Umum",
+        "question": "Bila S tercacah terhitung, apakah S pasti terhitung?",
+        "answer": "Tidak secara umum. Dari pencacah $f$ kita bisa menunggu $y$ muncul di $f(0), f(1), f(2), \\dots$, dan penantian itu berakhir bila $y \\in S$, tetapi tidak pernah berakhir bila $y \\notin S$. Bagian-bagian berikutnya di bab ini membuktikan bahwa memang ada himpunan tercacah terhitung yang tidak terhitung. Proposisi bagian ini hanya berjalan satu arah."
+      },
+      {
+        "id": "faq-18",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti ini menuntut kita memutuskan secara mekanis apakah S kosong, atau menemukan a secara mekanis?",
+        "answer": "Tidak. Pembagian kasus \"$S$ kosong atau tidak\" dilakukan dalam penalaran kita, bukan oleh mesin. Pada kasus tak kosong, cukup bahwa ada anggota $a$; sekali dipilih, $a$ menjadi konstanta dalam definisi $f$, dan fungsi konstan terhitung. Definisi hanya menuntut adanya fungsi terhitung, bukan prosedur untuk menemukannya."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah setiap himpunan berhingga tercacah terhitung?",
+        "answer": "Ya. Himpunan kosong tercacah terhitung menurut definisi. Untuk $S = \\{ s_0, s_1, \\dots, s_{k-1} \\}$ dengan $k \\geq 1$, definisikan $f(x) = s_x$ bila $x < k$ dan $f(x) = s_{k-1}$ bila $x \\geq k$. Fungsi ini terhitung, karena hanya berhingga banyak kasus, dan daerah hasilnya $S$. Alternatif: himpunan berhingga terhitung, lalu gunakan proposisi bagian ini. Jawaban ini pengayaan.",
+        "formula": "\\{3, 5, 7\\}: \\quad f(0) = 3,\\; f(1) = 5,\\; f(x) = 7 \\text{ untuk } x \\geq 2"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana hubungannya dengan himpunan terbilang di bab ukuran himpunan?",
+        "answer": "Pengayaan. Di bab ukuran himpunan, sebuah himpunan terbilang bila kosong atau punya enumerasi, yaitu fungsi surjektif dari bilangan asli ke himpunan itu. Himpunan tercacah terhitung adalah versi efektifnya: enumerasinya harus terhitung. Setiap himpunan bagian $\\mathbb{N}$ terbilang, tetapi karena fungsi terhitung hanya terbilang banyaknya, himpunan tercacah terhitung juga hanya terbilang banyaknya, sedangkan $\\wp(\\mathbb{N})$ tak terbilang. Jadi kebanyakan himpunan bilangan tidak tercacah terhitung."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah setiap himpunan tercacah terhitung yang tak hingga punya pencacah tanpa pengulangan?",
+        "answer": "Ya, sebagai pengayaan. Bila $f$ pencacah terhitung untuk $S$ yang tak hingga, definisikan $g(0) = f(0)$ dan $g(n+1) = f(m)$ dengan $m$ terkecil sehingga $f(m) \\notin \\{ g(0), \\dots, g(n) \\}$. Karena $S$ tak hingga, $m$ seperti itu selalu ada, jadi $g$ total dan terhitung, injektif, dan $\\operatorname{ran}(g) = S$. Untuk himpunan berhingga yang tak kosong, pencacah total pasti mengulang."
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Mengapa pencacah yang naik tegas membuat himpunannya terhitung?",
+        "answer": "Pengayaan. Bila $f(0) < f(1) < \\cdots$, induksi memberi $f(n) \\geq n$. Untuk menguji $y$, hitung $f(0), \\dots, f(y)$: bila $y$ di antaranya, $y \\in S$; bila tidak, $y \\notin S$, karena untuk $x > y$ berlaku $f(x) > f(y) \\geq y$. Pencarian ini selalu berhenti, jadi $\\chi_S$ terhitung.",
+        "formula": "y \\in \\operatorname{ran}(f) \\iff y \\in \\{ f(0), \\dots, f(y) \\}"
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas bagian berikutnya?",
+        "answer": "Definisi-definisi setara. Untuk himpunan $S$, empat hal ini setara: $S$ tercacah terhitung; $S$ daerah hasil fungsi terhitung parsial; $S$ kosong atau daerah hasil fungsi rekursif primitif; $S$ domain fungsi terhitung parsial. Bentuk terakhir memberi daftar semua himpunan tercacah terhitung: $W_e = \\{ x : \\varphi_e(x)\\downarrow \\}$. Juga: $S$ tercacah terhitung jika dan hanya jika $S = \\{ x : \\exists y\\, R(x, y) \\}$ untuk suatu relasi terhitung $R$."
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Latihan: terapkan bukti naskah pada kelipatan tiga dengan a = 0. Apa sepuluh nilai pertamanya?",
+        "answer": "Himpunan $S = \\{ 0, 3, 6, 9, \\dots \\}$ terhitung, karena $\\chi_S(x) = 1$ tepat bila sisa bagi $x$ oleh $3$ nol. Dengan $a = 0$: $f(x) = x$ bila $3$ membagi $x$, dan $f(x) = 0$ selainnya. Sepuluh nilai pertama: $f(0), \\dots, f(9) = 0, 0, 0, 3, 0, 0, 6, 0, 0, 9$. Daerah hasilnya tepat kelipatan tiga, dengan $0$ diulang tak hingga kali.",
+        "formula": "0,\\ 0,\\ 0,\\ 3,\\ 0,\\ 0,\\ 6,\\ 0,\\ 0,\\ 9,\\ \\dots"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli bagian Computably Enumerable Sets dari bab Computability Theory di Open Logic: definisi himpunan tercacah terhitung sebagai himpunan yang kosong atau daerah hasil fungsi terhitung, catatan sejarah tentang istilah \"recursively enumerable\", penjelasan naskah bahwa pencacah tak harus naik dan tak harus injektif dengan contoh $f(x) = 0$, dan bukti bahwa setiap himpunan terhitung tercacah terhitung. Sesudah terjemahan ada catatan pelengkap, contoh tambahan, tautan, dan latihan; semua yang di luar naskah ditandai sebagai pengayaan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Himpunan Tercacah Terhitung",
+        "body": "Bagian ini memperkenalkan cara kedua untuk menguasai sebuah himpunan bilangan: bukan memutuskan keanggotaannya, tetapi menyebut anggotanya satu per satu dengan sebuah fungsi terhitung."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi",
+        "body": "Sebuah himpunan disebut tercacah terhitung (computably enumerable) bila ia kosong atau merupakan daerah hasil sebuah fungsi terhitung.",
+        "formula": "S \\text{ tercacah terhitung} \\iff S = \\emptyset \\;\\lor\\; \\exists f \\text{ terhitung}\\; S = \\operatorname{ran}(f)"
+      },
+      {
+        "kind": "explain",
+        "title": "Sejarah (terjemahan naskah)",
+        "body": "Himpunan tercacah terhitung juga disebut tercacah rekursif (recursively enumerable). Itulah istilah aslinya, dan kini keduanya sama-sama lazim dipakai, begitu pula singkatannya, \"c.e.\" dan \"r.e.\"."
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan (terjemahan naskah)",
+        "body": "Pikirkanlah apa arti definisi ini, dan mengapa istilahnya tepat. Gagasannya, bila $S$ daerah hasil fungsi terhitung $f$, maka $S = \\{ f(0), f(1), f(2), \\dots \\}$, sehingga $f$ bisa dipandang sebagai fungsi yang \"mencacah\" anggota-anggota $S$. Perhatikan bahwa menurut definisi, $f$ tidak harus fungsi naik, artinya pencacahan tidak harus dalam urutan naik. Bahkan $f$ tidak harus injektif, artinya pengulangan dalam pencacahan $f(0), f(1), f(2), \\dots$ dari $S$ diperbolehkan. Misalnya, fungsi konstan $f(x) = 0$ mencacah himpunan $\\{ 0 \\}$.",
+        "formula": "S = \\{ f(0), f(1), f(2), \\dots \\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (terjemahan naskah)",
+        "body": "Setiap himpunan terhitung tercacah terhitung. Untuk melihatnya, andaikan $S$ terhitung. Bila $S$ kosong, maka menurut definisi $S$ tercacah terhitung. Bila tidak, ambil sembarang anggota $a$ dari $S$, dan definisikan $f$ dengan $f(x) = x$ bila $\\chi_S(x) = 1$, dan $f(x) = a$ selainnya. Maka $f$ fungsi terhitung, dan $S$ adalah daerah hasil $f$.",
+        "formula": "f(x) = \\begin{cases} x & \\text{bila } \\chi_S(x) = 1 \\\\ a & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arti Kata \"Terhitung\" dalam Definisi",
+        "body": "Pengayaan yang menegaskan kesepakatan dari pengantar bab. Fungsi $f\\colon \\mathbb{N} \\rightharpoonup \\mathbb{N}$ disebut terhitung parsial bila bisa dihitung dalam suatu model komputasi; bila $f$ total, kita cukup menyebutnya terhitung. Jadi pencacah dalam definisi selalu total: untuk setiap langkah $x$, $f(x)\\downarrow$. Bagian berikutnya membuktikan bahwa memakai fungsi terhitung parsial memberi kelas himpunan yang sama, tetapi definisi bagian ini memakai fungsi total."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Daerah Hasil",
+        "body": "Pengayaan. Daerah hasil, atau jangkauan, fungsi $f$ adalah $\\operatorname{ran}(f) = \\{ f(x) : x \\in \\mathbb{N} \\}$. Pernyataan $S = \\operatorname{ran}(f)$ memuat dua janji. Tak ada penyusup: setiap $f(x)$ anggota $S$. Tak ada yang terlewat: setiap $y \\in S$ sama dengan $f(x)$ untuk suatu $x$. Untuk menunjukkan sebuah himpunan tercacah terhitung, cukup tunjukkan satu fungsi terhitung yang memenuhi kedua janji."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Himpunan Kosong Disebut Tersendiri",
+        "body": "Pengayaan. Fungsi terhitung itu total, jadi $f(0)$ terdefinisi dan $f(0) \\in \\operatorname{ran}(f)$. Daerah hasil fungsi terhitung tak pernah kosong. Tanpa klausa \"kosong atau\", himpunan $\\emptyset$ tidak akan tercacah terhitung. Bagian berikutnya menunjukkan jalan lain: $\\emptyset$ adalah daerah hasil fungsi terhitung parsial yang tak terdefinisi di mana pun."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa f dalam Bukti Terhitung",
+        "body": "Pengayaan yang melengkapi kalimat naskah \"$f$ fungsi terhitung\". Karena $\\chi_S$ terhitung dan total, $f$ total: di setiap $x$ ia bernilai $x$ atau $a$. Secara rinci, $f(x) = \\chi_S(x) \\cdot x + (1 \\mathbin{\\dot{-}} \\chi_S(x)) \\cdot a$, komposisi dari $\\chi_S$, perkalian, penjumlahan, pengurangan terpotong, dan konstanta $a$. Semuanya terhitung, jadi $f$ terhitung. Bilangan $a$ cukup ada; kita tidak perlu prosedur untuk menemukannya.",
+        "formula": "f(x) = \\chi_S(x) \\cdot x + \\big(1 \\mathbin{\\dot{-}} \\chi_S(x)\\big) \\cdot a"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Daerah Hasil f Tepat S",
+        "body": "Pengayaan yang melengkapi kalimat naskah \"$S$ adalah daerah hasil $f$\". Untuk $\\operatorname{ran}(f) \\subseteq S$: bila $\\chi_S(x) = 1$, $f(x) = x \\in S$; bila tidak, $f(x) = a \\in S$. Untuk $S \\subseteq \\operatorname{ran}(f)$: bila $y \\in S$, $\\chi_S(y) = 1$, jadi $f(y) = y$. Perhatikan bahwa pilihan $a \\in S$ dipakai pada inklusi pertama; cadangan di luar $S$ akan menyusup ke daerah hasil."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Pencacah Sederhana",
+        "body": "Pengayaan. $f(x) = 2x$ mencacah bilangan genap; $f(x) = x^2$ mencacah bilangan kuadrat; $f(x) = x \\bmod 3$ mencacah $\\{ 0, 1, 2 \\}$ dengan pengulangan; $f(x) = \\lfloor x/2 \\rfloor$ mencacah $\\mathbb{N}$ dengan setiap bilangan disebut dua kali. Satu himpunan bisa punya banyak pencacah: $2x$ dan $2\\lfloor x/2 \\rfloor$ sama-sama mencacah bilangan genap."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Bukti Naskah pada Bilangan Prima",
+        "body": "Pengayaan. Himpunan bilangan prima terhitung. Dengan cadangan $a = 2$, pencacah dari bukti naskah adalah $f(x) = x$ bila $x$ prima dan $f(x) = 2$ selainnya. Nilai-nilai pertamanya: $2, 2, 2, 3, 2, 5, 2, 7, 2, 2, 2, 11, \\dots$. Setiap prima $p$ muncul di posisi $p$, dan daerah hasilnya tepat himpunan bilangan prima.",
+        "formula": "f(0), \\dots, f(11) = 2, 2, 2, 3, 2, 5, 2, 7, 2, 2, 2, 11"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Himpunan Berhingga",
+        "body": "Pengayaan. Setiap himpunan berhingga tercacah terhitung. Untuk $S = \\{ 3, 5, 7 \\}$, ambil $f(0) = 3$, $f(1) = 5$, dan $f(x) = 7$ untuk $x \\geq 2$. Fungsi ini terhitung dan $\\operatorname{ran}(f) = S$. Pencacah total untuk himpunan berhingga yang tak kosong pasti mengulang sebagian anggotanya, dan itu diizinkan definisi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Membuang Pengulangan",
+        "body": "Bila $S$ tak hingga dan $f$ pencacah terhitung untuk $S$, definisikan $g(0) = f(0)$ dan $g(n+1) = f(m)$ dengan $m$ terkecil sehingga $f(m) \\notin \\{ g(0), \\dots, g(n) \\}$. Karena $S$ tak hingga, $m$ selalu ada, jadi $g$ total dan terhitung. Fungsi $g$ injektif dan $\\operatorname{ran}(g) = S$, sebab setiap $f(m)$ muncul sebagai nilai $g$ paling lambat pada langkah ke-$m$. Untuk himpunan berhingga tak kosong, pencarian ini macet sesudah semua anggota disebut; pengulangan dalam definisi naskah menghindari masalah itu.",
+        "formula": "g(n + 1) = f\\big(\\mu m\\, [f(m) \\notin \\{ g(0), \\dots, g(n) \\}]\\big)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jebakan: Arah Sebaliknya",
+        "body": "Pengayaan. Proposisi bagian ini berjalan satu arah. Dengan pencacah $f$ saja, untuk menguji $y$ kita hanya bisa menunggu $y$ muncul di $f(0), f(1), f(2), \\dots$. Bila $y \\in S$, penantian berakhir; bila $y \\notin S$, penantian tak berakhir, dan tak ada saat ketika kita boleh menjawab \"tidak\". Bagian definisi-definisi setara menyebut sifat ini semi-terputuskan, dan bagian-bagian sesudahnya membuktikan bahwa ada himpunan tercacah terhitung yang tidak terhitung."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Menunggu Seruan sebagai Fungsi Parsial",
+        "body": "Pengayaan. Dari pencacah terhitung $f$ untuk $S$, definisikan $g(y) \\simeq \\mu x\\, (f(x) = y)$. Fungsi ini terhitung parsial, dan $g(y)\\downarrow$ jika dan hanya jika $y \\in S$. Jadi $S$ adalah domain fungsi terhitung parsial $g$. Naskah memakai fungsi yang persis sama di bagian berikutnya, dalam bukti bahwa daerah hasil fungsi terhitung adalah domain fungsi terhitung parsial.",
+        "formula": "g(y) \\simeq \\mu x\\, (f(x) = y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Pencacah yang Naik",
+        "body": "Bila $f$ terhitung dan naik tegas, maka $\\operatorname{ran}(f)$ terhitung. Induksi memberi $f(n) \\geq n$, sehingga $y \\in \\operatorname{ran}(f)$ jika dan hanya jika $y$ salah satu dari $f(0), \\dots, f(y)$, sebuah pencarian berbatas. Inilah sebabnya kebebasan urutan dalam definisi hakiki: tanpanya, \"tercacah terhitung\" untuk himpunan tak hingga akan berimpit dengan \"terhitung\"."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Himpunan Terbilang",
+        "body": "Di bab ukuran himpunan, himpunan terbilang adalah himpunan yang kosong atau punya enumerasi, yaitu fungsi surjektif dari bilangan asli ke himpunan itu. Definisi bagian ini bentuknya sama, ditambah tuntutan bahwa enumerasinya terhitung. Karena fungsi terhitung terbilang banyaknya, himpunan tercacah terhitung juga terbilang banyaknya, sedangkan $\\wp(\\mathbb{N})$ tak terbilang. Maka kebanyakan himpunan bagian $\\mathbb{N}$ tidak tercacah terhitung. Argumen ini tidak menunjuk contoh konkret."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Definisi-Definisi Setara",
+        "body": "Bagian berikutnya membuktikan bahwa untuk himpunan $S$ empat hal ini setara: $S$ tercacah terhitung; $S$ daerah hasil fungsi terhitung parsial; $S$ kosong atau daerah hasil fungsi rekursif primitif; $S$ domain fungsi terhitung parsial. Bentuk terakhir memberi daftar $W_e = \\{ x : \\varphi_e(x)\\downarrow \\}$ yang memuat setiap himpunan tercacah terhitung. Buktinya memakai teorema bentuk normal Kleene, $\\varphi_e(x) \\simeq U(\\mu s\\, T(e, x, s))$.",
+        "formula": "W_e = \\{ x : \\varphi_e(x)\\downarrow \\}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Menyusun Pencacah",
+        "body": "Tuliskan fungsi terhitung yang daerah hasilnya (a) $\\{ 4 \\}$, (b) $\\{ 1, 4 \\}$, (c) kelipatan tiga tanpa pengulangan, (d) kelipatan tiga dengan setiap anggota disebut tiga kali."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Menjalankan Bukti",
+        "body": "Terapkan bukti naskah pada himpunan kelipatan tiga dengan cadangan $a = 0$, lalu dengan $a = 6$. Tuliskan sepuluh nilai pertama masing-masing pencacah dan periksa bahwa daerah hasilnya sama."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Cadangan yang Salah",
+        "body": "Misalkan $S$ himpunan bilangan genap dan cadangan dipilih $b = 1$. Tuliskan $f(0), \\dots, f(5)$ dan tentukan $\\operatorname{ran}(f)$. Di bagian mana bukti naskah gagal?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Pencacah yang Naik",
+        "body": "Buktikan: bila $f$ terhitung dan $f(0) < f(1) < f(2) < \\cdots$, maka $\\operatorname{ran}(f)$ terhitung. Mengapa argumen ini gagal bila $f$ hanya naik tak tegas, $f(0) \\leq f(1) \\leq \\cdots$? (Petunjuk: pikirkan himpunan berhingga.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 5: Dua Pencacah, Satu Himpunan Baru",
+        "body": "Misalkan $f$ dan $g$ fungsi terhitung. Tunjukkan bahwa $\\operatorname{ran}(f) \\cup \\operatorname{ran}(g)$ tercacah terhitung dengan menuliskan satu pencacah yang bergantian: pada langkah genap $2x$ sebut $f(x)$, pada langkah ganjil $2x + 1$ sebut $g(x)$. (Bagian tentang ketertutupan nanti membuktikan hal ini untuk semua himpunan tercacah terhitung, termasuk yang kosong.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan Tambahan",
+        "body": "Latihan 1: (a) $f(x) = 4$; (b) $f(x) = 1$ bila $x$ genap, $f(x) = 4$ bila $x$ ganjil; (c) $f(x) = 3x$; (d) $f(x) = 3\\lfloor x/3 \\rfloor$, yang memberi $0, 0, 0, 3, 3, 3, 6, \\dots$.\nLatihan 2: dengan $a = 0$: $0, 0, 0, 3, 0, 0, 6, 0, 0, 9$; dengan $a = 6$: $0, 6, 6, 3, 6, 6, 6, 6, 6, 9$. Keduanya mencacah kelipatan tiga.\nLatihan 3: $f(0), \\dots, f(5) = 0, 1, 2, 1, 4, 1$, dan $\\operatorname{ran}(f) = \\{ 1 \\} \\cup \\{ 0, 2, 4, \\dots \\}$. Inklusi $\\operatorname{ran}(f) \\subseteq S$ gagal karena $f(1) = 1 \\notin S$; bukti memakai $a \\in S$ tepat di situ.\nLatihan 4: lihat catatan pengayaan tentang pencacah yang naik. Untuk pencacah naik tak tegas, nilainya bisa berhenti bertambah (misalnya $f(x) = \\min(x, 5)$), sehingga $f(n) \\geq n$ tidak berlaku dan batas pencarian $f(0), \\dots, f(y)$ tidak lagi sah. Kesimpulannya tetap benar dengan argumen lain: bila daerah hasilnya berhingga, ia terhitung; bila tak hingga, untuk menguji $y$ hitung $f(0), f(1), \\dots$ sampai muncul nilai yang lebih besar dari $y$, yang pasti terjadi, lalu periksa apakah $y$ sudah muncul. Argumen ini membagi kasus tanpa memberi cara mekanis untuk mengetahui kasus mana yang berlaku, dan itu sah karena yang dituntut hanya adanya penentu yang terhitung.\nLatihan 5: definisikan $h(2x) = f(x)$ dan $h(2x + 1) = g(x)$, yaitu $h(n) = f(\\lfloor n/2 \\rfloor)$ bila $n$ genap dan $g(\\lfloor n/2 \\rfloor)$ bila $n$ ganjil. Fungsi $h$ terhitung, dan setiap nilainya nilai $f$ atau nilai $g$, sedangkan setiap $f(x)$ muncul di langkah $2x$ dan setiap $g(x)$ di langkah $2x + 1$. Jadi $\\operatorname{ran}(h) = \\operatorname{ran}(f) \\cup \\operatorname{ran}(g)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Stasiun Kutoarjo",
+        "body": "Di cerita halaman ini, $S$ adalah himpunan nomor sandi kereta yang singgah di Stasiun Kutoarjo. Si Woro, robot penyeru dari Bengkel Rekursif, menyerukan $f(x)$ pada ketukan ke-$x$ jam peron dan tak pernah diam (totalitas). Urutannya acak dan kereta Sawunggalih diulang-ulang (tak harus naik, tak harus injektif). Purwarupa Si Woro Cilik hanya menyerukan sandi $0$ (fungsi konstan, mencacah $\\{ 0 \\}$). Di halte tua yang tak disinggahi kereta, Si Woro tak bisa dipakai (himpunan kosong). Buku sandi salinan Gapeka adalah $\\chi_S$; programnya, \"singgah: serukan nomor ketukan; tidak: serukan Sawunggalih\", adalah pencacah dari bukti naskah dengan cadangan $a$ = Sawunggalih."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Computably Enumerable Sets}\n\n\\begin{defn}\nA set is \\emph{computably enumerable} if it is empty or the range of a\ncomputable function.\n\\end{defn}\n\n\\begin{history}\nComputably enumerable sets are also called \\emph{recursively\n  enumerable} instead. This is the original terminology, and today\nboth are commonly used, as well as the abbreviations ``c.e.'' and\n``r.e.''\n\\end{history}\n\n\\begin{explain}\nYou should think about what the definition means, and why the\nterminology is appropriate. The idea is that if $S$ is the range of\nthe computable function~$f$, then\n\\[\nS = \\{ f(0), f(1), f(2), \\dots \\},\n\\]\nand so $f$ can be seen as ``enumerating'' the elements of~$S$. Note\nthat according to the definition, $f$~need not be an increasing\nfunction, i.e., the enumeration need not be in increasing order. In\nfact, $f$ need not even be injective, i.e., repetitions in the\nenumeration $f(0)$, $f(1)$, $f(2)$, \\dots{} of~$S$ are allowed. For\ninstance, the constant function $f(x) = 0$ enumerates the set $\\{ 0\n\\}$.\n\\end{explain}\n\nAny computable set is computably enumerable. To see this, suppose\n$S$~is computable. If $S$ is empty, then by definition it is\ncomputably enumerable. Otherwise, let $a$ be any element of\n$S$. Define $f$ by\n\\[\nf(x) =\n\\begin{cases}\nx & \\text{if $\\Char{S}(x) = 1$} \\\\\na & \\text{otherwise.}\n\\end{cases}\n\\]\nThen $f$ is a computable function, and $S$ is the range of~$f$.",
+    "sourceExcerpts": [
+      {
+        "heading": "Computably Enumerable Sets",
+        "text": "A set is computably enumerable if it is empty or the range of a computable function.",
+        "formula": "S = \\emptyset \\;\\lor\\; S = \\operatorname{ran}(f)"
+      },
+      {
+        "heading": "Recursively Enumerable",
+        "text": "Computably enumerable sets are also called recursively enumerable; this is the original terminology, and today both are commonly used, as are the abbreviations c.e. and r.e."
+      },
+      {
+        "heading": "Enumerating the Elements of S",
+        "text": "If S is the range of the computable function f, then S = {f(0), f(1), f(2), …}; f need not be increasing, nor even injective, and the constant function f(x) = 0 enumerates {0}.",
+        "formula": "S = \\{ f(0), f(1), f(2), \\dots \\}"
+      },
+      {
+        "heading": "Any Computable Set Is C.E.",
+        "text": "If S is computable and non-empty, pick a ∈ S and let f(x) = x if the characteristic function of S gives 1 at x, and a otherwise; f is computable and S is its range.",
+        "formula": "f(x) = \\begin{cases} x & \\chi_S(x) = 1 \\\\ a & \\text{otherwise} \\end{cases}"
+      }
+    ]
+  }
+}

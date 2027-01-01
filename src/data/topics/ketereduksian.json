@@ -1,0 +1,1653 @@
+{
+  "sectionId": "cmp-thy-red",
+  "slug": "ketereduksian",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Pertanyaan yang Pindah Bahasa",
+  "originalTitle": "Reducibility",
+  "texPath": "content/computability/computability-theory/reducibility.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/reducibility.tex",
+  "concepts": [
+    {
+      "id": "red-known",
+      "kind": "Penjelasan",
+      "label": "Yang Sudah Kita Pegang",
+      "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\} \\text{ tercacah terhitung, tetapi tidak terhitung}",
+      "summary": "Bagian-bagian sebelumnya memberi kita setidaknya satu himpunan yang tercacah terhitung tetapi tidak terhitung, yaitu himpunan berhenti $K_0$. Wajar menduga ada himpunan lain yang bersifat sama. Pertanyaannya: haruskah setiap kali kita membuktikannya dari awal, dengan argumen diagonal baru?",
+      "connectionNote": "Di Bengkel Rekursif cabang Curup, Yuni menyimpan surat dari cabang-cabang lain yang membuktikan bahwa kotak penilik berhenti mustahil dirakit. Ia tidak ingin menulis bukti sepanjang itu lagi untuk setiap kotak baru yang dipesan orang."
+    },
+    {
+      "id": "red-method",
+      "kind": "Penjelasan",
+      "label": "Metode Ketereduksian",
+      "summary": "Naskah menyebut ketereduksian sebagai metode yang ampuh untuk menunjukkan bahwa himpunan-himpunan lain punya sifat yang sama, tanpa harus terus-menerus kembali ke prinsip pertama. Alih-alih membangun argumen diagonal baru, kita memindahkan hasil yang sudah terbukti dari satu himpunan ke himpunan lain.",
+      "connectionNote": "Nek Jariah, guru pensiunan yang membaca aksara Ka-Ga-Nga, sudah empat puluh tahun tidak menghafal semua nama dusun. Ia hanya mengalihaksarakan bilah bambu ke huruf Latin, lalu menyerahkan pertanyaannya kepada daftar di kantor desa."
+    },
+    {
+      "id": "red-idea",
+      "kind": "Penjelasan",
+      "label": "Gagasan Reduksi",
+      "formula": "\\text{jawaban tentang } B \\;\\Longrightarrow\\; \\text{jawaban tentang } A",
+      "summary": "Secara umum, reduksi himpunan $A$ ke himpunan $B$ adalah cara mengubah jawaban atas pertanyaan \"apakah anggota ini ada di $B$?\" menjadi jawaban atas pertanyaan \"apakah anggota ini ada di $A$?\". Pertanyaan tentang $A$ diterjemahkan menjadi pertanyaan tentang $B$, lalu jawaban untuk $B$ dipakai sebagai jawaban untuk $A$.",
+      "connectionNote": "Tamu sanggar bertanya, \"Apakah tulisan di bilah ini nama sebuah dusun?\" Nek Jariah mengalihaksarakannya, lalu bertanya kepada daftar desa: \"Apakah tulisan Latin ini ada di daftarmu?\" Jawaban daftar menjadi jawaban untuk tamu."
+    },
+    {
+      "id": "red-many-notions",
+      "kind": "Penjelasan",
+      "label": "Banyak Gagasan Reduksi",
+      "formula": "\\le_m \\quad (\\text{banyak-satu}), \\quad \\text{reduksi lain dengan sifat berbeda}",
+      "summary": "Naskah memusatkan perhatian pada ketereduksian banyak-satu (many-one reducibility), tetapi ada banyak gagasan ketereduksian lain dengan sifat yang beragam. Gagasan ketereduksian juga menjadi pusat kajian kompleksitas komputasi, tempat efisiensi ikut diperhitungkan. Misalnya, sebuah himpunan disebut NP-lengkap bila ia ada di NP dan setiap soal NP bisa direduksi kepadanya, dengan reduksi yang mirip dengan yang dibahas di sini, ditambah syarat bahwa reduksinya bisa dihitung dalam waktu polinomial.",
+      "connectionNote": "Pak Edwar, pemilik armada truk sayur, bertanya apakah Si Alih bisa bekerja cepat. Yuni menjawab: di bagian ini cukup bahwa Si Alih selalu selesai; soal secepat apa adalah urusan ilmu kompleksitas."
+    },
+    {
+      "id": "red-K",
+      "kind": "Definisi",
+      "label": "Himpunan Berhenti-Diri K",
+      "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\} = \\{x \\mid x \\in W_x\\}",
+      "summary": "Naskah mendefinisikan himpunan $K$ berisi semua $x$ sehingga $\\varphi_x(x)$ terdefinisi: program bersandi $x$, dijalankan pada nomornya sendiri, berhenti. Karena $W_x$ adalah daerah asal $\\varphi_x$, kita bisa menulis juga $K = \\{x \\mid x \\in W_x\\}$.",
+      "connectionNote": "Pertanyaan Kotak Diri di bengkel Yuni: \"Bilah sandi nomor $x$, bila diberi $x$ butir kopi, apakah kelak membunyikan lonceng?\" Satu nomor saja di kartu tanyanya."
+    },
+    {
+      "id": "red-K-not",
+      "kind": "Penjelasan",
+      "label": "K Tidak Terhitung",
+      "formula": "K \\text{ tidak terhitung}",
+      "summary": "Menurut naskah, bukti ketakterputusan masalah penghentian paling langsung menunjukkan bahwa $K$ tidak terhitung: fungsi pembalik di diagonal bertanya tentang program $x$ pada masukan $x$, dan itulah pertanyaan keanggotaan di $K$. Jadi kita sudah memegang satu himpunan tak terhitung yang bentuknya sederhana.",
+      "connectionNote": "Di dinding gudang, Yuni menempel salinan surat dari cabang lain: Kotak Diri mustahil, sebab bilah pembangkang yang ditanyakan pada nomornya sendiri akan berbuat kebalikan dari jawaban kotak."
+    },
+    {
+      "id": "red-K0",
+      "kind": "Definisi",
+      "label": "Himpunan Berhenti K₀",
+      "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\} = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}",
+      "summary": "Ingat kembali bahwa $K_0$ adalah himpunan sandi pasangan $\\langle e, x\\rangle$ sehingga $\\varphi_e(x)$ terdefinisi, yaitu program $e$ berhenti pada masukan $x$. Setara dengan itu, $K_0 = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}$. Kartu tanya untuk $K_0$ memuat dua nomor, bukan satu.",
+      "connectionNote": "Kotak Pasangan yang dipesan Pak Edwar: masukkan bilah sandi nomor $e$ dan $x$ butir kopi sembarang, lalu kotak itu menjawab apakah lonceng kelak berbunyi."
+    },
+    {
+      "id": "red-K-to-K0",
+      "kind": "Contoh",
+      "label": "Dari K ke K₀ lewat ⟨x, x⟩",
+      "formula": "x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0",
+      "summary": "Bukti ketakterhitungan $K$ mudah diperluas ke $K_0$: andaikan $K_0$ terhitung; maka kita bisa memutuskan apakah $x \\in K$ cukup dengan bertanya apakah pasangan $\\langle x, x\\rangle$ ada di $K_0$. Fungsi $f$ yang membawa $x$ ke $\\langle x, x\\rangle$ adalah contoh reduksi $K$ ke $K_0$.",
+      "connectionNote": "Si Alih, robot penyalin rakitan Yuni, membaca kartu Kotak Diri bernomor $x$ lalu mencetak kartu Kotak Pasangan dengan nomor $x$ di kedua lubangnya. Ia tidak menjalankan bilah apa pun; ia hanya menyalin."
+    },
+    {
+      "id": "red-defn",
+      "kind": "Definisi",
+      "label": "Reduksi Banyak-Satu",
+      "formula": "x \\in A \\iff f(x) \\in B \\quad \\text{untuk setiap } x \\in \\mathbb{N}",
+      "summary": "Misalkan $A$ dan $B$ himpunan bilangan asli. Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ jika dan hanya jika, untuk setiap bilangan asli $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$.",
+      "connectionNote": "Aturan Nek Jariah untuk setiap juru alih: kerjakan setiap bilah sampai selesai, dan jangan sampai jawabannya berubah. Bila bilahnya nama dusun, hasil alihnya harus ada di daftar; bila bukan, hasil alihnya harus tidak ada."
+    },
+    {
+      "id": "red-leq",
+      "kind": "Definisi",
+      "label": "Tereduksi Banyak-Satu: A ≤ₘ B",
+      "formula": "A \\le_m B \\iff \\text{ada reduksi banyak-satu dari } A \\text{ ke } B",
+      "summary": "Bila reduksi $f$ seperti itu ada, kita katakan $A$ tereduksi banyak-satu ke $B$ dan menulis $A \\le_m B$. Indeks $m$ berasal dari \"many-one\". Yang dituntut hanyalah keberadaan satu fungsi terhitung yang menerjemahkan pertanyaan dengan jujur.",
+      "connectionNote": "Begitu Si Alih selesai dirakit, Yuni menulis dengan kapur di papan gudang: \"Kotak Diri $\\le_m$ Kotak Pasangan.\""
+    },
+    {
+      "id": "red-equiv",
+      "kind": "Definisi",
+      "label": "Setara Banyak-Satu: A ≡ₘ B",
+      "formula": "A \\equiv_m B \\iff A \\le_m B \\text{ dan } B \\le_m A",
+      "summary": "Bila $A$ tereduksi banyak-satu ke $B$ dan sebaliknya $B$ tereduksi banyak-satu ke $A$, maka $A$ dan $B$ disebut setara banyak-satu, ditulis $A \\equiv_m B$. Dua himpunan yang setara bisa saling menerjemahkan pertanyaannya.",
+      "connectionNote": "Ojan bertanya apakah Si Alih bisa dibalik: dari kartu dua nomor ke kartu satu nomor. Yuni menjawab bisa, tetapi butuh Mesin Salin dan akan dibahas belakangan."
+    },
+    {
+      "id": "red-iff",
+      "kind": "Penjelasan",
+      "label": "Dua Arah Sekaligus",
+      "formula": "x \\in A \\Rightarrow f(x) \\in B \\quad\\text{dan}\\quad x \\notin A \\Rightarrow f(x) \\notin B",
+      "summary": "Syarat \"jika dan hanya jika\" menuntut dua hal. Anggota $A$ harus dikirim ke anggota $B$, dan bukan anggota $A$ harus dikirim ke bukan anggota $B$. Fungsi yang hanya memenuhi arah pertama tidak cukup, karena jawaban \"tidak\" dari $B$ tak bisa dipercaya untuk $A$.",
+      "connectionNote": "Nek Jariah pernah menegur seorang murid yang mengalihkan semua bilah menjadi nama dusun terdekat. \"Semua yang dusun jadi dusun, betul. Tapi yang bukan dusun juga jadi dusun. Itu bukan mengalih, itu mengarang.\""
+    },
+    {
+      "id": "red-total",
+      "kind": "Penjelasan",
+      "label": "Reduksi Harus Terhitung dan Total",
+      "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ terhitung (total)}",
+      "summary": "Reduksi adalah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, jadi ia terdefinisi di setiap bilangan dan dihitung oleh prosedur yang selalu selesai. Penerjemah yang macet pada sebagian pertanyaan tidak memenuhi definisi, dan penerjemah yang \"tahu\" jawabannya dengan cara tak terhitung juga tidak.",
+      "connectionNote": "Yuni memastikan Si Alih tidak pernah memasukkan bilah ke Meja Jalan. Menyalin nomor selalu selesai dalam beberapa ketukan, apa pun nomornya."
+    },
+    {
+      "id": "red-many-one-name",
+      "kind": "Penjelasan",
+      "label": "Mengapa Disebut Banyak-Satu",
+      "formula": "x \\neq y \\text{ tetapi } f(x) = f(y) \\text{ boleh}",
+      "summary": "Definisi tidak melarang dua bilangan berbeda dikirim ke bilangan yang sama. Banyak pertanyaan boleh diterjemahkan menjadi satu pertanyaan yang sama, asalkan jawabannya memang sama. Dari situlah nama \"banyak-satu\". Catatan tambahan: syarat \"jika dan hanya jika\" memaksa $x$ dan $y$ yang dikirim ke tempat yang sama sama-sama di $A$ atau sama-sama di luar $A$.",
+      "connectionNote": "Dua bilah yang ditoreh tangan berbeda, dengan bentuk huruf yang sedikit berlainan, bisa dialihkan menjadi tulisan Latin yang persis sama. Nek Jariah tak keberatan, sebab keduanya memang nama dusun yang sama."
+    },
+    {
+      "id": "red-one-one",
+      "kind": "Definisi",
+      "label": "Reduksi Satu-Satu",
+      "formula": "f \\text{ injektif: } x \\neq y \\Rightarrow f(x) \\neq f(y)",
+      "summary": "Bila fungsi $f$ dalam definisi itu kebetulan injektif, $A$ dikatakan tereduksi satu-satu ke $B$. Naskah mencatat bahwa sebagian besar reduksi yang dibahas sesudah ini memenuhi syarat yang lebih kuat ini, tetapi fakta itu tidak akan dipakai.",
+      "connectionNote": "Ojan memperhatikan bahwa Si Alih tak pernah mencetak kartu yang sama untuk dua kartu berbeda: nomor 7 menjadi pasangan 7 dan 7, nomor 8 menjadi pasangan 8 dan 8. Si Alih penyalin satu-satu."
+    },
+    {
+      "id": "red-strict",
+      "kind": "Penjelasan",
+      "label": "Satu-Satu Memang Lebih Ketat",
+      "formula": "A \\le_m B \\text{ tetapi tidak tereduksi satu-satu ke } B",
+      "summary": "Naskah menambahkan sebuah catatan: benar, walau sama sekali tidak jelas, bahwa ketereduksian satu-satu sungguh merupakan syarat yang lebih kuat. Ada himpunan tak hingga $A$ dan $B$ sehingga $A$ tereduksi banyak-satu ke $B$ tetapi tidak tereduksi satu-satu ke $B$. Naskah tidak membuktikan hal ini.",
+      "connectionNote": "Yuni menulis catatan itu di pojok papan dengan tanda bintang: benar, tetapi buktinya bukan untuk sore ini."
+    },
+    {
+      "id": "red-ex-even",
+      "kind": "Contoh",
+      "label": "Pengayaan: Genap ke Kelipatan Empat",
+      "formula": "x \\text{ genap} \\iff 2x \\text{ kelipatan } 4",
+      "summary": "Contoh tambahan di luar naskah. Misalkan $A$ himpunan bilangan genap dan $B$ himpunan kelipatan empat. Fungsi $f(x) = 2x$ terhitung dan total. Bila $x = 2k$, maka $2x = 4k$; bila $x = 2k + 1$, maka $2x = 4k + 2$, bukan kelipatan empat. Jadi $x \\in A \\iff f(x) \\in B$, dan $A \\le_m B$. Karena $f$ injektif, reduksinya bahkan satu-satu.",
+      "connectionNote": "Yuni mengajari Ojan dengan karung kopi: tanya \"apakah tumpukan ini genap?\" diubah menjadi \"apakah tumpukan dua kali lipatnya bisa dibagi rata ke empat keranjang?\""
+    },
+    {
+      "id": "red-ex-many",
+      "kind": "Contoh",
+      "label": "Pengayaan: Banyak Pertanyaan, Satu Kartu",
+      "formula": "f(x) = \\begin{cases} 0 & x \\text{ genap} \\\\ 1 & x \\text{ ganjil} \\end{cases}, \\qquad \\text{Genap} \\le_m \\{0\\}",
+      "summary": "Contoh tambahan di luar naskah. Fungsi $f$ di atas terhitung, total, dan $x$ genap jika dan hanya jika $f(x) = 0$, yaitu $f(x) \\in \\{0\\}$. Jadi himpunan bilangan genap tereduksi banyak-satu ke $\\{0\\}$. Reduksi ini jelas tidak satu-satu: semua bilangan genap dikirim ke $0$.",
+      "connectionNote": "Seperti truk-truk sayur Pak Edwar: puluhan pertanyaan \"boleh berangkat?\" dari puluhan sopir diterjemahkan menjadi satu dari dua kartu saja, kartu hijau atau kartu merah."
+    },
+    {
+      "id": "red-trivial",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Jebakan Himpunan Kosong dan ℕ",
+      "formula": "A \\le_m \\mathbb{N} \\Rightarrow A = \\mathbb{N}, \\qquad A \\le_m \\emptyset \\Rightarrow A = \\emptyset",
+      "summary": "Catatan tambahan di luar naskah. Bila $B = \\mathbb{N}$, maka $f(x) \\in B$ selalu benar, sehingga syarat $x \\in A \\iff f(x) \\in B$ memaksa $A = \\mathbb{N}$. Bila $B = \\emptyset$, syarat itu memaksa $A = \\emptyset$. Jadi himpunan genap tidak tereduksi ke $\\mathbb{N}$, walaupun $\\mathbb{N}$ jelas terhitung. Reduksi harus bisa menjawab \"ya\" dan \"tidak\".",
+      "connectionNote": "Daftar dusun yang memuat semua tulisan di dunia tidak menolong Nek Jariah: setiap bilah akan dijawab \"ya\", termasuk bilah berisi pantun."
+    },
+    {
+      "id": "red-direction",
+      "kind": "Penjelasan",
+      "label": "Arah Panah dan Arah Jawaban",
+      "formula": "A \\le_m B: \\quad x \\xrightarrow{\\;f\\;} f(x), \\qquad \\chi_B(f(x)) \\text{ menjawab untuk } x",
+      "summary": "Pertanyaan bergerak dari $A$ ke $B$: $f$ membawa $x$ ke $f(x)$. Jawaban bergerak sebaliknya: jawaban $B$ tentang $f(x)$ menjadi jawaban $A$ tentang $x$. Karena itu $A \\le_m B$ dibaca \"$A$ tidak lebih sulit daripada $B$\": siapa pun yang bisa menjawab pertanyaan $B$ bisa menjawab pertanyaan $A$. Bagian berikutnya membuktikan intuisi ini secara resmi.",
+      "connectionNote": "Kartu tanya berjalan dari Kotak Diri ke Kotak Pasangan lewat tangan Si Alih. Lampu jawaban, seandainya ada, berjalan pulang ke arah sebaliknya."
+    },
+    {
+      "id": "red-transfer",
+      "kind": "Penjelasan",
+      "label": "Memindahkan Ketakterhitungan",
+      "formula": "K \\le_m K_0 \\text{ dan } K \\text{ tidak terhitung} \\;\\Longrightarrow\\; K_0 \\text{ tidak terhitung}",
+      "summary": "Inilah kegunaan contoh naskah. Bila $K_0$ terhitung, $K$ juga terhitung, sebab $x \\in K$ cukup diputuskan dengan memeriksa $\\langle x, x\\rangle \\in K_0$. Karena $K$ tidak terhitung, $K_0$ pun tidak terhitung. Ketakterhitungan berpindah searah panah: dari himpunan yang direduksi ke himpunan tujuan reduksi.",
+      "connectionNote": "\"Kalau kotak Bapak ada,\" kata Yuni kepada Pak Edwar, \"pasang Si Alih di depannya, maka Kotak Diri ada. Kotak Diri mustahil. Jadi kotak Bapak pun mustahil.\""
+    },
+    {
+      "id": "red-not-answer",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Penerjemah Bukan Penjawab",
+      "summary": "Reduksi tidak menjawab pertanyaan apa pun. Fungsi $f(x) = \\langle x, x\\rangle$ terhitung walaupun $K$ dan $K_0$ sama-sama tidak terhitung. Yang dituntut dari $f$ hanyalah menerjemahkan dengan jujur dan selalu selesai. Kesulitan menjawab tetap tinggal di himpunan-himpunannya.",
+      "connectionNote": "\"Juru alih tidak perlu tahu jawabannya,\" kata Nek Jariah. \"Ia hanya perlu memindahkan pertanyaan tanpa mengubah jawabannya.\""
+    },
+    {
+      "id": "red-recipe",
+      "kind": "Penjelasan",
+      "label": "Pola Bukti dengan Reduksi",
+      "formula": "A \\text{ tidak terhitung},\\; A \\le_m B \\;\\Longrightarrow\\; B \\text{ tidak terhitung}",
+      "summary": "Untuk menunjukkan bahwa $B$ tidak terhitung: pilih $A$ yang sudah diketahui tidak terhitung, definisikan $f$ yang menerjemahkan pertanyaan tentang $A$ menjadi pertanyaan tentang $B$, tunjukkan bahwa $f$ terhitung dan total, lalu tunjukkan $x \\in A \\iff f(x) \\in B$. Himpunan yang sudah terbukti sulit selalu berada di sebelah kiri $\\le_m$. Pola ini akan berulang di sisa bab.",
+      "connectionNote": "Empat langkah yang Yuni tulis di pojok papan untuk setiap pesanan kotak mustahil berikutnya: cari yang sudah mustahil, rakit juru alih, pastikan selalu selesai, pastikan jawabannya tidak berubah."
+    },
+    {
+      "id": "red-reflexive",
+      "kind": "Contoh",
+      "label": "Pengayaan: Setiap Himpunan Tereduksi ke Dirinya",
+      "formula": "A \\le_m A \\text{ lewat } \\mathrm{id}(x) = x",
+      "summary": "Contoh tambahan di luar naskah. Fungsi identitas terhitung, total, dan memenuhi $x \\in A \\iff \\mathrm{id}(x) \\in A$, jadi $\\le_m$ refleksif. Bersama transitivitas dari bagian berikutnya, $\\le_m$ adalah praurutan dan $\\equiv_m$ adalah relasi ekuivalensi.",
+      "connectionNote": "Bilah yang sejak awal ditulis dengan huruf Latin dibawa langsung ke daftar desa. \"Juru alih yang paling malas,\" kata Nek Jariah, \"tapi jujur.\""
+    },
+    {
+      "id": "red-link-sets",
+      "kind": "Penjelasan",
+      "label": "Tautan: Reduksi di Bab Ukuran Himpunan",
+      "formula": "\\text{meminjam bukti} \\;\\leadsto\\; A \\le_m B",
+      "summary": "Di bab Ukuran Himpunan, reduksi muncul sebagai teknik bukti: ketakterbilangan $\\wp(\\mathbb{Z}^{+})$ dipinjam dari ketakterbilangan $\\mathbb{B}^\\omega$ lewat sebuah fungsi surjektif. Di sini gagasan yang sama dijadikan definisi resmi untuk keterhitungan, dengan syarat yang berbeda: $f$ harus terhitung dan menjaga jawaban keanggotaan.",
+      "connectionNote": "Di catatan kuliah lama Yuni ada coretan kecil di pinggir halaman: pinjam bukti dari soal lain. Dari dulu ia sudah menerjemahkan pertanyaan, hanya belum tahu namanya."
+    },
+    {
+      "id": "red-exercise",
+      "kind": "Latihan",
+      "label": "Latihan Tambahan",
+      "formula": "\\text{Ganjil} \\le_m \\text{Genap}? \\qquad K \\le_m K_0 \\text{ satu-satu?}",
+      "summary": "Latihan di luar naskah. (1) Tunjukkan bahwa $f(x) = x + 1$ mereduksi himpunan bilangan ganjil ke himpunan bilangan genap, dan sebaliknya; jadi keduanya setara banyak-satu. (2) Jelaskan mengapa $x \\mapsto \\langle x, x\\rangle$ injektif, sehingga $K$ tereduksi satu-satu ke $K_0$. (3) Mengapa tak ada reduksi satu-satu dari $\\{0, 1\\}$ ke $\\{0\\}$?",
+      "connectionNote": "Ojan mencoba latihan pertama dengan butir kopi: tambah satu butir, dan tumpukan ganjil menjadi genap."
+    },
+    {
+      "id": "red-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Sifat Ketereduksian",
+      "summary": "Bagian berikutnya membuktikan sifat-sifat $\\le_m$: ia transitif, dan bila $A \\le_m B$ sedangkan $B$ terhitung atau tercacah terhitung, maka $A$ juga demikian. Sesudah itu bab ini memakai reduksi untuk menunjukkan bahwa banyak himpunan lain tidak terhitung, dan untuk menobatkan himpunan tercacah terhitung yang paling sulit.",
+      "connectionNote": "Di akhir cerita, Yuni berjanji merakit Si Alih kedua. Dua juru alih yang dirangkai, katanya, tetap satu juru alih."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 15",
+    "headline": "Satu Pertanyaan, Dua Bahasa, Jawaban yang Sama",
+    "subheadline": "Di Curup, di kaki Bukit Kaba, seorang nenek guru mengalihaksarakan bilah bambu beraksara Ka-Ga-Nga ke huruf Latin tanpa pernah menghafal jawabannya, dan cucunya merakit robot yang hanya menyalin nomor di kartu tanya. Bagian ini memperkenalkan reduksi banyak-satu: fungsi terhitung f dengan x ∈ A jika dan hanya jika f(x) ∈ B, ditulis A ≤ₘ B. Sekarang kamu bisa menerjemahkan pertanyaan \"apakah program x berhenti pada x?\" menjadi \"apakah pasangan ⟨x, x⟩ ada di himpunan berhenti?\", memeriksa bahwa sebuah terjemahan jujur ke dua arah, membedakan reduksi banyak-satu dari satu-satu, dan memindahkan ketakterhitungan K ke K₀ tanpa argumen diagonal baru.",
+    "heroImage": "/images/ketereduksian/hero.webp",
+    "takeaways": [
+      {
+        "title": "Menerjemahkan, bukan menjawab",
+        "detail": "Reduksi himpunan $A$ ke himpunan $B$ mengubah setiap pertanyaan \"apakah $x \\in A$?\" menjadi pertanyaan \"apakah $f(x) \\in B$?\" yang jawabannya sama. Jawaban tentang $B$ lalu menjadi jawaban tentang $A$."
+      },
+      {
+        "title": "Definisi reduksi banyak-satu",
+        "detail": "Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ bila $x \\in A \\iff f(x) \\in B$ untuk setiap $x$. Bila ada, kita tulis $A \\le_m B$. Bila juga $B \\le_m A$, kita tulis $A \\equiv_m B$."
+      },
+      {
+        "title": "Contoh naskah: K ke K₀",
+        "detail": "Dengan $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$, fungsi $f(x) = \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$, sebab $x \\in K \\iff \\langle x, x\\rangle \\in K_0$."
+      },
+      {
+        "title": "Ketakterhitungan ikut pindah",
+        "detail": "Bila $K_0$ terhitung, $K$ bisa diputuskan dengan bertanya tentang $\\langle x, x\\rangle$. Karena $K$ tidak terhitung, $K_0$ pun tidak terhitung. Tak perlu argumen diagonal baru."
+      },
+      {
+        "title": "Banyak-satu dan satu-satu",
+        "detail": "Reduksi banyak-satu boleh mengirim banyak pertanyaan ke satu pertanyaan yang sama. Bila $f$ injektif, reduksinya satu-satu. Satu-satu memang lebih ketat: ada himpunan tak hingga yang tereduksi banyak-satu tetapi tidak satu-satu."
+      },
+      {
+        "title": "Jujur ke dua arah",
+        "detail": "Syarat \"jika dan hanya jika\" menuntut anggota dikirim ke anggota dan bukan anggota ke bukan anggota. Reduksi juga harus terhitung dan total: selalu selesai menerjemahkan, apa pun pertanyaannya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Nenek yang Tidak Menghafal Jawaban",
+      "body": "Di Curup, ibu kota Kabupaten Rejang Lebong di dataran tinggi Bengkulu, pagi biasanya dibuka oleh kabut yang turun dari Bukit Kaba dan deru truk sayur yang pulang dari pasar. Di serambi sebuah rumah di pinggir kota, seorang nenek guru pensiunan menerima tamu yang membawa bilah bambu bertoreh aksara Ka-Ga-Nga, aksara lama yang dulu dipakai orang Rejang menulis di bambu dan tanduk kerbau.\nTamu-tamu itu selalu bertanya hal yang mirip: apakah tulisan di bilah ini nama sebuah dusun? Sang nenek tidak hafal semua nama dusun di Rejang Lebong. Ia melakukan hal lain. Ia mengalihaksarakan bilah itu ke huruf Latin, lalu memeriksa hasilnya di daftar dusun dari kantor desa. Jawaban daftar itu menjadi jawabannya. \"Saya tidak menjawab,\" katanya. \"Saya memindahkan pertanyaan.\"\nTopik ini menjadikan kebiasaan itu sebuah definisi. Sebuah pertanyaan tentang himpunan $A$ diterjemahkan oleh fungsi terhitung $f$ menjadi pertanyaan tentang himpunan $B$, dengan jawaban yang sama: $x \\in A$ jika dan hanya jika $f(x) \\in B$. Dengan alat sederhana ini, ketakterhitungan satu himpunan bisa dipindahkan ke himpunan lain tanpa membuktikan semuanya dari awal."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kartu Kotak Diri ↔ kartu Kotak Pasangan yang dicetak Si Alih",
+      "initialTex": "x \\in K \\iff \\varphi_x(x)\\downarrow \\qquad (\\text{satu nomor: } x)",
+      "swappedTex": "f(x) = \\langle x, x\\rangle \\in K_0 \\iff \\varphi_x(x)\\downarrow \\qquad (\\text{dua nomor: } x, x)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Curup, Rejang Lebong",
+        "title": "Serambi Alih Aksara di Kaki Bukit Kaba",
+        "analogy": "Curup berdiri di dataran tinggi Bukit Barisan. Di timurnya Bukit Kaba mengepulkan asap tipis, dan di lereng-lerengnya petani menanam kopi, kubis, dan cabai yang setiap malam diangkut truk ke kota-kota di Sumatra. Di serambi rumahnya, Nek Jariah, guru SD yang sudah pensiun, membuka sanggar kecil aksara Ka-Ga-Nga. Murid-muridnya belajar menoreh huruf di bilah bambu, dan tamu dari museum atau kampus datang membawa bilah tua untuk dialihaksarakan. Di bekas gudang kopi di belakang rumah, cucunya, Yuni, membuka Bengkel Rekursif cabang Curup: tempat bilah-bilah sandi bertakik dijalankan sebagai program.",
+        "explanation": "Bab Teori Komputabilitas sudah sampai pada himpunan. Kita tahu apa artinya sebuah himpunan terhitung (terputuskan), apa artinya tercacah terhitung, dan kita sudah memegang himpunan yang tercacah terhitung tetapi tidak terhitung, yaitu himpunan berhenti $K_0$.\nBagian ini memperkenalkan alat yang membuat bab ini bergerak cepat: ketereduksian. Dengan reduksi, kita bisa menunjukkan bahwa himpunan lain juga tidak terhitung tanpa harus kembali ke argumen diagonal setiap kali.",
+        "formula": "A \\le_m B \\iff \\exists f \\text{ terhitung } \\forall x\\; (x \\in A \\iff f(x) \\in B)",
+        "formulaCaption": "Menerjemahkan pertanyaan tanpa mengubah jawabannya.",
+        "image": "/images/ketereduksian/hero.webp",
+        "imageCaption": "Pagi berkabut di Curup: serambi sanggar aksara dengan bilah-bilah bambu bertoreh, bekas gudang kopi yang kini menjadi Bengkel Rekursif, truk sayur di jalan, dan Bukit Kaba di kaki langit."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingatan · K₀",
+        "title": "Satu Himpunan yang Sudah Terbukti Sulit",
+        "analogy": "Di dinding gudang kopi, Yuni menempel salinan surat-surat dari cabang-cabang lain Bengkel Rekursif. Isinya bukti bahwa kotak penilik berhenti tak mungkin dirakit: tak ada alat yang bisa menjawab, untuk setiap bilah sandi dan setiap jumlah butir kopi, apakah lonceng Meja Jalan kelak berbunyi. Surat-surat itu panjang dan cerdik. Yuni membacanya berkali-kali, lalu bertanya pada dirinya sendiri: haruskah setiap kotak baru dibantah dengan surat sepanjang ini?",
+        "explanation": "Ingat himpunan berhenti\n$K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$,\nhimpunan sandi pasangan $\\langle e, x\\rangle$ sehingga program bersandi $e$ berhenti pada masukan $x$. $K_0$ tercacah terhitung, karena ia daerah asal sebuah fungsi terhitung parsial yang mencari rekaman komputasi $T(e, x, s)$. Tetapi $K_0$ tidak terhitung: itulah ketakterputusan masalah penghentian.\nNaskah membuka bagian ini dengan pengamatan sederhana: sudah jelas ada himpunan lain yang bersifat sama, dan kita butuh cara membuktikannya tanpa terus-menerus kembali ke prinsip pertama.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "formulaCaption": "Himpunan berhenti: tercacah terhitung, tetapi tidak terhitung."
+      },
+      {
+        "id": "sec-method",
+        "badge": "Gagasan · Memindahkan Pertanyaan",
+        "title": "Tidak Menjawab, tetapi Memindahkan",
+        "analogy": "Seorang mahasiswa sejarah datang membawa dua puluh bilah bambu dari peti tua. Ia ingin tahu bilah mana yang berisi nama dusun. Nek Jariah tidak membuka ingatannya tentang dusun-dusun Rejang Lebong; ia membuka pisau toreh dan buku catatan. Bilah demi bilah ia alihaksarakan ke huruf Latin. Lalu ia menyerahkan daftar Latin itu kepada cucunya untuk dicocokkan dengan daftar dusun dari kantor desa. \"Daftar desa yang tahu,\" katanya. \"Saya cuma memindahkan pertanyaannya ke bahasa yang dimengerti daftar itu.\"",
+        "explanation": "Secara umum, reduksi himpunan $A$ ke himpunan $B$ adalah cara mengubah jawaban atas pertanyaan apakah sebuah anggota ada di $B$ menjadi jawaban atas pertanyaan apakah sebuah anggota ada di $A$.\nPerhatikan arahnya. Pertanyaan tentang $A$ diterjemahkan menjadi pertanyaan tentang $B$. Jawaban dari $B$ dibawa pulang sebagai jawaban untuk $A$. Penerjemahnya sendiri tidak perlu tahu jawaban apa pun.",
+        "formula": "x \\in A\\;? \\quad \\leadsto \\quad f(x) \\in B\\;?",
+        "formulaCaption": "Pertanyaan pindah bahasa; jawabannya tetap."
+      },
+      {
+        "id": "sec-many-notions",
+        "badge": "Konteks · Ragam Reduksi",
+        "title": "Banyak Cara Memindahkan Pertanyaan",
+        "analogy": "Nek Jariah mengenal banyak cara memindahkan pertanyaan. Kadang ia mengalihaksarakan bilah ke huruf Latin. Kadang ia menerjemahkan kata Rejang ke bahasa Melayu Bengkulu. Kadang ia harus bertanya berkali-kali kepada orang tua di dusun sebelum bisa menjawab satu pertanyaan tamu. Setiap cara punya aturannya sendiri. Yang paling sederhana adalah yang pertama: satu bilah, satu tulisan Latin, satu pertanyaan ke daftar.",
+        "explanation": "Naskah memusatkan perhatian pada ketereduksian banyak-satu (bahasa Inggris: many-one reducibility), tetapi mengingatkan bahwa ada banyak gagasan ketereduksian lain dengan sifat yang berbeda-beda.\nGagasan ketereduksian juga menjadi pusat kajian kompleksitas komputasi, tempat efisiensi ikut diperhitungkan. Misalnya, sebuah himpunan disebut NP-lengkap bila ia berada di NP dan setiap soal NP bisa direduksi kepadanya, dengan reduksi yang mirip dengan yang akan didefinisikan di sini, ditambah syarat bahwa reduksinya bisa dihitung dalam waktu polinomial.",
+        "formula": "\\le_m \\;(\\text{keterhitungan}) \\qquad \\le_m^{p} \\;(\\text{waktu polinomial, kompleksitas})",
+        "formulaCaption": "Satu gagasan, dua dunia: keterhitungan dan kompleksitas."
+      },
+      {
+        "id": "sec-K",
+        "badge": "Definisi · Himpunan K",
+        "title": "Pertanyaan Satu Nomor: Kotak Diri",
+        "analogy": "Di bengkel Yuni, setiap bilah sandi bertakik punya nomor yang dicap di pangkalnya. Masukan untuk sebuah bilah adalah segenggam butir kopi yang dihitung ke dalam cangkir. Meja Jalan membaca takik bilah dan mengolah butir-butir itu; bila programnya selesai, lonceng kecil berbunyi. Pertanyaan yang paling terkenal di bengkel-bengkel Rekursif hanya memakai satu nomor: bilah nomor x, diberi x butir kopi, apakah lonceng kelak berbunyi? Kotak yang menjawab pertanyaan itu disebut Kotak Diri.",
+        "explanation": "Naskah mendefinisikan himpunan\n$K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$,\nyaitu himpunan semua $x$ sehingga program bersandi $x$, dijalankan pada nomornya sendiri, berhenti. Karena $W_x$ adalah daerah asal $\\varphi_x$, syarat $\\varphi_x(x)\\downarrow$ sama dengan $x \\in W_x$. Jadi $K = \\{x \\mid x \\in W_x\\}$.\n$K$ sering disebut himpunan berhenti-diri. Kartu tanyanya hanya memuat satu bilangan.",
+        "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\} = \\{x \\mid x \\in W_x\\}",
+        "formulaCaption": "Program x pada masukan x: berhenti atau tidak?"
+      },
+      {
+        "id": "sec-K-not",
+        "badge": "Ingatan · K Tidak Terhitung",
+        "title": "Yang Paling Langsung Dibantah Diagonal",
+        "analogy": "Surat-surat di dinding gudang semuanya bercerita tentang bilah pembangkang: bilah yang bertanya kepada kotak tentang bilah bernomor sama dengan masukannya, lalu berbuat sebaliknya. Bila kotak berkata berhenti, bilah itu berputar tanpa akhir; bila kotak berkata tidak, bilah itu langsung membunyikan lonceng. Ditanyakan pada nomornya sendiri, bilah itu membuat kotak mana pun salah. Yang dibantah surat-surat itu, kata Yuni, sebetulnya Kotak Diri.",
+        "explanation": "Naskah mencatat bahwa bukti ketakterputusan masalah penghentian paling langsung menunjukkan bahwa $K$ tidak terhitung. Fungsi pembalik di bukti itu hanya bertanya tentang program $x$ pada masukan $x$, yaitu tentang keanggotaan di $K$.\nRingkasnya: andaikan $\\chi_K$ terhitung. Definisikan $d(x)$ bernilai $1$ bila $\\chi_K(x) = 0$ dan tak terdefinisi bila tidak. Maka $d$ terhitung parsial, punya indeks $k$, dan $d(k)\\downarrow \\iff \\varphi_k(k)\\uparrow \\iff d(k)\\uparrow$. Kontradiksi.",
+        "formula": "d(k)\\downarrow \\iff \\varphi_k(k)\\uparrow \\iff d(k)\\uparrow",
+        "formulaCaption": "Diagonal bertanya tentang K, dan K tak bisa menjawab."
+      },
+      {
+        "id": "sec-K0",
+        "badge": "Ingatan · Kotak Pasangan",
+        "title": "Pertanyaan Dua Nomor",
+        "analogy": "Pak Edwar, pemilik armada truk sayur yang membawa kubis Curup ke Palembang dan Jambi, baru saja memasang robot-robot pemilah di gudangnya, masing-masing dengan bilah sandi buatan Bengkel Rekursif. Ia datang dengan pesanan: sebuah kotak yang bisa menerima bilah nomor berapa pun dan butir kopi berapa pun, lalu langsung menyalakan lampu: berhenti atau tidak. \"Bukan Kotak Diri, Dik,\" katanya. \"Kotak saya bertanya lebih umum. Siapa tahu yang ini bisa.\" Yuni menyebutnya Kotak Pasangan.",
+        "explanation": "Himpunan $K_0$ bertanya tentang pasangan: $\\langle e, x\\rangle \\in K_0$ tepat ketika $\\varphi_e(x)\\downarrow$. Setara dengan itu, $K_0 = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}$.\nPerhatikan bahwa pertanyaan tentang $K$ adalah kasus khusus pertanyaan tentang $K_0$: yaitu ketika nomor program dan masukannya sama. Ini petunjuk pertama bahwa $K_0$ setidaknya sesulit $K$.",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}",
+        "formulaCaption": "Dua lubang di kartu: nomor bilah dan jumlah butir."
+      },
+      {
+        "id": "sec-copy",
+        "badge": "Contoh Naskah · x ↦ ⟨x, x⟩",
+        "title": "Menyalin Nomor ke Dua Lubang",
+        "analogy": "Yuni tidak langsung menolak pesanan Pak Edwar. Ia merakit sebuah robot kecil berangka bambu dan kuningan, dengan satu lengan pembaca dan satu lengan pencetak. Namanya Si Alih. Diberi kartu Kotak Diri yang bertuliskan satu nomor, Si Alih membaca nomor itu lalu mencetak kartu Kotak Pasangan dengan nomor yang sama di lubang bilah dan di lubang butir. Kartu nomor 7 menjadi kartu \"bilah 7, butir 7\". Si Alih tidak pernah menjalankan bilah apa pun. Ia hanya menyalin.",
+        "explanation": "Naskah menunjukkan bahwa kita sudah memakai reduksi secara diam-diam. Bukti bahwa $K$ tidak terhitung mudah diperluas ke $K_0$: bila $K_0$ terhitung, kita bisa memutuskan apakah $x \\in K$ cukup dengan bertanya apakah pasangan $\\langle x, x\\rangle$ ada di $K_0$.\nFungsi $f$ yang membawa $x$ ke $\\langle x, x\\rangle$ adalah contoh reduksi $K$ ke $K_0$. Alasannya satu baris: $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$.",
+        "formula": "f(x) = \\langle x, x\\rangle, \\qquad x \\in K \\iff f(x) \\in K_0",
+        "formulaCaption": "Si Alih: satu nomor masuk, pasangan kembar keluar.",
+        "image": "/images/ketereduksian/section-salin.webp",
+        "imageCaption": "Si Alih di meja kerja Bengkel Rekursif cabang Curup: lengan bambu membaca kartu bernomor tunggal, lengan kuningan mencetak kartu berlubang dua dengan nomor yang sama."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Reduksi Banyak-Satu",
+        "title": "Aturan Juru Alih yang Jujur",
+        "analogy": "Nek Jariah punya dua aturan untuk setiap muridnya yang belajar mengalihaksarakan. Pertama, setiap bilah harus dikerjakan sampai selesai; tak boleh ada bilah yang ditinggal setengah jalan. Kedua, terjemahan tidak boleh mengubah jawaban: bila bilahnya nama dusun, hasil alihnya harus ada di daftar dusun; bila bukan, hasil alihnya harus tidak ada di daftar. \"Selebihnya terserah kalian,\" katanya. \"Mau pakai pensil, pulpen, atau kapur.\"",
+        "explanation": "Inilah definisi naskah. Misalkan $A$ dan $B$ himpunan bilangan asli. Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ jika dan hanya jika, untuk setiap bilangan asli $x$,\n$x \\in A$ jika dan hanya jika $f(x) \\in B$.\nDua aturan Nek Jariah ada di dalamnya: $f$ terhitung dan didefinisikan pada seluruh $\\mathbb{N}$ (setiap bilah selesai dikerjakan), dan syarat \"jika dan hanya jika\" (jawaban tidak berubah).",
+        "formula": "\\forall x \\in \\mathbb{N}\\; (x \\in A \\iff f(x) \\in B)",
+        "formulaCaption": "Terhitung, total, dan jujur ke dua arah.",
+        "image": "/images/ketereduksian/section-alih.webp",
+        "imageCaption": "Meja alih aksara Nek Jariah: bilah bambu bertoreh di kiri, kartu bertulisan Latin di kanan, dan daftar dusun dari kantor desa yang menunggu dicocokkan."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · A ≤ₘ B",
+        "title": "Menulis Tereduksi Banyak-Satu",
+        "analogy": "Begitu Si Alih bekerja, Yuni mengambil kapur dan menulis satu baris pendek di papan gudang: Kotak Diri ≤ₘ Kotak Pasangan. Ojan, sepupunya yang berumur sepuluh tahun, bertanya mengapa tanda kurang-dari-sama-dengan dipakai untuk kotak. \"Karena Kotak Diri tidak lebih sulit dari Kotak Pasangan,\" jawab Yuni. \"Siapa pun yang punya Kotak Pasangan, tinggal pakai Si Alih, sudah punya Kotak Diri.\"",
+        "explanation": "Bila reduksi $f$ seperti itu ada, kita katakan $A$ tereduksi banyak-satu ke $B$ dan menulis $A \\le_m B$. Huruf $m$ berasal dari \"many-one\".\nYang dituntut hanya keberadaan satu fungsi seperti itu. Contoh naskah memberi $K \\le_m K_0$, dengan saksi $f(x) = \\langle x, x\\rangle$. Bagian berikutnya akan menunjukkan bahwa lambang $\\le$ memang pantas: $\\le_m$ transitif, dan himpunan di sebelah kiri tidak lebih sulit daripada himpunan di sebelah kanan.",
+        "formula": "K \\le_m K_0",
+        "formulaCaption": "Kotak Diri tidak lebih sulit daripada Kotak Pasangan."
+      },
+      {
+        "id": "sec-equiv",
+        "badge": "Definisi · A ≡ₘ B",
+        "title": "Bila Terjemahan Bisa Bolak-Balik",
+        "analogy": "Ojan langsung bertanya hal yang wajar: bisakah Si Alih dibalik? Bisakah kartu dua nomor diterjemahkan menjadi kartu satu nomor? Yuni menimbang-nimbang. \"Bisa,\" katanya akhirnya, \"tapi tidak dengan menyalin saja. Kita harus merakit bilah baru untuk setiap kartu, bilah yang mengabaikan butirnya sendiri dan menjalankan bilah lain pada butir lain. Itu pekerjaan Mesin Salin. Nanti.\"",
+        "explanation": "Bila $A$ tereduksi banyak-satu ke $B$ dan sebaliknya $B$ tereduksi banyak-satu ke $A$, maka $A$ dan $B$ disebut setara banyak-satu, ditulis $A \\equiv_m B$.\nCatatan tambahan di luar bagian ini: $K_0$ memang bisa direduksi balik ke $K$, sehingga $K \\equiv_m K_0$. Reduksi baliknya memakai teorema $s$-$m$-$n$ dan dibahas di bagian himpunan tercacah terhitung lengkap.",
+        "formula": "A \\equiv_m B \\iff (A \\le_m B \\text{ dan } B \\le_m A)",
+        "formulaCaption": "Setara: saling menerjemahkan."
+      },
+      {
+        "id": "sec-iff",
+        "badge": "Syarat · Dua Arah",
+        "title": "Anggota ke Anggota, Bukan Anggota ke Bukan Anggota",
+        "analogy": "Dulu ada seorang murid sanggar yang ingin cepat selesai. Setiap bilah yang tak bisa ia baca, ia alihkan menjadi nama dusun terdekat. Semua bilah yang memang nama dusun berakhir di daftar, dan itu benar. Tetapi bilah berisi pantun dan bilah berisi catatan utang juga berakhir di daftar. Nek Jariah menegurnya dengan lembut: \"Yang dusun jadi dusun, betul. Yang bukan dusun juga jadi dusun. Itu bukan mengalih, itu mengarang.\"",
+        "explanation": "Syarat $x \\in A \\iff f(x) \\in B$ memuat dua arah:\n(1) bila $x \\in A$ maka $f(x) \\in B$;\n(2) bila $f(x) \\in B$ maka $x \\in A$, atau setara: bila $x \\notin A$ maka $f(x) \\notin B$.\nArah pertama saja tidak cukup. Fungsi konstan yang mengirim semua bilangan ke satu anggota $B$ memenuhi arah pertama, tetapi jawaban \"ya\" dari $B$ menjadi tak berarti. Reduksi harus menjaga jawaban \"ya\" dan jawaban \"tidak\" sekaligus.",
+        "formula": "x \\in A \\Rightarrow f(x) \\in B \\quad\\text{dan}\\quad x \\notin A \\Rightarrow f(x) \\notin B",
+        "formulaCaption": "Jujur untuk \"ya\", jujur untuk \"tidak\"."
+      },
+      {
+        "id": "sec-total",
+        "badge": "Syarat · Terhitung dan Total",
+        "title": "Penerjemah yang Selalu Selesai",
+        "analogy": "Pak Edwar sempat mengusulkan jalan pintas. \"Kenapa Si Alih tidak menjalankan saja bilahnya dulu di Meja Jalan, lalu mencetak kartu kalau loncengnya berbunyi?\" Yuni menggeleng. Bila bilahnya tak pernah berhenti, Si Alih akan menunggu selamanya dan kartu tak pernah tercetak. Penerjemah seperti itu macet tepat pada pertanyaan yang paling penting. \"Si Alih hanya menyalin,\" kata Yuni. \"Menyalin nomor selalu selesai, berapa pun nomornya.\"",
+        "explanation": "Dalam definisi naskah, reduksi adalah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$. Artinya, $f$ terdefinisi di setiap bilangan asli dan dihitung oleh prosedur yang selalu selesai.\nFungsi $f(x) = \\langle x, x\\rangle$ memenuhinya: fungsi sandi pasangan terhitung, bahkan rekursif primitif, dan menghitungnya tidak pernah menjalankan program bersandi $x$. Prosedur yang menjalankan $\\varphi_x(x)$ lebih dulu akan menjadi fungsi parsial, dan tidak memenuhi definisi.",
+        "formula": "f(x) = \\langle x, x\\rangle \\text{ total dan terhitung}",
+        "formulaCaption": "Menyalin selalu selesai; menjalankan belum tentu."
+      },
+      {
+        "id": "sec-machine",
+        "badge": "Pengayaan · Algoritma Informal",
+        "title": "Resep Kerja Si Alih",
+        "analogy": "Yuni menempelkan resep kerja Si Alih di sisi rangkanya, ditulis dengan spidol di selembar karton. Satu: raba lubang kartu masukan, hitung nomornya. Dua: ambil kartu kosong berlubang dua. Tiga: lubangi lubang pertama dengan nomor tadi. Empat: lubangi lubang kedua dengan nomor yang sama. Lima: keluarkan kartu. Tidak ada langkah \"tunggu lonceng\". Tidak ada langkah \"tanya rak bilah\". Pak Edwar membacanya dua kali dan berkata, \"Resep sependek ini, Dik, anak SD pun bisa menjalankannya.\" Yuni mengangguk. \"Itu syaratnya, Pak.\"",
+        "explanation": "Catatan tambahan di luar naskah. Pengantar bab ini mengizinkan dua cara menunjukkan bahwa sebuah fungsi terhitung: secara ketat, dengan definisi rekursif atau mesin yang rinci; atau secara informal, dengan menguraikan algoritmanya lalu bersandar pada tesis Church.\nUntuk $f(x) = \\langle x, x\\rangle$, algoritma informalnya terdiri atas langkah-langkah yang jelas berhingga: baca $x$, hitung sandi pasangan dari $x$ dan $x$, keluarkan hasilnya. Secara ketat, $f$ adalah komposisi fungsi sandi pasangan dengan dua salinan fungsi identitas, jadi rekursif primitif. Algoritma itu tidak pernah memanggil $\\varphi_x$, sehingga selalu selesai.",
+        "formula": "f(x) = \\langle \\mathrm{id}(x), \\mathrm{id}(x) \\rangle",
+        "formulaCaption": "Lima langkah, tanpa satu pun langkah menunggu."
+      },
+      {
+        "id": "sec-many-one",
+        "badge": "Nama · Banyak-Satu",
+        "title": "Dua Bilah, Satu Tulisan Latin",
+        "analogy": "Ojan menemukan sesuatu di meja neneknya. Dua bilah yang ditoreh tangan berbeda, dengan bentuk huruf yang sedikit berlainan, dialihaksarakan menjadi tulisan Latin yang persis sama. \"Nek, dua jadi satu. Boleh?\" Nek Jariah tertawa. \"Boleh, Jan. Dua-duanya memang nama dusun yang sama. Yang tak boleh itu kalau satu nama dusun dan satu bukan, lalu keduanya jadi tulisan yang sama.\"",
+        "explanation": "Definisi tidak menuntut $f$ injektif. Dua bilangan berbeda $x \\neq y$ boleh dikirim ke bilangan yang sama, $f(x) = f(y)$. Banyak pertanyaan boleh diterjemahkan menjadi satu pertanyaan. Dari situlah nama \"banyak-satu\".\nCatatan tambahan: bila $f(x) = f(y)$, syarat \"jika dan hanya jika\" memaksa $x$ dan $y$ sama-sama di $A$ atau sama-sama di luar $A$. Jadi penggabungan hanya boleh terjadi di antara pertanyaan yang jawabannya sama.",
+        "formula": "f(x) = f(y) \\;\\Rightarrow\\; (x \\in A \\iff y \\in A)",
+        "formulaCaption": "Boleh menyatukan, asal jawabannya sama."
+      },
+      {
+        "id": "sec-one-one",
+        "badge": "Definisi · Satu-Satu",
+        "title": "Penyalin yang Tak Pernah Menyatukan",
+        "analogy": "Ojan lalu memperhatikan Si Alih bekerja sepanjang sore. Kartu nomor 7 menjadi pasangan 7 dan 7. Kartu nomor 8 menjadi pasangan 8 dan 8. Tak pernah dua kartu berbeda keluar sebagai kartu yang sama. \"Si Alih lebih rapi dari Nenek,\" katanya. Nek Jariah tidak tersinggung. \"Itu karena Si Alih cuma menyalin angka. Huruf punya banyak rupa; angka tidak.\"",
+        "explanation": "Bila fungsi $f$ dalam definisi kebetulan injektif, $A$ dikatakan tereduksi satu-satu ke $B$ (bahasa Inggris: one-one reducible). Sandi pasangan menentukan kedua komponennya, jadi $\\langle x, x\\rangle = \\langle y, y\\rangle$ hanya bila $x = y$. Reduksi $K$ ke $K_0$ dari naskah adalah reduksi satu-satu.\nNaskah mencatat bahwa sebagian besar reduksi yang akan dibahas memenuhi syarat yang lebih kuat ini, tetapi fakta itu tidak akan dipakai di bab ini.",
+        "formula": "x \\neq y \\Rightarrow f(x) \\neq f(y)",
+        "formulaCaption": "Satu-satu: tak ada dua pertanyaan yang disatukan."
+      },
+      {
+        "id": "sec-strict",
+        "badge": "Catatan Naskah · Lebih Ketat",
+        "title": "Satu-Satu Memang Bukan Sekadar Kebetulan",
+        "analogy": "Yuni menulis di pojok papan, dengan tanda bintang: ada pasangan himpunan tak hingga yang bisa diterjemahkan banyak-satu, tetapi tidak bisa diterjemahkan satu-satu. Pak Edwar bertanya mana contohnya. Yuni mengaku belum bisa menunjukkannya dalam satu sore. \"Ada yang benar dan mudah, ada yang benar tapi sulit,\" katanya. \"Ini yang kedua.\"",
+        "explanation": "Naskah menambahkan catatan sampingan: benar, tetapi sama sekali tidak jelas, bahwa ketereduksian satu-satu sungguh merupakan syarat yang lebih kuat daripada ketereduksian banyak-satu. Dengan kata lain, ada himpunan tak hingga $A$ dan $B$ sehingga $A$ tereduksi banyak-satu ke $B$ tetapi tidak tereduksi satu-satu ke $B$.\nCatatan tambahan: untuk himpunan berhingga, perbedaannya mudah dilihat. $\\{0, 1\\} \\le_m \\{0\\}$ lewat $f(x) = 0$ untuk $x \\le 1$ dan $f(x) = 1$ untuk $x \\ge 2$, tetapi tak ada fungsi injektif yang mengirim dua anggota ke satu anggota. Karena itulah naskah menekankan kata \"tak hingga\": contoh yang menarik harus bekerja bahkan ketika ruangnya cukup.",
+        "formula": "\\{0, 1\\} \\le_m \\{0\\}, \\text{ tetapi tak ada reduksi satu-satu}",
+        "formulaCaption": "Contoh berhingga yang mudah; contoh tak hingga yang sulit."
+      },
+      {
+        "id": "sec-ex-even",
+        "badge": "Pengayaan · Contoh Sederhana",
+        "title": "Genap ke Kelipatan Empat",
+        "analogy": "Untuk Ojan, Yuni memakai karung-karung kopi yang menumpuk di sudut gudang. \"Pertanyaan: apakah tumpukan ini genap? Terjemahan: gandakan tumpukannya, lalu tanyakan apakah hasilnya bisa dibagi rata ke empat keranjang.\" Ojan mencoba dengan butir kopi. Enam butir, digandakan dua belas, rata ke empat keranjang. Tujuh butir, digandakan empat belas, tersisa dua.",
+        "explanation": "Contoh di luar naskah, dengan himpunan yang terhitung. Misalkan $A$ himpunan bilangan genap dan $B$ himpunan kelipatan $4$. Ambil $f(x) = 2x$.\nBila $x = 2k$, maka $f(x) = 4k \\in B$. Bila $x = 2k + 1$, maka $f(x) = 4k + 2 \\notin B$. Jadi $x \\in A \\iff f(x) \\in B$, dan $A \\le_m B$. Fungsi $f$ terhitung, total, dan injektif, jadi reduksinya bahkan satu-satu.",
+        "formula": "x \\text{ genap} \\iff 2x \\equiv 0 \\pmod 4",
+        "formulaCaption": "Contoh reduksi antara dua himpunan terhitung."
+      },
+      {
+        "id": "sec-ex-many",
+        "badge": "Pengayaan · Banyak-Satu",
+        "title": "Kartu Hijau dan Kartu Merah",
+        "analogy": "Di gudang Pak Edwar, puluhan sopir bertanya setiap malam: boleh berangkat? Mandor tidak menjawab satu per satu. Ia memeriksa lembar timbangan dan memberi tiap sopir satu dari dua kartu: hijau atau merah. Petugas di gerbang hanya punya satu aturan: kartu hijau boleh lewat. Puluhan pertanyaan diterjemahkan menjadi dua kartu saja.",
+        "explanation": "Contoh di luar naskah. Definisikan $f(x) = 0$ bila $x$ genap dan $f(x) = 1$ bila $x$ ganjil. Maka $f$ terhitung dan total, dan $x$ genap $\\iff f(x) = 0 \\iff f(x) \\in \\{0\\}$. Jadi himpunan bilangan genap tereduksi banyak-satu ke $\\{0\\}$.\nReduksi ini jelas bukan satu-satu: semua bilangan genap dikirim ke $0$, dan semua bilangan ganjil dikirim ke $1$. Dengan cara yang sama, setiap himpunan terhitung $A$ tereduksi ke $\\{0\\}$: ambil $f(x) = 1 - \\chi_A(x)$.",
+        "formula": "f(x) = 1 - \\chi_A(x), \\qquad x \\in A \\iff f(x) \\in \\{0\\}",
+        "formulaCaption": "Banyak pertanyaan, dua kartu."
+      },
+      {
+        "id": "sec-trivial",
+        "badge": "Pengayaan · Jebakan",
+        "title": "Daftar yang Selalu Berkata Ya",
+        "analogy": "Ojan mengusulkan sesuatu yang menurutnya cerdik: buat saja daftar dusun yang memuat semua tulisan di dunia. Pasti semua bilah ada di daftar! Nek Jariah tertawa sampai kacamatanya turun. \"Lalu bilah berisi pantun juga dusun? Daftar yang selalu berkata ya tak bisa menolong siapa pun, Jan. Daftar yang baik harus bisa berkata tidak.\"",
+        "explanation": "Catatan tambahan di luar naskah. Bila $B = \\mathbb{N}$, maka $f(x) \\in B$ selalu benar, sehingga syarat $x \\in A \\iff f(x) \\in B$ memaksa $A = \\mathbb{N}$. Bila $B = \\emptyset$, syarat itu memaksa $A = \\emptyset$.\nJadi, walaupun $\\mathbb{N}$ dan $\\emptyset$ terhitung, hampir tidak ada yang tereduksi kepada keduanya. Sebaliknya, bila $B$ punya setidaknya satu anggota dan setidaknya satu bukan anggota, setiap himpunan terhitung tereduksi ke $B$.",
+        "formula": "A \\le_m \\mathbb{N} \\Rightarrow A = \\mathbb{N}, \\qquad A \\le_m \\emptyset \\Rightarrow A = \\emptyset",
+        "formulaCaption": "Reduksi butuh tempat untuk \"ya\" dan tempat untuk \"tidak\"."
+      },
+      {
+        "id": "sec-reflexive",
+        "badge": "Pengayaan · Juru Alih Paling Malas",
+        "title": "Menyalin Tanpa Mengubah Apa-Apa",
+        "analogy": "Ojan bertanya apa jadinya bila sebuah bilah sudah ditulis dengan huruf Latin sejak awal. Nek Jariah mengangkat bahu. \"Ya tidak usah dialihkan, Jan. Bawa saja langsung ke daftar.\" Ojan tertawa. \"Jadi juru alihnya tidak kerja apa-apa?\" \"Tetap juru alih,\" kata neneknya. \"Juru alih yang paling malas, tapi jujur.\"",
+        "explanation": "Catatan tambahan di luar naskah. Setiap himpunan $A$ tereduksi banyak-satu ke dirinya sendiri: fungsi identitas $\\mathrm{id}(x) = x$ terhitung, total, dan jelas memenuhi $x \\in A \\iff \\mathrm{id}(x) \\in A$. Jadi $\\le_m$ bersifat refleksif.\nDigabung dengan transitivitas yang dibuktikan di bagian berikutnya, $\\le_m$ menjadi praurutan, dan $\\equiv_m$ menjadi relasi ekuivalensi pada himpunan bilangan asli. Kelas-kelas ekuivalensinya, yang disebut derajat banyak-satu, mengelompokkan himpunan-himpunan yang sama sulitnya.",
+        "formula": "A \\le_m A \\text{ lewat } \\mathrm{id}(x) = x",
+        "formulaCaption": "Penerjemah identitas: paling malas, tetap sah."
+      },
+      {
+        "id": "sec-direction",
+        "badge": "Arah · Pertanyaan dan Jawaban",
+        "title": "Kartu Pergi, Lampu Pulang",
+        "analogy": "Yuni menggambar dua loket di papan, dengan Si Alih di antaranya. Panah kartu mengarah dari loket Kotak Diri ke loket Kotak Pasangan. Panah lampu jawaban, seandainya Kotak Pasangan ada, mengarah pulang dari kanan ke kiri. \"Pertanyaan berjalan ke tempat yang lebih sulit,\" kata Yuni. \"Jawaban berjalan pulang ke tempat yang lebih mudah.\"",
+        "explanation": "Dalam $A \\le_m B$, pertanyaan bergerak dari $A$ ke $B$: $x \\mapsto f(x)$. Jawaban bergerak sebaliknya: jawaban $B$ tentang $f(x)$ menjadi jawaban $A$ tentang $x$. Dengan lambang, $\\chi_A(x) = \\chi_B(f(x))$.\nKarena itu $A \\le_m B$ dibaca \"$A$ tidak lebih sulit daripada $B$\". Bila $B$ bisa dijawab, $A$ pun bisa. Bila $A$ tak bisa dijawab, $B$ pun tak bisa. Bagian berikutnya membuktikan kedua kalimat ini dengan cermat.",
+        "formula": "\\chi_A(x) = \\chi_B(f(x))",
+        "formulaCaption": "Kartu ke kanan, lampu ke kiri.",
+        "image": "/images/ketereduksian/section-loket.webp",
+        "imageCaption": "Dua loket kayu di gudang kopi dengan Si Alih di antaranya: kartu tanya mengalir ke kanan, sementara lampu jawaban di loket kanan dibiarkan padam."
+      },
+      {
+        "id": "sec-transfer",
+        "badge": "Kesimpulan · K₀ Tidak Terhitung",
+        "title": "Kotak Pasangan Ikut Mustahil",
+        "analogy": "Yuni menjelaskan kepada Pak Edwar dalam tiga kalimat. Kalau Kotak Pasangan ada, pasang Si Alih di depannya, maka Kotak Diri ada. Kotak Diri sudah terbukti mustahil. Jadi Kotak Pasangan pun mustahil. Pak Edwar mengerutkan dahi. \"Tapi kotak saya bertanya lebih banyak!\" Yuni tersenyum. \"Justru itu, Pak. Semua pertanyaan Kotak Diri ada di dalam pertanyaan kotak Bapak, hanya dengan kartu yang disalin.\"",
+        "explanation": "Inilah kegunaan contoh naskah. Andaikan $K_0$ terhitung, jadi $\\chi_{K_0}$ terhitung. Maka $\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)$ adalah komposisi dua fungsi terhitung, jadi terhitung. Itu bertentangan dengan fakta bahwa $K$ tidak terhitung. Jadi $K_0$ tidak terhitung.\nTak ada argumen diagonal baru di sini. Ketakterhitungan $K$ dipindahkan ke $K_0$ oleh reduksi, persis seperti yang dijanjikan naskah di awal bagian.",
+        "formula": "\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)",
+        "formulaCaption": "K₀ terhitung akan membuat K terhitung."
+      },
+      {
+        "id": "sec-recipe",
+        "badge": "Cara Kerja · Merakit Reduksi",
+        "title": "Empat Langkah Membantah Kotak Baru",
+        "analogy": "Sesudah Pak Edwar pulang, Yuni menulis di pojok papan cara yang akan ia pakai untuk setiap pesanan kotak mustahil berikutnya. Pertama, cari pertanyaan yang sudah terbukti mustahil, misalnya pertanyaan Kotak Diri. Kedua, rakit juru alih dari pertanyaan itu ke pertanyaan kotak yang dipesan. Ketiga, pastikan juru alihnya selalu selesai dan tak pernah menjalankan bilah. Keempat, pastikan jawabannya tidak berubah, baik untuk \"ya\" maupun \"tidak\". Bila empat langkah itu lolos, tak perlu surat diagonal baru.",
+        "explanation": "Pola bukti yang akan berulang di sisa bab ini: untuk menunjukkan bahwa himpunan $B$ tidak terhitung,\n(1) pilih himpunan $A$ yang sudah diketahui tidak terhitung, misalnya $K$ atau $K_0$;\n(2) definisikan fungsi $f$ yang menerjemahkan pertanyaan tentang $A$ menjadi pertanyaan tentang $B$;\n(3) tunjukkan bahwa $f$ terhitung dan total;\n(4) tunjukkan bahwa $x \\in A \\iff f(x) \\in B$ untuk setiap $x$.\nMaka $A \\le_m B$, dan $B$ tidak terhitung. Perhatikan arahnya: himpunan yang sudah diketahui sulit berada di sebelah kiri.",
+        "formula": "A \\text{ tidak terhitung},\\; A \\le_m B \\;\\Longrightarrow\\; B \\text{ tidak terhitung}",
+        "formulaCaption": "Yang sudah terbukti sulit di kiri, yang ingin dibuktikan sulit di kanan."
+      },
+      {
+        "id": "sec-trap",
+        "badge": "Jebakan · Penerjemah Bukan Penjawab",
+        "title": "Si Alih Tidak Tahu Apa-Apa",
+        "analogy": "Pak Edwar masih penasaran. \"Kalau Si Alih bisa dibuat, berarti Si Alih paham bilah-bilah itu, kan?\" Ojan, yang sudah menonton sepanjang sore, menjawab duluan. \"Si Alih cuma menyalin angka, Om. Sama kayak Nenek. Nenek tidak tahu semua dusun, cuma tahu caranya mengalihkan.\"",
+        "explanation": "Reduksi tidak menjawab pertanyaan apa pun. Fungsi $f(x) = \\langle x, x\\rangle$ terhitung, padahal $K$ dan $K_0$ sama-sama tidak terhitung. Kesulitan menjawab tetap tinggal di himpunan-himpunannya; reduksi hanya menghubungkan kesulitan yang satu dengan yang lain.\nJebakan lain: $A \\le_m B$ tidak berarti $A$ himpunan bagian dari $B$. Himpunan bilangan genap tereduksi ke $\\{0\\}$, padahal jelas bukan himpunan bagiannya. Yang penting hanyalah fungsi $f$ dan syarat \"jika dan hanya jika\", bukan letak anggota-anggotanya.",
+        "formula": "f \\text{ terhitung}, \\quad K, K_0 \\text{ tidak terhitung}",
+        "formulaCaption": "Penerjemahnya mudah; pertanyaannya tetap sulit."
+      },
+      {
+        "id": "sec-link-sets",
+        "badge": "Tautan · Bab Ukuran Himpunan",
+        "title": "Dari Meminjam Bukti ke Definisi Resmi",
+        "analogy": "Di lemari sanggar, Nek Jariah masih menyimpan catatan kuliah Yuni dari semester pertama, penuh coretan. Yuni membukanya dan menemukan halaman tentang himpunan yang tak terbilang, dengan catatan kecil di pinggir: pinjam bukti dari soal lain. \"Dari dulu ternyata aku sudah menerjemahkan pertanyaan,\" katanya, \"cuma belum tahu namanya.\"",
+        "explanation": "Di bab Ukuran Himpunan, pada topik Meminjam Bukti dari Soal Lain, kita sudah bertemu gagasan reduksi sebagai teknik bukti: ketakterbilangan $\\wp(\\mathbb{Z}^{+})$ dibuktikan dengan meminjam ketakterbilangan $\\mathbb{B}^\\omega$ lewat sebuah fungsi surjektif. Di bab ini gagasan yang sama dijadikan definisi resmi untuk keterhitungan.\nPerbedaannya terletak pada syarat fungsinya. Di sana yang penting adalah sifat fungsi seperti surjektif atau injektif. Di sini yang penting adalah bahwa $f$ terhitung dan menjaga jawaban keanggotaan: $x \\in A \\iff f(x) \\in B$. Semangatnya sama: jangan membuktikan ulang, pindahkan.",
+        "formula": "\\text{meminjam bukti} \\;\\leadsto\\; A \\le_m B",
+        "formulaCaption": "Teknik lama, definisi baru."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Langkah Berikutnya",
+        "title": "Dua Juru Alih yang Dirangkai",
+        "analogy": "Menjelang magrib, Yuni berjanji merakit Si Alih kedua untuk bengkel lain. Ojan bertanya apa jadinya bila dua Si Alih dirangkai: kartu dari loket pertama diterjemahkan ke loket kedua, lalu ke loket ketiga. \"Tetap satu juru alih,\" kata Yuni. \"Hanya lebih panjang tangannya.\" Di luar, lampu-lampu truk sayur mulai menyala di jalan menuju Lubuklinggau.",
+        "explanation": "Bagian berikutnya, sifat-sifat ketereduksian, membuktikan bahwa $\\le_m$ transitif: bila $A \\le_m B$ dan $B \\le_m C$ maka $A \\le_m C$. Ia juga membuktikan bahwa bila $A \\le_m B$ dan $B$ terhitung atau tercacah terhitung, maka $A$ juga demikian.\nSesudah itu bab ini memakai reduksi untuk menobatkan himpunan tercacah terhitung yang paling sulit, untuk menunjukkan bahwa $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$ dan himpunan program total tidak terhitung, dan akhirnya untuk teorema Rice.",
+        "formula": "A \\le_m B \\text{ dan } B \\le_m C \\Rightarrow A \\le_m C",
+        "formulaCaption": "Juru alih berantai tetap juru alih."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Juru Alih di Gudang Kopi",
+    "subtitle": "Sebuah cerpen tentang nenek guru yang mengalihaksarakan bilah bambu tanpa menghafal jawabannya, cucunya yang merakit robot penyalin kartu tanya, seorang juragan truk sayur yang memesan kotak mustahil, dan bocah yang melihat bahwa robot itu bekerja persis seperti neneknya, di Curup, Rejang Lebong",
+    "setting": "Curup, ibu kota Kabupaten Rejang Lebong, Bengkulu, pada musim panen kubis: kabut pagi yang turun dari Bukit Kaba, kebun kopi dan petak sayur di lereng-lereng Selupu Rejang, truk-truk sayur yang berangkat malam ke Lubuklinggau, Palembang, dan Jambi, pemandian Air Panas Suban yang beruap di pinggir kota, serambi rumah Nek Jariah yang menjadi sanggar aksara Ka-Ga-Nga dengan bilah-bilah bambu bertoreh dan buku catatan alih aksara, dan bekas gudang kopi di belakangnya yang kini menjadi Bengkel Rekursif cabang Curup, berisi rak bilah sandi bertakik bernomor, Meja Jalan berlonceng kecil, cangkir-cangkir butir kopi, papan kapur, dan robot penyalin Si Alih berangka bambu dan kuningan",
+    "backgroundImage": "/images/ketereduksian/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut belum terangkat dari Curup ketika tamu pertama datang ke serambi Nek Jariah. Seorang mahasiswi sejarah dari Bengkulu membawa peti kayu kecil berisi dua puluh bilah bambu tua, bertoreh aksara Ka-Ga-Nga yang sudah menghitam. Ia menemukannya di loteng rumah kakeknya di sebuah dusun di lereng Bukit Kaba. \"Saya cuma ingin tahu, Nek,\" katanya, \"bilah mana yang berisi nama dusun. Kakek saya suka mencatat perjalanan.\" Nek Jariah, guru SD yang sudah pensiun tujuh tahun, mengangguk, mengambil kacamata, pisau toreh kecil, dan buku catatannya yang bersampul plastik.",
+      "Nek Jariah tidak hafal semua nama dusun di Rejang Lebong. Ia tidak pernah berpura-pura hafal. Yang ia kuasai adalah aksara: setiap bentuk huruf di bilah ia baca, lalu ia tulis padanannya dalam huruf Latin di buku catatan, satu bilah satu baris. Sesudah dua puluh baris selesai, ia memanggil cucunya, Ojan, yang berumur sepuluh tahun, dan menyuruhnya mencocokkan setiap baris dengan daftar dusun yang dulu ia minta dari kantor desa. \"Daftar itu yang tahu, Jan,\" katanya. \"Nenek cuma memindahkan pertanyaan ke bahasa yang dimengerti daftar.\" Tujuh baris cocok. Sang mahasiswi pulang dengan tujuh nama dusun dan tiga belas catatan lain yang membuatnya penasaran.",
+      "Di belakang rumah, bekas gudang kopi milik almarhum suami Nek Jariah sudah dua tahun berganti rupa. Yuni, cucu sulungnya, pulang dari kuliah teknik dan membuka Bengkel Rekursif cabang Curup di sana. Bau kopi kering masih tertinggal di dinding papan, tetapi karung-karungnya sudah diganti rak panjang berisi bilah sandi: bilah bambu bertakik dan berlubang, masing-masing dengan nomor yang dicap di pangkalnya. Di tengah gudang berdiri Meja Jalan. Masukkan sebuah bilah, tuang sejumlah butir kopi ke cangkirnya, dan Meja Jalan membaca takik demi takik sambil memindah-mindahkan butir. Bila programnya selesai, lonceng kecil berbunyi. Bila tidak, Meja Jalan terus berdetak sampai seseorang mencabut bilahnya.",
+      "Di dinding di atas papan kapur, Yuni menempel salinan surat-surat dari cabang-cabang lain Bengkel Rekursif. Semua surat itu membuktikan hal yang sama dengan cara masing-masing: tak ada kotak yang bisa menjawab, untuk setiap bilah, apakah lonceng kelak berbunyi. Yang paling sering dikutip adalah pertanyaan satu nomor: bilah nomor x, diberi x butir kopi, berhentikah ia? Kotak yang menjawab pertanyaan itu disebut Kotak Diri, dan surat-surat itu membantahnya dengan bilah pembangkang yang bertanya tentang dirinya sendiri lalu berbuat sebaliknya. Yuni sudah membaca surat-surat itu berkali-kali. Ia kagum, tetapi juga lelah membayangkan harus menulis surat sepanjang itu setiap kali ada pesanan kotak yang mustahil.",
+      "Pesanan semacam itu datang pada suatu sore, bersama deru mobil bak terbuka yang parkir di depan gudang. Pak Edwar, pemilik armada truk sayur yang setiap malam mengangkut kubis dan cabai Curup ke Lubuklinggau, Palembang, dan Jambi, baru saja memasang robot-robot pemilah di gudangnya, semua dengan bilah sandi buatan Yuni. \"Saya mau satu kotak lagi, Dik,\" katanya sambil duduk di bangku kayu. \"Masukkan bilah nomor berapa saja, butir kopi berapa saja, kotak itu langsung menyalakan lampu: berhenti atau tidak. Robot saya tidak boleh macet di tengah malam.\" Yuni menjelaskan tentang surat-surat di dinding. Pak Edwar menggeleng. \"Itu Kotak Diri, Dik. Satu nomor. Kotak saya beda. Kotak saya bertanya lebih umum, dua nomor. Siapa tahu yang ini bisa.\"",
+      "Yuni tidak langsung menjawab. Pertanyaan Pak Edwar terdengar masuk akal: kotak yang ia pesan memang bukan Kotak Diri. Kartu tanyanya punya dua lubang, satu untuk nomor bilah dan satu untuk jumlah butir, sedangkan kartu Kotak Diri hanya punya satu. Haruskah ia menulis surat baru, dengan bilah pembangkang baru, khusus untuk Kotak Pasangan? Ia berjalan ke serambi untuk mencari teh, dan di sana ia mendapati Ojan sedang memprotes neneknya.",
+      "Ojan memegang dua bilah dari peti mahasiswi tadi. Bentuk hurufnya sedikit berbeda; yang satu ditoreh dengan garis-garis tegas, yang lain miring dan rapat. Tetapi di buku catatan Nek Jariah, keduanya dialihkan menjadi tulisan Latin yang persis sama. \"Nek, dua jadi satu,\" kata Ojan. \"Boleh begitu?\" Nek Jariah tertawa. \"Boleh, Jan. Dua-duanya memang nama dusun yang sama, cuma yang menoreh orangnya lain. Yang tak boleh itu kalau satu nama dusun dan satunya bukan, lalu dua-duanya jadi tulisan yang sama. Itu namanya mengubah jawaban.\"",
+      "Yuni berhenti di ambang pintu. Ia teringat aturan yang selalu diucapkan neneknya kepada murid-murid sanggar: kerjakan setiap bilah sampai selesai, dan jangan sampai jawabannya berubah. Bila bilahnya nama dusun, hasil alihnya harus ada di daftar; bila bukan, hasil alihnya harus tidak ada. Selebihnya terserah. Neneknya tidak pernah perlu tahu jawaban. Neneknya hanya perlu memindahkan pertanyaan dengan jujur, dan daftar desa yang menjawab. Yuni meletakkan cangkir tehnya dan berlari kembali ke gudang.",
+      "Malam itu ia merakit sebuah robot kecil di meja kerja. Rangkanya bambu tali yang dijemur di para-para, sendi-sendinya kuningan bekas keran, dan lengannya dua: satu lengan pembaca yang meraba lubang kartu, satu lengan pencetak yang melubangi kartu baru. Ia menamainya Si Alih. Pekerjaannya sederhana sekali. Diberi kartu Kotak Diri yang bertuliskan satu nomor, Si Alih membaca nomor itu, lalu mencetak kartu Kotak Pasangan dengan nomor yang sama di kedua lubangnya. Kartu nomor 7 menjadi kartu bilah 7, butir 7. Kartu nomor 312 menjadi kartu bilah 312, butir 312. Si Alih tidak pernah menyentuh rak bilah, tidak pernah mendekati Meja Jalan. Ia hanya menyalin.",
+      "Esok paginya Yuni memeriksa Si Alih seperti neneknya memeriksa murid sanggar. Apakah setiap kartu selesai dikerjakan? Ya: menyalin nomor, sebesar apa pun, selalu selesai dalam beberapa ketukan. Apakah jawabannya tetap? Ia menulis di papan. Kartu Kotak Diri nomor x bertanya: bilah x, diberi x butir, berhentikah? Kartu Kotak Pasangan yang dicetak Si Alih bertanya: bilah x, diberi x butir, berhentikah? Itu pertanyaan yang sama, kata demi kata. Bila jawaban yang satu ya, yang lain ya; bila yang satu tidak, yang lain tidak. Di bawahnya ia menulis satu baris dengan kapur kuning: Kotak Diri tidak lebih sulit daripada Kotak Pasangan.",
+      "Pak Edwar datang lagi sore itu, dan Yuni menjelaskan dalam tiga kalimat. \"Kalau kotak Bapak ada, pasang Si Alih di depannya. Setiap kartu Kotak Diri diterjemahkan Si Alih menjadi kartu kotak Bapak, lalu lampu kotak Bapak menjadi jawaban Kotak Diri. Jadi kalau kotak Bapak ada, Kotak Diri ada, padahal Kotak Diri sudah terbukti mustahil. Jadi kotak Bapak pun mustahil.\" Pak Edwar mengerutkan dahi. \"Tapi kotak saya bertanya lebih banyak, Dik!\" Yuni tersenyum. \"Justru karena lebih banyak, Pak. Semua pertanyaan Kotak Diri sudah ada di dalam pertanyaan kotak Bapak, hanya dengan kartu yang disalin.\"",
+      "Pak Edwar menatap Si Alih yang sedang mencetak kartu demi kartu dengan bunyi tik-tik pelan. \"Kalau robot sekecil itu bisa menerjemahkan,\" katanya, \"berarti dia paham bilah-bilah itu, kan? Dia tahu mana yang berhenti?\" Ojan, yang sejak tadi duduk di karung kopi, menjawab duluan. \"Si Alih cuma menyalin angka, Om. Sama kayak Nenek. Nenek tidak tahu semua dusun, cuma tahu caranya mengalihkan.\" Pak Edwar tertawa keras sampai topinya miring. \"Jadi penerjemahnya gampang, pertanyaannya yang susah.\" \"Betul, Pak,\" kata Yuni. \"Kesulitannya tidak hilang. Cuma pindah loket.\"",
+      "Sepanjang sore Ojan menonton Si Alih bekerja, lalu menemukan sesuatu yang membuatnya bangga. \"Kak, Si Alih lebih rapi dari Nenek. Nenek kadang menyatukan dua bilah jadi satu tulisan. Si Alih tidak pernah. Kartu yang beda selalu keluar beda.\" Yuni mengangguk dan menuliskan dua kata di papan: banyak-satu untuk cara neneknya, satu-satu untuk cara Si Alih. \"Dua-duanya sah,\" katanya. \"Aturannya cuma minta jawaban tidak berubah. Menyatukan pertanyaan boleh, asal jawabannya memang sama.\" Lalu, karena Ojan terus bertanya, ia menambahkan satu catatan kecil di pojok papan dengan tanda bintang: ada pasangan himpunan tak hingga yang bisa diterjemahkan dengan cara Nenek, tetapi tidak dengan cara Si Alih. Buktinya bukan untuk sore ini.",
+      "Ojan belum puas. \"Bisa dibalik tidak, Kak? Kartu dua nomor jadi kartu satu nomor?\" Yuni menimbang-nimbang lama. \"Bisa, tapi bukan dengan menyalin. Untuk setiap kartu dua nomor, kita harus merakit bilah baru yang tidak peduli berapa butir yang diberikan padanya, lalu menjalankan bilah lain pada butir lain. Itu pekerjaan Mesin Salin, dan ceritanya nanti.\" Pak Edwar, yang sudah berdiri hendak pulang, menoleh. \"Kalau begitu saya pesan yang bisa saja, Dik. Periksa bilah robot saya satu per satu. Yang sederhana-sederhana pasti ketahuan berhenti atau tidak.\" Yuni setuju. Untuk bilah tertentu yang ia pahami, ia memang sering bisa menjawab; yang mustahil hanya satu kotak untuk semua bilah.",
+      "Malamnya, sesudah truk-truk Pak Edwar berangkat ke arah Lubuklinggau dengan lampu-lampu yang berderet di jalan menurun, Yuni dan neneknya berendam kaki di pancuran Air Panas Suban. Uap naik pelan ke udara yang dingin, dan Bukit Kaba hanya tinggal garis yang lebih gelap dari langit. \"Robotmu itu,\" kata Nek Jariah, \"kerjanya sama dengan Nenek empat puluh tahun.\" Yuni tertawa. \"Nenek tidak pernah menjawab, ya, Nek?\" \"Tidak pernah,\" jawab Nek Jariah. \"Nenek cuma memindahkan pertanyaan tanpa mengubah jawabannya. Ternyata itu juga ilmu.\" Di gudang kopi, Si Alih masih bekerja dengan bunyi tik-tik yang pelan, menyalin nomor demi nomor untuk kotak yang tak akan pernah ada."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/ketereduksian/cerpen-intermezzo-1.webp",
+        "caption": "Serambi sanggar aksara pada sore hari: Nek Jariah dengan kacamata dan buku catatan alih aksara, Ojan memegang dua bilah bambu bertoreh yang bentuk hurufnya sedikit berbeda, dan Yuni berhenti di ambang pintu dengan cangkir teh di tangan.",
+        "quote": "Yang tak boleh itu kalau satu nama dusun dan satunya bukan, lalu dua-duanya jadi tulisan yang sama."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/ketereduksian/cerpen-intermezzo-2.webp",
+        "caption": "Si Alih mencetak kartu berlubang dua di meja kerja gudang kopi, sementara Pak Edwar dengan topi miring menatapnya dan Ojan duduk di atas karung kopi.",
+        "quote": "Kesulitannya tidak hilang. Cuma pindah loket."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Pertanyaan tamu: \"apakah bilah ini nama dusun?\"",
+        "texConcept": "Pertanyaan keanggotaan di himpunan $A$",
+        "formula": "x \\in A\\;?",
+        "explanation": "Setiap bilah adalah satu masukan $x$; himpunan $A$ berisi bilah-bilah yang memang nama dusun."
+      },
+      {
+        "storyElement": "Daftar dusun dari kantor desa",
+        "texConcept": "Himpunan tujuan $B$ yang keanggotaannya bisa ditanyakan",
+        "formula": "y \\in B\\;?",
+        "explanation": "Daftar menjawab pertanyaan tentang tulisan Latin, bukan tentang bilah. Pertanyaan harus dipindahkan ke bahasanya."
+      },
+      {
+        "storyElement": "Alih aksara Nek Jariah, bilah demi bilah",
+        "texConcept": "Fungsi reduksi $f$",
+        "formula": "x \\mapsto f(x)",
+        "explanation": "Setiap bilah diterjemahkan menjadi satu tulisan Latin; daftar desa lalu ditanya tentang hasilnya."
+      },
+      {
+        "storyElement": "\"Saya tidak menjawab; saya memindahkan pertanyaan\"",
+        "texConcept": "Gagasan reduksi: jawaban tentang $B$ menjadi jawaban tentang $A$",
+        "formula": "\\chi_A(x) = \\chi_B(f(x))",
+        "explanation": "Penerjemah tidak perlu tahu jawaban apa pun; jawaban datang dari $B$."
+      },
+      {
+        "storyElement": "Aturan pertama sanggar: setiap bilah dikerjakan sampai selesai",
+        "texConcept": "Reduksi adalah fungsi terhitung dan total",
+        "formula": "f \\colon \\mathbb{N} \\to \\mathbb{N} \\text{ terhitung}",
+        "explanation": "Penerjemahan harus selalu selesai untuk setiap masukan, apa pun jawabannya kelak."
+      },
+      {
+        "storyElement": "Aturan kedua sanggar: jawaban tidak boleh berubah",
+        "texConcept": "Syarat jika dan hanya jika",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "explanation": "Nama dusun dikirim ke anggota daftar, bukan nama dusun dikirim ke luar daftar."
+      },
+      {
+        "storyElement": "Murid yang mengalihkan semua bilah menjadi nama dusun terdekat",
+        "texConcept": "Fungsi yang hanya memenuhi satu arah bukan reduksi",
+        "formula": "x \\notin A \\text{ tetapi } f(x) \\in B",
+        "explanation": "Jawaban \"ya\" dari daftar menjadi tak berarti; \"itu bukan mengalih, itu mengarang\"."
+      },
+      {
+        "storyElement": "Bilah sandi bernomor, butir kopi, dan lonceng Meja Jalan",
+        "texConcept": "Program $\\varphi_e$, masukan $x$, dan penghentian",
+        "formula": "\\varphi_e(x)\\downarrow",
+        "explanation": "Lonceng berbunyi tepat ketika komputasi program bersandi $e$ pada masukan $x$ berhenti."
+      },
+      {
+        "storyElement": "Kotak Diri: bilah nomor x diberi x butir",
+        "texConcept": "Himpunan berhenti-diri $K$",
+        "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\} = \\{x \\mid x \\in W_x\\}",
+        "explanation": "Kartu tanya satu nomor: program $x$ pada nomornya sendiri."
+      },
+      {
+        "storyElement": "Surat-surat di dinding gudang tentang bilah pembangkang",
+        "texConcept": "$K$ tidak terhitung, langsung dari bukti masalah penghentian",
+        "formula": "K \\text{ tidak terhitung}",
+        "explanation": "Argumen diagonal paling langsung membantah keterhitungan $K$."
+      },
+      {
+        "storyElement": "Kotak Pasangan pesanan Pak Edwar",
+        "texConcept": "Himpunan berhenti $K_0$",
+        "formula": "K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "explanation": "Kartu tanya dua nomor: program $e$ pada masukan $x$ sembarang."
+      },
+      {
+        "storyElement": "Si Alih menyalin satu nomor ke dua lubang",
+        "texConcept": "Reduksi $K$ ke $K_0$",
+        "formula": "f(x) = \\langle x, x\\rangle",
+        "explanation": "$x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$."
+      },
+      {
+        "storyElement": "Si Alih tak pernah mendekati Meja Jalan",
+        "texConcept": "Reduksi tidak menjalankan program",
+        "formula": "\\langle x, x\\rangle \\text{ dihitung tanpa menjalankan } \\varphi_x",
+        "explanation": "Menyalin selalu selesai; menjalankan bisa tak pernah selesai, dan itu akan membuat $f$ parsial."
+      },
+      {
+        "storyElement": "Kapur kuning: Kotak Diri tidak lebih sulit daripada Kotak Pasangan",
+        "texConcept": "Lambang tereduksi banyak-satu",
+        "formula": "K \\le_m K_0",
+        "explanation": "$A \\le_m B$ dibaca $A$ tereduksi banyak-satu ke $B$, atau $A$ tidak lebih sulit daripada $B$."
+      },
+      {
+        "storyElement": "\"Kalau kotak Bapak ada, Kotak Diri ada; Kotak Diri mustahil\"",
+        "texConcept": "Ketakterhitungan berpindah lewat reduksi",
+        "formula": "\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)",
+        "explanation": "Bila $K_0$ terhitung, $K$ terhitung; karena $K$ tidak terhitung, $K_0$ tidak terhitung."
+      },
+      {
+        "storyElement": "\"Penerjemahnya gampang, pertanyaannya yang susah\"",
+        "texConcept": "Reduksi terhitung antara himpunan-himpunan tak terhitung",
+        "formula": "f \\text{ terhitung}; \\; K, K_0 \\text{ tidak}",
+        "explanation": "Reduksi memindahkan kesulitan, tidak menghilangkannya."
+      },
+      {
+        "storyElement": "Dua bilah berbeda menjadi satu tulisan Latin",
+        "texConcept": "Reduksi banyak-satu boleh tidak injektif",
+        "formula": "x \\neq y,\\; f(x) = f(y)",
+        "explanation": "Banyak pertanyaan boleh menjadi satu, asal jawabannya sama."
+      },
+      {
+        "storyElement": "Si Alih tak pernah menyatukan dua kartu",
+        "texConcept": "Reduksi satu-satu",
+        "formula": "\\langle x, x\\rangle = \\langle y, y\\rangle \\Rightarrow x = y",
+        "explanation": "Reduksi $K$ ke $K_0$ dari naskah injektif, jadi satu-satu."
+      },
+      {
+        "storyElement": "Catatan bertanda bintang di pojok papan",
+        "texConcept": "Satu-satu sungguh lebih ketat daripada banyak-satu",
+        "formula": "A \\le_m B \\not\\Rightarrow A \\text{ tereduksi satu-satu ke } B",
+        "explanation": "Ada himpunan tak hingga yang tereduksi banyak-satu tetapi tidak satu-satu; naskah tidak membuktikannya."
+      },
+      {
+        "storyElement": "Pertanyaan Ojan: bisakah Si Alih dibalik?",
+        "texConcept": "Setara banyak-satu",
+        "formula": "K \\equiv_m K_0",
+        "explanation": "$A \\equiv_m B$ bila keduanya saling tereduksi. Reduksi balik $K_0 \\le_m K$ butuh teorema $s$-$m$-$n$ dan datang belakangan."
+      },
+      {
+        "storyElement": "Pesanan pengganti: periksa bilah robot satu per satu",
+        "texConcept": "Ketakterhitungan menyangkut prosedur seragam, bukan kasus tertentu",
+        "formula": "\\text{tak ada satu } \\chi_{K_0} \\text{ terhitung}",
+        "explanation": "Untuk program tertentu yang dipahami, penghentian sering bisa dibuktikan; yang mustahil adalah satu prosedur untuk semua."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mumu si Murai Juru Bahasa",
+    "subtitle": "Dongeng ceria tentang anak tapir yang ingin berendam, ibu siamang di pucuk pohon yang bisa melihat uap kolam, dan seekor murai batu kecil yang tidak tahu jawabannya tetapi pandai memindahkan pertanyaan, di hutan lereng Bukit Kaba",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tapa Ingin Berendam",
+        "text": "Pagi itu hutan di kaki Bukit Kaba dingin sekali. Tapa, anak tapir yang belang hitam-putih, menggigil di balik pakis. \"Ngik, ngik!\" katanya. Artinya: \"Apakah kolam air panas sudah hangat? Aku mau berendam!\" Tetapi kolam itu jauh di balik semak berduri, dan Tapa tak bisa melihatnya. Ia bertanya kepada semut, kepada kumbang, kepada katak. Tak ada yang tahu.",
+        "image": "/images/ketereduksian/fabel-1.webp",
+        "parentTip": "Tapa punya pertanyaan, tetapi tak tahu siapa yang bisa menjawab. Tanyakan kepada anak: kalau kamu ingin tahu sesuatu yang tak bisa kamu lihat, kepada siapa kamu bertanya?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bu Siamang di Pucuk Pohon",
+        "text": "Di pucuk pohon paling tinggi tinggallah Bu Siamang. Dari sana ia bisa melihat seluruh lembah, termasuk kolam air panas. Tetapi Bu Siamang hanya bicara bahasa siamang. \"Uwuuu, uwuuu!\" serunya setiap pagi, keras sekali. Tapa tidak mengerti bahasa siamang, dan Bu Siamang tidak mengerti ngik-ngik tapir. Mereka saling melambai, lalu sama-sama bingung.",
+        "image": "/images/ketereduksian/fabel-2.webp",
+        "parentTip": "Ada yang tahu jawabannya, tetapi bahasanya berbeda. Ajak anak menebak: apa yang mereka butuhkan supaya bisa saling mengerti?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Mumu Datang",
+        "text": "Lalu terbanglah Mumu, murai batu kecil yang suka bernyanyi. Mumu bisa bicara bahasa tapir dan bahasa siamang! Ia mendengar ngik-ngik Tapa. Lalu ia terbang ke pucuk pohon dan bertanya dalam bahasa siamang: \"Bu, apakah ada uap putih naik dari kolam?\" Sebab semua hewan hutan tahu: kalau kolamnya hangat, uap putih naik; kalau dingin, tak ada uap. \"Uwuuu!\" jawab Bu Siamang. Artinya: \"Ada! Banyak sekali!\"",
+        "image": "/images/ketereduksian/fabel-3.webp",
+        "parentTip": "Mumu tidak menanyakan pertanyaan Tapa persis sama. Ia menanyakan hal lain yang jawabannya pasti sama: uap naik berarti hangat. Ajak anak mencari contoh lain: langit mendung berarti apa?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Banyak Pertanyaan, Satu Tanya",
+        "text": "Kabar menyebar. Kancil datang bertanya, \"Bolehkah aku mencelupkan kaki?\" Landak datang bertanya, \"Sudah nyamankah airnya?\" Anak babi hutan datang bertanya, \"Hangat atau dingin?\" Mumu tertawa. Semua pertanyaan itu ia bawa ke Bu Siamang menjadi satu tanya saja: \"Ada uap?\" Mumu sendiri tidak tahu jawabannya. Ia tidak bisa melihat kolam! Tetapi ia tahu cara memindahkan pertanyaan tanpa mengubah jawabannya.",
+        "image": "/images/ketereduksian/fabel-4.webp",
+        "parentTip": "Mumu tidak pintar karena tahu jawabannya. Ia pintar karena terjemahannya jujur. Tanyakan kepada anak: bagaimana kalau Mumu salah bertanya, misalnya \"apakah ada ikan di kolam?\""
+      },
+      {
+        "pageNumber": 5,
+        "title": "Berendam Bersama",
+        "text": "Maka berangkatlah semua hewan ke kolam air panas. Tapa masuk duluan, plung! Hangat sekali. Kancil mencelupkan kaki, Landak duduk di batu, dan anak babi hutan berguling di lumpur hangat. Bu Siamang bernyanyi uwuuu dari pucuk pohon, dan Mumu menyahut dengan siulan paling merdu. \"Terima kasih, Mumu,\" kata Tapa. \"Kamu tidak tahu jawabannya, tapi kamu tahu ke mana harus bertanya.\"",
+        "image": "/images/ketereduksian/fabel-5.webp",
+        "parentTip": "Tidak tahu bukan berarti tidak bisa membantu. Ajari anak bahwa memindahkan pertanyaan dengan jujur kepada yang tahu juga merupakan pertolongan."
+      }
+    ],
+    "moral": "Kita tidak harus tahu semua jawaban. Kadang yang kita butuhkan hanyalah cara menanyakan hal yang sama dengan bahasa yang dimengerti oleh yang tahu. Asalkan terjemahan kita jujur, jawaban yang kembali pun benar."
+  },
+  "poem": {
+    "title": "Pantun Juru Alih di Kaki Bukit Kaba",
+    "subtitle": "Sepuluh bait pantun bersampiran kopi Curup, kubis Selupu Rejang, bilah bambu, dan uap Air Panas Suban, tentang pertanyaan yang dipindahkan, terjemahan yang jujur ke dua arah, kartu yang disalin dua kali, dan kotak mustahil yang ikut mustahil",
+    "image": "/images/ketereduksian/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun dari Bukit Kaba,",
+          "kopi dijemur di halaman pagi,",
+          "nenek tak hafal nama-nama,",
+          "ia alihkan, daftar yang menjawab lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Bilah bambu ditoreh pisau,",
+          "huruf lama berbaris rapat,",
+          "pertanyaan pindah ke bahasa yang lain,",
+          "jawaban pulang tak berubah sedikit."
+        ]
+      },
+      {
+        "lines": [
+          "Kubis dipetik di Selupu Rejang,",
+          "diangkut malam ke kota seberang,",
+          "yang dusun ke daftar, yang bukan ke luar,",
+          "dua arah dijaga, barulah terang."
+        ]
+      },
+      {
+        "lines": [
+          "Truk berderet di jalan menurun,",
+          "lampu berkelip sampai ke Linggau,",
+          "setiap bilah dikerjakan tuntas,",
+          "penerjemah macet tak boleh dipakai."
+        ]
+      },
+      {
+        "lines": [
+          "Gudang kopi berbau tua,",
+          "rak bilah sandi bernomor rapi,",
+          "bilah ke-x diberi x butir saja,",
+          "itulah tanya si Kotak Diri."
+        ]
+      },
+      {
+        "lines": [
+          "Lonceng kecil di Meja Jalan,",
+          "berbunyi bila program selesai,",
+          "satu nomor disalin ke dua lubang,",
+          "Kotak Pasangan menerima kartu yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Uap naik dari Air Suban,",
+          "kaki direndam hangat terasa,",
+          "kalau pasangan bisa diputuskan,",
+          "diri pun bisa, padahal tak bisa."
+        ]
+      },
+      {
+        "lines": [
+          "Dua bilah ditoreh berlainan,",
+          "satu tulisan Latin jadinya,",
+          "banyak-satu masih diizinkan,",
+          "asal jawaban sama keduanya."
+        ]
+      },
+      {
+        "lines": [
+          "Si Alih menyalin tik-tik pelan,",
+          "tak pernah dua menjadi satu,",
+          "satu-satu lebih ketat aturan,",
+          "tak hingga himpunan bukti menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun di Rejang Lebong,",
+          "bintang menyala di atas kebun,",
+          "penerjemah mudah, tanya tetap sulit,",
+          "kesulitan pindah loket, tak pernah hilang."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk pantun Melayu yang hidup di Bengkulu dan seluruh Sumatra: bait empat baris dengan dua baris sampiran tentang alam dan kehidupan sehari-hari, lalu dua baris isi. Sampirannya diambil dari Curup: kabut Bukit Kaba, kopi yang dijemur, kubis Selupu Rejang, truk sayur ke Lubuklinggau, gudang kopi, dan uap Air Panas Suban. Rima dijaga longgar agar isi matematikanya tetap tepat. Kesepuluh baitnya mengikuti jalan pikiran bagian ini: gagasan reduksi sebagai pemindahan pertanyaan, $\\chi_A(x) = \\chi_B(f(x))$; syarat jika dan hanya jika, $x \\in A \\iff f(x) \\in B$; syarat bahwa $f$ terhitung dan total; himpunan berhenti-diri $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$; reduksi naskah $f(x) = \\langle x, x\\rangle$ dari $K$ ke $K_0$; perpindahan ketakterhitungan dari $K$ ke $K_0$; reduksi banyak-satu yang boleh menyatukan pertanyaan berjawaban sama; reduksi satu-satu yang lebih ketat, dengan catatan naskah tentang himpunan tak hingga; dan penutup bahwa reduksi memindahkan kesulitan tanpa menghilangkannya."
+  },
+  "verse": {
+    "surahTitle": "Pertanyaan yang Dipindahkan",
+    "subtitle": "Sembilan ayat alegoris tentang penerjemah yang tidak tahu jawaban, dua arah yang harus dijaga, kartu yang disalin dua kali, dan kesulitan yang berpindah tanpa hilang",
+    "invocation": "Dengan kerendahan hati juru alih yang tidak berpura-pura tahu, dan kejujuran tangan yang menyalin tanpa mengubah satu jawaban pun.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang ditanya tentang perkara yang tidak ia ketahui. Ia tidak mengarang jawaban; ia membawa pertanyaan itu kepada yang tahu, dalam bahasa yang dimengerti oleh yang tahu.",
+        "gloss": "Reduksi $A$ ke $B$ mengubah pertanyaan $x \\in A$ menjadi pertanyaan $f(x) \\in B$; jawaban datang dari $B$."
+      },
+      {
+        "number": 2,
+        "text": "Dan terjemahan itu harus tuntas bagi setiap pertanyaan. Penerjemah yang berhenti di tengah jalan tidak memindahkan apa-apa.",
+        "gloss": "Reduksi adalah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, terdefinisi di setiap bilangan."
+      },
+      {
+        "number": 3,
+        "text": "Jagalah dua arah. Yang benar dikirim kepada yang benar, dan yang tidak benar dikirim kepada yang tidak benar. Barang siapa menjaga satu arah saja, ia sedang mengarang.",
+        "gloss": "$x \\in A \\iff f(x) \\in B$: anggota ke anggota, bukan anggota ke bukan anggota."
+      },
+      {
+        "number": 4,
+        "text": "Ada pertanyaan yang hanya menyebut satu nama: berhentikah ia bila diberi namanya sendiri? Dan ada pertanyaan yang menyebut dua: berhentikah yang ini bila diberi yang itu?",
+        "gloss": "$K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$."
+      },
+      {
+        "number": 5,
+        "text": "Maka salinlah nama yang satu ke dalam dua tempat. Pertanyaan yang pertama menjadi pertanyaan yang kedua, kata demi kata, dan jawabannya tidak bergeser.",
+        "gloss": "$f(x) = \\langle x, x\\rangle$, dan $x \\in K \\iff \\langle x, x\\rangle \\in K_0$."
+      },
+      {
+        "number": 6,
+        "text": "Bila ada yang dapat menjawab pertanyaan dua nama, ia pun dapat menjawab pertanyaan satu nama. Tetapi telah diterangkan bahwa pertanyaan satu nama tak terjawab oleh cara mana pun. Maka pertanyaan dua nama pun tak terjawab.",
+        "gloss": "$\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)$; $K$ tidak terhitung, jadi $K_0$ tidak terhitung."
+      },
+      {
+        "number": 7,
+        "text": "Boleh banyak pertanyaan dibawa menjadi satu, asalkan jawabannya memang satu. Yang tidak boleh ialah mempersatukan ya dengan tidak.",
+        "gloss": "Reduksi banyak-satu boleh tidak injektif, tetapi $f(x) = f(y)$ memaksa $x \\in A \\iff y \\in A$."
+      },
+      {
+        "number": 8,
+        "text": "Ada pula tangan yang tak pernah mempersatukan, yang menjaga setiap pertanyaan tetap terpisah. Jalannya lebih sempit, dan tidak setiap perkara dapat melewatinya, walaupun buktinya tersembunyi bagi yang tergesa-gesa.",
+        "gloss": "Reduksi satu-satu: $f$ injektif. Ada himpunan tak hingga yang tereduksi banyak-satu tetapi tidak satu-satu."
+      },
+      {
+        "number": 9,
+        "text": "Ketahuilah, penerjemah itu ringan, sedangkan pertanyaannya berat. Kesulitan tidak lenyap karena dipindahkan; ia hanya menunjukkan di mana lagi ia berdiam.",
+        "gloss": "$f(x) = \\langle x, x\\rangle$ terhitung, padahal $K$ dan $K_0$ tidak; $K \\le_m K_0$ berarti $K_0$ setidaknya sesulit $K$."
+      }
+    ],
+    "closingReflection": "Ada kebijaksanaan yang sederhana dalam pekerjaan juru alih. Ia tidak perlu tahu jawaban, tetapi ia harus tahu bahwa terjemahannya tidak mengubah jawaban. Matematika komputabilitas menjadikan kebijaksanaan itu sebuah alat: bila satu pertanyaan bisa dipindahkan dengan jujur ke pertanyaan lain, maka segala yang mudah di tempat tujuan menjadi mudah di tempat asal, dan segala yang mustahil di tempat asal menjadi mustahil di tempat tujuan. Kita tidak perlu membuktikan setiap kemustahilan dari awal. Cukup menemukan satu juru alih yang jujur, lalu membiarkan kesulitan itu menunjukkan sendiri ke mana ia berpindah."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Pertanyaan Dipindahkan Tanpa Dijawab?",
+    "setting": "Di serambi sanggar aksara di Curup pada sore hari, dengan bilah-bilah bambu bertoreh berjajar di atas tikar pandan, bunyi tik-tik robot penyalin dari gudang kopi di belakang, dan Bukit Kaba yang perlahan tertutup kabut",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, seorang tamu bertanya apakah tulisan di bilah bambu ini nama sebuah dusun. Engkau tidak hafal semua dusun, tetapi engkau bisa mengalihaksarakan bilah ke huruf Latin, dan kantor desa punya daftar dusun dalam huruf Latin. Apa yang akan engkau lakukan?",
+        "choices": [
+          {
+            "label": "Mengalihaksarakan bilah itu, lalu memeriksa apakah hasilnya ada di daftar desa.",
+            "nextId": "t2",
+            "insight": "Tepat. Engkau tidak menjawab pertanyaan tamu secara langsung. Engkau memindahkan pertanyaannya ke bahasa yang dimengerti daftar, dan membiarkan daftar yang menjawab. Itulah gagasan reduksi."
+          },
+          {
+            "label": "Menebak berdasarkan bentuk bilahnya.",
+            "nextId": "t2",
+            "insight": "Menebak tidak memberi kepastian. Ada jalan yang lebih baik: terjemahkan pertanyaannya menjadi pertanyaan untuk pihak yang tahu, yaitu daftar desa. Jawaban daftar lalu menjadi jawabanmu."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang buatlah umum. Ada himpunan $A$ yang ingin engkau tanyai dan himpunan $B$ yang bisa ditanyai. Engkau punya fungsi $f$ yang menerjemahkan setiap $x$ menjadi $f(x)$. Syarat apa yang harus dipenuhi $f$ agar jawaban $B$ tentang $f(x)$ boleh dipakai sebagai jawaban tentang $x$?",
+        "choices": [
+          {
+            "label": "Untuk setiap $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah inti definisi reduksi banyak-satu: jawabannya tidak boleh berubah, baik ketika \"ya\" maupun ketika \"tidak\"."
+          },
+          {
+            "label": "Untuk setiap $x \\in A$, $f(x) \\in B$.",
+            "nextId": "t3",
+            "insight": "Itu baru separuh. Bila bukan anggota $A$ juga boleh dikirim ke dalam $B$, jawaban \"ya\" dari $B$ tak bisa dipercaya. Syaratnya harus dua arah: $x \\in A \\iff f(x) \\in B$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Seorang murid sanggar mengalihkan setiap bilah yang tak terbaca menjadi nama dusun terdekat. Semua nama dusun memang berakhir di daftar. Apakah ia juru alih yang baik?",
+        "choices": [
+          {
+            "label": "Tidak. Bilah yang bukan nama dusun juga berakhir di daftar, jadi jawabannya berubah.",
+            "nextId": "t4",
+            "insight": "Tepat. Ia menjaga arah $x \\in A \\Rightarrow f(x) \\in B$ tetapi merusak arah sebaliknya. Fungsi seperti itu bukan reduksi."
+          },
+          {
+            "label": "Ya, karena tak ada nama dusun yang terlewat.",
+            "nextId": "t4",
+            "insight": "Tak ada yang terlewat, tetapi ada yang menyusup. Bilah berisi pantun ikut dijawab \"dusun\". Reduksi harus menjaga jawaban \"tidak\" seketat jawaban \"ya\"."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah juga menuntut $f$ terhitung, sebagai fungsi dari $\\mathbb{N}$ ke $\\mathbb{N}$. Mengapa syarat ini penting?",
+        "choices": [
+          {
+            "label": "Supaya terjemahannya sendiri bisa dikerjakan secara mekanis dan selalu selesai, sehingga jawaban $B$ benar-benar bisa dipakai.",
+            "nextId": "t5",
+            "insight": "Benar. Bila menerjemahkan sudah tak terhitung, memindahkan pertanyaan tidak menolong siapa pun. Dan karena $f$ total, setiap pertanyaan pasti mendapat terjemahan."
+          },
+          {
+            "label": "Tidak terlalu penting; yang penting syarat jika dan hanya jika.",
+            "nextId": "t5",
+            "insight": "Tanpa syarat terhitung, kita bisa memakai fungsi \"ajaib\" yang diam-diam sudah tahu jawabannya, dan reduksi kehilangan maknanya. Terjemahan harus mekanis dan selalu selesai."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ingat $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$. Pertanyaan tentang $K$ memuat satu bilangan; pertanyaan tentang $K_0$ memuat pasangan. Bagaimana engkau menerjemahkan pertanyaan \"$x \\in K$?\" menjadi pertanyaan tentang $K_0$?",
+        "choices": [
+          {
+            "label": "Tanyakan apakah $\\langle x, x\\rangle \\in K_0$.",
+            "nextId": "t6",
+            "insight": "Tepat. Itulah contoh naskah. $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$. Fungsi $f(x) = \\langle x, x\\rangle$ adalah reduksi $K$ ke $K_0$."
+          },
+          {
+            "label": "Tanyakan apakah $\\langle x, 0\\rangle \\in K_0$.",
+            "nextId": "t6",
+            "insight": "Itu bertanya apakah program $x$ berhenti pada masukan $0$, bukan pada masukan $x$. Jawabannya bisa berbeda. Terjemahan yang jujur menyalin $x$ ke kedua tempat: $\\langle x, x\\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Untuk menghitung $\\langle x, x\\rangle$, haruskah engkau menjalankan program bersandi $x$?",
+        "choices": [
+          {
+            "label": "Tidak. Cukup menghitung sandi pasangan dari $x$ dan $x$, dan itu selalu selesai.",
+            "nextId": "t7",
+            "insight": "Benar. Fungsi sandi pasangan terhitung, bahkan rekursif primitif. Reduksi ini tidak pernah menjalankan program apa pun; ia hanya menyalin."
+          },
+          {
+            "label": "Ya, supaya tahu jawabannya dulu.",
+            "nextId": "t7",
+            "insight": "Bila reduksi menjalankan $\\varphi_x(x)$, ia akan macet pada program yang tak berhenti dan menjadi fungsi parsial. Reduksi tidak perlu tahu jawaban; ia hanya menerjemahkan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kita tahu dari masalah penghentian bahwa $K$ tidak terhitung. Apa yang bisa engkau simpulkan tentang $K_0$?",
+        "choices": [
+          {
+            "label": "$K_0$ juga tidak terhitung, sebab bila $K_0$ terhitung, $\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)$ akan terhitung.",
+            "nextId": "t8",
+            "insight": "Tepat. Ketakterhitungan berpindah searah reduksi: dari $K$, yang direduksi, ke $K_0$, tujuannya. Tak perlu argumen diagonal baru."
+          },
+          {
+            "label": "Tak ada yang bisa disimpulkan, karena $K_0$ himpunan yang berbeda.",
+            "nextId": "t8",
+            "insight": "Justru karena ada reduksi, kita bisa menyimpulkan. Bila $K_0$ terhitung, terjemahkan setiap pertanyaan $K$ menjadi pertanyaan $K_0$, dan $K$ menjadi terhitung. Itu mustahil, jadi $K_0$ tidak terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Seseorang membantah: \"Kotak yang menjawab pertanyaan pasangan bertanya lebih umum. Bukankah yang lebih umum bisa saja lebih mudah dirakit?\" Bagaimana engkau menjawab?",
+        "choices": [
+          {
+            "label": "Yang lebih umum memuat yang khusus. Semua pertanyaan tentang $K$ ada di dalam pertanyaan tentang $K_0$, jadi $K_0$ setidaknya sesulit $K$.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah makna $K \\le_m K_0$: $K$ tidak lebih sulit daripada $K_0$. Bertanya lebih umum tidak membuat jawaban lebih mudah."
+          },
+          {
+            "label": "Mungkin saja ia benar; umum dan khusus tidak berhubungan.",
+            "nextId": "t9",
+            "insight": "Reduksi $f(x) = \\langle x, x\\rangle$ menunjukkan hubungannya dengan tepat: setiap pertanyaan khusus adalah salah satu pertanyaan umum. Kotak umum yang berhasil akan otomatis menjawab yang khusus."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Nek Jariah kadang mengalihkan dua bilah berbeda menjadi tulisan Latin yang sama. Apakah itu melanggar definisi reduksi banyak-satu?",
+        "choices": [
+          {
+            "label": "Tidak, asalkan kedua bilah sama-sama nama dusun atau sama-sama bukan.",
+            "nextId": "t10",
+            "insight": "Tepat. Definisi tidak menuntut $f$ injektif. Banyak pertanyaan boleh menjadi satu, dan dari situlah nama \"banyak-satu\". Syarat jika dan hanya jika memastikan yang disatukan berjawaban sama."
+          },
+          {
+            "label": "Ya, setiap bilah harus punya tulisan Latin sendiri.",
+            "nextId": "t10",
+            "insight": "Itu syarat yang lebih kuat, ketereduksian satu-satu. Definisi banyak-satu tidak memintanya: $f(x) = f(y)$ untuk $x \\neq y$ diperbolehkan."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila $f$ injektif, $A$ dikatakan tereduksi satu-satu ke $B$. Apakah reduksi $f(x) = \\langle x, x\\rangle$ satu-satu?",
+        "choices": [
+          {
+            "label": "Ya. Sandi pasangan menentukan komponennya, jadi $\\langle x, x\\rangle = \\langle y, y\\rangle$ hanya bila $x = y$.",
+            "nextId": "t11",
+            "insight": "Benar. Naskah mencatat bahwa kebanyakan reduksi yang akan dibahas juga satu-satu, walaupun fakta itu tidak dipakai."
+          },
+          {
+            "label": "Tidak, karena kedua komponennya sama.",
+            "nextId": "t11",
+            "insight": "Kedua komponen sama tidak menghalangi injektivitas. Yang penting: dua masukan berbeda tak pernah menghasilkan sandi yang sama, dan memang $\\langle x, x\\rangle \\neq \\langle y, y\\rangle$ bila $x \\neq y$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata bahwa satu-satu sungguh lebih ketat: ada himpunan tak hingga $A$ dan $B$ dengan $A \\le_m B$ tetapi tanpa reduksi satu-satu. Mengapa menurutmu naskah menekankan kata \"tak hingga\"?",
+        "choices": [
+          {
+            "label": "Karena untuk himpunan berhingga contohnya terlalu mudah, misalnya $\\{0, 1\\} \\le_m \\{0\\}$ tetapi tak ada fungsi injektif yang memasukkan dua anggota ke satu tempat.",
+            "nextId": "t12",
+            "insight": "Tepat. Contoh berhingga hanya soal kurang tempat. Yang menarik adalah ketika tempatnya cukup, tetapi tetap tak ada penerjemah satu-satu yang terhitung, dan itu tidak jelas sama sekali."
+          },
+          {
+            "label": "Karena semua himpunan dalam komputabilitas tak hingga.",
+            "nextId": "t12",
+            "insight": "Tidak juga; himpunan berhingga juga himpunan bilangan asli, dan semuanya terhitung. Kata \"tak hingga\" dipakai karena contoh berhingga terlalu remeh, misalnya $\\{0, 1\\} \\le_m \\{0\\}$ tanpa reduksi satu-satu."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang alat baru. Reduksi banyak-satu dari $A$ ke $B$ adalah fungsi terhitung $f$ dengan $x \\in A \\iff f(x) \\in B$ untuk setiap $x$; kita menulis $A \\le_m B$, dan $A \\equiv_m B$ bila keduanya saling tereduksi. Dengan $f(x) = \\langle x, x\\rangle$, $K \\le_m K_0$, sehingga ketakterhitungan $K$ berpindah ke $K_0$ tanpa diagonal baru. Ingatlah bahwa penerjemah tidak menjawab apa pun; ia hanya menunjukkan ke mana kesulitan berpindah. Di bagian berikutnya kita akan membuktikan bahwa juru alih yang dirangkai tetap juru alih, dan bahwa apa yang mudah di tujuan selalu mudah di asal."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Yuni · Bengkel Rekursif Curup",
+    "authorHandle": "@yuni_bilahsandi",
+    "authorBio": "Merakit robot dari bambu dan kuningan di bekas gudang kopi, Curup. Cucu guru aksara Ka-Ga-Nga. Lebih suka menyalin daripada menebak.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarin ada juragan truk sayur pesan kotak ke bengkelku: masukkan bilah sandi nomor e + x butir kopi, kotak itu langsung bilang lonceng bakal bunyi (program berhenti) atau tidak. Aku tolak TANPA nulis bukti diagonal baru. Caranya aku curi dari nenekku. Utas tentang KETEREDUKSIAN:",
+        "likes": "1,4 rb",
+        "reposts": "389"
+      },
+      {
+        "index": 2,
+        "text": "1/ Nenekku guru aksara Ka-Ga-Nga. Ditanya \"bilah ini nama dusun bukan?\", dia NGGAK hafal semua dusun. Dia alihaksarakan ke Latin, terus dicocokkan ke daftar desa. Daftar yang jawab. Kata dia: \"Saya tidak menjawab, saya memindahkan pertanyaan.\"",
+        "formula": "x \\in A\\;? \\;\\leadsto\\; f(x) \\in B\\;?",
+        "likes": "702",
+        "reposts": "143",
+        "reply": {
+          "handle": "@nekjariah_kaganga",
+          "displayName": "Nek Jariah (akun dibuatkan cucu)",
+          "time": "4 jam lalu",
+          "text": "Empat puluh tahun mengalih aksara. Belum pernah Nenek tahu jawabannya duluan. Yang penting jangan sampai jawabannya berubah."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Itu persis definisi REDUKSI BANYAK-SATU. Fungsi terhitung f (selalu selesai) sehingga x ∈ A KALAU DAN HANYA KALAU f(x) ∈ B. Kalau ada, tulis A ≤ₘ B. Dua arah ya: yang dusun ke daftar, yang bukan dusun ke luar daftar.",
+        "formula": "x \\in A \\iff f(x) \\in B",
+        "likes": "856",
+        "reposts": "201"
+      },
+      {
+        "index": 4,
+        "text": "3/ Di bengkel sudah lama TERBUKTI: Kotak Diri mustahil. Pertanyaannya cuma satu nomor: bilah x dikasih x butir, berhenti nggak? Itu himpunan K. Pesanan juragan beda: dua nomor, bilah e dikasih x butir. Itu himpunan K₀. Katanya \"yang umum siapa tahu bisa\".",
+        "formula": "K = \\{x \\mid \\varphi_x(x)\\downarrow\\}, \\quad K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}",
+        "likes": "623",
+        "reposts": "118"
+      },
+      {
+        "index": 5,
+        "text": "4/ Aku rakit Si Alih. Kerjanya cuma: baca kartu satu nomor x, cetak kartu dua lubang isinya x dan x. Udah. Nggak pernah jalanin bilah, nggak pernah nunggu lonceng. Pertanyaan kartu lama dan kartu baru SAMA PERSIS: bilah x, x butir, berhenti?",
+        "formula": "f(x) = \\langle x, x\\rangle",
+        "likes": "1,1 rb",
+        "reposts": "277",
+        "reply": {
+          "handle": "@ojan_kartu",
+          "displayName": "Ojan",
+          "time": "4 jam lalu",
+          "text": "si alih kerjanya kayak nenek kak tapi lebih rapi",
+          "nestedReply": {
+            "handle": "@yuni_bilahsandi",
+            "displayName": "Yuni · Bengkel Rekursif Curup",
+            "time": "4 jam lalu",
+            "text": "Betul, Jan. Nenek kadang nyatuin dua bilah jadi satu tulisan (banyak-satu). Si Alih nggak pernah (satu-satu). Dua-duanya sah."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Nah. Kalau kotak juragan ADA: pasang Si Alih di depannya → jadilah Kotak Diri. Kotak Diri mustahil. Jadi kotak juragan juga MUSTAHIL. Selesai. Tanpa diagonal baru. Ketakterhitungan pindah dari K ke K₀ lewat Si Alih.",
+        "formula": "\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)",
+        "likes": "1,7 rb",
+        "reposts": "468",
+        "reply": {
+          "handle": "@edwar_sayurcurup",
+          "displayName": "Edwar Truk Sayur",
+          "time": "3 jam lalu",
+          "text": "Saya bilang kotak saya bertanya lebih banyak. Dibalas: justru karena lebih banyak. Pulang saya mikir sampai Lubuklinggau."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan: Si Alih NGGAK tahu jawaban apa pun. f(x) = ⟨x, x⟩ itu gampang dihitung, padahal K dan K₀ dua-duanya nggak terhitung. Penerjemahnya ringan, pertanyaannya berat. Kesulitannya cuma pindah loket. Oh, dan A ≤ₘ B BUKAN berarti A himpunan bagian B.",
+        "likes": "934",
+        "reposts": "215"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus dari naskah: ada pasangan himpunan TAK HINGGA yang bisa direduksi banyak-satu tapi nggak bisa satu-satu. Benar tapi buktinya nggak gampang. Bagian berikutnya: kenapa ≤ₘ transitif, dan kenapa yang mudah di tujuan pasti mudah di asal. Si Alih kedua sedang dirakit.",
+        "likes": "1,2 rb",
+        "reposts": "301"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari serambi alih aksara di Curup.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Juru alih yang baik tidak tahu jawabannya; ia tahu ke mana pertanyaan harus dibawa.",
+        "resonance": "Reduksi $f$ tidak memutuskan apa pun; $\\chi_A(x) = \\chi_B(f(x))$ memakai jawaban $B$."
+      },
+      {
+        "number": "02",
+        "text": "Terjemahan yang hanya jujur pada jawaban \"ya\" adalah karangan.",
+        "resonance": "Syaratnya dua arah: $x \\in A \\iff f(x) \\in B$."
+      },
+      {
+        "number": "03",
+        "text": "Penerjemah yang macet di tengah jalan tidak memindahkan apa-apa.",
+        "resonance": "Reduksi adalah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, terdefinisi di setiap bilangan."
+      },
+      {
+        "number": "04",
+        "text": "Pertanyaan tentang diri sendiri hanyalah pertanyaan tentang pasangan yang kedua anggotanya kembar.",
+        "resonance": "$x \\in K \\iff \\langle x, x\\rangle \\in K_0$."
+      },
+      {
+        "number": "05",
+        "text": "Yang bertanya lebih umum tidak menjawab lebih mudah.",
+        "resonance": "$K \\le_m K_0$: $K_0$ setidaknya sesulit $K$."
+      },
+      {
+        "number": "06",
+        "text": "Kemustahilan tidak perlu dibuktikan dua kali; cukup dipindahkan.",
+        "resonance": "Bila $K \\le_m K_0$ dan $K$ tidak terhitung, maka $K_0$ tidak terhitung."
+      },
+      {
+        "number": "07",
+        "text": "Boleh menyatukan banyak pertanyaan, asal jawabannya memang satu.",
+        "resonance": "Reduksi banyak-satu tidak harus injektif; reduksi satu-satu adalah syarat yang lebih ketat."
+      },
+      {
+        "number": "08",
+        "text": "Penerjemahnya ringan, pertanyaannya berat; kesulitan hanya pindah loket.",
+        "resonance": "$f(x) = \\langle x, x\\rangle$ terhitung, sedangkan $K$ dan $K_0$ tidak."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Memindahkan Pertanyaan",
+    "subtitle": "Catatan batin seorang nenek guru aksara pada malam ketika cucunya membuktikan sebuah kotak mustahil dengan robot yang bekerja seperti dirinya, di serambi rumah di Curup",
+    "paragraphs": [
+      "Bilah yang ini tua betul, toreh hurufnya sudah hitam dimakan asap dapur, siapa yang menoreh dulu, kakek mahasiswi itu atau kakeknya lagi, tangannya miring ke kanan seperti orang yang tergesa, dan yang satu lagi tegas, tegak, mungkin orang lain, tapi dua-duanya jadi tulisan yang sama di buku Nenek, dan Ojan protes, dua jadi satu, katanya, boleh begitu, ya boleh, Jan, sama-sama nama dusun, yang tak boleh itu kalau yang satu dusun yang satu bukan lalu jadi sama, itu mengubah jawaban, dan itu dosa paling besar juru alih, Nenek dulu diajari begitu oleh guru Nenek di sekolah guru, yang orangnya kurus dan suka bersiul, jangan mengarang, katanya, kalau tak tahu ya alihkan saja dengan jujur, biar yang tahu yang menjawab.",
+      "Lalu Yuni berlari ke gudang dengan teh yang belum diminum, anak itu dari kecil begitu, kalau dapat akal langsung lari, dan sampai tengah malam terdengar tik-tik dari belakang, besoknya ada robot kecil di meja, bambu tali yang Nenek jemur sendiri di para-para, sendinya keran kuningan bekas, Si Alih namanya, kerjanya cuma menyalin satu angka ke dua lubang, dan Yuni bilang itu sudah cukup untuk membuktikan kotak si Edwar tak mungkin ada, Nenek tak paham semuanya, kotak diri, kotak pasangan, lonceng yang tak pernah bunyi, tapi Nenek paham bagian ini: kalau kotak yang satu ada, kotak yang lain jadi ada, dan yang lain itu sudah pasti tak ada, sama seperti kalau ada daftar dusun yang memuat dusun yang tak pernah ada, pasti ada yang salah di daftarnya, bukan di dusunnya.",
+      "Dan Ojan bilang Si Alih kerjanya sama dengan Nenek, anak itu, tak tahu dia bahwa itu pujian terbesar yang Nenek terima tahun ini, empat puluh tahun orang mengira Nenek tahu banyak, padahal Nenek cuma tahu cara memindahkan, bilah ke kertas, Rejang ke Melayu, pertanyaan ke yang punya jawaban, dan ternyata ada ilmu tentang itu, ada tanda kurang-sama-dengan dengan huruf m kecil di bawahnya, Yuni menulisnya di papan dengan kapur kuning, dan malam ini di pancuran Suban kaki Nenek hangat, uapnya naik ke bintang-bintang di atas Kaba, dan di gudang robot kecil itu masih menyalin, nomor demi nomor, untuk kotak yang tak akan pernah ada, dan anehnya Nenek tidak merasa itu sia-sia, sebab menyalin dengan jujur tak pernah sia-sia."
+    ]
+  },
+  "song": {
+    "title": "Si Alih",
+    "artist": "Orkes Gitar Tunggal Kaki Kaba",
+    "album": "Almanak Teori Komputabilitas · Lagu Kelima Belas",
+    "tempo": "96 BPM · Petikan gitar tunggal",
+    "keySignature": "A Minor",
+    "coverImage": "/images/ketereduksian/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun dari Bukit Kaba,",
+          "nenek mengalih bilah yang tua,",
+          "ia tak tahu dusun semuanya,",
+          "daftar desa yang beri jawabnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Juragan datang memesan kotak,",
+          "bilah dan butir dijawab serentak,",
+          "katanya umum, siapa tahu bisa,",
+          "cucu tersenyum, merakit juru bahasa."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Alih, Si Alih, salin dua kali,",
+          "satu nomor masuk, kembar keluar lagi,",
+          "tak pernah ia tahu jawaban sendiri,",
+          "cuma memindah tanya dengan hati-hati."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau pasangan bisa diputuskan,",
+          "kotak diri pun ikut terjawabkan,",
+          "padahal kotak diri tak mungkin ada,",
+          "kotak pasangan pun sirna juga."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Yang dusun ke daftar, yang bukan ke luar,", "dua arah dijaga, jawaban tak tertukar."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Truk berangkat ke arah Linggau,",
+          "uap Suban naik ke langit kemilau,",
+          "penerjemah ringan, tanya tetap berat,",
+          "kesulitan pindah, tak pernah lewat."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dengan gitar tunggal yang dipetik, gaya yang akrab di dataran tinggi Sumatra bagian selatan, ditemani suling bambu dan ketukan ringan pada bilah bambu. Bait 1 dinyanyikan pelan seperti nenek yang bercerita di serambi. Bait 2 sedikit lebih cepat, mengikuti juragan yang datang tergesa. Reff dibangun dari pola petikan yang diulang dua kali persis, seperti Si Alih yang menyalin satu nomor ke dua lubang: frasa melodi pada baris pertama dan kedua sama, hanya pindah oktaf. Bait 3 turun ke nada rendah pada kata \"sirna\". Bridge hampir tanpa iringan, hanya dua petikan yang bergantian, satu untuk \"ya\" dan satu untuk \"tidak\". Outro ditutup dengan bunyi tik-tik bilah bambu yang perlahan memelan, seperti robot kecil yang masih bekerja di gudang kopi ketika lagu sudah selesai."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Serambi Aksara, Gudang Kopi, dan Dua Loket",
+    "intro": "Duduklah dengan nyaman, kaki menapak di lantai, tangan di pangkuan. Kita akan berjalan dari serambi sanggar aksara di Curup ke bekas gudang kopi tempat sebuah robot kecil menyalin kartu, lalu merasakan bagaimana sebuah pertanyaan bisa dipindahkan tanpa dijawab.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Bilah di Tangan",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di tikar pandan di sebuah serambi. Udara pagi dingin, dan kabut menggantung di lereng gunung di kejauhan. Di tanganmu ada sebilah bambu tua dengan huruf-huruf yang ditoreh. Kau tidak tahu apakah tulisan itu nama sebuah dusun. Tarik napas, dan terimalah bahwa kau tidak perlu tahu. Kau hanya perlu tahu ke mana pertanyaan ini bisa dibawa.",
+        "sensoryCue": "Rasakan permukaan bambu yang halus dan alur toreh yang kasar di bawah ujung jarimu.",
+        "image": "/images/ketereduksian/guided-1.webp",
+        "conceptAnchor": "Pertanyaan keanggotaan $x \\in A$ yang ingin dijawab."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Memindahkan ke Bahasa Lain",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan kau menyalin setiap huruf di bilah itu ke selembar kertas, dalam huruf yang kau kenal. Perlahan, satu huruf satu huruf, sampai selesai. Lalu bayangkan sebuah daftar di meja, dan kau mencari tulisanmu di sana. Jawaban daftar itu adalah jawabanmu. Rasakan kelegaannya: kau tidak mengarang apa pun.",
+        "sensoryCue": "Dengarkan gesekan pensil di kertas dan bunyi halaman daftar yang dibalik.",
+        "conceptAnchor": "Reduksi $f$ menerjemahkan $x$ menjadi $f(x)$, dan $x \\in A \\iff f(x) \\in B$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Arah yang Dijaga",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan dua keranjang di depanmu: satu untuk bilah yang memang nama dusun, satu untuk yang bukan. Setiap bilah yang kau terjemahkan harus jatuh ke tempat yang benar di daftar: yang dusun tercatat, yang bukan tidak tercatat. Rasakan beratnya tanggung jawab itu di kedua tanganmu, sama berat kiri dan kanan.",
+        "sensoryCue": "Rasakan dua keranjang anyaman yang seimbang, satu di setiap tangan.",
+        "conceptAnchor": "Anggota ke anggota, bukan anggota ke bukan anggota: kedua arah syarat jika dan hanya jika."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Robot Penyalin",
+        "durationSeconds": 45,
+        "prompt": "Berjalanlah ke gudang tua di belakang rumah. Bau kopi kering masih menempel di dinding papan. Di meja ada robot kecil dari bambu dan kuningan. Ia mengambil sebuah kartu bertuliskan satu nomor, lalu mencetak kartu baru dengan nomor yang sama di dua lubang. Tik, tik. Ia tidak menjalankan apa pun, tidak menunggu apa pun. Perhatikan betapa ringannya pekerjaan itu, dan betapa beratnya pertanyaan yang ia bawa.",
+        "sensoryCue": "Dengarkan bunyi tik-tik lengan kuningan dan cium aroma kopi yang samar.",
+        "conceptAnchor": "$f(x) = \\langle x, x\\rangle$ mereduksi $K$ ke $K_0$: $x \\in K \\iff \\langle x, x\\rangle \\in K_0$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kesulitan yang Pindah Loket",
+        "durationSeconds": 45,
+        "prompt": "Bayangkan dua loket kayu di ujung gudang. Di loket kiri, pertanyaan satu nomor yang sudah lama diketahui tak terjawab. Di loket kanan, pertanyaan dua nomor yang ingin dijawab seseorang. Kartu-kartu mengalir dari kiri ke kanan lewat tangan robot kecil itu. Lampu jawaban di loket kanan tak pernah menyala, dan kau mengerti mengapa: kalau ia bisa menyala, loket kiri pun akan terjawab. Tarik napas panjang. Kesulitan tidak hilang; ia hanya menunjukkan di mana lagi ia tinggal.",
+        "sensoryCue": "Rasakan hangat uap air panas di kejauhan, dan dingin malam di wajahmu.",
+        "conceptAnchor": "$K \\le_m K_0$ dan $K$ tidak terhitung, jadi $K_0$ tidak terhitung."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh empat pertanyaan yang paling sering muncul tentang ketereduksian di bab Teori Komputabilitas: apa yang dipindahkan sebuah reduksi, definisi reduksi banyak-satu dan lambang $\\le_m$ serta $\\equiv_m$, contoh naskah $f(x) = \\langle x, x\\rangle$ dari $K$ ke $K_0$, mengapa syaratnya dua arah dan mengapa $f$ harus terhitung, beda banyak-satu dan satu-satu, contoh-contoh sederhana, jebakan yang lazim, dan kaitannya dengan kompleksitas serta bagian-bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu reduksi, secara singkat?",
+        "answer": "Reduksi himpunan $A$ ke himpunan $B$ adalah cara mengubah jawaban atas pertanyaan keanggotaan di $B$ menjadi jawaban atas pertanyaan keanggotaan di $A$. Setiap pertanyaan \"apakah $x \\in A$?\" diterjemahkan menjadi pertanyaan \"apakah $f(x) \\in B$?\" yang jawabannya sama.",
+        "formula": "\\chi_A(x) = \\chi_B(f(x))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa definisi resmi reduksi banyak-satu?",
+        "answer": "Misalkan $A$ dan $B$ himpunan bilangan asli. Fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ jika dan hanya jika, untuk setiap bilangan asli $x$, $x \\in A$ jika dan hanya jika $f(x) \\in B$. Bila reduksi seperti itu ada, $A$ tereduksi banyak-satu ke $B$, ditulis $A \\le_m B$.",
+        "formula": "\\forall x\\; (x \\in A \\iff f(x) \\in B)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Untuk apa reduksi dipakai?",
+        "answer": "Untuk menunjukkan bahwa himpunan lain punya sifat yang sudah terbukti untuk satu himpunan, misalnya tidak terhitung, tanpa harus kembali ke prinsip pertama dan membangun argumen diagonal baru setiap kali. Naskah menyebutnya metode yang ampuh.",
+        "formula": "A \\le_m B,\\; A \\text{ tidak terhitung} \\Rightarrow B \\text{ tidak terhitung}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa contoh reduksi yang diberikan naskah?",
+        "answer": "Fungsi $f(x) = \\langle x, x\\rangle$ adalah reduksi $K$ ke $K_0$, dengan $K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$ dan $K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$. Alasannya: $x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0$.",
+        "formula": "x \\in K \\iff \\langle x, x\\rangle \\in K_0"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $A \\le_m B$ dan $A \\equiv_m B$?",
+        "answer": "$A \\le_m B$ dibaca \"$A$ tereduksi banyak-satu ke $B$\"; huruf $m$ berasal dari \"many-one\". $A \\equiv_m B$ dibaca \"$A$ dan $B$ setara banyak-satu\", artinya $A \\le_m B$ dan $B \\le_m A$ sekaligus.",
+        "formula": "A \\equiv_m B \\iff A \\le_m B \\wedge B \\le_m A"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $K$ bisa ditulis $\\{x \\mid x \\in W_x\\}$?",
+        "answer": "$W_e$ adalah daerah asal $\\varphi_e$, yaitu himpunan masukan tempat program $e$ berhenti. Jadi $x \\in W_x$ tepat ketika $\\varphi_x(x)\\downarrow$. Dengan cara yang sama, $K_0 = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}$.",
+        "formula": "W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $f(x) = \\langle x, x\\rangle$ terhitung?",
+        "answer": "Fungsi sandi pasangan $\\langle \\cdot, \\cdot \\rangle$ terhitung, bahkan rekursif primitif, dan $f$ hanya menerapkannya pada $x$ dan $x$. Menghitung $f(x)$ tidak pernah menjalankan program bersandi $x$, jadi selalu selesai.",
+        "formula": "f(x) = \\langle x, x\\rangle"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Mengapa syaratnya harus \"jika dan hanya jika\", bukan cukup \"jika\"?",
+        "answer": "Bila hanya dituntut $x \\in A \\Rightarrow f(x) \\in B$, fungsi konstan yang mengirim semua bilangan ke satu anggota $B$ sudah memenuhinya, dan jawaban $B$ tak berarti apa pun untuk $A$. Reduksi harus menjaga jawaban \"ya\" dan jawaban \"tidak\": bukan anggota $A$ harus dikirim ke bukan anggota $B$.",
+        "formula": "x \\notin A \\Rightarrow f(x) \\notin B"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah reduksi berupa fungsi parsial?",
+        "answer": "Tidak. Definisi naskah meminta fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, jadi $f$ terdefinisi di setiap bilangan. Prosedur yang, misalnya, menjalankan $\\varphi_x(x)$ lebih dulu akan macet pada program yang tak berhenti dan tidak memenuhi definisi.",
+        "formula": "f \\text{ total}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah $A \\le_m B$ berarti $A$ himpunan bagian dari $B$?",
+        "answer": "Tidak. Ketereduksian tidak bicara tentang letak anggota, melainkan tentang adanya penerjemah terhitung. Himpunan bilangan genap tereduksi ke $\\{0\\}$ lewat $f(x) = 0$ untuk $x$ genap dan $f(x) = 1$ untuk $x$ ganjil, padahal jelas bukan himpunan bagiannya.",
+        "formula": "\\text{Genap} \\le_m \\{0\\}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau reduksinya terhitung, apakah himpunannya ikut terhitung?",
+        "answer": "Tidak dengan sendirinya. $f(x) = \\langle x, x\\rangle$ terhitung, padahal $K$ dan $K_0$ sama-sama tidak terhitung. Reduksi hanya menerjemahkan pertanyaan; kesulitan menjawab tetap tinggal di himpunannya. Yang benar adalah: bila $B$ terhitung dan $A \\le_m B$, maka $A$ terhitung, seperti dibuktikan di bagian berikutnya.",
+        "formula": "f \\text{ terhitung} \\not\\Rightarrow A, B \\text{ terhitung}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Ke arah mana ketakterhitungan berpindah?",
+        "answer": "Searah panah. Bila $A \\le_m B$ dan $A$ tidak terhitung, maka $B$ tidak terhitung. Ketakterhitungan tidak berpindah ke arah sebaliknya: dari $A \\le_m B$ dan $B$ tidak terhitung, tak ada kesimpulan tentang $A$. Contohnya, himpunan genap tereduksi ke $K$ (karena $K$ punya anggota dan bukan anggota), padahal himpunan genap terhitung.",
+        "formula": "A \\le_m B:\\; A \\text{ sulit} \\Rightarrow B \\text{ sulit}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa peran Nek Jariah dan daftar dusun dalam cerita?",
+        "answer": "Pertanyaan tamu \"apakah bilah ini nama dusun?\" adalah pertanyaan keanggotaan di $A$. Daftar dusun dari kantor desa adalah himpunan $B$ yang bisa ditanyai. Alih aksara bilah demi bilah adalah fungsi $f$. Dua aturan sanggar, kerjakan setiap bilah sampai selesai dan jangan ubah jawabannya, adalah syarat $f$ terhitung-total dan syarat jika dan hanya jika.",
+        "formula": "x \\in A \\iff f(x) \\in B"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran Si Alih, Kotak Diri, dan Kotak Pasangan?",
+        "answer": "Kotak Diri adalah penentu untuk $K$, pertanyaan satu nomor. Kotak Pasangan pesanan Pak Edwar adalah penentu untuk $K_0$, pertanyaan dua nomor. Si Alih adalah reduksi $f(x) = \\langle x, x\\rangle$: ia menyalin satu nomor ke dua lubang. Bila Kotak Pasangan ada, Si Alih ditambah Kotak Pasangan adalah Kotak Diri, padahal Kotak Diri mustahil.",
+        "formula": "\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa itu reduksi satu-satu?",
+        "answer": "Bila fungsi $f$ dalam definisi reduksi banyak-satu kebetulan injektif, $A$ dikatakan tereduksi satu-satu ke $B$. Reduksi $K$ ke $K_0$ dari naskah satu-satu, karena $\\langle x, x\\rangle = \\langle y, y\\rangle$ hanya bila $x = y$. Naskah mencatat bahwa kebanyakan reduksi berikutnya juga satu-satu, tetapi fakta itu tidak dipakai.",
+        "formula": "x \\neq y \\Rightarrow f(x) \\neq f(y)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah satu-satu benar-benar lebih ketat daripada banyak-satu?",
+        "answer": "Ya. Naskah menyatakan, tanpa bukti, bahwa ada himpunan tak hingga $A$ dan $B$ sehingga $A \\le_m B$ tetapi $A$ tidak tereduksi satu-satu ke $B$, dan bahwa hal ini sama sekali tidak jelas. Untuk himpunan berhingga perbedaannya remeh: $\\{0, 1\\} \\le_m \\{0\\}$, tetapi tak ada fungsi injektif yang mengirim dua anggota ke satu anggota.",
+        "formula": "\\{0, 1\\} \\le_m \\{0\\}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah $K$ dan $K_0$ setara banyak-satu?",
+        "answer": "Ya, tetapi arah kedua belum dibuktikan di bagian ini. $K \\le_m K_0$ diberikan oleh $\\langle x, x\\rangle$. Arah sebaliknya, $K_0 \\le_m K$, memerlukan teorema $s$-$m$-$n$: untuk setiap pasangan $\\langle e, x\\rangle$ kita merakit program baru yang mengabaikan masukannya lalu menjalankan $e$ pada $x$. Naskah memberinya sebagai soal di bagian himpunan tercacah terhitung lengkap.",
+        "formula": "K \\equiv_m K_0"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan reduksi ini dengan NP-lengkap?",
+        "answer": "Naskah menyebut bahwa gagasan ketereduksian juga pusat kajian kompleksitas komputasi. Sebuah himpunan disebut NP-lengkap bila ia berada di NP dan setiap soal NP bisa direduksi kepadanya, dengan reduksi yang mirip dengan reduksi banyak-satu, ditambah syarat bahwa reduksinya bisa dihitung dalam waktu polinomial.",
+        "formula": "A \\le_m^{p} B"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Siapa yang memperkenalkan reduksi banyak-satu?",
+        "answer": "Catatan sejarah di luar naskah: ketereduksian banyak-satu dan satu-satu lazim dikaitkan dengan Emil Post, dalam makalahnya tahun 1944 tentang himpunan tercacah terhitung bilangan bulat positif dan masalah keputusannya. Dalam makalah yang sama Post juga membahas jenis reduksi yang lebih longgar.",
+        "formula": "\\le_m, \\; \\le_1"
+      },
+      {
+        "id": "faq-20",
+        "category": "Jebakan Umum",
+        "question": "Untuk membuktikan $B$ tidak terhitung, ke arah mana saya harus mereduksi?",
+        "answer": "Dari himpunan yang sudah diketahui tidak terhitung ke $B$. Tunjukkan $A \\le_m B$ dengan $A$ misalnya $K$ atau $K_0$. Mereduksi $B$ ke $K$ tidak membuktikan apa-apa tentang ketakterhitungan $B$, karena bahkan himpunan terhitung seperti himpunan bilangan genap tereduksi ke $K$.",
+        "formula": "K \\le_m B \\Rightarrow B \\text{ tidak terhitung}"
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Apakah setiap himpunan tereduksi ke dirinya sendiri?",
+        "answer": "Ya, catatan di luar naskah: fungsi identitas $\\mathrm{id}(x) = x$ terhitung, total, dan memenuhi $x \\in A \\iff \\mathrm{id}(x) \\in A$. Jadi $\\le_m$ refleksif. Bersama transitivitas, yang dibuktikan di bagian berikutnya, $\\le_m$ adalah praurutan, dan $\\equiv_m$ relasi ekuivalensi.",
+        "formula": "A \\le_m A"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Apakah reduksi di sini sama dengan reduksi di bab Ukuran Himpunan?",
+        "answer": "Semangatnya sama, syaratnya berbeda. Di bab Ukuran Himpunan, ketakterbilangan dipinjam dari himpunan lain lewat fungsi yang surjektif atau injektif, tanpa syarat keterhitungan. Di sini reduksi harus fungsi terhitung yang menjaga jawaban keanggotaan, $x \\in A \\iff f(x) \\in B$, dan yang dipindahkan adalah ketakterhitungan, bukan ketakterbilangan.",
+        "formula": "x \\in A \\iff f(x) \\in B"
+      },
+      {
+        "id": "faq-23",
+        "category": "Analogi",
+        "question": "Mengapa Nek Jariah boleh menyatukan dua bilah, sedangkan Si Alih tidak pernah melakukannya?",
+        "answer": "Keduanya sah sebagai reduksi banyak-satu. Nek Jariah mengalihkan dua bilah berbeda dengan nama dusun yang sama menjadi satu tulisan Latin: $f(x) = f(y)$ untuk $x \\neq y$, dan itu boleh karena jawabannya sama. Si Alih menyalin nomor ke dua lubang, dan $\\langle x, x\\rangle$ berbeda untuk setiap $x$, jadi reduksinya kebetulan juga satu-satu.",
+        "formula": "f(x) = f(y) \\Rightarrow (x \\in A \\iff y \\in A)"
+      },
+      {
+        "id": "faq-24",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah ini?",
+        "answer": "Bagian berikutnya membuktikan sifat-sifat $\\le_m$: transitivitas, serta bahwa bila $A \\le_m B$ dan $B$ terhitung atau tercacah terhitung, maka $A$ juga. Sesudah itu bab ini membahas himpunan tercacah terhitung lengkap, contoh reduksi ke $K_1 = \\{e \\mid \\varphi_e(0)\\downarrow\\}$, ketakterputusan totalitas, dan teorema Rice.",
+        "formula": "A \\le_m B \\le_m C \\Rightarrow A \\le_m C"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ketereduksian, bagian dari bab Computability Theory di Open Logic: penjelasan pembuka tentang metode reduksi, ragam gagasan ketereduksian dan kaitannya dengan kompleksitas, contoh reduksi $K$ ke $K_0$ yang sudah dipakai diam-diam, definisi reduksi banyak-satu beserta lambang $\\le_m$ dan $\\equiv_m$, ketereduksian satu-satu, dan catatan bahwa satu-satu sungguh lebih ketat. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, dua arah syarat, mengapa reduksi harus total, contoh-contoh dengan himpunan terhitung, jebakan himpunan kosong dan $\\mathbb{N}$, arah perpindahan kesulitan, contoh berhingga untuk satu-satu, catatan sejarah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Ketereduksian (terjemahan naskah)",
+        "body": "Kita kini tahu bahwa setidaknya ada satu himpunan, $K_0$, yang tercacah terhitung tetapi tidak terhitung. Seharusnya jelas bahwa ada himpunan lain yang demikian. Metode ketereduksian memberi cara yang ampuh untuk menunjukkan bahwa himpunan-himpunan lain punya sifat ini, tanpa harus terus-menerus kembali ke prinsip pertama.\nSecara umum, \"reduksi\" himpunan $A$ ke himpunan $B$ adalah cara mengubah jawaban atas pertanyaan apakah anggota-anggota ada di $B$ menjadi jawaban atas pertanyaan apakah anggota-anggota ada di $A$. Kita akan memusatkan perhatian pada gagasan yang disebut \"ketereduksian banyak-satu\", tetapi ada banyak gagasan ketereduksian lain, dengan sifat yang beragam. Gagasan ketereduksian juga menjadi pusat kajian kompleksitas komputasi, tempat masalah efisiensi juga harus diperhitungkan. Misalnya, sebuah himpunan dikatakan \"NP-lengkap\" bila ia berada di NP dan setiap soal NP dapat direduksi kepadanya, dengan gagasan reduksi yang mirip dengan yang diuraikan di bawah, hanya dengan syarat tambahan bahwa reduksinya dapat dihitung dalam waktu polinomial.",
+        "formula": "\\text{jawaban tentang } B \\;\\Longrightarrow\\; \\text{jawaban tentang } A"
+      },
+      {
+        "kind": "explain",
+        "title": "Reduksi yang Sudah Kita Pakai (terjemahan naskah)",
+        "body": "Kita sebenarnya sudah memakai gagasan reduksi secara tersirat. Definisikan himpunan $K$ dengan\n$K = \\{x \\mid \\varphi_x(x)\\downarrow\\}$,\nyaitu $K = \\{x \\mid x \\in W_x\\}$. Bukti kita bahwa masalah penghentian tak terpecahkan paling langsung menunjukkan bahwa $K$ tidak terhitung. Ingat bahwa $K_0$ adalah himpunan\n$K_0 = \\{\\langle e, x\\rangle \\mid \\varphi_e(x)\\downarrow\\}$,\nyaitu $K_0 = \\{\\langle e, x\\rangle \\mid x \\in W_e\\}$. Mudah untuk memperluas bukti mana pun tentang ketakterhitungan $K$ menjadi bukti ketakterhitungan $K_0$: bila $K_0$ terhitung, kita bisa memutuskan apakah sebuah anggota $x$ ada di $K$ cukup dengan bertanya apakah pasangan $\\langle x, x\\rangle$ ada di $K_0$. Fungsi $f$ yang memetakan $x$ ke $\\langle x, x\\rangle$ adalah contoh sebuah reduksi $K$ ke $K_0$.",
+        "formula": "f(x) = \\langle x, x\\rangle, \\qquad x \\in K \\iff f(x) \\in K_0"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Reduksi Banyak-Satu",
+        "body": "Misalkan $A$ dan $B$ himpunan bilangan asli. Sebuah fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$ adalah reduksi banyak-satu dari $A$ ke $B$ jika dan hanya jika, untuk setiap bilangan asli $x$,\n$x \\in A$ jika dan hanya jika $f(x) \\in B$.\nBila reduksi $f$ seperti itu ada, kita katakan $A$ tereduksi banyak-satu ke $B$, ditulis $A \\le_m B$. Bila $A$ tereduksi banyak-satu ke $B$ dan sebaliknya, maka $A$ dan $B$ dikatakan setara banyak-satu, ditulis $A \\equiv_m B$.",
+        "formula": "A \\le_m B \\iff \\exists f \\text{ terhitung } \\forall x\\; (x \\in A \\iff f(x) \\in B)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Ketereduksian Satu-Satu (terjemahan naskah)",
+        "body": "Bila fungsi $f$ dalam definisi di atas kebetulan injektif, $A$ dikatakan tereduksi satu-satu ke $B$. Sebagian besar reduksi yang diuraikan di bawah memenuhi syarat yang lebih kuat ini, tetapi kita tidak akan memakai fakta tersebut.",
+        "formula": "f \\text{ injektif}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Sampingan Naskah: Satu-Satu Lebih Kuat",
+        "body": "Benar, tetapi sama sekali tidak jelas, bahwa ketereduksian satu-satu sungguh merupakan syarat yang lebih kuat daripada ketereduksian banyak-satu. Dengan kata lain, ada himpunan tak hingga $A$ dan $B$ sehingga $A$ tereduksi banyak-satu ke $B$ tetapi tidak tereduksi satu-satu ke $B$.",
+        "formula": "A \\le_m B \\;\\not\\Rightarrow\\; A \\text{ tereduksi satu-satu ke } B"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\varphi_e(x)\\downarrow$ dibaca \"$\\varphi_e$ terdefinisi di $x$\", artinya program bersandi $e$ berhenti pada masukan $x$; $\\varphi_e(x)\\uparrow$ berarti tidak. $W_e = \\{x \\mid \\varphi_e(x)\\downarrow\\}$ adalah daerah asal $\\varphi_e$. $\\langle e, x\\rangle$ adalah sandi pasangan $e$ dan $x$ sebagai satu bilangan. $\\chi_A$ adalah fungsi karakteristik $A$: bernilai $1$ di anggota $A$ dan $0$ di luar $A$.\n$A \\le_m B$ dibaca \"$A$ tereduksi banyak-satu ke $B$\", dengan $m$ dari \"many-one\". $A \\equiv_m B$ dibaca \"$A$ dan $B$ setara banyak-satu\".",
+        "formula": "\\varphi_e(x)\\downarrow, \\quad W_e, \\quad \\langle e, x\\rangle, \\quad \\chi_A, \\quad \\le_m, \\quad \\equiv_m"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Contoh Naskah Benar",
+        "body": "Untuk memeriksa bahwa $f(x) = \\langle x, x\\rangle$ adalah reduksi $K$ ke $K_0$, ada dua hal yang harus dicek.\nPertama, $f$ terhitung dan total. Fungsi sandi pasangan terhitung, bahkan rekursif primitif, dan $f$ hanya menerapkannya pada dua salinan $x$. Menghitung $f(x)$ tidak menjalankan program apa pun.\nKedua, $x \\in K \\iff f(x) \\in K_0$. Menurut definisi, $x \\in K$ berarti $\\varphi_x(x)\\downarrow$. Menurut definisi $K_0$ dengan $e = x$, $\\langle x, x\\rangle \\in K_0$ juga berarti $\\varphi_x(x)\\downarrow$. Kedua pertanyaan itu sama, kata demi kata.",
+        "formula": "x \\in K \\iff \\varphi_x(x)\\downarrow \\iff \\langle x, x\\rangle \\in K_0"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bagaimana Ketakterhitungan Berpindah",
+        "body": "Kalimat naskah \"bila $K_0$ terhitung, kita bisa memutuskan apakah $x \\in K$\" bisa ditulis dengan lambang. Bila $\\chi_{K_0}$ terhitung, maka\n$\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)$\nadalah komposisi dua fungsi terhitung, jadi terhitung. Karena $K$ tidak terhitung, andaian itu salah: $K_0$ tidak terhitung.\nPola ini berlaku umum: bila $A \\le_m B$ lewat $f$, maka $\\chi_A(x) = \\chi_B(f(x))$. Bagian berikutnya membuktikannya secara resmi, bersama versi untuk himpunan tercacah terhitung.",
+        "formula": "\\chi_K(x) = \\chi_{K_0}(\\langle x, x\\rangle)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Arah Syarat",
+        "body": "Syarat $x \\in A \\iff f(x) \\in B$ memuat dua kalimat: anggota $A$ dikirim ke anggota $B$, dan bukan anggota $A$ dikirim ke bukan anggota $B$. Bila hanya kalimat pertama yang dituntut, fungsi konstan yang mengirim semua bilangan ke satu anggota $B$ sudah memenuhinya, dan jawaban \"ya\" dari $B$ tak memberi informasi apa pun tentang $A$.\nCara lain melihatnya: syarat dua arah berarti $f$ juga mereduksi komplemen $\\overline{A}$ ke komplemen $\\overline{B}$. Bagian berikutnya memakai fakta ini.",
+        "formula": "x \\in \\overline{A} \\iff f(x) \\in \\overline{B}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Reduksi Harus Total",
+        "body": "Definisi meminta fungsi terhitung $f \\colon \\mathbb{N} \\to \\mathbb{N}$, yaitu fungsi yang terdefinisi di setiap bilangan dan dihitung oleh prosedur yang selalu selesai. Seandainya reduksi boleh parsial, pertanyaan yang tak mendapat terjemahan tak akan mendapat jawaban, dan kita tak bisa menyimpulkan bahwa $A$ terhitung dari keterhitungan $B$.\nPerhatikan juga bahwa reduksi tidak boleh \"curang\" dengan menjalankan program untuk mencari jawabannya. Prosedur yang menghitung $\\varphi_x(x)$ lebih dulu akan macet tepat pada $x \\notin K$.",
+        "formula": "f \\text{ total dan terhitung}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Banyak-Satu Boleh Menyatukan",
+        "body": "Nama \"banyak-satu\" menunjukkan bahwa banyak masukan boleh dikirim ke satu keluaran yang sama. Definisi tidak menuntut $f$ injektif. Tetapi bila $f(x) = f(y)$, syarat jika dan hanya jika memaksa $x \\in A \\iff f(x) \\in B \\iff f(y) \\in B \\iff y \\in A$. Jadi yang disatukan selalu berjawaban sama.",
+        "formula": "f(x) = f(y) \\Rightarrow (x \\in A \\iff y \\in A)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Genap ke Kelipatan Empat",
+        "body": "Contoh di luar naskah. Misalkan $A$ himpunan bilangan genap dan $B$ himpunan kelipatan $4$. Fungsi $f(x) = 2x$ terhitung dan total.\nBila $x = 2k$, maka $f(x) = 4k \\in B$.\nBila $x = 2k + 1$, maka $f(x) = 4k + 2 \\notin B$.\nJadi $x \\in A \\iff f(x) \\in B$, dan $A \\le_m B$. Karena $f$ injektif, reduksi ini bahkan satu-satu.",
+        "formula": "x \\text{ genap} \\iff 2x \\text{ kelipatan } 4"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Setiap Himpunan Terhitung ke {0}",
+        "body": "Contoh di luar naskah. Misalkan $A$ terhitung. Definisikan $f(x) = 1 - \\chi_A(x)$, jadi $f(x) = 0$ bila $x \\in A$ dan $f(x) = 1$ bila $x \\notin A$. Maka $f$ terhitung, total, dan $x \\in A \\iff f(x) \\in \\{0\\}$. Jadi $A \\le_m \\{0\\}$.\nUntuk $A$ himpunan bilangan genap, reduksi ini mengirim semua bilangan genap ke $0$, jadi jelas bukan satu-satu.",
+        "formula": "f(x) = 1 - \\chi_A(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Jebakan Himpunan Kosong dan ℕ",
+        "body": "Catatan di luar naskah. Bila $B = \\mathbb{N}$, maka $f(x) \\in B$ selalu benar, sehingga syarat reduksi memaksa $x \\in A$ untuk setiap $x$, yaitu $A = \\mathbb{N}$. Bila $B = \\emptyset$, syarat itu memaksa $A = \\emptyset$. Jadi himpunan bilangan genap tidak tereduksi ke $\\mathbb{N}$, walaupun keduanya terhitung.\nSebaliknya, bila $B$ punya anggota $b$ dan bukan anggota $c$, setiap himpunan terhitung $A$ tereduksi ke $B$ lewat $f(x) = b$ bila $x \\in A$ dan $f(x) = c$ bila tidak. Ini juga menunjukkan bahwa ketakterhitungan tidak berpindah melawan arah panah: himpunan genap tereduksi ke $K$, padahal himpunan genap terhitung.",
+        "formula": "A \\le_m \\mathbb{N} \\Rightarrow A = \\mathbb{N}, \\qquad A \\le_m \\emptyset \\Rightarrow A = \\emptyset"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Contoh Berhingga untuk Satu-Satu",
+        "body": "Catatan di luar naskah. Untuk himpunan berhingga, mudah melihat bahwa banyak-satu tidak menjamin satu-satu. Ambil $A = \\{0, 1\\}$ dan $B = \\{0\\}$. Fungsi $f(x) = 0$ untuk $x \\le 1$ dan $f(x) = 1$ untuk $x \\ge 2$ adalah reduksi banyak-satu. Tetapi reduksi satu-satu harus mengirim $0$ dan $1$ ke dua anggota $B$ yang berbeda, padahal $B$ hanya punya satu anggota.\nContoh ini memanfaatkan kekurangan tempat. Itulah sebabnya naskah menekankan himpunan tak hingga: di sana tempat selalu cukup, dan perbedaan antara kedua jenis reduksi jauh lebih halus.",
+        "formula": "\\{0, 1\\} \\le_m \\{0\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arah Panah dan Arah Kesulitan",
+        "body": "Dalam $A \\le_m B$, pertanyaan bergerak dari $A$ ke $B$, sedangkan jawaban bergerak dari $B$ ke $A$. Akibatnya, kemudahan berpindah dari kanan ke kiri (bila $B$ terhitung, $A$ terhitung) dan kesulitan berpindah dari kiri ke kanan (bila $A$ tidak terhitung, $B$ tidak terhitung). Lambang $\\le$ mencerminkan intuisi bahwa $A$ \"tidak lebih sulit\" daripada $B$.\nKesalahan yang sering terjadi adalah membalik arah: untuk membuktikan bahwa $B$ tidak terhitung, kita harus mereduksi himpunan yang sudah diketahui tak terhitung ke $B$, bukan mereduksi $B$ ke himpunan itu.",
+        "formula": "A \\le_m B: \\quad B \\text{ mudah} \\Rightarrow A \\text{ mudah}, \\quad A \\text{ sulit} \\Rightarrow B \\text{ sulit}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Sejarah",
+        "body": "Catatan di luar naskah. Ketereduksian banyak-satu dan satu-satu lazim dikaitkan dengan Emil Post, yang dalam makalahnya tahun 1944 tentang himpunan tercacah terhitung bilangan bulat positif dan masalah keputusannya membandingkan beberapa jenis reduksi, dari yang paling ketat sampai yang paling longgar. Di makalah itu pula Post mengajukan pertanyaan apakah ada himpunan tercacah terhitung yang tidak terhitung dan tidak lengkap, yang akan disinggung di bagian himpunan tercacah terhitung lengkap. Versi waktu polinomial dari reduksi banyak-satu menjadi alat utama teori kompleksitas sejak awal 1970-an."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Ganjil dan Genap",
+        "body": "Tunjukkan bahwa $f(x) = x + 1$ mereduksi himpunan bilangan ganjil ke himpunan bilangan genap. Temukan juga reduksi dari himpunan bilangan genap ke himpunan bilangan ganjil. Simpulkan bahwa keduanya setara banyak-satu. Apakah reduksi-reduksimu satu-satu?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Menyalin ke Tempat yang Salah",
+        "body": "Misalkan $g(x) = \\langle x, 0\\rangle$. Apakah $g$ mereduksi $K$ ke $K_0$? Jelaskan mengapa jawabannya tidak, dengan menyebutkan pertanyaan yang sebenarnya diajukan oleh $\\langle x, 0\\rangle \\in K_0$. Himpunan apa yang direduksi $g$ ke $K_0$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Arah yang Benar",
+        "body": "Seorang teman ingin membuktikan bahwa sebuah himpunan $C$ tidak terhitung. Ia menemukan fungsi terhitung $h$ dengan $x \\in C \\iff h(x) \\in K_0$, lalu menyimpulkan bahwa $C$ tidak terhitung. Apa yang salah dari kesimpulannya? Reduksi ke arah mana yang sebenarnya ia butuhkan?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bengkel Rekursif di Curup",
+        "body": "Dalam cerita, Nek Jariah mengalihaksarakan bilah bambu beraksara Ka-Ga-Nga ke huruf Latin di serambi rumahnya di Curup, lalu mencocokkan hasilnya dengan daftar dusun dari kantor desa: pertanyaan tentang $A$ diterjemahkan oleh $f$ menjadi pertanyaan tentang $B$. Dua aturan sanggarnya adalah syarat $f$ terhitung-total dan syarat $x \\in A \\iff f(x) \\in B$. Di bekas gudang kopi, Yuni menjalankan bilah sandi bernomor pada butir kopi di Meja Jalan: lonceng berbunyi tepat ketika $\\varphi_e(x)\\downarrow$. Kotak Diri adalah penentu untuk $K$, Kotak Pasangan pesanan Pak Edwar adalah penentu untuk $K_0$, dan Si Alih yang menyalin satu nomor ke dua lubang adalah reduksi $f(x) = \\langle x, x\\rangle$. Cara Nek Jariah menyatukan dua bilah menjadi satu tulisan adalah reduksi banyak-satu; cara Si Alih yang tak pernah menyatukan adalah reduksi satu-satu."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Reducibility}\n\n\\begin{explain}\nWe now know that there is at least one set, $K_0$, that is computably\nenumerable but not computable. It should be clear that there are\nothers. The method of reducibility provides a powerful method of\nshowing that other sets have these properties, without constantly\nhaving to return to first principles.\n\nGenerally speaking, a ``reduction'' of a set $A$ to a set~$B$ is a\nmethod of transforming answers to whether or not !!{element}s are in~$B$\ninto answers as to whether or not !!{element}s are in~$A$. We will focus\non a notion called ``many-one reducibility,'' but there are many other\nnotions of reducibility available, with varying properties. Notions of\nreducibility are also central to the study of computational\ncomplexity, where efficiency issues have to be considered as well. For\nexample, a set is said to be ``NP-complete'' if it is in NP and every\nNP problem can be reduced to it, using a notion of reduction that is\nsimilar to the one described below, only with the added requirement\nthat the reduction can be computed in polynomial time.\n\nWe have already used the notion of reduction implicitly. Define\nthe set~$K$ by\n\\[\nK = \\Setabs{x}{\\cfind{x}(x) \\fdefined},\n\\]\ni.e., $K = \\Setabs{x}{x \\in W_x}$. Our proof that the halting problem\nis unsolvable (\\olref[hlt]{thm:halting-problem}) shows most directly\nthat $K$ is not computable. Recall that $K_0$ is the set\n\\[\nK_0 = \\Setabs{\\tuple{e, x}}{\\cfind{e}(x) \\fdefined },\n\\]\ni.e., $K_0 = \\Setabs{\\tuple{e,x}}{x \\in W_e}$. It is easy to extend\nany proof of the uncomputability of~$K$ to the uncomputability\nof~$K_0$: if $K_0$ were computable, we could decide whether or not\n!!a{element}~$x$ is in $K$ simply by asking whether or not the pair\n$\\tuple{x, x}$ is in $K_0$. The function~$f$ which maps $x$ to\n$\\tuple{x, x}$ is an example of a \\emph{reduction} of $K$ to $K_0$.\n\\end{explain}\n\n\\begin{defn}\nLet $A$ and $B$ be sets of natural numbers. A computable\nfunction~$f\\colon \\Nat \\to \\Nat$ is a \\emph{many-one reduction} of $A$\nto~$B$ iff, for every natural number~$x$,\n\\[\nx \\in A \\quad \\text{if and only if} \\quad f(x) \\in B.\n\\]\nIf such a reduction $f$ exists, we say that $A$ is \\emph{many-one\nreducible} to~$B$, written $A \\leq_m B$. If $A$ is many-one reducible\nto $B$ and vice-versa, then $A$ and $B$ are said to be \\emph{many-one\nequivalent}, written $A \\equiv_m B$.\n\\end{defn}\n\nIf the function $f$ in the definition above happens to be injective,\n$A$~is said to be \\emph{one-one reducible} to~$B$. Most of the\nreductions described below meet this stronger requirement, but we will\nnot use this fact.\n\n\\begin{digress}\nIt is true, but by no means obvious, that one-one reducibility really\nis a stronger requirement than many-one reducibility. In other words,\nthere are infinite sets $A$ and~$B$ such that $A$ is many-one\nreducible to~$B$ but not one-one reducible to~$B$.\n\\end{digress}",
+    "sourceExcerpts": [
+      {
+        "heading": "Reducibility",
+        "text": "Having one set, K₀, that is computably enumerable but not computable, the method of reducibility shows other sets have these properties without returning to first principles. A reduction of A to B transforms answers about membership in B into answers about membership in A.",
+        "formula": "K_0"
+      },
+      {
+        "heading": "An Implicit Reduction",
+        "text": "With K = {x | φ_x(x)↓} and K₀ = {⟨e, x⟩ | φ_e(x)↓}, if K₀ were computable we could decide x ∈ K by asking whether ⟨x, x⟩ ∈ K₀. The map x ↦ ⟨x, x⟩ reduces K to K₀.",
+        "formula": "x \\in K \\iff \\langle x, x\\rangle \\in K_0"
+      },
+      {
+        "heading": "Many-One Reduction",
+        "text": "A computable f: ℕ → ℕ is a many-one reduction of A to B iff x ∈ A exactly when f(x) ∈ B. Then A ≤ₘ B; if also B ≤ₘ A, then A ≡ₘ B.",
+        "formula": "A \\le_m B"
+      },
+      {
+        "heading": "One-One Reducibility",
+        "text": "If f is injective, A is one-one reducible to B. This is a genuinely stronger requirement: there are infinite sets A, B with A many-one but not one-one reducible to B.",
+        "formula": "f \\text{ injective}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1642 @@
+{
+  "sectionId": "cmp-thy-fix",
+  "slug": "teorema-titik-tetap",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Naskah yang Tahu Nomornya Sendiri",
+  "originalTitle": "The Fixed-Point Theorem",
+  "texPath": "content/computability/computability-theory/fixed-point-thm.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/fixed-point-thm.tex",
+  "concepts": [
+    {
+      "id": "fix-recall-index",
+      "kind": "Penjelasan",
+      "label": "Indeks dan Fungsi Universal",
+      "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(e, y), \\qquad \\varphi_e(x, y) \\;\\text{(dua argumen, juga ditulis } \\varphi^2_e)",
+      "summary": "Setiap fungsi terhitung parsial punya nomor, yang disebut indeks: sandi sebuah program. $\\varphi_e$ adalah fungsi terhitung parsial ke-$e$, dan fungsi universal $\\mathrm{Un}(e, y)$ menjalankan program $e$ pada masukan $y$. Bila $\\varphi_x$ ditulis dengan dua argumen, seperti $\\varphi_x(x, y)$, yang dimaksud adalah fungsi dua argumen berindeks $x$.",
+      "connectionNote": "Di Bengkel Rekursif milik Teh Imas, setiap kartu perintah di lemari laci punya nomor, dan robot Si Juru hanya perlu nomor kartu untuk tahu apa yang harus ia tulis."
+    },
+    {
+      "id": "fix-recall-simeq",
+      "kind": "Penjelasan",
+      "label": "Tanda ↓, ↑, dan ≃",
+      "formula": "f(x) \\downarrow, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)",
+      "summary": "$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$ (perhitungannya berhenti); $f(x) \\uparrow$ berarti tidak. $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi, atau keduanya terdefinisi dengan nilai yang sama. Teorema titik tetap ditulis dengan $\\simeq$, karena program yang dihasilkannya boleh saja tak pernah berhenti.",
+      "connectionNote": "Dua kartu dianggap sama bila Si Juru menulis lembar yang sama dari keduanya, atau bila keduanya sama-sama membuat Si Juru menulis tanpa henti."
+    },
+    {
+      "id": "fix-recall-smn",
+      "kind": "Penjelasan",
+      "label": "Teorema s-m-n, Alat yang Dipinjam",
+      "formula": "\\varphi_{s^1_1(k, x)}(y) \\simeq \\varphi_k(x, y)",
+      "summary": "Dari bagian sebelumnya: bila $k$ indeks sebuah fungsi dua argumen, fungsi rekursif primitif $s^1_1$ menghasilkan indeks program satu argumen yang bekerja seperti $\\varphi_k$ dengan argumen pertama dikunci pada $x$. Bukti teorema titik tetap memakai alat ini dua kali.",
+      "connectionNote": "Mesin Salin dari bengkel di Aceh Besar dikirim juga ke Rangkasbitung: ia mengisi satu kotak kartu tanpa menjalankan kartunya."
+    },
+    {
+      "id": "fix-name",
+      "kind": "Definisi",
+      "label": "Nama untuk Sebuah Nilai",
+      "formula": "\\ulcorner \\varphi_x(y) \\urcorner = \\langle x, y \\rangle",
+      "summary": "Sebagai notasi sementara, naskah menulis $\\ulcorner \\varphi_x(y) \\urcorner$ untuk sandi pasangan $\\langle x, y \\rangle$. Bilangan ini dipikirkan sebagai sebuah nama bagi nilai $\\varphi_x(y)$: ia menyebut program mana dan masukan mana, tanpa menjalankan apa pun. Nama itu selalu ada, entah nilainya ada atau tidak.",
+      "connectionNote": "Di lemari bengkel, secarik label bertuliskan nomor kartu dan nomor masukan adalah nama sebuah pekerjaan. Label itu bisa ditulis meski pekerjaannya belum pernah dijalankan."
+    },
+    {
+      "id": "fix-halting",
+      "kind": "Proposisi",
+      "label": "Masalah Penghentian, Dirumuskan Ulang",
+      "formula": "h(\\ulcorner \\varphi_x(y) \\urcorner) = \\begin{cases} 1 & \\text{bila } \\varphi_x(y) \\downarrow \\\\ 0 & \\text{selainnya} \\end{cases}",
+      "summary": "Tidak ada fungsi terhitung $h$ yang, untuk setiap $x$ dan $y$, memberi nilai $1$ bila $\\varphi_x(y)$ terdefinisi dan $0$ bila tidak. Ini masalah penghentian yang sama dengan bagian sebelumnya, kini dirumuskan dengan nama $\\ulcorner \\varphi_x(y) \\urcorner$.",
+      "connectionNote": "Abah Sarmin bertanya apakah Si Juru bisa dibuatkan Mesin Tebak, yang membaca label sebuah pekerjaan lalu menyalakan lampu hijau bila pekerjaan itu akan selesai. Jawabannya tidak."
+    },
+    {
+      "id": "fix-halting-proof",
+      "kind": "Penjelasan",
+      "label": "Kartu yang Membantah Tebakannya",
+      "formula": "\\varphi_e(e) \\simeq \\begin{cases} 0 & \\text{bila } h(\\ulcorner \\varphi_e(e) \\urcorner) = 0 \\\\ \\text{tak terdefinisi} & \\text{selainnya} \\end{cases}",
+      "summary": "Andaikan $h$ terhitung. Maka $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$, dan tak terdefinisi bila tidak, adalah fungsi terhitung parsial dengan suatu indeks $e$. Untuk masukan $e$, nilai $\\varphi_e(e)$ terdefinisi tepat bila $h$ mengatakan ia tak terdefinisi. Jadi $\\varphi_e(e) \\downarrow$ jika dan hanya jika $\\varphi_e(e) \\uparrow$, sebuah kontradiksi.",
+      "connectionNote": "Kartu Bantah membaca label dirinya sendiri, bertanya kepada Mesin Tebak, lalu sengaja melakukan kebalikan dari tebakan itu."
+    },
+    {
+      "id": "fix-selfref",
+      "kind": "Penjelasan",
+      "label": "Rujukan Diri yang Sah",
+      "formula": "\\varphi_e(e) \\;\\text{bergantung pada}\\; \\ulcorner \\varphi_e(e) \\urcorner",
+      "summary": "Dalam persamaan untuk $\\varphi_e(e)$ ada rujukan diri: nilai $\\varphi_e(e)$ diatur bergantung pada namanya sendiri. Teorema titik tetap mengatakan bahwa rujukan diri semacam ini selalu bisa diatur, secara umum, bukan hanya untuk mendapatkan kontradiksi.",
+      "connectionNote": "Novel Max Havelaar memuat kisah tentang bagaimana novel itu sendiri disusun dari seberkas naskah. Program pun bisa memuat namanya sendiri."
+    },
+    {
+      "id": "fix-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Dua Rumusan Setara",
+      "formula": "\\text{(1)}\\;\\; \\varphi_e(y) \\simeq g(e, y) \\qquad \\text{(2)}\\;\\; \\varphi_e(y) \\simeq \\varphi_{f(e)}(y)",
+      "summary": "Dua pernyataan berikut setara. (1) Untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. (2) Untuk setiap fungsi terhitung $f(x)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$. Masing-masing mudah diturunkan dari yang lain, sehingga keduanya dapat dipakai sebagai rumusan teorema yang sama.",
+      "connectionNote": "Rumusan pertama: ada kartu yang memakai nomornya sendiri. Rumusan kedua: apa pun aturan Mesin Ubah untuk mengganti nomor kartu, ada kartu yang perilakunya tidak berubah oleh penggantian itu."
+    },
+    {
+      "id": "fix-lemma-12",
+      "kind": "Penjelasan",
+      "label": "Dari (1) ke (2)",
+      "formula": "g(x, y) \\simeq \\mathrm{Un}(f(x), y) \\;\\Rightarrow\\; \\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)",
+      "summary": "Diberikan $f$ terhitung, definisikan $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$, yang terhitung parsial. Pernyataan (1) memberi indeks $e$ dengan $\\varphi_e(y) \\simeq g(e, y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)$ untuk setiap $y$. Itulah pernyataan (2).",
+      "connectionNote": "Aturan Mesin Ubah dijadikan kartu: “ubah nomormu dengan aturan $f$, lalu jalankan kartu bernomor hasilnya.”"
+    },
+    {
+      "id": "fix-lemma-21",
+      "kind": "Penjelasan",
+      "label": "Dari (2) ke (1)",
+      "formula": "\\varphi_{f(x)}(y) \\simeq g(x, y) \\;\\Rightarrow\\; \\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)",
+      "summary": "Diberikan $g$ terhitung parsial, teorema $s$-$m$-$n$ memberi fungsi $f$ (bahkan rekursif primitif) dengan $\\varphi_{f(x)}(y) \\simeq g(x, y)$ untuk setiap $x$ dan $y$. Pernyataan (2) memberi indeks $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)$. Itulah pernyataan (1).",
+      "connectionNote": "Mesin Salin mengunci argumen pertama $g$ pada $x$; hasilnya adalah aturan pengganti nomor yang bisa diumpankan ke rumusan kedua."
+    },
+    {
+      "id": "fix-bizarre",
+      "kind": "Penjelasan",
+      "label": "Program yang Merujuk Dirinya",
+      "formula": "\\forall g \\;\\exists e \\;\\forall y\\; (\\varphi_e(y) \\simeq g(e, y))",
+      "summary": "Naskah meminta kita merasakan betapa aneh pernyataan (1). Pandang $e$ sebagai program. Untuk setiap $g(x, y)$ terhitung parsial, ada program $e$ yang menghitung $y \\mapsto g(e, y)$: program yang perilakunya merujuk program itu sendiri.",
+      "connectionNote": "Si Juru menerima kartu yang berbunyi, kira-kira, “lakukan $g$ pada nomor kartu ini dan pada masukanmu.” Kartu itu ada, untuk setiap $g$."
+    },
+    {
+      "id": "fix-thm",
+      "kind": "Proposisi",
+      "label": "Teorema Titik Tetap",
+      "formula": "\\forall g \\text{ terhitung parsial} \\;\\exists e \\;\\forall y\\; (\\varphi_e(y) \\simeq g(e, y))",
+      "summary": "Kedua pernyataan pada lema benar. Khususnya, untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Dalam rumusan kedua: setiap fungsi terhitung $f$ punya titik tetap perilaku, yaitu indeks $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$.",
+      "connectionNote": "Apa pun yang ingin dilakukan sebuah kartu dengan nomornya sendiri, Teh Imas selalu bisa menulis kartu bernomor yang melakukannya."
+    },
+    {
+      "id": "fix-diag",
+      "kind": "Definisi",
+      "label": "Fungsi diag",
+      "formula": "s(x, y) \\simeq \\mathrm{Un}^2(x, x, y), \\qquad \\varphi_{\\mathrm{diag}(x)}(y) \\simeq s(x, y) \\simeq \\varphi_x(x, y)",
+      "summary": "$\\mathrm{Un}^2$ adalah fungsi tiga argumen yang universal bagi fungsi terhitung parsial dua argumen. Fungsi $s(x, y) \\simeq \\mathrm{Un}^2(x, x, y)$ terhitung parsial, dan teorema $s$-$m$-$n$ memberi fungsi rekursif primitif $\\mathrm{diag}$ dengan $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq s(x, y)$. Jadi $\\mathrm{diag}$ mengubah program $x$ untuk fungsi dua argumen menjadi program satu argumen, dengan mengunci $x$ sendiri sebagai argumen pertamanya.",
+      "connectionNote": "Mesin Kutip menerima sebuah kartu dan mengisi kotak pertamanya dengan kutipan kartu itu sendiri."
+    },
+    {
+      "id": "fix-l",
+      "kind": "Definisi",
+      "label": "Fungsi l dan Titik Tetapnya",
+      "formula": "l(x, y) \\simeq g(\\mathrm{diag}(x), y), \\qquad e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+      "summary": "Definisikan $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$; fungsi ini terhitung parsial karena $g$ terhitung parsial dan $\\mathrm{diag}$ rekursif primitif. Misalkan $\\ulcorner l \\urcorner$ sebuah indeks untuk $l$. Titik tetap yang dicari adalah $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$: program $l$ yang argumen pertamanya dikunci pada nomornya sendiri.",
+      "connectionNote": "Kartu $l$ berbunyi: “kutip kartu di kotakmu, lalu kerjakan $g$ pada hasil kutipan itu.” Kartu $e$ adalah kartu $l$ yang kotaknya diisi dengan kartu $l$ sendiri."
+    },
+    {
+      "id": "fix-chain",
+      "kind": "Penjelasan",
+      "label": "Lima Baris yang Menutup Bukti",
+      "formula": "\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)",
+      "summary": "Setiap langkah punya alasan sendiri: definisi $e$; sifat $\\mathrm{diag}$ dengan $x = \\ulcorner l \\urcorner$; $\\ulcorner l \\urcorner$ adalah indeks $l$; definisi $l$; dan sekali lagi definisi $e$. Karena setiap langkah memakai $\\simeq$, rantai ini berlaku juga ketika nilainya tak terdefinisi.",
+      "connectionNote": "Teh Imas menuliskan lima baris itu di papan tulis bengkel, masing-masing dengan alasan kecil di sebelahnya, sampai Ujang bisa membacanya tanpa bertanya."
+    },
+    {
+      "id": "fix-quine",
+      "kind": "Contoh",
+      "label": "Program yang Mencetak Dirinya",
+      "formula": "\\mathrm{diag}(\\texttt{hello x world}) = \\texttt{hello 'hello x world' world}",
+      "summary": "Bayangkan bahasa pemrograman dengan perintah $\\mathrm{diag}$ yang mengganti setiap huruf x dalam sebuah teks dengan kutipan teks aslinya. Program $\\texttt{print(diag('print(diag(x))'))}$ mencetak tepat teks program itu sendiri. Program semacam ini sekarang biasa disebut quine.",
+      "connectionNote": "Kartu pertama yang berhasil dibuat Ujang: Si Juru membacanya, lalu menulis lembar yang persis sama dengan kartu itu, huruf demi huruf."
+    },
+    {
+      "id": "fix-quine-y",
+      "kind": "Contoh",
+      "label": "Mencetak Diri y Kali",
+      "formula": "\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}",
+      "summary": "Bila $\\texttt{print}(x, y)$ mencetak teks $x$ sebanyak $y$ kali, program di atas, pada masukan $y$, mencetak dirinya sendiri $y$ kali. Program itu memakai teks dirinya dan masukannya sekaligus.",
+      "connectionNote": "Abah Sarmin meminta tujuh salinan untuk tujuh warung langganannya, dan kartu itu menulis dirinya tujuh kali."
+    },
+    {
+      "id": "fix-quine-g",
+      "kind": "Penjelasan",
+      "label": "Mengutip sama dengan Memakai Indeks",
+      "formula": "\\texttt{g(diag('g(diag(x), y)'), y)} \\quad \\longleftrightarrow \\quad e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+      "summary": "Ganti kerangka $\\texttt{getinput}$, $\\texttt{print}$, $\\texttt{diag}$ dengan fungsi sembarang $g(x, y)$: program $\\texttt{g(diag('g(diag(x), y)'), y)}$ menjalankan $g$ pada teks program itu sendiri dan $y$. Bila “mengutip” dibaca sebagai “memakai indeks”, kita mendapat bukti teorema titik tetap.",
+      "connectionNote": "Teks dalam tanda kutip adalah kartu $l$; seluruh program adalah kartu $e$; tanda kutip adalah nomor kartu."
+    },
+    {
+      "id": "fix-ex-own",
+      "kind": "Contoh",
+      "label": "Program yang Menyebut Nomornya",
+      "formula": "g(x, y) = x \\;\\Rightarrow\\; \\exists e \\;\\forall y\\; (\\varphi_e(y) = e)",
+      "summary": "Ambil $g(x, y) = x$, fungsi proyeksi yang jelas terhitung. Teorema memberi indeks $e$ dengan $\\varphi_e(y) \\simeq g(e, y) = e$ untuk setiap $y$: program yang, apa pun masukannya, menjawab dengan nomornya sendiri. Ini kerabat bilangan dari program yang mencetak dirinya.",
+      "connectionNote": "Si Juru mencap setiap karung gula aren Abah Sarmin dengan nomor kartu yang sedang ia jalankan, dan nomor itu adalah nomor kartu tersebut."
+    },
+    {
+      "id": "fix-ex-succ",
+      "kind": "Contoh",
+      "label": "Titik Tetap Penambah Satu",
+      "formula": "f(x) = x + 1 \\;\\Rightarrow\\; \\exists e\\; (\\varphi_e \\simeq \\varphi_{e+1})",
+      "summary": "Fungsi $f(x) = x + 1$ tidak punya titik tetap sebagai bilangan: tidak ada $e$ dengan $e = e + 1$. Tetapi rumusan (2) menjamin ada $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{e+1}(y)$ untuk setiap $y$. Titik tetapnya adalah titik tetap perilaku, bukan titik tetap bilangan.",
+      "connectionNote": "Ketika Mesin Ubah menggeser semua nomor laci satu langkah, ada laci yang kartunya bekerja persis seperti kartu di laci sebelahnya."
+    },
+    {
+      "id": "fix-ex-undef",
+      "kind": "Contoh",
+      "label": "Tambah Satu pada Diri Sendiri",
+      "formula": "g(x, y) \\simeq \\mathrm{Un}(x, y) + 1 \\;\\Rightarrow\\; \\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\;\\Rightarrow\\; \\varphi_e(y) \\uparrow",
+      "summary": "Ambil $g(x, y) \\simeq \\mathrm{Un}(x, y) + 1$. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_e(y) + 1$. Ini tidak kontradiktif: bila $\\varphi_e(y)$ terdefinisi dengan nilai $v$, maka $v = v + 1$, mustahil; jadi $\\varphi_e(y)$ tak terdefinisi untuk setiap $y$, dan kedua ruas sama-sama tak terdefinisi. Titik tetapnya adalah program yang tak pernah berhenti.",
+      "connectionNote": "Kartu “tulis apa yang ditulis kartu ini, lalu tambah satu” membuat Si Juru menunggu dirinya sendiri sampai subuh."
+    },
+    {
+      "id": "fix-behaviour",
+      "kind": "Penjelasan",
+      "label": "Titik Tetap Perilaku, Bukan Bilangan",
+      "formula": "\\varphi_e \\simeq \\varphi_{f(e)} \\quad \\text{bukan} \\quad e = f(e)",
+      "summary": "Kata “titik tetap” di sini tidak berarti $f(e) = e$. Yang tetap adalah fungsi yang dihitung: program $e$ dan program $f(e)$ boleh berbeda teksnya, tetapi menghitung fungsi yang sama. Itulah sebabnya setiap $f$ terhitung, termasuk yang tak punya titik tetap bilangan, tetap punya titik tetap dalam arti ini.",
+      "connectionNote": "Kartu di laci $e$ dan kartu di laci $f(e)$ ditulis dengan kata-kata berbeda, tetapi Si Juru menulis lembar yang sama dari keduanya."
+    },
+    {
+      "id": "fix-lambda",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Kombinator Titik Tetap",
+      "formula": "k = (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\;\\triangleright\\; g\\big((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))\\big) = gk",
+      "summary": "Dalam versi naskah yang memuat kalkulus lambda, ada digresi: gagasan yang sama memberi kombinator titik tetap. Dengan $\\mathrm{diag}(x) = xx$ dan $l(x) = g(\\mathrm{diag}(x))$, suku $k = ll$ tereduksi menjadi $gk$. Suku $Y = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ disebut kombinator Curry; kombinator Turing $(\\lambda x g.\\, g(xxg))(\\lambda x g.\\, g(xxg))$ bahkan membuat $Yg$ tereduksi menjadi $g(Yg)$.",
+      "connectionNote": "Kartu yang diumpankan kepada dirinya sendiri, $ll$, adalah inti semua trik di bagian ini."
+    },
+    {
+      "id": "fix-exercise",
+      "kind": "Latihan",
+      "label": "Mencoba Sendiri",
+      "formula": "g(x, y) \\simeq \\begin{cases} 0 & \\text{bila } y = x \\\\ \\text{tak terdefinisi} & \\text{selainnya} \\end{cases}",
+      "summary": "Pakai teorema titik tetap pada $g$ di atas. Program $e$ yang diperoleh berhenti pada masukan $y$ tepat bila $y = e$. Jadi domain $\\varphi_e$, yaitu $W_e$, adalah $\\{e\\}$: program yang hanya berhenti pada nomornya sendiri.",
+      "connectionNote": "Kartu yang hanya mau bekerja bila disodori nomornya sendiri: Ujang menyebutnya kartu yang pemalu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 21",
+    "headline": "Program yang Memegang Nomornya Sendiri",
+    "subheadline": "Di Rangkasbitung, ibu kota Kabupaten Lebak, ada museum yang menyimpan kisah sebuah novel aneh: Max Havelaar, buku yang di dalamnya menceritakan bagaimana buku itu sendiri disusun dari seberkas naskah. Di bekas gudang dekat stasiun, Teh Imas, pemandu museum yang dulu kuliah informatika, merakit robot penyalin bernama Si Juru, dan pamannya, Abah Sarmin si pembuat gula aren, menantangnya: buatlah kartu yang menyuruh robot itu menulis kartu itu sendiri. Topik ini mengubah tantangan itu menjadi teorema titik tetap. Sekarang kamu bisa merancang program yang memakai nomornya sendiri, φₑ(y) ≃ g(e, y), menurunkan dua rumusan teorema yang setara satu dari yang lain, mengikuti bukti lewat fungsi diag langkah demi langkah, dan menulis program yang mencetak dirinya sendiri dengan trik mengutip.",
+    "heroImage": "/images/teorema-titik-tetap/hero.webp",
+    "takeaways": [
+      {
+        "title": "Merujuk diri itu sah",
+        "detail": "Untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$: program yang perilakunya boleh bergantung pada nomornya sendiri."
+      },
+      {
+        "title": "Dua rumusan, satu teorema",
+        "detail": "Rumusan kedua: untuk setiap fungsi terhitung $f$ ada $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$. Fungsi universal $\\mathrm{Un}$ membawa (1) ke (2), dan teorema $s$-$m$-$n$ membawa (2) ke (1)."
+      },
+      {
+        "title": "Bahan bukti: diag",
+        "detail": "$\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$: program $x$ diberi nomornya sendiri sebagai argumen pertama. Lalu $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$ dan $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$."
+      },
+      {
+        "title": "Program pencetak diri",
+        "detail": "Bila $\\mathrm{diag}$ mengganti setiap x dengan kutipan teks aslinya, $\\texttt{print(diag('print(diag(x))'))}$ mencetak dirinya sendiri. Mengutip teks sama perannya dengan memakai indeks."
+      },
+      {
+        "title": "Tetap dalam perilaku",
+        "detail": "Titik tetap berarti $\\varphi_e \\simeq \\varphi_{f(e)}$, bukan $e = f(e)$. Fungsi $f(x) = x + 1$ tak punya titik tetap bilangan, tetapi punya titik tetap perilaku."
+      },
+      {
+        "title": "Macet pun jawaban",
+        "detail": "Karena memakai $\\simeq$, titik tetap untuk $g(x, y) \\simeq \\varphi_x(y) + 1$ bukan kontradiksi: ia program yang tak terdefinisi di mana-mana. Kontradiksi baru muncul bila kita mengandaikan ada penebak penghentian $h$ yang terhitung."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Buku yang Menceritakan Penyusunannya",
+      "body": "Pada tahun 1856, seorang pegawai kolonial bernama Eduard Douwes Dekker menjabat asisten residen Lebak hanya sekitar tiga bulan, lalu mengundurkan diri setelah laporannya tentang penindasan terhadap rakyat tidak digubris. Empat tahun kemudian ia menerbitkan sebuah novel dengan nama pena Multatuli: Max Havelaar.\nBentuk novel itu ganjil. Ia dibuka oleh seorang makelar kopi di Amsterdam yang menerima seberkas naskah dari bekas teman sekolahnya. Sang makelar menyuruh seorang pemuda menyusun buku dari berkas itu, dan buku yang sedang kita baca, katanya, adalah hasilnya. Di halaman-halaman terakhir, Multatuli sendiri merebut pena dan berbicara langsung kepada pembaca. Buku itu memuat kisah tentang penyusunan buku itu sendiri.\nKini kisahnya disimpan di Museum Multatuli di Rangkasbitung. Bagian ini membahas teorema yang memastikan bahwa program pun bisa memuat dirinya: untuk tugas apa pun yang ingin dilakukan sebuah program terhadap nomornya sendiri, selalu ada program yang melakukannya. Teorema itu disebut teorema titik tetap."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kartu dengan satu x ↔ hasil Mesin Kutip",
+      "initialTex": "\\mathrm{diag}(\\texttt{'print(diag(x))'})",
+      "swappedTex": "\\texttt{print(diag('print(diag(x))'))} \\qquad (\\text{x diganti kutipan teks aslinya: hasilnya teks program itu sendiri})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Rangkasbitung",
+        "title": "Gudang Tua di Ujung Rel",
+        "analogy": "Rangkasbitung adalah ujung jalur kereta komuter dari Jakarta. Kereta datang, penumpang turun, kereta berbalik arah. Tak jauh dari stasiun, di tepi Sungai Ciujung, Teh Imas menyewa bekas gudang beras dan menamainya Bengkel Rekursif. Isinya lemari laci berisi kartu perintah bernomor, robot penyalin dari bambu dan kuningan bernama Si Juru, dan sebuah mesin kecil berlengan pena yang ia sebut Mesin Kutip. Siang hari Teh Imas memandu tamu di Museum Multatuli; malam hari ia mengajari Si Juru menulis.",
+        "explanation": "Ini bagian kedua puluh satu bab Teori Komputabilitas. Di bagian-bagian sebelumnya, setiap fungsi terhitung parsial diberi indeks, dan kita menulis $\\varphi_e$ untuk fungsi berindeks $e$. Kita juga sudah melihat teorema $s$-$m$-$n$, masalah penghentian yang tak terputuskan, dan teorema Rice.\nBagian ini membuktikan teorema titik tetap. Isinya: untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$. Program $e$ boleh memakai nomornya sendiri.\nKita mulai dari bukti masalah penghentian yang ditulis ulang, lalu lema dua rumusan yang setara, buktinya lewat fungsi $\\mathrm{diag}$, dan akhirnya penjelasan naskah tentang program yang mencetak dirinya sendiri.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)",
+        "formulaCaption": "Teorema titik tetap dalam satu baris: huruf e muncul di kedua ruas.",
+        "image": "/images/teorema-titik-tetap/hero.webp",
+        "imageCaption": "Senja di Rangkasbitung: kereta komuter berhenti di stasiun ujung, bekas gudang beras di tepi Sungai Ciujung yang lampunya menyala, dan di dalamnya robot penyalin bambu-kuningan yang menulis di sehelai kartu."
+      },
+      {
+        "id": "sec-recall-index",
+        "badge": "Ingatan · Indeks",
+        "title": "Lemari Laci Bernomor",
+        "analogy": "Lemari laci di bengkel dulunya lemari arsip kantor kawedanan, dibeli Teh Imas di pelelangan barang bekas. Setiap laci memuat satu kartu perintah dan punya nomor. Si Juru tidak membaca perintah seperti manusia. Ia menerima sebuah nomor, membuka laci itu, dan mengerjakan apa yang tertulis. Satu nomor, satu kartu; tetapi satu pekerjaan bisa ditulis di banyak kartu yang berbeda.",
+        "explanation": "Dari awal bab: fungsi terhitung parsial dapat didaftar secara seragam. Ada fungsi universal $\\mathrm{Un}(e, y)$ yang terhitung parsial, dan kita menulis $\\varphi_e(y) \\simeq \\mathrm{Un}(e, y)$. Bilangan $e$ disebut indeks; secara intuitif ia adalah sandi sebuah program.\nUntuk fungsi dua argumen ada pendaftaran serupa. Naskah menulis $\\varphi_x(x, y)$ untuk fungsi dua argumen berindeks $x$ yang dijalankan pada $x$ dan $y$; di bagian lain bab ini fungsi itu juga ditulis $\\varphi^2_x$. Fungsi tiga argumen $\\mathrm{Un}^2(x, a, y)$ universal bagi fungsi dua argumen.\nSetiap fungsi terhitung parsial punya banyak indeks, sama seperti satu pekerjaan dapat ditulis dengan banyak program.",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(e, y), \\qquad \\varphi_x(a, y) \\simeq \\mathrm{Un}^2(x, a, y)",
+        "formulaCaption": "Indeks: nomor laci, atau kode program. Un dan Un² menjalankan program bernomor itu."
+      },
+      {
+        "id": "sec-recall-simeq",
+        "badge": "Ingatan · ↓, ↑, dan ≃",
+        "title": "Selesai, Tak Selesai, dan Sama-Sama",
+        "analogy": "Di papan tulis bengkel Teh Imas memakai tiga tanda. Panah ke bawah bila Si Juru selesai menulis dan meletakkan penanya. Panah ke atas bila Si Juru terus menulis tanpa pernah berhenti. Dan tanda sama dengan bergelombang bila dua kartu menghasilkan lembar yang sama, atau keduanya sama-sama membuat Si Juru tak pernah berhenti.",
+        "explanation": "$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, yaitu perhitungannya berhenti dengan suatu nilai. $f(x) \\uparrow$ berarti $f$ tak terdefinisi di $x$.\n$f(x) \\simeq g(x)$ berarti: keduanya tak terdefinisi, atau keduanya terdefinisi dan nilainya sama.\nSemua persamaan dalam bagian ini memakai $\\simeq$. Ini bukan soal gaya. Program titik tetap yang dijamin teorema boleh saja tak pernah berhenti untuk sebagian atau semua masukan, dan persamaannya tetap benar dalam arti $\\simeq$. Kita akan melihat contoh yang justru hanya mungkin karena itu.",
+        "formula": "f(x) \\simeq g(x) \\iff \\big(f(x) \\uparrow \\text{ dan } g(x) \\uparrow\\big) \\text{ atau } \\big(f(x) \\downarrow,\\; g(x) \\downarrow,\\; f(x) = g(x)\\big)",
+        "formulaCaption": "Sama secara parsial: sama-sama macet, atau sama-sama selesai dengan hasil yang sama."
+      },
+      {
+        "id": "sec-recall-smn",
+        "badge": "Ingatan · Teorema s-m-n",
+        "title": "Mesin Salin dari Aceh Besar",
+        "analogy": "Teh Imas punya kawan seangkatan di Banda Aceh yang merakit Mesin Salin: kotak kayu yang menerima sebuah kartu dua kotak dan satu angka, lalu mengeluarkan kartu baru yang satu kotaknya sudah terisi angka itu. Mesin Salin tak pernah menjalankan kartu. Ia hanya menyalin dan mengisi. Teh Imas meminjam rancangannya untuk bengkel di Rangkasbitung.",
+        "explanation": "Teorema $s$-$m$-$n$ untuk $m = n = 1$: ada fungsi rekursif primitif $s^1_1$ sehingga untuk setiap $k$, $x$, dan $y$, $\\varphi_{s^1_1(k, x)}(y) \\simeq \\varphi_k(x, y)$.\nArtinya, dari indeks $k$ sebuah fungsi dua argumen dan sebuah bilangan $x$, kita dapat menghitung indeks program satu argumen yang bekerja seperti $\\varphi_k$ dengan argumen pertama dikunci pada $x$. Fungsi $s^1_1$ selalu bernilai dan tidak perlu menjalankan program $k$.\nBukti teorema titik tetap memakai alat ini dua kali: sekali untuk membangun fungsi $\\mathrm{diag}$, dan sekali di bukti lema, ketika rumusan (2) diubah menjadi rumusan (1).",
+        "formula": "\\varphi_{s^1_1(k, x)}(y) \\simeq \\varphi_k(x, y)",
+        "formulaCaption": "Mengunci argumen pertama menghasilkan program baru, dan nomornya dapat dihitung."
+      },
+      {
+        "id": "sec-names",
+        "badge": "Gagasan · Nama untuk Nilai",
+        "title": "Label di Pintu Laci",
+        "analogy": "Setiap pesanan di bengkel dicatat dengan secarik label: nomor kartu dan nomor masukan, misalnya kartu 23 dengan masukan 5. Label itu bisa ditulis sebelum pekerjaannya dimulai, bahkan untuk pekerjaan yang tak akan pernah selesai. Label bukan hasil; label adalah nama hasil.",
+        "explanation": "Naskah membuka dengan meninjau kembali masalah penghentian. Sebagai notasi sementara, tulis $\\ulcorner \\varphi_x(y) \\urcorner$ untuk sandi pasangan $\\langle x, y \\rangle$.\nBilangan $\\ulcorner \\varphi_x(y) \\urcorner$ dipikirkan sebagai sebuah nama bagi nilai $\\varphi_x(y)$. Ia memuat keterangan yang cukup untuk menemukan nilai itu, yaitu program mana dan masukan mana, tetapi untuk menuliskannya kita tak perlu menjalankan apa pun.\nPerhatikan bahwa nama selalu ada, entah $\\varphi_x(y)$ terdefinisi atau tidak. Ini mirip dengan nama sebuah kalimat yang selalu ada, entah kalimat itu benar atau salah; kemiripan ini akan muncul lagi dalam teorema ketaklengkapan.",
+        "formula": "\\ulcorner \\varphi_x(y) \\urcorner = \\langle x, y \\rangle",
+        "formulaCaption": "Sebuah bilangan yang menamai sebuah nilai, tanpa menghitungnya."
+      },
+      {
+        "id": "sec-halting",
+        "badge": "Bukti Ulang · Masalah Penghentian",
+        "title": "Mesin Tebak yang Tak Mungkin",
+        "analogy": "Abah Sarmin, yang lebih sabar menunggu nira mengental daripada menunggu robot, mengusulkan Mesin Tebak: mesin yang membaca label sebuah pesanan lalu menyalakan lampu hijau bila Si Juru akan selesai dan lampu merah bila tidak. Teh Imas tersenyum. Kalau Mesin Tebak ada, katanya, aku bisa menulis Kartu Bantah: kartu yang bertanya kepada Mesin Tebak tentang dirinya, lalu melakukan kebalikannya.",
+        "explanation": "Pertanyaan: adakah fungsi terhitung $h$ sehingga untuk setiap $x$ dan $y$, $h(\\ulcorner \\varphi_x(y) \\urcorner) = 1$ bila $\\varphi_x(y) \\downarrow$ dan $0$ bila tidak?\nJawaban: tidak. Andaikan ada. Maka fungsi parsial $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$, dan tak terdefinisi bila tidak, akan terhitung, sehingga punya suatu indeks $e$. Tetapi kemudian $\\varphi_e(e) \\simeq 0$ bila $h(\\ulcorner \\varphi_e(e) \\urcorner) = 0$, dan tak terdefinisi bila tidak.\nJadi $\\varphi_e(e)$ terdefinisi jika dan hanya jika $h$ mengatakan ia tak terdefinisi, yaitu jika dan hanya jika ia tak terdefinisi. Kontradiksi. Fungsi $h$ ini tak lain fungsi penghentian dari bagian sebelumnya, ditulis dengan satu argumen berupa sandi pasangan.",
+        "formula": "\\varphi_e(e) \\simeq \\begin{cases} 0 & \\text{bila } h(\\ulcorner \\varphi_e(e) \\urcorner) = 0 \\\\ \\text{tak terdefinisi} & \\text{selainnya} \\end{cases}",
+        "formulaCaption": "Kartu Bantah: terdefinisi tepat bila penebak berkata tak terdefinisi."
+      },
+      {
+        "id": "sec-selfref",
+        "badge": "Gagasan · Rujukan Diri",
+        "title": "Buku di Dalam Buku",
+        "analogy": "Di ruang pamer museum ada vitrin berisi tiruan berkas naskah yang diikat tali, seperti berkas yang dalam novel diserahkan kepada makelar kopi itu. Teh Imas suka berhenti di sana bersama tamu. Buku ini, katanya, bercerita tentang berkas yang menjadi buku ini. Penulisnya mengatur agar isi buku menunjuk kepada buku itu sendiri, dan tak ada yang runtuh karenanya.",
+        "explanation": "Lihat lagi persamaan untuk $\\varphi_e(e)$. Di sana ada rujukan diri dalam arti tertentu: kita mengatur agar nilai $\\varphi_e(e)$ bergantung pada namanya sendiri, $\\ulcorner \\varphi_e(e) \\urcorner$, dengan cara tertentu.\nDalam bukti masalah penghentian, rujukan diri itu dipakai untuk mendapat kontradiksi, dan kontradiksinya menunjukkan bahwa $h$ tidak ada. Teorema titik tetap mengatakan bahwa rujukan diri semacam ini bisa dilakukan secara umum, bukan hanya demi kontradiksi.\nApa pun yang ingin dilakukan sebuah program terhadap nomornya sendiri, asalkan dapat dihitung, selalu ada program yang melakukannya.",
+        "formula": "\\text{nilai } \\varphi_e(e) \\text{ diatur bergantung pada } \\ulcorner \\varphi_e(e) \\urcorner",
+        "formulaCaption": "Rujukan diri bukan sumber kontradiksi; yang mustahil adalah penebak h-nya.",
+        "image": "/images/teorema-titik-tetap/section-berkas.webp",
+        "imageCaption": "Vitrin di sebuah museum di Rangkasbitung: berkas naskah tua diikat tali, dan pada lembar paling atasnya tergambar sketsa kecil berkas yang sama."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Dua Rumusan",
+        "title": "Kartu yang Memakai Nomornya, Kartu yang Kebal Penggantian",
+        "analogy": "Museum sedang menata ulang katalog. Pak Kurator membeli Mesin Ubah, mesin yang mengganti nomor setiap kartu menurut suatu aturan tetap. Teh Imas melihat bahwa dua soal yang tampak berbeda sebenarnya satu soal: menulis kartu yang memakai nomornya sendiri, dan menemukan kartu yang perilakunya tidak berubah meski nomornya diganti Mesin Ubah.",
+        "explanation": "Lema. Dua pernyataan berikut setara.\n(1) Untuk setiap fungsi terhitung parsial $g(x, y)$, ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$.\n(2) Untuk setiap fungsi terhitung $f(x)$, ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$.\nNaskah memberi catatan menarik. Secara logika, kesetaraan keduanya mengikuti dari fakta bahwa keduanya benar. Yang sebenarnya dimaksud adalah bahwa masing-masing mudah diturunkan dari yang lain, sehingga keduanya bisa dipakai sebagai rumusan teorema yang sama. Perhatikan juga: $g$ boleh parsial, sedangkan $f$ harus total.",
+        "formula": "\\text{(1)}\\;\\; \\forall g\\; \\exists e\\; \\forall y\\; (\\varphi_e(y) \\simeq g(e, y)) \\qquad \\Longleftrightarrow \\qquad \\text{(2)}\\;\\; \\forall f\\; \\exists e\\; \\forall y\\; (\\varphi_e(y) \\simeq \\varphi_{f(e)}(y))",
+        "formulaCaption": "Memakai nomor sendiri, atau kebal terhadap pengubah nomor: dua wajah satu teorema."
+      },
+      {
+        "id": "sec-lemma-12",
+        "badge": "Bukti · (1) ke (2)",
+        "title": "Aturan Mesin Ubah Dijadikan Kartu",
+        "analogy": "Untuk menurunkan soal kedua dari soal pertama, Teh Imas menulis satu kartu umum: “ambil nomor kartu ini, ubah dengan aturan Mesin Ubah, lalu kerjakan kartu bernomor hasil ubahan itu.” Kartu yang memakai nomornya sendiri dengan cara itu otomatis bekerja persis seperti kartu hasil ubahannya.",
+        "explanation": "Misalkan (1) benar, dan diberikan fungsi terhitung $f$. Definisikan $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$. Fungsi ini terhitung parsial, karena $f$ terhitung dan $\\mathrm{Un}$ terhitung parsial.\nPakai (1) pada $g$: ada indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)$.\nLangkah pertama adalah (1) ditambah definisi $g$; langkah kedua adalah definisi $\\varphi$ lewat fungsi universal. Inilah pernyataan (2).",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)",
+        "formulaCaption": "Fungsi universal menjalankan program hasil ubahan; titik tetap untuk g menjadi titik tetap untuk f."
+      },
+      {
+        "id": "sec-lemma-21",
+        "badge": "Bukti · (2) ke (1)",
+        "title": "Mesin Salin Menjadi Mesin Ubah",
+        "analogy": "Arah sebaliknya memakai Mesin Salin. Untuk kartu dua kotak $g$, Mesin Salin dengan angka $x$ menghasilkan kartu satu kotak bernomor baru. Aturan “dari $x$, buat salinan $g$ dengan kotak pertama berisi $x$” itu sendiri adalah aturan pengganti nomor, dan bisa diumpankan ke Mesin Ubah.",
+        "explanation": "Misalkan (2) benar, dan diberikan fungsi terhitung parsial $g(x, y)$. Teorema $s$-$m$-$n$ memberi fungsi $f$ sehingga untuk setiap $x$ dan $y$, $\\varphi_{f(x)}(y) \\simeq g(x, y)$. Konkretnya, bila $k$ indeks $g$, ambil $f(x) = s^1_1(k, x)$; fungsi ini rekursif primitif, jadi terhitung dan total, sesuai syarat (2).\nPakai (2) pada $f$: ada indeks $e$ sehingga\n$\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)$.\nInilah pernyataan (1), dan bukti lema selesai.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y), \\qquad f(x) = s^1_1(k, x)",
+        "formulaCaption": "Teorema s-m-n mengubah fungsi dua argumen menjadi pengubah nomor yang total."
+      },
+      {
+        "id": "sec-bizarre",
+        "badge": "Penjelasan · Betapa Anehnya",
+        "title": "Kartu yang Membicarakan Dirinya",
+        "analogy": "Ujang, siswa SMK yang magang di bengkel, membaca rumusan (1) dan menggaruk kepala. Jadi untuk tugas apa saja yang memakai nomor kartu, ada kartu yang mengerjakan tugas itu pada nomornya sendiri? Bagaimana kartu bisa tahu nomornya sebelum ia selesai ditulis, dan nomornya baru ada setelah ia selesai ditulis?",
+        "explanation": "Sebelum membuktikan bahwa (1) benar, naskah meminta kita merasakan betapa ganjil pernyataan itu.\nPandang $e$ sebagai program komputer. Pernyataan (1) berkata: untuk setiap $g(x, y)$ terhitung parsial, kita dapat menemukan program $e$ yang menghitung $y \\mapsto g(e, y)$. Dengan kata lain, kita dapat menemukan program yang menghitung suatu fungsi yang merujuk program itu sendiri.\nKegelisahan Ujang wajar: ada lingkaran. Bukti di bawah memutus lingkaran itu dengan satu trik, yaitu mengunci sebuah program pada nomornya sendiri lewat fungsi $\\mathrm{diag}$, sehingga program tak perlu “mengetahui” nomornya lebih dulu.",
+        "formula": "e \\;\\longmapsto\\; \\big(y \\mapsto g(e, y)\\big) \\;=\\; \\varphi_e",
+        "formulaCaption": "Program e menghitung fungsi yang memuat e sendiri."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Titik Tetap",
+        "title": "Pernyataan Lengkapnya",
+        "analogy": "Teh Imas menempelkan selembar kertas di pintu lemari laci: apa pun tugas yang bisa dikerjakan Si Juru dengan sebuah nomor kartu dan sebuah masukan, ada laci yang kartunya mengerjakan tugas itu dengan nomor laci itu sendiri. Ujang menambahkan di bawahnya dengan pensil: termasuk tugas yang tak pernah selesai.",
+        "explanation": "Teorema (titik tetap). Kedua pernyataan pada lema benar. Khususnya, untuk setiap fungsi terhitung parsial $g(x, y)$, ada indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) \\simeq g(e, y)$.\nDalam rumusan (2): untuk setiap fungsi terhitung $f$, ada $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$. Indeks $e$ seperti ini disebut titik tetap bagi $f$, karena program $e$ dan program $f(e)$ menghitung fungsi yang sama.\nKarena lema sudah menunjukkan bahwa keduanya setara, cukup dibuktikan rumusan (1).",
+        "formula": "\\forall g \\text{ terhitung parsial}\\;\\; \\exists e\\;\\; \\forall y\\; (\\varphi_e(y) \\simeq g(e, y))",
+        "formulaCaption": "Satu e untuk setiap g, berlaku untuk semua masukan y."
+      },
+      {
+        "id": "sec-diag",
+        "badge": "Bukti · Fungsi diag",
+        "title": "Mesin Kutip",
+        "analogy": "Mesin Kutip adalah kotak kayu sawo dengan dua celah. Masukkan sebuah kartu yang kotak pertamanya kosong, dan mesin itu mengeluarkan kartu baru: salinan kartu tadi, dengan kotak pertama berisi nomor kartu asal. Kartu dua kotak menjadi kartu satu kotak, dan yang mengisi kotak itu adalah kartu itu sendiri.",
+        "explanation": "Bahan bukti sudah tersirat dalam pembahasan masalah penghentian. Misalkan $\\mathrm{diag}(x)$ fungsi terhitung yang untuk setiap $x$ memberi indeks bagi fungsi $f_x(y) \\simeq \\varphi_x(x, y)$, yaitu $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$.\nPandang $\\mathrm{diag}$ sebagai fungsi yang mengubah program untuk fungsi dua argumen menjadi program untuk fungsi satu argumen, dengan mengunci program aslinya sebagai argumen pertama.\nSecara formal: definisikan $s(x, y) \\simeq \\mathrm{Un}^2(x, x, y)$, dengan $\\mathrm{Un}^2$ fungsi tiga argumen yang universal bagi fungsi terhitung parsial dua argumen. Fungsi $s$ terhitung parsial, dan teorema $s$-$m$-$n$ memberi fungsi rekursif primitif $\\mathrm{diag}$ dengan $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq s(x, y)$. Bila $k$ indeks $s$, cukup ambil $\\mathrm{diag}(x) = s^1_1(k, x)$.",
+        "formula": "\\varphi_{\\mathrm{diag}(x)}(y) \\simeq s(x, y) \\simeq \\mathrm{Un}^2(x, x, y) \\simeq \\varphi_x(x, y)",
+        "formulaCaption": "Program x diberi dirinya sendiri sebagai argumen pertama. Ingat jejak diagonal masalah penghentian: φₓ(x).",
+        "image": "/images/teorema-titik-tetap/section-kutip.webp",
+        "imageCaption": "Mesin Kutip di bengkel Rangkasbitung: kotak kayu sawo dengan lengan pena kuningan, sehelai kartu berkotak kosong masuk di satu sisi, dan di sisi lain keluar salinannya dengan salinan kecil kartu asal di dalam kotak itu."
+      },
+      {
+        "id": "sec-l",
+        "badge": "Bukti · Fungsi l",
+        "title": "Kartu l dan Kartu e",
+        "analogy": "Teh Imas menulis kartu baru yang ia namai kartu $l$. Kartu itu meminta dua masukan, $x$ dan $y$, dan berbunyi: masukkan kartu bernomor $x$ ke Mesin Kutip, lalu kerjakan tugas $g$ pada nomor kartu hasilnya dan pada $y$. Lalu ia memasukkan kartu $l$ sendiri ke Mesin Kutip. Kartu yang keluar, katanya, adalah kartu yang kita cari.",
+        "explanation": "Sekarang definisikan fungsi $l$ dengan $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$. Karena $g$ terhitung parsial dan $\\mathrm{diag}$ rekursif primitif, $l$ terhitung parsial; misalkan $\\ulcorner l \\urcorner$ sebuah indeks untuk $l$, sehingga $\\varphi_{\\ulcorner l \\urcorner}(x, y) \\simeq l(x, y)$.\nAkhirnya, tetapkan $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$.\nPerhatikan bahwa di sini $\\ulcorner l \\urcorner$ memakai lambang yang sama dengan nama nilai di awal bagian, dan memang gagasannya serupa: $\\ulcorner l \\urcorner$ adalah nama, yaitu indeks, bagi fungsi $l$. Bilangan $e$ adalah program $l$ yang argumen pertamanya dikunci pada nama $l$ sendiri.",
+        "formula": "l(x, y) \\simeq g(\\mathrm{diag}(x), y), \\qquad e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+        "formulaCaption": "Kartu l meminta sebuah kartu untuk dikutip; kartu e adalah kartu l yang diberi dirinya sendiri."
+      },
+      {
+        "id": "sec-chain",
+        "badge": "Bukti · Rantai ≃",
+        "title": "Lima Baris di Papan Tulis",
+        "analogy": "Ujang menyalin lima baris itu ke buku tulisnya dan memberi setiap baris satu alasan pendek, seperti petani yang memberi tanda pada setiap pematang yang dilewatinya. Di ujung pematang terakhir ia sampai lagi di huruf $e$, tetapi kini huruf itu berada di dalam $g$.",
+        "explanation": "Untuk setiap $y$:\n$\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y)$, karena $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$;\n$\\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y)$, karena sifat $\\mathrm{diag}$ dengan $x = \\ulcorner l \\urcorner$;\n$\\simeq l(\\ulcorner l \\urcorner, y)$, karena $\\ulcorner l \\urcorner$ indeks $l$;\n$\\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y)$, karena definisi $l$;\n$\\simeq g(e, y)$, karena $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$.\nSeperti yang diminta. Perhatikan bahwa langkah pertama dan terakhir memakai fakta yang sama dari dua arah: $e$ muncul sebagai program di kiri dan sebagai data di kanan.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)",
+        "formulaCaption": "Dari program e di kiri ke data e di kanan, lewat lima kesamaan parsial."
+      },
+      {
+        "id": "sec-quine",
+        "badge": "Penjelasan · Program Pencetak Diri",
+        "title": "hello x world",
+        "analogy": "Abah Sarmin menantang: tulis kartu yang menyuruh Si Juru menulis kartu itu sendiri, tanpa mengintip kartunya. Ujang mencoba berkali-kali dan selalu kalah: setiap kali ia menulis isi kartu di dalam kartu, kartunya bertambah panjang. Lalu Teh Imas menyalakan Mesin Kutip, yang mengganti setiap huruf x di sebuah kartu dengan kutipan kartu aslinya.",
+        "explanation": "Naskah menjelaskan apa yang sebenarnya terjadi. Misalkan tugasmu menulis program komputer yang mencetak dirinya sendiri, dan bahasamu punya perintah aneh $\\texttt{diag}$: diberikan teks $s$, ia mencari setiap huruf x di dalam $s$ dan menggantinya dengan versi $s$ yang dikutip.\nMisalnya, dari teks $\\texttt{hello x world}$ diperoleh $\\texttt{hello 'hello x world' world}$.\nMaka programnya mudah: $\\texttt{print(diag('print(diag(x))'))}$. Periksa: $\\texttt{diag}$ diterapkan pada teks $\\texttt{print(diag(x))}$ mengganti satu-satunya x dengan kutipan teks itu, menghasilkan $\\texttt{print(diag('print(diag(x))'))}$, persis teks program. Perintah $\\texttt{print}$ lalu mencetaknya. Untuk bahasa yang lebih umum seperti C++ dan Java, gagasan yang sama tetap berhasil, dengan penerapan yang lebih rumit.",
+        "formula": "\\texttt{diag('print(diag(x))')} = \\texttt{print(diag('print(diag(x))'))}",
+        "formulaCaption": "Yang dikutip adalah teks asli yang masih memuat x, bukan hasilnya. Karena itu tak ada tangga tanpa ujung."
+      },
+      {
+        "id": "sec-quine-y",
+        "badge": "Penjelasan · Mencetak y Kali",
+        "title": "Tujuh Salinan untuk Tujuh Warung",
+        "analogy": "Abah Sarmin belum puas. Ia ingin kartu yang menulis dirinya sebanyak yang ia minta, karena ia punya tujuh warung langganan dan setiap warung ingin satu salinan untuk dipajang. Kartu itu harus membaca angka dari Abah, lalu menulis dirinya sebanyak angka itu.",
+        "explanation": "Kita tinggal beberapa langkah dari bukti teorema titik tetap. Misalkan ada varian perintah cetak, $\\texttt{print}(x, y)$, yang menerima teks $x$ dan bilangan $y$, lalu mencetak $x$ berulang kali, $y$ kali. Maka “program”\n$\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}$\nmencetak dirinya sendiri $y$ kali pada masukan $y$.\nPeriksa: teks di dalam kutip memuat satu x. $\\texttt{diag}$ menggantinya dengan kutipan teks itu, dan hasilnya adalah seluruh program. Perintah $\\texttt{print}$ lalu mencetaknya $y$ kali. Program ini memakai dua hal sekaligus: teks dirinya dan masukannya.",
+        "formula": "\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}",
+        "formulaCaption": "Pada masukan y, program ini mencetak dirinya y kali."
+      },
+      {
+        "id": "sec-quine-g",
+        "badge": "Penjelasan · Kerangka Diganti g",
+        "title": "Mengutip sama dengan Memakai Indeks",
+        "analogy": "Teh Imas menghapus kata cetak dan baca di kartu Ujang, lalu menulis satu huruf saja: $g$. Kartu itu kini berbunyi: kutip kartu ini, lalu kerjakan $g$ pada kutipan itu dan pada masukanmu. Di bengkel ini, katanya, kutipan sebuah kartu adalah nomor laci kartu itu.",
+        "explanation": "Ganti kerangka $\\texttt{getinput}$, $\\texttt{print}$, $\\texttt{diag}$ dengan fungsi sembarang $g(x, y)$. Kita mendapat\n$\\texttt{g(diag('g(diag(x), y)'), y)}$,\nprogram yang, pada masukan $y$, menjalankan $g$ pada program itu sendiri dan $y$.\nBila “mengutip” dibaca sebagai “memakai indeks untuk”, kita mendapat bukti di atas. Teks $\\texttt{g(diag(x), y)}$ adalah program $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$. Kutipannya adalah $\\ulcorner l \\urcorner$. Seluruh program adalah $\\mathrm{diag}$ yang diterapkan pada kutipan itu, yaitu $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$.",
+        "formula": "\\texttt{g(diag(x), y)} \\leftrightarrow l, \\qquad \\texttt{'g(diag(x), y)'} \\leftrightarrow \\ulcorner l \\urcorner, \\qquad \\text{seluruh program} \\leftrightarrow e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+        "formulaCaption": "Kamus kecil dari program pencetak diri ke bukti teorema titik tetap."
+      },
+      {
+        "id": "sec-ex-own",
+        "badge": "Contoh · Nomor Sendiri",
+        "title": "Cap di Karung Gula Aren",
+        "analogy": "Gula aren Abah Sarmin dikemas dalam karung kecil dan dikirim lewat stasiun. Abah ingin setiap karung dicap dengan nomor kartu yang dipakai Si Juru untuk mengemasnya, supaya kalau ada yang salah, kartunya bisa dilacak. Teh Imas menulis kartu yang mencap nomornya sendiri pada setiap karung, berapa pun karung yang datang.",
+        "explanation": "Ambil $g(x, y) = x$. Fungsi proyeksi ini jelas terhitung, bahkan total. Teorema titik tetap memberi indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) \\simeq g(e, y) = e$.\nJadi $\\varphi_e$ adalah fungsi konstan yang nilainya indeksnya sendiri: program yang, apa pun masukannya, menjawab dengan nomornya sendiri. Ini kerabat dekat program yang mencetak dirinya, dalam bahasa bilangan.\nPerhatikan bahwa kita tak tahu bilangan $e$ yang mana tanpa menelusuri bukti; teorema hanya menjamin keberadaannya, dan buktinya memberi cara menghitungnya dari indeks $g$.",
+        "formula": "g(x, y) = x \\;\\Longrightarrow\\; \\exists e\\; \\forall y\\; (\\varphi_e(y) = e)",
+        "formulaCaption": "Program yang selalu menyebut nomornya sendiri.",
+        "image": "/images/teorema-titik-tetap/section-cap.webp",
+        "imageCaption": "Si Juru mencap karung-karung kecil gula aren dengan cap kuningan berpola titik, pola yang sama dengan pelat di dadanya sendiri, sementara Abah Sarmin memeriksa dari pintu gudang."
+      },
+      {
+        "id": "sec-ex-succ",
+        "badge": "Contoh · Menggeser Nomor",
+        "title": "Laci yang Bekerja seperti Tetangganya",
+        "analogy": "Aturan pertama Mesin Ubah sangat sederhana: setiap kartu dipindah satu laci ke kanan. Pak Kurator khawatir semua kartu akan bekerja berbeda dari sebelumnya. Teh Imas menenangkan: ada setidaknya satu laci yang kartunya bekerja persis seperti kartu di laci tetangganya.",
+        "explanation": "Ambil $f(x) = x + 1$. Sebagai fungsi bilangan, $f$ tidak punya titik tetap: tidak ada $e$ dengan $e = e + 1$.\nTetapi rumusan (2) menjamin ada $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{e+1}(y)$. Dua indeks berurutan menghitung fungsi yang sama.\nInilah alasan nama “titik tetap” harus dibaca dengan hati-hati. Yang tetap bukan bilangannya, melainkan perilakunya: fungsi yang dihitung oleh $e$ sama dengan fungsi yang dihitung oleh $f(e)$.",
+        "formula": "f(x) = x + 1 \\;\\Longrightarrow\\; \\exists e\\; (\\varphi_e \\simeq \\varphi_{e+1})",
+        "formulaCaption": "Tak ada e dengan e = e + 1, tetapi ada e dengan φₑ ≃ φₑ₊₁."
+      },
+      {
+        "id": "sec-ex-undef",
+        "badge": "Contoh · Macet sebagai Jawaban",
+        "title": "Kartu yang Menunggu Dirinya Sendiri",
+        "analogy": "Ujang iseng menulis kartu: tulislah apa yang akan ditulis kartu ini, lalu tambahkan satu. Si Juru mulai bekerja, berhenti di baris pertama, menunggu hasil kartu itu sendiri, dan terus menunggu sampai subuh. Ujang mengira kartunya rusak. Teh Imas berkata kartu itu bekerja dengan benar.",
+        "explanation": "Ambil $g(x, y) \\simeq \\mathrm{Un}(x, y) + 1$; fungsi ini terhitung parsial. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_e(y) + 1$ untuk setiap $y$.\nApakah ini kontradiksi? Tidak. Bila $\\varphi_e(y)$ terdefinisi dengan nilai $v$, maka $v = v + 1$, mustahil. Jadi $\\varphi_e(y)$ tak terdefinisi untuk setiap $y$. Dan memang, bila $\\varphi_e(y) \\uparrow$, ruas kanan juga tak terdefinisi, sehingga $\\simeq$ berlaku.\nTitik tetap ini adalah fungsi yang tak terdefinisi di mana-mana. Bandingkan dengan Kartu Bantah: di sana kontradiksi muncul karena kita mengandaikan penebak $h$ yang total. Tanpa penebak itu, rujukan diri hanya menghasilkan program yang macet.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\;\\Longrightarrow\\; \\forall y\\; (\\varphi_e(y) \\uparrow)",
+        "formulaCaption": "Satu-satunya jalan keluar: tak pernah berhenti. Itulah sebabnya teorema memakai ≃."
+      },
+      {
+        "id": "sec-trap-behaviour",
+        "badge": "Jebakan · Bukan e = f(e)",
+        "title": "Teks Berbeda, Pekerjaan Sama",
+        "analogy": "Pak Kurator membandingkan kartu di laci $e$ dan kartu di laci $f(e)$. Kata-katanya berbeda, panjangnya berbeda, tinta pun berbeda. Ia hampir menyimpulkan Teh Imas keliru, sampai Si Juru menjalankan keduanya dan menulis lembar yang sama dari setiap masukan.",
+        "explanation": "Kesalahan yang sering terjadi: membaca teorema titik tetap sebagai “setiap $f$ terhitung punya $e$ dengan $f(e) = e$.” Itu salah, seperti ditunjukkan $f(x) = x + 1$.\nYang dijamin teorema adalah $\\varphi_e \\simeq \\varphi_{f(e)}$: program $e$ dan program $f(e)$ menghitung fungsi parsial yang sama. Teks programnya boleh berbeda.\nPerhatikan juga syaratnya: di rumusan (2), $f$ harus terhitung dan total, karena kita perlu $\\varphi_{f(e)}$ bermakna untuk $e$ yang dihasilkan. Di rumusan (1), $g$ boleh parsial.",
+        "formula": "\\varphi_e \\simeq \\varphi_{f(e)} \\quad \\not\\Longrightarrow \\quad e = f(e)",
+        "formulaCaption": "Titik tetap perilaku, bukan titik tetap bilangan."
+      },
+      {
+        "id": "sec-trap-regress",
+        "badge": "Jebakan · Tangga Tanpa Ujung",
+        "title": "Kutip yang Asli, Bukan Hasilnya",
+        "analogy": "Percobaan pertama Ujang: kartu berbunyi “tulis: tulis: tulis: ...”. Setiap kali ia menambahkan isi kartu ke dalam kartu, kartunya bertambah satu lapis, dan lapis terdalam selalu belum lengkap. Kartu itu mirip cermin yang dihadapkan ke cermin: lorongnya tak berujung dan tak pernah selesai digambar.",
+        "explanation": "Cara naif untuk membuat program pencetak diri adalah menulis $\\texttt{print('...')}$ dan mengisi titik-titiknya dengan seluruh program. Tetapi seluruh program memuat titik-titik itu sendiri, sehingga isinya harus memuat dirinya, dan seterusnya. Tidak pernah selesai.\nTrik $\\texttt{diag}$ memutus tangga ini. Yang dikutip adalah teks asli yang masih memuat huruf x, bukan hasil penggantian. Hanya ada satu lapis kutipan. Hasil $\\texttt{diag}$ kebetulan sama dengan seluruh program, karena program itu memang disusun sebagai $\\texttt{diag}$ yang diterapkan pada kutipan bagian dalamnya.\nDalam bukti, hal yang sama terjadi: $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$ dihitung dari $\\ulcorner l \\urcorner$, dan $\\ulcorner l \\urcorner$ tidak bergantung pada $e$.",
+        "formula": "\\texttt{print('...')} \\to \\texttt{print('print(...)')} \\to \\texttt{print('print(print(...))')} \\to \\cdots \\quad \\text{vs} \\quad \\texttt{print(diag('print(diag(x))'))}",
+        "formulaCaption": "Kiri: lapis tanpa akhir. Kanan: satu kutipan, selesai."
+      },
+      {
+        "id": "sec-lambda",
+        "badge": "Pengayaan · Kalkulus Lambda",
+        "title": "Kombinator Curry dan Turing",
+        "analogy": "Kawan Teh Imas dari Aceh Besar mengirim pesan: di dunia fungsi tanpa nomor, ada trik yang sama, cukup dengan memberi sebuah fungsi kepada dirinya sendiri. Teh Imas menulis $xx$ di pojok papan, dan Ujang menatapnya lama.",
+        "explanation": "Digresi ini hanya muncul dalam versi naskah yang memuat kalkulus lambda. Misalkan $g$ sebuah suku lambda, dan kita ingin suku $k$ yang $\\beta$-setara dengan $gk$. Pilih $x$ yang tidak bebas di $g$, lalu definisikan $\\mathrm{diag}(x) = xx$ dan $l(x) = g(\\mathrm{diag}(x))$; jadi $l$ adalah suku $\\lambda x.\\, g(xx)$. Ambil $k = ll$. Maka\n$k = (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\triangleright g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))) = gk$.\nBila $Y = \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$, maka $Yg$ dan $g(Yg)$ tereduksi ke suku yang sama, sehingga $Yg \\equiv_\\beta g(Yg)$; ini kombinator Curry. Bila $Y = (\\lambda x g.\\, g(xxg))(\\lambda x g.\\, g(xxg))$, maka $Yg$ bahkan tereduksi menjadi $g(Yg)$; ini kombinator Turing.",
+        "formula": "Y = \\lambda g.\\, \\big((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))\\big), \\qquad Yg \\equiv_\\beta g(Yg)",
+        "formulaCaption": "Dalam kalkulus lambda, diag(x) = xx: fungsi diberi dirinya sendiri."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Kleene dan Quine",
+        "title": "Nama-Nama di Balik Trik",
+        "analogy": "Di perpustakaan daerah di sebelah museum, Ujang menemukan bahwa trik Mesin Kutip punya sejarah panjang, dan bahwa program pencetak diri punya nama orang. Ia mencatat nama-nama itu di sampul buku tulisnya.",
+        "explanation": "Catatan pengayaan, di luar naskah. Teorema ini sering disebut teorema rekursi Kleene, atau teorema rekursi kedua, karena dibuktikan oleh Stephen Cole Kleene dalam makalah tahun 1938 tentang notasi bilangan ordinal. Kleene juga yang memperkenalkan teorema $s$-$m$-$n$ dan predikat $T$.\nProgram yang mencetak dirinya sendiri kini disebut quine, istilah yang dipopulerkan Douglas Hofstadter dalam Gödel, Escher, Bach (1979) untuk menghormati filsuf W. V. O. Quine, yang mengkaji rujukan diri tidak langsung lewat kutipan.\nNaskah sendiri menjanjikan bahwa ketika teorema ketaklengkapan dibuktikan, akan ada “teorema titik tetap” yang berkerabat, untuk kalimat aritmetika, dan cara lain untuk memahami mengapa trik ini berhasil.",
+        "formula": "\\text{Kleene (1938)}: \\;\\; \\varphi_e \\simeq \\varphi_{f(e)}",
+        "formulaCaption": "Teorema rekursi Kleene: nama lain teorema titik tetap."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Kartu yang Pemalu",
+        "analogy": "Ujang ingin kartu yang hanya mau bekerja bila disodori nomornya sendiri, dan menolak dengan diam abadi untuk masukan lain. Ia menamainya kartu pemalu. Bisakah kartu seperti itu ditulis?",
+        "explanation": "Definisikan $g(x, y) \\simeq 0$ bila $y = x$, dan tak terdefinisi bila tidak. Fungsi ini terhitung parsial: bandingkan $y$ dengan $x$, berikan $0$ bila sama, dan jangan pernah berhenti bila berbeda.\nTeorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$. Maka $\\varphi_e(y) \\downarrow$ tepat bila $y = e$. Dengan notasi $W_e$ untuk domain $\\varphi_e$: $W_e = \\{e\\}$.\nCoba juga: tunjukkan ada $e$ dengan $\\varphi_e(y) = e + y$ untuk setiap $y$. Bagian berikutnya memakai contoh ini sebagai pemanasan.",
+        "formula": "W_e = \\{ e \\}",
+        "formulaCaption": "Program yang hanya berhenti pada nomornya sendiri."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Kartu yang Mendefinisikan Dirinya",
+        "analogy": "Malam itu Si Juru menulis tujuh salinan kartu yang menulis dirinya, dan Abah Sarmin membawanya pulang dalam karung gula. Teh Imas memandangi lemari laci. Setiap laci kini terasa seperti pintu yang bisa menunjuk dirinya sendiri, dan itu baru permulaan.",
+        "explanation": "Teorema titik tetap pada dasarnya memungkinkan kita mendefinisikan fungsi terhitung parsial dengan memakai indeksnya sendiri.\nDi bagian berikutnya, Menerapkan Teorema Titik Tetap, kita akan menemukan indeks $e$ dengan $\\varphi_e(y) = e + y$, dan membuktikan bahwa tidak ada algoritme yang, setiap kali $W_x$ terhitung, menghasilkan indeks fungsi karakteristiknya. Sesudahnya, kita melihat bagaimana teorema ini membenarkan definisi fungsi yang merujuk dirinya sendiri, seperti definisi rekursif faktor persekutuan terbesar.\nNaskah menyarankan: tak apa bila untuk sekarang bukti ini terasa seperti sulap. Tetapi kamu harus bisa menyusun ulang rinciannya sendiri.",
+        "formula": "\\varphi_e(y) = e + y",
+        "formulaCaption": "Pemanasan untuk bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu yang Tak Perlu Mengintip",
+    "subtitle": "Sebuah cerpen tentang pemandu museum di Rangkasbitung yang merakit robot penyalin, pamannya si pembuat gula aren yang tak percaya kartu bisa menulis dirinya, seorang siswa SMK yang tersesat di tangga kutipan tanpa ujung, dan sebuah mesin kecil yang hanya tahu satu kebiasaan: mengutip.",
+    "setting": "Rangkasbitung, Kabupaten Lebak, Banten, pada musim kemarau. Stasiun ujung kereta komuter dari Jakarta, Museum Multatuli di bekas gedung kawedanan, perpustakaan daerah di sebelahnya, Sungai Ciujung yang surut dan berwarna teh susu. Di sebuah bekas gudang beras dekat rel, Bengkel Rekursif: lemari laci arsip berisi kartu perintah bernomor, robot penyalin Si Juru dari bambu tali dan kuningan, dan Mesin Kutip berlengan pena. Dari perbukitan selatan, gula aren datang dalam karung-karung kecil.",
+    "backgroundImage": "/images/teorema-titik-tetap/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap sore, kereta komuter dari Tanah Abang tiba di Rangkasbitung, menurunkan penumpangnya, lalu berbalik arah seolah tak ada lagi yang perlu dilihat di sebelah sana. Dari pintu gudang, Teh Imas bisa mendengar rem keretanya berdecit. Gudang itu dulu tempat menimbun beras. Kini lantainya dipel bersih, dindingnya ditempeli kertas-kertas penuh coretan, dan di sudutnya berdiri lemari arsip tua bekas kantor kawedanan, empat puluh laci kecil dengan pelat kuningan bernomor. Ia menamai tempat itu Bengkel Rekursif, karena ia suka nama yang terdengar seperti janji.",
+      "Siang hari Teh Imas memandu tamu di Museum Multatuli, beberapa ratus langkah dari alun-alun. Ia sudah ratusan kali menceritakan kisah yang sama: asisten residen yang hanya tiga bulan bertugas di Lebak, laporan yang tak dibaca, novel yang ditulis di kamar losmen di Brussel. Tetapi bagian yang paling ia sukai bukan kisah penulisnya, melainkan bentuk bukunya. Novel itu dibuka oleh seorang makelar kopi yang menerima seberkas naskah dan menyuruh orang lain menyusunnya menjadi buku, dan buku yang kau pegang, katanya kepada tamu, adalah buku itu. Tamu biasanya tertawa. Teh Imas tidak. Baginya itu soal teknik.",
+      "Di gudang, teknik itu punya bentuk lain. Si Juru, robot penyalin setinggi dada yang ia rakit dari bambu tali, engsel kuningan, dan lengan pena bekas mesin plotter, tidak bisa membaca seperti manusia. Ia hanya bisa menerima sebuah nomor laci, membuka laci itu, dan mengerjakan apa yang tertulis di kartunya. Kartu-kartu itu ditulis dalam bahasa kecil yang Teh Imas karang sendiri: tulis ini, ulangi itu, ambil masukan, salin kartu di laci sekian. Setiap kartu punya nomor; setiap nomor adalah sebuah pekerjaan. Ujang, siswa SMK jurusan mekatronika yang magang tiga bulan, sudah hafal letak setiap laci.",
+      "Abah Sarmin datang hari Sabtu, seperti biasa, dengan tiga karung kecil gula aren dari kampungnya di perbukitan selatan. Ia paman Teh Imas, sudah empat puluh tahun menyadap nira dan memasaknya di kawali besar sampai mengental. Ia tidak memusuhi robot, hanya tidak terkesan. “Mesinmu itu,” katanya sambil duduk di bangku dan membuka bungkus daun pisang kering, “cuma bisa menyalin yang sudah ditulis orang. Coba suruh dia menulis kartunya sendiri. Bukan menyalin dari laci, ya. Kartu itu sendiri yang harus menyuruh dia menulis kartu itu. Tanpa mengintip.”",
+      "Ujang menerima tantangan itu dengan semangat yang berlebihan. Ia mengambil kartu kosong dan menulis: tulis. Lalu ia berhenti. Tulis apa? Tulis isi kartu ini. Tetapi isi kartu ini adalah “tulis isi kartu ini”, dan itu harus ditulis lengkap, jadi ia menulis: tulis “tulis ...”. Dan titik-titik itu harus diisi lagi dengan seluruh kartu, yang memuat titik-titik lagi. Menjelang magrib kartunya sudah menjadi pita kertas sepanjang meja, dengan tanda kutip bertumpuk-tumpuk seperti anak tangga, dan anak tangga terakhirnya masih selalu berisi titik-titik.",
+      "“Itu cermin yang dihadapkan ke cermin,” kata Teh Imas sambil menggulung pita Ujang dengan hati-hati, seperti menggulung tikar. “Lorongnya tidak pernah selesai digambar. Masalahmu bukan kurang rajin. Masalahmu, kau berusaha memasukkan hasil ke dalam dirinya sendiri. Coba masukkan resepnya saja.” Ujang tidak mengerti. Abah Sarmin, yang tidak berusaha mengerti, mengupas gula arennya dan membagi tiga.",
+      "Malam itu Teh Imas menurunkan sebuah mesin dari rak atas: kotak kayu sawo seukuran kotak perkakas, dengan celah di kiri dan kanan, dan lengan pena kuningan di dalamnya. Ia menyebutnya Mesin Kutip. Kebiasaan mesin itu cuma satu. Ia membaca sebuah kartu, dan di mana pun ada huruf x, ia menggantinya dengan salinan kartu aslinya yang diapit tanda kutip. “Hello x world,” tulis Teh Imas di sebuah kartu, lalu memasukkannya. Yang keluar: hello ‘hello x world’ world. Ujang mengerutkan kening. Hanya satu lapis, katanya. Tepat, kata Teh Imas. Yang dikutip adalah kartu asli, yang masih memuat x. Bukan hasilnya.",
+      "Lalu Teh Imas menulis kartu kecil yang isinya pendek sekali: cetak(kutip(‘cetak(kutip(x))’)). Ia meletakkannya di laci nomor tujuh dan menyuruh Si Juru menjalankan laci tujuh. Si Juru membaca bagian dalam: teks cetak(kutip(x)) di dalam tanda kutip. Ia memasukkannya ke Mesin Kutip, yang mengganti x dengan kutipan teks itu, dan keluarlah cetak(kutip(‘cetak(kutip(x))’)). Si Juru mencetaknya. Ujang mengambil lembar itu dan menyandingkannya dengan kartu di laci tujuh di bawah lampu. Sama. Huruf demi huruf, tanda kutip demi tanda kutip.",
+      "Abah Sarmin memandangi kedua lembar itu lama, seperti memandangi dua keping gula yang keluar dari cetakan bambu yang sama. “Jadi dia tidak mengintip,” katanya akhirnya. “Kartunya membawa setengah dirinya di dalam kutipan, dan mesin kecil itu menambal setengah yang lain.” Teh Imas tertawa; ia tak pernah mendengar penjelasan yang lebih baik. Abah lalu minta yang lebih sulit. Ia punya tujuh warung langganan di sepanjang jalan ke Pasar Rangkasbitung, dan ia mau setiap warung memajang salinan kartu ajaib itu. Kartunya harus bertanya dulu, berapa banyak, lalu menulis dirinya sebanyak itu.",
+      "Ujang yang menulis kartu itu, setelah dua kali salah: baca(y); cetak(kutip(‘baca(y); cetak(kutip(x), y)’), y). Si Juru bertanya, dengan lampu kecil di dadanya, berapa. Abah menjawab tujuh. Tujuh lembar keluar, semuanya sama, semuanya sama dengan kartu di laci. Ujang menyadari sesuatu sambil menghitung lembar-lembar itu: kartu ini memakai dua hal sekaligus, teks dirinya sendiri dan angka dari Abah. Dan bila kata cetak dan baca diganti dengan pekerjaan lain, kartunya tetap bekerja dengan cara yang sama. Teh Imas menulis di papan: g(kutip(‘g(kutip(x), y)’), y). Kartu ini, katanya, mengerjakan g pada dirinya sendiri dan pada y. Apa pun g-nya.",
+      "Minggu berikutnya Pak Kurator museum datang ke gudang dengan wajah cemas. Museum membeli Mesin Ubah, mesin penata katalog yang mengganti nomor setiap kartu menurut suatu aturan tetap, dan ia khawatir koleksi kartu bengkel akan kacau bila ikut diubah. Teh Imas menenangkannya dengan cara yang membuatnya lebih bingung. Apa pun aturan Mesin Ubah, katanya, asal aturan itu bisa dijalankan sampai selesai untuk setiap nomor, akan selalu ada satu laci yang kartunya bekerja persis seperti kartu di laci tujuan barunya. Pak Kurator bertanya bagaimana ia bisa seyakin itu tanpa melihat aturannya. Teh Imas menjawab: karena aku bisa menulis kartu yang berbunyi, ubah nomormu dengan aturan itu, lalu kerjakan kartu bernomor hasilnya. Kartu yang memakai nomornya sendiri seperti itu pasti bekerja seperti tujuannya.",
+      "Ujang menghabiskan malam-malam berikutnya di depan papan tulis, menyalin bukti yang ditulis Teh Imas dalam lima baris. Kartu l meminta sebuah nomor kartu x dan masukan y, memasukkan kartu x ke Mesin Kutip, lalu mengerjakan g pada nomor hasilnya. Kartu e adalah kartu l yang dimasukkan ke Mesin Kutip dengan dirinya sendiri. Ia menulis alasan kecil di sebelah setiap baris, seperti tanda di pematang sawah. Di baris terakhir ia sampai lagi pada huruf e, tetapi kini e berdiri di dalam g, sebagai data. “Lingkarannya putus di Mesin Kutip,” tulisnya di pinggir buku. “Kartu l tidak perlu tahu nomor e. Nomor e dihitung dari nomor l.”",
+      "Tentu saja Ujang juga mencoba merusaknya. Ia menulis kartu: tulis apa yang akan ditulis kartu ini, lalu tambahkan satu. Kalau teoremanya benar, pikirnya, kartu itu punya titik tetap, dan titik tetap itu mustahil, karena tak ada angka yang sama dengan dirinya ditambah satu. Si Juru membaca kartu itu, berhenti di baris pertama, menunggu hasil kartu itu sendiri, dan terus menunggu. Pukul dua dini hari lampu di dadanya masih berkedip pelan. Teh Imas, yang datang membawa termos kopi, menepuk bahu Ujang. “Tidak ada yang rusak. Satu-satunya cara kartu itu tidak berbohong adalah tidak pernah selesai. Tidak selesai juga sebuah jawaban.”",
+      "Pak Kurator yang mendengar cerita itu keesokan harinya bertanya, setengah bercanda, apakah bengkel bisa dibuatkan Mesin Tebak, yang membaca label sebuah pesanan dan menyalakan lampu hijau bila Si Juru akan selesai. Teh Imas menggeleng. Kalau Mesin Tebak ada, katanya, aku akan menulis Kartu Bantah, yang bertanya kepada Mesin Tebak tentang dirinya lalu melakukan kebalikannya. Kartu seperti itu bisa ditulis; yang tidak bisa ada adalah tebakannya. Rujukan diri tidak pernah menjadi masalah. Yang bermasalah selalu adalah janji untuk mengetahui sesuatu terlalu cepat.",
+      "Pada hari terakhir magangnya, Ujang menulis kartu perpisahan dan menyimpannya di laci yang ia pilih sendiri. Kartu itu mencap nomornya sendiri di setiap karung gula aren yang dikemas Si Juru, berapa pun karung yang datang. Abah Sarmin, yang selama tiga bulan ini tidak pernah mengaku terkesan, membawa karung-karung bercap itu ke stasiun dengan sedikit lebih tegak dari biasanya. Di ruang pamer museum, Teh Imas berhenti di depan vitrin berkas naskah seperti biasa, dan untuk pertama kalinya ia bercerita tentang Mesin Kutip kepada tamunya. Buku ini, katanya, tidak perlu mengintip dirinya. Ia hanya membawa resepnya di dalam kutipan."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/teorema-titik-tetap/cerpen-intermezzo-1.webp",
+        "caption": "Senja di bekas gudang beras dekat rel: seorang pemuda berseragam SMK membentangkan pita kertas panjang penuh tanda kutip bertumpuk di atas meja, seorang lelaki tua bersarung dengan karung kecil gula aren duduk di bangku, dan seorang perempuan muda berkerudung menggulung pita itu dengan hati-hati.",
+        "quote": "Masalahmu, kau berusaha memasukkan hasil ke dalam dirinya sendiri. Coba masukkan resepnya saja."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/teorema-titik-tetap/cerpen-intermezzo-2.webp",
+        "caption": "Malam di Bengkel Rekursif: robot penyalin bambu-kuningan baru selesai menulis selembar kartu, dan di bawah lampu gantung dua lembar disandingkan, kartu di laci dan lembar hasil tulisan robot, sama persis.",
+        "quote": "Kartunya membawa setengah dirinya di dalam kutipan, dan mesin kecil itu menambal setengah yang lain."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lemari laci bernomor dan kartu perintah di dalamnya",
+        "texConcept": "Indeks fungsi terhitung parsial",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(e, y)",
+        "explanation": "Setiap kartu adalah program, dan nomor lacinya adalah indeks. Si Juru yang menjalankan kartu dari nomor laci berperan sebagai fungsi universal."
+      },
+      {
+        "storyElement": "Si Juru selesai menulis, atau terus menulis tanpa henti",
+        "texConcept": "Terdefinisi dan tak terdefinisi",
+        "formula": "\\varphi_e(y) \\downarrow, \\qquad \\varphi_e(y) \\uparrow",
+        "explanation": "Program boleh berhenti dengan hasil, boleh juga tak pernah berhenti; karena itu persamaan memakai $\\simeq$."
+      },
+      {
+        "storyElement": "Pita kertas Ujang dengan tanda kutip bertumpuk tanpa akhir",
+        "texConcept": "Cara naif menulis program pencetak diri",
+        "formula": "\\texttt{print('print(print(...))')} \\to \\cdots",
+        "explanation": "Memasukkan hasil ke dalam dirinya sendiri membuat tangga tanpa ujung. Trik $\\mathrm{diag}$ menghindarinya dengan mengutip teks asli, bukan hasilnya."
+      },
+      {
+        "storyElement": "Mesin Kutip yang mengganti setiap x dengan kutipan kartu aslinya",
+        "texConcept": "Perintah diag pada teks",
+        "formula": "\\mathrm{diag}(\\texttt{hello x world}) = \\texttt{hello 'hello x world' world}",
+        "explanation": "Dalam penjelasan naskah, $\\texttt{diag}$ mengganti setiap x dalam teks $s$ dengan versi $s$ yang dikutip. Hanya satu lapis kutipan."
+      },
+      {
+        "storyElement": "Kartu cetak(kutip(‘cetak(kutip(x))’)) di laci tujuh",
+        "texConcept": "Program yang mencetak dirinya sendiri",
+        "formula": "\\texttt{print(diag('print(diag(x))'))}",
+        "explanation": "Hasil $\\texttt{diag}$ pada teks di dalam kutip adalah teks program itu sendiri, lalu dicetak."
+      },
+      {
+        "storyElement": "Abah Sarmin: kartu membawa setengah dirinya di dalam kutipan",
+        "texConcept": "Bagian dalam l dan titik tetap e",
+        "formula": "e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+        "explanation": "Teks di dalam kutip adalah program $l$; Mesin Kutip menambalnya dengan $l$ sendiri, menghasilkan program $e$."
+      },
+      {
+        "storyElement": "Kartu yang menulis dirinya sebanyak angka dari Abah",
+        "texConcept": "Program pencetak diri y kali",
+        "formula": "\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}",
+        "explanation": "Program memakai teks dirinya dan masukannya sekaligus: pola $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "storyElement": "Papan tulis: g(kutip(‘g(kutip(x), y)’), y)",
+        "texConcept": "Kerangka umum: g sembarang",
+        "formula": "\\texttt{g(diag('g(diag(x), y)'), y)}",
+        "explanation": "Mengganti cetak dan baca dengan $g$ sembarang menghasilkan program yang menjalankan $g$ pada dirinya sendiri dan $y$."
+      },
+      {
+        "storyElement": "Kutipan sebuah kartu sama dengan nomor lacinya",
+        "texConcept": "Mengutip dibaca sebagai memakai indeks",
+        "formula": "\\texttt{'g(diag(x), y)'} \\leftrightarrow \\ulcorner l \\urcorner",
+        "explanation": "Dalam bukti formal, yang diumpankan bukan teks yang dikutip, melainkan indeks program."
+      },
+      {
+        "storyElement": "Mesin Kutip sebagai mesin kartu: kotak pertama diisi nomor kartu itu sendiri",
+        "texConcept": "Fungsi diag pada indeks",
+        "formula": "\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)",
+        "explanation": "$\\mathrm{diag}$ mengubah program dua argumen menjadi program satu argumen dengan mengunci program itu sendiri sebagai argumen pertama; ia rekursif primitif berkat teorema $s$-$m$-$n$."
+      },
+      {
+        "storyElement": "Kartu l: kutip kartu x, lalu kerjakan g pada hasilnya",
+        "texConcept": "Fungsi l",
+        "formula": "l(x, y) \\simeq g(\\mathrm{diag}(x), y)",
+        "explanation": "$l$ terhitung parsial karena $g$ terhitung parsial dan $\\mathrm{diag}$ rekursif primitif."
+      },
+      {
+        "storyElement": "Lima baris bukti dengan alasan di sebelahnya, seperti tanda di pematang",
+        "texConcept": "Rantai kesamaan parsial dalam bukti",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(e, y)",
+        "explanation": "Setiap langkah dibenarkan oleh definisi $e$, sifat $\\mathrm{diag}$, indeks $l$, atau definisi $l$."
+      },
+      {
+        "storyElement": "Ujang: lingkarannya putus di Mesin Kutip; nomor e dihitung dari nomor l",
+        "texConcept": "Mengapa tak ada lingkaran dalam bukti",
+        "formula": "\\ulcorner l \\urcorner \\;\\mapsto\\; e = \\mathrm{diag}(\\ulcorner l \\urcorner)",
+        "explanation": "$\\ulcorner l \\urcorner$ tidak bergantung pada $e$. Bilangan $e$ dihitung belakangan dari $\\ulcorner l \\urcorner$."
+      },
+      {
+        "storyElement": "Mesin Ubah yang mengganti nomor setiap kartu menurut aturan tetap",
+        "texConcept": "Fungsi terhitung f pada indeks",
+        "formula": "f\\colon \\mathbb{N} \\to \\mathbb{N} \\text{ terhitung}",
+        "explanation": "Rumusan kedua teorema berbicara tentang fungsi total terhitung yang mengubah indeks."
+      },
+      {
+        "storyElement": "Selalu ada laci yang kartunya bekerja seperti kartu di laci tujuannya",
+        "texConcept": "Rumusan (2): titik tetap perilaku",
+        "formula": "\\varphi_e \\simeq \\varphi_{f(e)}",
+        "explanation": "Yang tetap adalah fungsi yang dihitung, bukan bilangan indeksnya."
+      },
+      {
+        "storyElement": "Kartu “ubah nomormu dengan aturan itu, lalu kerjakan kartu bernomor hasilnya”",
+        "texConcept": "Bukti (1) ke (2) lewat fungsi universal",
+        "formula": "g(x, y) \\simeq \\mathrm{Un}(f(x), y)",
+        "explanation": "Titik tetap untuk $g$ ini otomatis titik tetap untuk $f$."
+      },
+      {
+        "storyElement": "Kartu “tulis apa yang akan ditulis kartu ini, lalu tambahkan satu”",
+        "texConcept": "Titik tetap yang tak terdefinisi di mana-mana",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\Rightarrow \\varphi_e(y) \\uparrow",
+        "explanation": "Tidak ada kontradiksi: satu-satunya penyelesaian adalah program yang tak pernah berhenti."
+      },
+      {
+        "storyElement": "Mesin Tebak dan Kartu Bantah",
+        "texConcept": "Masalah penghentian dengan nama nilai",
+        "formula": "h(\\ulcorner \\varphi_x(y) \\urcorner) \\in \\{0, 1\\}",
+        "explanation": "Bila $h$ terhitung, kartu yang melakukan kebalikan tebakan tentang dirinya memberi $\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow$. Jadi $h$ tidak ada."
+      },
+      {
+        "storyElement": "Kartu perpisahan Ujang yang mencap nomornya sendiri di setiap karung",
+        "texConcept": "Contoh: program yang menjawab dengan indeksnya sendiri",
+        "formula": "\\varphi_e(y) = e",
+        "explanation": "Teorema titik tetap untuk $g(x, y) = x$."
+      },
+      {
+        "storyElement": "Novel yang memuat kisah penyusunan novel itu",
+        "texConcept": "Rujukan diri yang sah",
+        "explanation": "Seperti buku yang menceritakan penyusunannya, program boleh memuat dan memakai namanya sendiri tanpa ada yang runtuh. Analogi ini longgar: novel itu bukan quine, tetapi menunjukkan bahwa rujukan diri bisa diatur dengan teknik."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Jalak Kecil dan Daun Berlubang",
+    "subtitle": "Dongeng ceria tentang seekor jalak kerbau yang pandai meniru suara, seekor kerbau tua yang suka berendam di Sungai Ciujung, dan sehelai daun berlubang yang bisa menyimpan dirinya sendiri tanpa menjadi tak berujung.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Jalak di Punggung Kerbau",
+        "text": "Di tepi Sungai Ciujung yang airnya cokelat seperti teh susu, tinggal Mbah Kebo, kerbau tua yang suka berendam. Di punggungnya selalu bertengger Jalak Kecil, burung hitam berparuh kuning. Jalak Kecil pandai meniru suara apa saja: kokok ayam, peluit kereta, bahkan dengkur Mbah Kebo. “Aku bisa meniru semuanya!” katanya bangga.",
+        "image": "/images/teorema-titik-tetap/fabel-1.webp",
+        "parentTip": "Ajak anak meniru tiga suara di sekitar rumah. Meniru adalah menyalin. Nanti kita akan bertanya: bisakah sesuatu menyalin dirinya sendiri?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tantangan Mbah Kebo",
+        "text": "Mbah Kebo membuka sebelah matanya. “Kalau begitu, tirukan sebuah pesan yang menyuruhmu menirukan pesan itu sendiri.” Jalak Kecil mencoba. “Tirukan pesan ini: tirukan pesan ini: tirukan pesan ini...” Ia terus berkicau sampai napasnya habis, dan pesannya tetap belum selesai. Ia jatuh terduduk di punggung kerbau, pusing.",
+        "image": "/images/teorema-titik-tetap/fabel-2.webp",
+        "parentTip": "Ini seperti dua cermin yang saling berhadapan: bayangannya tak pernah habis. Tanyakan kepada anak, mengapa pesan Jalak Kecil tidak pernah selesai."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Daun yang Punya Lubang",
+        "text": "Owa Abu-Abu turun dari pohon dan memberikan sehelai daun lebar. Di tengah daun itu ada satu lubang kecil. “Aturannya begini,” kata Owa. “Salinlah daun ini sekali saja, lubangnya ikut disalin, lalu selipkan salinan itu ke dalam lubang. Jangan salin hasilnya, salin daun yang masih berlubang.”",
+        "image": "/images/teorema-titik-tetap/fabel-3.webp",
+        "parentTip": "Kuncinya: yang disalin adalah daun asli yang masih berlubang, bukan daun yang sudah diisi. Karena itu cukup satu kali menyalin."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Kali Saja",
+        "text": "Jalak Kecil menyalin daun berlubang itu dengan hati-hati, lalu menyelipkan salinannya ke dalam lubang. Selesai! Kini daun itu berisi gambar dirinya sendiri, lengkap dengan lubangnya. Tidak ada lorong tak berujung. Jalak Kecil bersiul. “Daun ini membawa dirinya sendiri di dalam lubangnya!”",
+        "image": "/images/teorema-titik-tetap/fabel-4.webp",
+        "parentTip": "Ajak anak menggambar kotak dengan satu lubang, lalu menggambar kotak yang sama, kecil, di dalam lubang itu. Cukup sekali. Begitulah program bisa memuat dirinya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Lagu yang Bisa Diulang",
+        "text": "Sore itu Jalak Kecil menyanyikan lagu baru untuk Mbah Kebo: sebuah lagu yang isinya cara menyanyikan lagu itu. Mbah Kebo tersenyum dan merendam diri lebih dalam. Burung-burung lain di tepi sungai ikut belajar, dan setiap kali satu burung menyanyikannya, burung lain bisa menyanyikan lagu yang sama persis.",
+        "image": "/images/teorema-titik-tetap/fabel-5.webp",
+        "parentTip": "Tanyakan: apa bedanya meniru tanpa henti dengan menyimpan resep untuk meniru? Resep yang pendek bisa memuat dirinya sendiri."
+      }
+    ],
+    "moral": "Untuk memuat dirimu sendiri, jangan menyalin hasilnya berkali-kali. Cukup simpan satu salinan dari dirimu yang masih berlubang, lalu isi lubang itu sekali saja."
+  },
+  "poem": {
+    "title": "Paparikan Kartu di Tepi Ciujung",
+    "subtitle": "Sepuluh bait berbentuk paparikan, pantun Sunda dengan sampiran dan isi, tentang kartu yang menulis dirinya, mesin yang hanya tahu mengutip, dan laci yang tetap meski nomornya digeser.",
+    "image": "/images/teorema-titik-tetap/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kereta tiba di ujung rel,",
+          "berbalik pulang ke Tanah Abang;",
+          "kartu kecil di laci berpelat,",
+          "menulis diri tanpa memandang."
+        ]
+      },
+      {
+        "lines": [
+          "Nira menetes dari mayang,",
+          "dimasak Abah sampai mengental;",
+          "bila hasilnya disalin ulang,",
+          "anak tangga tak pernah tinggal."
+        ]
+      },
+      {
+        "lines": [
+          "Daun pisang membungkus gula,",
+          "diikat rapi tali bambu;",
+          "kutiplah yang asli, jangan hasilnya,",
+          "satu lapis cukuplah itu."
+        ]
+      },
+      {
+        "lines": [
+          "Sungai Ciujung berwarna teh,",
+          "kerbau berendam di tepi pagi;",
+          "huruf x diganti kutipan,",
+          "kartu pulang menjadi diri."
+        ]
+      },
+      {
+        "lines": [
+          "Di museum berkas diikat,",
+          "buku bercerita tentang buku;",
+          "nama nilai boleh disebut,",
+          "meski nilainya tak pernah tentu."
+        ]
+      },
+      {
+        "lines": [
+          "Pak Kurator menata katalog,",
+          "nomor bergeser satu langkah;",
+          "ada laci yang tetap bekerja,",
+          "seperti tetangga, tak berubah."
+        ]
+      },
+      {
+        "lines": [
+          "Gula aren dicetak di bambu,",
+          "cetakan sama, kepingnya sama;",
+          "teks berbeda boleh tertulis,",
+          "asal kerjanya tetap serupa."
+        ]
+      },
+      {
+        "lines": [
+          "Ujang menunggu sampai subuh,",
+          "lampu robot berkedip pelan;",
+          "tambah satu pada dirinya,",
+          "tak selesai pun sebuah jawaban."
+        ]
+      },
+      {
+        "lines": [
+          "Mesin Tebak tak pernah dibuat,",
+          "Kartu Bantah menunggu di laci;",
+          "rujukan diri tak pernah salah,",
+          "yang mustahil tebakan pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Karung bercap dibawa ke stasiun,",
+          "Abah berjalan sedikit tegak;",
+          "apa pun tugas bagi nomornya,",
+          "ada kartu yang menjalankannya."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk paparikan, salah satu ragam sisindiran Sunda yang sekerabat dengan pantun Melayu: empat larik sebait, dua larik pertama berupa sampiran yang diambil dari alam dan kehidupan sehari-hari, dua larik terakhir berisi maksud. Di Lebak, yang sebagian besar penduduknya berbahasa Sunda dialek Banten, sisindiran hidup dalam percakapan, lagu, dan acara adat. Sampiran di sini dipungut dari Rangkasbitung: kereta di ujung rel, nira dan gula aren, Sungai Ciujung, kerbau, museum. Rima tidak selalu sempurna, seperti paparikan lisan yang lebih mementingkan bunyi yang enak diucapkan daripada aturan kaku. Isinya menelusuri topik dari tantangan menulis kartu sendiri, trik mengutip satu lapis, titik tetap perilaku, sampai kartu yang tak pernah selesai."
+  },
+  "verse": {
+    "surahTitle": "Yang Membawa Dirinya",
+    "subtitle": "Sembilan ayat alegoris tentang kartu yang memuat resep dirinya, kutipan yang cukup satu lapis, dan jawaban yang kadang berupa diam.",
+    "invocation": "Dengan kesabaran penyadap nira yang menunggu setetes demi setetes, dan ketelitian juru tulis yang tak pernah menyalin hasil ke dalam hasil.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kartu-kartu di dalam laci. Masing-masing punya nomor, dan nomor itu cukup untuk membangunkan pekerjaannya.",
+        "gloss": "Setiap fungsi terhitung parsial punya indeks: $\\varphi_e(y) \\simeq \\mathrm{Un}(e, y)$."
+      },
+      {
+        "number": 2,
+        "text": "Nama sebuah hasil boleh diucapkan sebelum hasilnya ada, dan boleh diucapkan meski hasilnya tak pernah datang.",
+        "gloss": "$\\ulcorner \\varphi_x(y) \\urcorner = \\langle x, y \\rangle$ selalu ada, entah $\\varphi_x(y) \\downarrow$ atau $\\varphi_x(y) \\uparrow$."
+      },
+      {
+        "number": 3,
+        "text": "Barang siapa berjanji menebak setiap akhir sebelum waktunya, akan dibantah oleh pekerjaan yang bertanya tentang dirinya.",
+        "gloss": "Tidak ada $h$ terhitung yang memutuskan $\\varphi_x(y) \\downarrow$; kalau ada, $\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow$."
+      },
+      {
+        "number": 4,
+        "text": "Yang menyalin hasil ke dalam hasil akan menaiki tangga yang tak berujung. Yang menyimpan resep di dalam kutipan selesai dalam satu langkah.",
+        "gloss": "Kutip teks asli yang masih memuat x: $\\texttt{print(diag('print(diag(x))'))}$ mencetak dirinya."
+      },
+      {
+        "number": 5,
+        "text": "Berikan sebuah pekerjaan kepada dirinya sendiri sebagai bahan, dan kau mendapat pekerjaan baru yang mengenal asalnya.",
+        "gloss": "$\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$."
+      },
+      {
+        "number": 6,
+        "text": "Apa pun yang hendak dilakukan sebuah kartu terhadap nomornya, ada kartu yang melakukannya.",
+        "gloss": "Untuk setiap $g$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "number": 7,
+        "text": "Dan apa pun aturan yang menggeser nomor-nomor, ada satu kartu yang pekerjaannya tak tergoyahkan oleh pergeseran itu, meski namanya berubah.",
+        "gloss": "Untuk setiap $f$ terhitung ada $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$, walau $e \\neq f(e)$ mungkin."
+      },
+      {
+        "number": 8,
+        "text": "Bila sebuah pekerjaan diminta menjadi dirinya ditambah satu, ia memilih diam, dan diamnya bukan dusta.",
+        "gloss": "$\\varphi_e(y) \\simeq \\varphi_e(y) + 1$ hanya mungkin bila $\\varphi_e(y) \\uparrow$ untuk setiap $y$."
+      },
+      {
+        "number": 9,
+        "text": "Maka janganlah takut pada yang menunjuk dirinya. Yang patut diwaspadai adalah yang menjanjikan tahu sebelum waktunya.",
+        "gloss": "Rujukan diri selalu dapat diatur (teorema titik tetap); yang mustahil adalah penebak penghentian $h$."
+      }
+    ],
+    "closingReflection": "Ada ketakutan lama terhadap segala yang menunjuk dirinya sendiri: cermin yang dihadapkan ke cermin, kalimat yang membicarakan kalimatnya, buku yang menceritakan penyusunannya. Teorema titik tetap menenangkan ketakutan itu dengan cara yang tenang. Rujukan diri bukan penyakit; ia bisa ditulis dengan teknik yang sederhana, cukup dengan menyimpan resep diri di dalam kutipan dan mengisinya sekali. Yang menimbulkan kontradiksi bukan rujukan diri, melainkan janji untuk mengetahui terlalu banyak, seperti mesin yang menebak setiap akhir. Kadang jawaban yang paling jujur dari sebuah pekerjaan yang ditanya tentang dirinya adalah diam yang tak pernah berakhir."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Kartu Menulis Dirinya?",
+    "setting": "Di Bengkel Rekursif, bekas gudang beras dekat stasiun Rangkasbitung, pada malam sesudah Si Juru mencetak kartu yang menulis dirinya. Lemari laci bernomor berdiri di sudut, Mesin Kutip masih hangat di meja, dan dari kejauhan terdengar kereta terakhir berbalik arah.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari masalah penghentian. Andaikan ada fungsi terhitung $h$ dengan $h(\\ulcorner \\varphi_x(y) \\urcorner) = 1$ bila $\\varphi_x(y) \\downarrow$ dan $0$ bila tidak. Apa sebenarnya bilangan $\\ulcorner \\varphi_x(y) \\urcorner$ itu?",
+        "choices": [
+          {
+            "label": "Sandi pasangan $\\langle x, y \\rangle$: sebuah nama bagi nilai $\\varphi_x(y)$, yang bisa ditulis tanpa menjalankan apa pun.",
+            "nextId": "t2",
+            "insight": "Tepat. Nama itu menyebut program dan masukan. Ia ada entah nilainya ada atau tidak, seperti label pesanan di pintu laci."
+          },
+          {
+            "label": "Nilai $\\varphi_x(y)$ itu sendiri, bila ada.",
+            "nextId": "t2",
+            "insight": "Bukan nilai, melainkan nama nilai. Naskah memakai $\\ulcorner \\varphi_x(y) \\urcorner$ sebagai notasi sementara untuk $\\langle x, y \\rangle$, yang selalu ada, bahkan bila $\\varphi_x(y) \\uparrow$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kini susun $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$, dan tak terdefinisi bila tidak. Bila $h$ terhitung, $g$ terhitung parsial dan punya indeks $e$. Apa yang terjadi pada $\\varphi_e(e)$?",
+        "choices": [
+          {
+            "label": "Ia terdefinisi tepat bila $h$ berkata ia tak terdefinisi; jadi $\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow$, kontradiksi.",
+            "nextId": "t3",
+            "insight": "Benar. Kontradiksi itu membuktikan bahwa $h$ tidak terhitung. Perhatikan: kita mengatur agar $\\varphi_e(e)$ bergantung pada namanya sendiri."
+          },
+          {
+            "label": "Ia selalu bernilai $0$.",
+            "nextId": "t3",
+            "insight": "Bila $\\varphi_e(e) = 0$, maka $h$ harus memberi $0$ pada namanya, artinya $\\varphi_e(e)$ tak terdefinisi. Itu bertentangan. Jalan mana pun yang dipilih berujung pada kontradiksi."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Jadi apakah rujukan diri itu sendiri yang membawa kita ke kontradiksi?",
+        "choices": [
+          {
+            "label": "Bukan. Yang membawa kontradiksi adalah andaian bahwa $h$ terhitung; rujukan dirinya sah.",
+            "nextId": "t4",
+            "insight": "Tepat, dan teorema titik tetap menegaskannya: rujukan diri semacam ini selalu dapat diatur, secara umum, bukan hanya demi kontradiksi."
+          },
+          {
+            "label": "Ya, rujukan diri selalu berbahaya dan sebaiknya dihindari.",
+            "nextId": "t4",
+            "insight": "Naskah justru berkata sebaliknya: teorema titik tetap menjamin rujukan diri bisa dilakukan secara umum. Kontradiksinya bersumber pada andaian $h$, bukan pada rujukan diri."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Rumusan pertama teorema: untuk setiap $g(x, y)$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$. Dalam bahasa program, apa artinya?",
+        "choices": [
+          {
+            "label": "Ada program $e$ yang, pada masukan $y$, mengerjakan $g$ pada nomornya sendiri dan $y$.",
+            "nextId": "t5",
+            "insight": "Benar. Program yang merujuk dirinya sendiri, untuk tugas $g$ apa pun. Itulah yang menurut naskah terasa ganjil."
+          },
+          {
+            "label": "Setiap program $e$ menghitung $g(e, y)$.",
+            "nextId": "t5",
+            "insight": "Bukan setiap program; teorema menjamin ada setidaknya satu $e$ untuk setiap $g$. Program lain tentu menghitung hal lain."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Rumusan kedua: untuk setiap fungsi terhitung $f$ ada $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$. Bagaimana kau menurunkannya dari rumusan pertama?",
+        "choices": [
+          {
+            "label": "Pakai rumusan pertama pada $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$; maka $\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Fungsi universal menjalankan program hasil ubahan $f$. Kartu “ubah nomormu dengan $f$, lalu kerjakan kartu hasilnya” adalah titik tetapnya."
+          },
+          {
+            "label": "Pakai rumusan pertama pada $g(x, y) = f(x)$.",
+            "nextId": "t6",
+            "insight": "Itu memberi $\\varphi_e(y) = f(e)$, program yang menjawab dengan bilangan $f(e)$, bukan program yang berperilaku seperti $\\varphi_{f(e)}$. Yang tepat: $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dan arah sebaliknya, dari rumusan kedua ke rumusan pertama? Diberikan $g$ terhitung parsial, kita butuh $f$ terhitung dengan $\\varphi_{f(x)}(y) \\simeq g(x, y)$. Dari mana $f$ itu?",
+        "choices": [
+          {
+            "label": "Dari teorema $s$-$m$-$n$: bila $k$ indeks $g$, ambil $f(x) = s^1_1(k, x)$.",
+            "nextId": "t7",
+            "insight": "Benar. Fungsi itu rekursif primitif, jadi total, sesuai syarat rumusan kedua. Lalu $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)$."
+          },
+          {
+            "label": "Dari fungsi universal: $f(x) = \\mathrm{Un}(x, x)$.",
+            "nextId": "t7",
+            "insight": "$\\mathrm{Un}(x, x)$ menjalankan program, dan bisa tak terdefinisi; rumusan kedua butuh $f$ total. Yang tepat adalah teorema $s$-$m$-$n$, yang menyusun indeks tanpa menjalankan apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang buktinya. Fungsi $\\mathrm{diag}$ memenuhi $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$. Apa yang dilakukannya pada sebuah program?",
+        "choices": [
+          {
+            "label": "Ia mengambil program $x$ untuk fungsi dua argumen dan mengunci $x$ sendiri sebagai argumen pertamanya.",
+            "nextId": "t8",
+            "insight": "Tepat. Inilah langkah diagonal yang sudah kita kenal dari masalah penghentian, kini dibuat menjadi pengubah program."
+          },
+          {
+            "label": "Ia menjalankan program $x$ pada $x$ dan mengembalikan hasilnya.",
+            "nextId": "t8",
+            "insight": "$\\mathrm{diag}$ tidak menjalankan apa pun; ia menghasilkan indeks. Fungsinya rekursif primitif, jadi selalu bernilai, meski program yang dihasilkannya bisa macet."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa $\\mathrm{diag}$ rekursif primitif?",
+        "choices": [
+          {
+            "label": "Karena $s(x, y) \\simeq \\mathrm{Un}^2(x, x, y)$ terhitung parsial, dan teorema $s$-$m$-$n$ memberi $\\mathrm{diag}(x) = s^1_1(k, x)$ dengan $k$ indeks $s$.",
+            "nextId": "t9",
+            "insight": "Benar. Satu kali pakai teorema $s$-$m$-$n$ cukup. Ia mengunci argumen pertama $s$ pada $x$."
+          },
+          {
+            "label": "Karena $\\mathrm{diag}$ didefinisikan dengan rekursi primitif pada $x$.",
+            "nextId": "t9",
+            "insight": "Bukan dari rekursi langsung; sifat itu datang dari teorema $s$-$m$-$n$, yang menghasilkan fungsi rekursif primitif $s^1_1$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Definisikan $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$, misalkan $\\ulcorner l \\urcorner$ indeksnya, dan $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$. Coba telusuri $\\varphi_e(y)$.",
+        "choices": [
+          {
+            "label": "$\\varphi_e(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Program $e$ di kiri muncul sebagai data $e$ di kanan, dan tak ada lingkaran: $\\ulcorner l \\urcorner$ dipilih lebih dulu, $e$ dihitung darinya."
+          },
+          {
+            "label": "$\\varphi_e(y) \\simeq g(\\ulcorner l \\urcorner, y)$.",
+            "nextId": "t10",
+            "insight": "Hampir. Definisi $l$ memasang $\\mathrm{diag}(\\ulcorner l \\urcorner)$, bukan $\\ulcorner l \\urcorner$, ke dalam $g$. Dan $\\mathrm{diag}(\\ulcorner l \\urcorner)$ adalah $e$ sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah membandingkan bukti ini dengan program $\\texttt{print(diag('print(diag(x))'))}$. Mengapa program itu tidak menjadi tangga kutipan tanpa ujung?",
+        "choices": [
+          {
+            "label": "Karena yang dikutip adalah teks asli yang masih memuat x, dan $\\texttt{diag}$ hanya menambal satu lapis.",
+            "nextId": "t11",
+            "insight": "Tepat. Itu pula sebabnya $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$ tidak melingkar: $\\ulcorner l \\urcorner$ tidak bergantung pada $e$."
+          },
+          {
+            "label": "Karena perintah $\\texttt{print}$ berhenti setelah satu baris.",
+            "nextId": "t11",
+            "insight": "Kuncinya bukan $\\texttt{print}$, melainkan apa yang dikutip. Bila kita mengutip hasil, bukan teks asli yang memuat x, kita kembali ke tangga tanpa ujung."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Ambil $f(x) = x + 1$. Adakah $e$ dengan $e = f(e)$? Dan apa yang dijamin teorema?",
+        "choices": [
+          {
+            "label": "Tidak ada $e$ dengan $e = e + 1$, tetapi teorema menjamin $e$ dengan $\\varphi_e \\simeq \\varphi_{e+1}$.",
+            "nextId": "t12",
+            "insight": "Benar. Titik tetap di sini adalah titik tetap perilaku: dua program berbeda yang menghitung fungsi yang sama."
+          },
+          {
+            "label": "Teorema menjamin ada $e$ dengan $e = e + 1$, jadi teoremanya salah.",
+            "nextId": "t12",
+            "insight": "Teorema tidak menjanjikan $e = f(e)$. Ia menjanjikan $\\varphi_e \\simeq \\varphi_{f(e)}$, dan untuk $f(x) = x + 1$ janji itu dapat dipenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, ambil $g(x, y) \\simeq \\mathrm{Un}(x, y) + 1$. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_e(y) + 1$. Kontradiksikah ini?",
+        "choices": [
+          {
+            "label": "Tidak: persamaan itu hanya mungkin bila $\\varphi_e(y) \\uparrow$ untuk setiap $y$, dan dua ruas yang sama-sama tak terdefinisi memenuhi $\\simeq$.",
+            "nextId": "t13",
+            "insight": "Tepat. Titik tetapnya adalah fungsi yang tak terdefinisi di mana-mana. Karena itulah teorema memakai $\\simeq$, bukan $=$."
+          },
+          {
+            "label": "Ya, karena tak ada bilangan yang sama dengan dirinya ditambah satu.",
+            "nextId": "t13",
+            "insight": "Itu hanya membuktikan bahwa $\\varphi_e(y)$ tidak terdefinisi. Dengan $\\simeq$, kedua ruas sama-sama tak terdefinisi, dan tak ada kontradiksi."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Untuk setiap fungsi terhitung parsial $g(x, y)$ ada program $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$; setara dengannya, setiap fungsi terhitung $f$ punya indeks $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$. Buktinya memakai $\\mathrm{diag}$, yang mengunci sebuah program pada nomornya sendiri, lalu menerapkannya pada program $l$ yang memanggil $\\mathrm{diag}$. Seperti kartu yang menulis dirinya dengan menyimpan resepnya dalam kutipan, program tak perlu mengintip nomornya: nomor itu dihitung dari bagian dalamnya. Rujukan diri tidak pernah menjadi sumber kontradiksi; yang mustahil adalah penebak yang mengetahui terlalu cepat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Imas · Bengkel Rekursif",
+    "authorHandle": "@imas_sijuru",
+    "authorBio": "Pemandu museum di Rangkasbitung, dulu kuliah informatika. Merakit robot penyalin di bekas gudang beras dekat rel. Sedang belajar bahwa sebuah kartu boleh membicarakan dirinya sendiri.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Pamanku, pembuat gula aren, menantang: suruh robotmu menulis kartu yang menyuruhnya menulis kartu itu sendiri. Tanpa mengintip. Muridku menghabiskan satu sore dan satu pita kertas sepanjang meja. Ternyata ada teoremanya. Utas tentang teorema titik tetap.",
+        "likes": "2,1 rb",
+        "reposts": "488"
+      },
+      {
+        "index": 2,
+        "text": "1/ Setiap program punya nomor (indeks). φₑ = fungsi yang dihitung program nomor e. Teoremanya: untuk SETIAP tugas g(x, y) yang bisa dihitung, ada program e yang pada masukan y mengerjakan g pada nomornya sendiri dan y.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)",
+        "likes": "1,3 rb",
+        "reposts": "301",
+        "reply": {
+          "handle": "@ujang_mekatronika",
+          "displayName": "Ujang",
+          "time": "3 jam lalu",
+          "text": "Tapi nomornya kan baru ada setelah programnya selesai ditulis??",
+          "nestedReply": {
+            "handle": "@imas_sijuru",
+            "displayName": "Imas · Bengkel Rekursif",
+            "time": "3 jam lalu",
+            "text": "Makanya ada trik. Sabar sampai cuitan 4."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Kenapa ini wajar: ingat bukti masalah penghentian. Kartu Bantah bertanya ke penebak tentang dirinya lalu melakukan kebalikannya. Di situ ada rujukan diri. Yang bikin kontradiksi bukan rujukan dirinya, tapi andaian bahwa penebaknya ada.",
+        "formula": "\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow",
+        "likes": "940",
+        "reposts": "187"
+      },
+      {
+        "index": 4,
+        "text": "3/ Triknya: mesin kecil diag. Diberi program x untuk dua masukan, ia membuat program satu masukan yang mengunci x SENDIRI sebagai masukan pertama. Bisa dibuat dengan teorema s-m-n, dan selalu selesai.",
+        "formula": "\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)",
+        "likes": "1,1 rb",
+        "reposts": "254"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lalu: program l(x, y) = g(diag(x), y). Ambil nomor l, sebut ⌜l⌝. Masukkan l ke mesin diag dengan nomornya sendiri: e = diag(⌜l⌝). Selesai. Lingkarannya putus karena ⌜l⌝ dipilih dulu, e dihitung belakangan.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)",
+        "likes": "1,6 rb",
+        "reposts": "412",
+        "reply": {
+          "handle": "@abah_sarmin_aren",
+          "displayName": "Abah Sarmin (akun dibuat keponakan)",
+          "time": "2 jam lalu",
+          "text": "Jadi kartunya bawa setengah dirinya di dalam kutipan. Mesinnya menambal setengahnya. Begitu kan."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Versi teks yang dipakai naskah Open Logic: kalau diag mengganti tiap x dalam teks dengan kutipan teks aslinya, maka program ini mencetak dirinya sendiri. Kuncinya: kutip yang ASLI (yang masih ada x-nya), bukan hasilnya. Satu lapis, selesai.",
+        "formula": "\\texttt{print(diag('print(diag(x))'))}",
+        "likes": "2,4 rb",
+        "reposts": "690"
+      },
+      {
+        "index": 7,
+        "text": "6/ Hati-hati: “titik tetap” ≠ bilangan yang tak berubah. Untuk f(x) = x + 1, tak ada e = e + 1. Tapi ada e dengan φₑ ≃ φₑ₊₁: dua program berbeda, kerjanya sama. Yang tetap PERILAKUNYA.",
+        "formula": "\\varphi_e \\simeq \\varphi_{f(e)}",
+        "likes": "870",
+        "reposts": "166"
+      },
+      {
+        "index": 8,
+        "text": "7/ Muridku mencoba merusaknya: kartu “tulis hasil kartu ini, tambah satu”. Robotnya menunggu sampai subuh. Bukan rusak: φₑ(y) ≃ φₑ(y) + 1 cuma mungkin kalau tak pernah selesai. Tak selesai juga jawaban. Itulah gunanya ≃. Bagian berikutnya: memakai teorema ini. Sampai jumpa di gudang.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\;\\Rightarrow\\; \\varphi_e(y) \\uparrow",
+        "likes": "1,2 rb",
+        "reposts": "233"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah gudang tua di ujung rel Rangkasbitung.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Untuk memuat dirimu, simpan resepnya, bukan hasilnya.",
+        "resonance": "Yang dikutip adalah teks yang masih memuat x: $\\texttt{print(diag('print(diag(x))'))}$."
+      },
+      {
+        "number": "02",
+        "text": "Sebuah nama boleh diucapkan sebelum yang dinamai ada.",
+        "resonance": "$\\ulcorner \\varphi_x(y) \\urcorner = \\langle x, y \\rangle$ selalu ada, bahkan bila $\\varphi_x(y) \\uparrow$."
+      },
+      {
+        "number": "03",
+        "text": "Yang menunjuk dirinya tidak bersalah; yang menebak terlalu cepat yang bersalah.",
+        "resonance": "Kontradiksi masalah penghentian datang dari andaian bahwa $h$ terhitung, bukan dari rujukan diri."
+      },
+      {
+        "number": "04",
+        "text": "Berikan sesuatu kepada dirinya sendiri, dan ia akan tahu dari mana ia datang.",
+        "resonance": "$\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$."
+      },
+      {
+        "number": "05",
+        "text": "Apa pun yang ingin kaulakukan dengan namamu, ada dirimu yang sudah melakukannya.",
+        "resonance": "Untuk setiap $g$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "number": "06",
+        "text": "Nama boleh digeser; ada pekerjaan yang tetap sama.",
+        "resonance": "Untuk setiap $f$ terhitung ada $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$."
+      },
+      {
+        "number": "07",
+        "text": "Yang tetap bukan angkanya, melainkan kerjanya.",
+        "resonance": "$f(x) = x + 1$ tak punya titik tetap bilangan, tetapi ada $e$ dengan $\\varphi_e \\simeq \\varphi_{e+1}$."
+      },
+      {
+        "number": "08",
+        "text": "Diam yang tak berakhir pun bisa menjadi jawaban yang jujur.",
+        "resonance": "$\\varphi_e(y) \\simeq \\varphi_e(y) + 1$ terpenuhi tepat ketika $\\varphi_e(y) \\uparrow$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pita Kertas Sepanjang Meja",
+    "subtitle": "Catatan batin Ujang, siswa SMK yang magang di sebuah bengkel di Rangkasbitung, dari sore yang kalah sampai malam yang menunggu",
+    "paragraphs": [
+      "Tulis, tulis apa, tulis kartu ini, kartu ini isinya tulis kartu ini, jadi tulis tulis kartu ini, tanda kutip buka, tanda kutip buka lagi, Abah makan gula aren di bangku dan tidak menoleh, tangannya lengket, kereta lewat, rem berdecit, ujung pita sudah jatuh dari meja, kalau aku menulis isinya isinya bertambah, kalau isinya bertambah aku harus menulis lagi, seperti menyapu daun waktu angin, Teh Imas bilang cermin dihadapkan ke cermin, di rumah ada cermin di lemari dan cermin di pintu kamar mandi, kalau pintu dibuka pas aku bisa lihat diriku kecil-kecil berbaris ke belakang, tidak pernah habis, tidak pernah selesai, ini juga tidak pernah selesai, padahal Abah cuma minta satu kartu.",
+      "Hello x world, hello tanda kutip hello x world tanda kutip world, cuma satu lapis, kenapa cuma satu lapis, karena yang dikutip yang asli, yang masih ada x-nya, bukan yang sudah diisi, jadi tidak ada yang mengejar dirinya, cetak kutip tanda kutip cetak kutip x, Si Juru membaca, lampu di dadanya kedip dua kali, lengan pena turun, keluar kertas, aku taruh di sebelah kartu di laci tujuh, sama, sama, sama, huruf c-nya bahkan miring sama, Abah bilang kartunya bawa setengah dirinya di kutipan dan mesinnya menambal setengahnya, Abah tidak sekolah komputer tapi kalimatnya lebih bagus dari catatanku, aku tulis di pinggir buku, setengah di kutipan, setengah dari mesin.",
+      "Jam dua, Si Juru masih menunggu, kartu yang kutulis untuk merusak teori, tulis hasil kartu ini tambah satu, angka mana yang sama dengan dirinya tambah satu, tidak ada, jadi kupikir teoremanya ketahuan bohong, tapi robotnya tidak meledak, tidak menulis apa-apa, cuma menunggu dirinya sendiri, seperti aku menunggu angkot jurusan kampungku yang tidak lewat-lewat, Teh Imas datang bawa termos, tidak ada yang rusak katanya, tidak selesai juga jawaban, oh, tanda sama dengan yang bergelombang itu, sama-sama tidak selesai dihitung sama, jadi teoremanya selamat dan kartuku juga tidak bohong, ia hanya diam, diam yang lama sekali, besok aku tulis kartu yang mencap nomornya sendiri di karung Abah, yang itu pasti selesai."
+    ]
+  },
+  "song": {
+    "title": "Kutip Sekali Saja",
+    "artist": "Rampak Gudang Ciujung",
+    "album": "Almanak Teori Komputabilitas · Lagu Kedua Puluh Satu",
+    "tempo": "112 BPM · Irama rampak bedug",
+    "keySignature": "A Minor",
+    "coverImage": "/images/teorema-titik-tetap/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kereta tiba di ujung rel yang lengang,",
+          "Abah menantang di gudang yang usang:",
+          "tulislah kartu yang menulis dirinya,",
+          "tanpa mengintip, tanpa bertanya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ujang menulis, kutip di atas kutip,",
+          "pita memanjang, tangganya tak tertutup,",
+          "isi dimasukkan ke dalam isinya,",
+          "cermin ke cermin, tak ada ujungnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kutip sekali saja, yang masih ada x-nya,",
+          "mesin menambal, kartu kembali ke dirinya,",
+          "apa pun tugas bagi nomor sendiri,",
+          "ada kartu yang menjalankannya nanti."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mesin Ubah menggeser nomor laci,",
+          "ada kartu yang kerjanya tak berganti,",
+          "teks berbeda, lembarnya serupa,",
+          "yang tetap kerjanya, bukan angkanya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tambah satu pada dirimu sendiri,",
+          "robot menunggu sampai pagi,",
+          "tak selesai pun sebuah jawaban,",
+          "bukan dusta, hanya penantian."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kutip sekali saja, simpan resepnya,",
+          "bukan hasilnya, bukan bayangannya,",
+          "karung bercap naik ke gerbong,",
+          "nomornya sendiri di setiap karung."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan rampak bedug, seni tabuh bedug beramai-ramai yang hidup di Banten: beberapa bedug besar dan kecil ditabuh serempak dengan pola yang saling mengisi, kadang diiringi gerak para penabuh. Pola rampak cocok dengan isi lagu, karena tabuhannya sering berupa satu pola pendek yang dikutip ulang oleh bedug lain, sekali, lalu kembali ke pola induk. Reff memakai tabuhan serempak yang tegas; Bridge melambat, hanya satu bedug kecil yang menabuh pelan seperti robot yang menunggu dirinya sendiri, lalu kembali ramai di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Gudang Tua di Ujung Rel",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari peron stasiun Rangkasbitung ke sebuah bekas gudang beras di tepi Sungai Ciujung, membuka sebuah laci, memasukkan sebuah kartu ke mesin kecil, dan melihat kartu itu kembali kepada dirinya. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Peron di Ujung Rel",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu turun dari kereta di stasiun Rangkasbitung pada sore hari. Kereta di belakangmu bersiap berbalik arah. Angin membawa bau rel yang hangat dan bau gula aren dari karung-karung di pojok peron. Di kejauhan, Sungai Ciujung mengalir pelan berwarna teh susu.",
+        "sensoryCue": "Rasakan hangat matahari sore di punggungmu dan dengar decit rem yang memudar.",
+        "image": "/images/teorema-titik-tetap/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah sebuah program mengerjakan sesuatu dengan nomornya sendiri, $\\varphi_e(y) \\simeq g(e, y)$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Laci Berpelat Kuningan",
+        "durationSeconds": 30,
+        "prompt": "Berjalanlah ke gudang tua dekat rel dan masuklah. Di sudut berdiri lemari laci kayu dengan pelat kuningan kecil di setiap laci. Tarik satu laci dan ambil kartunya. Kartu itu pendek, dan di dalam tanda kutipnya ada satu huruf x.",
+        "sensoryCue": "Rasakan kertas kartu yang sedikit kasar dan pelat kuningan yang dingin di ujung jarimu.",
+        "conceptAnchor": "Setiap kartu adalah program bernomor; teks di dalam kutip adalah program $l$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Mesin yang Hanya Mengutip",
+        "durationSeconds": 40,
+        "prompt": "Letakkan kartu itu di celah Mesin Kutip, kotak kayu sawo di atas meja. Dengar lengan pena kuningan bergerak di dalamnya. Mesin itu membaca kartumu, dan di tempat huruf x, ia menulis salinan kartu aslimu, sekali saja. Kartu baru meluncur keluar dari celah yang lain.",
+        "sensoryCue": "Dengar gesekan pena yang halus dan rasakan getar kecil mesin di telapak tanganmu.",
+        "image": "/images/teorema-titik-tetap/section-kutip.webp",
+        "conceptAnchor": "$\\mathrm{diag}$ mengunci program pada dirinya sendiri: $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Lembar di Bawah Lampu",
+        "durationSeconds": 40,
+        "prompt": "Berikan kartu baru itu kepada robot penyalin di sebelah meja. Robot itu membacanya dan menulis selembar kertas. Ambil kertas itu dan sandingkan dengan kartu baru di bawah lampu gantung. Perhatikan pelan-pelan: setiap goresan sama, setiap tanda kutip sama. Kartu itu menulis dirinya sendiri, tanpa pernah mengintip.",
+        "sensoryCue": "Rasakan cahaya lampu yang hangat di wajahmu dan tenangnya gudang di malam hari.",
+        "image": "/images/teorema-titik-tetap/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$e = \\mathrm{diag}(\\ulcorner l \\urcorner)$ dan $\\varphi_e(y) \\simeq g(e, y)$; untuk $g$ yang mencetak, program mencetak dirinya."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Karung Bercap di Peron",
+        "durationSeconds": 30,
+        "prompt": "Kini bawalah karung-karung kecil gula aren kembali ke peron. Di setiap karung tertera cap berpola titik, nomor kartu yang mengemasnya, yang adalah nomor kartu itu sendiri. Kereta datang lagi. Tarik napas dalam, hembuskan, dan biarkan gambaran laci, mesin, dan karung itu tinggal bersamamu.",
+        "sensoryCue": "Rasakan berat karung di lenganmu dan angin dari kereta yang tiba.",
+        "image": "/images/teorema-titik-tetap/section-cap.webp",
+        "conceptAnchor": "Untuk $g(x, y) = x$ ada program $e$ dengan $\\varphi_e(y) = e$: program yang selalu menyebut nomornya sendiri."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang teorema titik tetap: apa yang dikatakannya dan mengapa terasa ganjil, bagaimana dua rumusannya saling diturunkan, bagaimana fungsi diag dan fungsi l bekerja dalam bukti, apa hubungannya dengan program yang mencetak dirinya, dan jebakan-jebakan saat membaca kata titik tetap.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema titik tetap?",
+        "answer": "Untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Dalam bahasa program: untuk tugas apa pun yang dapat dihitung dari sebuah nomor program dan sebuah masukan, ada program yang mengerjakan tugas itu dengan nomornya sendiri.",
+        "formula": "\\forall g\\; \\exists e\\; \\forall y\\; (\\varphi_e(y) \\simeq g(e, y))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa rumusan keduanya?",
+        "answer": "Untuk setiap fungsi terhitung (total) $f(x)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$. Indeks $e$ seperti ini disebut titik tetap bagi $f$: program $e$ dan program $f(e)$ menghitung fungsi yang sama. Lema dalam naskah menunjukkan bahwa kedua rumusan setara.",
+        "formula": "\\forall f\\; \\exists e\\; (\\varphi_e \\simeq \\varphi_{f(e)})"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa naskah menyebut pernyataan ini ganjil?",
+        "answer": "Karena ia berkata bahwa kita selalu bisa menulis program yang menghitung fungsi yang merujuk program itu sendiri. Tampaknya ada lingkaran: program perlu mengetahui nomornya, padahal nomornya baru ada setelah program selesai ditulis. Bukti memutus lingkaran itu dengan fungsi $\\mathrm{diag}$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa hubungan teorema ini dengan masalah penghentian?",
+        "answer": "Bukti bahwa masalah penghentian tak terputuskan sudah memakai rujukan diri: program $e$ yang perilakunya pada $e$ bergantung pada nama $\\ulcorner \\varphi_e(e) \\urcorner$. Di sana rujukan diri dipakai untuk mendapat kontradiksi, sehingga penebak $h$ tidak ada. Teorema titik tetap menunjukkan bahwa rujukan diri semacam itu dapat dilakukan secara umum.",
+        "formula": "\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\ulcorner \\varphi_x(y) \\urcorner$?",
+        "answer": "Notasi sementara untuk sandi pasangan $\\langle x, y \\rangle$. Bilangan ini dipikirkan sebagai nama bagi nilai $\\varphi_x(y)$: ia menyebut program dan masukan, dan dapat ditulis tanpa menjalankan apa pun. Nama itu ada entah $\\varphi_x(y)$ terdefinisi atau tidak.",
+        "formula": "\\ulcorner \\varphi_x(y) \\urcorner = \\langle x, y \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dilakukan fungsi $\\mathrm{diag}$?",
+        "answer": "Untuk setiap $x$, $\\mathrm{diag}(x)$ adalah indeks program satu argumen yang bekerja seperti program dua argumen $x$ dengan argumen pertama dikunci pada $x$ sendiri: $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$. Ia dibuat dari $s(x, y) \\simeq \\mathrm{Un}^2(x, x, y)$ dengan teorema $s$-$m$-$n$, sehingga rekursif primitif.",
+        "formula": "\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\mathrm{Un}^2(x, x, y) \\simeq \\varphi_x(x, y)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu fungsi $l$ dan $\\ulcorner l \\urcorner$ dalam bukti?",
+        "answer": "$l(x, y) \\simeq g(\\mathrm{diag}(x), y)$: program yang menerima nomor program $x$, mengunci $x$ pada dirinya sendiri lewat $\\mathrm{diag}$, lalu mengerjakan $g$ pada hasilnya dan $y$. $\\ulcorner l \\urcorner$ adalah sebuah indeks untuk $l$. Titik tetapnya $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$.",
+        "formula": "l(x, y) \\simeq g(\\mathrm{diag}(x), y), \\qquad e = \\mathrm{diag}(\\ulcorner l \\urcorner)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\varphi_x$ kadang punya satu argumen dan kadang dua?",
+        "answer": "Naskah menulis $\\varphi_x(x, y)$ untuk fungsi dua argumen berindeks $x$, yang di bagian lain bab ini ditulis $\\varphi^2_x$, dan $\\varphi_e(y)$ untuk fungsi satu argumen berindeks $e$. Banyaknya argumen dapat dibaca dari pemakaiannya. Fungsi $\\mathrm{diag}$ justru menjembatani keduanya: dari program dua argumen ia membuat program satu argumen."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah titik tetap berarti $f(e) = e$?",
+        "answer": "Tidak. Titik tetapnya adalah titik tetap perilaku: $\\varphi_e \\simeq \\varphi_{f(e)}$. Fungsi $f(x) = x + 1$ tidak punya bilangan $e$ dengan $e = e + 1$, tetapi teorema menjamin ada $e$ dengan $\\varphi_e \\simeq \\varphi_{e+1}$. Program $e$ dan $f(e)$ boleh berbeda teksnya.",
+        "formula": "\\varphi_e \\simeq \\varphi_{f(e)} \\quad \\not\\Longrightarrow \\quad e = f(e)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $f$ pada rumusan kedua parsial?",
+        "answer": "Dalam naskah, $f$ disyaratkan fungsi terhitung, yaitu total. Kita perlu $f(e)$ terdefinisi agar $\\varphi_{f(e)}$ bermakna. Di rumusan pertama, sebaliknya, $g$ boleh parsial. Dalam bukti (2) ke (1), fungsi $f(x) = s^1_1(k, x)$ yang diperoleh dari teorema $s$-$m$-$n$ memang total, bahkan rekursif primitif."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah titik tetap untuk $g(x, y) \\simeq \\varphi_x(y) + 1$ menghasilkan kontradiksi?",
+        "answer": "Tidak. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_e(y) + 1$. Bila $\\varphi_e(y)$ terdefinisi dengan nilai $v$, maka $v = v + 1$, mustahil. Jadi $\\varphi_e(y)$ tak terdefinisi untuk setiap $y$, dan kedua ruas sama-sama tak terdefinisi, sehingga $\\simeq$ berlaku. Inilah alasan teorema memakai $\\simeq$.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\;\\Rightarrow\\; \\varphi_e(y) \\uparrow"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa program pencetak diri tidak menjadi tangga kutipan tanpa ujung?",
+        "answer": "Karena yang dikutip adalah teks asli yang masih memuat huruf x, bukan hasil penggantiannya. $\\texttt{diag}$ hanya menambal satu lapis. Hasilnya kebetulan sama dengan seluruh program, karena program itu disusun sebagai $\\texttt{diag}$ yang diterapkan pada kutipan bagian dalamnya. Dalam bukti formal: $\\ulcorner l \\urcorner$ dipilih lebih dulu, dan $e$ dihitung darinya.",
+        "formula": "\\texttt{diag('print(diag(x))')} = \\texttt{print(diag('print(diag(x))'))}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Bagaimana cara kerja program pencetak diri dalam penjelasan naskah?",
+        "answer": "Misalkan perintah $\\texttt{diag}$ mengganti setiap x dalam teks $s$ dengan versi $s$ yang dikutip; misalnya $\\texttt{hello x world}$ menjadi $\\texttt{hello 'hello x world' world}$. Program $\\texttt{print(diag('print(diag(x))'))}$ menerapkan $\\texttt{diag}$ pada teks $\\texttt{print(diag(x))}$, menghasilkan teks program itu sendiri, lalu mencetaknya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan mengutip dalam bukti formal?",
+        "answer": "Mengutip dibaca sebagai memakai indeks. Teks $\\texttt{g(diag(x), y)}$ adalah program $l$; kutipannya adalah indeks $\\ulcorner l \\urcorner$; seluruh program $\\texttt{g(diag('g(diag(x), y)'), y)}$ adalah $\\mathrm{diag}$ yang diterapkan pada kutipan itu, yaitu $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$.",
+        "formula": "\\texttt{'g(diag(x), y)'} \\leftrightarrow \\ulcorner l \\urcorner"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana rumusan (1) membawa ke rumusan (2)?",
+        "answer": "Diberikan $f$ terhitung, pakai (1) pada $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$. Diperoleh $e$ dengan $\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)$.",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana rumusan (2) membawa ke rumusan (1)?",
+        "answer": "Diberikan $g$ terhitung parsial, teorema $s$-$m$-$n$ memberi $f$ dengan $\\varphi_{f(x)}(y) \\simeq g(x, y)$; misalnya $f(x) = s^1_1(k, x)$ dengan $k$ indeks $g$. Pakai (2) pada $f$: ada $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)$.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana rantai kesamaan dalam bukti dibenarkan langkah demi langkah?",
+        "answer": "$\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y)$ karena definisi $e$; $\\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y)$ karena sifat $\\mathrm{diag}$; $\\simeq l(\\ulcorner l \\urcorner, y)$ karena $\\ulcorner l \\urcorner$ indeks $l$; $\\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y)$ karena definisi $l$; $\\simeq g(e, y)$ karena definisi $e$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah titik tetap itu tunggal, dan bisakah ia dihitung?",
+        "answer": "Pengayaan, di luar naskah: titik tetap tidak tunggal. Setiap fungsi terhitung parsial punya tak hingga banyak indeks, dan dengan mengubah $l$ tanpa mengubah perilakunya kita mendapat titik tetap lain. Bukti naskah juga konstruktif: $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$ dapat dihitung dari indeks $g$, karena indeks $l$ dapat dihitung dari indeks $g$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa itu kombinator Y yang disebut dalam digresi naskah?",
+        "answer": "Dalam versi naskah yang memuat kalkulus lambda, gagasan yang sama memberi kombinator titik tetap. Dengan $l = \\lambda x.\\, g(xx)$, suku $k = ll$ tereduksi menjadi $gk$. Kombinator Curry $Y = \\lambda g.\\, (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))$ memenuhi $Yg \\equiv_\\beta g(Yg)$; kombinator Turing bahkan membuat $Yg$ tereduksi menjadi $g(Yg)$.",
+        "formula": "Yg \\equiv_\\beta g(Yg)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa nama lain teorema ini, dan di mana ia muncul lagi?",
+        "answer": "Pengayaan, di luar naskah: teorema ini sering disebut teorema rekursi Kleene atau teorema rekursi kedua, dari makalah Kleene tahun 1938. Naskah menyebut bahwa di bab teorema ketaklengkapan akan ada “teorema titik tetap” berkerabat untuk kalimat aritmetika. Bagian-bagian berikut bab ini memakainya untuk menemukan $e$ dengan $\\varphi_e(y) = e + y$ dan untuk membenarkan definisi fungsi yang merujuk dirinya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang teorema titik tetap, bagian kedua puluh satu bab Computability Theory di Open Logic: masalah penghentian yang ditulis ulang dengan nama nilai, lema dua rumusan yang setara beserta buktinya, teorema dan buktinya lewat fungsi diag, penjelasan tentang program yang mencetak dirinya, dan digresi kalkulus lambda yang hanya muncul di sebagian versi naskah. Sesudahnya ada catatan pemula, contoh tambahan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Indeks, Fungsi Universal, dan Teorema s-m-n",
+        "body": "Dari bagian-bagian sebelumnya: $\\varphi_e(y) \\simeq \\mathrm{Un}(e, y)$ adalah fungsi terhitung parsial berindeks $e$; untuk fungsi dua argumen ada fungsi universal tiga argumen $\\mathrm{Un}^2$. $f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, $f(x) \\uparrow$ berarti tidak, dan $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi atau keduanya terdefinisi dan bernilai sama. Teorema $s$-$m$-$n$ memberi fungsi rekursif primitif $s^1_1$ dengan $\\varphi_{s^1_1(k, x)}(y) \\simeq \\varphi_k(x, y)$.",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(e, y), \\qquad \\varphi_{s^1_1(k, x)}(y) \\simeq \\varphi_k(x, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Teorema Titik Tetap: Masalah Penghentian Sekali Lagi",
+        "body": "Mari kita tinjau masalah penghentian sekali lagi. Sebagai notasi sementara, tulis $\\ulcorner \\varphi_x(y) \\urcorner$ untuk $\\langle x, y \\rangle$; pikirkan ini sebagai representasi sebuah “nama” bagi nilai $\\varphi_x(y)$. Dengan notasi ini, kita dapat merumuskan ulang salah satu bukti bahwa masalah penghentian tak terputuskan.\nPertanyaan: adakah fungsi terhitung $h$ dengan sifat berikut? Untuk setiap $x$ dan $y$, $h(\\ulcorner \\varphi_x(y) \\urcorner) = 1$ bila $\\varphi_x(y) \\downarrow$, dan $0$ bila tidak.",
+        "formula": "h(\\ulcorner \\varphi_x(y) \\urcorner) = \\begin{cases} 1 & \\text{bila } \\varphi_x(y) \\downarrow \\\\ 0 & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Jawabannya: Tidak",
+        "body": "Jawaban: tidak; kalau ada, fungsi parsial $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$, dan tak terdefinisi bila tidak, akan terhitung, sehingga punya suatu indeks $e$. Tetapi kemudian $\\varphi_e(e) \\simeq 0$ bila $h(\\ulcorner \\varphi_e(e) \\urcorner) = 0$, dan tak terdefinisi bila tidak, sehingga $\\varphi_e(e)$ terdefinisi jika dan hanya jika ia tidak terdefinisi, sebuah kontradiksi.\nSekarang, perhatikan persamaan dengan $\\varphi_e$. Ada contoh rujukan diri di sana, dalam arti tertentu: kita mengatur agar nilai $\\varphi_e(e)$ bergantung pada $\\ulcorner \\varphi_e(e) \\urcorner$, dengan cara tertentu. Teorema titik tetap mengatakan bahwa kita bisa melakukan ini secara umum, bukan hanya demi membuktikan kontradiksi.",
+        "formula": "\\varphi_e(e) \\simeq \\begin{cases} 0 & \\text{bila } h(\\ulcorner \\varphi_e(e) \\urcorner) = 0 \\\\ \\text{tak terdefinisi} & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Dua Rumusan",
+        "body": "Lema berikut memberi dua cara setara untuk menyatakan teorema titik tetap. Secara logika, fakta bahwa kedua pernyataan setara mengikuti dari fakta bahwa keduanya benar; tetapi yang sebenarnya kita maksud adalah bahwa masing-masing mengikuti dengan lugas dari yang lain, sehingga keduanya dapat dipakai sebagai rumusan alternatif dari teorema yang sama."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Pernyataan-pernyataan berikut setara:\n(1) Untuk setiap fungsi terhitung parsial $g(x, y)$, ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$.\n(2) Untuk setiap fungsi terhitung $f(x)$, ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$.",
+        "formula": "\\text{(1)}\\;\\; \\varphi_e(y) \\simeq g(e, y) \\qquad \\text{(2)}\\;\\; \\varphi_e(y) \\simeq \\varphi_{f(e)}(y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema",
+        "body": "$(1) \\Rightarrow (2)$: Diberikan $f$, definisikan $g$ dengan $g(x, y) \\simeq \\mathrm{Un}(f(x), y)$. Pakai (1) untuk mendapat indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y)$.\n$(2) \\Rightarrow (1)$: Diberikan $g$, pakai teorema $s$-$m$-$n$ untuk mendapat $f$ sehingga untuk setiap $x$ dan $y$, $\\varphi_{f(x)}(y) \\simeq g(x, y)$. Pakai (2) untuk mendapat indeks $e$ sehingga $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)$. Ini menyelesaikan bukti.",
+        "formula": "\\varphi_e(y) \\simeq \\mathrm{Un}(f(e), y) \\simeq \\varphi_{f(e)}(y); \\qquad \\varphi_e(y) \\simeq \\varphi_{f(e)}(y) \\simeq g(e, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Betapa Ganjilnya",
+        "body": "Sebelum menunjukkan bahwa pernyataan (1) benar (dan karena itu (2) juga), renungkan betapa ganjilnya pernyataan itu. Pikirkan $e$ sebagai sebuah program komputer; pernyataan (1) berkata bahwa untuk setiap $g(x, y)$ terhitung parsial, kamu dapat menemukan program komputer $e$ yang menghitung $\\varphi_e(y) \\simeq g(e, y)$. Dengan kata lain, kamu dapat menemukan program komputer yang menghitung suatu fungsi yang merujuk program itu sendiri."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Kedua pernyataan pada lema benar. Khususnya, untuk setiap fungsi terhitung parsial $g(x, y)$, ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema",
+        "body": "Bahan-bahannya sudah tersirat dalam pembahasan masalah penghentian di atas. Misalkan $\\mathrm{diag}(x)$ fungsi terhitung yang untuk setiap $x$ menghasilkan indeks bagi fungsi $f_x(y) \\simeq \\varphi_x(x, y)$, yaitu $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$. Pikirkan $\\mathrm{diag}$ sebagai fungsi yang mengubah program untuk fungsi dua argumen menjadi program untuk fungsi satu argumen, yang diperoleh dengan menetapkan program aslinya sebagai argumen pertamanya.\nFungsi $\\mathrm{diag}$ dapat didefinisikan secara formal sebagai berikut: pertama definisikan $s$ dengan $s(x, y) \\simeq \\mathrm{Un}^2(x, x, y)$, dengan $\\mathrm{Un}^2$ fungsi tiga argumen yang universal bagi fungsi terhitung parsial dua argumen. Lalu, dengan teorema $s$-$m$-$n$, kita dapat menemukan fungsi rekursif primitif $\\mathrm{diag}$ yang memenuhi $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq s(x, y)$.\nSekarang definisikan fungsi $l$ dengan $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$, dan misalkan $\\ulcorner l \\urcorner$ sebuah indeks untuk $l$. Akhirnya, misalkan $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$. Maka untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)$, seperti yang diminta.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_{\\mathrm{diag}(\\ulcorner l \\urcorner)}(y) \\simeq \\varphi_{\\ulcorner l \\urcorner}(\\ulcorner l \\urcorner, y) \\simeq l(\\ulcorner l \\urcorner, y) \\simeq g(\\mathrm{diag}(\\ulcorner l \\urcorner), y) \\simeq g(e, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Apa yang Sebenarnya Terjadi?",
+        "body": "Misalkan kamu diberi tugas menulis program komputer yang mencetak dirinya sendiri. Misalkan pula kamu bekerja dengan bahasa pemrograman yang punya pustaka fungsi teks yang kaya dan aneh. Khususnya, misalkan bahasamu punya fungsi $\\texttt{diag}$ yang bekerja sebagai berikut: diberikan teks masukan $s$, $\\texttt{diag}$ menemukan setiap kemunculan lambang x di dalam $s$ dan menggantinya dengan versi teks asli yang dikutip. Misalnya, diberi teks $\\texttt{hello x world}$ sebagai masukan, fungsi itu mengembalikan $\\texttt{hello 'hello x world' world}$.\nDalam keadaan itu, program yang diinginkan mudah ditulis; kamu bisa memeriksa bahwa $\\texttt{print(diag('print(diag(x))'))}$ berhasil. Untuk bahasa pemrograman yang lebih umum seperti C++ dan Java, gagasan yang sama (dengan penerapan yang lebih rumit) tetap berhasil.",
+        "formula": "\\texttt{print(diag('print(diag(x))'))}"
+      },
+      {
+        "kind": "explain",
+        "title": "Dua Langkah Lagi",
+        "body": "Kita hanya tinggal beberapa langkah dari bukti teorema titik tetap. Misalkan sebuah varian fungsi cetak, $\\texttt{print}(x, y)$, menerima teks $x$ dan argumen bilangan $y$, lalu mencetak teks $x$ berulang kali, $y$ kali. Maka “program” $\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}$ mencetak dirinya sendiri $y$ kali pada masukan $y$. Mengganti kerangka $\\texttt{getinput}$, $\\texttt{print}$, $\\texttt{diag}$ dengan fungsi sembarang $g(x, y)$ menghasilkan $\\texttt{g(diag('g(diag(x), y)'), y)}$, yaitu program yang, pada masukan $y$, menjalankan $g$ pada program itu sendiri dan $y$. Dengan membaca “mengutip” sebagai “memakai indeks untuk”, kita mendapat bukti di atas.\nUntuk sekarang, tak apa bila kamu ingin menganggap bukti ini sebagai kelicikan formal, atau ilmu sihir. Tetapi kamu harus mampu menyusun ulang rincian argumen di atas. Ketika kita membuktikan teorema ketaklengkapan (dan “teorema titik tetap” yang berkaitan), kita akan membahas cara-cara lain untuk memahami mengapa ia berhasil.",
+        "formula": "\\texttt{g(diag('g(diag(x), y)'), y)}"
+      },
+      {
+        "kind": "explain",
+        "title": "Digresi: Kombinator Titik Tetap (versi naskah dengan kalkulus lambda)",
+        "body": "Gagasan yang sama dapat dipakai untuk mendapatkan kombinator “titik tetap”. Misalkan kamu punya suku lambda $g$, dan kamu menginginkan suku lain $k$ dengan sifat bahwa $k$ $\\beta$-setara dengan $gk$. Pilih $x$ yang tidak bebas di $g$, dan definisikan suku $\\mathrm{diag}(x) = xx$ dan $l(x) = g(\\mathrm{diag}(x))$ dengan konvensi notasi kita; dengan kata lain, $l$ adalah suku $\\lambda x.\\, g(xx)$. Misalkan $k$ suku $ll$. Maka $k = (\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)) \\triangleright g((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx))) = gk$.\nBila diambil $Y = \\lambda g.\\, ((\\lambda x.\\, g(xx))(\\lambda x.\\, g(xx)))$, maka $Yg$ dan $g(Yg)$ tereduksi ke suku yang sama; jadi $Yg \\equiv_\\beta g(Yg)$. Ini dikenal sebagai “kombinator Curry”. Bila sebagai gantinya diambil $Y = (\\lambda x g.\\, g(xxg))(\\lambda x g.\\, g(xxg))$, maka $Yg$ bahkan tereduksi menjadi $g(Yg)$, pernyataan yang lebih kuat. Versi $Y$ yang terakhir dikenal sebagai “kombinator Turing”.",
+        "formula": "k = ll \\;\\triangleright\\; gk, \\qquad Yg \\equiv_\\beta g(Yg)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Nama, Bukan Nilai",
+        "tag": "novice",
+        "body": "$\\ulcorner \\varphi_x(y) \\urcorner$ hanyalah bilangan $\\langle x, y \\rangle$, sandi pasangan program dan masukan. Ia tidak memuat nilai $\\varphi_x(y)$ dan tidak perlu menjalankan apa pun. Karena itu fungsi $h$ yang memakai nama ini sebagai masukan sama saja dengan fungsi penghentian dua argumen dari bagian sebelumnya, $h(x, y)$, dengan dua argumennya dikemas menjadi satu sandi."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa g dalam Bukti Penghentian Terhitung",
+        "tag": "novice",
+        "body": "Bila $h$ terhitung, $g(x)$ dapat dihitung sebagai berikut: hitung sandi $\\langle x, x \\rangle$, hitung $h$ padanya; bila hasilnya $0$, keluarkan $0$; bila tidak, jalankan pencarian yang tak pernah berhasil, misalnya $\\mu z\\, (z + 1 = 0)$. Jadi $g$ terhitung parsial, dan punya indeks $e$.",
+        "formula": "g(x) \\simeq \\begin{cases} 0 & \\text{bila } h(\\langle x, x \\rangle) = 0 \\\\ \\text{tak terdefinisi} & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: f Total, g Boleh Parsial",
+        "tag": "novice",
+        "body": "Di rumusan (2), $f$ adalah fungsi terhitung, jadi total: kita perlu $f(e)$ terdefinisi agar $\\varphi_{f(e)}$ bermakna. Di rumusan (1), $g$ boleh parsial, dan titik tetap $e$ yang dihasilkan boleh saja tak terdefinisi pada sebagian atau semua masukan. Dalam bukti $(2) \\Rightarrow (1)$, $f(x) = s^1_1(k, x)$ total karena rekursif primitif, meskipun $g$ parsial."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Titik Tetap Perilaku",
+        "tag": "novice",
+        "body": "Kata “titik tetap” biasa dipakai untuk $x$ dengan $f(x) = x$. Di sini maknanya lebih longgar: indeks $e$ dengan $\\varphi_e \\simeq \\varphi_{f(e)}$. Program $e$ dan $f(e)$ boleh berupa bilangan berbeda, asalkan menghitung fungsi parsial yang sama. Contohnya $f(x) = x + 1$: tak ada $e = e + 1$, tetapi ada $e$ dengan $\\varphi_e \\simeq \\varphi_{e+1}$.",
+        "formula": "\\varphi_e \\simeq \\varphi_{f(e)}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Tidak Melingkar",
+        "tag": "novice",
+        "body": "Urutan pembangunannya: mula-mula $g$ diberikan; dari $g$ dan $\\mathrm{diag}$ dibangun $l$; dipilih indeks $\\ulcorner l \\urcorner$; terakhir dihitung $e = \\mathrm{diag}(\\ulcorner l \\urcorner)$. Tidak ada langkah yang membutuhkan $e$ sebelum $e$ ada. Program $l$ tidak mengetahui nomornya; ia menerima nomor program sebagai masukan $x$, dan $\\mathrm{diag}$ yang memasangkan nomor $l$ sebagai masukan itu."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Satu Lapis Kutipan",
+        "tag": "novice",
+        "body": "Pada $\\texttt{print(diag('print(diag(x))'))}$, teks di dalam kutip, $\\texttt{print(diag(x))}$, hanya memuat satu huruf x. $\\texttt{diag}$ menggantinya dengan $\\texttt{'print(diag(x))'}$, menghasilkan $\\texttt{print(diag('print(diag(x))'))}$, yaitu teks program itu sendiri. Perhatikan bahwa kutipan yang dimasukkan masih memuat x; ia tidak diganti lagi. Satu lapis cukup."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Program yang Menyebut Nomornya",
+        "body": "Ambil $g(x, y) = x$. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) = e$ untuk setiap $y$. Jadi ada program yang, apa pun masukannya, mengeluarkan indeksnya sendiri.",
+        "formula": "\\varphi_e(y) = e"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Penambah Satu",
+        "body": "Ambil $f(x) = x + 1$. Rumusan (2) memberi $e$ dengan $\\varphi_e \\simeq \\varphi_{e+1}$, walaupun $f$ tak punya titik tetap bilangan.",
+        "formula": "\\varphi_e \\simeq \\varphi_{e+1}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Titik Tetap yang Tak Pernah Berhenti",
+        "body": "Ambil $g(x, y) \\simeq \\mathrm{Un}(x, y) + 1$. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_e(y) + 1$. Bila $\\varphi_e(y)$ terdefinisi dengan nilai $v$, maka $v = v + 1$, mustahil; jadi $\\varphi_e(y) \\uparrow$ untuk setiap $y$, dan persamaan berlaku karena kedua ruas sama-sama tak terdefinisi.",
+        "formula": "\\varphi_e(y) \\simeq \\varphi_e(y) + 1 \\;\\Rightarrow\\; \\varphi_e(y) \\uparrow"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Titik Tetap untuk Pengubah Konstan",
+        "body": "Misalkan $c$ suatu indeks tetap, dan $f(x) = c$ untuk setiap $x$. Rumusan (2) memberi $e$ dengan $\\varphi_e \\simeq \\varphi_c$. Ini tidak mengejutkan: $e = c$ sendiri sudah memenuhi. Teorema baru terasa kuat bila $f$ benar-benar bergantung pada $x$.",
+        "formula": "f(x) = c \\;\\Rightarrow\\; e = c"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Program yang Pemalu",
+        "body": "Tunjukkan bahwa ada indeks $e$ dengan $W_e = \\{e\\}$, yaitu program yang berhenti tepat pada nomornya sendiri.\nJawaban: pakai teorema pada $g(x, y) \\simeq 0$ bila $y = x$, tak terdefinisi bila tidak. Maka $\\varphi_e(y) \\downarrow$ tepat bila $y = e$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dari Rumusan Kedua",
+        "body": "Turunkan contoh $\\varphi_e(y) = e$ dengan rumusan (2), bukan (1).\nJawaban: misalkan $k$ indeks fungsi dua argumen $(a, y) \\mapsto a$, dan $f(x) = s^1_1(k, x)$, sehingga $\\varphi_{f(x)}(y) = x$. Rumusan (2) memberi $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y) = e$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Penjumlahan dengan Nomor Sendiri",
+        "body": "Tunjukkan bahwa ada $e$ dengan $\\varphi_e(y) = e + y$ untuk setiap $y$.\nJawaban: pakai teorema pada $g(x, y) = x + y$. Contoh ini dibahas lagi di bagian berikutnya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Mencari Langkah yang Salah",
+        "body": "Seseorang berargumen: “Ambil $g(x, y) \\simeq 1 - \\mathrm{sg}(\\varphi_x(y))$. Titik tetapnya memberi $\\varphi_e(y) \\simeq 1 - \\mathrm{sg}(\\varphi_e(y))$, kontradiksi, jadi teorema titik tetap salah.” Di mana kelirunya?\nJawaban: persamaan itu terpenuhi bila $\\varphi_e(y) \\uparrow$, karena ruas kanan juga tak terdefinisi. Yang terbukti hanyalah bahwa $\\varphi_e$ tak terdefinisi di mana-mana, bukan kontradiksi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Program Pencetak y Kali",
+        "body": "Periksa bahwa $\\texttt{diag}$ yang diterapkan pada $\\texttt{getinput(y); print(diag(x), y)}$ menghasilkan seluruh program $\\texttt{getinput(y); print(diag('getinput(y); print(diag(x), y)'), y)}$. Berapa kali huruf x muncul di teks yang dikutip?\nJawaban: sekali, di $\\texttt{diag(x)}$; kata $\\texttt{getinput}$ tidak memuat x. Menggantinya dengan kutipan teks itu menghasilkan tepat seluruh program."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Nama Lain dan Sejarah (pengayaan)",
+        "tag": "novice",
+        "body": "Di banyak buku, teorema ini disebut teorema rekursi Kleene atau teorema rekursi kedua; Kleene membuktikannya dalam makalah tahun 1938 tentang notasi bilangan ordinal. Program yang mencetak dirinya sendiri kini disebut quine, istilah yang dipopulerkan Douglas Hofstadter untuk menghormati filsuf W. V. O. Quine. Kedua catatan ini di luar naskah."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Fixed-Point Theorem}\n\nLet's consider the halting problem again. As temporary\nnotation, let us write $\\gn{\\cfind{x}(y)}$ for $\\tuple{x, y}$; think of\nthis as representing a ``name'' for the value $\\cfind{x}(y)$. With this\nnotation, we can reword one of our proofs that the halting problem is\nundecidable.\n\nQuestion: is there a computable function $h$, with the\nfollowing property? For every $x$ and $y$,\n\\[\nh(\\gn{\\cfind{x}(y)}) =\n\\begin{cases}\n1 & \\text{if $\\cfind{x}(y) \\fdefined$} \\\\\n0 & \\text{otherwise.}\n\\end{cases}\n\\]\n\nAnswer: No; otherwise, the partial function\n\\[\ng(x) \\simeq\n\\begin{cases}\n0 & \\text{if $h(\\gn{\\cfind{x}(x)}) = 0$} \\\\\n\\text{undefined} & \\text{otherwise}\n\\end{cases}\n\\]\nwould be computable, and so have some index~$e$. But then we have\n\\[\n\\cfind{e}(e) \\simeq\n\\begin{cases}\n0 & \\text{if $h(\\gn{\\cfind{e}(e)}) = 0$} \\\\\n\\text{undefined} & \\text{otherwise,}\n\\end{cases}\n\\]\nin which case $\\cfind{e}(e)$ is defined if and only if it isn't, a\ncontradiction.\n\nNow, take a look at the equation with $\\cfind{e}$. There is an instance of\nself-reference there, in a sense: we have arranged for the value of\n$\\cfind{e}(e)$ to depend on $\\gn{\\cfind{e}(e)}$, in a certain way. The\nfixed-point theorem says that we {\\em can} do this, in general---not\njust for the sake of proving contradictions.\n\n\\olref{lem:fixed-equiv} gives two equivalent ways of stating the\nfixed-point theorem. Logically speaking, the fact that the statements\nare equivalent follows from the fact that they are both true; but what\nwe really mean is that each one follows straightforwardly from the\nother, so that they can be taken as alternative statements of the same\ntheorem.\n\n\\begin{lem}\n\\ollabel{lem:fixed-equiv}\nThe following statements are equivalent:\n\\begin{enumerate}\n\\item For every partial computable function $g(x,y)$, there is an\n  index~$e$ such that for every~$y$,\n\\[\n\\cfind{e}(y) \\simeq g(e,y).\n\\]\n\\item For every computable function~$f(x)$, there is an index~$e$ such\n  that for every~$y$,\n\\[\n\\cfind{e}(y) \\simeq \\cfind{f(e)}(y).\n\\]\n\\end{enumerate}\n\\end{lem}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Halting Problem, Reworded",
+        "text": "Writing a temporary name for the value of program x on input y, the section restates one proof that no computable function can decide, from that name, whether the value is defined: a program built to do the opposite of the prediction about itself would be defined exactly when it is not.",
+        "formula": "\\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow"
+      },
+      {
+        "heading": "Two Equivalent Statements",
+        "text": "A lemma gives two forms of the fixed-point theorem: every partial computable g has an index e computing g(e, y), and every computable f has an index e whose program behaves like the program f(e). Each follows easily from the other via the universal function and the s-m-n theorem.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y) \\qquad \\varphi_e(y) \\simeq \\varphi_{f(e)}(y)"
+      },
+      {
+        "heading": "The Proof via diag",
+        "text": "A primitive recursive function diag turns a program for a two-place function into a program for a one-place function by fixing the program itself as the first argument; applying diag to an index of l(x, y) = g(diag(x), y) yields the required fixed point.",
+        "formula": "e = \\mathrm{diag}(\\ulcorner l \\urcorner)"
+      },
+      {
+        "heading": "Self-Printing Programs",
+        "text": "The section explains the trick with a string function that replaces each x in a string by a quoted copy of the original string, which makes writing a program that prints itself easy; reading quoting as using an index gives the proof.",
+        "formula": "\\texttt{print(diag('print(diag(x))'))}"
+      }
+    ]
+  }
+}

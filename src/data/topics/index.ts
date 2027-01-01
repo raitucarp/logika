@@ -3,6 +3,7 @@ import { PROOF_SYSTEM_TOPICS } from "./proof-system-topics";
 import { COMPLETENESS_TOPICS } from "./completeness-topics";
 import { FIRST_ORDER_TOPICS } from "./first-order-topics";
 import { MODEL_THEORY_TOPICS } from "./model-theory-topics";
+import { COMPUTABILITY_TOPICS } from "./computability-topics";
 import { EKSTENSIONALITAS_TOPIC } from "./ekstensionalitas";
 import { HIMPUNAN_BAGIAN_TOPIC } from "./himpunan-bagian";
 import { HIMPUNAN_PENTING_TOPIC } from "./himpunan-penting";
@@ -113,6 +114,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   ...COMPLETENESS_TOPICS,
   ...FIRST_ORDER_TOPICS,
   ...MODEL_THEORY_TOPICS,
+  ...COMPUTABILITY_TOPICS,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

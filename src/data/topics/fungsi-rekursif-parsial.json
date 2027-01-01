@@ -1,0 +1,1499 @@
+{
+  "sectionId": "cmp-rec-par",
+  "slug": "fungsi-rekursif-parsial",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Lubang yang Airnya Tak Pernah Surut",
+  "originalTitle": "Partial Recursive Functions",
+  "texPath": "content/computability/recursive-functions/partial-functions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/partial-functions.tex",
+  "concepts": [
+    {
+      "id": "par-diagonal",
+      "kind": "Penjelasan",
+      "label": "Bekal: Argumen Diagonal",
+      "formula": "g(x, y) = f_x(y), \\qquad h(x) = f_x(x) + 1 \\neq f_i(x) \\text{ untuk } x = i",
+      "summary": "Bukti bahwa ada fungsi terhitung yang tidak rekursif primitif hanya memakai satu fakta: fungsi-fungsi rekursif primitif satu tempat bisa dideretkan $f_0, f_1, \\dots$ sehingga $f_x(y)$, sebagai fungsi dari $x$ dan $y$, terhitung. Maka $h(x) = f_x(x) + 1$ terhitung tetapi berbeda dengan setiap $f_i$ di titik $i$.",
+      "connectionNote": "Julak Anang menyimpan buku daftar semua program Si Linggang yang pasti selesai. Ifah, sepupu Ijul yang berumur sepuluh tahun, menemukan program yang tak mungkin ada di daftar itu: jalankan program nomor n pada n, lalu tambah satu."
+    },
+    {
+      "id": "par-jalan-buntu",
+      "kind": "Penjelasan",
+      "label": "Jalan Buntu untuk Fungsi Total",
+      "formula": "\\text{kelas fungsi total yang bisa dideretkan dengan } f_x(y) \\text{ terhitung} \\;\\Longrightarrow\\; \\text{tidak memuat semua fungsi terhitung}",
+      "summary": "Argumen itu berlaku untuk kelas fungsi apa pun yang bisa dideretkan dengan cara seperti itu. Kita ingin memberi gambaran eksplisit tentang fungsi-fungsi terhitung, tetapi gambaran eksplisit apa pun tentang sekumpulan fungsi terhitung tidak mungkin lengkap.",
+      "connectionNote": "Setiap kali Julak Anang menambah halaman di buku daftarnya, Ifah membuat program bandel baru dari halaman-halaman itu. Buku daftar program yang pasti selesai tak akan pernah lengkap."
+    },
+    {
+      "id": "par-jalan-keluar",
+      "kind": "Penjelasan",
+      "label": "Jalan Keluar: Fungsi Parsial",
+      "formula": "\\text{fungsi terhitung parsial: } \\varphi_0, \\varphi_1, \\varphi_2, \\dots \\text{ bisa dideretkan}",
+      "summary": "Jalan keluarnya adalah membiarkan fungsi parsial ikut bermain, yaitu fungsi yang boleh tak punya nilai pada sebagian masukan. Ternyata fungsi terhitung parsial bisa dideretkan. Naskah berjanji kembali ke argumen diagonal nanti untuk melihat mengapa argumen itu tidak berjalan bila fungsi parsial disertakan.",
+      "connectionNote": "Nini Ijah, yang mendulang di Cempaka sejak kecil, tidak heran. “Pendulang sudah lama tahu,” katanya. “Tak semua lubang memberi jawaban.”"
+    },
+    {
+      "id": "par-dua-pekerjaan",
+      "kind": "Penjelasan",
+      "label": "Dua Pekerjaan",
+      "formula": "\\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\} + \\text{komposisi} + \\text{rekursi primitif} \\;(\\text{dengan } \\simeq) \\;+\\; \\mu",
+      "summary": "Untuk mendapatkan semua fungsi rekursif parsial dari fungsi rekursif primitif, ada dua pekerjaan. Pertama, ubah definisinya supaya fungsi parsial juga diizinkan. Kedua, tambahkan sesuatu ke definisi itu supaya muncul fungsi parsial yang baru.",
+      "connectionNote": "Julak Anang merangkumnya sambil menyalakan dompeng: “Satu, robotmu harus boleh macet tanpa bikin kacau hitungan. Dua, robotmu perlu satu gerak baru: mencari sampai ketemu.”"
+    },
+    {
+      "id": "par-tanda",
+      "kind": "Definisi",
+      "label": "Terdefinisi dan Tak Terdefinisi",
+      "formula": "f(x) \\downarrow \\iff x \\in \\mathrm{dom}(f), \\qquad f(x) \\uparrow \\iff x \\notin \\mathrm{dom}(f)",
+      "summary": "Bila $f$ fungsi parsial, kita menulis $f(x)\\downarrow$ untuk menyatakan bahwa $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$, dan $f(x)\\uparrow$ untuk menyatakan kebalikannya, yaitu $f$ tidak terdefinisi di $x$.",
+      "connectionNote": "Dengan kapur, Julak Anang menulis panah turun di papan lubang yang airnya sudah surut dan panah naik di papan lubang yang dompengnya menyedot terus tanpa hasil."
+    },
+    {
+      "id": "par-simeq",
+      "kind": "Definisi",
+      "label": "Sama Secara Parsial",
+      "formula": "f(x) \\simeq g(x) \\iff \\bigl(f(x)\\uparrow \\text{ dan } g(x)\\uparrow\\bigr) \\text{ atau } \\bigl(f(x)\\downarrow,\\ g(x)\\downarrow,\\ f(x) = g(x)\\bigr)",
+      "summary": "Kita menulis $f(x) \\simeq g(x)$ untuk menyatakan bahwa $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Notasi ini juga dipakai untuk term yang lebih rumit.",
+      "connectionNote": "Si Linggang dan robot tua Si Dulang dianggap sepakat tentang sebuah lubang bila keduanya sama-sama macet di sana, atau keduanya sama-sama pulang dengan angka yang sama."
+    },
+    {
+      "id": "par-konvensi",
+      "kind": "Definisi",
+      "label": "Konvensi Komposisi Parsial",
+      "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x))\\downarrow \\iff g_0(\\vec x)\\downarrow, \\dots, g_k(\\vec x)\\downarrow \\text{ dan } h \\text{ terdefinisi di } g_0(\\vec x), \\dots, g_k(\\vec x)",
+      "summary": "Bila $h$ dan $g_0, \\dots, g_k$ fungsi parsial, kita sepakat bahwa $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi jika dan hanya jika setiap $g_i$ terdefinisi di $\\vec x$, dan $h$ terdefinisi di $g_0(\\vec x), \\dots, g_k(\\vec x)$.",
+      "connectionNote": "Penaksir di Pasar Martapura baru menyebut harga sebuah batu bila beratnya sudah terbaca, warnanya sudah terbaca, dan ia memang mau menaksir pasangan berat dan warna itu."
+    },
+    {
+      "id": "par-ganti-sama",
+      "kind": "Penjelasan",
+      "label": "Komposisi dan Rekursi dengan ≃",
+      "formula": "f(\\vec x) \\simeq h(g_0(\\vec x), \\dots, g_k(\\vec x)), \\qquad f(\\vec z, y + 1) \\simeq h(\\vec z, y, f(\\vec z, y))",
+      "summary": "Dengan konvensi itu, definisi komposisi dan rekursi primitif untuk fungsi parsial sama seperti sebelumnya, hanya tanda $=$ diganti dengan $\\simeq$. Kita tetap mulai dari nol, penerus, dan proyeksi, lalu menutupnya terhadap komposisi dan rekursi primitif.",
+      "connectionNote": "Julak Anang menjumlah linggang yang dicuci dari lubang ke lubang. Begitu satu lubang macet, semua jumlah sesudahnya ikut tak pernah selesai."
+    },
+    {
+      "id": "par-mu",
+      "kind": "Definisi",
+      "label": "Operator Pencarian Tak Terbatas",
+      "formula": "\\mu x\\, f(x, \\vec z) \\simeq \\text{$x$ terkecil dengan } f(0, \\vec z)\\downarrow, \\dots, f(x, \\vec z)\\downarrow \\text{ dan } f(x, \\vec z) = 0",
+      "summary": "Bila $f(x, \\vec z)$ fungsi parsial pada bilangan asli, $\\mu x\\, f(x, \\vec z)$ adalah $x$ terkecil sehingga $f(0, \\vec z), f(1, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada. Bila tidak ada, $\\mu x\\, f(x, \\vec z)$ tak terdefinisi. Definisi ini menentukan $\\mu x\\, f(x, \\vec z)$ secara tunggal.",
+      "connectionNote": "Si Linggang memeriksa lubang 0, 1, 2, dan seterusnya di satu jalur, dan berhenti di lubang pertama yang membuatnya berkata “nol”, kata sandi pendulang untuk galuh."
+    },
+    {
+      "id": "par-semua-terdefinisi",
+      "kind": "Penjelasan",
+      "label": "Semua yang Sebelumnya Harus Terdefinisi",
+      "formula": "f(0, \\vec z) = 4,\\;\\; f(1, \\vec z)\\uparrow,\\;\\; f(2, \\vec z) = 0 \\;\\Longrightarrow\\; \\mu x\\, f(x, \\vec z)\\uparrow",
+      "summary": "Syarat bahwa semua nilai $f(0, \\vec z), \\dots, f(x, \\vec z)$ terdefinisi bukan hiasan. Bila $f(1, \\vec z)$ tak terdefinisi, $\\mu x\\, f(x, \\vec z)$ tak terdefinisi walaupun $f(2, \\vec z) = 0$. Pencari yang macet di lubang $1$ tak pernah sampai ke lubang $2$.",
+      "connectionNote": "Hari kedua, lubang 1 ternyata menembus mata air. Dompeng menyedot tanpa henti dan air tak pernah surut. Si Linggang menunggu di sana sampai malam, padahal Ifah melihat kilau di lubang 2."
+    },
+    {
+      "id": "par-operasional",
+      "kind": "Penjelasan",
+      "label": "Intuisi Komputasi: Tak Terdefinisi = Tak Berhenti",
+      "formula": "\\text{hitung } f(0, \\vec z), f(1, \\vec z), f(2, \\vec z), \\dots \\text{ sampai muncul } 0",
+      "summary": "Definisi itu tidak menyebut algoritma atau model komputasi tertentu. Tetapi seperti komposisi dan rekursi primitif, ada intuisi komputasi di baliknya. Masukan tempat fungsi tak terdefinisi berpadanan dengan masukan yang perhitungannya tidak berhenti. Untuk menghitung $\\mu x\\, f(x, \\vec z)$, hitung $f(0, \\vec z), f(1, \\vec z), f(2, \\vec z), \\dots$ sampai muncul nilai $0$. Bila salah satu perhitungan di tengah tidak berhenti, perhitungan $\\mu x\\, f(x, \\vec z)$ juga tidak berhenti.",
+      "connectionNote": "Si Linggang tidak bisa melompati lubang yang dompengnya masih menyedot. Ia tidak tahu apakah air itu akan surut semenit lagi atau tak pernah."
+    },
+    {
+      "id": "par-relasi",
+      "kind": "Definisi",
+      "label": "Pencarian untuk Relasi",
+      "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)\\bigr)",
+      "summary": "Bila $R(x, \\vec z)$ relasi, $\\mu x\\, R(x, \\vec z)$ didefinisikan sebagai $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$. Dengan kata lain, $\\mu x\\, R(x, \\vec z)$ memberi $x$ terkecil sehingga $R(x, \\vec z)$ berlaku. Bila $f$ total, $\\mu x\\, f(x, \\vec z)$ sama dengan $\\mu x\\, (f(x, \\vec z) = 0)$. Definisi asli lebih umum, karena mengizinkan $f$ yang tidak di mana-mana terdefinisi, sedangkan fungsi karakteristik relasi selalu total.",
+      "connectionNote": "Lampu di dada Si Linggang menyala bila ada galuh. Ijul membalik nyala lampu itu menjadi angka: menyala berarti “nol”, padam berarti “satu”, supaya robot itu tak pernah menyebut nama galuh keras-keras."
+    },
+    {
+      "id": "par-defn-parsial",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif Parsial",
+      "formula": "\\mathcal{R}_p = \\text{himpunan terkecil yang memuat } \\mathrm{zero}, \\mathrm{succ}, P^n_i \\text{ dan tertutup terhadap komposisi, rekursi primitif, } \\mu",
+      "summary": "Himpunan fungsi rekursif parsial adalah himpunan terkecil fungsi parsial dari bilangan asli ke bilangan asli, dengan berbagai aritas, yang memuat fungsi nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.",
+      "connectionNote": "Di buku catatannya Ijul menulis daftar gerak Si Linggang yang baru: tiga gerak pangkal, dua cara merakit, dan satu gerak cari-sampai-ketemu."
+    },
+    {
+      "id": "par-defn-rekursif",
+      "kind": "Definisi",
+      "label": "Fungsi Rekursif (Total)",
+      "formula": "f \\text{ rekursif} \\iff f \\text{ rekursif parsial dan } f(\\vec x)\\downarrow \\text{ untuk setiap } \\vec x",
+      "summary": "Sebagian fungsi rekursif parsial kebetulan total, yaitu terdefinisi di setiap masukan. Himpunan fungsi rekursif adalah himpunan fungsi rekursif parsial yang total. Fungsi rekursif kadang disebut “rekursif total” untuk menekankan bahwa ia terdefinisi di mana-mana.",
+      "connectionNote": "Julak Anang memberi pita kuning pada program yang selalu pulang dari setiap jalur. “Ini yang boleh dipakai koperasi tiap hari,” katanya. “Yang lain boleh dicoba, tapi jangan ditinggal tidur.”"
+    },
+    {
+      "id": "par-contoh",
+      "kind": "Contoh",
+      "label": "Fungsi Rekursif Parsial yang Tak Total (Pengayaan)",
+      "formula": "\\mu x\\, (x \\cdot x = z): \\; 9 \\mapsto 3,\\; 10 \\mapsto \\uparrow \\qquad \\mu x\\, (x + y = z): \\; (7, 3) \\mapsto 4,\\; (3, 7) \\mapsto \\uparrow",
+      "summary": "Pengayaan di luar naskah. Fungsi $s(z) \\simeq \\mu x\\, (x \\cdot x = z)$ memberi akar kuadrat bila $z$ kuadrat sempurna, dan tak terdefinisi bila bukan. Fungsi $d(z, y) \\simeq \\mu x\\, (x + y = z)$ memberi $z - y$ bila $z \\ge y$, dan tak terdefinisi bila $z < y$. Keduanya rekursif parsial tetapi tidak total.",
+      "connectionNote": "Ifah mencoba menyuruh Si Linggang mencari sisi persegi dari sembilan petak dan dari sepuluh petak. Untuk sembilan robot itu pulang membawa tiga. Untuk sepuluh ia tak pernah pulang."
+    },
+    {
+      "id": "par-diagonal-kembali",
+      "kind": "Penjelasan",
+      "label": "Mengapa Diagonal Tak Lagi Menggigit (Pengayaan)",
+      "formula": "h(x) \\simeq \\varphi_x(x) + 1, \\quad h = \\varphi_e \\;\\Longrightarrow\\; h(e) \\simeq h(e) + 1 \\;\\Longrightarrow\\; h(e)\\uparrow",
+      "summary": "Pratinjau di luar teks seksi ini. Bila $\\varphi_0, \\varphi_1, \\dots$ deretan fungsi terhitung parsial dan $h(x) \\simeq \\varphi_x(x) + 1$, maka $h$ juga terhitung parsial, jadi $h = \\varphi_e$ untuk suatu $e$. Di titik $e$ kita mendapat $h(e) \\simeq h(e) + 1$, dan ini bukan kontradiksi: artinya $h(e)$ tak terdefinisi. Naskah membahas hal ini lagi di bagian akhir bab.",
+      "connectionNote": "Ifah menjalankan program bandelnya pada nomornya sendiri. Si Linggang berangkat, dan tidak pulang. “Tidak bohong, Kak,” kata Ifah kecewa. “Cuma tidak selesai.”"
+    },
+    {
+      "id": "par-latihan",
+      "kind": "Latihan",
+      "label": "Latihan Mandiri: Menghitung μ",
+      "formula": "\\mu x\\, (x \\cdot x > 10) = \\;?\\qquad \\mu x\\, (2x = 7) = \\;?\\qquad \\mu x\\, f(x) \\text{ dengan } f(0) = 1, f(1)\\uparrow, f(2) = 0 = \\;?",
+      "summary": "Latihan pelengkap. Hitung $\\mu x\\, (x \\cdot x > 10)$, lalu $\\mu x\\, (2x = 7)$, lalu $\\mu x\\, f(x)$ untuk $f$ dengan $f(0) = 1$, $f(1)\\uparrow$, $f(2) = 0$. Jawaban: $4$; tak terdefinisi, karena $2x$ selalu genap; dan tak terdefinisi, karena pencarian macet di $x = 1$.",
+      "connectionNote": "Malam itu Ijul menulis tiga soal di balik karcis timbangan untuk Ifah. Ifah menjawab soal ketiga paling cepat: “Macet di lubang satu, Kak.”"
+    },
+    {
+      "id": "par-cempaka",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Pendulangan Intan Cempaka, Banjarbaru",
+      "formula": "f(x, z) = \\begin{cases} 0 & \\text{galuh muncul di lubang } x \\text{ jalur } z \\\\ n > 0 & n \\text{ linggang dicuci tanpa galuh} \\\\ \\uparrow & \\text{air lubang tak pernah surut} \\end{cases}",
+      "summary": "Di pendulangan intan Cempaka, Banjarbaru, Kalimantan Selatan, Zulkifli atau Ijul, bekas operator ruang kendali tambang yang pulang kampung, memprogram Si Linggang, robot pendulang bambu-kuningan buatan Bengkel Rekursif koperasi. Julak Anang, pamannya, mekanik mesin dompeng, membantu merakit. Nini Ijah, neneknya, pendulang sejak kecil, menjaga pamali. Ifah, sepupu kecilnya, mengajukan pertanyaan yang paling sulit.",
+      "connectionNote": "Di sana ada lubang-lubang dulang berderet dari tepi sungai, linggangan kayu berbentuk kerucut, mesin dompeng yang menderu, pendulang yang menyebut intan “galuh” karena pamali, dan sebuah robot yang belajar bahwa tidak semua lubang memberi jawaban."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 15",
+    "headline": "Cari Sampai Ketemu, dan Terimalah Lubang yang Tak Menjawab",
+    "subheadline": "Daftar program yang semuanya pasti selesai tak akan pernah lengkap: selalu ada program baru yang lolos dari daftar itu. Jalan keluarnya adalah mengizinkan program yang kadang tak berhenti, lalu menambahkan satu gerak baru: cari sampai ketemu. Di pendulangan intan Cempaka, Banjarbaru, seorang bekas operator tambang memprogram robot pendulang bambu-kuningan, pamannya yang mekanik mesin dompeng menandai lubang yang airnya tak pernah surut, neneknya menjaga pamali tentang galuh, dan sepupu kecilnya menemukan program yang tak bisa masuk daftar. Bersama mereka kamu akan bisa menandai masukan yang membuat sebuah fungsi tak punya nilai, membaca f(x)↓, f(x)↑, dan f(x) ≃ g(x), menghitung pencarian tak terbatas μx f(x, z) dan tahu kapan ia tak terdefinisi, serta memisahkan fungsi rekursif yang selalu bernilai dari fungsi rekursif parsial yang kadang macet.",
+    "heroImage": "/images/fungsi-rekursif-parsial/hero.webp",
+    "takeaways": [
+      {
+        "title": "Daftar yang selalu bolong",
+        "detail": "Kelas fungsi total apa pun yang bisa dideretkan $f_0, f_1, \\dots$ dengan $f_x(y)$ terhitung bisa didiagonalkan: $f_x(x) + 1$ terhitung tetapi tidak ada di deretan. Gambaran eksplisit tentang fungsi terhitung total tidak mungkin lengkap."
+      },
+      {
+        "title": "Izinkan yang tak bernilai",
+        "detail": "Jalan keluarnya fungsi parsial. Tulis $f(x)\\downarrow$ bila $f$ terdefinisi di $x$, $f(x)\\uparrow$ bila tidak, dan $f(x) \\simeq g(x)$ bila keduanya sama-sama tak terdefinisi atau sama-sama terdefinisi dan sama."
+      },
+      {
+        "title": "Macet di satu, macet semua",
+        "detail": "$h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi dan $h$ terdefinisi di nilai-nilai itu. Komposisi dan rekursi primitif tetap sama, dengan $=$ diganti $\\simeq$."
+      },
+      {
+        "title": "Gerak baru: μ",
+        "detail": "$\\mu x\\, f(x, \\vec z)$ adalah $x$ terkecil dengan $f(0, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi dan $f(x, \\vec z) = 0$; tak terdefinisi bila tak ada. Untuk relasi, $\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$."
+      },
+      {
+        "title": "Tak terdefinisi berarti tak berhenti",
+        "detail": "Menghitung $\\mu x\\, f(x, \\vec z)$ berarti menghitung $f(0, \\vec z), f(1, \\vec z), \\dots$ sampai muncul $0$. Bila satu perhitungan di tengah tak berhenti, pencariannya pun tak berhenti."
+      },
+      {
+        "title": "Parsial dan total",
+        "detail": "Fungsi rekursif parsial: himpunan terkecil yang memuat nol, penerus, proyeksi, dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. Yang total di antaranya disebut fungsi rekursif, atau rekursif total."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pencarian yang Boleh Gagal Pulang",
+      "body": "Pada pertengahan 1930-an, beberapa orang di Princeton, Wina, dan Cambridge sedang berusaha menjawab pertanyaan yang kedengarannya sederhana: fungsi apa saja yang bisa dihitung? Fungsi rekursif primitif, yang sudah kita rakit di topik-topik sebelumnya, ternyata belum cukup. Wilhelm Ackermann dan kemudian Rózsa Péter menunjukkan fungsi yang jelas bisa dihitung tetapi tumbuh terlalu cepat untuk rekursi primitif, dan argumen diagonal menunjukkan bahwa daftar fungsi total yang bisa dihitung selalu bisa dikalahkan oleh satu fungsi baru.\nStephen Cole Kleene, murid Alonzo Church, menemukan bahwa kuncinya bukan menambah lebih banyak cara merakit yang pasti selesai, melainkan berani mengizinkan pencarian yang mungkin tak pernah selesai. Ia memakai lambang μ untuk pencarian itu dan membiarkan fungsi tak punya nilai di masukan tempat pencariannya tak berhenti. Dengan satu langkah itu, kelas fungsinya menjadi cukup luas untuk memuat semua yang bisa dihitung, dan ternyata sama dengan kelas fungsi yang dihitung mesin Turing. Catatan sejarah di paragraf ini adalah pengayaan di luar naskah. Topik ini menelusuri definisi Kleene dalam rumusan Open Logic, di pendulangan intan Cempaka, Banjarbaru, tempat para pendulang tahu dari pengalaman bahwa tidak semua lubang pernah selesai digali."
+    },
+    "quickDemo": {
+      "swapLabel": "Ubah lubang 1: airnya surut ↔ menembus mata air",
+      "initialTex": "f(0, z) = 4,\\; f(1, z) = 5,\\; f(2, z) = 0 \\;\\Longrightarrow\\; \\mu x\\, f(x, z) = 2 \\qquad (\\text{galuh di lubang } 2)",
+      "swappedTex": "f(0, z) = 4,\\; f(1, z)\\uparrow,\\; f(2, z) = 0 \\;\\Longrightarrow\\; \\mu x\\, f(x, z)\\uparrow \\qquad (\\text{pencarian macet di lubang } 1)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Cempaka",
+        "title": "Subuh di Pendulangan",
+        "analogy": "Subuh belum benar-benar terang ketika mesin-mesin dompeng mulai menderu di pendulangan Cempaka, di pinggir Banjarbaru. Lubang-lubang dulang berderet dari tepi sungai kecil ke arah padang ilalang, masing-masing dikelilingi gundukan pasir dan kerikil. Para pendulang turun ke lubang setinggi pinggang, memutar linggangan kayu berbentuk kerucut di air keruh. Di pintu gubuk koperasi, Ijul menyalakan Si Linggang, robot pendulang berangka bambu dengan sendi kuningan, yang memeluk sebuah linggangan kayu di lengan kirinya.",
+        "explanation": "Di topik-topik sebelumnya kita merakit fungsi rekursif primitif dari fungsi nol, penerus, dan proyeksi dengan komposisi dan rekursi primitif. Lalu kita melihat bahwa fungsi-fungsi itu belum menghabiskan semua fungsi yang secara intuitif bisa dihitung.\nTopik ini adalah titik balik bab. Kita akan memperluas kelas fungsi rekursif primitif menjadi kelas fungsi rekursif parsial. Untuk itu ada dua langkah: mengizinkan fungsi parsial, yaitu fungsi yang boleh tak punya nilai di sebagian masukan, dan menambahkan satu operasi baru, pencarian tak terbatas, yang ditulis dengan lambang $\\mu$.\nContoh berjalannya sebuah robot pendulang. Di satu jalur, lubang-lubang diberi nomor $0, 1, 2, \\dots$ mulai dari tepi sungai. Si Linggang memeriksa lubang satu per satu. Bila galuh, sebutan pendulang untuk intan, muncul di sebuah lubang, robot itu berhenti. Tetapi ada lubang yang airnya tak pernah surut, dan ada jalur yang sama sekali tak menyimpan galuh. Dari tiga kemungkinan itu kita akan belajar seluruh isi topik ini.",
+        "formula": "\\mu x\\, f(x, \\vec z) \\simeq \\text{$x$ terkecil dengan } f(0, \\vec z)\\downarrow, \\dots, f(x, \\vec z)\\downarrow \\text{ dan } f(x, \\vec z) = 0",
+        "formulaCaption": "Pencarian tak terbatas: gerak baru yang mengubah fungsi rekursif primitif menjadi fungsi rekursif parsial.",
+        "image": "/images/fungsi-rekursif-parsial/hero.webp",
+        "imageCaption": "Pendulangan Cempaka di pagi hari: lubang-lubang dulang berderet dari tepi sungai, mesin dompeng menderu, pendulang memutar linggangan, dan sebuah robot bambu-kuningan berdiri di pintu gubuk koperasi."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Diagonal",
+        "title": "Buku Daftar Julak Anang",
+        "analogy": "Julak Anang, mekanik dompeng di koperasi, menyimpan sebuah buku tulis bersampul plastik. Di dalamnya ia mencatat setiap program Si Linggang yang pasti selesai: program nomor 0, nomor 1, nomor 2, dan seterusnya, masing-masing menerima satu bilangan dan selalu pulang membawa satu bilangan. Suatu sore Ifah, sepupu Ijul yang berumur sepuluh tahun, membolak-balik buku itu dan berkata, “Julak, aku bisa bikin program yang tak ada di sini.”",
+        "explanation": "Ingat argumen dari topik sebelumnya tentang fungsi yang tidak rekursif primitif. Kita bisa membuat daftar semua fungsi rekursif primitif satu tempat, $f_0, f_1, f_2, \\dots$, sedemikian rupa sehingga nilai $f_x$ pada masukan $y$ bisa dihitung secara efektif. Caranya: setiap fungsi rekursif primitif punya notasi, setiap notasi diberi nomor, dan untuk menghitung $f_x(y)$ kita membongkar $x$, membaca notasinya, lalu menghitung.\nJadi fungsi $g(x, y) = f_x(y)$ terhitung. Tetapi kalau begitu, fungsi $h(x) = g(x, x) + 1 = f_x(x) + 1$ juga terhitung. Untuk setiap $i$, nilai $h$ dan $f_i$ berbeda di titik $i$, sebab $h(i) = f_i(i) + 1 \\neq f_i(i)$. Maka $h$ terhitung tetapi tidak rekursif primitif. Inilah versi efektif dari argumen diagonal Cantor.\nIfah menemukan $h$ itu sendiri: jalankan program nomor $n$ pada bilangan $n$, lalu tambah satu. Program itu berbeda dengan program nomor $0$ di masukan $0$, berbeda dengan program nomor $1$ di masukan $1$, dan seterusnya.",
+        "formula": "g(x, y) = f_x(y), \\qquad h(x) = f_x(x) + 1, \\qquad h(i) \\neq f_i(i) \\text{ untuk setiap } i",
+        "formulaCaption": "Argumen diagonal: fungsi h terhitung tetapi berbeda dengan setiap fungsi di daftar."
+      },
+      {
+        "id": "sec-bind",
+        "badge": "Masalah · Jalan Buntu",
+        "title": "Halaman yang Tak Pernah Cukup",
+        "analogy": "Julak Anang menambahkan program Ifah ke halaman berikutnya bukunya. Ifah tertawa dan membuat program bandel yang baru dari daftar yang sudah bertambah. Julak menambahkannya lagi, dan Ifah membuat yang baru lagi. Setelah empat kali, Julak menutup bukunya. “Bukan programmu yang salah, Fah,” katanya. “Bukunya yang tak akan pernah cukup.”",
+        "explanation": "Naskah menunjukkan bahwa bukti tadi sebenarnya membuktikan jauh lebih banyak. Yang kita pakai hanyalah satu fakta: fungsi-fungsinya bisa dideretkan $f_0, f_1, \\dots$ sehingga $f_x(y)$, sebagai fungsi dua tempat dari $x$ dan $y$, terhitung. Kita tidak memakai sifat khusus apa pun dari rekursi primitif.\nJadi argumennya berlaku untuk kelas fungsi apa pun yang bisa dideretkan dengan cara itu. Bila kelasnya terdiri atas fungsi-fungsi total, $h(x) = f_x(x) + 1$ selalu terdefinisi, selalu terhitung, dan selalu di luar kelas.\nIni menjepit kita. Kita ingin menggambarkan fungsi-fungsi terhitung secara eksplisit, dengan daftar bahan dan cara merakit yang jelas. Tetapi setiap gambaran eksplisit tentang sekumpulan fungsi terhitung, bila semuanya total, otomatis memberi cara mendaftar fungsi-fungsinya, dan diagonal menunjukkan bahwa daftar itu tidak lengkap. Gambaran eksplisit seperti itu tidak mungkin menyeluruh.",
+        "formula": "\\{f_0, f_1, f_2, \\dots\\} \\text{ total}, \\; f_x(y) \\text{ terhitung} \\;\\Longrightarrow\\; h(x) = f_x(x) + 1 \\notin \\{f_0, f_1, \\dots\\}",
+        "formulaCaption": "Kelas fungsi total mana pun yang bisa dideretkan dengan cara efektif selalu bisa dikalahkan oleh diagonalnya sendiri."
+      },
+      {
+        "id": "sec-way-out",
+        "badge": "Gagasan · Jalan Keluar",
+        "title": "Tak Semua Lubang Menjawab",
+        "analogy": "Malam itu, di serambi rumah panggung, Ijul menceritakan buku daftar itu kepada neneknya. Nini Ijah, yang sudah mendulang sejak umur sembilan tahun, mendengarkan sambil melinting tembakau. “Kalian mau semua lubang memberi jawaban,” katanya. “Pendulang tak pernah berharap begitu. Ada lubang yang airnya tak pernah surut, ada lubang yang longsor sebelum dasar. Kami tetap mendulang.”",
+        "explanation": "Jalan keluar dari jepitan itu adalah membiarkan fungsi parsial ikut bermain. Fungsi parsial adalah fungsi yang boleh tidak punya nilai di sebagian masukan; kita sudah mengenalnya di bab fungsi pada Teori Himpunan Naif.\nNaskah menyatakan bahwa fungsi terhitung parsial ternyata bisa dideretkan. Jadi kita tidak perlu menyerah pada gagasan daftar yang lengkap; kita hanya perlu mengizinkan anggota daftar yang kadang tak memberi nilai.\nTetapi bukankah diagonal masih bisa dipakai? Naskah berjanji kembali ke argumen diagonal nanti dan menyelidiki mengapa argumen itu tidak berjalan bila fungsi parsial disertakan. Petunjuknya sudah terlihat: $f_x(x) + 1$ hanya berbeda dengan $f_x(x)$ bila $f_x(x)$ punya nilai. Bila $f_x(x)$ tak terdefinisi, $f_x(x) + 1$ juga tak terdefinisi, dan dua hal yang sama-sama tak terdefinisi tidak bisa dibilang berbeda.",
+        "formula": "\\text{total: } f_x(x) + 1 \\neq f_x(x) \\qquad \\text{parsial: } f_x(x)\\uparrow \\;\\Longrightarrow\\; f_x(x) + 1\\uparrow",
+        "formulaCaption": "Bila nilai di diagonal tak terdefinisi, menambah satu tidak membuat perbedaan apa pun."
+      },
+      {
+        "id": "sec-two-tasks",
+        "badge": "Rencana · Dua Pekerjaan",
+        "title": "Boleh Macet, dan Satu Gerak Baru",
+        "analogy": "Esok paginya Julak Anang menggambar dua kotak di dinding papan gubuk koperasi dengan arang. Di kotak pertama ia menulis: boleh macet, asal hitungan tak kacau. Di kotak kedua: cari sampai ketemu. “Robotmu sudah bisa tiga gerak dasar dan dua cara merakit,” katanya kepada Ijul. “Yang pertama itu urusan aturan. Yang kedua urusan otot baru.”",
+        "explanation": "Pertanyaannya sekarang: apa yang perlu kita tambahkan pada fungsi rekursif primitif untuk mendapatkan semua fungsi rekursif parsial? Naskah menyebut dua pekerjaan.\nPertama, ubah definisi fungsi rekursif primitif supaya fungsi parsial juga diizinkan. Ini mudah. Seperti sebelumnya, kita mulai dari fungsi nol, penerus, dan proyeksi, lalu menutupnya terhadap komposisi dan rekursi primitif. Bedanya hanya satu: definisi komposisi dan rekursi primitif harus diubah supaya memperhitungkan kemungkinan bahwa sebagian term di dalamnya tak terdefinisi.\nKedua, tambahkan sesuatu ke definisi itu, supaya muncul fungsi parsial yang baru. Fungsi nol, penerus, dan proyeksi semuanya total, dan komposisi serta rekursi primitif dari fungsi total menghasilkan fungsi total. Jadi pekerjaan pertama saja tidak menghasilkan satu pun fungsi yang benar-benar parsial. Bahan baru itu adalah operator pencarian tak terbatas.",
+        "formula": "\\underbrace{\\mathrm{zero},\\; \\mathrm{succ},\\; P^n_i}_{\\text{bahan pangkal}} \\;+\\; \\underbrace{\\text{komposisi},\\; \\text{rekursi primitif}}_{\\text{dengan } \\simeq} \\;+\\; \\underbrace{\\mu}_{\\text{baru}}",
+        "formulaCaption": "Bahan pangkal tetap; cara merakit lama diubah supaya tahan nilai yang hilang; satu cara merakit baru ditambahkan."
+      },
+      {
+        "id": "sec-arrows",
+        "badge": "Notasi · Panah Turun dan Naik",
+        "title": "Kapur di Papan Lubang",
+        "analogy": "Setiap lubang dulang di jalur koperasi punya papan kecil tertancap di gundukan pasirnya. Julak Anang berjalan dari lubang ke lubang membawa sebatang kapur. Di papan lubang yang airnya sudah surut dan sudah selesai dicuci, ia menggambar panah ke bawah: dasar sudah tercapai. Di papan lubang yang dompengnya menyedot sejak kemarin dan airnya tetap setinggi dada, ia menggambar panah ke atas.",
+        "explanation": "Naskah memperkenalkan dua notasi untuk fungsi parsial. Bila $f$ fungsi parsial, kita menulis $f(x)\\downarrow$ untuk menyatakan bahwa $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$. Kita menulis $f(x)\\uparrow$ untuk menyatakan kebalikannya, yaitu $f$ tidak terdefinisi di $x$.\nPerhatikan bahwa $f(x)\\downarrow$ hanya berkata bahwa nilai itu ada, tidak berkata berapa nilainya. Pernyataan $f(x) = 0$ sudah mencakup $f(x)\\downarrow$ sekaligus memberi nilainya.\nDalam contoh berjalan, $f(x, z)$ adalah hasil pemeriksaan Si Linggang di lubang $x$ pada jalur $z$. Bila robot itu menyelesaikan lubangnya dan mengangkat linggangan, $f(x, z)\\downarrow$, dan nilainya banyaknya ketukan yang ia berikan pada linggangan: berapa linggang pasir dicuci tanpa hasil, atau nol ketukan bila galuh muncul. Bila robot itu menunggu di lubang yang airnya tak pernah surut, ia tak pernah mengangkat linggangan, dan $f(x, z)\\uparrow$.",
+        "formula": "f(x)\\downarrow \\;\\;\\text{artinya}\\;\\; x \\in \\mathrm{dom}(f), \\qquad f(x)\\uparrow \\;\\;\\text{artinya}\\;\\; x \\notin \\mathrm{dom}(f)",
+        "formulaCaption": "Panah turun: nilainya ada. Panah naik: nilainya tak ada.",
+        "image": "/images/fungsi-rekursif-parsial/section-lubang.webp",
+        "imageCaption": "Jalur lubang dulang dari tepi sungai: di setiap gundukan tertancap papan kecil bertanda kapur, dan robot bambu-kuningan mengangkat linggangannya di lubang yang sudah selesai."
+      },
+      {
+        "id": "sec-simeq",
+        "badge": "Notasi · Sama Secara Parsial",
+        "title": "Dua Robot yang Sepakat",
+        "analogy": "Koperasi masih menyimpan robot tua bernama Si Dulang, buatan angkatan pertama Bengkel Rekursif, lebih lambat dan lebih berisik. Ijul ingin tahu apakah program baru Si Linggang sama dengan program lama Si Dulang. Julak Anang menjajarkan keduanya di jalur yang sama. “Mereka sepakat tentang sebuah lubang,” katanya, “kalau dua-duanya pulang dengan ketukan yang sama, atau dua-duanya macet di sana. Kalau satu pulang dan satu macet, itu tidak sepakat.”",
+        "explanation": "Notasi ketiga dari naskah: kita menulis $f(x) \\simeq g(x)$ untuk menyatakan bahwa $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Notasi ini dipakai juga untuk term yang lebih rumit.\nMengapa tidak cukup memakai $=$? Karena $f(x) = g(x)$ biasanya mengandaikan bahwa kedua sisi menunjuk sebuah bilangan. Bila $f(x)$ tak terdefinisi, tak ada bilangan yang ditunjuk, dan kita tidak ingin bingung apakah $f(x) = g(x)$ benar atau salah. Dengan $\\simeq$, jawabannya jelas: bila keduanya tak terdefinisi, $f(x) \\simeq g(x)$ benar; bila hanya satu yang tak terdefinisi, $f(x) \\simeq g(x)$ salah; bila keduanya terdefinisi, $f(x) \\simeq g(x)$ sama dengan $f(x) = g(x)$.\nJadi $f(x) \\simeq g(x)$ untuk setiap $x$ berarti $f$ dan $g$ adalah fungsi parsial yang sama: domainnya sama, dan nilainya sama di domain itu. Sebutan yang lazim untuk hubungan ini, sebagai pengayaan, adalah kesamaan Kleene.",
+        "formula": "f(x) \\simeq g(x) \\iff \\bigl(f(x)\\uparrow \\land g(x)\\uparrow\\bigr) \\lor \\bigl(f(x)\\downarrow \\land g(x)\\downarrow \\land f(x) = g(x)\\bigr)",
+        "formulaCaption": "Sama secara parsial: sama-sama tak bernilai, atau sama-sama bernilai dengan nilai yang sama."
+      },
+      {
+        "id": "sec-composition",
+        "badge": "Konvensi · Komposisi Parsial",
+        "title": "Penaksir di Pasar Martapura",
+        "analogy": "Batu-batu yang ditemukan koperasi dijual ke Pasar Martapura. Haji Saberan, penaksir langganan Nini Ijah, menaksir harga dari dua bacaan: berat batu di timbangan kecilnya dan warna batu di bawah senter khusus. Suatu kali sebuah batu begitu keruh sehingga alat pembaca warnanya terus berputar mengulang tanpa pernah memberi hasil. “Beratnya sudah ada, Nini,” kata Haji Saberan, “tapi selama warnanya belum terbaca, saya tak bisa menyebut harga.”",
+        "explanation": "Sekarang pekerjaan pertama: menyesuaikan komposisi. Naskah menetapkan sebuah konvensi. Bila $h$ dan $g_0, \\dots, g_k$ semuanya fungsi parsial, maka term $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi jika dan hanya jika dua syarat terpenuhi: setiap $g_i$ terdefinisi di $\\vec x$, dan $h$ terdefinisi di $g_0(\\vec x), \\dots, g_k(\\vec x)$.\nArtinya, bila satu saja bahan dalam term itu tak terdefinisi, seluruh term tak terdefinisi, walaupun bahan-bahan lain sudah punya nilai. Dan bila semua bahan punya nilai, term itu masih bisa tak terdefinisi, kalau $h$ sendiri tak terdefinisi di pasangan nilai itu.\nDalam contoh pasar: harga batu $x$ adalah $h(\\mathrm{berat}(x), \\mathrm{warna}(x))$. Bila $\\mathrm{warna}(x)\\uparrow$, harganya tak terdefinisi, walaupun $\\mathrm{berat}(x)\\downarrow$. Dan bila keduanya terbaca tetapi Haji Saberan tak punya taksiran untuk pasangan berat dan warna itu, harganya juga tak terdefinisi.\nKonvensi ini sesuai dengan intuisi komputasi: untuk menghitung $h(g_0(\\vec x), \\dots)$ kita harus menghitung dulu semua $g_i(\\vec x)$, dan bila salah satunya tak berhenti, kita tak pernah sampai ke $h$.",
+        "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x))\\downarrow \\iff g_0(\\vec x)\\downarrow \\land \\dots \\land g_k(\\vec x)\\downarrow \\land h \\text{ terdefinisi di } \\bigl(g_0(\\vec x), \\dots, g_k(\\vec x)\\bigr)",
+        "formulaCaption": "Term majemuk terdefinisi hanya bila setiap bagiannya terdefinisi dan fungsi luarnya terdefinisi di hasil-hasil itu."
+      },
+      {
+        "id": "sec-replace",
+        "badge": "Konvensi · Ganti = dengan ≃",
+        "title": "Jumlah yang Ikut Macet",
+        "analogy": "Setiap sore Julak Anang menjumlah banyaknya linggang yang dicuci Si Linggang di satu jalur: sampai lubang 0, sampai lubang 1, sampai lubang 2, dan seterusnya. Di jalur kedua, lubang 0 memberi empat ketukan, lalu lubang 1 menembus mata air. Julak menulis empat untuk jumlah sampai lubang 0. Untuk jumlah sampai lubang 1 ia hanya bisa menggambar panah naik. “Dan semua jumlah sesudahnya juga,” katanya, “karena tiap jumlah menunggu jumlah sebelumnya.”",
+        "explanation": "Dengan konvensi tadi, naskah berkata, definisi komposisi dan rekursi primitif untuk fungsi parsial sama persis seperti sebelumnya, kecuali tanda $=$ diganti dengan $\\simeq$.\nKomposisi: $f(\\vec x) \\simeq h(g_0(\\vec x), \\dots, g_k(\\vec x))$. Ruas kanan terdefinisi menurut konvensi, dan $\\simeq$ berkata bahwa $f(\\vec x)$ terdefinisi tepat ketika ruas kanan terdefinisi, dengan nilai yang sama.\nRekursi primitif: $f(\\vec z, 0) \\simeq g(\\vec z)$ dan $f(\\vec z, y + 1) \\simeq h(\\vec z, y, f(\\vec z, y))$. Perhatikan akibatnya. Bila $f(\\vec z, y)$ tak terdefinisi, term $h(\\vec z, y, f(\\vec z, y))$ memuat bahan yang tak terdefinisi, jadi $f(\\vec z, y + 1)$ juga tak terdefinisi, dan begitu seterusnya untuk semua langkah sesudahnya. Rekursi primitif yang macet di satu langkah macet di semua langkah sesudahnya.\nDalam contoh: $T(z, 0) \\simeq 0$ dan $T(z, y + 1) \\simeq T(z, y) + f(y, z)$, dengan $f(y, z)$ hasil pemeriksaan lubang $y$. Di jalur $2$, $T(2, 1) = 4$, tetapi $f(1, 2)\\uparrow$, sehingga $T(2, 2)\\uparrow$, $T(2, 3)\\uparrow$, dan seterusnya.",
+        "formula": "\\begin{aligned} f(\\vec z, 0) &\\simeq g(\\vec z) \\\\ f(\\vec z, y + 1) &\\simeq h(\\vec z, y, f(\\vec z, y)) \\end{aligned} \\qquad f(\\vec z, y)\\uparrow \\;\\Longrightarrow\\; f(\\vec z, y + 1)\\uparrow",
+        "formulaCaption": "Rekursi primitif untuk fungsi parsial: sekali tak terdefinisi, langkah-langkah berikutnya ikut tak terdefinisi."
+      },
+      {
+        "id": "sec-mu",
+        "badge": "Definisi · Pencarian Tak Terbatas",
+        "title": "Cari Sampai Ketemu",
+        "analogy": "Hari pertama uji coba di jalur satu. Si Linggang turun ke lubang 0, mencuci pasir dari dasarnya, lalu mengangkat linggangan dan mengetuknya tiga kali: tiga linggang, tak ada apa-apa. Lubang 1: lima ketukan. Lubang 2: robot itu mengangkat linggangan, lalu diam. Tak ada ketukan sama sekali. Para pendulang di lubang sebelah berhenti memutar linggangan mereka. Nol ketukan, menurut kesepakatan koperasi, berarti galuh.",
+        "explanation": "Inilah pekerjaan kedua: bahan baru. Naskah menambahkan operator pencarian tak terbatas. Bila $f(x, \\vec z)$ fungsi parsial apa pun pada bilangan asli, definisikan $\\mu x\\, f(x, \\vec z)$ sebagai berikut: $x$ terkecil sehingga $f(0, \\vec z), f(1, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi, dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada. Bila tidak ada, $\\mu x\\, f(x, \\vec z)$ tak terdefinisi. Definisi ini menentukan $\\mu x\\, f(x, \\vec z)$ secara tunggal.\nPerhatikan bahwa $\\mu x$ mengikat variabel $x$: hasil $\\mu x\\, f(x, \\vec z)$ adalah fungsi dari $\\vec z$ saja. Variabel $x$ adalah variabel pencarian, sedangkan $\\vec z$ adalah parameter yang ikut dibawa.\nDalam contoh berjalan: di jalur $1$, $f(0, 1) = 3$, $f(1, 1) = 5$, dan $f(2, 1) = 0$. Ketiga nilai itu terdefinisi, dan $2$ adalah $x$ pertama dengan nilai $0$. Jadi $\\mu x\\, f(x, 1) = 2$: galuh pertama di jalur satu ada di lubang $2$.\nBedanya dengan minimisasi terbatas: di sana pencarian berhenti di patok $y$ yang diberikan dari luar, dan jawabannya selalu ada. Di sini tidak ada patok sama sekali.",
+        "formula": "\\mu x\\, f(x, \\vec z) \\simeq \\begin{cases} \\text{$x$ terkecil dengan } f(0, \\vec z)\\downarrow, \\dots, f(x, \\vec z)\\downarrow \\text{ dan } f(x, \\vec z) = 0 & \\text{bila ada} \\\\ \\uparrow & \\text{bila tidak ada} \\end{cases}",
+        "formulaCaption": "Definisi operator μ: yang pertama bernilai nol, asalkan semua yang sebelumnya sudah memberi nilai."
+      },
+      {
+        "id": "sec-all-defined",
+        "badge": "Jebakan · Lubang yang Tak Surut",
+        "title": "Kilau di Lubang Sebelah",
+        "analogy": "Hari kedua, jalur dua. Lubang 0 memberi empat ketukan. Di lubang 1 dompeng menderu dan selang menyedot air cokelat, tetapi air tak turun sejengkal pun: lubang itu rupanya menembus mata air. Si Linggang menunggu dengan sabar di bibir lubang. Tengah hari Ifah berlari dari lubang 2 sambil berteriak, “Kak! Ada yang berkilau di dasar lubang dua!” Si Linggang tidak bergerak. Lubang 1 belum selesai.",
+        "explanation": "Syarat “semua nilai $f(0, \\vec z), \\dots, f(x, \\vec z)$ terdefinisi” dalam definisi $\\mu$ adalah bagian yang paling mudah terlewat. Perhatikan apa akibatnya.\nMisalkan $f(0, 2) = 4$, $f(1, 2)\\uparrow$, dan $f(2, 2) = 0$. Apakah $\\mu x\\, f(x, 2) = 2$? Tidak. Agar $2$ menjadi jawaban, semua nilai $f(0, 2), f(1, 2), f(2, 2)$ harus terdefinisi, padahal $f(1, 2)$ tidak. Dan tak ada $x$ lain yang memenuhi: $x = 0$ dan $x = 1$ tidak bernilai nol, dan setiap $x \\ge 1$ melewati $f(1, 2)$ yang tak terdefinisi. Jadi $\\mu x\\, f(x, 2)\\uparrow$.\nMengapa definisinya dibuat begitu, padahal tampaknya rugi? Karena $\\mu$ harus bisa dihitung oleh pencari yang memeriksa satu per satu. Pencari itu tidak tahu bahwa $f(1, 2)$ tak akan pernah selesai; dari dalam, perhitungan yang belum selesai dan perhitungan yang tak akan pernah selesai tampak sama. Bila ia diizinkan melompat ke $x = 2$, ia harus tahu lebih dulu bahwa $f(1, 2)$ macet, dan pengetahuan seperti itu umumnya tidak bisa dihitung.\nSi Linggang melihat apa yang dilihat Ifah hanya kalau lubang 1 selesai. Lubang 1 tidak pernah selesai.",
+        "formula": "f(0, 2) = 4,\\quad f(1, 2)\\uparrow,\\quad f(2, 2) = 0 \\quad\\Longrightarrow\\quad \\mu x\\, f(x, 2)\\uparrow",
+        "formulaCaption": "Nilai nol di lubang 2 tidak menolong: pencarian sudah macet di lubang 1.",
+        "image": "/images/fungsi-rekursif-parsial/section-tergenang.webp",
+        "imageCaption": "Lubang dulang yang menembus mata air: selang dompeng menyedot tanpa henti, airnya tetap setinggi dada, robot bambu menunggu di bibirnya, sementara di lubang sebelah ada kilau kecil yang tak terjangkau."
+      },
+      {
+        "id": "sec-operational",
+        "badge": "Intuisi · Tak Berhenti",
+        "title": "Robot yang Tak Tahu Kapan Menyerah",
+        "analogy": "Sore itu Ifah masih kesal. “Kenapa Si Linggang tidak lompat saja ke lubang dua?” Ijul berjongkok di sampingnya. “Kalau kau yang menunggu di lubang satu, bagaimana kau tahu airnya tak akan surut? Mungkin semenit lagi surut. Mungkin besok. Mungkin tak pernah. Dari bibir lubang, tiga-tiganya kelihatan sama: air cokelat dan dompeng yang menderu.”",
+        "explanation": "Naskah menambahkan catatan penjelasan. Definisi $\\mu$ tidak menyebut algoritma atau model komputasi tertentu. Tetapi, seperti komposisi dan rekursi primitif, ada intuisi komputasi di balik pencarian tak terbatas.\nBila kita bicara tentang keterhitungan sebuah fungsi parsial, masukan tempat fungsi itu tak terdefinisi berpadanan dengan masukan yang perhitungannya tidak berhenti. Prosedur untuk menghitung $\\mu x\\, f(x, \\vec z)$ adalah ini: hitung $f(0, \\vec z)$, lalu $f(1, \\vec z)$, lalu $f(2, \\vec z)$, dan seterusnya, sampai muncul nilai $0$. Tetapi bila salah satu perhitungan di tengah tidak berhenti, perhitungan $\\mu x\\, f(x, \\vec z)$ juga tidak berhenti.\nJadi ada dua cara $\\mu x\\, f(x, \\vec z)$ bisa tak terdefinisi. Pertama, pencarian macet di sebuah $x$ dengan $f(x, \\vec z)\\uparrow$ sebelum menemukan nilai $0$. Kedua, semua $f(x, \\vec z)$ terdefinisi tetapi tak satu pun bernilai $0$, sehingga pencarian berjalan selamanya. Dari luar, keduanya tampak sama: pencariannya tak pernah pulang.",
+        "formula": "f(0, \\vec z)? \\;\\to\\; f(1, \\vec z)? \\;\\to\\; f(2, \\vec z)? \\;\\to\\; \\cdots \\quad \\begin{cases} \\text{berhenti di nilai } 0 \\text{ pertama} \\\\ \\text{macet di sebuah } f(x, \\vec z)\\uparrow \\\\ \\text{berjalan selamanya bila tak ada } 0 \\end{cases}",
+        "formulaCaption": "Tiga nasib pencarian tak terbatas. Hanya yang pertama memberi nilai."
+      },
+      {
+        "id": "sec-endless",
+        "badge": "Kasus · Jalur Tanpa Galuh",
+        "title": "Jalur Bekas yang Tak Berujung",
+        "analogy": "Hari ketiga Julak Anang iseng memasang Si Linggang di jalur tiga, jalur bekas yang sudah habis didulang orang dua puluh tahun lalu. Lubang demi lubang selesai dengan cepat: dua ketukan, satu ketukan, tiga ketukan. Tak ada yang nol. Robot itu terus menggali lubang baru, menjauh dari sungai, melewati ilalang, sampai lampunya hanya titik kecil di ujung padang. Malamnya Ijul bermimpi lubang-lubang itu terus berderet sampai ke laut bintang.",
+        "explanation": "Kasus kedua dari $\\mu$ yang tak terdefinisi: semua $f(x, \\vec z)$ terdefinisi, tetapi tak satu pun bernilai $0$. Di jalur tiga, setiap lubang selesai, tetapi tak satu pun menyimpan galuh. Menurut definisi, tak ada $x$ dengan $f(x, 3) = 0$, jadi $\\mu x\\, f(x, 3)\\uparrow$.\nPerbedaannya dengan minimisasi terbatas sangat terasa di sini. Dengan patok $y$, pencarian berhenti setelah paling banyak $y$ pemeriksaan dan menjawab $y$ bila tak ada temuan. Tanpa patok, tak ada titik tempat kita boleh berkata “sudah cukup, tak ada”. Setiap lubang yang gagal hanya berarti “belum”, tidak pernah “tidak ada”.\nItu juga sebabnya pencarian tak terbatas bisa menghasilkan fungsi yang benar-benar parsial dari bahan-bahan yang semuanya total. Fungsi $f(x, \\vec z)$ boleh total, tetapi $\\mu x\\, f(x, \\vec z)$ tetap bisa tak terdefinisi di sebagian $\\vec z$.",
+        "formula": "\\forall x\\; (f(x, 3)\\downarrow \\land f(x, 3) \\neq 0) \\;\\Longrightarrow\\; \\mu x\\, f(x, 3)\\uparrow",
+        "formulaCaption": "Semua pemeriksaan selesai, tetapi tak ada yang nol: pencarian berjalan selamanya.",
+        "image": "/images/fungsi-rekursif-parsial/section-tanpa-dasar.webp",
+        "imageCaption": "Dalam mimpi Ijul, deretan lubang dulang menjauh dari tepi sungai, melintasi padang ilalang, dan terus berlanjut sampai ke laut bintang, dengan sebuah lampu robot kecil di ujungnya."
+      },
+      {
+        "id": "sec-relation",
+        "badge": "Gagasan · μ untuk Relasi",
+        "title": "Pamali dan Angka Nol",
+        "analogy": "Ifah pernah bertanya mengapa Si Linggang mengetuk nol kali untuk galuh, bukan menyalakan lampu dan berseru. Nini Ijah yang menjawab. “Di lubang, kita tak menyebut namanya,” katanya. “Itu pamali. Kalau ketemu, diam saja, dan angkat linggangan pelan-pelan.” Ijul menambahkan, “Jadi lampu di dada Si Linggang tetap menyala kalau ada galuh, Fah. Tapi yang dia laporkan angka: lampu menyala jadi nol, lampu padam jadi satu.”",
+        "explanation": "Sering kali yang ingin kita cari bukan nol dari sebuah fungsi, melainkan bilangan pertama yang memenuhi sebuah relasi. Naskah mendefinisikan: bila $R(x, \\vec z)$ relasi apa pun, $\\mu x\\, R(x, \\vec z)$ adalah $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$.\nIngat bahwa $\\chi_R(x, \\vec z)$ bernilai $1$ bila $R(x, \\vec z)$ berlaku dan $0$ bila tidak. Maka $1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)$ bernilai $0$ tepat ketika $R(x, \\vec z)$ berlaku. Dengan kata lain, $\\mu x\\, R(x, \\vec z)$ memberi nilai $x$ terkecil sehingga $R(x, \\vec z)$ berlaku, dan tak terdefinisi bila tak ada.\nBila $f(x, \\vec z)$ fungsi total, $\\mu x\\, f(x, \\vec z)$ sama dengan $\\mu x\\, (f(x, \\vec z) = 0)$, pencarian untuk relasi “$f(x, \\vec z) = 0$”. Tetapi naskah menekankan bahwa definisi aslinya lebih umum, sebab mengizinkan $f(x, \\vec z)$ yang tidak di mana-mana terdefinisi. Fungsi karakteristik sebuah relasi, sebaliknya, selalu total: setiap pertanyaan “apakah $R(x, \\vec z)$?” punya jawaban $0$ atau $1$.",
+        "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)\\bigr), \\qquad f \\text{ total} \\;\\Longrightarrow\\; \\mu x\\, f(x, \\vec z) \\simeq \\mu x\\, \\bigl(f(x, \\vec z) = 0\\bigr)",
+        "formulaCaption": "Mencari yang pertama memenuhi relasi sama dengan mencari nol pertama dari 1 dikurangi fungsi karakteristiknya."
+      },
+      {
+        "id": "sec-defn-partial",
+        "badge": "Definisi · Fungsi Rekursif Parsial",
+        "title": "Daftar Gerak yang Baru",
+        "analogy": "Malam itu, di bawah lampu minyak serambi, Ijul menulis ulang halaman pertama buku catatannya. Tiga gerak pangkal: mengosongkan, menambah satu, memilih. Dua cara merakit: menyambung dan mengulang. Satu gerak baru: cari sampai ketemu. Di bawahnya ia menulis pelan-pelan: hanya ini, tidak lebih.",
+        "explanation": "Sekarang kedua pekerjaan selesai, dan naskah memberi definisinya.\nHimpunan fungsi rekursif parsial adalah himpunan terkecil fungsi parsial dari bilangan asli ke bilangan asli, dengan berbagai aritas, yang memuat fungsi nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.\nKata “terkecil” punya arti yang sama seperti pada definisi fungsi rekursif primitif: sebuah fungsi rekursif parsial bila dan hanya bila ia bisa diperoleh dari fungsi-fungsi pangkal dengan menerapkan ketiga operasi itu berhingga kali. Tak ada fungsi lain yang ikut masuk.\nPerhatikan bahwa setiap fungsi rekursif primitif juga rekursif parsial: ia dibangun dari bahan yang sama dengan operasi yang sama, tanpa pernah memakai $\\mu$. Kelas yang baru jauh lebih luas. Topik-topik berikutnya menunjukkan, lewat teorema bentuk normal Kleene, bahwa setiap fungsi rekursif parsial bisa ditulis dengan satu pencarian tak terbatas saja.",
+        "formula": "\\text{rekursif parsial} = \\text{terkecil} \\supseteq \\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\}, \\text{ tertutup terhadap komposisi, rekursi primitif, } \\mu",
+        "formulaCaption": "Fungsi rekursif parsial: bahan pangkal yang sama, cara merakit yang sama, ditambah pencarian tak terbatas."
+      },
+      {
+        "id": "sec-defn-recursive",
+        "badge": "Definisi · Fungsi Rekursif",
+        "title": "Pita Kuning untuk yang Selalu Pulang",
+        "analogy": "Julak Anang membeli segulung pita kuning di toko di Banjarbaru. Setiap program Si Linggang yang terbukti selalu pulang dari jalur mana pun ia ikat dengan pita kuning di bukunya. “Ini yang boleh dipakai koperasi setiap hari,” katanya. “Yang tanpa pita boleh dicoba, tapi jangan ditinggal tidur. Bisa-bisa besok pagi robotnya masih di lubang.”",
+        "explanation": "Sebagian fungsi rekursif parsial kebetulan total, yaitu terdefinisi untuk setiap masukan. Naskah memberi mereka nama tersendiri.\nHimpunan fungsi rekursif adalah himpunan fungsi rekursif parsial yang total. Sebuah fungsi rekursif kadang disebut “rekursif total” untuk menekankan bahwa ia terdefinisi di mana-mana.\nPerhatikan cara definisi ini disusun. Sebuah fungsi rekursif boleh dibangun dengan bantuan fungsi parsial di tengah jalan; yang dituntut hanya bahwa hasil akhirnya total. Contohnya $\\mu x\\, (x \\cdot x > z)$: pencarian ini selalu berhasil, sebab $(z + 1) \\cdot (z + 1) > z$, jadi fungsinya total dan karena itu rekursif.\nJadi ada tiga kelas yang bersarang: setiap fungsi rekursif primitif adalah fungsi rekursif, karena total; dan setiap fungsi rekursif adalah fungsi rekursif parsial. Dari topik sebelumnya kita tahu ada fungsi terhitung total yang tidak rekursif primitif; sebagai pengayaan, fungsi-fungsi seperti itu, misalnya fungsi Ackermann–Péter, ternyata rekursif.",
+        "formula": "\\text{rekursif primitif} \\;\\subseteq\\; \\text{rekursif} = \\{f \\text{ rekursif parsial} : f \\text{ total}\\} \\;\\subseteq\\; \\text{rekursif parsial}",
+        "formulaCaption": "Fungsi rekursif adalah fungsi rekursif parsial yang terdefinisi di mana-mana."
+      },
+      {
+        "id": "sec-examples",
+        "badge": "Contoh · Pengayaan",
+        "title": "Sembilan Petak dan Sepuluh Petak",
+        "analogy": "Ifah ingin menguji Si Linggang dengan soal buatannya sendiri. “Cari sisi persegi yang luasnya sembilan petak,” perintahnya. Robot itu mencoba sisi nol, satu, dua, tiga, dan pulang dengan tiga. “Sekarang sepuluh petak!” Robot itu mencoba nol, satu, dua, tiga, empat, lima, terus. Ifah menunggu sampai bosan. Ijul tertawa. “Tak ada bilangan yang kalau dikali dirinya jadi sepuluh, Fah. Kau baru saja membuat fungsi yang tak terdefinisi di sepuluh.”",
+        "explanation": "Contoh-contoh pengayaan di luar naskah, untuk melihat fungsi rekursif parsial yang tidak total.\nAkar sempurna: $s(z) \\simeq \\mu x\\, (x \\cdot x = z)$. Relasi $x \\cdot x = z$ rekursif primitif. Bila $z$ kuadrat sempurna, misalnya $z = 9$, pencarian menemukan $x = 3$. Bila tidak, misalnya $z = 10$, setiap pemeriksaan selesai tetapi tak satu pun berhasil, jadi $s(10)\\uparrow$.\nPengurangan parsial: $d(z, y) \\simeq \\mu x\\, (x + y = z)$. Untuk $z \\ge y$, hasilnya $z - y$; misalnya $d(7, 3) = 4$. Untuk $z < y$, tak ada bilangan asli $x$ dengan $x + y = z$, jadi $d(3, 7)\\uparrow$. Bandingkan dengan pengurangan terpotong $z \\mathbin{\\dot{-}} y$, yang total dan memberi $0$ bila $z < y$.\nFungsi yang tak terdefinisi di mana-mana: $e(z) \\simeq \\mu x\\, \\mathrm{succ}(x)$. Karena $\\mathrm{succ}(x) = x + 1$ tak pernah $0$, pencariannya selalu berjalan selamanya. Fungsi kosong ini rekursif parsial, dan domainnya himpunan kosong.\nKetiga contoh ini menunjukkan bahwa pencarian tak terbatas sungguh menambah sesuatu yang baru: dari bahan yang semuanya total, kita mendapat fungsi yang tak total.",
+        "formula": "s(z) \\simeq \\mu x\\, (x \\cdot x = z), \\qquad d(z, y) \\simeq \\mu x\\, (x + y = z), \\qquad e(z) \\simeq \\mu x\\, \\mathrm{succ}(x)",
+        "formulaCaption": "Pengayaan: tiga fungsi rekursif parsial yang tidak total, dirakit dari bahan yang semuanya total."
+      },
+      {
+        "id": "sec-diagonal-again",
+        "badge": "Pratinjau · Diagonal Lagi",
+        "title": "Program Bandel yang Tak Pulang",
+        "analogy": "Kini buku Julak Anang punya dua bagian: program berpita kuning dan program tanpa pita, yang mungkin macet. Ifah kembali dengan program bandelnya: jalankan program nomor n pada n, tambah satu. “Program ini juga ada di bukumu, Julak, di bagian tanpa pita. Nomornya berapa?” Mereka mencarinya, dan menjalankan program bandel itu pada nomornya sendiri. Si Linggang berangkat ke jalur, dan tidak pulang. Ifah menghela napas. “Tidak bohong. Cuma tidak selesai.”",
+        "explanation": "Naskah berjanji kembali ke argumen diagonal di bagian lain bab ini. Sebagai pratinjau pengayaan, inilah mengapa argumen itu tidak lagi menghasilkan kontradiksi.\nMisalkan $\\varphi_0, \\varphi_1, \\varphi_2, \\dots$ adalah deretan semua fungsi terhitung parsial satu tempat, dan $g(x, y) \\simeq \\varphi_x(y)$ terhitung parsial. Definisikan $h(x) \\simeq \\varphi_x(x) + 1$. Fungsi $h$ juga terhitung parsial, jadi $h$ ada di deretan: $h = \\varphi_e$ untuk suatu $e$.\nSekarang lihat titik $e$: $h(e) \\simeq \\varphi_e(e) + 1 \\simeq h(e) + 1$. Bila $h(e)$ terdefinisi, misalnya bernilai $n$, kita mendapat $n = n + 1$, mustahil. Jadi $h(e)$ tak terdefinisi. Dan bila $h(e)\\uparrow$, persamaan $h(e) \\simeq h(e) + 1$ benar, sebab kedua sisi tak terdefinisi. Tidak ada kontradiksi; yang ada hanyalah kesimpulan bahwa $h$ tak terdefinisi di nomornya sendiri.\nPada kasus total, langkah “bila $h(e)$ terdefinisi” tidak bisa dihindari, karena semua anggota daftar total. Pada kasus parsial, pintu darurat itu terbuka. Itulah mengapa daftar fungsi parsial bisa lengkap.",
+        "formula": "h(x) \\simeq \\varphi_x(x) + 1, \\quad h = \\varphi_e \\;\\Longrightarrow\\; h(e) \\simeq h(e) + 1 \\;\\Longrightarrow\\; h(e)\\uparrow",
+        "formulaCaption": "Pratinjau: pada daftar fungsi parsial, diagonal hanya menghasilkan sebuah titik tak terdefinisi, bukan kontradiksi."
+      },
+      {
+        "id": "sec-bounded",
+        "badge": "Banding · Dengan dan Tanpa Patok",
+        "title": "Patok di Jalur Koperasi",
+        "analogy": "Untuk pekerjaan harian koperasi, Julak Anang tetap memasang patok: Si Linggang hanya boleh memeriksa dua puluh lubang pertama di setiap jalur, lalu pulang dan melapor. “Patok itu untuk kerja sehari-hari,” katanya. “Tanpa patok itu untuk orang yang mau tahu sampai ke ujung, dan siap tak pernah pulang.”",
+        "explanation": "Pelengkap: hubungan pencarian tak terbatas dengan minimisasi terbatas dari topik sebelumnya.\nMinimisasi terbatas $(\\min z < y)\\, R(\\vec x, z)$ memeriksa paling banyak $y$ calon, dan menjawab $y$ bila tak ada yang berhasil. Ia selalu terdefinisi, dan bila $R$ rekursif primitif, hasilnya rekursif primitif.\nPencarian tak terbatas $\\mu z\\, R(\\vec x, z)$ tidak punya patok. Bila ada calon yang berhasil, hasilnya sama dengan calon terkecil, sama seperti minimisasi terbatas dengan patok yang cukup jauh. Bila tidak ada, hasilnya tak terdefinisi.\nAda satu hubungan yang mudah dicek sebagai pengayaan: bila $R$ total, minimisasi terbatas bisa ditulis dengan $\\mu$ dan tetap total, yaitu $(\\min z < y)\\, R(\\vec x, z) \\simeq \\mu z\\, (z = y \\lor (z < y \\land R(\\vec x, z)))$. Calon $z = y$ selalu berhasil, jadi pencariannya pasti berhenti paling lambat di patok. Patok tidak lain adalah sebuah calon yang dijamin berhasil.",
+        "formula": "(\\min z < y)\\, R(\\vec x, z) \\simeq \\mu z\\, \\bigl(z = y \\lor (z < y \\land R(\\vec x, z))\\bigr)",
+        "formulaCaption": "Pengayaan: minimisasi terbatas adalah pencarian tak terbatas yang diberi satu calon pasti berhasil, yaitu patok itu sendiri."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal di Balik Karcis Timbangan",
+        "analogy": "Sambil menunggu dompeng didinginkan, Ijul menulis soal di balik karcis timbangan bekas untuk Ifah. Nini Ijah melirik dan bergumam bahwa anak sekecil itu lebih baik belajar memutar linggangan. Tetapi Ifah sudah menjawab soal ketiga sebelum kakaknya selesai menulis.",
+        "explanation": "Latihan pelengkap. Kerjakan dulu sebelum membaca jawabannya.\nSoal pertama: hitung $\\mu x\\, (x \\cdot x > 10)$. Soal kedua: hitung $\\mu x\\, (2x = 7)$. Soal ketiga: misalkan $f(0) = 1$, $f(1)\\uparrow$, $f(2) = 0$, dan $f(x) = 0$ untuk semua $x \\ge 2$. Berapa $\\mu x\\, f(x)$? Soal keempat: misalkan $g(0) = 2$, $g(1) = 0$, $g(2)\\uparrow$. Berapa $\\mu x\\, g(x)$? Soal kelima: apakah $\\mathrm{add}(f(1), 0) \\simeq f(1)$?\nJawaban. Soal pertama: $0, 1, 4, 9$ tidak lebih dari $10$, dan $16 > 10$, jadi hasilnya $4$. Soal kedua: $2x$ selalu genap, jadi tak ada calon yang berhasil, dan $\\mu x\\, (2x = 7)\\uparrow$. Soal ketiga: pencarian macet di $x = 1$, jadi $\\mu x\\, f(x)\\uparrow$, walaupun $f$ bernilai $0$ di mana-mana sesudah itu. Soal keempat: $g(0)$ dan $g(1)$ terdefinisi, dan $g(1) = 0$, jadi $\\mu x\\, g(x) = 1$; nilai $g(2)$ tidak pernah diperiksa, jadi tak terdefinisinya tidak mengganggu. Soal kelima: ya, keduanya tak terdefinisi, jadi sama secara parsial.",
+        "formula": "\\mu x\\, (x \\cdot x > 10) = 4, \\quad \\mu x\\, (2x = 7)\\uparrow, \\quad \\mu x\\, f(x)\\uparrow, \\quad \\mu x\\, g(x) = 1, \\quad \\mathrm{add}(f(1), 0) \\simeq f(1)",
+        "formulaCaption": "Jawaban latihan. Yang macet sesudah jawaban ditemukan tidak mengganggu; yang macet sebelumnya menggagalkan semuanya."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Linggangan Diangkat",
+        "title": "Lubang yang Dibiarkan Terbuka",
+        "analogy": "Menjelang magrib, dompeng-dompeng dimatikan satu per satu, dan pendulangan Cempaka tiba-tiba sunyi. Si Linggang berdiri di bibir lubang 1 jalur dua, yang airnya masih setinggi dada. Ijul mematikan robot itu dengan hati-hati. Nini Ijah menepuk lengannya. “Tak apa,” katanya. “Lubang yang tak menjawab bukan kegagalanmu. Itu sifat tanah. Yang penting kau tahu bedanya lubang yang belum dan lubang yang tak akan.” Ijul tersenyum. “Itulah yang tak bisa diketahui, Ni.”",
+        "explanation": "Mari kumpulkan yang sudah kita pelajari. Argumen diagonal menunjukkan bahwa gambaran eksplisit apa pun tentang fungsi terhitung total tidak lengkap. Jalan keluarnya fungsi parsial, yang bisa dideretkan secara lengkap.\nUntuk fungsi parsial kita menulis $f(x)\\downarrow$ bila $f$ terdefinisi di $x$, $f(x)\\uparrow$ bila tidak, dan $f(x) \\simeq g(x)$ bila keduanya sama-sama tak terdefinisi atau sama-sama terdefinisi dan sama. Term $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi dan $h$ terdefinisi di nilai-nilainya. Komposisi dan rekursi primitif untuk fungsi parsial sama seperti dulu, dengan $=$ diganti $\\simeq$.\nBahan barunya pencarian tak terbatas: $\\mu x\\, f(x, \\vec z)$ adalah $x$ terkecil dengan $f(0, \\vec z), \\dots, f(x, \\vec z)$ terdefinisi dan $f(x, \\vec z) = 0$, dan tak terdefinisi bila tak ada. Untuk relasi, $\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$. Fungsi rekursif parsial adalah himpunan terkecil yang memuat nol, penerus, dan proyeksi, dan tertutup terhadap komposisi, rekursi primitif, dan $\\mu$. Yang total di antaranya disebut fungsi rekursif.\nSekarang kamu bisa: menandai masukan yang membuat sebuah fungsi tak punya nilai dan menulisnya dengan $\\downarrow$ dan $\\uparrow$; memutuskan kapan dua term sama secara parsial; menentukan apakah sebuah komposisi atau rekursi parsial terdefinisi; menghitung $\\mu x\\, f(x, \\vec z)$ dan menjelaskan dua cara ia bisa tak terdefinisi; serta memisahkan fungsi rekursif yang selalu bernilai dari fungsi rekursif parsial yang kadang macet. Di topik berikutnya, teorema bentuk normal Kleene menunjukkan bahwa satu pencarian tak terbatas saja sudah cukup.",
+        "formula": "\\text{rekursif parsial} = \\bigl\\langle \\mathrm{zero}, \\mathrm{succ}, P^n_i \\;;\\; \\text{komposisi}, \\text{rekursi primitif}, \\mu \\bigr\\rangle, \\qquad \\text{rekursif} = \\text{rekursif parsial} \\cap \\text{total}",
+        "formulaCaption": "Hasil topik ini: satu gerak baru yang boleh tak pulang, dan nama khusus untuk fungsi yang selalu pulang."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Galuh di Lubang Dua",
+    "subtitle": "Sebuah cerpen tentang bekas operator tambang yang pulang ke pendulangan intan neneknya, robot pendulang bambu-kuningan yang tak bisa melompati lubang yang belum selesai, buku daftar yang tak pernah lengkap, dan lubang yang airnya tak pernah surut, di Cempaka, Banjarbaru",
+    "setting": "Pendulangan intan rakyat di Cempaka, Kota Banjarbaru, Kalimantan Selatan, pada musim kemarau yang belum terlalu kering: jalur-jalur lubang dulang yang berderet dari tepi sebuah sungai kecil ke arah padang ilalang, gundukan pasir dan kerikil di sekeliling setiap lubang, papan kecil bertanda kapur yang tertancap di gundukan, linggangan kayu berbentuk kerucut, mesin dompeng yang menderu dan selang-selang yang menyedot air cokelat, pendulang laki-laki dan perempuan yang berdiri setinggi pinggang di dalam lubang, pamali yang melarang menyebut nama intan di lubang sehingga semua orang menyebutnya galuh; gubuk koperasi beratap seng dengan dinding papan tempat Julak Anang menggambar dengan arang; rumah panggung Banjar keluarga Nini Ijah dengan serambi dan lampu minyak; Bengkel Rekursif koperasi, bengkel kecil masa depan tempat robot dirakit dari tiga gerak pangkal; Si Linggang, robot pendulang setinggi dada orang dewasa berangka bambu dengan sendi kuningan, lengan kiri yang memeluk linggangan kayu, selang yang bisa disambung ke dompeng, dan lampu kaca di dadanya; Si Dulang, robot tua angkatan pertama yang lebih lambat dan lebih berisik; lapak penaksir Haji Saberan di Pasar Martapura; dan, dalam mimpi, deretan lubang yang berlanjut sampai ke laut bintang",
+    "backgroundImage": "/images/fungsi-rekursif-parsial/cerpen-latar.webp",
+    "paragraphs": [
+      "Subuh di Cempaka selalu dimulai dengan suara dompeng. Satu mesin menyala di ujung jalur, lalu yang lain menyusul, sampai seluruh pendulangan bergetar seperti dada orang yang batuk. Zulkifli, yang sejak kecil dipanggil Ijul, berdiri di pintu gubuk koperasi dengan segelas kopi. Dua tahun ia bekerja di ruang kendali sebuah tambang batu bara di hilir, menatap layar-layar yang menunjukkan truk dan ban berjalan. Setahun lalu ia pulang. Sekarang ia mengurus Si Linggang, robot pendulang buatan Bengkel Rekursif koperasi, bengkel kecil di belakang gubuk tempat robot-robot dirakit dari tiga gerak pangkal dan dua cara merakit. Si Linggang setinggi dada orang dewasa. Rangkanya bambu tua yang dijemur bertahun-tahun, sendinya kuningan, dan di lengan kirinya ia memeluk sebuah linggangan kayu, persis seperti yang dipakai neneknya.",
+      "Nini Ijah sudah mendulang sejak umur sembilan tahun. Ia masih ingat tahun ketika sebuah galuh sebesar telur burung puyuh ditemukan di Cempaka, dan orang-orang dari kota datang berbondong-bondong untuk melihatnya. Di lubang, Nini Ijah tak pernah menyebut kata intan. Itu pamali. Orang Cempaka menyebutnya galuh, seperti memanggil seorang putri, dan bila galuh muncul di linggangan, pendulang yang baik diam saja, mengangkat linggangan pelan-pelan, dan baru bicara setelah keluar dari lubang. Karena itu Ijul memprogram Si Linggang dengan cara yang membuat neneknya tersenyum. Setelah selesai memeriksa sebuah lubang, robot itu mengangkat linggangannya dan mengetuk tepinya sebanyak linggang pasir yang sudah dicuci tanpa hasil. Bila galuh muncul, ia mengangkat linggangan dan tidak mengetuk sama sekali. Nol ketukan berarti galuh.",
+      "Julak Anang, paman Ijul, mekanik dompeng koperasi, menyimpan sebuah buku tulis bersampul plastik. Di sana ia mencatat setiap program Si Linggang yang pasti selesai, diberi nomor 0, 1, 2, dan seterusnya. Setiap program menerima satu bilangan dan selalu pulang membawa satu bilangan. Suatu sore Ifah, sepupu Ijul yang berumur sepuluh tahun, membolak-balik buku itu sambil makan wadai. Lalu ia berkata dengan mulut penuh, “Julak, aku bisa bikin program yang tak ada di sini.” Programnya sederhana: terima bilangan n, cari program nomor n di buku, jalankan pada n, lalu tambah satu. “Program ini beda dengan program nol di masukan nol,” katanya, “beda dengan program satu di masukan satu, beda dengan semuanya.”",
+      "Julak Anang menambahkan program Ifah di halaman baru. Ifah tertawa dan membuat program bandel lagi dari daftar yang sudah bertambah. Julak menambahkannya lagi. Ifah membuat yang baru lagi. Setelah empat kali, Julak menutup bukunya dan mengusap kepala keponakannya. “Bukan programmu yang salah, Fah. Bukunya yang tak akan pernah cukup.” Ijul mengangguk pelan. Ia ingat kuliah daring yang ia ikuti di mes tambang, tentang fungsi rekursif primitif dan argumen diagonal. Dosennya berkata bahwa argumen itu tidak memakai sifat khusus apa pun dari rekursi primitif. Asal sebuah kelas fungsi total bisa didaftar, dan nilai fungsi nomor x di masukan y bisa dihitung, diagonalnya selalu lolos dari daftar. Gambaran eksplisit apa pun tentang fungsi terhitung yang semuanya total tidak mungkin lengkap.",
+      "Malamnya, di serambi rumah panggung, Ijul menceritakan semua itu kepada neneknya. Nini Ijah mendengarkan sambil melinting tembakau. “Kalian mau semua lubang memberi jawaban,” katanya. “Pendulang tak pernah berharap begitu. Ada lubang yang airnya tak pernah surut, ada lubang yang longsor sebelum dasar. Kami tetap mendulang. Kami hanya tidak menunggu semua lubang menjawab.” Ijul terdiam lama. Esok paginya Julak Anang menggambar dua kotak di dinding papan gubuk koperasi dengan arang. Di kotak pertama ia menulis: boleh macet, asal hitungan tak kacau. Di kotak kedua: cari sampai ketemu. “Yang pertama urusan aturan,” katanya. “Yang kedua urusan otot baru.”",
+      "Hari pertama uji coba, jalur satu. Si Linggang turun ke lubang 0, mencuci pasir dari dasarnya, lalu naik, mengangkat linggangan, dan mengetuknya tiga kali. Lubang 1: lima ketukan. Lubang 2: robot itu mengangkat linggangan, lalu diam. Tak ada ketukan. Para pendulang di lubang sebelah berhenti memutar linggangan mereka. Nini Ijah berjalan pelan ke bibir lubang, mengambil linggangan dari lengan robot itu tanpa sepatah kata, dan memasukkan sesuatu yang kecil ke kantong kain di pinggangnya. Baru setelah ia keluar dari jalur, ia berkata kepada Ijul, “Galuh pertama di jalur satu, di lubang kedua dari sungai. Robotmu tahu adat.” Di buku catatannya Ijul menulis: mu x f(x, 1) = 2.",
+      "Sore itu Julak Anang berjalan dari lubang ke lubang membawa kapur. Di papan setiap lubang yang sudah selesai ia menggambar panah ke bawah, tanda dasar sudah tercapai. Belum ada panah ke atas. Lalu ia menjajarkan Si Linggang dengan Si Dulang, robot tua angkatan pertama yang lambat dan berisik, di jalur yang sama, untuk melihat apakah program baru itu sama dengan program lama. “Mereka sepakat tentang sebuah lubang,” jelasnya kepada Ifah, “kalau dua-duanya pulang dengan ketukan yang sama, atau dua-duanya macet di sana. Kalau satu pulang dan satu macet, itu tidak sepakat, walaupun yang pulang membawa angka bagus.”",
+      "Dua hari sekali Nini Ijah membawa batu-batu koperasi ke Pasar Martapura, dan Ijul ikut menyetir. Haji Saberan, penaksir langganan Nini, menaksir harga dari dua bacaan: berat di timbangan kecilnya dan warna di bawah senter khusus. Hari itu sebuah batu begitu keruh sehingga alat pembaca warnanya terus berputar mengulang tanpa pernah memberi hasil. “Beratnya sudah ada, Ni,” kata Haji Saberan, “tapi selama warnanya belum terbaca, saya tak bisa menyebut harga.” Dalam perjalanan pulang, Ijul berpikir tentang term yang tersusun. Harga adalah fungsi dari berat dan warna. Bila satu bahannya tak punya nilai, seluruh harga tak punya nilai. Dan bila kedua bahan punya nilai, harga masih bisa tak ada, kalau penaksirnya sendiri tak punya taksiran untuk pasangan itu.",
+      "Hari kedua, jalur dua. Lubang 0 memberi empat ketukan. Di lubang 1 dompeng menderu dan selang menyedot air cokelat, tetapi air tak turun sejengkal pun. Lubang itu rupanya menembus mata air. Si Linggang menunggu dengan sabar di bibir lubang, selangnya bergetar. Tengah hari Ifah berlari dari lubang 2, yang sudah dikeringkan pendulang lain untuk dicoba. “Kak! Ada yang berkilau di dasar lubang dua!” Si Linggang tidak bergerak. Lubang 1 belum selesai. “Kenapa dia tidak lompat saja?” protes Ifah. Ijul berjongkok di sampingnya. “Kalau kau yang menunggu di lubang satu, bagaimana kau tahu airnya tak akan surut? Mungkin semenit lagi. Mungkin besok. Mungkin tak pernah. Dari bibir lubang, tiga-tiganya kelihatan sama.”",
+      "Sore itu Julak Anang menggambar panah ke atas pertama di papan lubang 1 jalur dua. Lalu ia membuka bukunya untuk menjumlah linggang yang dicuci di jalur itu: jumlah sampai lubang 0, sampai lubang 1, sampai lubang 2. Ia menulis empat untuk yang pertama. Untuk yang kedua ia hanya bisa menggambar panah ke atas. “Dan semua jumlah sesudahnya juga,” katanya, “karena tiap jumlah menunggu jumlah sebelumnya.” Ijul mencatat di bukunya: bila satu langkah rekursi tak terdefinisi, semua langkah sesudahnya tak terdefinisi. Dan pencarian galuh di jalur dua tak terdefinisi, walaupun galuh itu ada di lubang 2. Pencari yang macet di lubang 1 tak pernah sampai ke lubang 2.",
+      "Hari ketiga Julak Anang iseng memasang Si Linggang di jalur tiga, jalur bekas yang sudah habis didulang orang dua puluh tahun lalu. Lubang demi lubang selesai cepat: dua ketukan, satu ketukan, tiga ketukan, dua ketukan. Tak ada yang nol. Robot itu terus menggali lubang baru, menjauh dari sungai, melewati ilalang, sampai lampunya hanya titik kecil di ujung padang. Menjelang isya Julak menjemputnya dengan sepeda motor dan mematikannya di tengah padang. Malam itu Ijul bermimpi lubang-lubang itu terus berderet, melewati padang, melewati bukit, sampai tanah berubah menjadi laut bintang, dan di setiap lubang Si Linggang mengangkat linggangan dan mengetuk. Tak pernah nol. Tak pernah pulang.",
+      "Ifah tidak bisa tidur malam itu, jadi Nini Ijah mendongeng. Tentang Si Kantan, bekantan kecil berhidung besar, yang mencari pohon rambai pertama di tepi sungai yang pucuknya sudah muda dan lembut. Pohon pertama belum, pohon kedua belum, dan di pohon ketiga seekor kukang tua berpikir begitu lama sampai bulan naik, sementara pohon keempat sebenarnya sudah berpucuk lembut. “Kenapa Kantan tidak lompat ke pohon keempat, Ni?” tanya Ifah. Nini Ijah tertawa kecil. “Karena Kantan tidak tahu pohon keempat sudah berpucuk. Ia baru tahu kalau sudah bertanya. Dan ia belum boleh bertanya ke pohon keempat sebelum pohon ketiga menjawab. Begitu aturan mencari yang terdekat.”",
+      "Di bawah lampu minyak serambi, Ijul menulis ulang halaman pertama buku catatannya. Tiga gerak pangkal: mengosongkan, menambah satu, memilih. Dua cara merakit: menyambung dan mengulang, dengan tanda sama yang diganti tanda sama-secara-parsial. Satu gerak baru: cari sampai ketemu. Di bawahnya ia menulis: hanya ini, tidak lebih. Itulah fungsi rekursif parsial. Esoknya Julak Anang membeli segulung pita kuning di Banjarbaru. Setiap program yang terbukti selalu pulang dari jalur mana pun ia ikat dengan pita kuning. “Ini yang boleh dipakai koperasi tiap hari,” katanya. “Yang tanpa pita boleh dicoba, tapi jangan ditinggal tidur.” Ijul menulis di bawah definisinya: fungsi rekursif adalah fungsi rekursif parsial yang total.",
+      "Ifah, yang tak pernah kehabisan akal, menguji Si Linggang dengan soal buatannya. “Cari sisi persegi yang luasnya sembilan petak.” Robot itu mencoba sisi nol, satu, dua, tiga, dan pulang dengan tiga. “Sekarang sepuluh petak!” Robot itu mencoba nol, satu, dua, tiga, empat, lima, enam, terus dan terus. Ifah menunggu sampai bosan. Ijul tertawa. “Tak ada bilangan yang kalau dikali dirinya sendiri jadi sepuluh, Fah. Kau baru saja membuat fungsi yang tak terdefinisi di sepuluh.” Ifah memandang robot itu dengan iba, lalu menyuruhnya berhenti dengan menekan tombol merah di punggungnya. “Kasihan. Dia tidak tahu soalnya mustahil.”",
+      "Seminggu kemudian buku Julak Anang punya dua bagian: program berpita kuning, dan program tanpa pita yang mungkin macet. Ifah kembali dengan program bandelnya. “Program ini juga ada di bukumu sekarang, Julak, di bagian tanpa pita. Nomornya berapa?” Mereka mencarinya, menemukannya, lalu menjalankan program bandel itu pada nomornya sendiri. Si Linggang berangkat ke jalur dua, menunggu di lubang 1, dan tidak pulang. Ifah menghela napas panjang. “Tidak bohong. Cuma tidak selesai.” Ijul tertawa. Diagonal masih bisa dibuat, tetapi di daftar yang boleh macet, diagonal itu hanya menemukan satu lubang lagi yang tak menjawab, bukan sebuah program yang lolos dari daftar.",
+      "Menjelang magrib, dompeng-dompeng dimatikan satu per satu, dan pendulangan tiba-tiba sunyi. Si Linggang berdiri di bibir lubang 1 jalur dua, yang airnya masih setinggi dada. Ijul mematikan robot itu dengan hati-hati, mencabut selangnya, dan menyandarkannya di gundukan pasir. Nini Ijah menepuk lengan cucunya. “Tak apa. Lubang yang tak menjawab bukan kegagalanmu. Itu sifat tanah. Yang penting kau tahu bedanya lubang yang belum menjawab dan lubang yang tak akan pernah menjawab.” Ijul memandang air cokelat yang tenang di lubang itu. “Itu justru yang tak bisa diketahui dari bibir lubang, Ni,” katanya pelan. Nini Ijah tersenyum, seakan sudah tahu sejak lama, lalu mengajak cucunya pulang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/fungsi-rekursif-parsial/cerpen-intermezzo-1.webp",
+        "caption": "Linggangan kayu berbentuk kerucut diangkat dari air keruh, dengan satu titik kecil berkilau di pusatnya dan tangan tua yang memegangnya tanpa suara.",
+        "quote": "Nol ketukan berarti galuh."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/fungsi-rekursif-parsial/cerpen-intermezzo-2.webp",
+        "caption": "Papan kecil di gundukan pasir lubang dulang, dengan panah kapur menghadap ke atas, dan selang dompeng yang masih bergetar di air yang tak surut.",
+        "quote": "Pencari yang macet di lubang 1 tak pernah sampai ke lubang 2."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku daftar Julak Anang berisi semua program yang pasti selesai",
+        "texConcept": "Deretan fungsi total f₀, f₁, f₂, … dengan f_x(y) terhitung",
+        "formula": "g(x, y) = f_x(y)",
+        "explanation": "Bila setiap program bernomor dan nilainya bisa dihitung dari nomor dan masukan, daftar itu menjadi satu fungsi dua tempat yang terhitung."
+      },
+      {
+        "storyElement": "Program bandel Ifah: jalankan program nomor n pada n, tambah satu",
+        "texConcept": "Argumen diagonal efektif",
+        "formula": "h(x) = f_x(x) + 1",
+        "explanation": "h berbeda dengan setiap f_i di titik i, jadi h terhitung tetapi tak ada di daftar."
+      },
+      {
+        "storyElement": "“Bukunya yang tak akan pernah cukup”",
+        "texConcept": "Gambaran eksplisit fungsi terhitung total tak mungkin lengkap",
+        "explanation": "Argumen diagonal berlaku untuk kelas fungsi total apa pun yang bisa dideretkan secara efektif, bukan hanya fungsi rekursif primitif."
+      },
+      {
+        "storyElement": "“Pendulang tak pernah berharap semua lubang menjawab”",
+        "texConcept": "Jalan keluar: fungsi parsial",
+        "explanation": "Dengan mengizinkan fungsi yang tak bernilai di sebagian masukan, fungsi terhitung parsial bisa dideretkan secara lengkap."
+      },
+      {
+        "storyElement": "Dua kotak arang Julak Anang: boleh macet, dan cari sampai ketemu",
+        "texConcept": "Dua pekerjaan: izinkan fungsi parsial, tambahkan pencarian tak terbatas",
+        "explanation": "Bahan pangkal dan cara merakit lama disesuaikan supaya tahan nilai yang hilang, lalu satu operasi baru ditambahkan."
+      },
+      {
+        "storyElement": "Linggangan diangkat lalu diketuk n kali; nol ketukan berarti galuh",
+        "texConcept": "Fungsi pemeriksaan f(x, z) dengan nilai 0 sebagai tanda berhasil",
+        "formula": "f(x, z) = 0 \\iff \\text{galuh di lubang } x",
+        "explanation": "Pencarian tak terbatas mencari nilai nol pertama, jadi tanda berhasil disandikan sebagai nol."
+      },
+      {
+        "storyElement": "Panah kapur ke bawah dan ke atas di papan lubang",
+        "texConcept": "Notasi terdefinisi dan tak terdefinisi",
+        "formula": "f(x)\\downarrow, \\quad f(x)\\uparrow",
+        "explanation": "Panah turun: pemeriksaan selesai dan memberi nilai. Panah naik: pemeriksaan tak pernah selesai."
+      },
+      {
+        "storyElement": "Si Linggang dan Si Dulang sepakat bila sama-sama macet atau sama-sama pulang dengan ketukan sama",
+        "texConcept": "Sama secara parsial",
+        "formula": "f(x) \\simeq g(x)",
+        "explanation": "Dua term sama secara parsial bila keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama."
+      },
+      {
+        "storyElement": "Haji Saberan tak bisa menyebut harga selama warna batu belum terbaca",
+        "texConcept": "Konvensi komposisi parsial",
+        "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x))\\downarrow \\iff \\text{semua } g_i(\\vec x)\\downarrow \\text{ dan } h \\text{ terdefinisi di sana}",
+        "explanation": "Satu bahan yang tak bernilai membuat seluruh term tak bernilai."
+      },
+      {
+        "storyElement": "Jumlah linggang di jalur dua: empat, lalu panah ke atas seterusnya",
+        "texConcept": "Rekursi primitif untuk fungsi parsial, dengan = diganti ≃",
+        "formula": "f(\\vec z, y + 1) \\simeq h(\\vec z, y, f(\\vec z, y))",
+        "explanation": "Bila nilai di satu langkah tak terdefinisi, semua langkah sesudahnya ikut tak terdefinisi."
+      },
+      {
+        "storyElement": "Jalur satu: tiga ketukan, lima ketukan, nol ketukan",
+        "texConcept": "Pencarian tak terbatas yang berhasil",
+        "formula": "\\mu x\\, f(x, 1) = 2",
+        "explanation": "Semua pemeriksaan sebelum lubang 2 selesai, dan lubang 2 bernilai nol."
+      },
+      {
+        "storyElement": "Lubang 1 jalur dua menembus mata air; kilau di lubang 2 tak terjangkau",
+        "texConcept": "Syarat semua nilai sebelumnya terdefinisi",
+        "formula": "f(1, 2)\\uparrow \\;\\Longrightarrow\\; \\mu x\\, f(x, 2)\\uparrow",
+        "explanation": "Nilai nol di lubang 2 tidak menolong, sebab pencarian tak pernah selesai di lubang 1."
+      },
+      {
+        "storyElement": "“Dari bibir lubang, tiga-tiganya kelihatan sama”",
+        "texConcept": "Intuisi komputasi: tak terdefinisi berarti tak berhenti",
+        "explanation": "Pencari tidak bisa membedakan perhitungan yang belum selesai dari yang tak akan pernah selesai, jadi ia tak boleh melompat."
+      },
+      {
+        "storyElement": "Jalur bekas tanpa galuh; robot menjauh sampai ke ujung padang",
+        "texConcept": "Pencarian tanpa nilai nol berjalan selamanya",
+        "formula": "\\forall x\\, (f(x, 3) \\neq 0) \\;\\Longrightarrow\\; \\mu x\\, f(x, 3)\\uparrow",
+        "explanation": "Semua pemeriksaan selesai, tetapi tak satu pun bernilai nol, jadi tak ada titik tempat pencarian boleh berhenti."
+      },
+      {
+        "storyElement": "Lampu dada menyala diterjemahkan menjadi nol ketukan",
+        "texConcept": "Pencarian untuk relasi",
+        "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))",
+        "explanation": "Mencari yang pertama memenuhi relasi sama dengan mencari nol pertama dari 1 dikurangi fungsi karakteristiknya."
+      },
+      {
+        "storyElement": "Halaman baru buku catatan Ijul: tiga gerak pangkal, dua cara merakit, satu gerak baru",
+        "texConcept": "Definisi fungsi rekursif parsial",
+        "explanation": "Himpunan terkecil yang memuat nol, penerus, proyeksi, dan tertutup terhadap komposisi, rekursi primitif, dan μ."
+      },
+      {
+        "storyElement": "Pita kuning untuk program yang selalu pulang",
+        "texConcept": "Definisi fungsi rekursif (total)",
+        "explanation": "Fungsi rekursif adalah fungsi rekursif parsial yang terdefinisi di setiap masukan."
+      },
+      {
+        "storyElement": "Sisi persegi sembilan petak dan sepuluh petak",
+        "texConcept": "Pengayaan: fungsi rekursif parsial yang tidak total",
+        "formula": "\\mu x\\, (x \\cdot x = 9) = 3, \\quad \\mu x\\, (x \\cdot x = 10)\\uparrow",
+        "explanation": "Dari relasi yang rekursif primitif, pencarian tak terbatas menghasilkan fungsi yang tak terdefinisi di sebagian masukan."
+      },
+      {
+        "storyElement": "Program bandel dijalankan pada nomornya sendiri: robot tak pulang",
+        "texConcept": "Pratinjau: diagonal pada daftar fungsi parsial",
+        "formula": "h(e) \\simeq h(e) + 1 \\;\\Longrightarrow\\; h(e)\\uparrow",
+        "explanation": "Pada daftar yang boleh macet, diagonal hanya menghasilkan titik tak terdefinisi, bukan kontradiksi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kantan dan Pohon yang Tak Menjawab",
+    "subtitle": "Dongeng riang tentang bekantan kecil yang mencari pucuk rambai muda di tepi sungai Banjar, kukang tua yang berpikir terlalu lama, dan Ibu Enggang yang tahu bahwa ada pencarian yang tak pernah selesai",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Mencari dari yang paling dekat, satu per satu, adalah cara yang jujur. Tetapi kalau satu pertanyaan tak pernah dijawab, kita tak bisa sampai ke pertanyaan berikutnya. Dan kalau yang dicari memang tidak ada, pencarian tak akan pernah selesai. Tahu kedua kemungkinan itu membuat kita lebih sabar dan lebih bijak.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kantan yang Lapar",
+        "text": "Di tepi sungai di tanah Banjar, hiduplah bekantan kecil bernama Si Kantan. Hidungnya besar dan perutnya buncit. Pagi itu Kantan lapar. Ia ingin makan pucuk rambai yang muda dan lembut. Di sepanjang sungai, pohon-pohon rambai berdiri berderet. “Aku akan bertanya mulai dari pohon yang paling dekat,” kata Kantan. “Yang pertama berpucuk lembut, itulah sarapanku.”",
+        "image": "/images/fungsi-rekursif-parsial/fabel-1.webp",
+        "parentTip": "Kantan mencari dari yang paling dekat dan akan berhenti di yang pertama cocok. Tanyakan kepada anak: kalau mencari mainan di deretan kotak, kita mulai dari kotak yang mana?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Belum, Belum",
+        "text": "Kantan melompat ke pohon pertama. “Pohon, apakah pucukmu sudah lembut?” Daun-daun berdesir. “Belum, Kantan. Masih keras.” Kantan melompat ke pohon kedua. “Pohon, apakah pucukmu sudah lembut?” “Belum, Kantan. Masih tua.” Kantan tidak sedih. Setiap pohon menjawab, jadi ia bisa terus ke pohon berikutnya.",
+        "image": "/images/fungsi-rekursif-parsial/fabel-2.webp",
+        "parentTip": "Setiap pohon memberi jawaban, walaupun jawabannya “belum”. Dalam matematika, ini seperti pemeriksaan yang selesai dan memberi nilai. Ajak anak menghitung pohon yang sudah ditanya."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kukang yang Berpikir Lama",
+        "text": "Di pohon ketiga tinggal Kakek Kukang. “Kakek, apakah pucuk pohon ini sudah lembut?” Kakek Kukang membuka matanya pelan-pelan. “Hmmm. Tunggu. Kakek pikir dulu.” Kantan menunggu. Matahari naik. Matahari turun. Bulan muncul. Kakek Kukang masih berpikir. Padahal pohon keempat sudah penuh pucuk lembut, tetapi Kantan belum tahu, karena ia belum bertanya ke sana.",
+        "image": "/images/fungsi-rekursif-parsial/fabel-3.webp",
+        "parentTip": "Ini bagian terpenting: satu pertanyaan yang tak pernah dijawab membuat Kantan tak bisa melanjutkan. Dalam matematika, pencarian ikut macet bila satu pemeriksaan di tengah tak pernah selesai. Tanyakan kepada anak: bagaimana perasaan Kantan menunggu sampai malam?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Ibu Enggang dan Hari Baru",
+        "text": "Ibu Enggang terbang turun dengan paruhnya yang besar. “Kantan, kau tak bisa tahu apakah Kakek Kukang akan menjawab sebentar lagi atau tak pernah,” katanya lembut. “Tidurlah dulu.” Esok paginya Kakek Kukang sudah pindah pohon. Kantan bertanya lagi ke pohon ketiga. “Belum lembut,” jawab pohon itu. Lalu pohon keempat: “Sudah, Kantan! Silakan!” Kantan makan pucuk lembut sampai kenyang.",
+        "image": "/images/fungsi-rekursif-parsial/fabel-4.webp",
+        "parentTip": "Hari ini semua pohon sebelum pohon keempat memberi jawaban, jadi Kantan sampai ke pohon keempat. Itulah yang dicari: yang pertama berhasil, setelah semua yang sebelumnya menjawab."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Musim Tanpa Pucuk",
+        "text": "Saat kemarau panjang, tak ada pohon rambai yang berpucuk muda. Kantan bertanya ke pohon demi pohon, menyusuri sungai jauh sekali. Belum, belum, belum. Ibu Enggang terbang di sampingnya. “Kantan, kalau memang tak ada pucuk lembut di mana pun, pencarianmu tak akan pernah selesai. Bukan salahmu.” Kantan pulang, makan daun yang ada, dan menunggu hujan dengan sabar.",
+        "image": "/images/fungsi-rekursif-parsial/fabel-5.webp",
+        "parentTip": "Kalau yang dicari memang tidak ada, mencari terus tak akan pernah selesai. Para matematikawan menyebut keadaan ini “tak terdefinisi”. Tanyakan kepada anak: apa bedanya menunggu Kakek Kukang dengan mencari di musim kemarau?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Madihin Lubang Cempaka",
+    "subtitle": "Sembilan bait bergaya madihin Banjar tentang daftar yang tak pernah lengkap, galuh yang dipanggil dengan diam, lubang yang airnya tak surut, dan pencarian yang boleh tak pulang",
+    "image": "/images/fungsi-rekursif-parsial/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Assalamualaikum, buka madihin,",
+          "Dompeng berbunyi di subuh dingin,",
+          "Robot bambu memeluk linggangan,",
+          "Mencari galuh, sabar dan yakin."
+        ]
+      },
+      {
+        "lines": [
+          "Julak mencatat di buku tulis,",
+          "Program yang pulang, baris demi baris,",
+          "Ifah menambah satu yang bandel,",
+          "Daftar yang lengkap tak pernah habis."
+        ]
+      },
+      {
+        "lines": [
+          "Kata Nini di serambi rumah,",
+          "Tak semua lubang memberi jawab,",
+          "Ada yang longsor, ada yang basah,",
+          "Pendulang tak pernah berhenti berharap."
+        ]
+      },
+      {
+        "lines": [
+          "Panah ke bawah, dasar tercapai,",
+          "Panah ke atas, air tak usai,",
+          "Dua robot sepakat bila sama,",
+          "Sama-sama macet, atau angka sampai."
+        ]
+      },
+      {
+        "lines": [
+          "Nol, satu, dua, lubang ditengok,",
+          "Semua menjawab, satu pun tak elok,",
+          "Bila galuh muncul, linggangan diangkat,",
+          "Nol ketukan saja, jangan berolok."
+        ]
+      },
+      {
+        "lines": [
+          "Lubang yang satu menembus mata air,",
+          "Dompeng menderu, air tak mengalir,",
+          "Kilau di sebelah tak terjangkau,",
+          "Pencari setia tak boleh mangkir."
+        ]
+      },
+      {
+        "lines": [
+          "Jalur yang bekas tiada bergaluh,",
+          "Robot menggali sampai jauh,",
+          "Lubang berderet ke laut bintang,",
+          "Tak pernah nol, tak pernah luruh."
+        ]
+      },
+      {
+        "lines": [
+          "Nol, penerus, dan pemilih,",
+          "Sambung dan ulang tetap dipilih,",
+          "Tambah satu gerak, cari sampai jumpa,",
+          "Parsial namanya, boleh tak kembali."
+        ]
+      },
+      {
+        "lines": [
+          "Pita kuning bagi yang selalu pulang,",
+          "Rekursif total, terang benderang,",
+          "Lubang yang diam jangan disesali,",
+          "Itulah sifat tanah, kata orang."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini meminjam semangat madihin, seni tutur Banjar yang dibawakan seorang pemadihin sambil menabuh terbang, rebana kecil, dengan syair berima yang jenaka dan penuh nasihat. Madihin lazim dibuka dengan salam dan disusun dalam larik-larik yang berakhir dengan bunyi serupa; dalam adaptasi berbahasa Indonesia ini rimanya dibuat longgar, mengutamakan bunyi akhir yang bergema, seperti “-in”, “-is”, dan “-ai”, tanpa memaksakan pola ketat. Berturut-turut, bait-baitnya memuat: pembukaan di pendulangan subuh; buku daftar program yang selalu pulang dan diagonal Ifah yang membuatnya tak pernah lengkap; jalan keluar berupa fungsi parsial dari kebijaksanaan Nini Ijah; notasi panah turun, panah naik, dan kesepakatan dua robot, yaitu kesamaan parsial; pencarian dari lubang nol dan nol ketukan sebagai tanda galuh; lubang yang menembus mata air sehingga pencarian macet; jalur tanpa galuh yang membuat pencarian berjalan selamanya; definisi fungsi rekursif parsial dari bahan pangkal, dua cara merakit, dan satu gerak baru; dan penutup tentang fungsi rekursif total yang selalu pulang."
+  },
+  "verse": {
+    "surahTitle": "Lubang",
+    "subtitle": "Sembilan ayat alegoris tentang daftar yang selalu bolong, pertanyaan yang tak dijawab, pencarian yang tak boleh melompat, dan kerendahan hati di hadapan yang mungkin tak pernah selesai",
+    "invocation": "Demi tanah yang menyimpan galuh di sebagian lubangnya, dan demi air yang di sebagian lubang lain tak pernah surut.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Engkau menulis daftar segala jalan yang pasti sampai, lalu engkau berkata: inilah semuanya. Tetapi seorang anak kecil menunjuk jalan yang menyimpang dari setiap jalan di daftarmu, pada langkah yang bernomor sama dengan jalan itu.",
+        "gloss": "Bila $f_0, f_1, \\dots$ total dan $f_x(y)$ terhitung, fungsi $h(x) = f_x(x) + 1$ terhitung tetapi berbeda dengan setiap $f_i$ di titik $i$."
+      },
+      {
+        "number": 2,
+        "text": "Maka ketahuilah, daftar dari jalan-jalan yang semuanya pasti sampai tidak akan pernah lengkap, berapa pun halaman yang engkau tambahkan.",
+        "gloss": "Gambaran eksplisit apa pun tentang sekumpulan fungsi terhitung total tidak mungkin menyeluruh."
+      },
+      {
+        "number": 3,
+        "text": "Bukalah pintu bagi jalan yang mungkin tak sampai, dan daftarmu akan memuat semuanya. Sebab jalan yang tak sampai tidak bisa disebut menyimpang.",
+        "gloss": "Jalan keluarnya fungsi parsial: fungsi terhitung parsial bisa dideretkan, dan diagonal tak lagi menghasilkan kontradiksi."
+      },
+      {
+        "number": 4,
+        "text": "Tandailah setiap lubang: yang telah mencapai dasar dengan panah yang turun, dan yang airnya tak surut dengan panah yang naik. Dan dua pencari sepakat bila keduanya sama-sama tertahan, atau sama-sama kembali dengan kabar yang sama.",
+        "gloss": "$f(x)\\downarrow$ bila $f$ terdefinisi di $x$, $f(x)\\uparrow$ bila tidak; $f(x) \\simeq g(x)$ bila keduanya tak terdefinisi, atau keduanya terdefinisi dan sama."
+      },
+      {
+        "number": 5,
+        "text": "Barang siapa menimbang dengan dua timbangan, dan salah satunya tak pernah berhenti bergoyang, ia tak akan pernah menyebut harga.",
+        "gloss": "$h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi hanya bila setiap $g_i(\\vec x)$ terdefinisi dan $h$ terdefinisi di nilai-nilai itu."
+      },
+      {
+        "number": 6,
+        "text": "Carilah dari lubang yang paling dekat dengan sungai, satu demi satu, dan berhentilah pada yang pertama memberi galuh, asalkan setiap lubang sebelumnya telah memberi jawaban.",
+        "gloss": "$\\mu x\\, f(x, \\vec z)$ adalah $x$ terkecil dengan $f(0, \\vec z), \\dots, f(x, \\vec z)$ terdefinisi dan $f(x, \\vec z) = 0$."
+      },
+      {
+        "number": 7,
+        "text": "Dan bila sebuah lubang tak pernah menjawab, janganlah engkau melompatinya, sebab engkau tidak tahu apakah ia belum menjawab atau tak akan menjawab. Galuh di lubang sesudahnya bukan bagianmu hari itu.",
+        "gloss": "Bila $f(x', \\vec z)\\uparrow$ untuk suatu $x'$ sebelum nol pertama, $\\mu x\\, f(x, \\vec z)\\uparrow$. Tak terdefinisi berpadanan dengan perhitungan yang tak berhenti."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila tanah memang tak menyimpan apa-apa, pencarianmu akan berjalan melampaui padang dan bukit, dan tidak akan pernah kembali. Itu pun ketetapan yang harus engkau terima.",
+        "gloss": "Bila tak ada $x$ dengan $f(x, \\vec z) = 0$, $\\mu x\\, f(x, \\vec z)$ tak terdefinisi, walaupun semua pemeriksaan selesai."
+      },
+      {
+        "number": 9,
+        "text": "Berikanlah tanda kehormatan bagi jalan yang selalu kembali dari mana pun ia dimulai. Tetapi jangan kau hinakan jalan yang kadang tak kembali, sebab dari jalan-jalan itulah daftarmu menjadi lengkap.",
+        "gloss": "Fungsi rekursif adalah fungsi rekursif parsial yang total; kelas fungsi rekursif parsial lebih luas dan memuat semuanya."
+      }
+    ],
+    "closingReflection": "Ada kejujuran dalam mengakui bahwa sebagian pertanyaan mungkin tak pernah terjawab. Daftar yang memaksa setiap anggotanya selalu menjawab justru selalu bolong; daftar yang mengizinkan diam menjadi lengkap. Pendulang di Cempaka sudah lama hidup dengan kebijaksanaan itu: mereka tetap mendulang, menghormati lubang yang memberi galuh, dan tidak mengutuk lubang yang airnya tak pernah surut. Matematika fungsi rekursif parsial menuliskan kebijaksanaan yang sama dengan lambang μ, dan dengan satu pengakuan yang rendah hati: dari bibir lubang, kita tidak selalu bisa tahu mana yang belum dan mana yang tak akan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Sebuah Fungsi Tak Pulang?",
+    "setting": "Di serambi rumah panggung Nini Ijah di Cempaka, sesudah isya, ketika dompeng-dompeng sudah diam, lampu minyak bergoyang ditiup angin dari padang, Si Linggang bersandar di tiang dengan linggangan di pangkuannya, dan di kejauhan air di lubang 1 jalur dua masih setinggi dada",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, buku Julak Anang mendaftar semua program yang pasti pulang, f₀, f₁, f₂, dan seterusnya, dan siapa pun bisa menghitung nilai program nomor x di masukan y. Ifah membuat program h(x) = f_x(x) + 1. Apakah h ada di daftar?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk setiap i, h(i) = f_i(i) + 1 berbeda dengan f_i(i), jadi h berbeda dengan setiap f_i.",
+            "nextId": "t2",
+            "insight": "Tepat. Inilah argumen diagonal efektif: $h$ terhitung, sebab $g(x, y) = f_x(y)$ terhitung, tetapi $h$ berbeda dengan setiap $f_i$ di titik $i$."
+          },
+          {
+            "label": "Ada, asalkan Julak menambahkannya di halaman terakhir.",
+            "nextId": "t2",
+            "insight": "Bila ditambahkan sebagai $f_k$, Ifah membuat diagonal baru dari daftar yang lebih panjang, yang berbeda dengan $f_k$ di titik $k$. Setiap daftar fungsi total yang bisa dihitung seperti itu selalu punya diagonal yang lolos."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Apakah argumen itu memakai sifat khusus fungsi rekursif primitif?",
+        "choices": [
+          {
+            "label": "Tidak. Yang dipakai hanya bahwa fungsi-fungsinya total, bisa dideretkan, dan f_x(y) terhitung sebagai fungsi dari x dan y.",
+            "nextId": "t3",
+            "insight": "Benar. Karena itu argumennya berlaku untuk kelas apa pun yang bisa dideretkan dengan cara seperti itu. Gambaran eksplisit apa pun tentang fungsi terhitung, bila semuanya total, tidak mungkin lengkap."
+          },
+          {
+            "label": "Ya, argumen itu hanya berlaku untuk fungsi rekursif primitif.",
+            "nextId": "t3",
+            "insight": "Coba periksa langkah-langkahnya: kita hanya memakai daftar $f_0, f_1, \\dots$ dan keterhitungan $f_x(y)$. Naskah menekankan bahwa argumennya berlaku untuk setiap kelas fungsi yang bisa dideretkan seperti itu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana kita bisa keluar dari jepitan ini?",
+        "choices": [
+          {
+            "label": "Dengan mengizinkan fungsi parsial, yang boleh tak punya nilai di sebagian masukan. Fungsi terhitung parsial ternyata bisa dideretkan.",
+            "nextId": "t4",
+            "insight": "Tepat. Petunjuknya: bila $f_x(x)$ tak terdefinisi, $f_x(x) + 1$ juga tak terdefinisi, jadi diagonal tak bisa dipastikan berbeda di titik itu. Naskah berjanji kembali ke argumen ini nanti."
+          },
+          {
+            "label": "Dengan menambah cara merakit baru yang semuanya pasti selesai.",
+            "nextId": "t4",
+            "insight": "Selama semua fungsinya total dan bisa dideretkan, diagonal tetap lolos. Jalan keluarnya justru sebaliknya: mengizinkan fungsi parsial, yang kadang tak memberi nilai."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Julak Anang menulis panah di papan lubang. Bagaimana kita menulis bahwa f terdefinisi di x, dan bahwa ia tak terdefinisi?",
+        "choices": [
+          {
+            "label": "f(x)↓ bila x ada di domain f; f(x)↑ bila tidak.",
+            "nextId": "t5",
+            "insight": "Benar. Panah turun hanya berkata nilainya ada, tidak berkata berapa. Pernyataan $f(x) = 0$ sudah memuat $f(x)\\downarrow$ sekaligus nilainya."
+          },
+          {
+            "label": "f(x) = 0 bila tak terdefinisi.",
+            "nextId": "t5",
+            "insight": "Hati-hati: $0$ adalah sebuah nilai. Tak terdefinisi berarti tak ada nilai sama sekali. Naskah menulis $f(x)\\downarrow$ untuk terdefinisi dan $f(x)\\uparrow$ untuk tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Si Linggang dan Si Dulang diperiksa di lubang yang sama. Kapan kita boleh menulis f(x) ≃ g(x)?",
+        "choices": [
+          {
+            "label": "Bila keduanya tak terdefinisi, atau keduanya terdefinisi dan nilainya sama.",
+            "nextId": "t6",
+            "insight": "Tepat. Bila hanya satu yang terdefinisi, $f(x) \\simeq g(x)$ salah. Jadi $f(x) \\simeq g(x)$ untuk semua $x$ berarti $f$ dan $g$ fungsi parsial yang sama."
+          },
+          {
+            "label": "Bila salah satunya terdefinisi dan nilainya cocok dengan perkiraan.",
+            "nextId": "t6",
+            "insight": "Kesamaan parsial menuntut lebih: keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama. Robot yang pulang tidak sepakat dengan robot yang macet."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Haji Saberan menaksir harga dari berat dan warna. Bila beratnya terbaca tetapi pembaca warnanya terus berputar, apakah harganya terdefinisi?",
+        "choices": [
+          {
+            "label": "Tidak. Term h(g₀(x), …, g_k(x)) terdefinisi hanya bila setiap g_i(x) terdefinisi dan h terdefinisi di nilai-nilai itu.",
+            "nextId": "t7",
+            "insight": "Benar, itulah konvensi naskah. Dengan konvensi ini, komposisi dan rekursi primitif untuk fungsi parsial sama seperti dulu, hanya $=$ diganti $\\simeq$."
+          },
+          {
+            "label": "Ya, karena separuh bahannya sudah ada.",
+            "nextId": "t7",
+            "insight": "Untuk menghitung $h(g_0(\\vec x), \\dots)$ kita harus punya semua $g_i(\\vec x)$ lebih dulu. Satu bahan yang tak terdefinisi membuat seluruh term tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Julak Anang menjumlah linggang dengan rekursi: T(z, 0) ≃ 0 dan T(z, y + 1) ≃ T(z, y) + f(y, z). Bila f(1, 2)↑, apa yang terjadi pada T(2, 5)?",
+        "choices": [
+          {
+            "label": "T(2, 2)↑ karena memuat f(1, 2), lalu T(2, 3)↑, dan seterusnya, jadi T(2, 5)↑.",
+            "nextId": "t8",
+            "insight": "Tepat. Rekursi primitif untuk fungsi parsial macet di semua langkah sesudah langkah yang tak terdefinisi, sebab setiap langkah memakai nilai sebelumnya."
+          },
+          {
+            "label": "T(2, 5) tetap terdefinisi; cukup lewati lubang 1.",
+            "nextId": "t8",
+            "insight": "Rekursi tidak bisa melewati: $T(2, 2) \\simeq T(2, 1) + f(1, 2)$ tak terdefinisi, dan $T(2, 3) \\simeq T(2, 2) + f(2, 2)$ memuat $T(2, 2)$. Jadi semua langkah sesudahnya tak terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang gerak baru. Apa arti μx f(x, z)?",
+        "choices": [
+          {
+            "label": "x terkecil sehingga f(0, z), …, f(x, z) semuanya terdefinisi dan f(x, z) = 0; tak terdefinisi bila tak ada x seperti itu.",
+            "nextId": "t9",
+            "insight": "Benar. Di jalur satu, $f(0, 1) = 3$, $f(1, 1) = 5$, $f(2, 1) = 0$, jadi $\\mu x\\, f(x, 1) = 2$."
+          },
+          {
+            "label": "x terkecil sehingga f(x, z) = 0, tanpa syarat apa pun.",
+            "nextId": "t9",
+            "insight": "Ada syarat tambahan yang penting: semua $f(0, \\vec z), \\dots, f(x, \\vec z)$ harus terdefinisi. Tanpa syarat itu, $\\mu$ tidak bisa dihitung dengan memeriksa satu per satu."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Di jalur dua, f(0, 2) = 4, f(1, 2)↑, dan f(2, 2) = 0. Berapa μx f(x, 2)?",
+        "choices": [
+          {
+            "label": "Tak terdefinisi. Agar 2 menjadi jawaban, f(1, 2) harus terdefinisi, padahal tidak.",
+            "nextId": "t10",
+            "insight": "Tepat. Pencari yang memeriksa satu per satu macet di lubang $1$ dan tak pernah sampai ke lubang $2$. Galuh di lubang $2$ ada, tetapi tak terjangkau oleh $\\mu$."
+          },
+          {
+            "label": "2, karena f(2, 2) = 0.",
+            "nextId": "t10",
+            "insight": "Definisinya menuntut semua nilai sebelumnya terdefinisi. Karena $f(1, 2)\\uparrow$, tak ada $x \\ge 1$ yang memenuhi syarat, dan $x = 0$ bukan nol. Jadi $\\mu x\\, f(x, 2)\\uparrow$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa definisi itu tidak mengizinkan kita melompati lubang yang tak terdefinisi?",
+        "choices": [
+          {
+            "label": "Karena tak terdefinisi berpadanan dengan perhitungan yang tak berhenti, dan dari dalam kita tak bisa membedakan perhitungan yang belum selesai dari yang tak akan selesai.",
+            "nextId": "t11",
+            "insight": "Benar. Prosedur $\\mu$: hitung $f(0, \\vec z), f(1, \\vec z), \\dots$ sampai muncul $0$. Bila satu perhitungan di tengah tak berhenti, prosedur itu pun tak berhenti."
+          },
+          {
+            "label": "Karena naskah lupa memikirkan kemungkinan itu.",
+            "nextId": "t11",
+            "insight": "Naskah justru sengaja: catatan penjelasannya berkata bahwa bila perhitungan di tengah tak berhenti, perhitungan $\\mu x\\, f(x, \\vec z)$ juga tak berhenti. Melompat menuntut pengetahuan yang umumnya tak bisa dihitung."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bagaimana mencari bilangan pertama yang memenuhi sebuah relasi R(x, z)?",
+        "choices": [
+          {
+            "label": "μx R(x, z) didefinisikan sebagai μx (1 ∸ χ_R(x, z)), yang bernilai nol tepat ketika R(x, z) berlaku.",
+            "nextId": "t12",
+            "insight": "Tepat. Bila $f$ total, $\\mu x\\, f(x, \\vec z)$ sama dengan $\\mu x\\, (f(x, \\vec z) = 0)$. Definisi asli lebih umum karena mengizinkan $f$ yang tak di mana-mana terdefinisi, sedangkan $\\chi_R$ selalu total."
+          },
+          {
+            "label": "μx R(x, z) = μx χ_R(x, z).",
+            "nextId": "t12",
+            "insight": "Itu akan mencari $x$ pertama dengan $\\chi_R = 0$, yaitu $x$ pertama yang tidak memenuhi $R$. Yang benar $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi apa fungsi rekursif parsial, dan apa fungsi rekursif?",
+        "choices": [
+          {
+            "label": "Fungsi rekursif parsial: himpunan terkecil yang memuat nol, penerus, proyeksi, tertutup terhadap komposisi, rekursi primitif, dan μ. Fungsi rekursif: yang total di antaranya.",
+            "nextId": "t13",
+            "insight": "Benar. Fungsi rekursif kadang disebut rekursif total. Setiap fungsi rekursif primitif rekursif, dan setiap fungsi rekursif rekursif parsial."
+          },
+          {
+            "label": "Fungsi rekursif adalah fungsi yang dibangun tanpa memakai μ sama sekali.",
+            "nextId": "t13",
+            "insight": "Itu fungsi rekursif primitif. Fungsi rekursif boleh memakai $\\mu$, bahkan boleh memakai fungsi parsial di tengah jalan; syaratnya hanya hasil akhirnya total, seperti $\\mu x\\, (x \\cdot x > z)$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa robot di serambi ini boleh tak pulang. Daftar program yang semuanya pasti pulang selalu bisa dikalahkan oleh diagonalnya sendiri; daftar yang mengizinkan diam bisa lengkap. Untuk fungsi parsial kita menandai yang terdefinisi dengan panah turun dan yang tidak dengan panah naik, dan menyebut dua term sama secara parsial bila keduanya sama-sama diam atau sama-sama memberi nilai yang sama. Satu bahan yang diam membuat seluruh susunan diam. Pencarian tak terbatas mencari nol pertama, asalkan semua yang sebelumnya menjawab; bila satu lubang tak menjawab, atau bila tak ada galuh sama sekali, pencarian itu tak pernah pulang. Fungsi yang dibangun dengan cara ini disebut rekursif parsial, dan yang selalu pulang di antaranya disebut rekursif. Bawalah kebijaksanaan Nini Ijah ke topik berikutnya: tak semua lubang menjawab, dan dari bibir lubang kita tak selalu tahu mana yang belum dan mana yang tak akan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ijul · Dompeng & Diagonal",
+    "authorHandle": "@ijul_linggang",
+    "authorBio": "Bekas operator ruang kendali tambang, pulang kampung ke pendulangan Cempaka. Mengurus Si Linggang, robot pendulang koperasi. Cucu pendulang, keponakan mekanik dompeng.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robot pendulang koperasi kami kemarin menunggu seharian di bibir satu lubang yang ternyata tembus mata air, padahal lubang sebelahnya ada galuh. Dari situ aku akhirnya paham satu definisi kunci di komputabilitas. Utas soal FUNGSI REKURSIF PARSIAL:",
+        "likes": "2,6 rb",
+        "reposts": "581"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mulai dari masalahnya. Kalau kamu punya daftar fungsi f₀, f₁, f₂, … yang SEMUANYA selalu kasih jawaban, dan nilai f_x(y) bisa dihitung, maka h(x) = f_x(x) + 1 juga bisa dihitung tapi beda dengan semua fungsi di daftar. Sepupuku yang umur 10 nemu ini sendiri.",
+        "formula": "h(x) = f_x(x) + 1 \\neq f_x(x)",
+        "likes": "1,4 rb",
+        "reposts": "296"
+      },
+      {
+        "index": 3,
+        "text": "2/ Artinya: daftar eksplisit fungsi terhitung yang semuanya total PASTI bolong. Jalan keluarnya: izinkan fungsi PARSIAL, yang boleh nggak punya nilai di sebagian masukan. Tulis f(x)↓ kalau ada nilainya, f(x)↑ kalau nggak.",
+        "formula": "f(x)\\downarrow \\quad f(x)\\uparrow",
+        "likes": "1,1 rb",
+        "reposts": "213",
+        "reply": {
+          "handle": "@julak_anang_dompeng",
+          "displayName": "Julak Anang",
+          "time": "4 jam lalu",
+          "text": "Buku daftar saya sampai empat halaman tambahan gara-gara si Ifah. Akhirnya saya bikin bagian kedua: yang boleh macet.",
+          "nestedReply": {
+            "handle": "@ijul_linggang",
+            "displayName": "Ijul · Dompeng & Diagonal",
+            "time": "4 jam lalu",
+            "text": "Dan bagian kedua itu yang bikin daftarnya bisa lengkap, Julak."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Dua term dibilang “sama secara parsial”, ditulis ≃, kalau dua-duanya nggak terdefinisi, atau dua-duanya terdefinisi dan nilainya sama. Satu pulang satu macet = nggak sama. Dan term h(g₀(x), …) cuma terdefinisi kalau SEMUA g_i terdefinisi dan h terdefinisi di hasilnya.",
+        "formula": "f(x) \\simeq g(x)",
+        "likes": "968",
+        "reposts": "174"
+      },
+      {
+        "index": 5,
+        "text": "4/ Gerak baru: μ, pencarian tak terbatas. μx f(x, z) = x terkecil yang f(0, z), …, f(x, z) SEMUANYA terdefinisi dan f(x, z) = 0. Kalau nggak ada, nggak terdefinisi. Robotku: lubang 0 tiga ketukan, lubang 1 lima, lubang 2 nol ketukan = galuh. Jawabannya 2.",
+        "formula": "\\mu x\\, f(x, \\vec z)",
+        "likes": "1,7 rb",
+        "reposts": "389"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian yang bikin gemas: di jalur dua, lubang 1 nggak pernah kering, lubang 2 ada galuh. μ-nya NGGAK terdefinisi. Pencari yang macet di lubang 1 nggak pernah sampai ke lubang 2. Dan dia nggak boleh lompat, karena dia nggak tahu airnya belum surut atau nggak akan surut.",
+        "formula": "f(1, 2)\\uparrow \\;\\Longrightarrow\\; \\mu x\\, f(x, 2)\\uparrow",
+        "likes": "2,1 rb",
+        "reposts": "472",
+        "reply": {
+          "handle": "@ifah_cempaka",
+          "displayName": "Ifah (akun dipegang kakak)",
+          "time": "3 jam lalu",
+          "text": "Aku yang lihat kilaunya duluan!! Robotnya nggak mau lompat. Payah."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Definisinya: fungsi rekursif PARSIAL = himpunan terkecil yang memuat nol, penerus, proyeksi, dan tertutup terhadap komposisi, rekursi primitif (pakai ≃), dan μ. Yang TOTAL di antaranya disebut fungsi rekursif. Di koperasi, yang total dikasih pita kuning.",
+        "likes": "1,3 rb",
+        "reposts": "268",
+        "reply": {
+          "handle": "@nini_ijah",
+          "displayName": "Nini Ijah",
+          "time": "2 jam lalu",
+          "text": "Jangan tulis nama batunya di internet. Galuh saja."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: daftar program yang wajib selalu pulang nggak akan pernah lengkap. Daftar yang boleh nggak pulang bisa lengkap. Ifah coba diagonal lagi di daftar baru: robotnya berangkat dan nggak pulang. Kata dia: “Nggak bohong, cuma nggak selesai.” Itu ringkasan terbaik yang pernah kudengar.",
+        "likes": "2,9 rb",
+        "reposts": "644"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pendulangan Cempaka, ketika dompeng sudah diam dan satu lubang masih menyimpan air setinggi dada.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Daftar yang memaksa semua anggotanya menjawab selalu bolong.",
+        "resonance": "Kelas fungsi total yang bisa dideretkan secara efektif selalu bisa dikalahkan oleh diagonalnya, f_x(x) + 1."
+      },
+      {
+        "number": "02",
+        "text": "Yang diam tidak bisa disebut menyimpang.",
+        "resonance": "Bila f_x(x) tak terdefinisi, f_x(x) + 1 juga tak terdefinisi; karena itu diagonal tak lagi menghasilkan kontradiksi pada fungsi parsial."
+      },
+      {
+        "number": "03",
+        "text": "Sepakat berarti sama-sama pulang membawa kabar yang sama, atau sama-sama tak pulang.",
+        "resonance": "f(x) ≃ g(x): keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama."
+      },
+      {
+        "number": "04",
+        "text": "Satu timbangan yang tak berhenti bergoyang membatalkan seluruh harga.",
+        "resonance": "h(g₀(x), …, g_k(x)) terdefinisi hanya bila setiap g_i(x) terdefinisi dan h terdefinisi di nilai-nilai itu."
+      },
+      {
+        "number": "05",
+        "text": "Galuh di lubang sebelah bukan milik pencari yang tertahan di lubang ini.",
+        "resonance": "μx f(x, z) menuntut semua f(0, z), …, f(x, z) terdefinisi; satu nilai tak terdefinisi sebelum nol pertama membuat pencarian tak terdefinisi."
+      },
+      {
+        "number": "06",
+        "text": "Dari bibir lubang, belum dan tak akan tampak sama.",
+        "resonance": "Tak terdefinisi berpadanan dengan perhitungan yang tak berhenti, dan pencari tak bisa membedakannya dari perhitungan yang belum selesai."
+      },
+      {
+        "number": "07",
+        "text": "Setiap lubang kosong hanya berkata belum, tak pernah berkata tidak ada.",
+        "resonance": "Tanpa patok, pencarian yang tak menemukan nol berjalan selamanya, dan hasilnya tak terdefinisi."
+      },
+      {
+        "number": "08",
+        "text": "Beri pita bagi yang selalu pulang, tetapi biarkan yang kadang tak pulang tetap di daftar.",
+        "resonance": "Fungsi rekursif adalah fungsi rekursif parsial yang total; kelas yang parsial lebih luas dan memuat semuanya."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Air yang Tak Surut",
+    "subtitle": "Catatan batin seorang bekas operator tambang di pendulangan Cempaka, dari buku daftar yang tak pernah lengkap sampai lubang yang ia biarkan terbuka menjelang magrib",
+    "paragraphs": [
+      "Empat halaman, Julak menambah empat halaman dan Ifah mengalahkan keempatnya sambil makan wadai, jalankan program nomor n pada n lalu tambah satu, sesederhana itu, dan aku ingat dosen di layar laptop di mes tambang yang berkata argumen ini tak memakai apa pun selain daftar dan keterhitungan, dulu aku mengangguk saja sambil memikirkan sif malam, sekarang aku melihatnya di wajah Julak yang menutup bukunya pelan-pelan, bukan programmu yang salah, Fah, bukunya yang tak akan pernah cukup, lalu Nini di serambi, kalian mau semua lubang menjawab, pendulang tak pernah berharap begitu, dan rasanya seperti ada yang terbalik di kepalaku, selama ini aku mengira daftar yang lengkap harus berisi yang pasti pulang, ternyata justru yang pasti pulang itulah yang tak bisa didaftar lengkap, dan pintunya adalah membiarkan yang diam ikut masuk.",
+      "Panah turun, panah naik, kapur di papan lubang, Julak berjalan dari gundukan ke gundukan seperti guru yang memeriksa buku, dan Si Dulang yang berisik disandingkan dengan Si Linggang, sepakat kalau sama-sama pulang dengan ketukan sama atau sama-sama macet, lalu Haji Saberan dengan senternya yang berputar mengulang di atas batu keruh, beratnya ada tapi harganya tak ada, satu bahan diam dan seluruh susunan diam, lalu jalur satu, tiga ketukan, lima ketukan, lalu diam, dan Nini mengambil linggangan tanpa sepatah kata, aku menulis mu x sama dengan dua dengan tangan gemetar, lalu jalur dua, lubang satu yang tembus mata air, dompeng menderu sampai bensinnya habis dua kali, Ifah berteriak tentang kilau di lubang dua, dan robotku diam saja di bibir lubang, setia, bodoh, benar, karena ia tak tahu apakah air itu akan surut semenit lagi atau tak pernah, dan aku pun tak tahu, tak ada yang tahu dari bibir lubang.",
+      "Jalur tiga, jalur bekas, ketukan demi ketukan tanpa nol, lampu robot mengecil di ujung padang dan Julak menjemputnya dengan motor, dan malamnya aku bermimpi lubang-lubang berderet sampai ke laut bintang, lalu pagi ini aku menulis ulang halaman pertama, tiga gerak pangkal, dua cara merakit dengan tanda sama-secara-parsial, satu gerak baru, cari sampai ketemu, hanya ini, tidak lebih, dan Julak membeli pita kuning untuk yang selalu pulang, dan Ifah menjalankan program bandelnya pada nomornya sendiri dan robotku berangkat dan tak pulang, tidak bohong, cuma tidak selesai, kata anak itu, dan sekarang menjelang magrib dompeng-dompeng diam dan aku mencabut selang dari lubang satu jalur dua yang airnya masih setinggi dada, Nini bilang yang penting tahu bedanya yang belum dan yang tak akan, dan aku ingin bilang justru itu yang tak bisa diketahui, tapi Nini tersenyum seolah sudah tahu sejak dulu, jadi aku diam saja dan ikut pulang."
+    ]
+  },
+  "song": {
+    "title": "Lubang yang Tak Menjawab",
+    "artist": "Kelompok Panting Pendulang Cempaka",
+    "album": "Almanak Fungsi Rekursif · Lagu Kelima Belas",
+    "tempo": "84 BPM · petikan panting yang berulang seperti putaran linggangan di air",
+    "keySignature": "A Minor",
+    "coverImage": "/images/fungsi-rekursif-parsial/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Cempaka, dompeng bernyanyi,",
+          "Robot bambu turun ke lubang pagi,",
+          "Linggangan diputar, pasir dicuci,",
+          "Ketukan dihitung, satu per satu lagi."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nol, satu, dua, carilah sampai jumpa,",
+          "Nol ketukan, galuh di sana,",
+          "Tapi bila satu lubang tak menjawab,",
+          "Pencari setia takkan pernah tiba."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku Julak tebal, tak pernah cukup,",
+          "Ifah menambah diagonal yang hidup,",
+          "Daftar yang wajib pulang selalu bolong,",
+          "Daftar yang boleh diam baru tertutup."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lubang yang satu tembus mata air,",
+          "Dompeng menderu, air tak mengalir,",
+          "Kilau di sebelah tak terjangkau tangan,",
+          "Belum atau tak akan, siapa yang mahir?"
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Panah ke bawah, dasar tercapai,",
+          "Panah ke atas, air tak usai,",
+          "Sama-sama diam, itu pun sepakat,",
+          "Satu bahan diam, semua tak sampai."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Pita kuning bagi yang selalu pulang,", "Lubang yang diam biarlah terbuka, sayang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dengan panting, alat petik khas Banjar yang bentuknya mirip gambus kecil, ditemani babun, gendang Banjar, gong kecil, dan biola. Pola petikan panting dibuat berulang dalam lingkaran pendek, seperti linggangan yang diputar di air, dan setiap putaran ditutup dengan satu ketukan babun, seperti robot yang mengetuk linggangannya. Pada Reff, penyanyi menyebut “nol, satu, dua” di atas tiga nada yang naik, lalu pada “nol ketukan” semua alat berhenti serentak selama satu ketukan: diam sebagai tanda galuh, sesuai pamali. Bait 3 dibuat tanpa penyelesaian: panting mengulang motif yang sama terus-menerus sementara biola menahan satu nada panjang yang tak turun-turun, seperti air yang tak surut, sampai gong kecil memotongnya. Bridge memainkan dua motif bergantian, satu turun untuk panah ke bawah dan satu naik untuk panah ke atas, lalu keduanya dimainkan bersamaan pada larik “sama-sama diam”. Outro berakhir pada nada yang tak diselesaikan ke nada dasar, menggantung, seperti lubang yang dibiarkan terbuka."
+  },
+  "guidedImagery": {
+    "title": "Menunggu di Bibir Lubang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berdiri di pendulangan Cempaka pada pagi hari, memeriksa lubang demi lubang dari tepi sungai, belajar menunggu jawaban, dan merasakan tenangnya menerima bahwa sebagian pertanyaan mungkin tak pernah terjawab.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Pendulangan",
+        "durationSeconds": 30,
+        "prompt": "Rasakan udara pagi yang masih sejuk dan sedikit berbau tanah basah. Di depanmu lubang-lubang dulang berderet dari tepi sungai kecil, masing-masing dikelilingi gundukan pasir. Dompeng menderu di kejauhan. Seseorang di dalam lubang memutar linggangan kayu di air cokelat, pelan dan berirama.",
+        "sensoryCue": "Dengarkan desir air yang berputar di linggangan, berulang seperti napas.",
+        "image": "/images/fungsi-rekursif-parsial/guided-1.webp",
+        "conceptAnchor": "Fungsi pemeriksaan f(x, z): setiap lubang diperiksa dan memberi jawaban, atau tidak"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Lubang demi Lubang",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke lubang pertama, yang paling dekat sungai. Tunggu sampai pemeriksaannya selesai. Tiga ketukan, tak ada apa-apa. Lanjutkan ke lubang berikutnya. Lima ketukan. Lalu lubang ketiga: linggangan diangkat, dan tak ada ketukan sama sekali. Berhentilah di sana. Kau tak perlu memeriksa lubang-lubang sesudahnya.",
+        "sensoryCue": "Satu napas untuk setiap lubang; tahan napas sebentar pada keheningan yang berarti ketemu.",
+        "image": "/images/fungsi-rekursif-parsial/section-lubang.webp",
+        "conceptAnchor": "μx f(x, z): nol pertama, setelah semua pemeriksaan sebelumnya selesai"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Air yang Tak Surut",
+        "durationSeconds": 40,
+        "prompt": "Sekarang kau berdiri di bibir sebuah lubang yang airnya tak mau turun. Selang menyedot, dompeng menderu, tetapi air tetap setinggi dada. Di lubang sebelah, seseorang melihat kilau. Rasakan dorongan untuk melompat ke sana, lalu perhatikan bahwa kau tak tahu apakah air di depanmu akan surut semenit lagi atau tak pernah. Biarkan rasa gelisah itu datang dan pergi tanpa kau tahan.",
+        "sensoryCue": "Rasakan getar selang di tanganmu yang tak berhenti.",
+        "image": "/images/fungsi-rekursif-parsial/section-tergenang.webp",
+        "conceptAnchor": "Bila f(x', z)↑ sebelum nol pertama, μx f(x, z)↑: tak terdefinisi berarti tak berhenti"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lubang Sampai Laut Bintang",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan jalur yang lain, jalur yang tak menyimpan apa pun. Setiap lubang selesai, setiap lubang kosong, dan deretannya terus menjauh melewati padang, melewati bukit, sampai tanah berubah menjadi laut bintang. Kau berjalan dan berjalan. Lalu, dengan lembut, berhentilah berjalan, dan pandangi deretan itu dari jauh tanpa menyesal.",
+        "sensoryCue": "Rasakan kaki yang berhenti, dan cahaya bintang yang dingin di wajahmu.",
+        "image": "/images/fungsi-rekursif-parsial/section-tanpa-dasar.webp",
+        "conceptAnchor": "Tanpa nilai nol, pencarian tak terbatas berjalan selamanya"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Panah Kapur dan Pita Kuning",
+        "durationSeconds": 40,
+        "prompt": "Kembalilah ke serambi rumah panggung. Di depanmu ada papan kecil dengan dua panah kapur, satu ke bawah dan satu ke atas, dan segulung pita kuning. Pegang panah ke bawah untuk setiap jawaban yang datang. Pegang panah ke atas untuk setiap lubang yang tak menjawab, tanpa marah. Ikatkan pita kuning pada yang selalu pulang. Hembuskan napas panjang. Dompeng diam, dan malam turun dengan tenang.",
+        "sensoryCue": "Rasakan kapur yang halus di ujung jari, lalu pita kain yang lembut.",
+        "image": "/images/fungsi-rekursif-parsial/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "f(x)↓, f(x)↑, f(x) ≃ g(x); fungsi rekursif = fungsi rekursif parsial yang total"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh tiga pertanyaan yang paling sering muncul tentang fungsi rekursif parsial: mengapa fungsi total yang bisa didaftar selalu bolong, apa arti panah turun, panah naik, dan tanda ≃, kapan sebuah susunan fungsi parsial terdefinisi, bagaimana pencarian tak terbatas μ bekerja dan kapan ia tak terdefinisi, serta apa beda fungsi rekursif parsial dan fungsi rekursif.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Topik ini memperluas fungsi rekursif primitif menjadi fungsi rekursif parsial. Ada dua langkah: mengizinkan fungsi parsial, dengan menyesuaikan komposisi dan rekursi primitif supaya tahan terhadap nilai yang tak terdefinisi, dan menambahkan operator pencarian tak terbatas $\\mu$. Hasilnya adalah himpunan fungsi rekursif parsial. Fungsi rekursif parsial yang total disebut fungsi rekursif."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa fungsi rekursif primitif belum cukup?",
+        "answer": "Karena fungsi rekursif primitif satu tempat bisa dideretkan $f_0, f_1, \\dots$ dengan $f_x(y)$ terhitung, dan diagonalnya $h(x) = f_x(x) + 1$ terhitung tetapi tidak rekursif primitif. Naskah menunjukkan bahwa argumen yang sama berlaku untuk kelas fungsi total apa pun yang bisa dideretkan seperti itu. Jadi kita tidak bisa sekadar menambah cara merakit yang pasti selesai; kelas yang dihasilkan tetap akan bolong.",
+        "formula": "h(x) = f_x(x) + 1 \\neq f_x(x)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu fungsi parsial?",
+        "answer": "Fungsi parsial dari $A$ ke $B$ memberi setiap anggota $A$ paling banyak satu anggota $B$; untuk sebagian anggota $A$, ia boleh tidak memberi nilai sama sekali. Himpunan anggota yang diberi nilai disebut domain fungsi itu. Kita sudah mengenalnya di bab fungsi pada Teori Himpunan Naif. Di topik ini, fungsi parsialnya dari $\\mathbb{N}^n$ ke $\\mathbb{N}$, dan masukan yang tak diberi nilai berpadanan dengan perhitungan yang tak berhenti."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana fungsi parsial menyelamatkan kita dari diagonal?",
+        "answer": "Naskah menyatakan bahwa fungsi terhitung parsial bisa dideretkan secara lengkap, dan berjanji kembali ke argumen diagonal nanti. Intinya: pada daftar fungsi parsial, nilai $f_x(x)$ boleh tak terdefinisi, dan bila begitu, $f_x(x) + 1$ juga tak terdefinisi. Dua hal yang sama-sama tak terdefinisi tidak bisa dibilang berbeda, jadi diagonal tidak lagi dijamin lolos dari daftar."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca f(x)↓ dan f(x)↑?",
+        "answer": "$f(x)\\downarrow$ dibaca “$f$ terdefinisi di $x$”: $x$ berada di domain $f$, jadi $f(x)$ punya nilai. $f(x)\\uparrow$ dibaca “$f$ tak terdefinisi di $x$”: $x$ tidak berada di domain $f$. Perhatikan bahwa $f(x)\\downarrow$ tidak menyebut berapa nilainya; ia hanya menyatakan bahwa nilai itu ada.",
+        "formula": "f(x)\\downarrow \\iff x \\in \\mathrm{dom}(f)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti f(x) ≃ g(x), dan mengapa tidak cukup memakai tanda sama dengan?",
+        "answer": "$f(x) \\simeq g(x)$ berarti $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan bernilai sama. Tanda $=$ biasanya mengandaikan bahwa kedua sisinya menunjuk sebuah bilangan, jadi tidak jelas apa artinya bila salah satu atau kedua sisi tak terdefinisi. Dengan $\\simeq$ semua kasus jelas: dua-duanya tak terdefinisi berarti benar, satu saja tak terdefinisi berarti salah. Sebagai pengayaan, hubungan ini sering disebut kesamaan Kleene.",
+        "formula": "f(x) \\simeq g(x) \\iff (f(x)\\uparrow \\land g(x)\\uparrow) \\lor (f(x)\\downarrow \\land g(x)\\downarrow \\land f(x) = g(x))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Kapan term h(g₀(x), …, g_k(x)) terdefinisi?",
+        "answer": "Menurut konvensi naskah, term itu terdefinisi jika dan hanya jika setiap $g_i$ terdefinisi di $\\vec x$, dan $h$ terdefinisi di $g_0(\\vec x), \\dots, g_k(\\vec x)$. Dengan konvensi ini, definisi komposisi dan rekursi primitif untuk fungsi parsial sama seperti sebelumnya, hanya $=$ diganti $\\simeq$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca μx f(x, z)?",
+        "answer": "Bacalah “$x$ terkecil sehingga $f(x, \\vec z) = 0$”, dengan satu syarat tambahan: semua $f(0, \\vec z), \\dots, f(x, \\vec z)$ harus terdefinisi. Bila tak ada $x$ seperti itu, $\\mu x\\, f(x, \\vec z)$ tak terdefinisi. Lambang $\\mu x$ mengikat $x$, jadi hasilnya fungsi dari $\\vec z$ saja. Huruf $\\mu$ adalah huruf Yunani mu, dari kata minimum.",
+        "formula": "\\mu x\\, f(x, \\vec z)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana mencari bilangan pertama yang memenuhi relasi R?",
+        "answer": "Naskah mendefinisikan $\\mu x\\, R(x, \\vec z)$ sebagai $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$. Fungsi $1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)$ bernilai $0$ tepat ketika $R(x, \\vec z)$ berlaku, jadi $\\mu x\\, R(x, \\vec z)$ memberi $x$ terkecil yang memenuhi $R$, atau tak terdefinisi bila tak ada. Karena $\\chi_R$ total, pencarian ini tak pernah macet di tengah; satu-satunya cara ia tak terdefinisi adalah bila tak ada $x$ yang memenuhi.",
+        "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)\\bigr)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Analogi",
+        "question": "Apa padanan Si Linggang dan lubang-lubangnya dalam matematika?",
+        "answer": "Hasil pemeriksaan Si Linggang di lubang $x$ jalur $z$ adalah $f(x, z)$: banyaknya ketukan, dengan nol ketukan berarti galuh. Linggangan yang diangkat berarti $f(x, z)\\downarrow$; robot yang menunggu selamanya di lubang yang tak surut berarti $f(x, z)\\uparrow$. Mencari galuh pertama di sebuah jalur adalah $\\mu x\\, f(x, z)$. Panah kapur Julak Anang adalah $\\downarrow$ dan $\\uparrow$, dan pita kuning menandai fungsi yang total."
+      },
+      {
+        "id": "faq-11",
+        "category": "Analogi",
+        "question": "Mengapa penaksir di Pasar Martapura dipakai sebagai contoh komposisi?",
+        "answer": "Harga batu $x$ adalah $h(\\mathrm{berat}(x), \\mathrm{warna}(x))$. Bila pembaca warna terus berputar tanpa hasil, $\\mathrm{warna}(x)\\uparrow$, dan harganya tak terdefinisi walaupun beratnya terbaca. Bila keduanya terbaca tetapi penaksir tak punya taksiran untuk pasangan itu, harganya juga tak terdefinisi, karena $h$ tak terdefinisi di sana. Itulah persis konvensi komposisi parsial."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila f(2, z) = 0 dan f(1, z)↑, apakah μx f(x, z) = 2?",
+        "answer": "Tidak. Agar $2$ menjadi jawaban, semua $f(0, z), f(1, z), f(2, z)$ harus terdefinisi, padahal $f(1, z)$ tidak. Bila $f(0, z) \\neq 0$, tak ada calon lain, jadi $\\mu x\\, f(x, z)\\uparrow$. Secara komputasi, pencari yang memeriksa satu per satu macet di $x = 1$ dan tak pernah sampai ke $x = 2$.",
+        "formula": "f(0, z) \\neq 0,\\; f(1, z)\\uparrow,\\; f(2, z) = 0 \\;\\Longrightarrow\\; \\mu x\\, f(x, z)\\uparrow"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah tak terdefinisi sama dengan bernilai nol?",
+        "answer": "Sama sekali tidak. Nol adalah sebuah nilai, dan dalam pencarian tak terbatas nol justru tanda berhasil. Tak terdefinisi berarti tak ada nilai sama sekali, dan secara komputasi berarti perhitungannya tak berhenti. Fungsi yang tak terdefinisi di $x$ tidak “mengembalikan kosong”; ia tidak mengembalikan apa-apa."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bila μx f(x, z) terdefinisi, apakah f(x, z) harus terdefinisi untuk semua x?",
+        "answer": "Tidak. Hanya nilai sampai dengan jawaban yang harus terdefinisi. Misalnya $g(0) = 2$, $g(1) = 0$, dan $g(2)\\uparrow$: maka $\\mu x\\, g(x) = 1$, sebab $g(0)$ dan $g(1)$ terdefinisi dan $g(1) = 0$. Nilai $g(2)$ tak pernah diperiksa, jadi tak terdefinisinya tidak mengganggu."
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Bila h mengabaikan salah satu masukannya, apakah h(x, g(x)) tetap terdefinisi walaupun g(x)↑?",
+        "answer": "Tidak, menurut konvensi naskah. Misalnya $P^2_0(x, g(x))$: proyeksi $P^2_0$ hanya memilih masukan pertama, tetapi term itu tetap tak terdefinisi bila $g(x)\\uparrow$, sebab konvensinya menuntut setiap $g_i(\\vec x)$ terdefinisi. Ini sesuai intuisi komputasi: kita menghitung semua bahan dulu sebelum menjalankan fungsi luar, dan bahan yang tak berhenti menahan semuanya.",
+        "formula": "g(x)\\uparrow \\;\\Longrightarrow\\; P^2_0(x, g(x))\\uparrow"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa pekerjaan pertama saja tidak menghasilkan fungsi yang benar-benar parsial?",
+        "answer": "Fungsi nol, penerus, dan proyeksi semuanya total. Komposisi fungsi total menghasilkan fungsi total, dan rekursi primitif dari fungsi total juga menghasilkan fungsi total. Jadi bila kita hanya mengubah definisi supaya mengizinkan fungsi parsial, kelas yang kita dapat masih tepat fungsi rekursif primitif. Karena itu naskah menyebut pekerjaan kedua: menambahkan $\\mu$, satu-satunya sumber ketakterdefinisian."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa beda fungsi rekursif dengan fungsi rekursif primitif?",
+        "answer": "Fungsi rekursif primitif dibangun tanpa $\\mu$ dan selalu total. Fungsi rekursif adalah fungsi rekursif parsial yang total; ia boleh dibangun dengan $\\mu$, bahkan boleh memakai fungsi parsial di tengah jalan, asal hasil akhirnya terdefinisi di mana-mana. Setiap fungsi rekursif primitif rekursif. Sebaliknya tidak berlaku: ada fungsi rekursif yang tidak rekursif primitif, misalnya, sebagai pengayaan, fungsi Ackermann–Péter.",
+        "formula": "\\text{rekursif primitif} \\subsetneq \\text{rekursif} \\subsetneq \\text{rekursif parsial}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap fungsi rekursif parsial bisa dihitung?",
+        "answer": "Secara intuitif, ya. Fungsi pangkal jelas bisa dihitung; komposisi dan rekursi primitif bisa dihitung dengan menghitung bahan-bahannya lebih dulu; dan $\\mu x\\, f(x, \\vec z)$ bisa dihitung dengan memeriksa $f(0, \\vec z), f(1, \\vec z), \\dots$ sampai muncul $0$. Bedanya dengan fungsi rekursif primitif: prosedur ini kadang tak berhenti, tepat di masukan tempat fungsinya tak terdefinisi."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bisakah kita memutuskan dari luar apakah μx f(x, z) terdefinisi?",
+        "answer": "Sebagai pratinjau pengayaan: umumnya tidak. Inilah inti masalah penghentian, yang dibahas di bagian akhir bab ini. Tidak ada prosedur umum yang, untuk setiap fungsi rekursif parsial dan setiap masukan, memutuskan apakah perhitungannya berhenti. Itu sebabnya definisi $\\mu$ tidak mengizinkan kita melompati nilai yang tak terdefinisi: pengetahuan yang dibutuhkan untuk melompat umumnya tidak bisa dihitung."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa hubungan fungsi rekursif dengan fungsi rekursif umum?",
+        "answer": "Sebagai pratinjau dari topik terakhir bab ini: fungsi rekursif umum dibangun dengan cara serupa, tetapi $\\mu$ hanya boleh diterapkan pada fungsi total yang reguler, yaitu yang untuk setiap $\\vec z$ punya $x$ dengan $f(x, \\vec z) = 0$. Jadi semua fungsi di sepanjang pembangunannya total. Definisi itu tampak lebih sempit daripada definisi fungsi rekursif di topik ini, tetapi kedua himpunan ternyata sama persis."
+      },
+      {
+        "id": "faq-21",
+        "category": "Lanjutan",
+        "question": "Mengapa diagonal tidak lagi menghasilkan kontradiksi pada fungsi parsial?",
+        "answer": "Pratinjau pengayaan. Misalkan $\\varphi_0, \\varphi_1, \\dots$ deretan fungsi terhitung parsial satu tempat dan $h(x) \\simeq \\varphi_x(x) + 1$. Maka $h$ terhitung parsial, jadi $h = \\varphi_e$ untuk suatu $e$. Di titik $e$: $h(e) \\simeq h(e) + 1$. Bila $h(e)$ terdefinisi, kita mendapat $n = n + 1$, mustahil; jadi $h(e)\\uparrow$, dan persamaannya benar karena kedua sisi tak terdefinisi. Tak ada kontradiksi.",
+        "formula": "h = \\varphi_e \\;\\Longrightarrow\\; h(e) \\simeq h(e) + 1 \\;\\Longrightarrow\\; h(e)\\uparrow"
+      },
+      {
+        "id": "faq-22",
+        "category": "Lanjutan",
+        "question": "Siapa yang memperkenalkan operator μ?",
+        "answer": "Sebagai pengayaan di luar naskah: Stephen Cole Kleene memakai operator $\\mu$ untuk pencarian tak terbatas dalam makalahnya tahun 1936 tentang fungsi rekursif umum, berangkat dari definisi Gödel tahun 1934 yang mengolah usulan Jacques Herbrand. Pada tahun-tahun yang sama, Alan Turing dan Alonzo Church mengajukan model komputasi lain, dan ketiga pendekatan ternyata menghasilkan kelas fungsi yang sama."
+      },
+      {
+        "id": "faq-23",
+        "category": "Lanjutan",
+        "question": "Bisakah minimisasi terbatas ditulis dengan μ?",
+        "answer": "Bisa, sebagai pengayaan. Minimisasi terbatas $(\\min z < y)\\, R(\\vec x, z)$ sama dengan $\\mu z\\, (z = y \\lor (z < y \\land R(\\vec x, z)))$. Calon $z = y$ selalu memenuhi, jadi pencariannya pasti berhenti paling lambat di patok, dan hasilnya total. Patok dalam minimisasi terbatas tak lain adalah sebuah calon yang dijamin berhasil.",
+        "formula": "(\\min z < y)\\, R(\\vec x, z) \\simeq \\mu z\\, \\bigl(z = y \\lor (z < y \\land R(\\vec x, z))\\bigr)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang fungsi rekursif parsial: mengapa argumen diagonal menjepit setiap gambaran eksplisit fungsi terhitung total, jalan keluar lewat fungsi parsial, dua pekerjaan untuk memperluas fungsi rekursif primitif, notasi terdefinisi, tak terdefinisi, dan kesamaan parsial, konvensi komposisi parsial, operator pencarian tak terbatas dan intuisi komputasinya, pencarian untuk relasi, serta definisi fungsi rekursif parsial dan fungsi rekursif; ditambah catatan pelengkap, contoh, pratinjau argumen diagonal, dan beberapa pengayaan yang ditandai.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Mengapa Perlu Fungsi Parsial",
+        "body": "Untuk memotivasi definisi fungsi rekursif, perhatikan bahwa bukti kita bahwa ada fungsi terhitung yang tidak rekursif primitif sebenarnya membuktikan jauh lebih banyak. Argumennya sederhana: yang kita pakai hanyalah fakta bahwa fungsi-fungsinya bisa dideretkan $f_0, f_1, \\dots$ sedemikian rupa sehingga $f_x(y)$, sebagai fungsi dari $x$ dan $y$, terhitung. Jadi argumen itu berlaku untuk kelas fungsi apa pun yang bisa dideretkan dengan cara seperti itu. Ini menjepit kita: kita ingin menggambarkan fungsi-fungsi terhitung secara eksplisit, tetapi gambaran eksplisit apa pun tentang sekumpulan fungsi terhitung tidak mungkin menyeluruh!\nJalan keluarnya adalah membiarkan fungsi parsial ikut bermain. Kita akan melihat bahwa fungsi terhitung parsial memang bisa dideretkan. Kita akan kembali ke argumen diagonal kita nanti, dan menyelidiki mengapa argumen itu tidak berjalan bila fungsi parsial disertakan.",
+        "formula": "g(x, y) = f_x(y), \\qquad h(x) = f_x(x) + 1"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Dua Pekerjaan",
+        "body": "Pertanyaannya sekarang: apa yang perlu kita tambahkan pada fungsi rekursif primitif untuk mendapatkan semua fungsi rekursif parsial? Kita perlu melakukan dua hal:\n1. Mengubah definisi fungsi rekursif primitif supaya fungsi parsial juga diizinkan.\n2. Menambahkan sesuatu ke definisi itu, supaya sebagian fungsi parsial yang baru ikut termasuk.\nYang pertama mudah. Seperti sebelumnya, kita mulai dari nol, penerus, dan proyeksi, lalu menutupnya terhadap komposisi dan rekursi primitif. Satu-satunya perbedaan adalah bahwa kita harus mengubah definisi komposisi dan rekursi primitif supaya memperhitungkan kemungkinan bahwa sebagian term dalam definisinya tak terdefinisi."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Notasi dan Konvensi untuk Fungsi Parsial",
+        "body": "Bila $f$ dan $g$ fungsi parsial, kita menulis $f(x)\\downarrow$ untuk menyatakan bahwa $f$ terdefinisi di $x$, yaitu $x$ berada di domain $f$; dan $f(x)\\uparrow$ untuk menyatakan kebalikannya, yaitu bahwa $f$ tidak terdefinisi di $x$. Kita menulis $f(x) \\simeq g(x)$ untuk menyatakan bahwa $f(x)$ dan $g(x)$ sama-sama tak terdefinisi, atau sama-sama terdefinisi dan sama. Notasi-notasi ini juga kita pakai untuk term yang lebih rumit.\nKita memakai konvensi berikut: bila $h$ dan $g_0, \\dots, g_k$ semuanya fungsi parsial, maka $h(g_0(\\vec x), \\dots, g_k(\\vec x))$ terdefinisi jika dan hanya jika setiap $g_i$ terdefinisi di $\\vec x$, dan $h$ terdefinisi di $g_0(\\vec x), \\dots, g_k(\\vec x)$. Dengan pengertian ini, definisi komposisi dan rekursi primitif untuk fungsi parsial sama seperti di atas, kecuali bahwa kita harus mengganti “$=$” dengan “$\\simeq$”.",
+        "formula": "h(g_0(\\vec x), \\dots, g_k(\\vec x))\\downarrow \\iff g_0(\\vec x)\\downarrow, \\dots, g_k(\\vec x)\\downarrow \\text{ dan } h \\text{ terdefinisi di } g_0(\\vec x), \\dots, g_k(\\vec x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Operator Pencarian Tak Terbatas",
+        "body": "Yang akan kita tambahkan pada definisi fungsi rekursif primitif untuk mendapatkan fungsi parsial adalah operator pencarian tak terbatas. Bila $f(x, \\vec z)$ fungsi parsial apa pun pada bilangan asli, definisikan $\\mu x\\, f(x, \\vec z)$ sebagai\n“$x$ terkecil sehingga $f(0, \\vec z), f(1, \\vec z), \\dots, f(x, \\vec z)$ semuanya terdefinisi, dan $f(x, \\vec z) = 0$, bila $x$ seperti itu ada”\nDengan pengertian bahwa $\\mu x\\, f(x, \\vec z)$ tak terdefinisi bila $x$ seperti itu tidak ada. Ini mendefinisikan $\\mu x\\, f(x, \\vec z)$ secara tunggal.",
+        "formula": "\\mu x\\, f(x, \\vec z) \\simeq \\text{$x$ terkecil dengan } f(0, \\vec z)\\downarrow, \\dots, f(x, \\vec z)\\downarrow \\text{ dan } f(x, \\vec z) = 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Intuisi Komputasi",
+        "body": "Perhatikan bahwa definisi kita tidak merujuk pada algoritma atau model komputasi tertentu. Tetapi, seperti komposisi dan rekursi primitif, ada intuisi operasional dan komputasional di balik pencarian tak terbatas. Bila kita bicara tentang keterhitungan sebuah fungsi parsial, argumen tempat fungsi itu tak terdefinisi berpadanan dengan masukan yang perhitungannya tidak berhenti. Prosedur untuk menghitung $\\mu x\\, f(x, \\vec z)$ akan berupa ini: hitung $f(0, \\vec z), f(1, \\vec z), f(2, \\vec z)$ sampai dikembalikan nilai $0$. Tetapi bila salah satu perhitungan di tengahnya tidak berhenti, perhitungan $\\mu x\\, f(x, \\vec z)$ juga tidak berhenti."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Pencarian untuk Relasi",
+        "body": "Bila $R(x, \\vec z)$ relasi apa pun, $\\mu x\\, R(x, \\vec z)$ didefinisikan sebagai $\\mu x\\, (1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z))$. Dengan kata lain, $\\mu x\\, R(x, \\vec z)$ mengembalikan nilai $x$ terkecil sehingga $R(x, \\vec z)$ berlaku. Jadi, bila $f(x, \\vec z)$ fungsi total, $\\mu x\\, f(x, \\vec z)$ sama dengan $\\mu x\\, (f(x, \\vec z) = 0)$. Tetapi perhatikan bahwa definisi asli kita lebih umum, sebab mengizinkan kemungkinan bahwa $f(x, \\vec z)$ tidak di mana-mana terdefinisi (sedangkan, sebaliknya, fungsi karakteristik sebuah relasi selalu total).",
+        "formula": "\\mu x\\, R(x, \\vec z) \\simeq \\mu x\\, \\bigl(1 \\mathbin{\\dot{-}} \\chi_R(x, \\vec z)\\bigr)"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Rekursif Parsial",
+        "body": "Himpunan fungsi rekursif parsial adalah himpunan terkecil fungsi parsial dari bilangan asli ke bilangan asli (dengan berbagai aritas) yang memuat nol, penerus, dan proyeksi, serta tertutup terhadap komposisi, rekursi primitif, dan pencarian tak terbatas.",
+        "formula": "\\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\} \\subseteq \\mathcal{R}_p, \\quad \\mathcal{R}_p \\text{ tertutup terhadap komposisi, rekursi primitif, } \\mu"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Tentu saja, sebagian fungsi rekursif parsial kebetulan total, yaitu terdefinisi untuk setiap argumen."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Rekursif",
+        "body": "Himpunan fungsi rekursif adalah himpunan fungsi rekursif parsial yang total.\nSebuah fungsi rekursif kadang disebut “rekursif total” untuk menekankan bahwa ia terdefinisi di mana-mana.",
+        "formula": "f \\text{ rekursif} \\iff f \\text{ rekursif parsial} \\land \\forall \\vec x\\; f(\\vec x)\\downarrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Bekal: Argumen Diagonal yang Dirujuk",
+        "body": "Kalimat pembuka naskah merujuk bukti di topik sebelumnya. Fungsi rekursif primitif satu tempat bisa dideretkan $f_0, f_1, f_2, \\dots$ lewat nomor notasinya, sehingga $g(x, y) = f_x(y)$ terhitung: bongkar $x$, periksa apakah ia notasi fungsi satu tempat, lalu hitung nilainya di $y$. Maka $h(x) = f_x(x) + 1$ juga terhitung, tetapi $h(i) \\neq f_i(i)$ untuk setiap $i$, jadi $h$ tidak rekursif primitif. Naskah topik ini menunjukkan bahwa sifat khusus rekursi primitif tidak dipakai sama sekali, sehingga argumennya berlaku untuk setiap kelas fungsi total yang bisa dideretkan secara efektif.",
+        "formula": "h(i) = f_i(i) + 1 \\neq f_i(i)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Keadaan Kesamaan Parsial",
+        "body": "Untuk dua term $s$ dan $t$, ada empat kemungkinan: keduanya terdefinisi, hanya $s$ yang terdefinisi, hanya $t$ yang terdefinisi, atau keduanya tak terdefinisi. Pernyataan $s \\simeq t$ benar pada kemungkinan pertama bila nilainya sama, salah pada kemungkinan kedua dan ketiga, dan benar pada kemungkinan keempat. Misalnya $e(0) \\simeq e(1)$ benar untuk fungsi kosong $e$, sedangkan $e(0) \\simeq 0$ salah. Bila $f(x) \\simeq g(x)$ untuk setiap $x$, maka $f$ dan $g$ punya domain yang sama dan nilai yang sama di domain itu: keduanya fungsi parsial yang sama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rekursi Primitif yang Macet",
+        "body": "Untuk fungsi parsial, rekursi primitif berbentuk $f(\\vec z, 0) \\simeq g(\\vec z)$ dan $f(\\vec z, y + 1) \\simeq h(\\vec z, y, f(\\vec z, y))$. Karena konvensi komposisi, bila $f(\\vec z, y)\\uparrow$, term $h(\\vec z, y, f(\\vec z, y))$ tak terdefinisi, jadi $f(\\vec z, y + 1)\\uparrow$. Dengan induksi, $f(\\vec z, y')\\uparrow$ untuk setiap $y' \\ge y$. Jadi domain fungsi yang didefinisikan dengan rekursi primitif, untuk $\\vec z$ tetap, selalu berbentuk segmen awal $\\{0, 1, \\dots, k - 1\\}$ atau seluruh $\\mathbb{N}$. Contoh: $T(z, 0) \\simeq 0$, $T(z, y + 1) \\simeq T(z, y) + f(y, z)$; bila $f(1, 2)\\uparrow$, maka $T(2, y)\\uparrow$ untuk semua $y \\ge 2$.",
+        "formula": "f(\\vec z, y)\\uparrow \\;\\Longrightarrow\\; f(\\vec z, y')\\uparrow \\text{ untuk setiap } y' \\ge y"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Semua Nilai Sebelumnya Harus Terdefinisi",
+        "body": "Bayangkan definisi alternatif: “$x$ terkecil dengan $f(x, \\vec z) = 0$”, tanpa syarat nilai-nilai sebelumnya. Untuk $f(0, \\vec z) = 4$, $f(1, \\vec z)\\uparrow$, $f(2, \\vec z) = 0$, definisi alternatif memberi $2$. Tetapi untuk menghitung $2$ itu, kita harus tahu bahwa $f(1, \\vec z)$ tidak bernilai $0$, padahal $f(1, \\vec z)$ tak pernah selesai dihitung. Pencari yang memeriksa satu per satu macet di $x = 1$. Syarat dalam definisi naskah memastikan bahwa $\\mu$ sesuai dengan prosedur yang bisa dijalankan: hitung $f(0, \\vec z), f(1, \\vec z), \\dots$ berurutan sampai muncul $0$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh Fungsi Rekursif Parsial yang Tak Total",
+        "body": "Contoh-contoh di luar naskah. (a) $s(z) \\simeq \\mu x\\, (x \\cdot x = z)$: $s(9) = 3$, $s(10)\\uparrow$; terdefinisi tepat di kuadrat sempurna. (b) $d(z, y) \\simeq \\mu x\\, (x + y = z)$: $d(7, 3) = 4$, $d(3, 7)\\uparrow$; terdefinisi tepat bila $z \\ge y$. (c) $e(z) \\simeq \\mu x\\, \\mathrm{succ}(x)$: karena $\\mathrm{succ}(x) \\neq 0$, $e$ tak terdefinisi di mana-mana. (d) Sebaliknya, $q(z) \\simeq \\mu x\\, (x \\cdot x > z)$ total, sebab $x = z + 1$ selalu memenuhi; jadi $q$ fungsi rekursif. Semua relasi di sini rekursif primitif, jadi fungsi karakteristiknya total dan pencariannya hanya bisa tak terdefinisi karena tak ada calon yang berhasil.",
+        "formula": "s(z) \\simeq \\mu x\\, (x \\cdot x = z), \\quad d(z, y) \\simeq \\mu x\\, (x + y = z), \\quad e(z) \\simeq \\mu x\\, \\mathrm{succ}(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Diagonal pada Fungsi Parsial",
+        "body": "Naskah berjanji kembali ke argumen diagonal; inilah ringkasan pengayaan tentang mengapa argumen itu tak lagi menghasilkan kontradiksi. Misalkan $\\varphi_0, \\varphi_1, \\dots$ deretan semua fungsi terhitung parsial satu tempat, dengan $g(x, y) \\simeq \\varphi_x(y)$ terhitung parsial. Definisikan $h(x) \\simeq \\varphi_x(x) + 1$; $h$ terhitung parsial, jadi $h = \\varphi_e$ untuk suatu $e$. Maka $h(e) \\simeq \\varphi_e(e) + 1 \\simeq h(e) + 1$. Bila $h(e)$ terdefinisi, nilainya $n$ harus memenuhi $n = n + 1$, mustahil. Jadi $h(e)\\uparrow$, dan dengan itu persamaan $h(e) \\simeq h(e) + 1$ benar. Kesimpulannya hanya bahwa $h$ tak terdefinisi di nomornya sendiri.",
+        "formula": "h(e) \\simeq h(e) + 1 \\;\\Longrightarrow\\; h(e)\\uparrow"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Minimisasi Terbatas sebagai Kasus Khusus",
+        "body": "Minimisasi terbatas dari topik sebelumnya bisa diperoleh dari $\\mu$, sebagai pengayaan: $(\\min z < y)\\, R(\\vec x, z) \\simeq \\mu z\\, (z = y \\lor (z < y \\land R(\\vec x, z)))$. Calon $z = y$ selalu memenuhi relasi di dalam kurung, jadi pencariannya berhenti paling lambat di $y$ dan hasilnya total. Bila ada $z < y$ dengan $R(\\vec x, z)$, yang terkecil di antaranya ditemukan lebih dulu. Bedanya dengan $\\mu$ biasa hanya satu: tak ada calon yang dijamin berhasil, sehingga pencarian bisa tak berujung.",
+        "formula": "(\\min z < y)\\, R(\\vec x, z) \\simeq \\mu z\\, \\bigl(z = y \\lor (z < y \\land R(\\vec x, z))\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Bentuk Normal dan Fungsi Rekursif Umum",
+        "body": "Dua topik berikutnya melanjutkan definisi ini. Teorema bentuk normal Kleene menyatakan bahwa ada relasi rekursif primitif $T(e, x, s)$ dan fungsi rekursif primitif $U(s)$ sehingga setiap fungsi rekursif parsial $f$ memenuhi $f(x) \\simeq U(\\mu s\\, T(e, x, s))$ untuk suatu $e$: satu pencarian tak terbatas cukup. Lalu fungsi rekursif umum dibangun dengan $\\mu$ yang hanya boleh diterapkan pada fungsi total yang reguler; himpunannya ternyata sama dengan himpunan fungsi rekursif di topik ini.",
+        "formula": "f(x) \\simeq U\\bigl(\\mu s\\, T(e, x, s)\\bigr)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sejarah Singkat",
+        "body": "Operator $\\mu$ untuk pencarian tak terbatas dipakai Stephen Cole Kleene dalam makalahnya tahun 1936 tentang fungsi rekursif umum. Definisi fungsi rekursif umum sendiri dirumuskan Kurt Gödel dalam kuliahnya di Princeton tahun 1934, dari usulan Jacques Herbrand. Kleene kemudian juga merumuskan fungsi rekursif parsial dan notasi $\\simeq$. Pada tahun-tahun yang sama, Alonzo Church dengan kalkulus lambda dan Alan Turing dengan mesinnya sampai pada kelas fungsi yang sama, yang menjadi dasar tesis Church–Turing."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Latihan Mandiri dengan Jawaban",
+        "body": "Latihan pelengkap. (a) $\\mu x\\, (x \\cdot x > 10) = 4$. (b) $\\mu x\\, (2x = 7)\\uparrow$, karena $2x$ selalu genap. (c) Bila $f(0) = 1$, $f(1)\\uparrow$, dan $f(x) = 0$ untuk $x \\ge 2$, maka $\\mu x\\, f(x)\\uparrow$. (d) Bila $g(0) = 2$, $g(1) = 0$, $g(2)\\uparrow$, maka $\\mu x\\, g(x) = 1$. (e) $\\mathrm{add}(f(1), 0) \\simeq f(1)$ benar, sebab keduanya tak terdefinisi. (f) $P^2_0(3, f(1))\\uparrow$, walaupun proyeksinya hanya memilih $3$. (g) Fungsi $\\mu x\\, (x \\cdot x > z)$ total, jadi rekursif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pendulangan Intan Cempaka, Banjarbaru",
+        "body": "Di pendulangan Cempaka, Ijul memprogram Si Linggang, robot pendulang Bengkel Rekursif koperasi. Hasil pemeriksaan lubang $x$ di jalur $z$ adalah $f(x, z)$: banyaknya ketukan pada linggangan, dengan nol ketukan berarti galuh, sesuai pamali yang melarang menyebut nama intan. Jalur satu: $3, 5, 0$, jadi $\\mu x\\, f(x, 1) = 2$. Jalur dua: lubang $1$ menembus mata air, $f(1, 2)\\uparrow$, jadi $\\mu x\\, f(x, 2)\\uparrow$ walaupun ada galuh di lubang $2$. Jalur tiga tanpa galuh: $\\mu x\\, f(x, 3)\\uparrow$. Buku daftar Julak Anang dan program bandel Ifah adalah argumen diagonal; panah kapur adalah $\\downarrow$ dan $\\uparrow$; kesepakatan Si Linggang dan Si Dulang adalah $\\simeq$; penaksir di Pasar Martapura adalah konvensi komposisi; pita kuning menandai fungsi rekursif yang total.",
+        "formula": "\\begin{array}{l|l} \\text{linggangan diangkat} & f(x, z)\\downarrow \\\\ \\text{menunggu air tak surut} & f(x, z)\\uparrow \\\\ \\text{nol ketukan} & f(x, z) = 0 \\\\ \\text{galuh pertama di jalur } z & \\mu x\\, f(x, z) \\\\ \\text{pita kuning} & \\text{fungsi rekursif (total)} \\end{array}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Partial Recursive Functions}\n\n\nTo motivate the definition of the recursive functions, note that our\nproof that there are computable functions that are not primitive\nrecursive actually establishes much more. The argument was\nsimple: all we used was the fact that it is possible to enumerate\nfunctions $f_0,f_1,\\dots$ such that, as a function of $x$ and $y$,\n$f_x(y)$ is computable. So the argument applies to \\emph{any class of\n  functions that can be enumerated in such a way}. This puts us in a\nbind: we would like to describe the computable functions explicitly;\nbut any explicit description of a collection of computable functions\ncannot be exhaustive!\n\nThe way out is to allow \\emph{partial} functions to come into play. We\nwill see that it \\emph{is} possible to enumerate the partial\ncomputable functions.\\iftag{TMs}{ In fact, we already pretty much know\n  that this is the case, since it is possible to enumerate Turing\n  machines in a systematic way.}{} We will come back to our diagonal\nargument later, and explore why it does not go through when partial\nfunctions are included.\n\nThe question is now this: what do we need to add to the primitive\nrecursive functions to obtain all the partial recursive functions? We\nneed to do two things:\n\\begin{enumerate}\n\\item Modify our definition of the primitive recursive functions to\n  allow for partial functions as well.\n\\item \\emph{Add} something to the definition, so that some new partial\n  functions are included.\n\\end{enumerate}\n\nThe first is easy. As before, we will start with zero, successor, and\nprojections, and close under composition and primitive recursion. The\nonly difference is that we have to modify the definitions of\ncomposition and primitive recursion to allow for the possibility that\nsome of the terms in the definition are not defined. If $f$ and $g$\nare partial functions, we will write $f(x) \\fdefined$ to mean that $f$\nis defined at $x$, i.e., $x$ is in the domain of $f$; and $f(x)\n\\fundefined$ to mean the opposite, i.e., that $f$ is not defined at~$x$.\nWe will use $f(x) \\simeq g(x)$ to mean that either $f(x)$ and $g(x)$\nare both undefined, or they are both defined and equal. We will use these\nnotations for more complicated terms as well. We will adopt the\nconvention that if $h$ and $g_0$, \\dots,~$g_k$ all are partial functions,\nthen\n\\[\nh(g_0(\\vec x),\\dots,g_k(\\vec x))\n\\]\nis defined if and only if each $g_i$ is defined at $\\vec x$, and $h$\nis defined at $g_0(\\vec x)$, \\dots,~$g_k(\\vec x)$. With this\nunderstanding, the definitions of composition and primitive recursion\nfor partial functions are just as above, except that we have to replace\n``$=$'' by ``$\\simeq$''.\n\nWhat we will add to the definition of the primitive recursive\nfunctions to obtain partial functions is the \\emph{unbounded search\n  operator}. If $f(x,\\vec z)$ is any partial function on the natural\nnumbers, define $\\mu x \\; f(x,\\vec z)$ to be\n\\begin{quote}\n  the least $x$ such that $f(0,\\vec z), f(1,\\vec z), \\dots, f(x,\\vec\n  z)$ are all defined, and $f(x,\\vec z) = 0$, if such an $x$ exists\n\\end{quote}\nwith the understanding that $\\mu x \\; f(x,\\vec z)$ is undefined\notherwise. This defines $\\mu x \\; f(x,\\vec z)$ uniquely.\n\n\\begin{explain}\nNote that our definition makes no reference to\\iftag{TMs}{ Turing\n  machines, or}{} algorithms, or any specific computational model. But\nlike composition and primitive recursion, there is an operational,\ncomputational intuition behind unbounded search. When it\ncomes to the computability of a partial function, arguments\nwhere the function is undefined correspond to inputs for which the\ncomputation does not halt. The procedure for computing $\\mu x \\;\nf(x,\\vec z)$ will amount to this: compute $f(0,\\vec z), f(1,\\vec z),\nf(2,\\vec z)$ until a value of 0 is returned. If any of the\nintermediate computations do not halt, however, neither does the\ncomputation of $\\mu x \\; f(x,\\vec z)$.\n\\end{explain}\n\nIf $R(x,\\vec z)$ is any relation, $\\mu x \\; R(x,\\vec z)$ is defined to\nbe $\\mu x \\; (1 \\tsub \\Char{R}(x,\\vec z))$. In other words, $\\mu x \\;\nR(x,\\vec z)$ returns the least value of $x$ such that $R(x,\\vec z)$\nholds. So, if $f(x,\\vec z)$ is a total function, $\\mu x \\; f(x,\\vec\nz)$ is the same as $\\mu x \\; (f(x,\\vec z) = 0)$. But note that our\noriginal definition is more general, since it allows for the\npossibility that $f(x,\\vec z)$ is not everywhere defined (whereas, in\ncontrast, the characteristic function of a relation is always total).\n\n\\begin{defn}\nThe set of \\emph{partial recursive functions} is the smallest set of\npartial functions from the natural numbers to the natural numbers (of\nvarious arities) containing zero, successor, and projections, and\nclosed under composition, primitive recursion, and unbounded search.\n\\end{defn}\n\nOf course, some of the partial recursive functions will happen to be\ntotal, i.e., defined for every argument.\n\n\\begin{defn}\n\\ollabel{defn:recursive-fn}\nThe set of \\emph{recursive functions} is\nthe set of partial recursive functions that are total.\n\\end{defn}\n\nA recursive function is sometimes called ``total recursive'' to\nemphasize that it is defined everywhere.",
+    "sourceExcerpts": [
+      {
+        "heading": "The Diagonal Argument Generalizes",
+        "text": "The proof that some computable functions are not primitive recursive only used an effective enumeration f₀, f₁, … with f_x(y) computable; so no explicit description of a class of computable functions can be exhaustive."
+      },
+      {
+        "heading": "Partial Functions as the Way Out",
+        "text": "Allowing partial functions resolves the bind, since the partial computable functions can be enumerated; the text promises to revisit why the diagonal argument fails for them."
+      },
+      {
+        "heading": "Definedness and Partial Equality",
+        "text": "f(x)↓ means x is in the domain of f, f(x)↑ that it is not, and f(x) ≃ g(x) that both are undefined or both are defined and equal; a composed term is defined only if all inner terms are defined and the outer function is defined at their values.",
+        "formula": "f(x) \\simeq g(x)"
+      },
+      {
+        "heading": "Unbounded Search",
+        "text": "μx f(x, z) is the least x such that f(0, z), …, f(x, z) are all defined and f(x, z) = 0, and is undefined if there is none; computing it means computing f(0, z), f(1, z), … until 0 appears, and it fails to halt if any intermediate computation fails to halt.",
+        "formula": "\\mu x\\, f(x, \\vec z)"
+      },
+      {
+        "heading": "Partial Recursive and Recursive Functions",
+        "text": "The partial recursive functions are the smallest set containing zero, successor and projections and closed under composition, primitive recursion and unbounded search; the recursive functions are those partial recursive functions that are total."
+      }
+    ]
+  }
+}

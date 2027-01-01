@@ -1,0 +1,1600 @@
+{
+  "sectionId": "cmp-thy-apf",
+  "slug": "menerapkan-teorema-titik-tetap",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "teori-komputabilitas",
+  "title": "Kapal Si Bantah dan Nomor di Haluan",
+  "originalTitle": "Applying the Fixed-Point Theorem",
+  "texPath": "content/computability/computability-theory/application-fixed-point.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/computability-theory/application-fixed-point.tex",
+  "concepts": [
+    {
+      "id": "apf-recall-index",
+      "kind": "Penjelasan",
+      "label": "Indeks, Fungsi Universal, dan Wₑ",
+      "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x), \\qquad W_e = \\{ x : \\varphi_e(x) \\downarrow \\}",
+      "summary": "Di bab ini setiap fungsi terhitung parsial satu argumen punya nomor, yang disebut indeks: $\\varphi_e$ adalah fungsi terhitung parsial yang ke-$e$, dan fungsi universal $\\mathrm{Un}(e, x)$ menjalankannya pada $x$. Domain $\\varphi_e$ ditulis $W_e$: himpunan semua masukan tempat $\\varphi_e$ terdefinisi. Secara intuitif, $e$ adalah sandi sebuah program dan $W_e$ adalah himpunan masukan tempat program itu berhenti.",
+      "connectionNote": "Di Bengkel Rekursif cabang Labuan Bajo, setiap robot kapal menjalankan satu lembar perintah bernomor, dan nomor itu dicat di lambungnya. $W_e$ adalah daftar pelampung tambat yang membuat kapal bernomor $e$ pulang ke dermaga."
+    },
+    {
+      "id": "apf-recall-simeq",
+      "kind": "Penjelasan",
+      "label": "Tanda ↓, ↑, dan ≃",
+      "formula": "f(x) \\downarrow, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)",
+      "summary": "$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$, dan $f(x) \\downarrow = a$ berarti terdefinisi dan bernilai $a$. $f(x) \\uparrow$ berarti $f$ tak terdefinisi di $x$. $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama. Semua persamaan di bagian ini memakai $\\simeq$ karena fungsi-fungsinya boleh parsial.",
+      "connectionNote": "Kapal yang pulang dari pelampung $y$ berarti $\\varphi_e(y) \\downarrow$; kapal yang terus berputar di sekitar pelampung itu berarti $\\varphi_e(y) \\uparrow$."
+    },
+    {
+      "id": "apf-recall-fix",
+      "kind": "Proposisi",
+      "label": "Teorema Titik Tetap",
+      "formula": "\\text{untuk setiap } g(x, y) \\text{ terhitung parsial, ada } e \\text{ sehingga } \\varphi_e(y) \\simeq g(e, y) \\text{ untuk setiap } y",
+      "summary": "Dari bagian sebelumnya: untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Artinya, kita boleh menulis perilaku sebuah program dengan menyebut indeks program itu sendiri, dan teorema menjamin bahwa program semacam itu memang ada. Rumusan setaranya: untuk setiap fungsi terhitung $f(x)$ ada $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$ untuk setiap $y$.",
+      "connectionNote": "Ika boleh menulis lembar perintah yang berbunyi \"pakai nomor lambungmu sendiri\", walaupun nomor itu baru ada setelah lembarnya selesai ditulis."
+    },
+    {
+      "id": "apf-idea",
+      "kind": "Penjelasan",
+      "label": "Mendefinisikan Fungsi lewat Indeksnya Sendiri",
+      "formula": "\\varphi_e(y) \\simeq g(e, y)",
+      "summary": "Naskah membuka bagian ini dengan satu kalimat: teorema titik tetap pada dasarnya memungkinkan kita mendefinisikan fungsi terhitung parsial dengan merujuk pada indeksnya sendiri. Caranya selalu sama. Tuliskan dulu fungsi dua argumen $g(x, y)$ yang memperlakukan $x$ seolah-olah indeks program yang sedang dibuat. Pastikan $g$ terhitung parsial. Lalu terapkan teorema titik tetap untuk memperoleh $e$, dan $\\varphi_e$ adalah program yang dicari.",
+      "connectionNote": "Lembar perintah ditulis dengan sebuah kotak kosong bertanda \"nomor lambungku\". Teorema titik tetap menjamin ada lembar yang nomornya tepat mengisi kotak itu."
+    },
+    {
+      "id": "apf-ex-plus",
+      "kind": "Contoh",
+      "label": "Program yang Menambahkan Indeksnya Sendiri",
+      "formula": "\\varphi_e(y) = e + y \\quad \\text{untuk setiap } y",
+      "summary": "Contoh pertama naskah: ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) = e + y$. Ambil $g(x, y) = x + y$. Fungsi ini terhitung, bahkan rekursif primitif. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y) = e + y$. Karena $g$ total, $\\varphi_e$ juga total, jadi $\\simeq$ boleh ditulis $=$. Program ini menambahkan nomornya sendiri pada setiap masukan, padahal nomor itu tidak pernah diberikan kepadanya.",
+      "connectionNote": "Si Lambung melaporkan setiap hitungan jeriken $y$ sebagai $e + y$, dengan $e$ nomor lambungnya sendiri, tanpa ada orang yang menuliskan nomor itu di lembar perintahnya."
+    },
+    {
+      "id": "apf-why-not-trivial",
+      "kind": "Penjelasan",
+      "label": "Mengapa Contoh Itu Tidak Remeh",
+      "formula": "\\varphi_e(y) = e + y \\quad \\text{versus} \\quad \\varphi_{c}(y) = 7 + y",
+      "summary": "Untuk setiap bilangan tetap $c$, mudah menulis program yang menambahkan $c$ pada masukannya. Kesulitannya: program itu punya indeksnya sendiri, dan indeks itu hampir pasti bukan $c$. Mengubah program supaya memakai indeksnya mengubah programnya, sehingga indeksnya pun berubah. Teorema titik tetap memutus lingkaran ini: ia menjamin ada program yang indeksnya tepat sama dengan bilangan yang ia tambahkan.",
+      "connectionNote": "Setiap kali Ika menulis nomor lambung ke dalam lembar perintah, lembarnya berubah dan rak memberinya nomor baru. Mengejar nomor sendiri dengan tangan tidak pernah selesai."
+    },
+    {
+      "id": "apf-ex-const",
+      "kind": "Contoh",
+      "label": "Pengayaan: Program yang Menyebut Indeksnya Sendiri",
+      "formula": "\\varphi_e(y) = e \\quad \\text{untuk setiap } y",
+      "summary": "Pengayaan, yang sudah muncul di bagian sebelumnya, dengan cara yang sama seperti contoh naskah. Ambil $g(x, y) = x$. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) = e$ untuk setiap $y$: program yang, apa pun masukannya, mengeluarkan indeksnya sendiri. Inilah versi bilangan dari program yang mencetak dirinya sendiri.",
+      "connectionNote": "Seperti nakhoda yang ditanya apa pun di radio selalu menjawab dengan nomor lambung kapalnya."
+    },
+    {
+      "id": "apf-ex-self-domain",
+      "kind": "Contoh",
+      "label": "Pengayaan: Program yang Hanya Berhenti pada Indeksnya",
+      "formula": "W_e = \\{ e \\}",
+      "summary": "Pengayaan, yang di bagian sebelumnya menjadi latihan. Ambil $g(x, y) \\simeq 0$ bila $y = x$, dan tak terdefinisi bila $y \\neq x$. Fungsi ini terhitung parsial: periksa apakah $y = x$, kembalikan $0$ bila ya, dan berputar tanpa henti bila tidak. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$, jadi $\\varphi_e(y) \\downarrow$ tepat bila $y = e$. Dengan kata lain, $W_e = \\{ e \\}$: program yang hanya berhenti pada masukan yang sama dengan indeksnya sendiri.",
+      "connectionNote": "Kapal yang hanya pulang bila disuruh ke pelampung yang nomornya sama dengan nomor lambungnya."
+    },
+    {
+      "id": "apf-quine",
+      "kind": "Penjelasan",
+      "label": "Program yang Mencetak Dirinya Sendiri",
+      "formula": "\\texttt{print(diag('print(diag(x))'))}",
+      "summary": "Naskah menyebut bahwa bukti teorema titik tetap dapat dipakai untuk merancang program Java atau C++ yang mencetak dirinya sendiri. Bagian sebelumnya memberi gambarannya: bila $\\mathrm{diag}$ mengganti setiap huruf x di sebuah untai dengan untai itu sendiri yang diberi tanda kutip, maka print(diag('print(diag(x))')) mencetak teksnya sendiri. Pada bahasa pemrograman biasa, gagasan yang sama tetap berhasil, hanya penerapannya lebih rumit. Program semacam itu kini biasa disebut quine.",
+      "connectionNote": "Ika membuat lembar perintah yang, bila dijalankan, menyuruh mesin cetak bengkel mencetak lembar itu sendiri, huruf demi huruf."
+    },
+    {
+      "id": "apf-recall-ce",
+      "kind": "Penjelasan",
+      "label": "Barisan W₀, W₁, W₂, …",
+      "formula": "W_0, \\; W_1, \\; W_2, \\; \\dots",
+      "summary": "Naskah mengingatkan: bila untuk setiap $e$ kita menulis $W_e$ untuk domain $\\varphi_e$, barisan $W_0, W_1, W_2, \\dots$ mendaftar semua himpunan tercacah terhitung. Setiap $W_e$ tercacah terhitung, dan setiap himpunan tercacah terhitung muncul sebagai $W_e$ untuk suatu $e$. Sebagian himpunan dalam daftar ini terhitung, sebagian tidak.",
+      "connectionNote": "Buku besar bengkel mencatat, untuk setiap nomor lembar, daftar pelampung yang membuat kapal itu pulang. Ada daftar yang bisa diperiksa tuntas, ada yang tidak."
+    },
+    {
+      "id": "apf-recall-char",
+      "kind": "Definisi",
+      "label": "Himpunan Terhitung dan Fungsi Karakteristik",
+      "formula": "\\chi_S(x) = \\begin{cases} 1 & \\text{bila } x \\in S \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Dari bagian tentang himpunan terhitung: himpunan bilangan asli $S$ disebut terhitung (atau terputuskan) bila fungsi karakteristiknya $\\chi_S$ terhitung. $\\chi_S(x) = 1$ bila $x \\in S$ dan $\\chi_S(x) = 0$ bila tidak. Jadi $S$ terhitung tepat bila ada program total yang, untuk setiap $x$, menjawab $1$ atau $0$ dengan benar.",
+      "connectionNote": "Sebuah lembar pemeriksa yang baik selalu selesai dan selalu memberi satu dari dua isyarat: lampu tiang menyala untuk \"pulang\" (1), lampu tiang padam untuk \"tidak\" (0)."
+    },
+    {
+      "id": "apf-question",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan: Adakah Pemberi Pemeriksa?",
+      "formula": "x \\;\\longmapsto\\; \\text{indeks } \\chi_{W_x} \\quad (\\text{bila } W_x \\text{ terhitung})",
+      "summary": "Pertanyaan naskah: adakah algoritma yang menerima masukan $x$ dan, bila $W_x$ kebetulan terhitung, mengembalikan sebuah indeks untuk fungsi karakteristik $W_x$? Algoritma itu tidak dituntut apa-apa bila $W_x$ tak terhitung. Jawabannya: tidak ada.",
+      "connectionNote": "Si Taksir, mesin yang dibeli Kak Yosef, menjanjikan persis itu: beri nomor lembar kapal mana pun, dan bila daftar pulangnya bisa diperiksa, ia mencetak nomor lembar pemeriksanya."
+    },
+    {
+      "id": "apf-thm",
+      "kind": "Proposisi",
+      "label": "Tak Ada Pemberi Indeks Fungsi Karakteristik",
+      "formula": "\\neg \\exists f \\; \\big[\\, \\forall e \\, \\big( W_e \\text{ terhitung} \\Rightarrow f(e) \\downarrow \\text{ dan } \\varphi_{f(e)} = \\chi_{W_e} \\big) \\big]",
+      "summary": "Teorema naskah: tidak ada fungsi terhitung parsial $f$ dengan sifat berikut: setiap kali $W_e$ terhitung, $f(e)$ terdefinisi dan $\\varphi_{f(e)}$ adalah fungsi karakteristik $W_e$. Dengan kata lain, tidak ada cara mekanis yang seragam untuk mengubah indeks sebuah himpunan tercacah terhitung yang kebetulan terhitung menjadi indeks pemeriksanya.",
+      "connectionNote": "Tak ada Si Taksir yang menepati janjinya untuk semua kapal, betapa pun pintar ia dirancang."
+    },
+    {
+      "id": "apf-proof-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana Bukti",
+      "formula": "f \\text{ sembarang} \\;\\Longrightarrow\\; \\text{ada } e: \\; W_e \\text{ terhitung, tetapi } \\varphi_{f(e)} \\neq \\chi_{W_e}",
+      "summary": "Bukti naskah mengambil fungsi terhitung parsial $f$ sembarang, lalu membangun satu indeks $e$ sehingga $W_e$ terhitung, tetapi $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$. Karena $f$ sembarang, tak ada $f$ yang memenuhi sifat itu. Alat pembangunnya adalah teorema titik tetap: program $e$ bertanya kepada $f$ tentang dirinya sendiri, lalu berbuat sebaliknya.",
+      "connectionNote": "Ika tidak perlu tahu isi Si Taksir. Mesin apa pun yang dibawa Kak Yosef, ia bisa membuat satu kapal yang mengecohnya."
+    },
+    {
+      "id": "apf-g",
+      "kind": "Definisi",
+      "label": "Fungsi Pengecoh g",
+      "formula": "g(x, y) \\simeq \\begin{cases} 0 & \\text{bila } y = 0 \\text{ dan } \\varphi_{f(x)}(0) \\downarrow = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+      "summary": "Bukti memakai fungsi $g(x, y)$: nilainya $0$ bila $y = 0$ dan $\\varphi_{f(x)}(0)$ terdefinisi dan bernilai $0$; dalam semua keadaan lain, $g(x, y)$ tak terdefinisi. Di sini $x$ dibaca sebagai indeks program yang sedang dibuat, jadi $\\varphi_{f(x)}$ adalah pemeriksa yang ditawarkan $f$ untuk program itu.",
+      "connectionNote": "Lembar perintah Si Bantah: bila disuruh ke pelampung nol, tanyakan Si Taksir tentang nomor lambungku, jalankan pemeriksa yang ia berikan di pelampung nol, dan pulanglah hanya bila pemeriksa itu berkata \"tidak akan pulang\"."
+    },
+    {
+      "id": "apf-g-computable",
+      "kind": "Penjelasan",
+      "label": "Mengapa g Terhitung Parsial",
+      "formula": "g(x, y) \\simeq \\mu z \\, \\big( y + \\mathrm{Un}(f(x), 0) + z = 0 \\big)",
+      "summary": "Naskah memberi alasan informal. Pada masukan $x$ dan $y$, algoritmanya mula-mula memeriksa apakah $y = 0$. Bila ya, ia menghitung $f(x)$, lalu memakai mesin universal untuk menghitung $\\varphi_{f(x)}(0)$. Bila perhitungan terakhir ini berhenti dan menghasilkan $0$, algoritmanya mengembalikan $0$; dalam keadaan lain, algoritmanya tidak berhenti. Pengayaan: secara formal $g(x, y) \\simeq \\mu z \\, (y + \\mathrm{Un}(f(x), 0) + z = 0)$, karena jumlah itu bernilai $0$ hanya bila ketiga sukunya $0$, dan pencarian tak pernah berhasil dalam keadaan lain.",
+      "connectionNote": "Lembar Si Bantah hanya memakai alat yang sudah ada di bengkel: Si Taksir, mesin universal yang menjalankan lembar mana pun, dan perintah \"berputarlah terus\"."
+    },
+    {
+      "id": "apf-fixed-e",
+      "kind": "Penjelasan",
+      "label": "Menerapkan Teorema Titik Tetap",
+      "formula": "\\varphi_e(y) \\simeq \\begin{cases} 0 & \\text{bila } y = 0 \\text{ dan } \\varphi_{f(e)}(0) \\downarrow = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+      "summary": "Karena $g$ terhitung parsial, teorema titik tetap memberi indeks $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$. Jadi $\\varphi_e(0) = 0$ bila $\\varphi_{f(e)}(0) \\downarrow = 0$, dan $\\varphi_e$ tak terdefinisi di semua tempat lain. Program $e$ ini merujuk pada dirinya sendiri: perilakunya di $0$ bergantung pada apa yang dikatakan $f$ tentang $e$.",
+      "connectionNote": "Lembar Si Bantah menyebut nomor lambungnya sendiri, dan teorema menjamin nomor itu ada."
+    },
+    {
+      "id": "apf-case-yes",
+      "kind": "Penjelasan",
+      "label": "Kasus Pertama: Pemeriksa Menjawab 0",
+      "formula": "\\varphi_{f(e)}(0) \\downarrow = 0 \\;\\Rightarrow\\; W_e = \\{0\\}, \\;\\; \\chi_{W_e}(0) = 1",
+      "summary": "Bila $\\varphi_{f(e)}(0)$ terdefinisi dan bernilai $0$, maka $\\varphi_e(y)$ terdefinisi tepat bila $y = 0$. Jadi $W_e = \\{0\\}$, dan $\\chi_{W_e}(0) = 1$. Tetapi $\\varphi_{f(e)}(0) = 0$. Pemeriksa yang ditawarkan $f$ memberi jawaban yang salah di masukan $0$.",
+      "connectionNote": "Pemeriksa berkata Si Bantah tidak akan pulang dari pelampung nol; karena itulah Si Bantah pulang."
+    },
+    {
+      "id": "apf-case-no",
+      "kind": "Penjelasan",
+      "label": "Kasus Kedua: Pemeriksa Tidak Menjawab 0",
+      "formula": "\\neg\\big(\\varphi_{f(e)}(0) \\downarrow = 0\\big) \\;\\Rightarrow\\; W_e = \\emptyset, \\;\\; \\chi_{W_e}(0) = 0",
+      "summary": "Bila $\\varphi_{f(e)}(0)$ tak terdefinisi, atau terdefinisi tetapi tidak sama dengan $0$, maka $\\varphi_e$ tak terdefinisi di mana pun, jadi $W_e = \\emptyset$ dan $\\chi_{W_e}(0) = 0$. Pemeriksa yang ditawarkan $f$ tidak memberi jawaban di $0$, atau memberi jawaban yang salah. Keadaan ini juga mencakup $f(e)$ yang tak terdefinisi: dalam hal itu $f$ bahkan tidak menawarkan pemeriksa.",
+      "connectionNote": "Pemeriksa berkata \"pulang\", atau diam, atau Si Taksir tak pernah mencetak nomor apa pun; dalam semua keadaan itu Si Bantah berputar selamanya."
+    },
+    {
+      "id": "apf-conclusion",
+      "kind": "Penjelasan",
+      "label": "Kesimpulan Bukti",
+      "formula": "W_e \\in \\{ \\emptyset, \\{0\\} \\} \\text{ terhitung}, \\quad \\text{tetapi } \\varphi_{f(e)} \\neq \\chi_{W_e}",
+      "summary": "Dalam kedua kasus, $W_e$ terhitung, sebab himpunan kosong dan $\\{0\\}$ sama-sama terhitung. Namun $f(e)$ tak terdefinisi, atau $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$, karena ia tidak memberi jawaban atau memberi jawaban yang salah di masukan $0$. Jadi $f$ gagal memenuhi sifat yang diminta, tepat di indeks $e$. Karena $f$ diambil sembarang, tak ada $f$ yang memenuhinya.",
+      "connectionNote": "Kita tidak perlu tahu kasus mana yang terjadi. Si Taksir kalah di kedua kemungkinan."
+    },
+    {
+      "id": "apf-not-every",
+      "kind": "Penjelasan",
+      "label": "Yang Gagal adalah Keseragamannya",
+      "formula": "\\forall e \\, \\big( W_e \\text{ terhitung} \\Rightarrow \\exists i \\; (\\varphi_i = \\chi_{W_e}) \\big) \\quad \\text{tetapi tak ada } f \\text{ dengan } i = f(e)",
+      "summary": "Teorema ini tidak mengatakan bahwa ada himpunan terhitung tanpa pemeriksa. Menurut definisi, setiap $W_e$ yang terhitung punya fungsi karakteristik yang terhitung, jadi ada indeks $i$ dengan $\\varphi_i = \\chi_{W_e}$. Yang mustahil adalah menghitung indeks $i$ itu dari $e$ dengan satu algoritma untuk semua $e$. Pada program $e$ dari bukti, pemeriksanya pasti ada (pemeriksa untuk $\\emptyset$ atau untuk $\\{0\\}$); hanya saja $f$ tidak menemukannya.",
+      "connectionNote": "Untuk Si Bantah, pemeriksa yang benar ada di rak: lembar yang lampunya selalu padam, atau lembar yang menyalakan lampu hanya di pelampung nol. Si Taksir saja yang tak bisa memilih dengan benar."
+    },
+    {
+      "id": "apf-diagonal",
+      "kind": "Penjelasan",
+      "label": "Pola Diagonal yang Sama",
+      "formula": "g(x) \\simeq \\begin{cases} 0 & \\text{bila } h(\\ulcorner \\varphi_x(x) \\urcorner) = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+      "summary": "Bukti ini meniru pola yang sudah kita lihat pada masalah penghentian dan di awal bagian teorema titik tetap: sebuah program bertanya kepada calon peramal tentang dirinya sendiri, lalu berbuat sebaliknya. Bedanya, di sini teorema titik tetap dipakai secara langsung untuk memperoleh program yang merujuk dirinya, bukan lewat substitusi diagonal $\\varphi_x(x)$ seperti pada bukti masalah penghentian.",
+      "connectionNote": "Si Bantah adalah anak bungsu dari keluarga kapal pembangkang yang sama: ia mendengar ramalan tentang dirinya, lalu membuatnya salah."
+    },
+    {
+      "id": "apf-why-zero",
+      "kind": "Penjelasan",
+      "label": "Cukup Satu Masukan",
+      "formula": "\\varphi_{f(e)}(0) \\neq \\chi_{W_e}(0)",
+      "summary": "Perhatikan bahwa bukti hanya memakai masukan $0$. Jadi yang dibuktikan sebenarnya lebih kuat: tak ada $f$ terhitung parsial yang, setiap kali $W_e$ terhitung, bahkan hanya memberi indeks yang menjawab benar di masukan $0$. Ini pengamatan atas bukti naskah, bukan teorema tambahan di naskah.",
+      "connectionNote": "Si Bantah hanya menguji satu pelampung, pelampung nol, dan itu sudah cukup untuk mengalahkan Si Taksir."
+    },
+    {
+      "id": "apf-history",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Asal-Usul",
+      "formula": "\\text{Kleene (1938)}",
+      "summary": "Pengayaan. Teorema titik tetap dikenal juga sebagai teorema rekursi Kleene, karena Stephen Cole Kleene membuktikannya pada akhir 1930-an; rumusan $\\varphi_e \\simeq \\varphi_{f(e)}$ dipopulerkan oleh Hartley Rogers. Istilah quine untuk program yang mencetak dirinya sendiri dipopulerkan oleh Douglas Hofstadter dalam buku Gödel, Escher, Bach (1979), sebagai penghormatan kepada filsuf Willard Van Orman Quine yang meneliti kalimat-kalimat yang merujuk dirinya.",
+      "connectionNote": "Seperti nomor lambung yang dicat oleh tukang dempul, nama-nama ini diberikan belakangan kepada gagasan yang sudah lebih dulu berlayar."
+    },
+    {
+      "id": "apf-latihan",
+      "kind": "Latihan",
+      "label": "Mencoba Sendiri",
+      "formula": "\\varphi_e(y) = e \\cdot y, \\qquad W_e = \\{ y : y > e \\}",
+      "summary": "Pertama, tunjukkan bahwa ada indeks $e$ dengan $\\varphi_e(y) = e \\cdot y$ untuk setiap $y$: fungsi $g$ apa yang dipakai? Kedua, tunjukkan bahwa ada $e$ dengan $W_e = \\{ y : y > e \\}$. Ketiga, pada bukti teorema, apa yang terjadi bila $f$ total dan $\\varphi_{f(e)}(0) = 1$? Tentukan $W_e$ dan jelaskan mengapa $f$ tetap gagal. Keempat, mengapa bukti tidak bisa diganti dengan rujukan langsung ke masalah penghentian?",
+      "connectionNote": "Buat lembar untuk kapal yang mengalikan setiap hitungan dengan nomor lambungnya, lalu uji Si Taksir dengan kapal Si Bantah di kepala."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 30 · Topik 22",
+    "headline": "Nomor Sendiri, Ramalan yang Meleset",
+    "subheadline": "Di Labuan Bajo, kapal-kapal kayu wisata berjajar di teluk dengan nomor lambung yang dicat di haluan. Ika, yang membuka Bengkel Rekursif di los dempul pamannya, ditantang Om Sakka membuat robot kapal yang hafal nomor lambungnya sendiri tanpa diberi tahu, lalu ditantang Kak Yosef mengalahkan mesin penebak yang ia beli dari kota. Topik ini mengubah kedua tantangan itu menjadi dua penerapan teorema titik tetap. Sekarang kamu bisa membuat program yang memakai indeksnya sendiri, misalnya program e dengan φₑ(y) = e + y; menjelaskan bagaimana gagasan yang sama melahirkan program yang mencetak dirinya sendiri; dan membuktikan, dengan sebuah kapal pembangkang bernama Si Bantah, bahwa tak ada algoritma yang selalu memberi indeks fungsi karakteristik Wₑ setiap kali Wₑ terhitung.",
+    "heroImage": "/images/menerapkan-teorema-titik-tetap/hero.webp",
+    "takeaways": [
+      {
+        "title": "Resep penerapan",
+        "detail": "Tulis fungsi dua argumen $g(x, y)$ yang memperlakukan $x$ sebagai indeks program yang sedang dibuat, pastikan $g$ terhitung parsial, lalu teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "title": "Menambahkan nomor sendiri",
+        "detail": "Dengan $g(x, y) = x + y$ kita peroleh indeks $e$ sehingga $\\varphi_e(y) = e + y$ untuk setiap $y$: program yang memakai indeksnya sendiri tanpa pernah diberi tahu."
+      },
+      {
+        "title": "Program yang mencetak dirinya",
+        "detail": "Bukti teorema titik tetap dapat dipakai untuk merancang program, dalam Java atau C++, yang keluarannya tepat sama dengan teks programnya sendiri."
+      },
+      {
+        "title": "Teorema utama",
+        "detail": "Tak ada fungsi terhitung parsial $f$ sehingga setiap kali $W_e$ terhitung, $f(e) \\downarrow$ dan $\\varphi_{f(e)}$ adalah fungsi karakteristik $W_e$."
+      },
+      {
+        "title": "Kapal pembangkang",
+        "detail": "Untuk setiap calon $f$, titik tetap memberi $e$ dengan $\\varphi_e(0) = 0$ tepat bila $\\varphi_{f(e)}(0) \\downarrow = 0$, dan tak terdefinisi di tempat lain. Maka $W_e$ adalah $\\{0\\}$ atau $\\emptyset$, terhitung, tetapi $f$ salah di masukan $0$."
+      },
+      {
+        "title": "Ada, tetapi tak bisa ditemukan seragam",
+        "detail": "Setiap $W_e$ yang terhitung memang punya pemeriksa. Yang mustahil adalah menemukan indeks pemeriksa itu dari $e$ dengan satu algoritma untuk semua $e$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Nomor di Haluan",
+      "body": "Labuan Bajo, di ujung barat Pulau Flores, adalah kota pelabuhan yang menghadap ke gugusan pulau Taman Nasional Komodo. Setiap pagi, puluhan kapal kayu wisata berlabuh berdampingan di teluknya. Bentuknya mirip satu sama lain: lambung kayu yang dicat, tiang yang tinggi, buritan yang bertingkat. Yang membedakannya, selain nama, adalah nomor yang dicat di lambung. Petugas pelabuhan, juru radio, dan sesama nakhoda memanggil kapal lewat nomor itu.\nNakhoda tua di Kampung Ujung suka bergurau bahwa kapal yang baik hafal nomornya sendiri. Gurauan itu ternyata menyentuh salah satu hasil paling aneh dalam teori komputabilitas. Bagian sebelumnya membuktikan teorema titik tetap: untuk setiap fungsi terhitung parsial $g(x, y)$ ada program $e$ yang berperilaku seperti $g(e, \\cdot)$. Program itu, dengan kata lain, boleh memakai nomornya sendiri.\nBagian ini memakai teorema itu tiga kali. Pertama, untuk membuat program yang menambahkan indeksnya sendiri pada setiap masukan. Kedua, untuk membayangkan program yang mencetak dirinya sendiri. Ketiga, dan paling penting, untuk membuktikan bahwa tidak ada algoritma yang selalu bisa memberi pemeriksa bagi setiap himpunan tercacah terhitung yang kebetulan terhitung."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: lembar dengan kotak kosong ↔ program yang sudah tahu nomornya",
+      "initialTex": "g(x, y) = x + y \\qquad (x \\text{ adalah kotak kosong: \"nomor lambungku\"})",
+      "swappedTex": "\\varphi_e(y) = e + y \\qquad (\\text{teorema titik tetap mengisi kotak itu dengan } e \\text{ sendiri})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Labuan Bajo",
+        "title": "Kapal-Kapal Kayu di Teluk",
+        "analogy": "Di Kampung Ujung, Labuan Bajo, los dempul milik Om Sakka berdiri di tepi pantai. Dulu tempat itu hanya untuk menambal lambung kapal kayu dan mengecat ulang nomornya setiap musim. Sekarang separuhnya dipakai Ika, keponakannya, yang pulang dari kuliah informatika di Kupang. Ia membuka Bengkel Rekursif cabang Labuan Bajo: rak lembar perintah bernomor, sebuah mesin cetak tua, dan beberapa robot kapal kecil dari papan sisa dan kuningan yang mengantar jeriken air tawar dan es ke kapal-kapal wisata di teluk.",
+        "explanation": "Ini bagian kedua puluh dua bab Teori Komputabilitas. Bagian sebelumnya membuktikan teorema titik tetap: untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$.\nNaskah bagian ini pendek. Ia berisi satu kalimat tentang apa yang dimungkinkan oleh teorema titik tetap, dua contoh singkat, satu teorema, dan buktinya. Contohnya: ada program yang menambahkan indeksnya sendiri pada masukannya, dan ada program yang mencetak dirinya sendiri. Teoremanya: tak ada algoritma yang, dari indeks sebuah himpunan tercacah terhitung yang kebetulan terhitung, selalu bisa menemukan indeks fungsi karakteristiknya.\nKita akan menyegarkan ingatan tentang indeks, $W_e$, himpunan terhitung, dan teorema titik tetap, lalu mengerjakan setiap penerapan pelan-pelan.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)",
+        "formulaCaption": "Teorema titik tetap dalam satu baris. Seluruh bagian ini adalah cara memakainya.",
+        "image": "/images/menerapkan-teorema-titik-tetap/hero.webp",
+        "imageCaption": "Senja di teluk Labuan Bajo: kapal-kapal kayu wisata berlabuh berdampingan, nomor lambung di haluan masing-masing, dan di tepi pantai Kampung Ujung lampu los dempul yang kini juga menjadi Bengkel Rekursif."
+      },
+      {
+        "id": "sec-recall-index",
+        "badge": "Ingatan · Indeks dan Wₑ",
+        "title": "Rak Lembar Perintah Bernomor",
+        "analogy": "Setiap robot kapal di bengkel Ika menjalankan satu lembar perintah. Lembar-lembar itu tersimpan di rak kayu, masing-masing bernomor, dan nomor lembar dicat di lambung robot yang menjalankannya. Robot menerima satu bilangan, misalnya nomor pelampung tambat yang harus ia datangi, lalu berlayar mengikuti lembarnya. Ada perjalanan yang berakhir di dermaga. Ada pula yang membuat robot berputar-putar di sekitar pelampung tanpa pernah pulang.",
+        "explanation": "Di awal bab, setiap fungsi terhitung parsial satu argumen diberi nomor lewat fungsi universal: $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$. Bilangan $e$ disebut indeks; secara intuitif, $e$ adalah sandi sebuah program.\nDomain $\\varphi_e$ diberi nama khusus, $W_e$. Ia adalah himpunan semua $x$ tempat $\\varphi_e(x)$ terdefinisi, atau himpunan semua masukan tempat program $e$ berhenti. Di bagian tentang himpunan tercacah terhitung kita melihat bahwa sebuah himpunan tercacah terhitung tepat bila ia sama dengan $W_e$ untuk suatu $e$.",
+        "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x), \\qquad W_e = \\{ x : \\varphi_e(x) \\downarrow \\}",
+        "formulaCaption": "Indeks adalah nomor program; Wₑ adalah himpunan masukan tempat program itu berhenti."
+      },
+      {
+        "id": "sec-recall-simeq",
+        "badge": "Ingatan · Tanda ↓, ↑, ≃",
+        "title": "Pulang atau Berputar",
+        "analogy": "Om Sakka mencatat perjalanan robot-robot itu di buku tulis bergaris. Di samping setiap nomor pelampung, ia menulis jam kapal itu pulang. Bila kapal tak pulang, kolomnya dibiarkan kosong. Dua kapal ia anggap sama bila untuk setiap pelampung keduanya pulang dengan muatan yang sama, atau keduanya sama-sama tidak pulang.",
+        "explanation": "Kita menulis $f(x) \\downarrow$ bila $f$ terdefinisi di $x$, dan $f(x) \\downarrow = a$ bila terdefinisi dan bernilai $a$. Kita menulis $f(x) \\uparrow$ bila $f$ tak terdefinisi di $x$.\n$f(x) \\simeq g(x)$ berarti $f(x)$ dan $g(x)$ keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama. Tanda ini penting di bagian ini: teorema titik tetap ditulis dengan $\\simeq$, dan fungsi pengecoh dalam bukti nanti sengaja dibuat tak terdefinisi hampir di mana-mana.",
+        "formula": "f(x) \\downarrow = a, \\qquad f(x) \\uparrow, \\qquad f(x) \\simeq g(x)",
+        "formulaCaption": "Pulang dengan muatan a, tidak pulang, dan berperilaku sama."
+      },
+      {
+        "id": "sec-recall-fix",
+        "badge": "Ingatan · Teorema Titik Tetap",
+        "title": "Lembar yang Menyebut Nomornya Sendiri",
+        "analogy": "Ika pernah menjelaskan teorema titik tetap kepada Om Sakka dengan cara ini. Bayangkan lembar perintah yang, di tengah langkah-langkahnya, berkata: ambil nomor lembar ini, lalu lakukan sesuatu dengannya. Nomor itu baru ada setelah lembar selesai ditulis dan disimpan di rak. Teorema titik tetap menjamin bahwa lembar semacam itu, untuk resep apa pun, memang bisa dibuat.",
+        "explanation": "Bagian sebelumnya membuktikan dua pernyataan yang setara. Pertama: untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Kedua: untuk setiap fungsi terhitung $f(x)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$.\nBuktinya memakai fungsi $\\mathrm{diag}$ dari teorema $s$-$m$-$n$, yang mengubah program dua argumen menjadi program satu argumen dengan mengunci argumen pertamanya pada program itu sendiri. Bagian ini tidak mengulang bukti itu; kita hanya memakai hasilnya.",
+        "formula": "\\forall g \\text{ terhitung parsial} \\;\\; \\exists e \\;\\; \\forall y \\;\\; (\\varphi_e(y) \\simeq g(e, y))",
+        "formulaCaption": "Teorema titik tetap, bentuk pertama. Bentuk inilah yang dipakai di seluruh bagian ini."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Merujuk Indeks Sendiri",
+        "title": "Kotak Kosong Bertuliskan Nomorku",
+        "analogy": "Ika menggambar di papan tulis bengkel sebuah lembar perintah dengan satu kotak kosong di tengahnya. Di bawah kotak itu ia menulis kecil: nomor lambungku. Lembar dengan kotak kosong itu sebenarnya resep untuk satu keluarga lembar, satu untuk setiap isian kotak. Teorema titik tetap berkata: di antara keluarga itu, ada satu lembar yang nomornya di rak tepat sama dengan isian kotaknya.",
+        "explanation": "Naskah membuka bagian ini dengan kalimat: teorema titik tetap pada dasarnya memungkinkan kita mendefinisikan fungsi terhitung parsial dengan merujuk pada indeksnya sendiri.\nResepnya selalu tiga langkah. Pertama, tulis perilaku yang diinginkan sebagai fungsi dua argumen $g(x, y)$, dengan $x$ berperan sebagai indeks program yang sedang dibuat. Kedua, pastikan $g$ terhitung parsial; biasanya cukup dengan menjelaskan algoritmanya, karena $\\mathrm{Un}$ memungkinkan kita menjalankan program bernomor $x$. Ketiga, terapkan teorema titik tetap untuk memperoleh $e$. Maka $\\varphi_e(y) \\simeq g(e, y)$: program $e$ berperilaku persis seperti yang dijelaskan $g$, dengan dirinya sendiri sebagai $x$.",
+        "formula": "g(x, y) \\;\\leadsto\\; e \\;\\text{ dengan }\\; \\varphi_e(y) \\simeq g(e, y)",
+        "formulaCaption": "Tulis g dengan x sebagai nomor sendiri, lalu biarkan teorema titik tetap mengisi x."
+      },
+      {
+        "id": "sec-ex-plus",
+        "badge": "Contoh · Menambahkan Nomor Sendiri",
+        "title": "Si Lambung Menghitung Jeriken",
+        "analogy": "Om Sakka punya kebiasaan lama. Setiap kali melapor lewat radio, ia menyebut nomor lambung kapalnya lalu angka muatannya, dan para juru radio di dermaga menjumlahkan keduanya untuk buku mereka. Ia menantang Ika: buat robot yang melaporkan setiap hitungan jeriken sudah ditambah nomor lambungnya sendiri, tanpa ada yang menuliskan nomor itu di lembarnya. Ika menamai robot itu Si Lambung.",
+        "explanation": "Contoh pertama naskah: ada indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) = e + y$.\nIkuti resepnya. Ambil $g(x, y) = x + y$. Fungsi ini terhitung, bahkan rekursif primitif. Teorema titik tetap memberi indeks $e$ dengan $\\varphi_e(y) \\simeq g(e, y) = e + y$ untuk setiap $y$. Karena $g$ total, kedua sisi selalu terdefinisi, jadi $\\varphi_e(y) = e + y$.\nJadi bila Si Lambung menjalankan lembar bernomor $e$ dan mengantar $3$ jeriken, ia melaporkan $e + 3$. Nilai $e$ sendiri ditentukan oleh bukti teorema titik tetap, dan biasanya sangat besar.",
+        "formula": "g(x, y) = x + y \\;\\Longrightarrow\\; \\exists e \\;\\forall y \\;\\; (\\varphi_e(y) = e + y)",
+        "formulaCaption": "Contoh pertama naskah: program yang menambahkan indeksnya sendiri pada setiap masukan.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-lambung.webp",
+        "imageCaption": "Si Lambung, robot kapal kecil dari papan sisa dan kuningan, merapat ke lambung sebuah kapal wisata dengan tumpukan jeriken; nomor lambungnya yang panjang dicat sepanjang sisi badannya."
+      },
+      {
+        "id": "sec-not-trivial",
+        "badge": "Jebakan · Mengejar Nomor Sendiri",
+        "title": "Mengapa Tak Ditulis Saja Nomornya?",
+        "analogy": "Percobaan pertama Ika gagal dengan cara yang lucu. Ia melihat nomor lembar Si Lambung di rak, misalnya 7.032, lalu menulis \"tambahkan 7.032\" ke dalam lembar itu. Lembarnya berubah, jadi rak memberinya nomor baru. Ia menulis nomor baru itu, dan lembarnya berubah lagi. Om Sakka tertawa: seperti anjing mengejar ekornya sendiri.",
+        "explanation": "Untuk setiap bilangan tetap $c$, mudah menulis program yang menghitung $y \\mapsto c + y$. Tetapi program itu punya indeksnya sendiri, dan tak ada alasan indeks itu sama dengan $c$. Bila kita mengganti $c$ dengan indeks itu, programnya berubah, dan indeksnya ikut berubah.\nTeorema titik tetap tidak mengejar. Ia tidak mencoba bilangan satu per satu. Buktinya langsung menyusun indeks $e$ dari indeks program untuk $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$, dan persamaan $\\varphi_e(y) \\simeq g(e, y)$ terbukti dengan rangkaian $\\simeq$. Itulah sebabnya contoh $\\varphi_e(y) = e + y$ tidak remeh: ia menyatakan kesesuaian yang tepat antara apa yang dilakukan program dan nomornya sendiri.",
+        "formula": "\\varphi_c(y) = 7032 + y \\;\\text{ hanya bila } c = 7032, \\text{ dan itu tak dijamin}",
+        "formulaCaption": "Menulis nomor sendiri ke dalam program mengubah nomornya. Teorema titik tetap memutus lingkaran itu."
+      },
+      {
+        "id": "sec-ex-more",
+        "badge": "Pengayaan · Contoh Lain",
+        "title": "Kapal yang Hanya Menyebut Namanya",
+        "analogy": "Ika ketagihan. Ia membuat robot yang, ditanya apa pun lewat radio, hanya menjawab dengan nomor lambungnya sendiri. Lalu ia membuat robot yang hanya mau pulang bila disuruh ke pelampung yang nomornya sama dengan nomor lambungnya; disuruh ke pelampung lain, ia berputar tanpa henti.",
+        "explanation": "Dua contoh berikut memakai resep yang sama dan tidak ada di naskah bagian ini; keduanya sudah muncul di bagian sebelumnya, yang pertama sebagai contoh dan yang kedua sebagai latihan.\nAmbil $g(x, y) = x$. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) = e$ untuk setiap $y$: program yang selalu mengeluarkan indeksnya sendiri.\nAmbil $g(x, y) \\simeq 0$ bila $y = x$, dan tak terdefinisi bila $y \\neq x$. Fungsi ini terhitung parsial: periksa apakah $y = x$, lalu kembalikan $0$ atau berputar selamanya. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\downarrow$ tepat bila $y = e$. Jadi $W_e = \\{ e \\}$.\nPola ini akan dipakai lagi di bukti teorema utama: program yang berhentinya bergantung pada sesuatu tentang dirinya sendiri.",
+        "formula": "\\varphi_e(y) = e \\;\\;\\text{untuk setiap } y, \\qquad W_{e'} = \\{ e' \\}",
+        "formulaCaption": "Dua titik tetap lain: program yang menyebut nomornya, dan program yang hanya berhenti pada nomornya."
+      },
+      {
+        "id": "sec-quine",
+        "badge": "Contoh · Program Pencetak Diri",
+        "title": "Lembar yang Mencetak Dirinya",
+        "analogy": "Mesin cetak tua di bengkel bisa mencetak lembar perintah apa pun yang dikirim kepadanya. Ika ingin satu lembar yang, bila dijalankan, menyuruh mesin cetak mencetak lembar itu sendiri, tanpa membuka rak dan tanpa menyalin dari mana pun. Hasilnya ia tempel di dinding los: dua lembar yang persis sama, yang satu dicetak oleh yang lain.",
+        "explanation": "Contoh kedua naskah: bukti teorema titik tetap dapat dipakai untuk merancang program Java atau C++ yang mencetak dirinya sendiri.\nBagian sebelumnya memberi gambarannya. Bayangkan bahasa pemrograman dengan fungsi $\\mathrm{diag}$ yang, pada untai $s$, mengganti setiap huruf x di $s$ dengan salinan $s$ yang diberi tanda kutip. Maka program print(diag('print(diag(x))')) mencetak teksnya sendiri: $\\mathrm{diag}$ mengganti x di dalam 'print(diag(x))' dengan untai itu yang dikutip, dan hasilnya adalah program semula.\nPada bahasa sehari-hari seperti Java atau C++, fungsi semacam $\\mathrm{diag}$ harus ditulis sendiri, dan urusan tanda kutip menjadi lebih rumit, tetapi gagasannya sama. Program yang mencetak dirinya kini biasa disebut quine.",
+        "formula": "\\texttt{print(diag('print(diag(x))'))} \\;\\leadsto\\; \\texttt{print(diag('print(diag(x))'))}",
+        "formulaCaption": "Program yang keluarannya adalah teksnya sendiri. Mengutip memainkan peran yang dimainkan indeks dalam teorema titik tetap."
+      },
+      {
+        "id": "sec-recall-ce",
+        "badge": "Ingatan · W₀, W₁, W₂, …",
+        "title": "Buku Besar Daftar Pulang",
+        "analogy": "Ika membuat buku besar. Setiap halaman memuat satu nomor lembar perintah dan, sejauh yang sudah teramati, daftar pelampung yang membuat kapal bernomor itu pulang. Ada halaman yang daftarnya mudah ditebak, misalnya semua pelampung genap. Ada yang tidak bisa ditebak sama sekali. Buku itu tak pernah selesai, karena rak lembar tak pernah habis.",
+        "explanation": "Naskah mengingatkan: bila untuk setiap $e$ kita menulis $W_e$ untuk domain $\\varphi_e$, barisan $W_0, W_1, W_2, \\dots$ mendaftar himpunan-himpunan tercacah terhitung. Setiap himpunan tercacah terhitung muncul di daftar ini, mungkin berkali-kali.\nSebagian himpunan dalam daftar itu terhitung, misalnya himpunan kosong, himpunan berhingga, atau himpunan bilangan genap. Sebagian tidak; contoh terkenalnya himpunan $K_0$ dari bagian-bagian sebelumnya, yang tercacah terhitung tetapi tak terhitung.",
+        "formula": "W_0, \\; W_1, \\; W_2, \\; \\dots \\quad \\text{mendaftar semua himpunan tercacah terhitung}",
+        "formulaCaption": "Sebagian anggota daftar ini terhitung, sebagian tidak."
+      },
+      {
+        "id": "sec-recall-char",
+        "badge": "Ingatan · Himpunan Terhitung",
+        "title": "Lampu Tiang Menyala atau Padam",
+        "analogy": "Om Sakka menyebut lembar pemeriksa sebagai lembar juru tilik. Robot yang menjalankan lembar juru tilik tidak berlayar ke pelampung. Ia hanya diam di dermaga, menerima nomor pelampung, berpikir sebentar, lalu menyalakan lampu tiangnya bila kapal yang ditiliknya akan pulang dari pelampung itu, atau membiarkannya padam bila tidak. Juru tilik yang baik tak pernah ragu: untuk setiap pelampung, lampunya pasti menyala atau pasti padam.",
+        "explanation": "Himpunan $S$ disebut terhitung, atau terputuskan, bila fungsi karakteristiknya terhitung. Fungsi karakteristik $S$ adalah $\\chi_S(x) = 1$ bila $x \\in S$, dan $\\chi_S(x) = 0$ bila tidak.\nJadi $W_e$ terhitung tepat bila ada program total yang, untuk setiap $x$, menjawab $1$ bila $\\varphi_e(x) \\downarrow$ dan $0$ bila $\\varphi_e(x) \\uparrow$. Program semacam itu kita sebut pemeriksa untuk $W_e$. Ia sendiri punya indeks, misalnya $i$, dan kita menulis $\\varphi_i = \\chi_{W_e}$.",
+        "formula": "\\chi_S(x) = \\begin{cases} 1 & \\text{bila } x \\in S \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Himpunan terhitung: himpunan yang fungsi karakteristiknya terhitung."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Pertanyaan · Pemberi Pemeriksa",
+        "title": "Janji Si Taksir",
+        "analogy": "Kak Yosef mengelola agen perjalanan kapal di Jalan Soekarno Hatta. Ia pulang dari kota membawa sebuah mesin kotak berpelat kuningan yang ia namai Si Taksir. Janji penjualnya: beri Si Taksir nomor lembar kapal mana pun. Bila daftar pulang kapal itu bisa diperiksa tuntas, Si Taksir akan mencetak nomor lembar juru tilik yang tepat untuknya. Bila daftar pulangnya tak bisa diperiksa, Si Taksir boleh berbuat apa saja. Kak Yosef ingin memakai mesin itu untuk menjual jadwal yang pasti kepada tamunya.",
+        "explanation": "Naskah bertanya: adakah algoritma yang menerima masukan $x$ dan, bila $W_x$ kebetulan terhitung, mengembalikan indeks untuk fungsi karakteristik $W_x$?\nPerhatikan betapa lunak permintaannya. Algoritma itu tidak perlu memutuskan apakah $W_x$ terhitung. Bila $W_x$ tak terhitung, algoritma itu boleh tidak berhenti atau mengembalikan apa saja. Ia hanya dituntut benar pada $x$ yang $W_x$-nya terhitung.\nJawaban naskah: tidak ada algoritma semacam itu.",
+        "formula": "x \\;\\longmapsto\\; f(x) \\;\\text{ dengan }\\; \\varphi_{f(x)} = \\chi_{W_x} \\;\\text{ setiap kali } W_x \\text{ terhitung}",
+        "formulaCaption": "Yang dijanjikan Si Taksir. Teorema bagian ini membuktikan bahwa janji itu tak bisa ditepati.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-taksir.webp",
+        "imageCaption": "Si Taksir di meja kantor agen kapal: kotak kayu berpelat kuningan dengan lubang tempat lembar perintah dimasukkan dan celah tempat lembar juru tilik keluar, di samping jendela yang menghadap teluk."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Pernyataan Lengkap",
+        "title": "Tak Ada Pemberi Indeks Fungsi Karakteristik",
+        "analogy": "Ika tidak langsung berdebat dengan Kak Yosef. Ia menulis kalimat ini di papan tulis bengkel, lalu berkata: bukan Si Taksir yang buruk. Tak ada mesin, dibuat di kota mana pun, yang bisa menepati janji itu untuk semua kapal.",
+        "explanation": "Teorema. Tidak ada fungsi terhitung parsial $f$ dengan sifat berikut: setiap kali $W_e$ terhitung, $f(e)$ terdefinisi dan $\\varphi_{f(e)}$ adalah fungsi karakteristik $W_e$.\nTeorema ini berlaku untuk $f$ terhitung parsial, jadi juga untuk $f$ total. Tidak ada celah: kita tidak bisa menyelamatkan Si Taksir dengan mengizinkannya diam pada sebagian masukan, karena ia tetap dituntut menjawab benar setiap kali $W_e$ terhitung.",
+        "formula": "\\neg \\exists f \\text{ terhitung parsial} \\;\\; \\forall e \\;\\big( W_e \\text{ terhitung} \\Rightarrow f(e) \\downarrow \\,\\wedge\\, \\varphi_{f(e)} = \\chi_{W_e} \\big)",
+        "formulaCaption": "Teorema naskah, ditulis dalam satu baris."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Bukti · Rencana",
+        "title": "Satu Kapal untuk Setiap Penebak",
+        "analogy": "Ika meminta satu hal saja dari Kak Yosef: izin menjalankan Si Taksir dari dalam lembar perintah robotnya. Ia tidak perlu membuka kotak kuningan itu. Apa pun isinya, Ika akan membuat satu kapal yang khusus dirancang untuk mengecohnya.",
+        "explanation": "Buktinya mengambil fungsi terhitung parsial $f$ sembarang. Dari $f$, ia membangun satu indeks $e$ sehingga dua hal terjadi sekaligus: $W_e$ terhitung, tetapi $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$ (atau $f(e)$ bahkan tak terdefinisi). Maka $f$ tidak punya sifat yang diminta.\nKarena $f$ sembarang, tak ada $f$ yang punya sifat itu. Alat pembangunnya adalah teorema titik tetap: program $e$ akan bertanya kepada $f$ tentang dirinya sendiri, lalu berbuat sebaliknya dari yang diramalkan.",
+        "formula": "\\forall f \\;\\exists e\\; (W_e \\text{ terhitung} \\;\\wedge\\; \\big( f(e) \\uparrow \\;\\vee\\; \\varphi_{f(e)} \\neq \\chi_{W_e} \\big))",
+        "formulaCaption": "Untuk setiap calon penebak f, ada satu indeks e yang mengalahkannya."
+      },
+      {
+        "id": "sec-g",
+        "badge": "Bukti · Fungsi Pengecoh",
+        "title": "Lembar Perintah Si Bantah",
+        "analogy": "Ika menulis lembar untuk robot baru yang ia namai Si Bantah. Bunyinya: bila disuruh ke pelampung mana pun selain nol, berputarlah terus. Bila disuruh ke pelampung nol, masukkan nomor lambungku ke Si Taksir, ambil nomor juru tilik yang ia cetak, jalankan juru tilik itu untuk pelampung nol, dan tunggu. Bila juru tilik itu membiarkan lampunya padam, yang berarti Si Bantah tidak akan pulang, pulanglah segera. Dalam keadaan lain apa pun, berputarlah terus.",
+        "explanation": "Naskah memakai fungsi dua argumen berikut:\n$g(x, y) \\simeq 0$ bila $y = 0$ dan $\\varphi_{f(x)}(0) \\downarrow = 0$; dalam keadaan lain, $g(x, y)$ tak terdefinisi.\nBaca $x$ sebagai indeks program yang sedang dibuat. Maka $\\varphi_{f(x)}$ adalah pemeriksa yang ditawarkan $f$ untuk program itu, dan $\\varphi_{f(x)}(0)$ adalah jawabannya tentang masukan $0$. Jawaban $0$ berarti \"program $x$ tidak berhenti pada $0$\". Fungsi $g$ dirancang untuk berhenti pada $0$ tepat ketika jawaban itu diberikan.",
+        "formula": "g(x, y) \\simeq \\begin{cases} 0 & \\text{bila } y = 0 \\text{ dan } \\varphi_{f(x)}(0) \\downarrow = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi pengecoh dalam bukti naskah. Ia hanya mungkin berhenti di y = 0.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-sungsang.webp",
+        "imageCaption": "Si Bantah di air senja, robot kapal ramping dengan haluan dan buritan yang serupa, menunggu di pelampung pertama sementara kabel tipis menghubungkannya ke kotak kuningan Si Taksir di dermaga."
+      },
+      {
+        "id": "sec-g-computable",
+        "badge": "Bukti · g Terhitung Parsial",
+        "title": "Hanya Alat yang Sudah Ada di Bengkel",
+        "analogy": "Om Sakka bertanya apakah lembar Si Bantah curang. Ika menunjuk satu per satu: memeriksa apakah nomor pelampung nol itu pekerjaan mudah; menjalankan Si Taksir itu izin Kak Yosef; menjalankan lembar juru tilik mana pun bisa dilakukan mesin universal bengkel; dan berputar terus adalah keahlian setiap robot.",
+        "explanation": "Naskah menjelaskan secara informal mengapa $g$ terhitung parsial. Pada masukan $x$ dan $y$, algoritmanya mula-mula memeriksa apakah $y$ sama dengan $0$. Bila ya, ia menghitung $f(x)$, lalu memakai mesin universal untuk menghitung $\\varphi_{f(x)}(0)$. Bila perhitungan terakhir ini berhenti dan menghasilkan $0$, algoritmanya mengembalikan $0$. Dalam keadaan lain, algoritmanya tidak berhenti.\nPengayaan, rumusan formal: $g(x, y) \\simeq \\mu z \\, (y + \\mathrm{Un}(f(x), 0) + z = 0)$. Jumlah $y + \\mathrm{Un}(f(x), 0) + z$ bernilai $0$ hanya bila ketiganya $0$, jadi pencarian berhasil di $z = 0$ tepat bila $y = 0$ dan $\\mathrm{Un}(f(x), 0) \\downarrow = 0$. Bila $f(x) \\uparrow$ atau $\\mathrm{Un}(f(x), 0) \\uparrow$, pencarian macet di langkah pertama; bila jumlahnya positif, pencarian tak pernah berhasil.",
+        "formula": "g(x, y) \\simeq \\mu z \\, \\big( y + \\mathrm{Un}(f(x), 0) + z = 0 \\big)",
+        "formulaCaption": "Pengayaan: g disusun dari f, fungsi universal, penjumlahan, dan minimisasi tanpa batas."
+      },
+      {
+        "id": "sec-fixed",
+        "badge": "Bukti · Menerapkan Titik Tetap",
+        "title": "Nomor Lambung Si Bantah",
+        "analogy": "Lembar Si Bantah menyebut \"nomor lambungku\" dua kali: saat bertanya kepada Si Taksir, dan secara diam-diam, karena seluruh lembar itu adalah kapal bernomor itu. Ika tidak memilih nomornya. Ia menyerahkan lembar dengan kotak kosong kepada mesin di bengkel yang menjalankan bukti teorema titik tetap, dan mesin itu mengeluarkan nomor yang tepat.",
+        "explanation": "Karena $g$ terhitung parsial, teorema titik tetap memberi indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) \\simeq g(e, y)$.\nDengan menuliskan definisi $g$ untuk $x = e$, kita peroleh: $\\varphi_e(y) \\simeq 0$ bila $y = 0$ dan $\\varphi_{f(e)}(0) \\downarrow = 0$, dan $\\varphi_e(y)$ tak terdefinisi dalam keadaan lain.\nInilah program yang merujuk dirinya sendiri. Apakah ia berhenti pada $0$ bergantung pada apa yang dikatakan pemeriksa dari $f$ tentang program $e$ itu sendiri.",
+        "formula": "\\varphi_e(y) \\simeq \\begin{cases} 0 & \\text{bila } y = 0 \\text{ dan } \\varphi_{f(e)}(0) \\downarrow = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Program e dari bukti: titik tetap untuk fungsi pengecoh g."
+      },
+      {
+        "id": "sec-case-yes",
+        "badge": "Bukti · Kasus Pertama",
+        "title": "Ketika Juru Tilik Berkata Padam",
+        "analogy": "Misalkan juru tilik dari Si Taksir, untuk pelampung nol, membiarkan lampunya padam. Artinya ia meramalkan: Si Bantah tidak akan pulang dari pelampung nol. Tetapi lembar Si Bantah justru berkata: bila juru tilik berkata padam, pulanglah. Maka Si Bantah pulang, dan ramalan itu salah.",
+        "explanation": "Bila $\\varphi_{f(e)}(0)$ terdefinisi dan sama dengan $0$, maka menurut persamaan tadi, $\\varphi_e(y)$ terdefinisi tepat bila $y = 0$. Jadi $W_e = \\{0\\}$.\nFungsi karakteristik $\\{0\\}$ bernilai $1$ di $0$. Tetapi $\\varphi_{f(e)}(0) = 0$. Jadi $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$: jawabannya di masukan $0$ salah.",
+        "formula": "\\varphi_{f(e)}(0) \\downarrow = 0 \\;\\Rightarrow\\; W_e = \\{0\\} \\;\\Rightarrow\\; \\chi_{W_e}(0) = 1 \\neq 0 = \\varphi_{f(e)}(0)",
+        "formulaCaption": "Kasus pertama: pemeriksa berkata \"tidak berhenti\", maka program berhenti."
+      },
+      {
+        "id": "sec-case-no",
+        "badge": "Bukti · Kasus Kedua",
+        "title": "Ketika Juru Tilik Berkata Menyala, atau Diam",
+        "analogy": "Misalkan juru tilik menyalakan lampunya, atau memberi isyarat lain yang bukan padam, atau tak pernah selesai berpikir, atau Si Taksir sendiri tak pernah mencetak nomor apa pun. Dalam semua keadaan itu, lembar Si Bantah berkata: berputarlah terus. Maka Si Bantah tidak pernah pulang dari pelampung mana pun.",
+        "explanation": "Bila $\\varphi_{f(e)}(0)$ tak terdefinisi, atau terdefinisi tetapi tidak sama dengan $0$, maka $\\varphi_e(y)$ tak terdefinisi untuk setiap $y$. Jadi $W_e = \\emptyset$, dan fungsi karakteristiknya bernilai $0$ di $0$.\nPemeriksa dari $f$ tidak memberi jawaban di $0$, atau memberi jawaban yang bukan $0$. Dalam kedua hal, ia bukan fungsi karakteristik $W_e$. Keadaan ini juga mencakup $f(e)$ yang tak terdefinisi, sebab saat itu $\\varphi_{f(e)}(0)$ pun tak bermakna; di sini $f$ bahkan gagal menawarkan pemeriksa.",
+        "formula": "\\neg\\big( \\varphi_{f(e)}(0) \\downarrow = 0 \\big) \\;\\Rightarrow\\; W_e = \\emptyset \\;\\Rightarrow\\; \\chi_{W_e}(0) = 0",
+        "formulaCaption": "Kasus kedua: pemeriksa tidak berkata \"tidak berhenti\", maka program tidak pernah berhenti."
+      },
+      {
+        "id": "sec-conclusion",
+        "badge": "Bukti · Kesimpulan",
+        "title": "Kalah di Kedua Kemungkinan",
+        "analogy": "Ika tidak tahu, dan tak perlu tahu, kemungkinan mana yang terjadi saat Si Bantah berangkat. Yang ia tahu: daftar pulang Si Bantah adalah satu pelampung, atau tidak ada sama sekali. Kedua daftar itu sangat mudah diperiksa. Tetapi juru tilik yang dicetak Si Taksir pasti salah tentang pelampung nol.",
+        "explanation": "Dalam kedua kasus, $W_e$ terhitung: himpunan kosong dan $\\{0\\}$ sama-sama terhitung, karena fungsi karakteristiknya jelas terhitung. Jadi indeks $e$ memenuhi syarat \"$W_e$ terhitung\".\nNamun $f(e)$ tak terdefinisi, atau $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$, karena ia tidak memberi jawaban atau memberi jawaban yang salah di masukan $0$. Jadi $f$ gagal memenuhi sifat yang diminta, tepat di $e$.\nKarena $f$ adalah fungsi terhitung parsial sembarang, tak ada fungsi terhitung parsial yang memenuhi sifat itu. Teorema terbukti.",
+        "formula": "W_e \\in \\{ \\emptyset, \\{0\\} \\} \\text{ terhitung}, \\qquad f(e) \\uparrow \\;\\vee\\; \\varphi_{f(e)}(0) \\not\\simeq \\chi_{W_e}(0)",
+        "formulaCaption": "Akhir bukti: himpunannya terhitung, tetapi pemeriksanya selalu meleset."
+      },
+      {
+        "id": "sec-uniform",
+        "badge": "Jebakan · Ada, tetapi Tak Bisa Ditemukan",
+        "title": "Juru Tiliknya Ada di Rak",
+        "analogy": "Kak Yosef protes: bukankah daftar pulang Si Bantah mudah diperiksa? Ika mengangguk. Di rak ada lembar juru tilik yang lampunya selalu padam, dan ada lembar yang menyalakan lampu hanya di pelampung nol. Salah satunya pasti benar untuk Si Bantah. Masalahnya bukan juru tilik yang benar tidak ada. Masalahnya, tak ada mesin yang selalu bisa memilihkannya.",
+        "explanation": "Kesalahpahaman yang sering muncul: teorema ini mengatakan ada himpunan terhitung yang tak punya pemeriksa. Itu salah. Menurut definisi, bila $W_e$ terhitung, maka $\\chi_{W_e}$ terhitung, jadi ada indeks $i$ dengan $\\varphi_i = \\chi_{W_e}$.\nYang dibantah teorema adalah keseragamannya: tak ada satu algoritma $f$ yang, dari $e$ saja, selalu menghitung indeks $i$ semacam itu. Pada program $e$ dalam bukti, pemeriksa yang benar adalah salah satu dari dua program yang sangat sederhana; hanya saja $f$ tidak bisa memilihnya dengan benar.\nPerbedaan antara \"untuk setiap $e$ ada $i$\" dan \"ada algoritma yang dari $e$ menghitung $i$\" muncul berkali-kali dalam teori komputabilitas.",
+        "formula": "\\forall e \\,\\big( W_e \\text{ terhitung} \\Rightarrow \\exists i \\;\\, (\\varphi_i = \\chi_{W_e}) \\big) \\quad \\text{benar}; \\qquad \\exists f \\;\\forall e \\;\\big( \\dots \\Rightarrow \\varphi_{f(e)} = \\chi_{W_e} \\big) \\quad \\text{salah}",
+        "formulaCaption": "Keberadaan pemeriksa untuk setiap himpunan tidak sama dengan keberadaan cara seragam untuk menemukannya."
+      },
+      {
+        "id": "sec-diagonal",
+        "badge": "Penjelasan · Pola Diagonal",
+        "title": "Keluarga Kapal Pembangkang",
+        "analogy": "Om Sakka mengingat cerita lama dari bengkel-bengkel lain: robot yang bertanya kepada peramal apakah ia akan berhenti, lalu berbuat sebaliknya. Si Bantah, katanya, adalah anak bungsu keluarga itu. Bedanya, kakak-kakaknya harus diberi nomornya sendiri sebagai masukan, sedangkan Si Bantah sudah membawa nomornya di lambung.",
+        "explanation": "Bukti ini mengikuti pola yang sudah kita lihat pada masalah penghentian dan di awal bagian teorema titik tetap. Di sana, fungsi $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$ dan tak terdefinisi bila tidak, menghasilkan program $e$ yang $\\varphi_e(e)$-nya terdefinisi tepat bila tidak terdefinisi.\nDi bagian ini, teorema titik tetap dipakai langsung. Program $e$ tidak perlu menerima indeksnya sendiri sebagai masukan; indeks itu sudah tertanam di definisinya lewat $g(e, y)$. Itulah sebabnya cukup memeriksa satu masukan, $0$, alih-alih masukan diagonal $e$.\nCatatan: argumen lewat masalah penghentian tidak langsung berlaku di sini, karena syarat teorema hanya menyangkut $W_e$ yang terhitung, sedangkan himpunan penghentian tak terhitung.",
+        "formula": "\\text{masalah penghentian: } \\varphi_e(e) \\downarrow \\iff \\varphi_e(e) \\uparrow; \\qquad \\text{di sini: } 0 \\in W_e \\iff \\varphi_{f(e)}(0) \\downarrow = 0",
+        "formulaCaption": "Dua anggota keluarga diagonal: yang lama memakai masukan e, yang baru memakai titik tetap."
+      },
+      {
+        "id": "sec-why-zero",
+        "badge": "Pengamatan · Satu Masukan Cukup",
+        "title": "Hanya Pelampung Nol",
+        "analogy": "Kak Yosef bertanya apakah Si Taksir setidaknya bisa diperbaiki supaya benar untuk pelampung nol saja. Ika menggeleng. Si Bantah tidak pernah peduli pada pelampung lain. Seluruh pengecohannya terjadi di pelampung nol.",
+        "explanation": "Bukti naskah hanya memakai masukan $0$. Maka sebenarnya terbukti sesuatu yang lebih kuat: tak ada fungsi terhitung parsial $f$ sehingga setiap kali $W_e$ terhitung, $f(e) \\downarrow$ dan $\\varphi_{f(e)}(0) = \\chi_{W_e}(0)$.\nIni pengamatan atas bukti, bukan pernyataan naskah. Bilangan $0$ juga tidak istimewa; bukti yang sama berjalan untuk sembarang masukan tetap $n$, dengan $W_e$ yang berupa $\\{n\\}$ atau $\\emptyset$.",
+        "formula": "\\neg \\exists f \\;\\forall e \\;\\big( W_e \\text{ terhitung} \\Rightarrow f(e) \\downarrow \\,\\wedge\\, \\varphi_{f(e)}(0) = \\chi_{W_e}(0) \\big)",
+        "formulaCaption": "Pengamatan: bahkan satu jawaban yang benar di masukan 0 tidak bisa dijamin."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Pengayaan",
+        "title": "Kleene, Rogers, dan Quine",
+        "analogy": "Nomor di lambung kapal-kapal Labuan Bajo dicat oleh tukang dempul, bukan oleh pembuat kapalnya. Nama-nama dalam bagian ini pun sering diberikan belakangan.",
+        "explanation": "Pengayaan, di luar naskah. Teorema titik tetap dikenal juga sebagai teorema rekursi Kleene, karena Stephen Cole Kleene membuktikannya pada akhir 1930-an. Rumusan dalam bentuk $\\varphi_e \\simeq \\varphi_{f(e)}$ sering dikaitkan dengan Hartley Rogers, yang memakainya dalam buku teksnya tentang teori fungsi rekursif.\nIstilah quine untuk program yang mencetak dirinya sendiri dipopulerkan oleh Douglas Hofstadter dalam buku Gödel, Escher, Bach (1979), untuk menghormati filsuf Willard Van Orman Quine yang meneliti kalimat-kalimat yang merujuk dirinya. Membuat quine dalam berbagai bahasa pemrograman sampai sekarang menjadi tantangan yang digemari para pemrogram.",
+        "formula": "\\text{teorema rekursi Kleene} \\;=\\; \\text{teorema titik tetap}",
+        "formulaCaption": "Dua nama untuk satu hasil."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Kapal Pengali",
+        "analogy": "Om Sakka menantang lagi: buat kapal yang mengalikan setiap hitungan dengan nomor lambungnya. Lalu, untuk berjaga-jaga, ia meminta Ika membayangkan Si Taksir yang selalu mencetak juru tilik yang lampunya menyala di pelampung nol.",
+        "explanation": "Pertama, tunjukkan bahwa ada indeks $e$ sehingga $\\varphi_e(y) = e \\cdot y$ untuk setiap $y$. Petunjuk: pakai $g(x, y) = x \\cdot y$.\nKedua, tunjukkan bahwa ada indeks $e$ dengan $W_e = \\{ y : y > e \\}$. Petunjuk: definisikan $g(x, y) \\simeq 0$ bila $y > x$ dan tak terdefinisi bila tidak.\nKetiga, misalkan dalam bukti teorema $f$ total dan $\\varphi_{f(e)}(0) = 1$. Tentukan $W_e$, nilai $\\chi_{W_e}(0)$, dan jelaskan mengapa $f$ gagal.\nJawaban ringkas: (1) karena $g$ terhitung, titik tetapnya memberi $\\varphi_e(y) = e \\cdot y$. (2) $g$ terhitung parsial, dan titik tetapnya memberi $\\varphi_e(y) \\downarrow$ tepat bila $y > e$. (3) Ini kasus kedua: $W_e = \\emptyset$, $\\chi_{W_e}(0) = 0 \\neq 1$.",
+        "formula": "\\varphi_e(y) = e \\cdot y, \\qquad W_e = \\{ y : y > e \\}",
+        "formulaCaption": "Dua titik tetap untuk dicoba, dan satu kasus bukti untuk ditelusuri."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Kapal yang Memanggil Dirinya Lagi",
+        "analogy": "Malam itu Si Lambung dan Si Bantah ditambat berdampingan di depan los dempul. Om Sakka mengecat ulang nomor lambung keduanya dengan cat sisa, dan Kak Yosef, setelah lama diam, meminta Ika mengajarinya membuat lembar yang memanggil dirinya sendiri.",
+        "explanation": "Bagian ini memperlihatkan dua wajah teorema titik tetap: sebagai alat membangun program yang tahu indeksnya sendiri, dan sebagai senjata dalam bukti ketakmungkinan.\nBagian berikutnya, yang menutup bab ini, memakai teorema yang sama untuk mendefinisikan fungsi dengan merujuk dirinya sendiri, seperti definisi rekursif yang biasa dipakai dalam pemrograman. Contohnya fungsi faktor persekutuan terbesar, yang didefinisikan dengan memanggil dirinya pada pasangan bilangan yang lebih kecil.",
+        "formula": "f(y) \\simeq \\begin{cases} k(y) & \\text{bila } l(y) = 0 \\\\ f(m(y)) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Pratinjau bagian berikutnya: fungsi yang didefinisikan lewat dirinya sendiri."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kapal Si Bantah dari Los Dempul",
+    "subtitle": "Sebuah cerpen tentang tukang dempul tua yang mengecat nomor lambung kapal-kapal di Labuan Bajo, keponakannya yang merakit robot kapal di los yang sama, seorang pemilik agen perjalanan yang membeli mesin penebak dari kota, dan satu kapal kecil yang mendengar ramalan tentang dirinya lalu membuatnya salah",
+    "setting": "Kampung Ujung, Labuan Bajo, di ujung barat Pulau Flores, pada bulan-bulan ramai kapal wisata: teluk yang penuh kapal kayu berlabuh dengan nomor lambung dicat di haluan, pelampung-pelampung tambat berwarna jingga, los dempul beratap seng di tepi pantai dengan bau cat dan serbuk kayu, warung ikan bakar yang buka sesudah magrib, Jalan Soekarno Hatta yang menyusuri dermaga, senja dari Bukit Sylvia, Pulau Kanawa dan pulau-pulau berbukit cokelat di kejauhan, dan di separuh los itu Bengkel Rekursif: rak kayu berisi lembar perintah bernomor, sebuah mesin cetak tua, Mesin Baca yang bisa menjalankan lembar apa pun, Mesin Titik yang menghitung nomor bagi lembar yang menyebut dirinya, dan robot-robot kapal kecil dari papan sisa dan kuningan",
+    "backgroundImage": "/images/menerapkan-teorema-titik-tetap/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi di Labuan Bajo dimulai dengan suara mesin kapal yang dipanaskan. Puluhan kapal kayu wisata berlabuh berdampingan di teluk, lambungnya dicat putih, cokelat, atau biru tua, dan di haluan masing-masing tertera nomor yang dipakai juru radio pelabuhan untuk memanggilnya. Om Sakka sudah tiga puluh tahun mengecat nomor-nomor itu. Dulu ia nakhoda kapal ikan, keturunan orang Bajo dari Kampung Ujung. Sejak lututnya tak kuat lagi berdiri di geladak yang goyang, ia membuka los dempul di tepi pantai, menambal retak lambung dengan dempul dan serbuk kayu, lalu mengecat ulang nomornya dengan kuas kecil yang tak pernah ia pinjamkan.",
+      "Separuh los itu sekarang milik Ika, keponakannya, yang pulang dari kuliah informatika di Kupang. Di sana ia membuka Bengkel Rekursif cabang Labuan Bajo. Isinya rak kayu berisi lembar-lembar perintah bernomor, sebuah mesin cetak tua, dan beberapa robot kapal kecil dari papan sisa dan kuningan yang mengantar jeriken air tawar dan balok es ke kapal-kapal wisata di teluk. Setiap robot menjalankan satu lembar, dan Om Sakka mengecat nomor lembar itu di lambungnya, seperti kapal sungguhan. Di sudut ada Mesin Baca, kotak kayu yang bisa menjalankan lembar bernomor apa pun pada bilangan apa pun. Ika menyebutnya mesin universal. Om Sakka menyebutnya kotak yang suka membaca.",
+      "Om Sakka punya kebiasaan yang ia bawa dari laut. Setiap kali melapor lewat radio, ia menyebut nomor lambung kapalnya lebih dulu, lalu angka muatannya, dan juru radio di dermaga menjumlahkan keduanya untuk buku mereka, karena begitulah cara buku itu disusun sejak dulu. Suatu sore, sambil mengaduk dempul, ia menantang Ika. \"Robot-robotmu pintar, tapi dong hafal nomornya sendiri kah? Kapal yang baik tahu siapa dirinya. Buat satu yang setiap kali melapor jeriken sudah ditambah nomor lambungnya, tanpa ko tulis nomor itu di lembarnya.\"",
+      "Ika mengira itu mudah. Ia menulis lembar untuk robot pengantar, menyimpannya di rak, melihat nomornya, lalu menambahkan satu baris: tambahkan nomor ini. Tetapi lembar yang ditambah satu baris adalah lembar baru, dan rak memberinya nomor baru. Ia mengganti angkanya dengan nomor baru itu, dan lembarnya berubah lagi. Sampai tengah malam ia mengejar nomornya sendiri. Om Sakka, yang melihat dari bangku, tertawa sampai batuk. \"Sama dengan anjing kejar ekor,\" katanya. \"Makin cepat dia lari, makin cepat ekornya pergi.\"",
+      "Pagi berikutnya Ika berhenti mengejar. Ia teringat teorema titik tetap, yang baru ia baca di catatan kuliahnya: untuk setiap aturan g(x, y) yang bisa dihitung, ada lembar bernomor e yang berperilaku seperti g(e, y), seolah-olah lembar itu sudah tahu nomornya sendiri sejak awal. Ia menulis lembar dengan satu kotak kosong bertanda \"nomor lambungku\", dengan aturan g(x, y) = x + y. Lalu ia memasukkannya ke Mesin Titik, mesin yang ia rakit sendiri untuk menjalankan bukti teorema itu langkah demi langkah. Mesin itu bekerja lama, lalu mengeluarkan satu nomor yang sangat panjang. Om Sakka mengecatnya di sepanjang sisi robot itu dengan kuas terkecilnya, dan Ika menamainya Si Lambung. Ketika Si Lambung pulang dari mengantar tiga jeriken, ia melaporkan nomornya sendiri ditambah tiga. Om Sakka berhenti tertawa.",
+      "Dua hari kemudian Ika mengerjakan tantangan yang ia buat sendiri. Ia ingin satu lembar yang, bila dijalankan, menyuruh mesin cetak mencetak lembar itu sendiri, kata demi kata, tanpa membuka rak dan tanpa menyalin dari mana pun. Nando, anak kakaknya yang masih kelas lima, menunggu di samping mesin cetak dengan mata menyipit. Ketika kertas keluar dan isinya sama persis dengan lembar yang sedang dijalankan, ia berteriak sampai orang-orang di warung ikan bakar sebelah menoleh. Ika menempel kedua lembar itu berdampingan di dinding los. Om Sakka menatapnya lama dan berkata bahwa itu seperti orang yang menceritakan dirinya sendiri dengan suara orang lain.",
+      "Kak Yosef datang pada minggu ketiga. Ia mengelola agen perjalanan kapal di Jalan Soekarno Hatta, berasal dari Ruteng, dan selalu memakai kemeja yang disetrika licin meskipun udara pantai lembap. Ia baru pulang dari kota membawa kotak kayu berpelat kuningan yang ia beri nama Si Taksir. \"Ini barang mahal,\" katanya sambil meletakkannya di meja bengkel. Janji penjualnya sederhana: masukkan nomor lembar kapal mana pun. Bila daftar pelampung yang membuat kapal itu pulang bisa diperiksa tuntas, Si Taksir akan mencetak nomor lembar juru tilik yang tepat, yang untuk setiap pelampung menyalakan lampu bila kapal itu akan pulang dan membiarkannya padam bila tidak. \"Dengan ini sa bisa jual jadwal pasti,\" kata Kak Yosef. \"Tamu-tamu suka yang pasti.\"",
+      "Ika membaca lembar petunjuk Si Taksir dua kali. Mesin itu tidak berjanji apa-apa untuk kapal yang daftar pulangnya tak bisa diperiksa. Ia hanya berjanji benar setiap kali daftar itu bisa diperiksa. Janji yang tampak rendah hati itu justru yang membuat Ika curiga. \"Tabe, Kak,\" katanya pelan. \"Boleh sa jalankan Si Taksir dari dalam lembar robot sa? Sa tidak buka kotaknya. Sa cuma mau tanya dia satu hal.\" Kak Yosef mengangkat bahu dan tersenyum. Ia yakin mesinnya tak bisa dikalahkan oleh robot dari papan sisa.",
+      "Malam itu Ika menulis lembar untuk robot baru. Bunyinya: bila disuruh ke pelampung mana pun selain nol, berputarlah terus. Bila disuruh ke pelampung nol, masukkan nomor lambungku ke Si Taksir, ambil nomor juru tilik yang ia cetak, jalankan juru tilik itu di Mesin Baca untuk pelampung nol, lalu tunggu. Bila juru tilik itu membiarkan lampunya padam, yang berarti ia meramalkan aku tidak akan pulang, pulanglah segera. Dalam keadaan lain apa pun, berputarlah terus. Om Sakka membaca lembar itu dari balik kacamatanya. \"Ini curang kah?\" tanyanya. Ika menggeleng. Semua alatnya sudah ada di bengkel: memeriksa apakah sebuah bilangan sama dengan nol, menjalankan Si Taksir dengan izin pemiliknya, menjalankan lembar apa pun di Mesin Baca, dan berputar tanpa henti, keahlian yang dimiliki setiap robot.",
+      "Lembar itu menyebut nomor lambungnya sendiri, jadi Ika memasukkannya ke Mesin Titik, sama seperti lembar Si Lambung. Mesin itu kembali bekerja lama dan mengeluarkan nomor panjang yang lain. Om Sakka mengecatnya di robot ramping yang haluan dan buritannya hampir sama bentuknya, sehingga dari jauh orang tak bisa memastikan ke mana ia menghadap. Ika menamainya Si Bantah. Sebelum tidur, ia menulis di buku catatannya dua kemungkinan, dan di bawah keduanya ia menulis kalimat yang sama: daftar pulangnya pasti mudah diperiksa, dan juru tilik dari Si Taksir pasti salah.",
+      "Pagi harinya, di depan Kak Yosef, Om Sakka, dan Nando yang membolos les, Si Bantah disuruh ke pelampung nol. Robot itu mengirim nomor lambungnya lewat kabel tipis ke Si Taksir. Si Taksir berdengung, lalu mencetak sebuah nomor juru tilik. Mesin Baca menjalankan juru tilik itu untuk pelampung nol, dan lampu tiang di atas Mesin Baca tetap padam. Juru tilik itu meramalkan Si Bantah tidak akan pulang. Saat itu juga Si Bantah memutar baling-balingnya, berbalik, dan merapat ke dermaga kurang dari semenit kemudian. Nando bersorak. Kak Yosef berdiri sangat diam, lalu bertanya pelan apakah ada yang salah dengan kabelnya.",
+      "Tak ada yang salah dengan kabelnya. Kak Yosef membawa pulang Si Taksir, dan tiga hari kemudian ia datang lagi dengan lembar penebak yang sudah diubah teknisi di kota. \"Sekarang dia lebih hati-hati,\" katanya. Ika tidak membantah. Ia menulis Si Bantah yang baru untuk Si Taksir yang baru, memasukkannya ke Mesin Titik, dan Om Sakka mengecat nomor baru di robot yang sama. Kali ini juru tilik dari Si Taksir menyalakan lampunya: ia meramalkan Si Bantah akan pulang. Maka Si Bantah berputar di sekitar pelampung nol, sabar dan tak berhenti, sampai Om Sakka menariknya dengan tali saat magrib. \"Kalau Si Taksir diam saja, tidak cetak apa-apa?\" tanya Nando. \"Sama juga,\" jawab Ika. \"Si Bantah berputar terus, dan Si Taksir sudah gagal karena tidak kasih jawaban.\"",
+      "Malam itu Kak Yosef duduk lama di bangku los. \"Tapi daftar pulang Si Bantah itu gampang sekali,\" katanya akhirnya. \"Kalau dia pulang dari nol, daftarnya cuma nol. Kalau tidak, daftarnya kosong. Anak SD juga bisa periksa.\" Ika mengangguk. \"Betul, Kak. Juru tilik yang benar ada di rak. Satu lampunya selalu padam, satu menyala hanya di pelampung nol. Salah satunya pasti tepat untuk Si Bantah.\" Ia menunjuk Si Taksir. \"Yang tidak ada itu mesin yang selalu bisa memilih yang tepat, untuk semua kapal, hanya dari nomornya. Untuk mesin mana pun yang Kakak bawa, sa bisa bikin satu Si Bantah khusus untuknya.\"",
+      "Om Sakka menuang kopi untuk mereka bertiga. Ia bercerita tentang nakhoda-nakhoda tua yang tak pernah menjanjikan jam tiba kepada siapa pun, karena laut tidak pernah berjanji. \"Bukan berarti tidak ada yang tahu jalan,\" katanya. \"Setiap jalan ada yang tahu. Tapi tidak ada satu orang yang tahu semua jalan cuma dari lihat nomor kapal.\" Kak Yosef tertawa kecil untuk pertama kalinya malam itu. Ia bilang besok ia akan mencetak ulang brosur agennya, dan kata pasti akan ia ganti dengan perkiraan yang jujur. Si Taksir, katanya, masih berguna untuk kapal-kapal yang sudah dikenal, asal tidak ada lagi yang menjanjikan semuanya.",
+      "Senja berikutnya, dari Bukit Sylvia, Ika melihat teluk berubah jingga lalu ungu. Kapal-kapal kayu menyalakan lampu tiangnya satu per satu, dan di depan los dempul yang kecil di bawah sana, Si Lambung dan Si Bantah ditambat berdampingan. Om Sakka sedang mengecat ulang nomor keduanya dengan sisa cat sore itu. Ika memikirkan lembar yang mencetak dirinya, kapal yang menambahkan nomornya sendiri, dan kapal yang mendengar ramalan tentang dirinya lalu membuatnya salah. Ketiganya lahir dari satu teorema yang sama, yang ia baca di catatan kuliah sebagai deretan tanda yang tampak seperti sihir. Di bawah, Kak Yosef melambai, memanggilnya turun. Ia ingin belajar membuat lembar yang memanggil dirinya sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/menerapkan-teorema-titik-tetap/cerpen-intermezzo-1.webp",
+        "caption": "Pagi di los dempul: Om Sakka berkopiah lusuh mengecat nomor panjang di sepanjang sisi robot kapal kecil dengan kuas terkecilnya, sementara Ika memegang selembar kertas yang baru keluar dari Mesin Titik dan teluk penuh kapal kayu tampak di balik pintu los.",
+        "quote": "Sama dengan anjing kejar ekor. Makin cepat dia lari, makin cepat ekornya pergi."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/menerapkan-teorema-titik-tetap/cerpen-intermezzo-2.webp",
+        "caption": "Magrib di teluk: Si Bantah berputar sabar di sekitar pelampung jingga, meninggalkan lingkaran riak yang berlapis, sementara di dermaga kotak kuningan Si Taksir berdengung di atas meja dan Kak Yosef berdiri diam dengan tangan di saku.",
+        "quote": "Kalau dia diramal pulang, dia berputar. Kalau diramal tidak pulang, dia pulang."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rak lembar perintah bernomor dan nomor yang dicat di lambung robot",
+        "texConcept": "Indeks fungsi terhitung parsial",
+        "formula": "\\varphi_e",
+        "explanation": "Setiap program punya nomor, dan nomor itu cukup untuk menjalankannya."
+      },
+      {
+        "storyElement": "Mesin Baca, kotak yang bisa menjalankan lembar bernomor apa pun",
+        "texConcept": "Fungsi terhitung parsial universal",
+        "formula": "\\mathrm{Un}(e, x) \\simeq \\varphi_e(x)",
+        "explanation": "Satu mesin yang menjalankan program bernomor $e$ pada masukan $x$."
+      },
+      {
+        "storyElement": "Daftar pelampung yang membuat sebuah robot pulang",
+        "texConcept": "Domain fungsi terhitung parsial",
+        "formula": "W_e = \\{ x : \\varphi_e(x) \\downarrow \\}",
+        "explanation": "Himpunan masukan tempat program $e$ berhenti; selalu tercacah terhitung."
+      },
+      {
+        "storyElement": "Robot yang terus berputar di sekitar pelampung",
+        "texConcept": "Tak terdefinisi",
+        "formula": "\\varphi_e(y) \\uparrow",
+        "explanation": "Perhitungan yang tak pernah berhenti; $y \\notin W_e$."
+      },
+      {
+        "storyElement": "Ika mengejar nomor lembar sendiri sampai tengah malam",
+        "texConcept": "Mengapa titik tetap tidak remeh",
+        "explanation": "Menulis indeks sebuah program ke dalam program itu mengubah programnya, sehingga indeksnya berubah. Teorema titik tetap tidak mengejar, melainkan menyusun indeks yang tepat."
+      },
+      {
+        "storyElement": "Lembar dengan kotak kosong bertanda \"nomor lambungku\"",
+        "texConcept": "Fungsi dua argumen yang memperlakukan x sebagai indeks sendiri",
+        "formula": "g(x, y)",
+        "explanation": "Langkah pertama resep penerapan: tulis perilakunya dengan $x$ sebagai nomor program yang sedang dibuat."
+      },
+      {
+        "storyElement": "Mesin Titik yang mengeluarkan nomor panjang",
+        "texConcept": "Teorema titik tetap",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)",
+        "explanation": "Untuk setiap $g$ terhitung parsial ada indeks $e$ yang berperilaku seperti $g(e, \\cdot)$. Bukti teorema itu bahkan memberi cara menghitung $e$."
+      },
+      {
+        "storyElement": "Si Lambung melapor nomor lambungnya ditambah tiga jeriken",
+        "texConcept": "Contoh naskah: program yang menambahkan indeksnya sendiri",
+        "formula": "\\varphi_e(y) = e + y",
+        "explanation": "Titik tetap dari $g(x, y) = x + y$."
+      },
+      {
+        "storyElement": "Lembar yang menyuruh mesin cetak mencetak lembar itu sendiri",
+        "texConcept": "Program yang mencetak dirinya sendiri (quine)",
+        "explanation": "Naskah menyebut bahwa bukti teorema titik tetap dapat dipakai untuk merancang program Java atau C++ yang mencetak dirinya sendiri."
+      },
+      {
+        "storyElement": "Juru tilik yang menyalakan atau memadamkan lampu tiang",
+        "texConcept": "Fungsi karakteristik sebuah himpunan terhitung",
+        "formula": "\\chi_{W_e}(x) \\in \\{0, 1\\}",
+        "explanation": "Pemeriksa total yang menjawab $1$ bila $x \\in W_e$ dan $0$ bila tidak."
+      },
+      {
+        "storyElement": "Si Taksir dan janji penjualnya",
+        "texConcept": "Calon fungsi f pemberi indeks fungsi karakteristik",
+        "formula": "W_e \\text{ terhitung} \\Rightarrow \\varphi_{f(e)} = \\chi_{W_e}",
+        "explanation": "Fungsi terhitung parsial $f$ yang dijanjikan benar setiap kali $W_e$ terhitung. Teorema bagian ini membuktikan bahwa $f$ semacam itu tak ada."
+      },
+      {
+        "storyElement": "Izin menjalankan Si Taksir dari dalam lembar robot",
+        "texConcept": "f terhitung parsial, jadi boleh dipakai dalam definisi g",
+        "explanation": "Bukti tidak perlu tahu isi $f$; cukup bahwa $f$ dapat dihitung."
+      },
+      {
+        "storyElement": "Lembar perintah Si Bantah",
+        "texConcept": "Fungsi pengecoh dalam bukti",
+        "formula": "g(x, y) \\simeq 0 \\text{ bila } y = 0 \\wedge \\varphi_{f(x)}(0) \\downarrow = 0",
+        "explanation": "Berhenti di $0$ tepat bila pemeriksa dari $f$ meramalkan tidak berhenti; tak terdefinisi dalam keadaan lain."
+      },
+      {
+        "storyElement": "Om Sakka bertanya apakah lembar itu curang",
+        "texConcept": "Alasan g terhitung parsial",
+        "explanation": "Algoritmanya hanya memeriksa $y = 0$, menghitung $f(x)$, menjalankan $\\varphi_{f(x)}(0)$ lewat mesin universal, lalu berhenti atau tidak."
+      },
+      {
+        "storyElement": "Nomor panjang Si Bantah dari Mesin Titik",
+        "texConcept": "Titik tetap untuk g",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)",
+        "explanation": "Program $e$ yang bertanya kepada $f$ tentang dirinya sendiri."
+      },
+      {
+        "storyElement": "Juru tilik memadamkan lampu, dan Si Bantah pulang",
+        "texConcept": "Kasus pertama bukti",
+        "formula": "\\varphi_{f(e)}(0) \\downarrow = 0 \\Rightarrow W_e = \\{0\\}",
+        "explanation": "Pemeriksa menjawab $0$, padahal $\\chi_{W_e}(0) = 1$."
+      },
+      {
+        "storyElement": "Juru tilik menyalakan lampu, dan Si Bantah berputar sampai magrib",
+        "texConcept": "Kasus kedua bukti",
+        "formula": "W_e = \\emptyset",
+        "explanation": "Pemeriksa tidak menjawab $0$, atau tak ada pemeriksa sama sekali, padahal $\\chi_{W_e}(0) = 0$."
+      },
+      {
+        "storyElement": "Si Bantah yang baru untuk Si Taksir yang baru",
+        "texConcept": "f sembarang",
+        "explanation": "Untuk setiap calon $f$ ada indeks $e$ khusus yang mengalahkannya. Karena itu tidak ada $f$ yang berhasil."
+      },
+      {
+        "storyElement": "\"Juru tilik yang benar ada di rak\"",
+        "texConcept": "Keberadaan pemeriksa versus keseragaman",
+        "explanation": "Setiap $W_e$ yang terhitung punya pemeriksa; yang mustahil adalah menemukannya dari $e$ dengan satu algoritma untuk semua $e$."
+      },
+      {
+        "storyElement": "Kak Yosef ingin belajar membuat lembar yang memanggil dirinya sendiri",
+        "texConcept": "Bagian berikutnya: mendefinisikan fungsi lewat dirinya sendiri",
+        "explanation": "Teorema titik tetap juga menjamin keberadaan fungsi yang didefinisikan secara rekursif, seperti faktor persekutuan terbesar."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Umang dan Bu Jambul Penebak",
+    "subtitle": "Dongeng ceria tentang seekor kelomang kecil di pantai berpasir putih, burung kakatua jambul kuning yang merasa bisa menebak segalanya, dan seekor kakek penyu yang bijak",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pantai Kecil di Balik Bukit",
+        "text": "Di sebuah pantai kecil berpasir putih, di balik bukit yang cokelat, tinggal Si Umang, kelomang mungil yang membawa rumah cangkang di punggungnya. Cangkangnya punya pola bintik yang lucu. Kalau dilihat dari dekat, pola itu mirip sekali dengan wajah Si Umang sendiri. Setiap sore, kelomang-kelomang pulang ke batu karang besar sebelum langit gelap.",
+        "image": "/images/menerapkan-teorema-titik-tetap/fabel-1.webp",
+        "parentTip": "Si Umang membawa gambar dirinya sendiri ke mana pun ia pergi, seperti program yang tahu nomornya sendiri. Ajak anak mencari benda di rumah yang memuat gambar atau nama benda itu sendiri, misalnya kotak susu yang bergambar kotak susu."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bu Jambul yang Pandai Menebak",
+        "text": "Di dahan pohon di atas pantai, bertenggerlah Bu Jambul, burung kakatua putih berjambul kuning. Ia suka sekali menebak. \"Aku bisa menebak siapa saja!\" serunya. \"Katakan namamu, dan aku akan tahu apakah kamu pulang ke batu karang sore ini atau tidak. Tebakanku tak pernah salah!\" Hewan-hewan pantai kagum. Si Umang memiringkan cangkangnya dan berpikir.",
+        "image": "/images/menerapkan-teorema-titik-tetap/fabel-2.webp",
+        "parentTip": "Bu Jambul seperti mesin yang berjanji bisa meramal semua hal. Tanyakan kepada anak: apakah ada orang yang selalu benar menebak apa yang akan kita lakukan?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan Si Umang",
+        "text": "Si Umang membuat aturan kecil untuk dirinya sendiri, lalu membisikkannya kepada Kakek Penyu. \"Sore ini aku akan mendengarkan tebakan Bu Jambul tentang aku. Kalau Bu Jambul bilang aku tidak pulang, aku pulang. Kalau Bu Jambul bilang yang lain, atau diam saja, aku tidur di kolam karang dekat Kakek.\" Kakek Penyu tersenyum pelan dan mengangguk.",
+        "image": "/images/menerapkan-teorema-titik-tetap/fabel-3.webp",
+        "parentTip": "Aturan Si Umang bergantung pada tebakan tentang dirinya sendiri, seperti kapal Si Bantah dalam topik ini. Ajak anak bermain: kamu menebak tangan mana yang akan ia angkat, lalu ia boleh mengangkat tangan yang lain."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tebakan yang Selalu Meleset",
+        "text": "\"Si Umang tidak pulang!\" tebak Bu Jambul pada sore pertama. Si Umang langsung berjalan pulang ke batu karang. Pada sore kedua, Bu Jambul berganti tebakan. \"Si Umang pulang!\" Si Umang pun tidur di kolam karang yang hangat, dekat Kakek Penyu. Pada sore ketiga, Bu Jambul diam saja, tidak menebak apa-apa, dan Si Umang kembali tidur di kolam karang. Tebakannya meleset, atau tidak ada sama sekali. Bulu jambulnya sampai berdiri semua.",
+        "image": "/images/menerapkan-teorema-titik-tetap/fabel-4.webp",
+        "parentTip": "Apa pun tebakan Bu Jambul, Si Umang berbuat kebalikannya, dan kalau Bu Jambul diam, ia juga tak memberi jawaban. Tanyakan kepada anak: bisakah Bu Jambul menang? Mengapa tidak?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nasihat Kakek Penyu",
+        "text": "Kakek Penyu mengangkat kepalanya dari air. \"Bu Jambul, kamu penebak yang pandai,\" katanya lembut. \"Tapi tak ada penebak yang selalu benar tentang semua yang bisa mendengar tebakannya.\" Bu Jambul tertawa dan merapikan jambulnya. Sejak hari itu, ia tidak berjanji menebak semua hal lagi. Kalau ingin tahu, ia bertanya baik-baik, dan Si Umang selalu menjawab dengan jujur.",
+        "image": "/images/menerapkan-teorema-titik-tetap/fabel-5.webp",
+        "parentTip": "Inti dongeng ini: tak ada satu cara yang selalu benar menebak semuanya. Bertanya dan mendengarkan lebih baik daripada menebak. Ajak anak menyebut satu hal yang lebih baik ditanyakan daripada ditebak."
+      }
+    ],
+    "moral": "Menebak itu menyenangkan, tetapi tak ada penebak yang selalu benar tentang siapa pun yang bisa mendengar tebakannya sendiri. Daripada berjanji tahu segalanya, lebih baik bertanya dengan ramah dan mendengarkan jawabannya."
+  },
+  "poem": {
+    "title": "Pantun Berkait dari Los Dempul",
+    "subtitle": "Sepuluh bait pantun berkait tentang kapal yang hafal nomornya sendiri, lembar yang mencetak dirinya, mesin penebak dari kota, dan kapal pembantah yang selalu membuat ramalan meleset, dari Kampung Ujung, Labuan Bajo",
+    "image": "/images/menerapkan-teorema-titik-tetap/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kapal kayu berlabuh di teluk,",
+          "nomor dicat di lambung biru;",
+          "lembar perintah disusun elok,",
+          "tiap nomor menyimpan satu laku."
+        ]
+      },
+      {
+        "lines": [
+          "Nomor dicat di lambung biru,",
+          "Om Sakka mendempul di tepi pantai;",
+          "tiap nomor menyimpan satu laku:",
+          "pulang berhenti, atau berputar tak usai."
+        ]
+      },
+      {
+        "lines": [
+          "Om Sakka mendempul di tepi pantai,",
+          "jeriken air diantar ke kapal;",
+          "pulang berhenti, atau berputar tak usai,",
+          "kapal yang baik nomornya hafal."
+        ]
+      },
+      {
+        "lines": [
+          "Jeriken air diantar ke kapal,",
+          "Si Lambung melaju membelah ombak;",
+          "kapal yang baik nomornya hafal:",
+          "e ditambah y, tak perlu ditebak."
+        ]
+      },
+      {
+        "lines": [
+          "Si Lambung melaju membelah ombak,",
+          "lembar dicetak keluar dari mesin;",
+          "e ditambah y, tak perlu ditebak,",
+          "lembar mencetak dirinya serupa cermin."
+        ]
+      },
+      {
+        "lines": [
+          "Lembar dicetak keluar dari mesin,",
+          "Kak Yosef datang membawa Si Taksir;",
+          "lembar mencetak dirinya serupa cermin,",
+          "katanya juru tiliknya tak pernah mangkir."
+        ]
+      },
+      {
+        "lines": [
+          "Kak Yosef datang membawa Si Taksir,",
+          "Si Bantah menanti, lampu tiangnya padam;",
+          "katanya juru tiliknya tak pernah mangkir,",
+          "dibilang tak pulang, ia pulang sebelum malam."
+        ]
+      },
+      {
+        "lines": [
+          "Si Bantah menanti, lampu tiangnya padam,",
+          "Kak Yosef memutar tombol mesinnya lagi;",
+          "dibilang tak pulang, ia pulang sebelum malam,",
+          "dibilang pulang, ia berputar sampai pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Kak Yosef memutar tombol mesinnya lagi,",
+          "kosong atau satu, daftarnya sederhana;",
+          "dibilang pulang, ia berputar sampai pagi,",
+          "juru tilik ada, tapi tak ada yang tahu yang mana."
+        ]
+      },
+      {
+        "lines": [
+          "Kosong atau satu, daftarnya sederhana,",
+          "kapal kayu berlabuh di teluk;",
+          "juru tilik ada, tapi tak ada yang tahu yang mana,",
+          "lembar perintah disusun elok."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bentuk pantun berkait, yang juga disebut pantun berantai: baris kedua dan keempat setiap bait diulang sebagai baris pertama dan ketiga bait berikutnya, sehingga bait-bait saling mengait seperti mata rantai jangkar. Rimanya a-b-a-b. Bait terakhir sengaja meminjam baris pertama dan ketiga bait pembuka, sehingga pantun ini kembali tepat ke awalnya: puisi yang memuat dirinya sendiri, seperti program yang merujuk indeksnya. Bait-baitnya membawa gagasan topik berurutan: program bernomor dan $W_e$ sebagai himpunan tempat program berhenti; contoh naskah $\\varphi_e(y) = e + y$; program yang mencetak dirinya; calon fungsi $f$ yang dijanjikan memberi indeks $\\chi_{W_e}$; dua kasus bukti, $W_e = \\{0\\}$ ketika pemeriksa berkata $0$ dan $W_e = \\emptyset$ dalam keadaan lain; dan pelajaran bahwa pemeriksa yang benar ada, tetapi tak ada cara seragam untuk menemukannya."
+  },
+  "verse": {
+    "surahTitle": "Kapal yang Mengenal Dirinya",
+    "subtitle": "Sembilan ayat alegoris tentang nama yang dibawa sejak awal, perintah yang menyebut dirinya, ramalan yang didengar oleh yang diramal, dan pengetahuan yang ada tetapi tak dapat ditemukan dengan satu cara",
+    "invocation": "Dengan kesabaran tukang dempul yang mengecat nomor demi nomor tanpa tergesa, dan kerendahan hati nakhoda yang tak pernah menjanjikan jam tiba kepada laut.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kapal-kapal yang berlabuh di teluk. Masing-masing membawa nomornya di haluan, dan dengan nomor itulah ia dipanggil.",
+        "gloss": "Setiap fungsi terhitung parsial punya indeks: $\\varphi_e$ adalah program bernomor $e$."
+      },
+      {
+        "number": 2,
+        "text": "Ada perjalanan yang berakhir di dermaga, dan ada perjalanan yang berputar tanpa akhir. Yang pertama dicatat dalam daftar pulang, yang kedua dibiarkan kosong.",
+        "gloss": "$W_e$ adalah himpunan masukan tempat $\\varphi_e$ terdefinisi; di luar $W_e$, $\\varphi_e$ tak terdefinisi."
+      },
+      {
+        "number": 3,
+        "text": "Barang siapa menuliskan namanya sendiri ke dalam perintahnya dengan tangan, ia mengubah perintah itu, dan namanya pun berganti. Maka berhentilah mengejar ekormu.",
+        "gloss": "Menulis indeks sebuah program ke dalam program itu mengubah indeksnya; contoh $\\varphi_e(y) = e + y$ tidak bisa dibuat dengan coba-coba."
+      },
+      {
+        "number": 4,
+        "text": "Tuliskan perintah dengan satu ruang kosong untuk dirimu, dan akan ada perintah yang nomornya tepat mengisi ruang itu. Inilah perintah yang mengenal dirinya.",
+        "gloss": "Teorema titik tetap: untuk setiap $g(x, y)$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "number": 5,
+        "text": "Ada lembar yang, ketika dibacakan, menuliskan dirinya sendiri, huruf demi huruf, seperti cermin yang tak memerlukan wajah lain.",
+        "gloss": "Program yang mencetak dirinya sendiri, yang dapat dirancang dari bukti teorema titik tetap."
+      },
+      {
+        "number": 6,
+        "text": "Datanglah seorang yang membawa kotak penebak dan berkata: untuk setiap daftar yang dapat diperiksa, aku akan memberimu pemeriksanya. Janjinya terdengar rendah hati, karena ia tidak berjanji untuk yang tak dapat diperiksa.",
+        "gloss": "Calon fungsi terhitung parsial $f$ dengan $\\varphi_{f(e)} = \\chi_{W_e}$ setiap kali $W_e$ terhitung."
+      },
+      {
+        "number": 7,
+        "text": "Lalu dibuatlah sebuah kapal yang menanyakan ramalan tentang dirinya. Bila diramal tak pulang, ia pulang. Bila diramal pulang, atau tak diramal sama sekali, ia berputar sampai pagi.",
+        "gloss": "Titik tetap untuk $g$: $\\varphi_e(0) = 0$ tepat bila $\\varphi_{f(e)}(0) \\downarrow = 0$, dan tak terdefinisi di tempat lain."
+      },
+      {
+        "number": 8,
+        "text": "Daftar pulang kapal itu hanya satu pelampung atau tak ada sama sekali, dan anak kecil pun dapat memeriksanya. Namun pemeriksa dari kotak penebak itu pasti salah.",
+        "gloss": "$W_e$ adalah $\\{0\\}$ atau $\\emptyset$, keduanya terhitung, tetapi $f(e)$ tak terdefinisi atau $\\varphi_{f(e)}(0) \\neq \\chi_{W_e}(0)$."
+      },
+      {
+        "number": 9,
+        "text": "Ketahuilah: untuk setiap jalan ada yang mengetahuinya, tetapi tak ada satu pun yang mengetahui semua jalan hanya dari nomor kapalnya.",
+        "gloss": "Setiap $W_e$ yang terhitung punya pemeriksa, tetapi tak ada algoritma seragam yang menemukan indeks pemeriksa itu dari $e$."
+      }
+    ],
+    "closingReflection": "Ada pengetahuan yang tersedia satu per satu tetapi tak dapat dirangkum menjadi satu cara. Untuk setiap kapal, ada juru tilik yang benar; untuk tak satu pun mesin, ada jaminan memilih yang benar bagi semua kapal. Pelajaran ini lahir dari sesuatu yang tampak seperti permainan: perintah yang mengenal namanya sendiri. Kemampuan merujuk diri itulah yang membuat program bisa menyebut nomornya, mencetak dirinya, dan mengalahkan setiap peramal yang berjanji terlalu banyak. Ketika kita tergoda menjanjikan kepastian tentang semua hal, kapal pembantah di teluk itu mengingatkan bahwa kejujuran tentang batas adalah bagian dari pengetahuan, bukan kekalahannya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Program Mengenal Nomornya Sendiri?",
+    "setting": "Di los dempul di tepi pantai Kampung Ujung, Labuan Bajo, pada malam sesudah Si Bantah ditarik pulang dengan tali, di antara kaleng-kaleng cat dan serbuk kayu, dengan rak lembar perintah bernomor di dinding, Mesin Baca dan Mesin Titik di atas meja, kotak kuningan Si Taksir yang masih hangat, dan lampu-lampu tiang kapal wisata yang berkelip di teluk",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebelum bicara tentang kapal pembangkang, mari mulai dari rak itu. Bila aku menulis $\\varphi_e$ dan $W_e$, apa yang kumaksud?",
+        "choices": [
+          {
+            "label": "$\\varphi_e$ adalah fungsi terhitung parsial berindeks $e$, dan $W_e$ adalah domainnya: himpunan masukan tempat $\\varphi_e$ terdefinisi.",
+            "nextId": "t2",
+            "insight": "Tepat. Indeks $e$ adalah sandi sebuah program, dan $W_e$ adalah daftar masukan tempat program itu berhenti, seperti daftar pelampung yang membuat sebuah robot pulang."
+          },
+          {
+            "label": "$W_e$ adalah himpunan nilai keluaran $\\varphi_e$.",
+            "nextId": "t2",
+            "insight": "Bukan keluaran, melainkan masukan. $W_e = \\{ x : \\varphi_e(x) \\downarrow \\}$, yaitu domain $\\varphi_e$. Yang dicatat adalah pelampung yang membuat kapal pulang, bukan muatan yang dibawanya pulang."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagian sebelumnya membuktikan teorema titik tetap. Apa yang dijaminnya?",
+        "choices": [
+          {
+            "label": "Untuk setiap $g(x, y)$ terhitung parsial ada indeks $e$ sehingga $\\varphi_e(y) \\simeq g(e, y)$ untuk setiap $y$.",
+            "nextId": "t3",
+            "insight": "Benar. Program $e$ berperilaku seperti $g$ dengan dirinya sendiri sebagai argumen pertama. Naskah menyebutnya: mendefinisikan fungsi terhitung parsial dengan merujuk pada indeksnya sendiri."
+          },
+          {
+            "label": "Setiap fungsi terhitung punya bilangan $x$ dengan $f(x) = x$.",
+            "nextId": "t3",
+            "insight": "Itu titik tetap dalam arti biasa, dan tidak benar untuk semua fungsi: $f(x) = x + 1$ tak punya titik tetap. Teorema titik tetap berbicara tentang program: untuk $g(x, y)$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$. Dalam rumusan setaranya, $\\varphi_e \\simeq \\varphi_{f(e)}$: yang sama adalah perilakunya, bukan bilangannya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Om Sakka ingin robot yang melaporkan setiap hitungan $y$ ditambah nomornya sendiri. Fungsi $g$ mana yang kita berikan kepada teorema titik tetap?",
+        "choices": [
+          {
+            "label": "$g(x, y) = x + y$, karena $x$ akan diisi oleh indeks program itu sendiri.",
+            "nextId": "t4",
+            "insight": "Tepat. Teorema memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y) = e + y$. Inilah contoh pertama naskah."
+          },
+          {
+            "label": "$g(y) = 7032 + y$, dengan $7032$ nomor lembar di rak.",
+            "nextId": "t4",
+            "insight": "Bilangan $7032$ adalah nomor lembar sebelum diubah. Begitu lembarnya berubah, nomornya berubah. Kita perlu $g$ dua argumen, $g(x, y) = x + y$, dan membiarkan teorema mengisi $x$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa Ika tidak bisa sekadar membaca nomor lembarnya, lalu menuliskannya ke dalam lembar itu?",
+        "choices": [
+          {
+            "label": "Karena menulis nomor itu mengubah lembarnya, sehingga indeksnya berubah dan tak lagi sama dengan bilangan yang ditulis.",
+            "nextId": "t5",
+            "insight": "Benar. Mengejar indeks sendiri dengan tangan tak pernah selesai. Teorema titik tetap menyusun indeks yang tepat secara langsung, lewat fungsi $\\mathrm{diag}$ dan teorema $s$-$m$-$n$."
+          },
+          {
+            "label": "Karena indeks sebuah program tidak dapat dihitung.",
+            "nextId": "t5",
+            "insight": "Indeks program yang sudah jadi mudah diketahui: ia sandi programnya. Kesulitannya lain: menulis indeks itu ke dalam program mengubah program, dan dengan itu mengubah indeksnya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\varphi_e$ yang diperoleh dari $g(x, y) = x + y$ terdefinisi di setiap $y$?",
+        "choices": [
+          {
+            "label": "Ya. $g$ total, dan $\\varphi_e(y) \\simeq g(e, y)$, jadi $\\varphi_e(y)$ selalu terdefinisi dan sama dengan $e + y$.",
+            "nextId": "t6",
+            "insight": "Tepat. Karena itu naskah boleh menulis $=$ alih-alih $\\simeq$. Si Lambung selalu pulang dan selalu melapor."
+          },
+          {
+            "label": "Belum tentu, karena teorema titik tetap memakai $\\simeq$.",
+            "nextId": "t6",
+            "insight": "Tanda $\\simeq$ berarti kedua sisi sama-sama tak terdefinisi atau sama-sama terdefinisi dan bernilai sama. Karena sisi kanan, $e + y$, selalu terdefinisi, sisi kiri pun selalu terdefinisi."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah juga menyebut program yang mencetak dirinya sendiri. Dalam contoh print(diag('print(diag(x))')), apa yang memainkan peran indeks?",
+        "choices": [
+          {
+            "label": "Teks yang diberi tanda kutip: program menyebut dirinya dengan mengutip teksnya sendiri.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah berkata, pikirkan mengutip sebagai memakai indeks. $\\mathrm{diag}$ mengganti x dengan teks yang dikutip, sebagaimana fungsi $\\mathrm{diag}$ dalam bukti menyusun indeks program yang dikunci pada dirinya."
+          },
+          {
+            "label": "Fungsi print, karena ia yang mengeluarkan teks.",
+            "nextId": "t7",
+            "insight": "print hanya mengeluarkan hasilnya. Yang membuat program merujuk dirinya adalah kutipan: teks program yang disisipkan sebagai data, lalu digandakan oleh $\\mathrm{diag}$. Kutipan inilah padanan indeks."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang Si Taksir. Ia dijanjikan menerima $x$ dan, bila $W_x$ terhitung, mengembalikan indeks fungsi karakteristik $W_x$. Apakah Si Taksir perlu memutuskan lebih dulu apakah $W_x$ terhitung?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $W_x$ tak terhitung, ia boleh berbuat apa saja; ia hanya dituntut benar ketika $W_x$ terhitung.",
+            "nextId": "t8",
+            "insight": "Tepat. Permintaannya sangat lunak. Justru karena itu teoremanya mengejutkan: bahkan janji yang lunak ini tak bisa ditepati."
+          },
+          {
+            "label": "Ya, ia harus menolak $x$ yang $W_x$-nya tak terhitung.",
+            "nextId": "t8",
+            "insight": "Naskah tidak menuntut itu. Pada $x$ yang $W_x$-nya tak terhitung, $f(x)$ boleh tak terdefinisi atau bernilai apa saja. Teorema membantah versi yang lunak ini, jadi versi yang lebih menuntut pun ikut terbantah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dalam bukti, $g(x, y) \\simeq 0$ bila $y = 0$ dan $\\varphi_{f(x)}(0) \\downarrow = 0$, dan tak terdefinisi bila tidak. Pada masukan $y$ mana $g(x, y)$ mungkin terdefinisi?",
+        "choices": [
+          {
+            "label": "Hanya di $y = 0$, dan itu pun hanya bila pemeriksa $\\varphi_{f(x)}$ menjawab $0$ di masukan $0$.",
+            "nextId": "t9",
+            "insight": "Benar. Akibatnya, untuk titik tetap $e$ nanti, $W_e$ hanya bisa $\\{0\\}$ atau $\\emptyset$. Kedua himpunan itu terhitung, dan itulah yang dibutuhkan bukti."
+          },
+          {
+            "label": "Di semua $y$ tempat $\\varphi_{f(x)}(y) = 0$.",
+            "nextId": "t9",
+            "insight": "Lihat lagi syaratnya: $g$ tak terdefinisi kapan pun $y \\neq 0$. Pemeriksa hanya ditanya tentang masukan $0$. Hal ini sengaja, supaya $W_e$ pasti terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah $g$ terhitung parsial, padahal ia memakai $f$ yang belum kita kenal?",
+        "choices": [
+          {
+            "label": "Ya. $f$ terhitung parsial menurut pengandaian, $\\varphi_{f(x)}(0)$ dapat dihitung lewat mesin universal, dan memeriksa $y = 0$ itu mudah.",
+            "nextId": "t10",
+            "insight": "Tepat, itulah alasan naskah. Kita tak perlu tahu isi $f$; cukup bahwa $f$ dapat dihitung. Bila salah satu langkah tak berhenti, $g$ pun tak berhenti, dan itu sesuai definisinya."
+          },
+          {
+            "label": "Tidak, karena kita tak bisa tahu apakah $\\varphi_{f(x)}(0)$ akan berhenti.",
+            "nextId": "t10",
+            "insight": "Kita memang tak perlu tahu. Fungsi terhitung parsial boleh tidak berhenti. Bila $\\varphi_{f(x)}(0)$ tak berhenti, $g(x, 0)$ pun tak berhenti, dan itu tepat seperti yang diminta definisi $g$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$. Misalkan $\\varphi_{f(e)}(0) \\downarrow = 0$. Apa itu $W_e$, dan benarkah pemeriksa dari $f$?",
+        "choices": [
+          {
+            "label": "$W_e = \\{0\\}$, jadi $\\chi_{W_e}(0) = 1$, padahal pemeriksa menjawab $0$. Pemeriksanya salah.",
+            "nextId": "t11",
+            "insight": "Benar. Pemeriksa meramalkan program tak berhenti di $0$, dan justru karena ramalan itu program berhenti di $0$."
+          },
+          {
+            "label": "$W_e = \\emptyset$, jadi pemeriksa yang menjawab $0$ benar.",
+            "nextId": "t11",
+            "insight": "Periksa lagi: bila $\\varphi_{f(e)}(0) \\downarrow = 0$, syarat dalam $g(e, 0)$ terpenuhi, jadi $\\varphi_e(0) = 0$ terdefinisi. Maka $0 \\in W_e$, $W_e = \\{0\\}$, dan jawaban $0$ salah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila $\\varphi_{f(e)}(0)$ tak terdefinisi, atau bernilai selain $0$, atau $f(e)$ sendiri tak terdefinisi?",
+        "choices": [
+          {
+            "label": "Maka $\\varphi_e$ tak terdefinisi di mana pun, $W_e = \\emptyset$, dan $f$ gagal karena tidak memberi jawaban yang benar, yaitu $0$, di masukan $0$.",
+            "nextId": "t12",
+            "insight": "Tepat. Dalam kedua kasus $W_e$ terhitung, tetapi $f$ tidak memenuhi janjinya di $e$. Karena $f$ sembarang, tak ada $f$ yang berhasil."
+          },
+          {
+            "label": "Maka $W_e$ tak terhitung, jadi $f$ tidak dituntut apa-apa.",
+            "nextId": "t12",
+            "insight": "Di kasus ini $W_e = \\emptyset$, himpunan yang jelas terhitung. Justru karena $W_e$ terhitung, $f$ wajib benar di $e$, dan ia gagal."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kak Yosef bertanya: jadi ada himpunan terhitung yang tak punya pemeriksa?",
+        "choices": [
+          {
+            "label": "Tidak. Setiap himpunan terhitung punya pemeriksa. Yang mustahil adalah menemukan indeks pemeriksa itu dari $e$ dengan satu algoritma untuk semua $e$.",
+            "nextId": "t13",
+            "insight": "Benar. Untuk Si Bantah, pemeriksa yang benar adalah salah satu dari dua program sederhana. Yang gagal adalah keseragamannya: tak ada $f$ yang selalu memilih dengan tepat."
+          },
+          {
+            "label": "Ya, $W_e$ dalam bukti tak punya pemeriksa.",
+            "nextId": "t13",
+            "insight": "$W_e$ dalam bukti adalah $\\{0\\}$ atau $\\emptyset$, dan keduanya punya pemeriksa yang sangat sederhana. Yang tidak ada adalah fungsi $f$ yang selalu menemukan pemeriksa itu dari indeks $e$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Teorema titik tetap mengizinkan kita menulis program yang memakai indeksnya sendiri: program yang menambahkan nomornya pada setiap masukan, program yang mencetak dirinya, dan program yang bertanya kepada calon peramal tentang dirinya lalu berbuat sebaliknya. Penerapan yang terakhir membuktikan bahwa tak ada fungsi terhitung parsial yang, setiap kali $W_e$ terhitung, memberi indeks fungsi karakteristiknya. Pemeriksa untuk setiap himpunan terhitung ada, tetapi tak ada satu cara untuk menemukan semuanya. Seperti kata Om Sakka: setiap jalan ada yang tahu, tetapi tak ada yang tahu semua jalan hanya dari nomor kapalnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ika · Bengkel Rekursif Labuan Bajo",
+    "authorHandle": "@ika_losdempul",
+    "authorBio": "Lulusan informatika, pulang ke Labuan Bajo. Merakit robot kapal di separuh los dempul milik om saya. Sedang belajar bahwa program bisa tahu nomornya sendiri, dan bahwa peramal tak bisa tahu segalanya.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Om saya tukang dempul di Labuan Bajo. Tiga puluh tahun mengecat nomor lambung kapal. Suatu sore dia tantang saya: bikin robot kapal yang hafal nomornya sendiri. Ternyata tantangan itu punya teorema. Dan ujungnya, satu mesin penebak mahal dari kota kalah sama robot dari papan sisa. Utas:",
+        "likes": "1,7 rb",
+        "reposts": "421"
+      },
+      {
+        "index": 2,
+        "text": "1/ Setiap program punya nomor (indeks). φₑ = program nomor e. Wₑ = daftar masukan tempat program e berhenti. Di bengkel saya: lembar perintah nomor e dicat di lambung robot, Wₑ = daftar pelampung yang bikin robot itu pulang.",
+        "formula": "W_e = \\{ x : \\varphi_e(x) \\downarrow \\}",
+        "likes": "934",
+        "reposts": "188",
+        "reply": {
+          "handle": "@om_sakka_dempul",
+          "displayName": "Om Sakka (akun dibuat keponakan)",
+          "time": "4 jam lalu",
+          "text": "Yang tidak pulang jangan ditulis. Kolomnya kosong saja."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Percobaan pertama: lihat nomor lembar, tulis \"tambah nomor ini\" ke lembarnya. Lembar berubah → nomor berubah → tulis lagi → berubah lagi. Sampai tengah malam. Om saya bilang: anjing kejar ekor. Dia benar.",
+        "likes": "1,2 rb",
+        "reposts": "254"
+      },
+      {
+        "index": 4,
+        "text": "3/ Solusinya TEOREMA TITIK TETAP: untuk setiap aturan g(x, y) yang bisa dihitung, ada program e dengan φₑ(y) ≃ g(e, y). Ambil g(x, y) = x + y. Dapat program yang melapor e + y. Nomornya panjang sekali. Om saya cat pakai kuas paling kecil.",
+        "formula": "g(x, y) = x + y \\;\\Rightarrow\\; \\varphi_e(y) = e + y",
+        "likes": "1,1 rb",
+        "reposts": "236"
+      },
+      {
+        "index": 5,
+        "text": "4/ Bonus: gagasan yang sama bikin program yang MENCETAK DIRINYA SENDIRI (quine). Ponakan saya kelas lima teriak sampai warung ikan bakar sebelah menoleh. Dua lembar identik di dinding los, yang satu dicetak oleh yang lain.",
+        "likes": "876",
+        "reposts": "142"
+      },
+      {
+        "index": 6,
+        "text": "5/ Lalu datang Kak Yosef dengan Si Taksir. Janjinya: kasih nomor program e. Kalau Wₑ bisa diperiksa tuntas (terhitung), Si Taksir cetak nomor pemeriksa yang tepat, yang jawab 1 kalau pulang dan 0 kalau tidak. Kalau Wₑ tak terhitung, dia bebas. Kedengarannya rendah hati, kan?",
+        "formula": "W_e \\text{ terhitung} \\Rightarrow \\varphi_{f(e)} = \\chi_{W_e}",
+        "likes": "803",
+        "reposts": "131",
+        "reply": {
+          "handle": "@yosef_agenkapal",
+          "displayName": "Yosef · Agen Kapal",
+          "time": "3 jam lalu",
+          "text": "Waktu itu sa yakin sekali. Mahal pula."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Saya bikin Si Bantah lewat titik tetap: di pelampung nol, dia tanya Si Taksir soal nomornya SENDIRI, jalankan pemeriksanya di nol. Pemeriksa bilang 0 (tidak pulang)? Dia pulang. Selain itu? Berputar selamanya. Jadi Wₑ = {0} atau kosong. Dua-duanya gampang diperiksa. Tapi Si Taksir PASTI salah di nol.",
+        "formula": "\\varphi_e(0) \\downarrow \\iff \\varphi_{f(e)}(0) \\downarrow = 0",
+        "likes": "1,5 rb",
+        "reposts": "377"
+      },
+      {
+        "index": 8,
+        "text": "7/ Yang penting: pemeriksa yang benar untuk Si Bantah ADA di rak. Yang tidak ada: mesin yang SELALU bisa memilihnya dari nomor kapal saja. Untuk setiap Si Taksir, ada satu Si Bantah khusus untuknya. Teoremanya: tak ada fungsi terhitung parsial seperti itu. Kak Yosef sekarang jual \"perkiraan jujur\", bukan \"jadwal pasti\". Selesai.",
+        "likes": "2,0 rb",
+        "reposts": "512",
+        "reply": {
+          "handle": "@nando_kelaslima",
+          "displayName": "Nando",
+          "time": "1 jam lalu",
+          "text": "Si Bantah paling keren. Bisa bikin yang tanya diri sendiri tapi tidak membangkang?",
+          "nestedReply": {
+            "handle": "@ika_losdempul",
+            "displayName": "Ika · Bengkel Rekursif Labuan Bajo",
+            "time": "45 menit lalu",
+            "text": "Bisa. Namanya definisi rekursif. Itu bagian berikutnya, Nando."
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah los dempul di Labuan Bajo.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kapal yang menulis nomornya sendiri dengan tangan akan mengejar nomor itu selamanya.",
+        "resonance": "Memasukkan indeks ke dalam program mengubah indeksnya; titik tetap tidak diperoleh dengan coba-coba."
+      },
+      {
+        "number": "02",
+        "text": "Sisakan satu ruang kosong untuk dirimu, dan teorema akan mengisinya dengan tepat.",
+        "resonance": "Untuk setiap $g(x, y)$ terhitung parsial ada $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "number": "03",
+        "text": "Mengenal diri bukan sihir; ia hanya resep yang mengutip dirinya.",
+        "resonance": "Program yang mencetak dirinya: mengutip memainkan peran indeks."
+      },
+      {
+        "number": "04",
+        "text": "Janji yang rendah hati pun bisa terlalu besar.",
+        "resonance": "Bahkan bila $f$ hanya dituntut benar ketika $W_e$ terhitung, $f$ semacam itu tak ada."
+      },
+      {
+        "number": "05",
+        "text": "Siapa yang mendengar ramalan tentang dirinya selalu bisa membuat ramalan itu salah.",
+        "resonance": "Titik tetap untuk $g$: $\\varphi_e(0) \\downarrow$ tepat bila $\\varphi_{f(e)}(0) \\downarrow = 0$."
+      },
+      {
+        "number": "06",
+        "text": "Daftar yang paling sederhana pun bisa mengalahkan peramal yang paling pintar.",
+        "resonance": "$W_e$ hanya $\\{0\\}$ atau $\\emptyset$, tetapi $\\varphi_{f(e)}$ meleset di masukan $0$."
+      },
+      {
+        "number": "07",
+        "text": "Untuk setiap jalan ada yang tahu; tak ada yang tahu semua jalan dari nomor kapalnya saja.",
+        "resonance": "Setiap $W_e$ yang terhitung punya pemeriksa, tetapi tak ada cara seragam menemukannya dari $e$."
+      },
+      {
+        "number": "08",
+        "text": "Satu pelampung sudah cukup untuk menenggelamkan sebuah janji.",
+        "resonance": "Bukti hanya memakai masukan $0$: bahkan jawaban yang benar di $0$ saja tak dapat dijamin."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Brosur yang Dicetak Ulang",
+    "subtitle": "Catatan batin pemilik agen perjalanan kapal di Labuan Bajo pada malam sesudah mesin penebaknya kalah dua kali, dari kemeja yang lembap sampai satu kata di brosur",
+    "paragraphs": [
+      "Kemeja ini lembap lagi, padahal tadi pagi disetrika, udara pantai memang tidak peduli setrika, Si Taksir di pangkuan masih hangat, kotak kuningan, mahal, sa tawar dua kali di kota dan tetap mahal, penjualnya bilang mesin ini tidak pernah salah untuk kapal yang bisa diperiksa, dan sa percaya, sa suka kata pasti, tamu-tamu dari Jakarta suka kata pasti, jadwal pasti, jam tiba pasti, foto di Padar pasti dapat matahari, dan sekarang di los dempul yang bau cat ini sa duduk lihat robot dari papan sisa berputar di sekitar pelampung jingga, sabar sekali, seperti tidak punya urusan lain di dunia, berputar karena mesin sa bilang dia akan pulang.",
+      "Kemarin dia pulang karena mesin sa bilang dia tidak pulang, hari ini dia berputar karena mesin sa bilang dia pulang, teknisi di kota sudah ubah lembarnya, lebih hati-hati katanya, dan Ika cuma tulis satu lembar baru, satu Si Bantah baru untuk Si Taksir baru, tidak marah, tidak sombong, cuma bilang untuk mesin mana pun Kakak bawa sa bisa bikin satu, dan yang bikin sa diam bukan kalahnya, sa sudah biasa kalah tawar, yang bikin sa diam itu daftarnya, daftar pulang Si Bantah cuma nol atau kosong, Nando juga bisa periksa, anak kelas lima, dan mesin mahal ini tetap salah, bukan karena daftarnya susah, tapi karena kapal itu dengar apa yang mesin bilang tentang dia, lalu berbuat lain, seperti tamu yang dibilang pasti suka lalu pura-pura tidak suka.",
+      "Om Sakka tuang kopi, tangannya penuh dempul kering, dia cerita nakhoda tua tidak pernah janji jam tiba, laut tidak pernah janji, dan sa ingat bapak di Ruteng yang selalu bilang hujan tidak bisa ditawar, sa dulu pikir itu cara orang tua menghindar, sekarang sa lihat lain, setiap jalan ada yang tahu kata Om Sakka, juru tilik yang benar ada di rak kata Ika, satu yang lampunya selalu padam, satu yang menyala cuma di nol, salah satunya tepat, pasti, tapi tidak ada mesin yang selalu pilih yang tepat dari nomor kapal saja, untuk semua kapal, jadi yang salah bukan Si Taksir, yang salah janji di kotaknya, janji sa juga, di brosur, besok sa ke percetakan dekat pasar, kata pasti sa ganti, perkiraan jujur, kedengarannya kurang menjual tapi tamu yang balik lagi itu tamu yang tidak dibohongi, Si Taksir tetap sa pakai untuk kapal-kapal yang sudah dikenal, kapal Om Sakka, kapal yang sudah sepuluh tahun lewat jalur yang sama, cuma jangan lagi ada yang bilang semuanya, dan nanti, kalau Ika mau, sa ingin belajar bikin lembar yang panggil dirinya sendiri tapi tidak membangkang, kata Nando itu bisa, namanya rekursif, bagian berikutnya, sa tidak tahu bagian berikutnya dari apa, tapi kedengarannya seperti sesuatu yang pulang."
+    ]
+  },
+  "song": {
+    "title": "Nomor di Haluan",
+    "artist": "Sanggar Los Dempul",
+    "album": "Almanak Teori Komputabilitas · Lagu Kedua Puluh Dua",
+    "tempo": "96 BPM · Irama gong dan gendang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/menerapkan-teorema-titik-tetap/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kapal kayu berjajar di teluk pagi,",
+          "nomor di haluan dicat sekali lagi,",
+          "Om Sakka bertanya sambil mengaduk dempul:",
+          "kapal yang baik tahu siapa yang mengapung."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nomor di haluan, nomorku sendiri,",
+          "tak perlu ditulis, sudah ada di sini,",
+          "e ditambah y, kulaporkan ke dermaga,",
+          "titik yang tetap, tak pernah lupa."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang mesin penebak berpelat kuningan,",
+          "janjinya juru tilik untuk setiap pelayaran,",
+          "kalau daftar pulangmu bisa diperiksa,",
+          "aku cetak pemeriksa, katanya bangga."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Bantah bertanya tentang dirinya,",
+          "kau bilang tak pulang, ia pulang juga,",
+          "kau bilang pulang, ia berputar sampai pagi,",
+          "kosong atau nol, kau salah lagi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Setiap jalan ada yang tahu, kata nakhoda tua,", "tapi tak ada yang tahu jalan semua."]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nomor di haluan, nomorku sendiri,",
+          "lembar yang mencetak dirinya kembali,",
+          "lampu tiang menyala di teluk senja,",
+          "dua kapal kecil ditambat bersama."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan gong dan gendang yang mengiringi nyanyian bersama di Manggarai, ditambah gitar dan suara riang khas pesisir Labuan Bajo. Pada Bait 1, gendang memainkan pola dasar yang tetap, seperti kapal-kapal yang berlabuh berjajar. Reff dinyanyikan bersahutan: satu suara menyebut \"nomor di haluan\", dan paduan suara menjawab dengan frasa yang sama, seperti program yang menyebut dirinya sendiri. Pada Bait 2, gitar memainkan pola naik yang percaya diri, suara mesin yang berjanji. Bait 3 memakai pukulan gendang yang dibalik: aksen jatuh di tempat yang tak diduga, seperti kapal pembantah yang selalu berbuat sebaliknya, dan baris ketiganya diulang tanpa penutup, berputar seperti Si Bantah di sekitar pelampung. Bridge melambat dan hanya diiringi satu gong. Outro kembali ke Reff, lalu ditutup dengan gong bersama yang dipukul tepat pada nada pertama lagu, sehingga akhir lagu kembali ke awalnya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Teluk Labuan Bajo",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan ke tepi teluk Labuan Bajo saat senja, masuk ke sebuah los dempul yang berbau cat, lalu merasakan bagaimana sebuah program bisa mengenal nomornya sendiri, dan bagaimana sebuah kapal kecil mengalahkan setiap peramal.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kapal-Kapal di Teluk",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi pantai Kampung Ujung pada sore hari. Di depanmu, puluhan kapal kayu berlabuh berdampingan, lambungnya bergoyang pelan. Di haluan setiap kapal tertera nomornya, dicat rapi. Pulau-pulau berbukit cokelat berderet di kejauhan, dan angin membawa bau garam dan ikan bakar. Tariklah napas panjang dan biarkan pandanganmu berpindah dari satu nomor ke nomor lain.",
+        "sensoryCue": "Rasakan pasir hangat di telapak kaki dan dengar dengung mesin kapal yang dipanaskan.",
+        "image": "/images/menerapkan-teorema-titik-tetap/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah sebuah program memakai nomornya sendiri, dan apa yang bisa dibuktikan dengan kemampuan itu?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kuas Terkecil Om Sakka",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke los dempul. Bau cat dan serbuk kayu memenuhi udara. Di meja, seorang lelaki tua mengecat nomor yang sangat panjang di sisi sebuah robot kapal kecil dengan kuas paling halus. Nomor itu bukan pilihan siapa pun. Ia keluar dari sebuah mesin yang membaca lembar perintah dengan satu kotak kosong bertuliskan nomor lambungku. Perhatikan bagaimana lembar itu dan nomornya cocok tepat, seperti kunci dan lubangnya.",
+        "sensoryCue": "Hirup bau cat yang tajam dan rasakan ketelitian setiap sapuan kuas.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-lambung.webp",
+        "conceptAnchor": "Contoh naskah: dari $g(x, y) = x + y$, teorema titik tetap memberi $e$ dengan $\\varphi_e(y) = e + y$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kotak Kuningan yang Berjanji",
+        "durationSeconds": 40,
+        "prompt": "Di meja yang lain ada kotak kayu berpelat kuningan. Ia berjanji: beri aku nomor kapal mana pun, dan bila daftar pulangnya bisa diperiksa, aku akan mencetak pemeriksanya. Dengarkan dengungnya yang tenang dan yakin. Lalu tanyakan dalam hati: bagaimana kalau sebuah kapal bisa mendengar apa yang dikatakan kotak itu tentang dirinya?",
+        "sensoryCue": "Rasakan getar halus kotak itu di bawah telapak tanganmu.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-taksir.webp",
+        "conceptAnchor": "Calon fungsi $f$: setiap kali $W_e$ terhitung, $f(e) \\downarrow$ dan $\\varphi_{f(e)} = \\chi_{W_e}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Kapal yang Haluannya Serupa Buritan",
+        "durationSeconds": 45,
+        "prompt": "Keluarlah ke dermaga. Sebuah robot kapal ramping menunggu di pelampung pertama, haluan dan buritannya hampir sama sehingga kau tak yakin ke mana ia menghadap. Kabel tipis menghubungkannya dengan kotak kuningan. Ia bertanya tentang dirinya sendiri. Bila kotak itu meramalkan ia tak pulang, ia berbalik dan pulang. Bila kotak itu meramalkan ia pulang, atau diam, ia tetap tinggal. Perhatikan: apa pun ramalannya, ramalan itu meleset.",
+        "sensoryCue": "Dengar riak kecil di sekitar pelampung dan rasakan angin senja yang berbalik arah.",
+        "image": "/images/menerapkan-teorema-titik-tetap/section-sungsang.webp",
+        "conceptAnchor": "Titik tetap untuk $g$: $\\varphi_e(0) \\downarrow$ tepat bila $\\varphi_{f(e)}(0) \\downarrow = 0$; maka $W_e$ adalah $\\{0\\}$ atau $\\emptyset$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lingkaran Riak di Waktu Magrib",
+        "durationSeconds": 45,
+        "prompt": "Langit berubah ungu. Robot kecil itu berputar sabar di sekitar pelampung jingga, meninggalkan lingkaran riak yang berlapis-lapis. Daftar pulangnya sangat sederhana, dan pemeriksa yang benar untuknya ada di rak bengkel. Tetapi tak ada mesin yang selalu bisa memilihkan pemeriksa yang benar untuk setiap kapal. Biarkan pikiran itu mengendap pelan, seperti riak yang melebar lalu hilang. Tarik napas, hembuskan, dan kembalilah perlahan ke tempatmu.",
+        "sensoryCue": "Rasakan udara yang mulai sejuk dan cahaya lampu tiang yang menyala satu per satu.",
+        "image": "/images/menerapkan-teorema-titik-tetap/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema: tak ada fungsi terhitung parsial $f$ yang selalu memberi indeks $\\chi_{W_e}$ setiap kali $W_e$ terhitung; yang gagal adalah keseragamannya."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang penerapan teorema titik tetap: resep memakainya, contoh program yang menambahkan indeksnya sendiri dan program yang mencetak dirinya, pernyataan dan bukti teorema bahwa tak ada pemberi indeks fungsi karakteristik, jebakan tentang keberadaan dan keseragaman, serta hubungannya dengan masalah penghentian dan bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas bagian ini?",
+        "answer": "Bagian ini memperlihatkan cara memakai teorema titik tetap. Naskah menyebut bahwa teorema itu pada dasarnya memungkinkan kita mendefinisikan fungsi terhitung parsial dengan merujuk pada indeksnya sendiri. Ada dua contoh singkat, yaitu program $e$ dengan $\\varphi_e(y) = e + y$ dan program yang mencetak dirinya sendiri, lalu satu teorema: tak ada fungsi terhitung parsial $f$ yang, setiap kali $W_e$ terhitung, memberi indeks fungsi karakteristik $W_e$.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bunyi teorema titik tetap yang dipakai di sini?",
+        "answer": "Untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Rumusan setaranya: untuk setiap fungsi terhitung $f(x)$ ada $e$ dengan $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$ untuk setiap $y$. Bagian ini memakai rumusan pertama.",
+        "formula": "\\forall g \\;\\exists e \\;\\forall y \\;\\; (\\varphi_e(y) \\simeq g(e, y))"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana resep umum menerapkan teorema titik tetap?",
+        "answer": "Tiga langkah. Pertama, tulis perilaku yang diinginkan sebagai $g(x, y)$, dengan $x$ dibaca sebagai indeks program yang sedang dibuat. Kedua, pastikan $g$ terhitung parsial, biasanya dengan menjelaskan algoritmanya dan memakai fungsi universal untuk menjalankan program bernomor $x$ atau bernomor $f(x)$. Ketiga, terapkan teorema titik tetap untuk memperoleh $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa isi teorema utama bagian ini?",
+        "answer": "Tidak ada fungsi terhitung parsial $f$ dengan sifat berikut: setiap kali $W_e$ terhitung, $f(e)$ terdefinisi dan $\\varphi_{f(e)}$ adalah fungsi karakteristik $W_e$. Jadi tak ada algoritma yang, dari indeks sebuah himpunan tercacah terhitung yang kebetulan terhitung, selalu bisa menemukan indeks pemeriksanya.",
+        "formula": "\\neg \\exists f \\;\\forall e \\;\\big( W_e \\text{ terhitung} \\Rightarrow f(e) \\downarrow \\wedge \\varphi_{f(e)} = \\chi_{W_e} \\big)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $W_e$?",
+        "answer": "$W_e$ adalah domain $\\varphi_e$, yaitu himpunan semua $x$ tempat $\\varphi_e(x)$ terdefinisi. Secara intuitif, himpunan masukan tempat program $e$ berhenti. Barisan $W_0, W_1, W_2, \\dots$ mendaftar semua himpunan tercacah terhitung.",
+        "formula": "W_e = \\{ x : \\varphi_e(x) \\downarrow \\}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi_{f(e)}(0) \\downarrow = 0$?",
+        "answer": "Pertama hitung $f(e)$; hasilnya indeks sebuah program. Jalankan program bernomor $f(e)$ pada masukan $0$. Penulisan $\\downarrow = 0$ berarti perhitungan itu berhenti dan hasilnya $0$. Bila $f(e)$ tak terdefinisi, atau program $f(e)$ tak berhenti pada $0$, atau berhenti dengan hasil lain, maka pernyataan itu salah."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu fungsi karakteristik, dan kapan sebuah himpunan terhitung?",
+        "answer": "Fungsi karakteristik himpunan $S$ adalah $\\chi_S(x) = 1$ bila $x \\in S$ dan $\\chi_S(x) = 0$ bila tidak. Himpunan $S$ disebut terhitung, atau terputuskan, bila $\\chi_S$ terhitung. Fungsi karakteristik selalu total.",
+        "formula": "\\chi_S(x) = \\begin{cases} 1 & x \\in S \\\\ 0 & x \\notin S \\end{cases}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\varphi_e(y) = e + y$ boleh ditulis dengan $=$, bukan $\\simeq$?",
+        "answer": "Teorema titik tetap memberi $\\varphi_e(y) \\simeq g(e, y)$ dengan $g(x, y) = x + y$. Karena $g$ total, sisi kanan selalu terdefinisi, jadi sisi kiri pun selalu terdefinisi dan nilainya sama. Dalam keadaan itu, $\\simeq$ sama dengan $=$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini mengatakan ada himpunan terhitung yang tak punya pemeriksa?",
+        "answer": "Tidak. Menurut definisi, setiap himpunan terhitung punya fungsi karakteristik yang terhitung, jadi punya indeks pemeriksa. Teorema ini mengatakan tak ada satu algoritma $f$ yang menghitung indeks pemeriksa itu dari $e$ untuk semua $e$ yang $W_e$-nya terhitung. Bedakan \"untuk setiap $e$ ada $i$\" dari \"ada $f$ sehingga untuk setiap $e$, $i = f(e)$\"."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tak cukup menulis indeks program ke dalam program itu sendiri?",
+        "answer": "Karena menulis apa pun ke dalam program mengubah programnya, dan program yang berubah punya indeks lain. Mencoba memperbaiki dengan menulis indeks baru mengulang masalah yang sama. Teorema titik tetap tidak mengejar indeks itu; buktinya langsung menyusun $e$ sebagai $\\mathrm{diag}$ dari indeks program $l(x, y) \\simeq g(\\mathrm{diag}(x), y)$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti perlu tahu kasus mana yang terjadi?",
+        "answer": "Tidak. Bukti membagi kasus: $\\varphi_{f(e)}(0) \\downarrow = 0$ atau tidak. Dalam kasus pertama $W_e = \\{0\\}$, dalam kasus kedua $W_e = \\emptyset$. Dalam kedua kasus $W_e$ terhitung dan $f$ gagal di $e$. Kita tak perlu, dan pada umumnya tak bisa, menentukan kasus mana yang sebenarnya berlaku."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $f$ boleh tak terdefinisi? Apakah itu menyelamatkan $f$?",
+        "answer": "$f$ boleh tak terdefinisi hanya pada $e$ yang $W_e$-nya tak terhitung. Pada $e$ dari bukti, $W_e$ terhitung, jadi $f(e)$ wajib terdefinisi. Bila $f(e)$ tak terdefinisi, maka $g(e, 0)$ juga tak terdefinisi, $W_e = \\emptyset$, dan $f$ langsung melanggar syaratnya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa analogi kapal dengan nomor lambung cocok?",
+        "answer": "Nomor lambung adalah nama kapal yang dipakai orang lain untuk memanggilnya, seperti indeks adalah nama sebuah program. Kapal yang hafal nomornya sendiri adalah program yang memakai indeksnya sendiri. Si Lambung melaporkan $e + y$, dan Si Bantah bertanya kepada Si Taksir tentang nomornya sendiri, lalu berbuat sebaliknya dari ramalan itu."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa Si Bantah hanya peduli pada pelampung nol?",
+        "answer": "Karena fungsi pengecoh $g$ tak terdefinisi kapan pun $y \\neq 0$. Dengan begitu daftar pulang Si Bantah hanya bisa satu pelampung, yaitu nol, atau kosong. Keduanya himpunan terhitung, sehingga Si Taksir wajib benar untuk Si Bantah, dan justru di pelampung nol ia dibuat salah."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa $g$ dalam bukti terhitung parsial?",
+        "answer": "Naskah memberi algoritma: periksa apakah $y = 0$; bila ya, hitung $f(x)$, lalu jalankan $\\varphi_{f(x)}(0)$ dengan mesin universal; bila perhitungan itu berhenti dengan hasil $0$, kembalikan $0$; dalam keadaan lain jangan berhenti. Pengayaan: secara formal, $g(x, y) \\simeq \\mu z \\, (y + \\mathrm{Un}(f(x), 0) + z = 0)$.",
+        "formula": "g(x, y) \\simeq \\mu z \\, \\big( y + \\mathrm{Un}(f(x), 0) + z = 0 \\big)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana program yang mencetak dirinya sendiri berkaitan dengan teorema titik tetap?",
+        "answer": "Bagian sebelumnya memberi gambaran: dengan fungsi $\\mathrm{diag}$ yang mengganti huruf x di sebuah untai dengan untai itu sendiri yang dikutip, program print(diag('print(diag(x))')) mencetak dirinya. Mengutip teks berperan seperti memakai indeks, dan $\\mathrm{diag}$ berperan seperti fungsi $\\mathrm{diag}$ dalam bukti. Versi bilangannya: dengan $g(x, y) = x$ diperoleh program $e$ yang selalu mengeluarkan $e$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bukti ini dengan masalah penghentian?",
+        "answer": "Polanya sama: sebuah program bertanya kepada calon peramal tentang dirinya, lalu berbuat sebaliknya. Bedanya, di sini teorema titik tetap dipakai langsung sehingga program tak perlu menerima indeksnya sebagai masukan, dan cukup satu masukan tetap, $0$. Argumen lewat masalah penghentian tak bisa langsung dipakai, karena syarat teorema hanya menyangkut $W_e$ yang terhitung, sedangkan himpunan penghentian tak terhitung."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah bukti ini bisa diperkuat?",
+        "answer": "Ya, sebagai pengamatan atas bukti naskah. Karena hanya masukan $0$ yang dipakai, sebenarnya tak ada $f$ terhitung parsial yang, setiap kali $W_e$ terhitung, menjamin $f(e) \\downarrow$ dan $\\varphi_{f(e)}(0) = \\chi_{W_e}(0)$. Bilangan $0$ pun bisa diganti dengan bilangan tetap lain."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Ada berapa indeks $e$ yang memenuhi $\\varphi_e(y) = e + y$?",
+        "answer": "Teorema titik tetap hanya menjamin setidaknya satu. Pengayaan di luar naskah: sebenarnya ada tak hingga banyak, karena teorema rekursi dapat diperkuat sehingga titik tetapnya tak terbatas banyaknya. Untuk bagian ini, satu saja sudah cukup."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah bagian ini?",
+        "answer": "Bagian terakhir bab ini memakai teorema titik tetap untuk mendefinisikan fungsi dengan merujuk dirinya sendiri, seperti $f(y) \\simeq k(y)$ bila $l(y) = 0$ dan $f(y) \\simeq f(m(y))$ bila tidak. Contohnya fungsi faktor persekutuan terbesar. Naskah mencatat bahwa ini sedikit kurang dramatis daripada mendefinisikan fungsi lewat indeks algoritmanya, yang dimungkinkan oleh teorema titik tetap secara umum.",
+        "formula": "f(y) \\simeq \\begin{cases} k(y) & l(y) = 0 \\\\ f(m(y)) & \\text{bila tidak} \\end{cases}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang penerapan teorema titik tetap, bagian kedua puluh dua bab Computability Theory di Open Logic: kalimat pembuka tentang mendefinisikan fungsi lewat indeksnya sendiri, dua contoh singkat, teorema bahwa tak ada pemberi indeks fungsi karakteristik, dan buktinya. Sebelumnya ada ingatan singkat dari bagian-bagian sebelumnya tentang indeks, $W_e$, tanda ↓, ↑, ≃, himpunan terhitung, dan teorema titik tetap. Sesudahnya ada catatan tambahan yang ditandai: cara membaca lambang, penjelasan contoh, contoh pengayaan, rumusan formal fungsi pengecoh, jebakan tentang keberadaan dan keseragaman, pengamatan atas bukti, hubungan dengan masalah penghentian, catatan sejarah, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Indeks, Wₑ, dan Tanda ↓, ↑, ≃",
+        "body": "Dari bagian-bagian sebelumnya: setiap fungsi terhitung parsial satu argumen punya indeks, dan $\\varphi_e$ adalah fungsi terhitung parsial yang ke-$e$, dengan $\\varphi_e(x) \\simeq \\mathrm{Un}(e, x)$ untuk fungsi universal $\\mathrm{Un}$. $W_e$ adalah domain $\\varphi_e$. Sebuah himpunan tercacah terhitung tepat bila ia sama dengan $W_e$ untuk suatu $e$.\n$f(x) \\downarrow$ berarti $f$ terdefinisi di $x$; $f(x) \\uparrow$ berarti tidak; $f(x) \\simeq g(x)$ berarti keduanya tak terdefinisi, atau keduanya terdefinisi dan bernilai sama. Himpunan $S$ terhitung bila fungsi karakteristiknya $\\chi_S$, yang bernilai $1$ pada anggota $S$ dan $0$ di luar $S$, terhitung.",
+        "formula": "\\varphi_e(x) \\simeq \\mathrm{Un}(e, x), \\qquad W_e = \\{ x : \\varphi_e(x) \\downarrow \\}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Teorema Titik Tetap",
+        "body": "Dari bagian sebelumnya: untuk setiap fungsi terhitung parsial $g(x, y)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq g(e, y)$. Pernyataan ini setara dengan: untuk setiap fungsi terhitung $f(x)$ ada indeks $e$ sehingga untuk setiap $y$, $\\varphi_e(y) \\simeq \\varphi_{f(e)}(y)$. Buktinya memakai fungsi rekursif primitif $\\mathrm{diag}$ dengan $\\varphi_{\\mathrm{diag}(x)}(y) \\simeq \\varphi_x(x, y)$, yang diperoleh dari teorema $s$-$m$-$n$.",
+        "formula": "\\forall g \\;\\exists e \\;\\forall y \\;\\; (\\varphi_e(y) \\simeq g(e, y))"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Menerapkan Teorema Titik Tetap",
+        "body": "Teorema titik tetap pada dasarnya memungkinkan kita mendefinisikan fungsi terhitung parsial berdasarkan indeksnya. Misalnya, kita dapat menemukan indeks $e$ sehingga untuk setiap $y$,\n$\\varphi_e(y) = e + y$.\nSebagai contoh lain, bukti teorema titik tetap dapat dipakai untuk merancang program dalam Java atau C++ yang mencetak dirinya sendiri.",
+        "formula": "\\varphi_e(y) = e + y"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Ingatlah bahwa bila untuk setiap $e$ kita menulis $W_e$ untuk domain $\\varphi_e$, maka barisan $W_0, W_1, W_2, \\dots$ mendaftar himpunan-himpunan tercacah terhitung. Sebagian himpunan ini terhitung. Kita dapat bertanya apakah ada algoritma yang menerima masukan sebuah nilai $x$ dan, bila $W_x$ kebetulan terhitung, mengembalikan sebuah indeks untuk fungsi karakteristiknya. Jawabannya \"tidak\", tidak ada algoritma semacam itu:"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Tidak ada fungsi terhitung parsial $f$ dengan sifat berikut: setiap kali $W_e$ terhitung, maka $f(e)$ terdefinisi dan $\\varphi_{f(e)}$ adalah fungsi karakteristiknya.",
+        "formula": "\\neg \\exists f \\;\\forall e \\;\\big( W_e \\text{ terhitung} \\Rightarrow f(e) \\downarrow \\,\\wedge\\, \\varphi_{f(e)} = \\chi_{W_e} \\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Misalkan $f$ sembarang fungsi terhitung parsial; kita akan membangun sebuah $e$ sehingga $W_e$ terhitung, tetapi $\\varphi_{f(e)}$ bukan fungsi karakteristiknya. Dengan teorema titik tetap, kita dapat menemukan indeks $e$ sehingga\n$\\varphi_e(y) \\simeq 0$ bila $y = 0$ dan $\\varphi_{f(e)}(0) \\downarrow = 0$, dan $\\varphi_e(y)$ tak terdefinisi bila tidak.\nArtinya, $e$ diperoleh dengan menerapkan teorema titik tetap pada fungsi yang didefinisikan oleh\n$g(x, y) \\simeq 0$ bila $y = 0$ dan $\\varphi_{f(x)}(0) \\downarrow = 0$, dan $g(x, y)$ tak terdefinisi bila tidak.\nSecara informal, kita dapat melihat bahwa $g$ terhitung parsial sebagai berikut: pada masukan $x$ dan $y$, algoritmanya mula-mula memeriksa apakah $y$ sama dengan $0$. Bila ya, algoritma menghitung $f(x)$, lalu memakai mesin universal untuk menghitung $\\varphi_{f(x)}(0)$. Bila perhitungan terakhir ini berhenti dan mengembalikan $0$, algoritma mengembalikan $0$; bila tidak, algoritma tidak berhenti.\nSekarang perhatikan bahwa bila $\\varphi_{f(e)}(0)$ terdefinisi dan sama dengan $0$, maka $\\varphi_e(y)$ terdefinisi tepat ketika $y$ sama dengan $0$, jadi $W_e = \\{0\\}$. Bila $\\varphi_{f(e)}(0)$ tak terdefinisi, atau terdefinisi tetapi tidak sama dengan $0$, maka $W_e = \\emptyset$. Dalam kedua hal, $W_e$ terhitung, tetapi $f(e)$ tak terdefinisi atau $\\varphi_{f(e)}$ bukan fungsi karakteristik $W_e$, karena ia tidak memberi jawaban atau memberi jawaban yang salah pada masukan $0$.",
+        "formula": "\\varphi_e(y) \\simeq g(e, y) \\simeq \\begin{cases} 0 & y = 0 \\text{ dan } \\varphi_{f(e)}(0) \\downarrow = 0 \\\\ \\text{tak terdefinisi} & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "Catatan tambahan, bukan bagian naskah. $\\varphi_{f(e)}$ dibaca \"fungsi berindeks $f(e)$\": hitung dulu bilangan $f(e)$, lalu pakai bilangan itu sebagai indeks. $\\varphi_{f(e)}(0) \\downarrow = 0$ berarti program bernomor $f(e)$, dijalankan pada $0$, berhenti dengan hasil $0$. $\\chi_{W_e}$ adalah fungsi karakteristik $W_e$: bernilai $1$ pada $x$ tempat $\\varphi_e(x) \\downarrow$, dan $0$ pada $x$ tempat $\\varphi_e(x) \\uparrow$.\nDalam fungsi $g(x, y)$, huruf $x$ adalah tempat yang nanti diisi oleh indeks program itu sendiri, dan $y$ adalah masukan biasa."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Mengapa φₑ(y) = e + y",
+        "body": "Naskah tidak menjabarkan contoh pertamanya. Penjabarannya: ambil $g(x, y) = x + y$, yang terhitung karena penjumlahan rekursif primitif. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y) = e + y$ untuk setiap $y$. Karena $g$ total, kedua sisi selalu terdefinisi, sehingga $\\varphi_e(y) = e + y$.\nContoh ini tidak remeh. Untuk setiap bilangan tetap $c$ mudah ditulis program untuk $y \\mapsto c + y$, tetapi indeks program itu umumnya bukan $c$, dan menuliskan indeksnya ke dalam program mengubah indeks itu. Teorema titik tetap menjamin ada program yang indeksnya tepat sama dengan bilangan yang ia tambahkan.",
+        "formula": "g(x, y) = x + y \\;\\Longrightarrow\\; \\varphi_e(y) = e + y"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Program yang Menyebut Indeksnya Sendiri",
+        "body": "Pengayaan. Ambil $g(x, y) = x$. Fungsi ini terhitung, jadi teorema titik tetap memberi $e$ dengan $\\varphi_e(y) = e$ untuk setiap $y$. Apa pun masukannya, program ini mengeluarkan indeksnya sendiri. Ini versi bilangan dari program yang mencetak dirinya sendiri: mengeluarkan indeks sama saja dengan mengeluarkan sandi teks program.",
+        "formula": "\\varphi_e(y) = e"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Program yang Hanya Berhenti pada Indeksnya",
+        "body": "Pengayaan. Ambil $g(x, y) \\simeq 0$ bila $y = x$, dan tak terdefinisi bila $y \\neq x$. Fungsi ini terhitung parsial: periksa apakah $y = x$; bila ya kembalikan $0$, bila tidak jangan berhenti. Teorema titik tetap memberi $e$ dengan $\\varphi_e(y) \\simeq g(e, y)$. Maka $\\varphi_e(y) \\downarrow$ tepat bila $y = e$, yaitu $W_e = \\{ e \\}$.",
+        "formula": "W_e = \\{ e \\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Program yang Mencetak Dirinya Sendiri",
+        "body": "Bagian teorema titik tetap memberi gambaran. Andaikan bahasa pemrograman punya fungsi $\\mathrm{diag}$ yang, pada untai $s$, mengganti setiap huruf x di $s$ dengan $s$ yang diberi tanda kutip. Maka program print(diag('print(diag(x))')) mencetak dirinya sendiri, karena $\\mathrm{diag}$ mengganti x di dalam 'print(diag(x))' dengan untai itu yang dikutip, dan hasilnya tepat teks program semula.\nDalam Java atau C++, fungsi semacam $\\mathrm{diag}$ harus ditulis sendiri, dan urusan tanda kutip di dalam tanda kutip membuat penerapannya lebih panjang, tetapi gagasannya sama. Naskah bagian sebelumnya menyarankan untuk memandang mengutip sebagai memakai indeks; dengan pandangan itu, bukti teorema titik tetap adalah versi umum dari program ini. Program semacam ini kini biasa disebut quine.",
+        "formula": "\\texttt{print(diag('print(diag(x))'))}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Rumusan Formal Fungsi Pengecoh",
+        "body": "Naskah hanya memberi alasan informal mengapa $g$ terhitung parsial. Salah satu rumusan formalnya: $g(x, y) \\simeq \\mu z \\, (y + \\mathrm{Un}(f(x), 0) + z = 0)$.\nPeriksa: fungsi di dalam $\\mu$ adalah komposisi fungsi terhitung parsial, jadi terhitung parsial, dan minimisasi tanpa batas mempertahankan sifat itu. Bila $y = 0$ dan $\\mathrm{Un}(f(x), 0) \\downarrow = 0$, pencarian berhasil di $z = 0$ dan hasilnya $0$. Bila $f(x) \\uparrow$ atau $\\mathrm{Un}(f(x), 0) \\uparrow$, fungsi di dalam $\\mu$ sudah tak terdefinisi di $z = 0$, jadi $g(x, y) \\uparrow$. Bila $y > 0$ atau $\\mathrm{Un}(f(x), 0) > 0$, jumlahnya selalu positif, jadi pencarian tak pernah berhasil dan $g(x, y) \\uparrow$. Hasilnya tepat sama dengan definisi naskah.",
+        "formula": "g(x, y) \\simeq \\mu z \\, \\big( y + \\mathrm{Un}(f(x), 0) + z = 0 \\big)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kedua Kasus dalam Satu Tabel",
+        "body": "Ringkasan kasus dalam bukti. Bila $\\varphi_{f(e)}(0) \\downarrow = 0$: $W_e = \\{0\\}$, nilai yang benar $\\chi_{W_e}(0) = 1$, nilai dari $f$ adalah $0$. Salah.\nBila $\\varphi_{f(e)}(0) \\downarrow = a$ dengan $a \\neq 0$: $W_e = \\emptyset$, nilai yang benar $0$, nilai dari $f$ adalah $a$. Salah.\nBila $\\varphi_{f(e)}(0) \\uparrow$: $W_e = \\emptyset$, nilai yang benar $0$, $f$ tidak memberi jawaban. Bukan fungsi karakteristik, karena fungsi karakteristik total.\nBila $f(e) \\uparrow$: $W_e = \\emptyset$, dan $f$ melanggar syarat bahwa $f(e)$ harus terdefinisi.\nDalam setiap baris, $W_e$ terhitung, jadi $f$ wajib benar di $e$, dan ia gagal."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Keberadaan dan Keseragaman",
+        "body": "Kesalahpahaman umum: teorema ini mengatakan ada himpunan terhitung yang tak punya pemeriksa. Itu keliru. Setiap $W_e$ yang terhitung punya fungsi karakteristik yang terhitung, jadi punya indeks $i$ dengan $\\varphi_i = \\chi_{W_e}$. Pada $e$ dari bukti, $i$ adalah indeks fungsi yang selalu bernilai $0$ (bila $W_e = \\emptyset$) atau indeks fungsi yang bernilai $1$ hanya di $0$ (bila $W_e = \\{0\\}$).\nYang dibantah teorema adalah keseragaman: tak ada fungsi terhitung parsial $f$ yang menghitung $i$ dari $e$ untuk semua $e$ yang $W_e$-nya terhitung. Pernyataan \"untuk setiap $e$ ada $i$\" benar; pernyataan \"ada $f$ sehingga untuk setiap $e$, $f(e)$ adalah $i$ semacam itu\" salah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu Masukan Sudah Cukup",
+        "body": "Pengamatan atas bukti, bukan pernyataan naskah. Bukti hanya memeriksa masukan $0$. Jadi yang terbukti sebenarnya lebih kuat: tak ada fungsi terhitung parsial $f$ sehingga setiap kali $W_e$ terhitung, $f(e) \\downarrow$ dan $\\varphi_{f(e)}(0) = \\chi_{W_e}(0)$. Bilangan $0$ dapat diganti dengan bilangan tetap $n$ mana pun; himpunan yang dihasilkan menjadi $\\{n\\}$ atau $\\emptyset$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Hubungan dengan Masalah Penghentian",
+        "body": "Bagian teorema titik tetap dibuka dengan merumuskan ulang bukti masalah penghentian: bila ada $h$ terhitung yang memutuskan apakah $\\varphi_x(y)$ terdefinisi, maka $g(x) \\simeq 0$ bila $h(\\ulcorner \\varphi_x(x) \\urcorner) = 0$ dan tak terdefinisi bila tidak, menghasilkan program $e$ yang $\\varphi_e(e)$-nya terdefinisi tepat bila tidak terdefinisi.\nBukti di bagian ini memakai pola yang sama, yaitu bertanya kepada calon peramal tentang diri sendiri lalu berbuat sebaliknya, tetapi dengan teorema titik tetap sebagai alat. Karena itu program tak perlu menerima indeksnya sebagai masukan, dan cukup satu masukan tetap.\nPerhatikan juga bahwa teorema ini tidak langsung mengikuti dari masalah penghentian: $f$ hanya dituntut benar ketika $W_e$ terhitung, sedangkan himpunan penghentian tak terhitung, jadi $f$ tidak dituntut apa-apa tentangnya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Asal-Usul",
+        "body": "Teorema titik tetap dikenal juga sebagai teorema rekursi Kleene; Stephen Cole Kleene membuktikannya pada akhir 1930-an. Rumusan $\\varphi_e \\simeq \\varphi_{f(e)}$ sering dikaitkan dengan Hartley Rogers, yang memakainya dalam buku teksnya tentang teori fungsi rekursif. Istilah quine untuk program yang mencetak dirinya sendiri dipopulerkan oleh Douglas Hofstadter dalam Gödel, Escher, Bach (1979), menghormati filsuf Willard Van Orman Quine. Teorema yang dibuktikan di bagian ini adalah contoh klasik pemakaian teorema titik tetap untuk membuktikan bahwa sebuah fungsi pemberi indeks tak mungkin ada."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Kapal Pengali",
+        "body": "Tunjukkan bahwa ada indeks $e$ sehingga $\\varphi_e(y) = e \\cdot y$ untuk setiap $y$. Fungsi $g$ apa yang kamu pakai, dan mengapa ia terhitung?\nJawaban: $g(x, y) = x \\cdot y$, rekursif primitif dan total. Titik tetapnya memberi $\\varphi_e(y) = e \\cdot y$.",
+        "formula": "\\varphi_e(y) = e \\cdot y"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Berhenti di Atas Indeksnya",
+        "body": "Tunjukkan bahwa ada indeks $e$ dengan $W_e = \\{ y : y > e \\}$.\nJawaban: definisikan $g(x, y) \\simeq 0$ bila $y > x$, dan tak terdefinisi bila tidak. $g$ terhitung parsial. Titik tetap $e$ memenuhi $\\varphi_e(y) \\downarrow$ tepat bila $y > e$.",
+        "formula": "W_e = \\{ y : y > e \\}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Si Taksir yang Selalu Berkata Menyala",
+        "body": "Misalkan $f$ total dan untuk setiap $x$, $\\varphi_{f(x)}(0) = 1$. Pada indeks $e$ dari bukti, tentukan $W_e$ dan $\\chi_{W_e}(0)$, lalu jelaskan mengapa $f$ gagal.\nJawaban: syarat $\\varphi_{f(e)}(0) \\downarrow = 0$ tidak terpenuhi, jadi $W_e = \\emptyset$ dan $\\chi_{W_e}(0) = 0$, sedangkan $\\varphi_{f(e)}(0) = 1$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 4: Benar atau Salah?",
+        "body": "Nilai setiap pernyataan. (a) Ada himpunan terhitung $W_e$ yang tak punya indeks fungsi karakteristik. (b) Dalam bukti, $W_e$ selalu berhingga. (c) Teorema tetap berlaku bila $f$ dituntut total. (d) Bukti perlu mengetahui apakah $\\varphi_{f(e)}(0)$ berhenti.\nJawaban: (a) salah, setiap himpunan terhitung punya indeks fungsi karakteristik; (b) benar, $W_e$ adalah $\\{0\\}$ atau $\\emptyset$; (c) benar, fungsi total adalah kasus khusus fungsi terhitung parsial; (d) salah, bukti membagi kasus tanpa perlu memutuskan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 5: Mengganti Masukan Nol",
+        "body": "Ubah bukti sehingga yang dipakai adalah masukan $5$, bukan $0$. Tuliskan $g(x, y)$ yang baru dan himpunan $W_e$ yang mungkin.\nJawaban: $g(x, y) \\simeq 0$ bila $y = 5$ dan $\\varphi_{f(x)}(5) \\downarrow = 0$, dan tak terdefinisi bila tidak. Maka $W_e$ adalah $\\{5\\}$ atau $\\emptyset$, keduanya terhitung, dan $\\varphi_{f(e)}$ salah atau diam di masukan $5$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Los Dempul di Labuan Bajo",
+        "body": "Di Bengkel Rekursif cabang Labuan Bajo, setiap robot kapal menjalankan satu lembar perintah bernomor $e$, dan nomor itu dicat di lambungnya; $W_e$ adalah daftar pelampung yang membuat robot itu pulang. Om Sakka menantang Ika membuat robot yang melapor setiap hitungan ditambah nomor lambungnya sendiri. Ika gagal mengejar nomornya dengan tangan, lalu memakai teorema titik tetap dengan $g(x, y) = x + y$ dan memperoleh Si Lambung, dengan $\\varphi_e(y) = e + y$. Ia juga membuat lembar yang mencetak dirinya sendiri.\nKak Yosef membawa Si Taksir, yang menjanjikan nomor juru tilik bagi setiap kapal yang daftar pulangnya terhitung. Ika menulis lembar Si Bantah menurut fungsi $g$ dari bukti dan memperoleh nomornya dari teorema titik tetap. Ketika juru tilik dari Si Taksir berkata Si Bantah tak akan pulang, ia pulang: $W_e = \\{0\\}$. Ketika Si Taksir yang diubah berkata ia akan pulang, ia berputar sampai magrib: $W_e = \\emptyset$. Kedua daftar itu mudah diperiksa, dan juru tilik yang benar ada di rak, tetapi tak ada mesin yang selalu bisa memilihnya dari nomor kapal saja."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Applying the Fixed-Point Theorem}\n\nThe fixed-point theorem essentially lets us define partial computable\nfunctions in terms of their indices. For example, we can find an\nindex $e$ such that for every $y$,\n\\[\n\\cfind{e}(y) = e + y.\n\\]\nAs another example, one can use the proof of the fixed-point theorem\nto design a program in Java or C++ that prints itself out.\n\nRemember that if for each $e$, we let $W_e$ be the domain of $\\cfind{e}$,\nthen the sequence $W_0$, $W_1$, $W_2$,~\\dots enumerates the computably\nenumerable sets. Some of these sets are computable. One can ask if\nthere is an algorithm which takes as input a value $x$, and, if $W_x$\nhappens to be computable, returns an index for its characteristic\nfunction. The answer is ``no,'' there is no such algorithm:\n\n\\begin{thm}\nThere is no partial computable function $f$ with the following\nproperty: whenever $W_e$ is computable, then $f(e)$ is defined and\n$\\cfind{f(e)}$ is its characteristic function.\n\\end{thm}\n\n\\begin{proof}\nLet $f$ be any partial computable function; we will construct an $e$\nsuch that $W_e$ is computable, but $\\cfind{f(e)}$ is not its\ncharacteristic function. Using the fixed point theorem, we can find an\nindex $e$ such that\n\\[\n\\cfind{e}(y) \\simeq\n\\begin{cases}\n0 & \\text{if $y=0$ and $\\cfind{f(e)}(0) \\fdefined = 0$} \\\\\n\\text{undefined} & \\text{otherwise.}\n\\end{cases}\n\\]\nThat is, $e$ is obtained by applying the fixed-point theorem to the\nfunction defined by\n\\[\ng(x,y) \\simeq\n\\begin{cases}\n0 & \\text{if $y=0$ and $\\cfind{f(x)}(0) \\fdefined = 0$} \\\\\n\\text{undefined} & \\text{otherwise.}\n\\end{cases}\n\\]\nInformally, we can see that $g$ is partial computable, as follows: on\ninput $x$ and $y$, the algorithm first checks to see if $y$ is equal\nto~$0$. If it is, the algorithm computes $f(x)$, and then uses the\nuniversal machine to compute $\\cfind{f(x)}(0)$. If this last computation\nhalts and returns~$0$, the algorithm returns~$0$; otherwise, the\nalgorithm doesn't halt.\n\nBut now notice that if $\\cfind{f(e)}(0)$ is defined and equal to $0$,\nthen $\\cfind{e}(y)$ is defined exactly when $y$ is equal to $0$, so $W_e =\n\\{ 0 \\}$. If $\\cfind{f(e)}(0)$ is not defined, or is defined but not\nequal to $0$, then $W_e = \\emptyset$. Either way, $W_e$ is computable,\nbut $f(e)$ is undefined or $\\cfind{f(e)}$ is not\nthe characteristic function of~$W_e$, since it gives no answer or\nthe wrong answer on input $0$.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Defining Functions by Their Own Indices",
+        "text": "The section opens by observing that the fixed-point theorem essentially lets us define partial computable functions in terms of their own indices, with an index whose function adds that very index to its input as the first example.",
+        "formula": "\\varphi_e(y) = e + y"
+      },
+      {
+        "heading": "Self-Printing Programs",
+        "text": "As a second example, the proof of the fixed-point theorem can be used to design a program in an ordinary programming language that prints itself out."
+      },
+      {
+        "heading": "No Uniform Way to Find Characteristic Functions",
+        "text": "The sets W0, W1, W2, and so on enumerate the computably enumerable sets, and some of them are computable. There is no partial computable function that, whenever We is computable, returns an index of its characteristic function.",
+        "formula": "W_e \\text{ computable} \\not\\Rightarrow \\varphi_{f(e)} = \\chi_{W_e}"
+      },
+      {
+        "heading": "A Program That Defeats the Guess",
+        "text": "Given any candidate function, the fixed-point theorem yields an index that halts on input 0 exactly when the proposed characteristic function answers 0 there, and is undefined elsewhere. Its domain is either the singleton of 0 or empty, hence computable, yet the candidate gives no answer or the wrong answer at 0.",
+        "formula": "W_e \\in \\{ \\{0\\}, \\emptyset \\}"
+      }
+    ]
+  }
+}

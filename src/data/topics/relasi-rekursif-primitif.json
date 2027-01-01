@@ -1,0 +1,1560 @@
+{
+  "sectionId": "cmp-rec-prr",
+  "slug": "relasi-rekursif-primitif",
+  "partSlug": "komputabilitas",
+  "chapterSlug": "fungsi-rekursif",
+  "title": "Satu Lampu untuk Setiap Syarat",
+  "originalTitle": "Primitive Recursive Relations",
+  "texPath": "content/computability/recursive-functions/pr-relations.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/computability/recursive-functions/pr-relations.tex",
+  "concepts": [
+    {
+      "id": "rrp-why",
+      "kind": "Penjelasan",
+      "label": "Dari Fungsi ke Sifat",
+      "formula": "R(\\vec x) \\quad \\text{benar atau salah} \\qquad \\leadsto \\qquad \\chi_R(\\vec x) \\in \\{0, 1\\}",
+      "summary": "Sampai topik sebelumnya, yang kita rakit selalu fungsi: masukkan bilangan, keluar bilangan. Tetapi banyak pertanyaan tentang bilangan berjawab ya atau tidak: apakah $x = 0$, apakah $x = y$, apakah $x \\le y$. Topik ini memberi cara menyebut sifat dan relasi seperti itu rekursif primitif, yaitu dengan mengubah jawaban ya-tidak menjadi bilangan 1 atau 0.",
+      "connectionNote": "Pak Sanusi di pos pantau Pintu Air Manggarai setiap jam menjawab pertanyaan ya-tidak: sudah Siaga 3 atau belum? Nadia ingin jawaban itu menjadi lampu yang menyala atau padam."
+    },
+    {
+      "id": "rrp-defn",
+      "kind": "Definisi",
+      "label": "Relasi Rekursif Primitif",
+      "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+      "summary": "Sebuah relasi $R(\\vec x)$ disebut rekursif primitif bila fungsi karakteristiknya, $\\chi_R$, rekursif primitif. Fungsi karakteristik memberi 1 bila $R(\\vec x)$ berlaku dan 0 bila tidak. Jadi kita tidak membuat mesin baru untuk relasi; kita meminjam seluruh perkakas fungsi rekursif primitif yang sudah ada.",
+      "connectionNote": "Satu syarat, satu lampu: lampu Menara Saklar menyala (1) bila syaratnya terpenuhi, padam (0) bila tidak."
+    },
+    {
+      "id": "rrp-reading",
+      "kind": "Penjelasan",
+      "label": "Relasi sebagai Persamaan χ = 1",
+      "formula": "R(\\vec x) \\iff \\chi_R(\\vec x) = 1",
+      "summary": "Dengan kata lain, bila kita membicarakan relasi rekursif primitif $R(\\vec x)$, yang kita maksud adalah relasi berbentuk $\\chi_R(\\vec x) = 1$, dengan $\\chi_R$ fungsi rekursif primitif yang untuk masukan apa pun hanya mengeluarkan 1 atau 0. Lambang $\\vec x$ adalah singkatan untuk deretan $x_0, \\dots, x_{n-1}$; sebuah sifat satu bilangan adalah relasi dengan $n = 1$.",
+      "connectionNote": "Pak Sanusi tak perlu membaca lampu dengan cara lain: menyala berarti ya."
+    },
+    {
+      "id": "rrp-iszero",
+      "kind": "Contoh",
+      "label": "Sifat Bernilai Nol",
+      "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\qquad \\chi_{\\mathrm{IsZero}}(x + 1) = 0",
+      "summary": "Relasi $\\mathrm{IsZero}(x)$ berlaku jika dan hanya jika $x = 0$. Fungsi karakteristiknya didefinisikan dengan rekursi primitif: nilainya 1 di 0, dan 0 di setiap penerus $x + 1$. Inilah lampu paling dasar; banyak lampu lain dirakit darinya.",
+      "connectionNote": "Lampu Nol, modul pertama Nadia: menyala hanya bila angka yang masuk adalah nol."
+    },
+    {
+      "id": "rrp-iszero-official",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: IsZero Secara Resmi",
+      "formula": "\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x",
+      "summary": "Pola rekursi primitif resmi meminta paling sedikit satu argumen tambahan, sama seperti kasus $\\mathrm{pred}$ di topik sebelumnya. Kita bisa memakai trik yang sama, atau langsung menulis $\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x$, sebab $1 \\mathbin{\\dot{-}} 0 = 1$ dan $1 \\mathbin{\\dot{-}} (x+1) = 0$. Catatan ini pengayaan di luar naskah.",
+      "connectionNote": "Lampu Nol Nadia ternyata hanya sebuah pengurang kecil: satu dikurangi angka masuk, mentok di nol."
+    },
+    {
+      "id": "rrp-eq",
+      "kind": "Contoh",
+      "label": "Kesamaan x = y",
+      "formula": "\\chi_{=}(x, y) = \\chi_{\\mathrm{IsZero}}(|x - y|)",
+      "summary": "Relasi kesamaan $x = y$ rekursif primitif, sebab $x = y$ tepat bila jarak $|x - y|$ bernilai nol. Fungsi karakteristiknya diperoleh dengan komposisi: jarak dari topik sebelumnya, lalu Lampu Nol. Contoh: $|3 - 5| = 2$, jadi $\\chi_{=}(3, 5) = 0$; $|7 - 7| = 0$, jadi $\\chi_{=}(7, 7) = 1$.",
+      "connectionNote": "Nadia menyambungkan pengukur jarak ke Lampu Nol: lampu menyala bila dua angka sama."
+    },
+    {
+      "id": "rrp-le",
+      "kind": "Contoh",
+      "label": "Paling Banyak x ≤ y",
+      "formula": "\\chi_{\\le}(x, y) = \\chi_{\\mathrm{IsZero}}(x \\mathbin{\\dot{-}} y)",
+      "summary": "Relasi $x \\le y$ rekursif primitif, sebab $x \\le y$ tepat bila pengurangan terpotong $x \\mathbin{\\dot{-}} y$ bernilai nol. Contoh: $3 \\mathbin{\\dot{-}} 5 = 0$, jadi $3 \\le 5$ berlaku; $5 \\mathbin{\\dot{-}} 3 = 2$, jadi $5 \\le 3$ tidak berlaku.",
+      "connectionNote": "Lampu Siaga 3 di Menara Saklar: menyala bila $750 \\mathbin{\\dot{-}} t = 0$, yaitu bila tinggi air $t$ sudah mencapai 750 sentimeter."
+    },
+    {
+      "id": "rrp-boolean",
+      "kind": "Proposisi",
+      "label": "Tertutup terhadap Operasi Boolean",
+      "formula": "P, Q \\text{ rekursif primitif} \\;\\Rightarrow\\; \\lnot P,\\; P \\land Q,\\; P \\lor Q,\\; P \\to Q \\text{ rekursif primitif}",
+      "summary": "Himpunan relasi rekursif primitif tertutup terhadap operasi Boolean: bila $P(\\vec x)$ dan $Q(\\vec x)$ rekursif primitif, maka begitu pula $\\lnot P(\\vec x)$, $P(\\vec x) \\land Q(\\vec x)$, $P(\\vec x) \\lor Q(\\vec x)$, dan $P(\\vec x) \\to Q(\\vec x)$. Syarat yang dirangkai dengan tidak, dan, atau, serta jika-maka tetap berupa lampu yang bisa dihitung.",
+      "connectionNote": "Gerbang tap KRL di Stasiun Manggarai terbuka bila kartunya sah dan tidak diblokir: dua lampu yang dirangkai menjadi satu."
+    },
+    {
+      "id": "rrp-not-and",
+      "kind": "Penjelasan",
+      "label": "Bukti: Tidak dan Dan",
+      "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\qquad \\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q = \\min(\\chi_P, \\chi_Q)",
+      "summary": "Lampu ingkaran menyala tepat bila lampu $P$ padam, dan $1 \\mathbin{\\dot{-}} \\chi_P$ melakukan itu: $1 \\mathbin{\\dot{-}} 1 = 0$, $1 \\mathbin{\\dot{-}} 0 = 1$. Lampu konjungsi menyala tepat bila kedua lampu menyala, dan hasil kali $\\chi_P \\cdot \\chi_Q$ bernilai 1 hanya bila keduanya 1; $\\min$ memberi hasil yang sama. Semua bahan ini sudah terbukti rekursif primitif, jadi komposisinya juga.",
+      "connectionNote": "Lampu Tepat Siaga 3: lampu \"sudah 750\" dikalikan dengan ingkaran lampu \"sudah 850\"."
+    },
+    {
+      "id": "rrp-or-if",
+      "kind": "Penjelasan",
+      "label": "Bukti: Atau dan Jika-Maka",
+      "formula": "\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q), \\qquad \\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)",
+      "summary": "Lampu disjungsi menyala bila paling sedikit satu lampu menyala, dan $\\max$ dari dua bilangan 0 atau 1 tepat begitu. Implikasi $P \\to Q$ salah hanya bila $P$ benar dan $Q$ salah; rumus $\\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$ bernilai 0 hanya pada keadaan itu.",
+      "connectionNote": "Bang Jaka menguji keempat keadaan dua lampu di warung Mpok Imah, dan rumus Nadia lolos semuanya."
+    },
+    {
+      "id": "rrp-not-sum",
+      "kind": "Penjelasan",
+      "label": "Mengapa Atau Bukan Penjumlahan",
+      "formula": "\\chi_P + \\chi_Q = 2 \\quad \\text{bila keduanya } 1",
+      "summary": "Penjumlahan $\\chi_P + \\chi_Q$ bisa bernilai 2, padahal fungsi karakteristik hanya boleh mengeluarkan 1 atau 0. Karena itu disjungsi dipotong dengan $\\max$. Catatan ini menjelaskan pilihan naskah; alternatif lain yang juga sah adalah $\\chi_{\\mathrm{IsZero}}(\\chi_{\\mathrm{IsZero}}(\\chi_P + \\chi_Q))$, yang merupakan pengayaan.",
+      "connectionNote": "Lampu Menara Saklar tak punya nyala \"dua\"; ia hanya menyala atau padam."
+    },
+    {
+      "id": "rrp-bounded",
+      "kind": "Proposisi",
+      "label": "Tertutup terhadap Kuantor Terbatas",
+      "formula": "(\\forall z < y)\\,R(\\vec x, z) \\quad \\text{dan} \\quad (\\exists z < y)\\,R(\\vec x, z)",
+      "summary": "Bila $R(\\vec x, z)$ rekursif primitif, maka relasi $(\\forall z < y)\\,R(\\vec x, z)$ dan $(\\exists z < y)\\,R(\\vec x, z)$ juga rekursif primitif. Yang pertama berlaku untuk $\\vec x$ dan $y$ bila $R(\\vec x, z)$ berlaku untuk setiap $z$ yang kurang dari $y$; yang kedua bila ada paling sedikit satu $z < y$ seperti itu.",
+      "connectionNote": "\"Dalam enam jam terakhir, pernahkah air mencapai 850?\" Pak Sanusi cukup membuka enam baris buku laporan."
+    },
+    {
+      "id": "rrp-bounded-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti: Kuantor Semua seperti Hasil Kali",
+      "formula": "\\chi_P(\\vec x, 0) = 1, \\qquad \\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))",
+      "summary": "Menurut kesepakatan, $(\\forall z < 0)\\,R(\\vec x, z)$ benar karena tak ada $z$ yang kurang dari 0, dan $(\\exists z < 0)\\,R(\\vec x, z)$ salah. Bila $P(\\vec x, y)$ adalah $(\\forall z < y)\\,R(\\vec x, z)$, maka $\\chi_P$ didefinisikan dengan rekursi primitif: mulai dari 1, lalu setiap langkah mengambil $\\min$ dengan lampu $R$ untuk $z = y$. Kuantor semua yang terbatas bekerja seperti hasil kali berhingga atau minimum berulang.",
+      "connectionNote": "Lampu \"semua jam aman\" mulai menyala, lalu padam selamanya begitu satu jam tidak aman."
+    },
+    {
+      "id": "rrp-bounded-exists",
+      "kind": "Penjelasan",
+      "label": "Bukti: Kuantor Ada, Dua Jalan",
+      "formula": "(\\exists z < y)\\,R(\\vec x, z) \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R(\\vec x, z)",
+      "summary": "Kuantor ada yang terbatas bisa didefinisikan dengan cara serupa memakai $\\max$, mulai dari 0. Bisa juga lewat kesetaraan $(\\exists z < y)\\,R \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R$ dan ketertutupan Boolean. Kuantor berbatas $\\le$ juga tercakup, sebab $(\\exists x \\le y)$ setara dengan $(\\exists x < y + 1)$.",
+      "connectionNote": "Lampu \"pernah Siaga 2\" mulai padam, lalu menyala selamanya begitu satu jam mencapai 850."
+    },
+    {
+      "id": "rrp-square",
+      "kind": "Contoh",
+      "label": "Pengayaan: Bilangan Kuadrat",
+      "formula": "\\mathrm{Kuadrat}(x) \\iff (\\exists z < x + 1)\\,(z \\cdot z = x)",
+      "summary": "Sifat \"x bilangan kuadrat\" rekursif primitif: relasi $z \\cdot z = x$ rekursif primitif sebagai komposisi kesamaan dan perkalian, kuantor ada terbatas mempertahankannya, dan batas $x + 1$ dipasang lewat komposisi dengan penerus. Contoh ini tambahan di luar naskah.",
+      "connectionNote": "Seperti memeriksa gerbong 1 sampai 8: pencarian selesai karena batasnya diketahui sebelum mulai."
+    },
+    {
+      "id": "rrp-unbounded",
+      "kind": "Penjelasan",
+      "label": "Tautan: Mengapa Harus Terbatas",
+      "formula": "(\\exists z)\\,R(\\vec x, z) \\quad \\text{tanpa batas: tidak dijamin rekursif primitif}",
+      "summary": "Proposisi ini hanya berbicara tentang kuantor terbatas. Kuantor ada tanpa batas meminta pencarian $z = 0, 1, 2, \\dots$ yang bisa tak pernah berhenti bila jawabannya tidak. Bagian minimisasi terbatas sesudah ini menyebut bahwa pencarian tanpa batas membawa kita keluar dari wilayah fungsi rekursif primitif. Catatan ini tautan ke bagian berikutnya, bukan isi naskah bagian ini.",
+      "connectionNote": "\"Pernahkah sungai ini, kapan pun, mencapai seribu sentimeter?\" Tak ada buku laporan yang bisa menjawab tidak dengan tuntas."
+    },
+    {
+      "id": "rrp-congruence",
+      "kind": "Latihan",
+      "label": "Latihan: Kongruensi Modulo n",
+      "formula": "x \\equiv y \\bmod n",
+      "summary": "Soal dari naskah: tunjukkan bahwa relasi tiga tempat $x \\equiv y \\bmod n$ rekursif primitif. Petunjuk: $x \\equiv y \\bmod n$ berarti $n$ membagi jarak $|x - y|$, dan pembagi itu bisa dicari dengan kuantor ada yang terbatas.",
+      "connectionNote": "Jadwal kereta yang berulang setiap n menit: dua waktu sejadwal bila selisihnya kelipatan n."
+    },
+    {
+      "id": "rrp-cond",
+      "kind": "Definisi",
+      "label": "Fungsi Kondisional cond",
+      "formula": "\\mathrm{cond}(0, y, z) = y, \\qquad \\mathrm{cond}(x + 1, y, z) = z",
+      "summary": "Fungsi $\\mathrm{cond}(x, y, z)$ mengeluarkan $y$ bila $x = 0$ dan $z$ bila tidak. Ia didefinisikan dengan rekursi pada argumen pertama, jadi rekursif primitif. Inilah saklar pemilih: argumen pertama menentukan jalur mana yang diteruskan.",
+      "connectionNote": "Saklar pemilih di Menara Saklar: bila kabel penentu membawa 0, lewatkan jalur kiri; selain itu jalur kanan."
+    },
+    {
+      "id": "rrp-cases",
+      "kind": "Proposisi",
+      "label": "Definisi per Kasus",
+      "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))",
+      "summary": "Bila $g_0, \\dots, g_m$ fungsi rekursif primitif dan $R_0, \\dots, R_{m-1}$ relasi rekursif primitif, maka fungsi $f$ yang memberi $g_0(\\vec x)$ bila $R_0(\\vec x)$, $g_1(\\vec x)$ bila $R_1(\\vec x)$ dan bukan $R_0(\\vec x)$, dan seterusnya, serta $g_m(\\vec x)$ bila tak satu pun berlaku, juga rekursif primitif. Untuk $m = 1$ cukup satu $\\mathrm{cond}$; untuk $m$ lebih besar, definisi semacam itu disusun bertingkat.",
+      "connectionNote": "Status Siaga 1, 2, 3, atau 4 dan tarif ojek Bang Jaka sama-sama fungsi bercabang yang tetap bisa dihitung."
+    },
+    {
+      "id": "rrp-siaga",
+      "kind": "Contoh",
+      "label": "Pengayaan: Status Siaga Pintu Air",
+      "formula": "\\mathrm{status}(t) = \\mathrm{cond}(\\chi_{\\lnot R_0}(t), 1, \\mathrm{cond}(\\chi_{\\lnot R_1}(t), 2, \\mathrm{cond}(\\chi_{\\lnot R_2}(t), 3, 4)))",
+      "summary": "Dengan $R_0(t) \\iff 950 \\le t$, $R_1(t) \\iff 850 \\le t$, $R_2(t) \\iff 750 \\le t$, fungsi status Siaga adalah definisi per kasus dengan $m = 3$. Untuk $t = 880$: $R_0$ tidak berlaku, $R_1$ berlaku, jadi hasilnya 2. Contoh ini tambahan di luar naskah; angka batasnya mengikuti cerita.",
+      "connectionNote": "Menara Saklar memeriksa tingkat tertinggi lebih dulu, seperti Pak Sanusi membaca papan duga dari atas."
+    },
+    {
+      "id": "rrp-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Minimisasi Terbatas",
+      "formula": "(\\min z < y)\\,R(\\vec x, z)",
+      "summary": "Kuantor terbatas menjawab apakah ada $z < y$ yang memenuhi $R$. Bagian berikutnya bertanya lebih jauh: berapa $z$ terkecil itu? Jawabannya, minimisasi terbatas, juga rekursif primitif, dan buktinya memakai definisi per kasus dari bagian ini.",
+      "connectionNote": "Pertanyaan Pak Sanusi pagi berikutnya: jam berapa air pertama kali mencapai 850?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Komputabilitas · Bab 29 · Topik 08",
+    "headline": "Setiap Syarat Bisa Menjadi Lampu",
+    "subheadline": "Di pos pantau Pintu Air Manggarai, Pak Sanusi menjawab pertanyaan yang sama setiap jam: sudah Siaga 3 atau belum? Pertanyaan semacam itu tidak berjawab bilangan, melainkan ya atau tidak. Topik ini menunjukkan cara memasukkan pertanyaan ya-tidak ke dalam dunia fungsi rekursif primitif: ubah jawabannya menjadi lampu yang hanya bisa bernilai 1 atau 0, yaitu fungsi karakteristik. Sesudah itu, sekarang kamu bisa merangkai syarat dengan tidak, dan, atau, serta jika-maka; memeriksa \"semua\" dan \"ada\" sampai batas yang diketahui; dan membuat fungsi bercabang seperti status Siaga atau tarif ojek, semuanya tetap rekursif primitif.",
+    "heroImage": "/images/relasi-rekursif-primitif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Syarat menjadi lampu 1 atau 0",
+        "detail": "Relasi $R(\\vec x)$ rekursif primitif bila fungsi karakteristiknya $\\chi_R$ rekursif primitif: $\\chi_R(\\vec x) = 1$ bila $R(\\vec x)$ berlaku, dan $0$ bila tidak."
+      },
+      {
+        "title": "Lampu Nol sebagai modul dasar",
+        "detail": "$\\chi_{\\mathrm{IsZero}}(0) = 1$ dan $\\chi_{\\mathrm{IsZero}}(x + 1) = 0$. Dari sini, $x = y$ lewat $\\mathrm{IsZero}(|x - y|)$ dan $x \\le y$ lewat $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$."
+      },
+      {
+        "title": "Tidak, dan, atau, jika-maka",
+        "detail": "$\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P$, $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$, $\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)$, $\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$."
+      },
+      {
+        "title": "Semua dan ada, sampai batas",
+        "detail": "$(\\forall z < y)\\,R(\\vec x, z)$ dan $(\\exists z < y)\\,R(\\vec x, z)$ tetap rekursif primitif: lampunya dihitung langkah demi langkah dengan $\\min$ atau $\\max$, sebanyak $y$ langkah."
+      },
+      {
+        "title": "Fungsi bercabang tetap terhitung",
+        "detail": "Dengan $\\mathrm{cond}(0, y, z) = y$ dan $\\mathrm{cond}(x + 1, y, z) = z$, fungsi yang didefinisikan per kasus dari fungsi dan relasi rekursif primitif juga rekursif primitif."
+      },
+      {
+        "title": "Batas itu penting",
+        "detail": "Kuantor tanpa batas bisa meminta pencarian yang tak pernah selesai. Proposisi di sini hanya menjamin kuantor terbatas, dan batas itulah yang membuat penghitungannya tuntas."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lampu Hijau di Gerbang Tap",
+      "body": "Pada jam pulang kantor, ribuan orang menempelkan kartu di gerbang tap Stasiun Manggarai. Gerbang itu tidak menghitung apa pun yang rumit. Ia hanya bertanya: kartunya sah? Saldonya cukup? Kartunya tidak sedang diblokir? Lalu ia memberi satu jawaban saja: lampu hijau dan palang terbuka, atau lampu merah dan palang tetap menutup.\nPerhatikan cara gerbang itu menggabungkan pertanyaan. Ia tidak menimbang-nimbang. Setiap syarat menjadi satu lampu kecil di dalam mesinnya, menyala atau padam, dan lampu-lampu kecil itu dirangkai menjadi satu lampu besar. Kalau semua syarat lolos, lampu besar menyala. Kalau satu saja gagal, lampu besar padam.\nTopik ini berbicara tentang gagasan yang sama dalam bahasa fungsi rekursif primitif. Sebuah pertanyaan ya-tidak tentang bilangan diubah menjadi fungsi yang hanya mengeluarkan 1 atau 0. Bila fungsi itu bisa dirakit dari bahan rekursif primitif, pertanyaannya disebut rekursif primitif. Dan seperti lampu-lampu di gerbang tap, lampu-lampu seperti itu bisa dirangkai dengan tidak, dan, atau, serta jika-maka, tanpa pernah keluar dari wilayah yang bisa dihitung."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: syarat ya-tidak ↔ lampu 1 atau 0",
+      "initialTex": "R(t) \\iff 750 \\le t \\qquad (\\text{sudah Siaga 3: ya atau tidak?})",
+      "swappedTex": "\\chi_R(t) = \\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t) \\in \\{0, 1\\} \\qquad (\\text{lampu menyala atau padam})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pos Pantau Manggarai",
+        "title": "Laporan per Jam dari Pintu Air",
+        "analogy": "Di Jakarta Selatan, tempat Sungai Ciliwung dibelokkan ke Banjir Kanal Barat, berdiri Pintu Air Manggarai, bangunan peninggalan zaman Belanda yang sudah sekitar seabad mengatur aliran air ke tengah kota. Di sebelahnya menjulang gedung baru Stasiun Manggarai, tempat ribuan penumpang KRL berganti kereta setiap pagi. Di pos pantau pintu air, Pak Sanusi sudah tiga puluh tahun membaca papan duga, tiang ukur bergaris di tengah arus. Setiap jam ia menulis tinggi muka air di buku laporan dan menentukan statusnya: Siaga 4 bila aman, Siaga 3, Siaga 2, sampai Siaga 1 bila air sudah sangat tinggi. Nadia, putrinya yang kuliah informatika dan pulang-pergi naik KRL lewat Manggarai, sedang merakit sesuatu di atap pos: Menara Saklar, menara anyaman bambu berkawat kuningan yang lampu-lampunya digerakkan kincir air kecil di tepi kanal. Setiap lampu menjawab satu pertanyaan.",
+        "explanation": "Bab ini, Fungsi Rekursif, merakit fungsi bilangan dari bahan paling dasar: fungsi nol, fungsi penerus, dan fungsi proyeksi, digabung lewat komposisi dan rekursi primitif. Di topik sebelumnya kita sudah merakit banyak fungsi seperti itu: perkalian, pangkat, faktorial, pengurangan terpotong $x \\mathbin{\\dot{-}} y$, jarak $|x - y|$, $\\max$, dan $\\min$.\nTetapi tidak semua pertanyaan tentang bilangan berjawab bilangan. Apakah $x = 0$? Apakah $x = y$? Apakah $x \\le y$? Apakah $x$ bilangan prima? Jawaban pertanyaan seperti ini hanya ya atau tidak. Dalam matematika, sifat dan hubungan seperti ini disebut relasi.\nTopik ini menjawab satu pertanyaan sederhana: kapan sebuah relasi pantas disebut rekursif primitif? Jawabannya cerdik. Kita tidak membuat perkakas baru. Kita mengubah relasi menjadi fungsi, lalu memakai perkakas yang sudah ada.",
+        "formula": "\\text{fungsi: } \\mathbb{N}^n \\to \\mathbb{N} \\qquad \\text{relasi: } R(\\vec x) \\text{ benar atau salah}",
+        "formulaCaption": "Fungsi menjawab dengan bilangan; relasi menjawab dengan ya atau tidak.",
+        "image": "/images/relasi-rekursif-primitif/hero.webp",
+        "imageCaption": "Senja di Manggarai: pintu air tua dengan roda-roda gigi pengangkat di atas Ciliwung yang cokelat, papan duga di tengah arus, Menara Saklar di atap pos pantau, dan gedung stasiun di belakangnya."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Dari Fungsi ke Sifat",
+        "title": "Pertanyaan yang Berjawab Ya atau Tidak",
+        "analogy": "Pukul tiga pagi, mata Pak Sanusi sudah berat. Ia menulis 812 di buku laporan dan sesaat ragu: ini sudah Siaga 3 atau belum? Ia tahu batasnya, 750 sentimeter, tetapi orang yang mengantuk bisa keliru membaca. \"Pak,\" kata Nadia sambil memasang kabel, \"pertanyaan Bapak itu sebenarnya pertanyaan ya atau tidak. Kalau jawabannya bisa dihitung mesin, Bapak tinggal melihat lampu.\" \"Mesin kan menghitung angka, Nad. Bukan menjawab ya atau tidak.\" \"Makanya ya kita jadikan angka satu, tidak kita jadikan angka nol.\"",
+        "explanation": "Sejauh ini, kelas fungsi rekursif primitif berisi fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$. Sebuah relasi, misalnya $x \\le y$, bukan fungsi seperti itu: ia tidak mengeluarkan bilangan, melainkan berlaku atau tidak berlaku untuk setiap pasangan bilangan.\nAgar relasi bisa masuk ke dunia fungsi rekursif primitif, kita butuh jembatan. Jembatannya adalah fungsi yang mencatat jawaban relasi dengan dua bilangan saja: 1 untuk ya, 0 untuk tidak. Fungsi seperti itu sudah kamu kenal dari teori himpunan sebagai fungsi karakteristik sebuah himpunan.\nDengan jembatan ini, setiap pertanyaan tentang relasi berubah menjadi pertanyaan tentang fungsi: apakah fungsi 1-atau-0 itu bisa dirakit dari bahan rekursif primitif? Kalau bisa, relasinya kita sebut rekursif primitif.",
+        "formula": "R(\\vec x) \\quad \\longmapsto \\quad \\chi_R \\colon \\mathbb{N}^n \\to \\{0, 1\\}",
+        "formulaCaption": "Setiap relasi punya satu fungsi pencatat jawaban: fungsi karakteristiknya."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Fungsi Karakteristik",
+        "title": "Lampu yang Hanya Tahu Satu dan Nol",
+        "analogy": "Modul pertama Menara Saklar sederhana sekali: sebuah bola lampu dalam rangka bambu, dua kawat kuningan masuk dari bawah, satu sakelar putar di samping. Nadia menjelaskan kepada ayahnya bahwa modul itu tidak tahu apa-apa tentang banjir, kereta, atau tarif ojek. Ia hanya tahu dua keadaan: menyala atau padam. \"Yang penting bukan lampunya, Pak. Yang penting, apakah ada cara pasti, langkah demi langkah, untuk menentukan lampu itu menyala atau padam.\"",
+        "explanation": "Inilah definisi dari naskah.\nSebuah relasi $R(\\vec x)$ disebut rekursif primitif bila fungsi karakteristiknya, yaitu fungsi $\\chi_R$ yang bernilai 1 bila $R(\\vec x)$ berlaku dan 0 bila tidak, adalah fungsi rekursif primitif.\nLambang $\\chi$ dibaca khi, huruf Yunani. Lambang $\\vec x$ menyingkat deretan argumen $x_0, \\dots, x_{n-1}$; untuk sifat satu bilangan, seperti \"$x$ bernilai nol\", deretannya hanya satu bilangan.\nPerhatikan apa yang tidak dilakukan definisi ini. Ia tidak menambah fungsi dasar baru, tidak menambah cara merakit baru. Ia hanya menunjuk ke kelas fungsi rekursif primitif yang sudah kita bangun dan berkata: relasi ikut menumpang di situ, lewat fungsi karakteristiknya.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "R rekursif primitif bila χ_R rekursif primitif.",
+        "image": "/images/relasi-rekursif-primitif/section-lampu.webp",
+        "imageCaption": "Satu modul Menara Saklar: rangka bambu, kawat kuningan, dan sebuah lampu bulat yang menyala emas di samping kembarannya yang padam."
+      },
+      {
+        "id": "sec-read",
+        "badge": "Penjelasan · Membaca Definisi",
+        "title": "Relasi Berbentuk χ = 1",
+        "analogy": "Pak Sanusi bertanya, \"Jadi, kalau lampunya menyala, artinya sudah Siaga 3?\" \"Persis, Pak. Lampu menyala sama dengan jawaban ya. Bapak tidak perlu tahu kabelnya lewat mana.\" Pak Sanusi mengangguk pelan. Selama tiga puluh tahun, ia sendiri yang menjadi lampu itu.",
+        "explanation": "Naskah merumuskan ulang definisinya: bila kita membicarakan relasi rekursif primitif $R(\\vec x)$, yang kita maksud adalah relasi berbentuk $\\chi_R(\\vec x) = 1$, dengan $\\chi_R$ fungsi rekursif primitif yang untuk masukan apa pun hanya mengeluarkan 1 atau 0.\nCara baca ini berguna. Pernyataan \"$R(\\vec x)$ berlaku\" dan pernyataan \"$\\chi_R(\\vec x) = 1$\" mengatakan hal yang sama. Jadi bila kita punya fungsi rekursif primitif $c$ yang nilainya selalu 0 atau 1, maka relasi \"$c(\\vec x) = 1$\" otomatis rekursif primitif, dengan $c$ sebagai fungsi karakteristiknya.\nSatu hal kecil yang perlu diingat: syarat \"hanya mengeluarkan 1 atau 0\" itu penting. Fungsi yang kadang mengeluarkan 2 atau 17 bukan fungsi karakteristik siapa pun.",
+        "formula": "R(\\vec x) \\iff \\chi_R(\\vec x) = 1",
+        "formulaCaption": "Berlakunya relasi sama dengan menyalanya lampu."
+      },
+      {
+        "id": "sec-iszero",
+        "badge": "Contoh · Lampu Nol",
+        "title": "Sifat Paling Sederhana: Bernilai Nol",
+        "analogy": "Nadia merakit Lampu Nol lebih dulu. Ke kawat masuknya ia sambungkan sebuah roda angka. \"Kalau rodanya di nol, lampu menyala. Kalau rodanya digeser satu langkah saja dari nol, lampu padam, dan sesudah itu padam terus, bergeser sejauh apa pun.\" Pak Sanusi memutar roda itu ke 1, ke 2, ke 3. Lampu tetap padam.",
+        "explanation": "Contoh pertama dari naskah adalah relasi $\\mathrm{IsZero}(x)$, yang berlaku jika dan hanya jika $x = 0$. Fungsi karakteristiknya didefinisikan dengan rekursi primitif.\nPersamaan pertama menetapkan nilai di 0, yaitu 1, karena 0 memang bernilai nol. Persamaan kedua menetapkan nilai di setiap penerus $x + 1$, yaitu 0, karena penerus sebuah bilangan tak pernah nol. Perhatikan bahwa persamaan kedua bahkan tidak memakai nilai sebelumnya; ia langsung memberi 0.\nContoh hitungan: $\\chi_{\\mathrm{IsZero}}(0) = 1$, sedangkan $\\chi_{\\mathrm{IsZero}}(3) = \\chi_{\\mathrm{IsZero}}(2 + 1) = 0$.\nLampu Nol kelihatannya remeh, tetapi ia modul yang paling sering dipakai. Banyak relasi lain cukup dirumuskan sebagai \"suatu bilangan tertentu bernilai nol\", lalu disambungkan ke Lampu Nol.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\qquad \\chi_{\\mathrm{IsZero}}(x + 1) = 0",
+        "formulaCaption": "Rekursi primitif dengan dua persamaan: nilai di nol, nilai di setiap penerus."
+      },
+      {
+        "id": "sec-iszero-official",
+        "badge": "Pengayaan · Secara Resmi",
+        "title": "Lampu Nol Menurut Pola Resmi",
+        "analogy": "Nadia mengaku kepada ayahnya bahwa Lampu Nol yang pertama ia rakit dengan cara memutar: ia menambahkan kabel penyerta yang tak dipakai, hanya agar bentuknya cocok dengan pola modul lain. Sesudah itu ia menemukan cara yang lebih ringkas: satu dikurangi angka masuk, dengan pengurang yang mentok di nol.",
+        "explanation": "Catatan ini pengayaan di luar naskah. Pola resmi rekursi primitif berbunyi $h(x_0, \\dots, x_{k-1}, 0) = f(x_0, \\dots, x_{k-1})$ dan $h(x_0, \\dots, x_{k-1}, y + 1) = g(x_0, \\dots, x_{k-1}, y, h(x_0, \\dots, x_{k-1}, y))$, dengan $k \\ge 1$. Jadi pola itu meminta paling sedikit satu argumen tambahan, persis seperti masalah yang dijumpai pada fungsi pendahulu $\\mathrm{pred}$ di topik sebelumnya.\nAda dua jalan keluar. Pertama, pakai trik yang sama dengan $\\mathrm{pred}$: definisikan dulu fungsi dua tempat $h(x, 0) = \\mathrm{const}_1(x)$ dan $h(x, y + 1) = 0$, lalu ambil $\\chi_{\\mathrm{IsZero}}(y) = h(\\mathrm{Zero}(y), y)$, dengan $\\mathrm{Zero}$ fungsi nol.\nKedua, lebih ringkas: $\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x$. Periksa: $1 \\mathbin{\\dot{-}} 0 = 1$, dan untuk $x \\ge 1$, $1 \\mathbin{\\dot{-}} x = 0$. Karena pengurangan terpotong dan fungsi konstan sudah rekursif primitif, komposisinya juga.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x",
+        "formulaCaption": "Pengurangan terpotong membuat Lampu Nol cukup satu baris."
+      },
+      {
+        "id": "sec-eq",
+        "badge": "Contoh · Kesamaan",
+        "title": "Dua Angka Sama, Lampu Menyala",
+        "analogy": "Petugas di hilir menelepon lewat HT: \"Manggarai, tinggi airmu berapa? Di sini 640.\" Pak Sanusi membaca papan duga: 640 juga. Nadia tersenyum. \"Itu lampu kedua, Pak. Kalau dua angka sama, selisihnya nol. Kita tinggal sambungkan pengukur selisih ke Lampu Nol.\"",
+        "explanation": "Naskah menyebut bahwa relasi bisa dikomposisikan dengan fungsi rekursif primitif lain, dan memberi dua contoh. Yang pertama adalah relasi kesamaan $x = y$, yang didefinisikan oleh $\\mathrm{IsZero}(|x - y|)$.\nAlasannya jelas: $x = y$ tepat bila jarak keduanya nol. Jarak $|x - y| = (x \\mathbin{\\dot{-}} y) + (y \\mathbin{\\dot{-}} x)$ sudah terbukti rekursif primitif di topik sebelumnya. Maka fungsi karakteristik kesamaan adalah komposisi dua fungsi rekursif primitif, dan karena itu rekursif primitif.\nContoh hitungan: $|7 - 7| = 0$, jadi $\\chi_{=}(7, 7) = \\chi_{\\mathrm{IsZero}}(0) = 1$. Sebaliknya $|3 - 5| = (3 \\mathbin{\\dot{-}} 5) + (5 \\mathbin{\\dot{-}} 3) = 0 + 2 = 2$, jadi $\\chi_{=}(3, 5) = \\chi_{\\mathrm{IsZero}}(2) = 0$.",
+        "formula": "\\chi_{=}(x, y) = \\chi_{\\mathrm{IsZero}}(|x - y|)",
+        "formulaCaption": "Kesamaan: jaraknya nol."
+      },
+      {
+        "id": "sec-le",
+        "badge": "Contoh · Paling Banyak",
+        "title": "Lampu Siaga 3",
+        "analogy": "\"Sekarang yang Bapak perlukan,\" kata Nadia. Ia memasang Lampu Siaga 3. Ke dalamnya masuk dua angka: 750 dan tinggi air saat itu. Di dalam, 750 dikurangi tinggi air dengan pengurang yang mentok di nol. \"Kalau air sudah 812, 750 dikurangi 812 mentok di nol. Nol masuk ke Lampu Nol, lampu menyala. Kalau air masih 700, hasilnya 50. Lampu padam.\" Pak Sanusi mengulang dalam hati: kurang, mentok di nol, nyala.",
+        "explanation": "Contoh kedua dari naskah adalah relasi $x \\le y$, yang didefinisikan oleh $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$.\nIngat bahwa pengurangan terpotong $x \\mathbin{\\dot{-}} y$ bernilai 0 bila $x < y$, dan $x - y$ bila tidak. Jadi $x \\mathbin{\\dot{-}} y = 0$ tepat bila $x \\le y$: kalau $x < y$ hasilnya 0, kalau $x = y$ hasilnya juga 0, dan kalau $x > y$ hasilnya positif.\nContoh hitungan: $3 \\mathbin{\\dot{-}} 5 = 0$, jadi $\\chi_{\\le}(3, 5) = 1$; sedangkan $5 \\mathbin{\\dot{-}} 3 = 2$, jadi $\\chi_{\\le}(5, 3) = 0$.\nDalam cerita, relasi \"sudah Siaga 3\" adalah $750 \\le t$, dengan $t$ tinggi muka air dalam sentimeter. Fungsi karakteristiknya $\\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t)$, komposisi fungsi konstan 750, pengurangan terpotong, dan Lampu Nol.",
+        "formula": "\\chi_{\\le}(x, y) = \\chi_{\\mathrm{IsZero}}(x \\mathbin{\\dot{-}} y), \\qquad \\chi_{\\le}(750, 812) = \\chi_{\\mathrm{IsZero}}(0) = 1",
+        "formulaCaption": "Paling banyak: pengurangan terpotongnya nol."
+      },
+      {
+        "id": "sec-boolean",
+        "badge": "Proposisi · Operasi Boolean",
+        "title": "Lampu-Lampu yang Dirangkai",
+        "analogy": "Di Stasiun Manggarai, Nadia menunjukkan gerbang tap kepada Bang Jaka, tukang ojek pangkalan di pintu keluar. \"Gerbang ini punya dua lampu kecil di dalamnya, Bang. Satu: kartunya sah. Dua: kartunya diblokir. Palang terbuka kalau lampu satu menyala dan lampu dua padam.\" Bang Jaka mengernyit. \"Jadi lampu besar itu dirakit dari lampu-lampu kecil?\" \"Iya. Dan rakitannya juga bisa dihitung.\"",
+        "explanation": "Inilah proposisi pertama di naskah. Himpunan relasi rekursif primitif tertutup terhadap operasi Boolean. Artinya, bila $P(\\vec x)$ dan $Q(\\vec x)$ rekursif primitif, maka keempat relasi berikut juga rekursif primitif:\n1. $\\lnot P(\\vec x)$, ingkaran: $P$ tidak berlaku.\n2. $P(\\vec x) \\land Q(\\vec x)$, konjungsi: keduanya berlaku.\n3. $P(\\vec x) \\lor Q(\\vec x)$, disjungsi: paling sedikit satu berlaku.\n4. $P(\\vec x) \\to Q(\\vec x)$, implikasi: bila $P$ berlaku, maka $Q$ berlaku.\nKamu sudah bertemu keempat penghubung ini di logika proposisional. Bedanya, di sini yang dirangkai bukan variabel proposisi, melainkan relasi tentang bilangan, dan yang ingin kita jaga adalah keterhitungannya: rangkaian lampu yang bisa dihitung tetap bisa dihitung.",
+        "formula": "P, Q \\text{ rekursif primitif} \\;\\Rightarrow\\; \\lnot P,\\; P \\land Q,\\; P \\lor Q,\\; P \\to Q \\text{ rekursif primitif}",
+        "formulaCaption": "Ketertutupan terhadap operasi Boolean.",
+        "image": "/images/relasi-rekursif-primitif/section-gerbang.webp",
+        "imageCaption": "Deretan gerbang tap di Stasiun Manggarai: satu gerbang terbuka dengan dua lampu kecilnya menyala, gerbang di sebelahnya tertutup dengan satu lampu padam."
+      },
+      {
+        "id": "sec-not-and",
+        "badge": "Bukti · Tidak dan Dan",
+        "title": "Membalik Lampu, Mengalikan Lampu",
+        "analogy": "\"Lampu 'tidak diblokir' gampang,\" kata Nadia. \"Satu dikurangi lampu 'diblokir'. Kalau diblokir menyala, satu kurang satu, nol. Kalau padam, satu kurang nol, satu.\" \"Terus 'dan'-nya?\" tanya Bang Jaka. \"Dikalikan. Satu kali satu, satu. Ada nolnya sedikit saja, hasilnya nol.\"",
+        "explanation": "Buktinya dari naskah. Misalkan $P(\\vec x)$ dan $Q(\\vec x)$ rekursif primitif, artinya $\\chi_P$ dan $\\chi_Q$ rekursif primitif. Kita harus menunjukkan bahwa fungsi karakteristik $\\lnot P(\\vec x)$ dan seterusnya juga rekursif primitif.\nIngkaran. Fungsi $\\chi_{\\lnot P}(\\vec x)$ harus bernilai 0 bila $\\chi_P(\\vec x) = 1$, dan 1 bila tidak. Kita bisa mendefinisikannya sebagai $1 \\mathbin{\\dot{-}} \\chi_P(\\vec x)$.\nKonjungsi. Fungsi $\\chi_{P \\land Q}(\\vec x)$ harus bernilai 1 bila $\\chi_P(\\vec x) = \\chi_Q(\\vec x) = 1$, dan 0 bila tidak. Kita bisa mendefinisikannya sebagai $\\chi_P(\\vec x) \\cdot \\chi_Q(\\vec x)$, atau sebagai $\\min(\\chi_P(\\vec x), \\chi_Q(\\vec x))$.\nMengapa ini cukup? Karena pengurangan terpotong, perkalian, dan $\\min$ sudah terbukti rekursif primitif, dan komposisi fungsi rekursif primitif tetap rekursif primitif. Selain itu, hasil kedua rumus memang selalu 0 atau 1, jadi keduanya sah sebagai fungsi karakteristik.",
+        "formula": "\\chi_{\\lnot P}(\\vec x) = 1 \\mathbin{\\dot{-}} \\chi_P(\\vec x), \\qquad \\chi_{P \\land Q}(\\vec x) = \\chi_P(\\vec x) \\cdot \\chi_Q(\\vec x)",
+        "formulaCaption": "Tidak: satu dikurangi. Dan: dikalikan, atau diambil minimumnya."
+      },
+      {
+        "id": "sec-or-if",
+        "badge": "Bukti · Atau dan Jika-Maka",
+        "title": "Lampu yang Cukup Satu, Lampu yang Tak Boleh Ingkar",
+        "analogy": "Bang Jaka mengeluarkan empat tutup botol dari saku dan menyusunnya di meja warung Mpok Imah: dua terbuka, dua tertutup. \"Coba, Nad. Lampu P sama Q, empat kemungkinan. Rumus 'jika-maka' kamu harus benar di semuanya.\" Nadia menunjuk satu per satu. Hanya satu susunan yang membuat lampu padam: P menyala, Q padam.",
+        "explanation": "Lanjutan bukti dari naskah. Dengan cara serupa, kita punya\n$\\chi_{P \\lor Q}(\\vec x) = \\max(\\chi_P(\\vec x), \\chi_Q(\\vec x))$ dan $\\chi_{P \\to Q}(\\vec x) = \\max(1 \\mathbin{\\dot{-}} \\chi_P(\\vec x), \\chi_Q(\\vec x))$.\nDisjungsi berlaku bila paling sedikit satu berlaku, dan $\\max$ dari dua bilangan 0 atau 1 bernilai 1 tepat bila paling sedikit satu di antaranya 1.\nUntuk implikasi, periksa keempat keadaan. Bila $\\chi_P = 1, \\chi_Q = 1$: $\\max(0, 1) = 1$. Bila $\\chi_P = 1, \\chi_Q = 0$: $\\max(0, 0) = 0$. Bila $\\chi_P = 0, \\chi_Q = 1$: $\\max(1, 1) = 1$. Bila $\\chi_P = 0, \\chi_Q = 0$: $\\max(1, 0) = 1$. Hasilnya cocok dengan tabel kebenaran implikasi: salah hanya bila $P$ benar dan $Q$ salah.\nRumus implikasi sebenarnya adalah rumus disjungsi yang diterapkan pada $\\lnot P$ dan $Q$, sesuai kesetaraan yang kamu kenal dari logika proposisional: $P \\to Q$ setara dengan $\\lnot P \\lor Q$.",
+        "formula": "\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q), \\qquad \\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)",
+        "formulaCaption": "Atau: maksimum. Jika-maka: maksimum dari ingkaran P dan Q."
+      },
+      {
+        "id": "sec-not-sum",
+        "badge": "Jebakan · Atau Bukan Tambah",
+        "title": "Lampu Tak Punya Nyala Dua",
+        "analogy": "\"Kenapa 'atau' nggak ditambah saja?\" tanya Bang Jaka. \"Kan kalau salah satu nyala, jumlahnya satu.\" \"Kalau dua-duanya nyala?\" balas Nadia. Bang Jaka menghitung dengan jari. \"Dua.\" \"Lampu kita cuma punya nyala dan padam, Bang. Nggak ada nyala dua.\"",
+        "explanation": "Jebakan yang umum: menulis $\\chi_{P \\lor Q} = \\chi_P + \\chi_Q$. Rumus ini salah bila $P$ dan $Q$ sama-sama berlaku, sebab hasilnya 2, padahal fungsi karakteristik hanya boleh bernilai 0 atau 1.\nNaskah menghindarinya dengan $\\max$. Jalan lain, yang merupakan pengayaan di luar naskah, adalah memotong jumlahnya dengan Lampu Nol dua kali: $\\chi_{\\mathrm{IsZero}}(\\chi_{\\mathrm{IsZero}}(\\chi_P + \\chi_Q))$. Lampu Nol yang dalam bernilai 1 tepat bila jumlahnya 0, dan Lampu Nol yang luar membaliknya.\nJebakan serupa mengintai di ingkaran. Rumus $1 - \\chi_P$ dengan pengurangan biasa kebetulan benar di sini, karena $\\chi_P$ tak pernah lebih dari 1; tetapi kelas fungsi rekursif primitif hanya mengenal pengurangan terpotong, sebab pengurangan biasa bisa keluar dari bilangan asli. Karena itu naskah menulis $1 \\mathbin{\\dot{-}} \\chi_P$.",
+        "formula": "\\chi_P + \\chi_Q \\in \\{0, 1, 2\\} \\qquad \\max(\\chi_P, \\chi_Q) \\in \\{0, 1\\}",
+        "formulaCaption": "Fungsi karakteristik wajib tetap di 0 atau 1."
+      },
+      {
+        "id": "sec-siaga3",
+        "badge": "Contoh · Tepat Siaga 3",
+        "title": "Satu Lampu dari Dua Batas",
+        "analogy": "Pak Sanusi bertanya, \"Bisa nggak lampunya menyala hanya waktu Siaga 3, bukan Siaga 2?\" Nadia menyambungkan dua modul: lampu \"sudah 750\" dan lampu \"sudah 850\". Lampu kedua ia balik, lalu keduanya ia kalikan. \"Sudah 750, tapi belum 850. Itu Siaga 3.\"",
+        "explanation": "Contoh ini menggabungkan semuanya. Misalkan $t$ tinggi muka air. Relasi \"tepat Siaga 3\" adalah $750 \\le t \\land \\lnot (850 \\le t)$. Fungsi karakteristiknya:\n$\\chi(t) = \\chi_{\\le}(750, t) \\cdot (1 \\mathbin{\\dot{-}} \\chi_{\\le}(850, t))$.\nUntuk $t = 800$: $750 \\mathbin{\\dot{-}} 800 = 0$, jadi $\\chi_{\\le}(750, 800) = 1$. Lalu $850 \\mathbin{\\dot{-}} 800 = 50$, jadi $\\chi_{\\le}(850, 800) = 0$, dan ingkarannya $1 \\mathbin{\\dot{-}} 0 = 1$. Hasil kalinya $1 \\cdot 1 = 1$: lampu menyala.\nUntuk $t = 900$: kedua lampu dasar menyala, ingkaran yang kedua menjadi 0, dan hasil kalinya 0: lampu padam, karena air sudah melewati Siaga 3.\nKarena relasi $\\le$ rekursif primitif dan himpunan relasi rekursif primitif tertutup terhadap $\\lnot$ dan $\\land$, relasi \"tepat Siaga 3\" rekursif primitif. Angka batasnya mengikuti cerita; contoh ini tambahan di luar naskah.",
+        "formula": "\\chi(800) = \\chi_{\\le}(750, 800) \\cdot (1 \\mathbin{\\dot{-}} \\chi_{\\le}(850, 800)) = 1 \\cdot (1 \\mathbin{\\dot{-}} 0) = 1",
+        "formulaCaption": "Sudah 750 dan belum 850: lampu Tepat Siaga 3 menyala."
+      },
+      {
+        "id": "sec-bounded",
+        "badge": "Proposisi · Kuantor Terbatas",
+        "title": "Semua dan Ada, sampai Batas Tertentu",
+        "analogy": "Pukul dua pagi, kepala BPBD menelepon. \"Pak Sanusi, dalam enam jam terakhir, pernah sampai 850?\" Pak Sanusi tidak perlu berpikir tentang seluruh sejarah Ciliwung. Ia membuka buku laporan dan menengok enam baris terakhir, satu per satu. Di jam keempat tertulis 870. \"Pernah, Pak.\"",
+        "explanation": "Proposisi kedua di naskah: himpunan relasi rekursif primitif tertutup terhadap kuantifikasi terbatas. Bila $R(\\vec x, z)$ relasi rekursif primitif, maka relasi\n$(\\forall z < y)\\,R(\\vec x, z)$ dan $(\\exists z < y)\\,R(\\vec x, z)$\njuga rekursif primitif.\nArtinya: $(\\forall z < y)\\,R(\\vec x, z)$ berlaku untuk $\\vec x$ dan $y$ jika dan hanya jika $R(\\vec x, z)$ berlaku untuk setiap $z$ yang kurang dari $y$. Begitu pula $(\\exists z < y)\\,R(\\vec x, z)$ berlaku jika dan hanya jika ada paling sedikit satu $z < y$ dengan $R(\\vec x, z)$.\nPerhatikan bahwa batas $y$ menjadi argumen relasi yang baru. Relasi baru itu punya satu argumen lebih banyak daripada $\\vec x$: argumen $z$ hilang karena diikat kuantor, dan argumen $y$ muncul sebagai batasnya.",
+        "formula": "R(\\vec x, z) \\text{ rekursif primitif} \\;\\Rightarrow\\; (\\forall z < y)\\,R(\\vec x, z),\\; (\\exists z < y)\\,R(\\vec x, z) \\text{ rekursif primitif}",
+        "formulaCaption": "Kuantor yang dibatasi tetap di dalam wilayah rekursif primitif."
+      },
+      {
+        "id": "sec-bounded-proof",
+        "badge": "Bukti · Semua",
+        "title": "Lampu yang Padam Selamanya",
+        "analogy": "Nadia membuat Lampu Semua Aman untuk Pak Sanusi. Pada awal giliran jaga, sebelum satu jam pun diperiksa, lampu itu dinyalakan. Setiap jam, lampu itu dibandingkan dengan lampu jam itu, dan yang lebih kecil dipertahankan. \"Begitu satu jam tidak aman, lampunya padam, Pak, dan tidak bisa menyala lagi sampai giliran berikutnya.\"",
+        "explanation": "Bukti dari naskah. Menurut kesepakatan, $(\\forall z < 0)\\,R(\\vec x, z)$ dianggap benar, dengan alasan sepele bahwa tidak ada $z$ yang kurang dari 0; dan $(\\exists z < 0)\\,R(\\vec x, z)$ dianggap salah.\nKuantor semua yang terbatas bekerja seperti hasil kali berhingga atau minimum berulang. Bila $P(\\vec x, y)$ didefinisikan sebagai $(\\forall z < y)\\,R(\\vec x, z)$, maka $\\chi_P(\\vec x, y)$ bisa didefinisikan dengan rekursi primitif:\n$\\chi_P(\\vec x, 0) = 1$ dan $\\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))$.\nPersamaan kedua berkata: semua $z < y + 1$ memenuhi $R$ tepat bila semua $z < y$ memenuhi $R$ dan $z = y$ juga memenuhi $R$. Itu rekursi primitif yang sah: nilai di 0 adalah fungsi konstan 1, dan langkahnya memakai $\\min$ dan $\\chi_R$, keduanya rekursif primitif.\nHubungan dengan hasil kali berhingga dari topik sebelumnya: untuk $y \\ge 1$, nilainya sama dengan $\\prod_{z = 0}^{y-1} \\chi_R(\\vec x, z)$, hasil kali yang bernilai 1 tepat bila semua faktornya 1.",
+        "formula": "\\chi_P(\\vec x, 0) = 1, \\qquad \\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))",
+        "formulaCaption": "Kuantor semua terbatas sebagai rekursi primitif."
+      },
+      {
+        "id": "sec-bounded-exists",
+        "badge": "Bukti · Ada",
+        "title": "Lampu yang Menyala Selamanya",
+        "analogy": "Lampu Pernah Siaga 2 adalah kebalikan Lampu Semua Aman. Ia padam pada awal giliran jaga, dan setiap jam dibandingkan dengan lampu jam itu, yang lebih besar dipertahankan. Pak Sanusi menelusurinya dengan jari di buku laporan: 700, 760, 820, padam, padam, padam; 870, menyala; 840, 790, tetap menyala.",
+        "explanation": "Naskah menambahkan bahwa kuantor ada yang terbatas bisa didefinisikan dengan cara serupa memakai $\\max$: mulai dari $\\chi(\\vec x, 0) = 0$, lalu $\\chi(\\vec x, y + 1) = \\max(\\chi(\\vec x, y), \\chi_R(\\vec x, y))$.\nJalan kedua memakai kesetaraan\n$(\\exists z < y)\\,R(\\vec x, z) \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R(\\vec x, z)$.\nKarena $\\lnot R$ rekursif primitif (ketertutupan Boolean), $(\\forall z < y)\\,\\lnot R$ rekursif primitif (bagian semua yang baru dibuktikan), dan ingkarannya juga rekursif primitif.\nSatu catatan lagi dari naskah: kuantor berbatas dengan $\\le$ juga tercakup. Misalnya $(\\exists x \\le y)\\,\\dots x \\dots$ setara dengan $(\\exists x < y + 1)\\,\\dots x \\dots$, dan batas $y + 1$ diperoleh lewat komposisi dengan fungsi penerus.\nJejak contoh di cerita, dengan enam catatan jam 700, 760, 820, 870, 840, 790 dan $R$ berarti \"sudah 850\": nilai lampunya berturut-turut 0, 0, 0, 0, 1, 1, 1. Hasil akhirnya 1.",
+        "formula": "(\\exists z < y)\\,R(\\vec x, z) \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R(\\vec x, z), \\qquad (\\exists x \\le y) \\equiv (\\exists x < y + 1)",
+        "formulaCaption": "Kuantor ada terbatas: lewat max, atau lewat semua dan ingkaran."
+      },
+      {
+        "id": "sec-square",
+        "badge": "Suplemen · Mencari di Bawah Batas",
+        "title": "Gerbong Satu sampai Delapan",
+        "analogy": "Di peron Manggarai, Bang Jaka bertanya kepada Nadia apakah ada gerbong kosong di kereta yang baru masuk. Nadia tidak perlu memeriksa semua kereta di Jakarta. Kereta itu delapan gerbong. Ia menengok satu per satu dari ujung ke ujung, dan pertanyaannya pasti terjawab sebelum pintu menutup.",
+        "explanation": "Contoh tambahan di luar naskah, untuk melihat kuantor terbatas bekerja pada bilangan. Sifat \"$x$ bilangan kuadrat\" bisa ditulis\n$\\mathrm{Kuadrat}(x) \\iff (\\exists z < x + 1)\\,(z \\cdot z = x)$.\nMengapa rekursif primitif? Relasi $R(x, z) \\iff z \\cdot z = x$ rekursif primitif, karena fungsi karakteristiknya $\\chi_{=}(z \\cdot z, x)$ adalah komposisi kesamaan dan perkalian. Menurut proposisi, $S(x, y) \\iff (\\exists z < y)\\,R(x, z)$ rekursif primitif. Akhirnya $\\mathrm{Kuadrat}(x) = S(x, x + 1)$, komposisi dengan penerus.\nBatas $x + 1$ cukup, sebab bila $z \\cdot z = x$ maka $z \\le x$.\nContoh: untuk $x = 9$, pencarian menemukan $z = 3$, jadi lampunya menyala. Untuk $x = 8$, nilai $z \\cdot z$ untuk $z = 0, 1, 2, 3, \\dots, 8$ adalah $0, 1, 4, 9, \\dots$; tak satu pun sama dengan 8, jadi lampunya padam. Pencarian itu selesai karena batasnya diketahui sebelum mulai.",
+        "formula": "\\mathrm{Kuadrat}(x) \\iff (\\exists z < x + 1)\\,(z \\cdot z = x)",
+        "formulaCaption": "Pencarian yang batasnya diketahui lebih dulu."
+      },
+      {
+        "id": "sec-unbounded",
+        "badge": "Tautan · Mengapa Harus Terbatas",
+        "title": "Pertanyaan Tanpa Halaman Terakhir",
+        "analogy": "Bang Jaka iseng bertanya, \"Pak Sanusi, Ciliwung ini pernah nggak, kapan pun, sampai seribu sentimeter?\" Pak Sanusi tertawa. \"Kalau 'kapan pun' termasuk besok, lusa, dan seribu tahun lagi, Bapak nggak bisa jawab 'tidak' dengan membuka buku. Halaman terakhirnya belum ditulis.\"",
+        "explanation": "Proposisi tadi hanya menjamin kuantor terbatas. Mengapa batasnya penting?\nKuantor ada tanpa batas, $(\\exists z)\\,R(\\vec x, z)$, meminta kita memeriksa $z = 0, 1, 2, \\dots$ tanpa ujung. Bila memang ada $z$ yang cocok, pencarian akhirnya berhenti. Tetapi bila tidak ada, pencarian berjalan terus dan tak pernah sampai pada jawaban tidak.\nBukti di naskah bergantung pada batas $y$: rekursi primitif menghitung $\\chi_P(\\vec x, y)$ dalam tepat $y$ langkah. Tanpa $y$, tidak ada rekursi yang bisa ditulis.\nCatatan ini tautan ke bagian berikutnya. Bagian minimisasi terbatas menyebut bahwa pencarian tanpa batas membawa kita keluar dari wilayah fungsi rekursif primitif, dan bab ini kemudian membahas fungsi rekursif parsial, yang justru dibangun dengan pencarian tanpa batas.",
+        "formula": "(\\exists z < y)\\,R(\\vec x, z) \\;\\text{selesai dalam } y \\text{ langkah} \\qquad (\\exists z)\\,R(\\vec x, z) \\;\\text{belum tentu selesai}",
+        "formulaCaption": "Batas y adalah jaminan bahwa penghitungan tuntas."
+      },
+      {
+        "id": "sec-congruence",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Kereta yang Datang Setiap n Menit",
+        "analogy": "Papan jadwal di peron menyebut kereta tertentu datang setiap 12 menit. Nadia tiba pukul 17.05, temannya pukul 17.29. \"Kita pasti melihat jadwal kereta yang sama,\" kata Nadia, \"karena selisih kita 24 menit, kelipatan 12.\"",
+        "explanation": "Naskah memberi satu latihan: tunjukkan bahwa relasi tiga tempat $x \\equiv y \\bmod n$ (kongruensi modulo $n$) rekursif primitif.\nPetunjuk. Dua bilangan kongruen modulo $n$ bila $n$ membagi selisihnya. Selisihnya bisa diukur dengan $|x - y|$. Dan \"$n$ membagi $d$\" berarti ada $k$ dengan $k \\cdot n = d$. Berapa besar $k$ paling banyak? Bila $n \\ge 1$, maka $k \\le d$. Jadi coba rumuskan\n$x \\equiv y \\bmod n \\iff (\\exists k < |x - y| + 1)\\,(k \\cdot n = |x - y|)$\nlalu periksa bahwa setiap bagiannya rekursif primitif. Pikirkan juga apa yang dikatakan rumus ini bila $n = 0$.\nContoh untuk menguji rumusmu: $17 \\equiv 5 \\bmod 4$ berlaku, karena $|17 - 5| = 12 = 3 \\cdot 4$; sedangkan $17 \\equiv 6 \\bmod 4$ tidak berlaku, karena tak ada $k$ dengan $k \\cdot 4 = 11$.",
+        "formula": "x \\equiv y \\bmod n \\iff (\\exists k < |x - y| + 1)\\,(k \\cdot n = |x - y|)",
+        "formulaCaption": "Satu jalan untuk latihan dari naskah: kuantor ada terbatas atas pembagi."
+      },
+      {
+        "id": "sec-cond",
+        "badge": "Definisi · Fungsi Kondisional",
+        "title": "Saklar Pemilih Jalur",
+        "analogy": "Di tengah Menara Saklar ada modul yang berbeda dari yang lain. Ia tidak punya lampu. Ia punya tiga kabel masuk dan satu kabel keluar. \"Ini saklar pemilih, Pak. Kabel pertama penentu. Kalau penentunya nol, yang diteruskan kabel kedua. Kalau bukan nol, yang diteruskan kabel ketiga.\"",
+        "explanation": "Naskah memperkenalkan satu fungsi rekursif primitif lain yang sangat berguna, fungsi kondisional $\\mathrm{cond}(x, y, z)$. Nilainya $y$ bila $x = 0$, dan $z$ bila tidak.\nFungsi ini didefinisikan secara rekursif oleh $\\mathrm{cond}(0, y, z) = y$ dan $\\mathrm{cond}(x + 1, y, z) = z$.\nContoh: $\\mathrm{cond}(0, 5, 9) = 5$ dan $\\mathrm{cond}(3, 5, 9) = 9$.\nPerhatikan dua hal. Pertama, persamaan kedua tidak memakai nilai sebelumnya, sama seperti Lampu Nol. Kedua, rekursinya berjalan pada argumen pertama, sedangkan pola resmi merekursi argumen terakhir. Ini bukan masalah: kita bisa mendefinisikan dulu $c(y, z, x)$ dengan rekursi pada $x$, lalu menukar urutan argumen lewat komposisi dengan fungsi proyeksi. Rincian ini pengayaan di luar naskah.",
+        "formula": "\\mathrm{cond}(x, y, z) = \\begin{cases} y & \\text{bila } x = 0 \\\\ z & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Argumen pertama menentukan jalur mana yang diteruskan."
+      },
+      {
+        "id": "sec-cases",
+        "badge": "Proposisi · Definisi per Kasus",
+        "title": "Fungsi yang Bercabang",
+        "analogy": "Bang Jaka punya aturan tarif sendiri untuk penumpang dari pintu keluar stasiun: \"Sampai dua kilometer, sepuluh ribu. Lebih dari itu, empat ribu per kilometer.\" Nadia menuliskannya sebagai dua cabang dan satu syarat. \"Syaratnya lampu, Bang. Dua cabangnya fungsi. Saklar pemilih yang memutuskan.\"",
+        "explanation": "Fungsi $\\mathrm{cond}$ membenarkan definisi fungsi per kasus dari relasi rekursif primitif. Inilah proposisi ketiga di naskah.\nBila $g_0(\\vec x), \\dots, g_m(\\vec x)$ fungsi rekursif primitif dan $R_0(\\vec x), \\dots, R_{m-1}(\\vec x)$ relasi rekursif primitif, maka fungsi $f$ yang didefinisikan oleh\n$f(\\vec x) = g_0(\\vec x)$ bila $R_0(\\vec x)$;\n$f(\\vec x) = g_1(\\vec x)$ bila $R_1(\\vec x)$ dan bukan $R_0(\\vec x)$;\ndan seterusnya, sampai $f(\\vec x) = g_{m-1}(\\vec x)$ bila $R_{m-1}(\\vec x)$ dan tak satu pun syarat sebelumnya berlaku;\nserta $f(\\vec x) = g_m(\\vec x)$ bila tidak demikian,\njuga rekursif primitif.\nBukti dari naskah. Untuk $m = 1$, fungsinya tidak lain adalah $f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))$. Bila $R_0(\\vec x)$ berlaku, $\\chi_{\\lnot R_0}(\\vec x) = 0$ dan $\\mathrm{cond}$ memilih $g_0(\\vec x)$; bila tidak, ia memilih $g_1(\\vec x)$. Untuk $m$ lebih besar dari 1, kita cukup menyusun definisi semacam ini bertingkat.\nTarif Bang Jaka, dalam ribuan rupiah dan kilometer bulat, memakai syarat $R_0(x) \\iff x \\le 2$, cabang $g_0(x) = 10$, dan cabang $g_1(x) = 4 \\cdot x$. Jadi $f(x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(x), 10, 4 \\cdot x)$, dengan $\\chi_{\\lnot R_0}(x) = 1 \\mathbin{\\dot{-}} \\chi_{\\mathrm{IsZero}}(x \\mathbin{\\dot{-}} 2)$. Untuk $x = 1$: $1 \\mathbin{\\dot{-}} 2 = 0$, lampu $R_0$ menyala, ingkarannya 0, dan hasilnya 10. Untuk $x = 5$: $5 \\mathbin{\\dot{-}} 2 = 3$, lampu $R_0$ padam, ingkarannya 1, dan hasilnya $4 \\cdot 5 = 20$.",
+        "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))",
+        "formulaCaption": "Satu syarat, dua cabang: satu saklar pemilih."
+      },
+      {
+        "id": "sec-status",
+        "badge": "Contoh · Status Siaga",
+        "title": "Empat Tingkat, Dibaca dari Atas",
+        "analogy": "Menara Saklar akhirnya punya empat tingkat lampu, dan Si Colok, lengan kuningan kecil yang Nadia rakit dari motor bekas, menancapkan modul terakhir di puncak. Pukul setengah tiga pagi air mencapai 880. Lampu Siaga 1 di puncak padam. Lampu Siaga 2 di bawahnya menyala, dan tingkat-tingkat di bawahnya tidak lagi ditanya.",
+        "explanation": "Contoh tambahan di luar naskah, dengan $m = 3$. Status Siaga dalam cerita ini: 1 bila $t \\ge 950$; 2 bila $t \\ge 850$ dan bukan yang sebelumnya; 3 bila $t \\ge 750$ dan bukan yang sebelumnya; 4 bila tidak demikian.\nJadi $R_0(t) \\iff 950 \\le t$, $R_1(t) \\iff 850 \\le t$, $R_2(t) \\iff 750 \\le t$, sedangkan $g_0, g_1, g_2, g_3$ adalah fungsi konstan 1, 2, 3, 4. Penyusunan bertingkat memberi\n$\\mathrm{status}(t) = \\mathrm{cond}(\\chi_{\\lnot R_0}(t), 1, \\mathrm{cond}(\\chi_{\\lnot R_1}(t), 2, \\mathrm{cond}(\\chi_{\\lnot R_2}(t), 3, 4)))$.\nUntuk $t = 880$: $950 \\mathbin{\\dot{-}} 880 = 70$, jadi $R_0$ tidak berlaku, $\\chi_{\\lnot R_0}(880) = 1$, dan $\\mathrm{cond}$ terluar memilih cabang ketiganya. Lalu $850 \\mathbin{\\dot{-}} 880 = 0$, jadi $R_1$ berlaku, $\\chi_{\\lnot R_1}(880) = 0$, dan hasilnya 2.\nPerhatikan bahwa $R_1$ juga berlaku untuk $t = 980$, tetapi hasilnya tetap 1, karena $R_0$ diperiksa lebih dulu. Urutan syarat dalam definisi per kasus menentukan hasil. Angka batasnya mengikuti cerita, mirip batas yang biasa diumumkan untuk pos Manggarai.",
+        "formula": "\\mathrm{status}(880) = \\mathrm{cond}(1, 1, \\mathrm{cond}(0, 2, \\dots)) = 2",
+        "formulaCaption": "Syarat tertinggi diperiksa lebih dulu.",
+        "image": "/images/relasi-rekursif-primitif/section-siaga.webp",
+        "imageCaption": "Menara Saklar pada malam hujan: empat tingkat lampu anyaman bambu, lampu tingkat kedua menyala emas, dan lengan kuningan Si Colok menancapkan modul di puncak."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Jam Berapa Pertama Kali?",
+        "analogy": "Pagi harinya air surut ke 690. Pak Sanusi menutup buku laporan dan bertanya kepada Nadia, setengah bercanda: \"Lampumu bisa bilang air pernah sampai 850. Bisa nggak dia bilang jam berapa pertama kali?\" Nadia menatap deretan lampu yang mulai pucat ditimpa matahari. \"Bisa, Pak. Tapi itu modul berikutnya.\"",
+        "explanation": "Topik ini membawa relasi ke dalam dunia fungsi rekursif primitif lewat fungsi karakteristik, lalu menunjukkan tiga ketertutupan: terhadap operasi Boolean, terhadap kuantor terbatas, dan terhadap definisi per kasus.\nSekarang kamu bisa mengubah sifat bilangan menjadi lampu 1 atau 0, merangkai syarat dengan tidak, dan, atau, serta jika-maka, memeriksa semua dan ada sampai batas tertentu, dan membuat fungsi bercabang yang tetap rekursif primitif.\nBagian berikutnya, minimisasi terbatas, bertanya lebih jauh daripada kuantor ada. Bukan hanya apakah ada $z < y$ yang memenuhi $R(\\vec x, z)$, melainkan berapa $z$ terkecil itu. Jawabannya, $(\\min z < y)\\,R(\\vec x, z)$, ternyata juga rekursif primitif, dan buktinya memakai definisi per kasus yang baru saja kita pelajari. Sesudah itu, bilangan prima, barisan, dan pohon menunggu: semuanya dibangun dari relasi-relasi rekursif primitif semacam ini.",
+        "formula": "(\\exists z < y)\\,R(\\vec x, z) \\quad \\leadsto \\quad (\\min z < y)\\,R(\\vec x, z)",
+        "formulaCaption": "Dari apakah ada, ke yang terkecil."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lampu-Lampu di Atap Pos Pantau",
+    "subtitle": "Sebuah cerpen tentang petugas pintu air yang tiga puluh tahun menjadi lampu bagi kotanya, putrinya yang merakit menara saklar dari bambu dan kuningan, seorang tukang ojek yang menguji setiap rumus dengan tutup botol, dan satu malam hujan ketika Ciliwung naik sampai Siaga 2, di Manggarai",
+    "setting": "Pintu Air Manggarai di Jakarta Selatan pada puncak musim hujan bulan Januari: bangunan pintu air peninggalan zaman Belanda dengan roda-roda gigi pengangkat pintu baja, papan duga bergaris di tengah arus Ciliwung yang cokelat, tumpukan sampah kiriman yang diangkat ekskavator, pos pantau berdinding kaca dengan buku laporan dan radio HT, warung kopi Mpok Imah di bawah terpal biru, biawak yang berjemur di tepi kanal, kuntul putih di atas tumpukan ranting, pangkalan ojek di pintu keluar Stasiun Manggarai, dan gedung stasiun bertingkat tempat KRL berganti jalur siang dan malam",
+    "backgroundImage": "/images/relasi-rekursif-primitif/cerpen-latar.webp",
+    "paragraphs": [
+      "Pada bulan Januari, Ciliwung tidak pernah benar-benar tidur. Di Pintu Air Manggarai, tempat sungai itu dibelokkan ke Banjir Kanal Barat, airnya cokelat dan tebal, membawa batang pisang, kasur busa, dan sandal jepit yang tak pernah berpasangan. Pak Sanusi sudah tiga puluh tahun duduk di pos pantau berdinding kaca di samping pintu air itu. Setiap jam, siang dan malam, ia keluar ke tepi kanal, membaca papan duga, tiang bergaris yang berdiri di tengah arus, lalu kembali ke meja dan menulis satu angka di buku laporan: tinggi muka air, dalam sentimeter. Di sebelah angka itu ia menulis satu kata lagi: Siaga 4, Siaga 3, Siaga 2, atau, pada malam-malam yang paling buruk, Siaga 1. Angka itu kemudian ia bacakan lewat radio HT, dan dari situ diteruskan ke orang-orang yang tinggal di bantaran sungai di hilir.",
+      "Nadia, putri bungsunya, kuliah informatika semester lima dan setiap hari berganti kereta di Stasiun Manggarai, gedung bertingkat yang menjulang di seberang pintu air. Sejak libur semester, ia lebih sering naik ke atap pos pantau daripada pulang ke rumah. Di atap itu ia merakit sesuatu yang oleh Mpok Imah, pemilik warung kopi di bawah terpal biru, disebut \"tiang lampu ondel-ondel\". Nadia menyebutnya Menara Saklar: rangka anyaman bambu setinggi dua orang, kawat-kawat kuningan yang turun seperti akar gantung, dan puluhan lampu bulat dalam rangka bambu kecil. Tenaganya dari sebuah kincir air mungil yang ia pasang di tepi kanal, berputar pelan didorong arus yang sama yang setiap tahun mengancam kota. Di sudut atap, lengan kuningan kecil yang ia rakit dari motor printer bekas, yang ia beri nama Si Colok, menunggu tugas: mencolokkan modul lampu ke tempatnya.",
+      "\"Buat apa, Nad?\" tanya Pak Sanusi pada malam pertama, sambil menatap lampu-lampu yang belum menyala. Nadia menunjuk buku laporan di tangan ayahnya. \"Bapak setiap jam menjawab pertanyaan yang sama. Sudah Siaga 3 belum? Sudah Siaga 2 belum? Pertanyaan itu jawabannya cuma ya atau tidak. Kalau jawabannya bisa dihitung mesin, langkah demi langkah, tanpa ragu, Bapak tinggal melihat lampu.\" Pak Sanusi mengangkat alis. \"Mesin menghitung angka, Nak. Bukan menjawab ya atau tidak.\" Nadia tersenyum seperti orang yang sudah menunggu pertanyaan itu sejak lama. \"Makanya, ya kita jadikan angka satu. Tidak kita jadikan angka nol. Satu pertanyaan, satu lampu. Lampu menyala artinya satu, padam artinya nol. Di kampus namanya fungsi karakteristik. Kalau fungsinya bisa dirakit dari bahan-bahan yang paling dasar, pertanyaannya disebut rekursif primitif.\"",
+      "Modul pertama yang ia pasang adalah yang paling sederhana. Ia menyebutnya Lampu Nol. Ke kawat masuknya disambungkan sebuah roda angka dari meteran air bekas. \"Kalau rodanya di nol, lampu menyala. Digeser satu langkah saja, padam. Digeser sejauh apa pun, tetap padam.\" Pak Sanusi memutar roda itu ke satu, ke dua, ke tujuh. Lampu tetap gelap. Ia memutarnya kembali ke nol, dan lampu menyala kuning keemasan, memantul di kaca pos pantau. \"Cuma itu?\" \"Cuma itu, Pak. Tapi hampir semua lampu lain dirakit dari dia.\" Modul kedua adalah Lampu Sama: dua angka masuk, selisihnya diukur, dan selisih itu diumpankan ke Lampu Nol. Dua angka sama berarti selisihnya nol, dan lampu menyala. Modul ketiga adalah Lampu Siaga 3. Dua angka masuk, 750 dan tinggi air saat itu. Di dalamnya, 750 dikurangi tinggi air, dengan pengurang yang mentok di nol. \"Kalau air sudah 812, tujuh ratus lima puluh dikurangi delapan ratus dua belas mentok di nol. Nol masuk Lampu Nol. Nyala.\" Pak Sanusi mengulang pelan, seperti orang menghafal doa: kurang, mentok di nol, nyala.",
+      "Bang Jaka, tukang ojek pangkalan di pintu keluar stasiun, mampir ke warung Mpok Imah setiap kali hujan membuat penumpang malas naik motor. Malam itu ia duduk di bangku kayu dengan segelas kopi hitam dan sepiring bakwan, memandang menara di atap pos dengan curiga. \"Itu lampu buat apa, Mpok? Mau bikin pasar malam?\" Mpok Imah mengangkat bahu. \"Tanya sendiri sama anaknya Pak Sanusi. Katanya lampu yang bisa mikir.\" Nadia, yang turun membeli teh manis, tertawa. \"Bukan mikir, Bang. Cuma menjawab ya atau tidak. Sama kayak gerbang tap di stasiun.\" Bang Jaka mengernyit. Gerbang tap, menurutnya, adalah mesin paling galak di Jakarta.",
+      "\"Gerbang itu,\" kata Nadia sambil mengambil dua tutup botol dari meja, \"punya lampu-lampu kecil di dalamnya. Satu lampu: kartunya sah. Satu lampu lagi: kartunya diblokir. Palangnya terbuka kalau lampu pertama menyala dan lampu kedua padam.\" Ia membalik tutup botol yang kedua. \"Yang 'tidak diblokir' itu tinggal dibalik: satu dikurangi lampu diblokir. Terus 'dan'-nya dikalikan. Satu kali satu, satu. Ada nolnya sedikit saja, hasilnya nol.\" Bang Jaka mengambil dua tutup botol lagi dari saku jaketnya dan menyusunnya berpasangan, terbuka dan tertutup, dalam empat susunan. \"Kalau 'atau'? Ditambah?\" \"Kalau dua-duanya nyala, jadi berapa?\" Bang Jaka menghitung dengan jari. \"Dua.\" \"Lampu kita nggak punya nyala dua, Bang. Makanya 'atau' itu diambil yang paling besar. Dan 'jika-maka', ambil yang paling besar antara kebalikan lampu pertama dan lampu kedua.\" Bang Jaka menguji keempat susunan tutup botolnya satu per satu, mulutnya komat-kamit. Hanya satu susunan yang membuat lampu jika-maka padam: lampu pertama menyala, lampu kedua padam. \"Cocok,\" katanya akhirnya, dengan nada orang yang kalah taruhan.",
+      "Pak Sanusi, yang ikut turun karena mencium bau bakwan, mendengarkan semua itu sambil mengunyah. \"Bisa nggak,\" tanyanya, \"lampunya menyala cuma pas Siaga 3? Jangan pas Siaga 2.\" Nadia berpikir sebentar, lalu mengangguk. \"Lampu 'sudah 750' dikali kebalikan lampu 'sudah 850'. Sudah 750 tapi belum 850. Itu Siaga 3.\" Ia memanjat lagi ke atap, dan Si Colok, dengan dengung motornya yang seperti nyamuk besar, menancapkan dua modul baru ke rangka bambu. Lampu-lampu itu tidak lebih pintar daripada Lampu Nol. Mereka hanya dirangkai. Dan setiap rangkaian, kata Nadia, tetap bisa dihitung, karena setiap sambungannya hanya kurang, kali, dan ambil yang terbesar atau terkecil.",
+      "Hujan turun sejak magrib, dan menjelang tengah malam kabar buruk datang dari selatan. Radio HT berderak: air kiriman dari hulu sedang dalam perjalanan, dan gelombang keduanya menyusul. Pak Sanusi keluar ke tepi kanal setiap jam dengan jas hujan oranye dan senter, membaca papan duga yang garis-garisnya kadang tertutup sampah. Pukul dua pagi, telepon dari kantor BPBD berdering. \"Pak Sanusi, dalam enam jam terakhir, pernah sampai 850?\" Pak Sanusi tidak membuka seluruh sejarah Ciliwung. Ia membuka buku laporan dan menelusuri enam baris terakhir dengan jari: 700, 760, 820, 870, 840, 790. \"Pernah, Pak. Jam sebelas, 870.\" Di atap, Nadia sudah memasang modul yang menjawab pertanyaan yang sama. Lampu Pernah Siaga 2 padam pada awal giliran jaga, lalu setiap jam dibandingkan dengan lampu jam itu, dan yang lebih besar dipertahankan. Begitu satu jam mencapai 850, lampu itu menyala, dan tetap menyala sampai giliran berikutnya. Kembarannya, Lampu Semua Aman, bekerja terbalik: ia menyala di awal, lalu yang lebih kecil dipertahankan, dan begitu satu jam tidak aman, ia padam selamanya.",
+      "Bang Jaka belum pulang. Ia berteduh di bawah terpal, menunggu hujan reda, dan menonton lampu-lampu itu seperti menonton pertandingan bola. \"Pak Sanusi,\" serunya iseng, \"Ciliwung ini pernah nggak, kapan pun, sampai seribu sentimeter?\" Pak Sanusi tertawa dari pintu pos. \"Kalau 'kapan pun' cuma sampai hari ini, Bapak bisa buka buku dari zaman Belanda satu per satu. Lama, tapi selesai. Kalau 'kapan pun' termasuk besok, lusa, seribu tahun lagi, Bapak nggak bisa jawab 'tidak' dengan membuka buku. Halaman terakhirnya belum ditulis.\" Nadia, yang mendengar dari atap, berseru ke bawah: \"Itu dia, Bang! Makanya lampu 'pernah' harus dikasih batas. Enam jam. Delapan gerbong. Sampai bilangan sekian. Kalau batasnya jelas, lampunya pasti selesai menghitung. Kalau nggak ada batas, bisa nunggu selamanya.\"",
+      "Lewat pukul dua, Nadia memasang modul yang paling ia banggakan. Modul itu tidak punya lampu. Ia punya tiga kabel masuk dan satu kabel keluar. \"Saklar pemilih,\" katanya kepada ayahnya yang naik membawa termos kopi. \"Kabel pertama penentu. Kalau penentunya nol, yang diteruskan kabel kedua. Kalau bukan nol, kabel ketiga.\" Dengan beberapa saklar pemilih yang disusun bertingkat, Menara Saklar kini bisa menjawab pertanyaan yang bukan ya atau tidak: status Siaga, satu angka dari empat. Tingkat paling atas bertanya, sudah 950? Kalau ya, keluarkan satu. Kalau tidak, serahkan ke tingkat di bawahnya: sudah 850? Kalau ya, dua. Kalau tidak, turun lagi: sudah 750? Kalau ya, tiga. Kalau tidak, empat. \"Urutannya penting, Pak. Air 980 juga sudah lewat 850, tapi statusnya satu, karena yang di atas ditanya duluan.\" Pak Sanusi mengangguk. Begitulah memang ia membaca papan duga selama tiga puluh tahun: dari garis teratas ke bawah.",
+      "Dari bawah, Bang Jaka berteriak, \"Nad! Tarif gua bisa dibikin lampu juga nggak?\" Tarifnya sederhana, atau begitulah menurutnya: sampai dua kilometer, sepuluh ribu; lebih dari itu, empat ribu per kilometer. Nadia turun membawa buku catatan dan menuliskannya di meja warung yang basah. \"Ini dua cabang, Bang. Cabang pertama: sepuluh. Cabang kedua: empat kali jarak. Syaratnya satu lampu: jaraknya paling banyak dua. Saklar pemilih yang memutuskan cabang mana yang lewat.\" Ia menghitung untuk satu kilometer: lampu menyala, kebalikannya nol, saklar memilih cabang pertama, sepuluh ribu. Untuk lima kilometer: lampu padam, kebalikannya satu, saklar memilih cabang kedua, dua puluh ribu. Bang Jaka memandangi catatan itu lama sekali. \"Jadi tarif gua sama kayak status banjir?\" \"Sama-sama fungsi bercabang, Bang. Selama syaratnya lampu dan cabangnya fungsi yang bisa dihitung, hasilnya bisa dihitung.\"",
+      "Pukul setengah tiga, gelombang kedua air kiriman tiba. Pak Sanusi keluar lagi ke tepi kanal, dan air menelan garis 880 di papan duga. Ia kembali ke pos, menulis 880 di buku laporan, dan sebelum menulis statusnya, ia menengadah ke atap. Lampu Siaga 1 di puncak menara padam. Lampu Siaga 2 di bawahnya menyala, terang dan tenang, dan tingkat-tingkat di bawahnya tidak lagi ditanya. Pak Sanusi menulis \"Siaga 2\" dengan tangannya sendiri, lalu mengangkat radio HT dan membacakannya. Di hilir, orang-orang di bantaran mulai mengangkat barang ke lantai atas. Pintu-pintu baja diangkat sedikit lagi oleh roda gigi tua yang berderit, dan ekskavator mengangkat sampah yang menyumbat celahnya.",
+      "Menjelang subuh, ketika hujan tinggal gerimis, Pak Sanusi duduk di samping putrinya di atap. \"Lampumu nggak memutuskan apa-apa, ya,\" katanya. \"Yang buka pintu tetap orang. Yang bacain radio tetap orang.\" \"Memang nggak, Pak. Lampunya cuma menjawab pertanyaan yang jawabannya pasti. Ya atau tidak, satu atau nol, nggak ada setengah-setengah. Yang memutuskan apa yang dilakukan dengan jawaban itu tetap Bapak.\" Pak Sanusi memandangi lampu-lampu yang memantul di air kanal. Selama tiga puluh tahun, pikirnya, dialah lampu itu. Dialah yang dikurangi, dibandingkan, dibalik, dan dipilih, setiap jam, sambil mengantuk. Malam ini, untuk pertama kalinya, ada yang ikut menghitung bersamanya.",
+      "Pagi harinya air surut ke 690, dan semua lampu Siaga padam kecuali yang paling bawah. Nadia naik kereta pertama ke kampus. Dari peron atas Stasiun Manggarai ia bisa melihat pintu air dan menara kecilnya, dan sejenak, dalam silau matahari pagi di permukaan kanal, pantulan lampu-lampu itu tampak seperti deretan gerbang cahaya yang mengapung di atas sungai, menyala dan padam menurut benar dan salah, memanjang jauh sampai ke laut yang tidak kelihatan. Ia mengeluarkan buku catatan dan menulis: sifat bilangan disebut rekursif primitif kalau lampunya bisa dirakit. Lampu bisa dibalik, dikalikan, diambil yang terbesar. Lampu bisa memeriksa semua dan ada, asal ada batasnya. Saklar pemilih bisa membuat fungsi bercabang. Di bawahnya, setelah ragu sebentar, ia menambahkan satu baris: Bapak tanya, jam berapa pertama kali air sampai 850. Itu modul berikutnya.",
+      "Siang itu, Pak Sanusi menempelkan selembar kertas di kaca pos pantau, di bawah jadwal piket. Tulisannya besar-besar, dengan spidol hitam: Lampu menyala = ya. Lampu padam = tidak. Kalau ragu, baca papan duga. Bang Jaka, yang lewat membawa penumpang, membunyikan klakson dua kali. Kalau dua-duanya nyala, pikir Pak Sanusi sambil melambai, jawabannya tetap satu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/relasi-rekursif-primitif/cerpen-intermezzo-1.webp",
+        "caption": "Warung kopi Mpok Imah di bawah terpal biru dekat pintu air: Nadia menunjukkan modul lampu bambu kepada Bang Jaka dan ayahnya, di antara gelas kopi, bakwan, dan tutup-tutup botol di meja kayu yang basah.",
+        "quote": "Ya kita jadikan satu, tidak kita jadikan nol."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/relasi-rekursif-primitif/cerpen-intermezzo-2.webp",
+        "caption": "Pukul dua pagi di tepi kanal: Pak Sanusi berjas hujan oranye membaca papan duga dengan senter, sementara di atap pos pantau lampu tingkat kedua Menara Saklar menyala emas di tengah hujan.",
+        "quote": "Air 980 juga sudah lewat 850, tapi yang di atas ditanya duluan."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Pertanyaan Pak Sanusi setiap jam: sudah Siaga 3 atau belum?",
+        "texConcept": "Relasi: sifat bilangan yang berlaku atau tidak berlaku",
+        "formula": "R(t) \\iff 750 \\le t",
+        "explanation": "Jawabannya bukan bilangan, melainkan ya atau tidak; dalam matematika ini sebuah relasi."
+      },
+      {
+        "storyElement": "Satu pertanyaan, satu lampu: menyala satu, padam nol",
+        "texConcept": "Fungsi karakteristik $\\chi_R$",
+        "formula": "\\chi_R(\\vec x) \\in \\{0, 1\\}",
+        "explanation": "$\\chi_R(\\vec x) = 1$ bila $R(\\vec x)$ berlaku dan $0$ bila tidak."
+      },
+      {
+        "storyElement": "Lampu bisa dirakit dari bahan paling dasar, jadi pertanyaannya rekursif primitif",
+        "texConcept": "Definisi relasi rekursif primitif",
+        "formula": "R \\text{ r.p.} \\iff \\chi_R \\text{ r.p.}",
+        "explanation": "Relasi rekursif primitif bila fungsi karakteristiknya rekursif primitif."
+      },
+      {
+        "storyElement": "Lampu Nol dengan roda angka meteran air",
+        "texConcept": "Relasi $\\mathrm{IsZero}$",
+        "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\; \\chi_{\\mathrm{IsZero}}(x + 1) = 0",
+        "explanation": "Didefinisikan dengan rekursi primitif: menyala di nol, padam di setiap penerus."
+      },
+      {
+        "storyElement": "Lampu Sama: selisih dua angka diumpankan ke Lampu Nol",
+        "texConcept": "Kesamaan sebagai $\\mathrm{IsZero}(|x - y|)$",
+        "formula": "\\chi_{=}(x, y) = \\chi_{\\mathrm{IsZero}}(|x - y|)",
+        "explanation": "Dua bilangan sama tepat bila jaraknya nol."
+      },
+      {
+        "storyElement": "Lampu Siaga 3: 750 dikurangi tinggi air, mentok di nol",
+        "texConcept": "$x \\le y$ sebagai $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$",
+        "formula": "\\chi_{\\le}(750, t) = \\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t)",
+        "explanation": "Pengurangan terpotong bernilai nol tepat bila yang dikurangi tidak lebih besar."
+      },
+      {
+        "storyElement": "Lampu 'tidak diblokir' di gerbang tap: satu dikurangi lampu diblokir",
+        "texConcept": "Ingkaran",
+        "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P",
+        "explanation": "Membalik 1 menjadi 0 dan 0 menjadi 1."
+      },
+      {
+        "storyElement": "Palang gerbang terbuka bila dua lampu menyala: dikalikan",
+        "texConcept": "Konjungsi",
+        "formula": "\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q",
+        "explanation": "Hasil kali 1 tepat bila kedua faktor 1; $\\min$ memberi hasil yang sama."
+      },
+      {
+        "storyElement": "'Atau' tidak ditambah, karena lampu tak punya nyala dua",
+        "texConcept": "Disjungsi dengan $\\max$",
+        "formula": "\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)",
+        "explanation": "Penjumlahan bisa bernilai 2; $\\max$ tetap 0 atau 1."
+      },
+      {
+        "storyElement": "Empat susunan tutup botol Bang Jaka untuk 'jika-maka'",
+        "texConcept": "Implikasi",
+        "formula": "\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)",
+        "explanation": "Bernilai 0 hanya bila $\\chi_P = 1$ dan $\\chi_Q = 0$."
+      },
+      {
+        "storyElement": "Lampu Tepat Siaga 3: sudah 750 tetapi belum 850",
+        "texConcept": "Ketertutupan terhadap operasi Boolean",
+        "formula": "\\chi_{\\le}(750, t) \\cdot (1 \\mathbin{\\dot{-}} \\chi_{\\le}(850, t))",
+        "explanation": "Rangkaian relasi rekursif primitif dengan $\\lnot$ dan $\\land$ tetap rekursif primitif."
+      },
+      {
+        "storyElement": "Lampu Semua Aman: menyala di awal, padam selamanya begitu satu jam tak aman",
+        "texConcept": "Kuantor semua terbatas lewat $\\min$",
+        "formula": "\\chi_P(\\vec x, 0) = 1, \\; \\chi_P(\\vec x, y+1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))",
+        "explanation": "$(\\forall z < 0)$ benar menurut kesepakatan; tiap langkah mengambil minimum."
+      },
+      {
+        "storyElement": "Lampu Pernah Siaga 2: padam di awal, menyala selamanya begitu satu jam mencapai 850",
+        "texConcept": "Kuantor ada terbatas lewat $\\max$",
+        "formula": "(\\exists z < y)\\,R \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R",
+        "explanation": "$(\\exists z < 0)$ salah menurut kesepakatan; tiap langkah mengambil maksimum."
+      },
+      {
+        "storyElement": "Enam baris terakhir buku laporan, bukan seluruh sejarah Ciliwung",
+        "texConcept": "Batas $y$ pada kuantor",
+        "formula": "(\\exists z < 6)\\,(850 \\le t_z)",
+        "explanation": "Batas yang diketahui lebih dulu menjamin pemeriksaan selesai."
+      },
+      {
+        "storyElement": "\"Pernahkah, kapan pun, sampai seribu?\" Halaman terakhirnya belum ditulis",
+        "texConcept": "Kuantor tanpa batas: di luar jaminan proposisi",
+        "formula": "(\\exists z)\\,R(\\vec x, z)",
+        "explanation": "Pencarian tanpa batas bisa tak pernah selesai bila jawabannya tidak; dibahas di bagian sesudahnya."
+      },
+      {
+        "storyElement": "Saklar pemilih dengan tiga kabel masuk dan satu kabel keluar",
+        "texConcept": "Fungsi kondisional $\\mathrm{cond}$",
+        "formula": "\\mathrm{cond}(0, y, z) = y, \\; \\mathrm{cond}(x + 1, y, z) = z",
+        "explanation": "Argumen pertama nol: teruskan argumen kedua; bukan nol: teruskan argumen ketiga."
+      },
+      {
+        "storyElement": "Status Siaga 1 sampai 4, dibaca dari tingkat teratas",
+        "texConcept": "Definisi per kasus dengan $m = 3$",
+        "formula": "\\mathrm{cond}(\\chi_{\\lnot R_0}, 1, \\mathrm{cond}(\\chi_{\\lnot R_1}, 2, \\mathrm{cond}(\\chi_{\\lnot R_2}, 3, 4)))",
+        "explanation": "Syarat yang lebih awal didahulukan; sisanya dirakit bertingkat."
+      },
+      {
+        "storyElement": "Tarif ojek Bang Jaka: sepuluh ribu sampai dua kilometer, selebihnya empat ribu per kilometer",
+        "texConcept": "Definisi per kasus dengan $m = 1$",
+        "formula": "f(x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(x), 10, 4 \\cdot x)",
+        "explanation": "Satu syarat $R_0(x) \\iff x \\le 2$, dua cabang rekursif primitif."
+      },
+      {
+        "storyElement": "Pertanyaan pagi: jam berapa air pertama kali sampai 850?",
+        "texConcept": "Minimisasi terbatas, bagian berikutnya",
+        "formula": "(\\min z < y)\\,R(\\vec x, z)",
+        "explanation": "Bukan hanya apakah ada, tetapi yang terkecil; juga rekursif primitif."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kiki Kuntul dan Lentera Kunang-Kunang",
+    "subtitle": "Dongeng ceria tentang seekor kuntul kecil yang suka bertanya, kakek biawak penjaga pintu air di tepi sungai, dan lentera-lentera kunang-kunang yang hanya menyala bila jawabannya ya",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Pertanyaan yang jawabannya ya atau tidak bisa dijawab dengan lentera: menyala untuk ya, padam untuk tidak. Lentera-lentera itu bisa dirangkai, bisa dibalik, bisa memeriksa batu demi batu, asal batunya ada ujungnya, dan bisa membantu memilih jalan yang aman. Tetapi yang memutuskan tetap kita sendiri.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pintu Air Kakek Biawak",
+        "text": "Di tepi sungai yang besar ada pintu air kayu kecil. Penjaganya Kakek Biawak, yang suka berjemur di atas batu. Di samping pintu itu tergantung lentera-lentera bambu, dan di dalam setiap lentera tinggal seekor kunang-kunang. Suatu pagi, Kiki Kuntul yang putih dan kurus mendarat di dekatnya. \"Kek, kenapa kunang-kunangnya ada yang menyala, ada yang tidak?\" Kakek Biawak membuka sebelah matanya. \"Mereka menjawab pertanyaan, Kiki. Menyala artinya ya. Padam artinya tidak.\"",
+        "image": "/images/relasi-rekursif-primitif/fabel-1.webp",
+        "parentTip": "Lentera kunang-kunang adalah lampu yang hanya punya dua keadaan. Dalam matematika, jawaban ya dicatat dengan angka 1 dan jawaban tidak dengan angka 0. Tanyakan kepada anak: apa saja di rumah yang hanya bisa menyala atau padam?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lentera Keranjang Kosong",
+        "text": "\"Coba tanya sesuatu,\" kata Kakek Biawak. Kiki menunjuk keranjang ikannya. \"Apakah keranjangku kosong?\" Kunang-kunang di lentera pertama melongok ke dalam keranjang. Tak ada ikan. Ia menyala terang! Kiki menangkap seekor ikan kecil dan memasukkannya. Lentera itu padam. Kiki menambah ikan kedua, ketiga. Lentera tetap padam. \"Lentera ini hanya menyala kalau isinya nol,\" kata Kakek. \"Satu ikan pun sudah cukup untuk membuatnya padam.\"",
+        "image": "/images/relasi-rekursif-primitif/fabel-2.webp",
+        "parentTip": "Lentera ini menjawab satu pertanyaan saja: apakah jumlahnya nol? Inilah lampu paling dasar dalam topik ini. Ajak anak menghitung ikan di keranjang, lalu tanyakan apakah lentera akan menyala."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dua Lentera untuk Perahu",
+        "text": "Seekor bebek datang mendayung perahu daun. \"Kakek, boleh aku lewat pintu air?\" Kakek Biawak menunjuk dua lentera. \"Lentera kiri menjawab: apakah airnya tenang? Lentera kanan menjawab: apakah perahumu kecil? Pintu dibuka hanya kalau keduanya menyala.\" Lentera kiri menyala. Lentera kanan menyala. Kreeek! Pintu air terbuka. Lalu datang seekor kerbau di atas rakit besar. Lentera kiri menyala, tetapi lentera kanan padam. \"Maaf, Pak Kerbau. Rakitmu terlalu besar.\"",
+        "image": "/images/relasi-rekursif-primitif/fabel-3.webp",
+        "parentTip": "Dua syarat yang harus terpenuhi bersama disebut \"dan\". Dalam matematika, dua lampu 1 dan 0 bisa dikalikan: hasilnya 1 hanya bila keduanya 1. Coba buat permainan dengan dua syarat sederhana bersama anak."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lima Batu Loncatan",
+        "text": "Kiki ingin tahu: apakah ada batu loncatan yang tenggelam? Di depannya ada lima batu, berderet sampai ke seberang. Ia meloncat ke batu pertama: kering. Kedua: kering. Ketiga: basah dan licin! Lentera Ada Batu Tenggelam menyala, dan tetap menyala walaupun batu keempat dan kelima kering. \"Kek, bagaimana kalau batunya tidak ada ujungnya?\" Kakek Biawak tersenyum. \"Kalau tak ada batu yang tenggelam, kau akan meloncat selamanya dan tak pernah bisa bilang tidak. Karena itu kita selalu menghitung batu yang ada ujungnya.\"",
+        "image": "/images/relasi-rekursif-primitif/fabel-4.webp",
+        "parentTip": "Memeriksa apakah ada sesuatu di antara lima benda pasti selesai, karena bendanya ada batasnya. Inilah gagasan kuantor terbatas. Tanyakan kepada anak: bagaimana kalau batunya tidak pernah habis?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tiga Tingkat Lentera",
+        "text": "Malam itu hujan turun deras dan air sungai naik. Kakek Biawak menyalakan aturannya: \"Kalau air sampai batu teratas, semua naik ke pohon. Kalau tidak, tapi sampai batu tengah, semua menunggu di tepi. Kalau tidak juga, boleh bermain.\" Lentera teratas padam. Lentera tengah menyala! \"Tunggu di tepi!\" seru Kiki kepada teman-temannya. Para bebek, katak, dan ikan kecil menunggu dengan sabar. Pagi harinya air surut, semua selamat, dan kunang-kunang tidur di lenteranya.",
+        "image": "/images/relasi-rekursif-primitif/fabel-5.webp",
+        "parentTip": "Aturan Kakek Biawak dibaca dari atas: syarat pertama dulu, lalu yang berikutnya bila yang pertama tidak berlaku. Dalam matematika ini disebut definisi per kasus. Bersama anak, buat aturan bertingkat untuk hari hujan, cerah, dan berangin."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Sajak Lampu di Pintu Air",
+    "subtitle": "Sepuluh bait sajak kota tentang sungai yang naik setiap jam, lampu yang hanya tahu satu dan nol, syarat yang dirangkai, pemeriksaan yang tahu kapan berhenti, dan saklar yang memilih jalan, dari Manggarai",
+    "image": "/images/relasi-rekursif-primitif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Setiap jam sungai bertanya kepada tiang bergaris,",
+          "dan seorang lelaki menjawab dengan pena yang menipis:",
+          "sudah atau belum, sudah atau belum,",
+          "tiga puluh tahun, satu kata, sebelum subuh berembun."
+        ]
+      },
+      {
+        "lines": [
+          "Anaknya datang membawa bambu dan kuningan,",
+          "menggantung lampu-lampu seperti buah di dahan:",
+          "ya adalah satu, tidak adalah nol,",
+          "tak ada setengah nyala di antara keduanya yang terpasang."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu pertama hanya tahu satu hal:",
+          "apakah yang datang kepadanya adalah nol.",
+          "Ia menyala bagi kekosongan,",
+          "dan padam bagi segala yang sudah bertambah."
+        ]
+      },
+      {
+        "lines": [
+          "Kurangkan, biar mentok di tanah,",
+          "lalu tanyakan kepada lampu pertama:",
+          "begitulah sama dan paling banyak dirakit,",
+          "dari selisih yang tak boleh turun di bawah nol."
+        ]
+      },
+      {
+        "lines": [
+          "Di gerbang stasiun, palang menunggu dua jawaban.",
+          "Kalikan, maka satu nol saja menutup jalan.",
+          "Balikkan, maka yang padam menjadi terang.",
+          "Ambil yang terbesar, maka satu cahaya sudah cukup."
+        ]
+      },
+      {
+        "lines": [
+          "Jangan jumlahkan dua cahaya, kata si tukang ojek,",
+          "lampu tak punya nyala dua, ia tak bisa berdusta.",
+          "Jika-maka hanya ingkar pada satu keadaan:",
+          "ketika yang dijanjikan menyala dan yang ditepati padam."
+        ]
+      },
+      {
+        "lines": [
+          "Enam baris dibuka, enam jam ditengok,",
+          "lampu semua padam selamanya pada satu yang retak,",
+          "lampu pernah menyala selamanya pada satu yang tinggi,",
+          "dan di ujung baris keenam, pertanyaan selesai."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi jangan tanya kapan pun tanpa tepi,",
+          "sebab halaman terakhir belum ditulis siapa-siapa.",
+          "Pertanyaan tanpa batas bisa menunggu selamanya",
+          "untuk sebuah tidak yang tak pernah tiba."
+        ]
+      },
+      {
+        "lines": [
+          "Saklar pemilih tak punya cahaya sendiri:",
+          "bila penentunya nol, ia lewatkan jalan kiri;",
+          "bila bukan, jalan kanan. Bertingkat-tingkat,",
+          "satu, dua, tiga, empat, dibaca dari yang teratas."
+        ]
+      },
+      {
+        "lines": [
+          "Pagi datang, air surut, lampu memucat,",
+          "lelaki itu menulis siaga dengan tangannya sendiri.",
+          "Lampu tak memutuskan apa pun,",
+          "ia hanya menjawab dengan jujur, satu atau nol."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis dalam bentuk sajak kota yang bebas, bukan pantun, supaya dekat dengan suara Jakarta: kalimat panjang yang tergesa seperti pengumuman stasiun, lalu tiba-tiba berhenti pendek seperti palang gerbang tap. Ada rima yang longgar di beberapa bait, tetapi yang menjaga bentuknya adalah ulangan pasangan satu dan nol. Berturut-turut, sepuluh baitnya membawa gagasan topik ini: relasi sebagai pertanyaan ya-tidak; fungsi karakteristik yang hanya bernilai 1 atau 0; relasi $\\mathrm{IsZero}$; kesamaan dan $\\le$ lewat $|x - y|$ dan pengurangan terpotong; ketertutupan terhadap $\\land$, $\\lnot$, dan $\\lor$ lewat perkalian, $1 \\mathbin{\\dot{-}} \\chi$, dan $\\max$; jebakan penjumlahan dan tabel kebenaran implikasi; kuantor terbatas dengan $\\min$ dan $\\max$; mengapa kuantor tanpa batas berada di luar jaminan; fungsi $\\mathrm{cond}$ dan definisi per kasus bertingkat; dan penutup bahwa fungsi karakteristik hanya memberi jawaban, sedangkan keputusan tetap di tangan manusia."
+  },
+  "verse": {
+    "surahTitle": "Lampu yang Menjawab",
+    "subtitle": "Sembilan ayat alegoris tentang pertanyaan yang hanya berjawab ya atau tidak, lampu-lampu yang dirangkai, pemeriksaan yang mengenal batasnya, dan saklar yang memilih jalan",
+    "invocation": "Dengan kesetiaan seorang penjaga yang membaca air setiap jam, dan kejujuran sebuah lampu yang tak mengenal setengah nyala.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pertanyaan yang jawabannya bukan bilangan, melainkan ya atau tidak. Ia pun dapat dihitung, bila kau beri ia dua bilangan saja.",
+        "gloss": "Relasi $R(\\vec x)$ diwakili fungsi karakteristik $\\chi_R$ yang bernilai 1 atau 0."
+      },
+      {
+        "number": 2,
+        "text": "Bila lampu itu dapat dirakit dari bahan yang paling sederhana, maka pertanyaannya termasuk golongan yang dapat dirakit.",
+        "gloss": "Definisi: $R$ rekursif primitif bila $\\chi_R$ rekursif primitif."
+      },
+      {
+        "number": 3,
+        "text": "Lampu yang pertama menyala bagi kekosongan saja. Darinya lahir lampu kesamaan dan lampu yang tak melampaui.",
+        "gloss": "$\\chi_{\\mathrm{IsZero}}$; lalu $x = y$ lewat $\\mathrm{IsZero}(|x - y|)$ dan $x \\le y$ lewat $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$."
+      },
+      {
+        "number": 4,
+        "text": "Balikkanlah sebuah lampu, maka yang gelap menjadi terang. Kalikanlah dua lampu, maka satu kegelapan cukup untuk menutup.",
+        "gloss": "$\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P$ dan $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$."
+      },
+      {
+        "number": 5,
+        "text": "Ambillah yang terbesar di antara dua lampu, maka satu cahaya cukup untuk membuka. Janganlah kau jumlahkan, sebab lampu tak mengenal cahaya yang berganda.",
+        "gloss": "$\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)$; jumlah $\\chi_P + \\chi_Q$ bisa bernilai 2."
+      },
+      {
+        "number": 6,
+        "text": "Janji hanya ingkar pada satu keadaan: ketika syaratnya terang dan akibatnya gelap.",
+        "gloss": "$\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$ bernilai 0 hanya bila $\\chi_P = 1$ dan $\\chi_Q = 0$."
+      },
+      {
+        "number": 7,
+        "text": "Tengoklah baris demi baris sampai batas yang telah ditentukan. Lampu semua padam pada satu yang gagal, lampu ada menyala pada satu yang berhasil, dan pemeriksaan itu sampai pada ujungnya.",
+        "gloss": "Kuantor terbatas $(\\forall z < y)$ lewat $\\min$ dan $(\\exists z < y)$ lewat $\\max$; keduanya rekursif primitif."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi barang siapa bertanya tanpa batas, ia mungkin menunggu sebuah tidak yang tak pernah datang.",
+        "gloss": "Kuantor tanpa batas tidak dijamin rekursif primitif; pencarian tanpa batas dibahas di bagian sesudahnya."
+      },
+      {
+        "number": 9,
+        "text": "Dan saklar pemilih, yang tak bercahaya sendiri, meneruskan jalan kiri bagi nol dan jalan kanan bagi selainnya. Bertingkat-tingkat ia menyusun cabang, dan setiap cabang tetap dapat dihitung.",
+        "gloss": "$\\mathrm{cond}(0, y, z) = y$, $\\mathrm{cond}(x + 1, y, z) = z$; definisi per kasus tetap rekursif primitif."
+      }
+    ],
+    "closingReflection": "Ada pertanyaan yang jawabannya tak perlu ditimbang-timbang: ya atau tidak, menyala atau padam. Kejujuran pertanyaan seperti itu justru memberinya kekuatan: ia bisa dirangkai dengan yang lain, dibalik, diulang sampai batasnya, dan dipakai untuk memilih jalan. Tetapi lampu hanya menjawab. Yang membaca jawabannya, dan yang bertanggung jawab atas apa yang dilakukan sesudahnya, tetaplah penjaga yang terjaga."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Pertanyaan Ya-Tidak Dihitung?",
+    "setting": "Di atap pos pantau Pintu Air Manggarai pada malam hujan bulan Januari, di bawah Menara Saklar yang lampu-lampunya menyala dan padam, dengan bunyi kincir air kecil di tepi kanal, derak radio HT dari dalam pos, dan kereta terakhir yang melintas di jalur layang stasiun",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sejauh ini kita merakit fungsi: perkalian, pangkat, pengurangan terpotong, jarak, maksimum. Semuanya menerima bilangan dan mengeluarkan bilangan. Tetapi pertanyaan \"apakah $x \\le y$?\" tidak menjawab dengan bilangan. Apakah ia termasuk fungsi rekursif primitif?",
+        "choices": [
+          {
+            "label": "Tidak secara langsung. Ia relasi, jawabannya ya atau tidak, bukan fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$.",
+            "nextId": "t2",
+            "insight": "Tepat. Kelas fungsi rekursif primitif berisi fungsi bilangan. Untuk membicarakan relasi, kita butuh jembatan dari ya-tidak ke bilangan."
+          },
+          {
+            "label": "Ya, karena semua yang ada hubungannya dengan bilangan pasti fungsi.",
+            "nextId": "t2",
+            "insight": "Relasi berhubungan dengan bilangan, tetapi ia tidak mengeluarkan bilangan; ia hanya berlaku atau tidak berlaku. Kita perlu cara untuk mengubahnya menjadi fungsi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lihatlah lampu-lampu di menara ini. Setiap lampu menyala atau padam. Bila kita mencatat menyala sebagai 1 dan padam sebagai 0, fungsi apa yang kita dapat dari relasi $R(\\vec x)$?",
+        "choices": [
+          {
+            "label": "Fungsi karakteristik $\\chi_R$: bernilai 1 bila $R(\\vec x)$ berlaku, dan 0 bila tidak.",
+            "nextId": "t3",
+            "insight": "Benar. Dan definisinya sederhana: $R$ disebut rekursif primitif bila $\\chi_R$ rekursif primitif. Tak ada perkakas baru; relasi menumpang pada fungsi."
+          },
+          {
+            "label": "Fungsi yang menghitung berapa banyak $\\vec x$ yang memenuhi $R$.",
+            "nextId": "t3",
+            "insight": "Itu pertanyaan lain, dan untuk banyak relasi jawabannya tak hingga. Yang kita butuhkan hanyalah satu lampu untuk setiap masukan: $\\chi_R(\\vec x) = 1$ bila $R(\\vec x)$ berlaku, 0 bila tidak."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mari mulai dari lampu paling sederhana, $\\mathrm{IsZero}(x)$, yang berlaku bila $x = 0$. Bagaimana kita mendefinisikan $\\chi_{\\mathrm{IsZero}}$ dengan rekursi primitif?",
+        "choices": [
+          {
+            "label": "$\\chi_{\\mathrm{IsZero}}(0) = 1$ dan $\\chi_{\\mathrm{IsZero}}(x + 1) = 0$.",
+            "nextId": "t4",
+            "insight": "Tepat, persis seperti naskah. Penerus sebuah bilangan tak pernah nol, jadi persamaan kedua langsung memberi 0. Secara resmi kita perlu trik seperti pada $\\mathrm{pred}$, atau cukup menulis $1 \\mathbin{\\dot{-}} x$."
+          },
+          {
+            "label": "$\\chi_{\\mathrm{IsZero}}(0) = 0$ dan $\\chi_{\\mathrm{IsZero}}(x + 1) = 1$.",
+            "nextId": "t4",
+            "insight": "Itu kebalikannya: lampu yang menyala bila $x$ bukan nol. Lampu $\\mathrm{IsZero}$ harus menyala di 0, jadi $\\chi_{\\mathrm{IsZero}}(0) = 1$ dan $\\chi_{\\mathrm{IsZero}}(x + 1) = 0$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang, dengan Lampu Nol dan fungsi-fungsi yang sudah kita rakit, bagaimana kita memeriksa apakah tinggi air $t$ sudah mencapai 750, yaitu $750 \\le t$?",
+        "choices": [
+          {
+            "label": "Hitung $750 \\mathbin{\\dot{-}} t$, lalu masukkan ke Lampu Nol: $\\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t)$.",
+            "nextId": "t5",
+            "insight": "Benar. Naskah mendefinisikan $x \\le y$ sebagai $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$, dan kesamaan $x = y$ sebagai $\\mathrm{IsZero}(|x - y|)$. Komposisi fungsi rekursif primitif tetap rekursif primitif."
+          },
+          {
+            "label": "Hitung $t \\mathbin{\\dot{-}} 750$, lalu masukkan ke Lampu Nol.",
+            "nextId": "t5",
+            "insight": "Coba $t = 800$: $800 \\mathbin{\\dot{-}} 750 = 50$, dan Lampu Nol padam, padahal air sudah lewat 750. Urutannya terbalik. Yang benar $\\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t)$, yang menyala tepat bila $750 \\le t$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Gerbang tap di stasiun membuka palang bila kartu sah dan tidak diblokir. Bila $\\chi_P$ dan $\\chi_Q$ rekursif primitif, bagaimana kita merakit $\\chi_{\\lnot P}$ dan $\\chi_{P \\land Q}$?",
+        "choices": [
+          {
+            "label": "$\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P$ dan $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$.",
+            "nextId": "t6",
+            "insight": "Tepat. Ingkaran membalik 1 dan 0, konjungsi bernilai 1 hanya bila kedua faktor 1. Naskah juga menyebut $\\min(\\chi_P, \\chi_Q)$ sebagai pilihan lain untuk konjungsi."
+          },
+          {
+            "label": "$\\chi_{\\lnot P} = 0$ dan $\\chi_{P \\land Q} = \\chi_P + \\chi_Q$.",
+            "nextId": "t6",
+            "insight": "Ingkaran tidak selalu 0; ia bergantung pada $\\chi_P$. Dan jumlah bisa bernilai 1 walau hanya satu syarat terpenuhi. Yang benar $1 \\mathbin{\\dot{-}} \\chi_P$ dan $\\chi_P \\cdot \\chi_Q$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Seorang tukang ojek mengusulkan $\\chi_{P \\lor Q} = \\chi_P + \\chi_Q$. Apa yang salah dengan usulnya?",
+        "choices": [
+          {
+            "label": "Bila keduanya berlaku, hasilnya 2, padahal fungsi karakteristik hanya boleh 0 atau 1. Naskah memakai $\\max(\\chi_P, \\chi_Q)$.",
+            "nextId": "t7",
+            "insight": "Benar. Dan implikasi pun mengikuti: $\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$, yang bernilai 0 hanya bila $P$ berlaku dan $Q$ tidak."
+          },
+          {
+            "label": "Tidak ada yang salah; 2 juga berarti ya.",
+            "nextId": "t7",
+            "insight": "Kalau 2 boleh, fungsinya bukan fungsi karakteristik lagi, dan rumus-rumus lain, seperti $1 \\mathbin{\\dot{-}} \\chi$ untuk ingkaran, akan rusak. Karena itu naskah memakai $\\max$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kepala BPBD bertanya: dalam $y$ jam terakhir, apakah setiap jam aman? Bila $R(\\vec x, z)$ rekursif primitif, bagaimana kita merakit lampu untuk $(\\forall z < y)\\,R(\\vec x, z)$?",
+        "choices": [
+          {
+            "label": "Dengan rekursi primitif pada $y$: $\\chi_P(\\vec x, 0) = 1$ dan $\\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))$.",
+            "nextId": "t8",
+            "insight": "Tepat. Menurut kesepakatan, $(\\forall z < 0)$ benar karena tak ada $z < 0$. Lalu setiap langkah menambah satu $z$ dan mengambil minimum, seperti hasil kali berhingga."
+          },
+          {
+            "label": "Kita mulai dari 0, lalu setiap langkah mengambil maksimum.",
+            "nextId": "t8",
+            "insight": "Itu resep untuk kuantor ada, bukan semua. Untuk semua, kita mulai dari 1 dan mengambil minimum: satu jam yang tidak aman cukup untuk memadamkan lampu selamanya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dan bagaimana dengan $(\\exists z < y)\\,R(\\vec x, z)$?",
+        "choices": [
+          {
+            "label": "Mulai dari 0 dan ambil $\\max$ setiap langkah, atau pakai $(\\exists z < y)\\,R \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R$.",
+            "nextId": "t9",
+            "insight": "Benar, keduanya disebut naskah. Dan kuantor berbatas $\\le$ juga tercakup, karena $(\\exists x \\le y)$ setara dengan $(\\exists x < y + 1)$."
+          },
+          {
+            "label": "Itu tidak bisa dirakit; kuantor ada selalu membutuhkan pencarian tanpa akhir.",
+            "nextId": "t9",
+            "insight": "Bila dibatasi oleh $y$, pencariannya hanya $y$ langkah. Mulai dari 0 dan ambil $\\max$, atau pakai $\\lnot (\\forall z < y)\\,\\lnot R$. Yang bermasalah adalah kuantor ada tanpa batas."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila seseorang bertanya, \"apakah ada $z$, berapa pun besarnya, dengan $R(\\vec x, z)$?\", apakah proposisi tadi menjamin relasi itu rekursif primitif?",
+        "choices": [
+          {
+            "label": "Tidak. Proposisi hanya berbicara tentang kuantor terbatas; tanpa batas, pencarian bisa tak pernah berhenti bila jawabannya tidak.",
+            "nextId": "t10",
+            "insight": "Tepat. Bukti naskah bergantung pada rekursi primitif sepanjang $y$ langkah. Bagian sesudahnya menyebut bahwa pencarian tanpa batas membawa kita keluar dari fungsi rekursif primitif."
+          },
+          {
+            "label": "Ya, karena kita bisa memilih batas yang sangat besar.",
+            "nextId": "t10",
+            "insight": "Batas sebesar apa pun tetap batas, dan bisa saja $z$ yang dicari berada di atasnya. Tanpa batas yang ditetapkan lebih dulu, proposisi ini tidak berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat modul tanpa lampu ini: $\\mathrm{cond}(x, y, z)$ mengeluarkan $y$ bila $x = 0$ dan $z$ bila tidak. Bagaimana kita memakainya untuk fungsi yang memberi $g_0(\\vec x)$ bila $R_0(\\vec x)$ dan $g_1(\\vec x)$ bila tidak?",
+        "choices": [
+          {
+            "label": "$f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))$.",
+            "nextId": "t11",
+            "insight": "Benar. Bila $R_0$ berlaku, $\\chi_{\\lnot R_0} = 0$ dan $\\mathrm{cond}$ memilih $g_0$. Itulah bukti naskah untuk $m = 1$."
+          },
+          {
+            "label": "$f(\\vec x) = \\mathrm{cond}(\\chi_{R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))$.",
+            "nextId": "t11",
+            "insight": "Hati-hati: $\\mathrm{cond}$ memilih argumen kedua bila penentunya 0. Bila $R_0$ berlaku, $\\chi_{R_0} = 1$, dan $\\mathrm{cond}$ justru memilih $g_1$. Karena itu naskah memakai $\\chi_{\\lnot R_0}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Status Siaga punya empat cabang: 1 bila $t \\ge 950$, 2 bila $t \\ge 850$, 3 bila $t \\ge 750$, 4 bila tidak. Berapa status untuk $t = 980$, dan mengapa?",
+        "choices": [
+          {
+            "label": "Status 1. Walaupun $980 \\ge 850$ juga berlaku, syarat pertama diperiksa lebih dulu, dan cabang berikutnya hanya berlaku bila syarat sebelumnya tidak.",
+            "nextId": "t12",
+            "insight": "Tepat. Definisi per kasus berbunyi \"$R_1$ dan bukan $R_0$\", dan seterusnya. Dengan $\\mathrm{cond}$ yang disusun bertingkat, urutan itu terjaga dengan sendirinya."
+          },
+          {
+            "label": "Tidak jelas, karena dua syarat berlaku sekaligus.",
+            "nextId": "t12",
+            "insight": "Definisi per kasus dari naskah tidak meminta syarat-syaratnya saling lepas. Syarat yang lebih awal didahulukan: cabang $g_1$ dipakai bila $R_1$ berlaku dan bukan $R_0$. Jadi hasilnya 1."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang lampu-lampu bab ini. Sebuah relasi rekursif primitif bila fungsi karakteristiknya, lampu yang hanya tahu 1 dan 0, rekursif primitif. Dari Lampu Nol, kita merakit kesamaan dan $\\le$. Lampu bisa dibalik dengan $1 \\mathbin{\\dot{-}} \\chi$, dikalikan untuk dan, diambil maksimumnya untuk atau dan jika-maka. Kuantor semua dan ada tetap rekursif primitif selama dibatasi, sebab lampunya dihitung dalam tepat $y$ langkah. Dan dengan $\\mathrm{cond}$, fungsi yang didefinisikan per kasus tetap rekursif primitif. Esok, ketika lampu Pernah Siaga 2 menyala, engkau akan ingin tahu jam berapa ia pertama kali menyala. Pertanyaan itu, minimisasi terbatas, menunggu di bagian berikutnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nadia · Lampu & Logika",
+    "authorHandle": "@nadia_pintuair",
+    "authorBio": "Anak petugas Pintu Air Manggarai. Informatika semester lima. Transit di Manggarai tiap hari. Sedang merakit menara lampu dari bambu yang hanya tahu satu dan nol.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam Ciliwung naik sampai Siaga 2 dan aku begadang di atap pos pantau bapakku. Ternyata pertanyaan yang bapakku jawab tiap jam (sudah Siaga 3 belum?) itu persis materi kuliah: RELASI REKURSIF PRIMITIF. Utas:",
+        "likes": "812",
+        "reposts": "203"
+      },
+      {
+        "index": 2,
+        "text": "1/ Fungsi rekursif primitif itu fungsi angka: masuk angka, keluar angka. Tapi \"apakah x ≤ y?\" jawabannya ya/tidak. Caranya? Ya jadi 1, tidak jadi 0. Fungsi itu namanya FUNGSI KARAKTERISTIK. Relasi R disebut rekursif primitif kalau χ_R rekursif primitif. Udah, itu doang definisinya.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}",
+        "likes": "534",
+        "reposts": "118",
+        "reply": {
+          "handle": "@sanusi_manggarai",
+          "displayName": "Pak Sanusi (akun dibuatin anak)",
+          "time": "2 jam lalu",
+          "text": "Jadi selama tiga puluh tahun Bapak ini fungsi karakteristik ya Nad."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Lampu paling dasar: LAMPU NOL. Nyala kalau angkanya 0, padam kalau bukan. Dari dia: x = y itu Lampu Nol dari jarak |x − y|. x ≤ y itu Lampu Nol dari x ∸ y (kurang yang mentok di nol). Siaga 3 = Lampu Nol dari 750 ∸ t. Air 812? 750 ∸ 812 = 0. NYALA.",
+        "formula": "\\chi_{\\le}(750, t) = \\chi_{\\mathrm{IsZero}}(750 \\mathbin{\\dot{-}} t)",
+        "likes": "467",
+        "reposts": "96"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lampu bisa dirangkai kayak gerbang tap KRL. TIDAK = 1 ∸ lampu. DAN = dikali. ATAU = ambil yang terbesar. JIKA-MAKA = max(1 ∸ P, Q). Semuanya fungsi rekursif primitif, jadi rangkaiannya juga. Ini yang namanya tertutup terhadap operasi Boolean.",
+        "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\quad \\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q, \\quad \\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)",
+        "likes": "601",
+        "reposts": "142",
+        "reply": {
+          "handle": "@jaka_ojekmanggarai",
+          "displayName": "Bang Jaka",
+          "time": "2 jam lalu",
+          "text": "Saya yang nanya kenapa ATAU nggak ditambah aja. Ternyata kalo dua-duanya nyala jadi 2. Lampu nggak punya nyala 2. Saya terima kekalahan.",
+          "nestedReply": {
+            "handle": "@nadia_pintuair",
+            "displayName": "Nadia · Lampu & Logika",
+            "time": "1 jam lalu",
+            "text": "Tutup botolnya masih di warung Mpok Imah ya, Bang."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Jam 2 pagi BPBD nelpon: \"6 jam terakhir pernah sampai 850?\" Itu KUANTOR ADA TERBATAS. Lampunya mulai 0, tiap jam ambil max sama lampu jam itu. Kebalikannya, \"semua jam aman\": mulai 1, tiap jam ambil min. Karena cuma 6 langkah, pasti selesai.",
+        "formula": "\\chi_P(\\vec x, 0) = 1, \\quad \\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))",
+        "likes": "389",
+        "reposts": "77"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kenapa harus TERBATAS? Bang Jaka iseng nanya: \"Ciliwung pernah nggak, kapan pun, sampai 1000?\" Kalau kapan pun termasuk masa depan, kita nggak akan bisa jawab TIDAK dengan nyari satu-satu. Batas itu yang bikin hitungannya tuntas.",
+        "likes": "455",
+        "reposts": "101"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: saklar pemilih cond(x, y, z). Kalau x = 0 keluar y, kalau bukan keluar z. Disusun bertingkat, jadi fungsi PER KASUS. Status Siaga: cek 950 dulu, lalu 850, lalu 750, sisanya 4. Air 880 → status 2. Tarif ojek Bang Jaka juga begitu. Tetap rekursif primitif.",
+        "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))",
+        "likes": "512",
+        "reposts": "120",
+        "reply": {
+          "handle": "@mpokimah_kopi",
+          "displayName": "Mpok Imah",
+          "time": "1 jam lalu",
+          "text": "Harga kopi saya juga per kasus: pake gula tiga ribu, kopi pahit tiga ribu juga. Lampunya nggak perlu."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Pagi tadi air surut ke 690. Bapak nanya: \"Lampumu bisa bilang jam berapa PERTAMA KALI sampai 850?\" Itu topik berikutnya: minimisasi terbatas. Intinya hari ini: lampu cuma menjawab. Yang buka pintu air tetap bapakku.",
+        "likes": "923",
+        "reposts": "241"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pos pantau di tepi Ciliwung.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pertanyaan ya-tidak bisa dihitung, asal kau beri ia dua bilangan saja.",
+        "resonance": "Relasi $R(\\vec x)$ diwakili fungsi karakteristik $\\chi_R$ yang bernilai 1 atau 0."
+      },
+      {
+        "number": "02",
+        "text": "Sebuah relasi tak perlu mesin baru; ia cukup menumpang pada fungsi yang sudah ada.",
+        "resonance": "Definisi: $R$ rekursif primitif bila $\\chi_R$ rekursif primitif. Tak ada fungsi dasar atau cara merakit yang ditambahkan."
+      },
+      {
+        "number": "03",
+        "text": "Lampu yang paling sederhana, yang menyala hanya bagi nol, menjadi akar banyak lampu lain.",
+        "resonance": "$\\chi_{\\mathrm{IsZero}}$; lalu $x = y$ lewat $\\mathrm{IsZero}(|x - y|)$ dan $x \\le y$ lewat $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$."
+      },
+      {
+        "number": "04",
+        "text": "Satu kegelapan cukup untuk menutup gerbang yang meminta semua terang.",
+        "resonance": "$\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$: hasil kali bernilai 0 begitu salah satu faktornya 0."
+      },
+      {
+        "number": "05",
+        "text": "Dua cahaya tidak membuat lampu dua kali menyala.",
+        "resonance": "$\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)$, bukan $\\chi_P + \\chi_Q$, sebab fungsi karakteristik hanya boleh 0 atau 1."
+      },
+      {
+        "number": "06",
+        "text": "Janji hanya ingkar ketika syaratnya terang dan akibatnya gelap.",
+        "resonance": "$\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$ bernilai 0 hanya bila $\\chi_P = 1$ dan $\\chi_Q = 0$."
+      },
+      {
+        "number": "07",
+        "text": "Pertanyaan yang tahu batasnya selalu sampai pada jawaban.",
+        "resonance": "Kuantor terbatas $(\\forall z < y)$ dan $(\\exists z < y)$ dihitung dalam tepat $y$ langkah rekursi primitif; kuantor tanpa batas tak dijamin."
+      },
+      {
+        "number": "08",
+        "text": "Saklar pemilih tak bercahaya sendiri, tetapi ia menentukan jalan mana yang diterangi.",
+        "resonance": "$\\mathrm{cond}(0, y, z) = y$, $\\mathrm{cond}(x + 1, y, z) = z$; definisi per kasus dari fungsi dan relasi rekursif primitif tetap rekursif primitif."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Delapan Ratus Delapan Puluh dan Lampu di Atap",
+    "subtitle": "Catatan batin seorang petugas pintu air pada malam hujan di Manggarai, dari telepon pukul dua pagi sampai lampu Siaga 2 yang menyala sendiri di atap pos",
+    "paragraphs": [
+      "Tujuh ratus, tujuh ratus enam puluh, delapan ratus dua puluh, delapan ratus tujuh puluh, delapan ratus empat puluh, tujuh ratus sembilan puluh, enam baris, jari ini sudah hafal jalannya di kertas buram yang basah di pojoknya, pernah sampai delapan lima puluh, pernah, jam sebelas, kujawab ke telepon dan suara di seberang bilang terima kasih Pak seperti orang yang sudah tahu jawabannya, dan memang gampang kalau barisnya cuma enam, coba kalau dia tanya pernah nggak sejak zaman Belanda, buku-buku itu di gudang, bertumpuk, dimakan rayap separuhnya, tapi tetap ada ujungnya, sampai halaman pertama, lama tapi selesai, lain kalau dia tanya pernah nggak kapan pun, termasuk besok, termasuk anak cucu Nadia nanti, mana ada buku untuk itu, mana ada halaman terakhir, Bang Jaka itu pertanyaannya suka aneh-aneh, tapi ada benarnya, yang nggak ada batasnya bikin orang nunggu selamanya untuk satu kata tidak.",
+      "Tiga puluh tahun aku yang jadi lampu, kurang, mentok di nol, nyala, begitu kata Nadia, tujuh ratus lima puluh dikurangi tinggi air, kalau habis berarti sudah, kalau sisa berarti belum, padahal dulu aku nggak pakai kurang-kurangan, aku lihat garisnya saja, garis merah di papan duga, tapi jam tiga pagi garis merah itu bisa kelihatan dua, mata ini tua, pernah aku tulis Siaga 3 padahal masih 740, pernah juga sebaliknya, dan nggak ada yang tahu kecuali aku dan buku ini, sekarang di atap ada lampu yang nggak pernah ngantuk, cuma tahu satu sama nol, nggak ada setengah, nggak ada kayaknya, dan anehnya aku nggak merasa digantikan, aku merasa ditemani, seperti waktu almarhumah ibunya Nadia dulu ikut begadang membawa teh dan bilang, Pak, itu airnya naik lagi.",
+      "Delapan ratus delapan puluh, gelombang kedua datang juga, jas hujan ini bocor di pundak, senter tinggal setengah, garis di papan duga tertutup kantong plastik, kusibak dengan galah, delapan delapan puluh, dan sebelum aku sampai di meja, sebelum pena menyentuh kertas, aku menengadah, lampu paling atas padam, lampu kedua menyala, kuning, tenang, seperti orang yang menjawab dengan suara pelan karena yakin, yang di bawahnya tak ditanya lagi, Nadia bilang urutannya penting, yang atas ditanya duluan, ya memang begitu, sejak dulu aku baca papan dari atas, sekarang lampu itu juga, kutulis Siaga 2 dengan tanganku sendiri, kuangkat HT, Manggarai, delapan delapan puluh, Siaga 2, dan di hilir orang mulai mengangkat kasur ke loteng, lampu tidak membuka pintu, aku yang membuka, tapi malam ini untuk pertama kali ada yang menghitung bersamaku."
+    ]
+  },
+  "song": {
+    "title": "Lampu Satu, Lampu Nol",
+    "artist": "Orkes Keroncong Tepi Ciliwung",
+    "album": "Almanak Fungsi Rekursif · Lagu Kedelapan",
+    "tempo": "84 BPM · Irama keroncong",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/relasi-rekursif-primitif/lagu-cover.webp",
+    "gradientFrom": "#16323C",
+    "gradientTo": "#C8A04A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap jam air bertanya,",
+          "Sudahkah, belumkah, ya atau tidak saja,",
+          "Ayah menjawab dengan pena di tangan,",
+          "Tiga puluh tahun tanpa ditemani lampu kawan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu satu, lampu nol,",
+          "Tak ada setengah, tak ada yang molor,",
+          "Kurangkan, mentok di nol, lalu menyala,",
+          "Satu pertanyaan, satu lampu jawabnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Balik lampunya, yang gelap jadi terang,",
+          "Kalikan dua, satu padam pun menghalang,",
+          "Ambil terbesar bila satu sudah cukup,",
+          "Jangan jumlahkan, lampu tak bisa meletup."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Enam baris ditengok satu per satu,",
+          "Pernah atau semua, sampai batas itu,",
+          "Tanpa batas orang menunggu selamanya,",
+          "Untuk tidak yang tak pernah tiba."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Saklar pemilih tak punya cahaya,",
+          "Nol ke kiri, selainnya ke kanannya,",
+          "Sembilan lima puluh, delapan lima puluh, tujuh lima puluh,",
+          "Dibaca dari atas, bertingkat dan utuh."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lampu menjawab, ayah yang memutuskan,", "Jam berapa pertama, esok kita temukan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai keroncong, musik yang akrab dengan Jakarta sejak lama dan masih dimainkan di banyak kampungnya. Cak dan cuk, dua gitar kecil keroncong, memainkan pola yang bersahutan seperti lampu menyala dan padam: cak mengisi ketukan yang \"satu\", cuk mengisi ketukan yang \"nol\", dan keduanya tak pernah berbunyi berbarengan pada reff. Selo dipetik dengan jari, menirukan detak mesin gerbang tap. Bait 1 dinyanyikan pelan, hampir seperti laporan radio HT. Reff dinyanyikan bersama dengan suling yang memainkan dua nada saja, tinggi dan rendah. Bait 3 melambat pada baris tentang pertanyaan tanpa batas, lalu biola menahan satu nada panjang yang tidak diselesaikan. Bridge naik setahap demi setahap mengikuti tiga angka batas Siaga, dan Outro kembali ke cak dan cuk berdua, berhenti pada satu petikan cak, seperti satu lampu yang tetap menyala."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lampu-Lampu Pintu Air",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari peron stasiun ke tepi kanal dan atap pos pantau di Manggarai, lalu merasakan bagaimana setiap pertanyaan ya-tidak bisa menjadi lampu yang menyala atau padam.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Subuh di Peron Atas",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di peron atas Stasiun Manggarai, pagi sekali, sesudah semalam hujan. Udara basah dan dingin. Di bawahmu, sungai cokelat mengalir ke pintu air tua dengan roda-roda giginya. Di atap pos pantau, sebuah menara bambu kecil penuh lampu. Beberapa lampu menyala, beberapa padam. Tariklah napas, dan perhatikan saja.",
+        "sensoryCue": "Rasakan dinginnya pagar peron di telapak tanganmu dan bau tanah basah dari sungai.",
+        "image": "/images/relasi-rekursif-primitif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: kapan sebuah relasi, pertanyaan ya-tidak tentang bilangan, disebut rekursif primitif?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Lampu, Satu Pertanyaan",
+        "durationSeconds": 35,
+        "prompt": "Turunlah ke tepi kanal dan dekati satu lampu di menara. Lampu itu hanya tahu dua keadaan: menyala atau padam. Bayangkan ia menjawab satu pertanyaan: apakah angka yang masuk adalah nol? Putar roda angka di bawahnya ke nol, dan lampu menyala. Geser satu langkah saja, dan lampu padam. Ulangi pelan-pelan dalam bayanganmu: nol, menyala; bukan nol, padam.",
+        "sensoryCue": "Dengarkan bunyi klik roda angka dan desis lampu yang menyala.",
+        "image": "/images/relasi-rekursif-primitif/section-lampu.webp",
+        "conceptAnchor": "Fungsi karakteristik dan $\\chi_{\\mathrm{IsZero}}$: 1 di nol, 0 di setiap penerus"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Lampu di Gerbang",
+        "durationSeconds": 40,
+        "prompt": "Kini bayangkan gerbang tap di stasiun. Di dalamnya ada dua lampu kecil. Lampu pertama: kartumu sah. Lampu kedua: kartumu diblokir. Lihat lampu kedua dibalik, yang padam menjadi terang. Lalu kedua lampu bertemu, dan palang hanya terbuka bila keduanya terang. Rasakan palang itu bergeser membuka, perlahan, ketika semua syarat terpenuhi.",
+        "sensoryCue": "Rasakan dinginnya kartu di ujung jarimu dan bunyi palang yang bergeser.",
+        "image": "/images/relasi-rekursif-primitif/section-gerbang.webp",
+        "conceptAnchor": "Ketertutupan terhadap operasi Boolean: $1 \\mathbin{\\dot{-}} \\chi_P$, $\\chi_P \\cdot \\chi_Q$, $\\max$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Enam Baris di Buku Laporan",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke pos pantau. Di meja terbuka buku laporan. Telusuri enam baris terakhir dengan jarimu, satu per satu. Di sampingmu ada lampu yang mulai padam. Setiap baris yang mencapai garis tinggi menyalakannya, dan begitu menyala, ia tetap menyala. Ketika jarimu sampai di baris keenam, berhentilah. Pertanyaannya sudah terjawab, karena barisnya ada ujungnya.",
+        "sensoryCue": "Rasakan kertas yang sedikit lembap dan lekuk tulisan pena di bawah jarimu.",
+        "conceptAnchor": "Kuantor terbatas: $(\\exists z < y)$ lewat $\\max$, selesai dalam $y$ langkah"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Menara yang Membaca dari Atas",
+        "durationSeconds": 45,
+        "prompt": "Naiklah ke atap. Menara bambu itu punya empat tingkat lampu. Hujan turun pelan. Lihat pertanyaan mengalir dari puncak: sudah setinggi itu? Belum, turun satu tingkat. Sudah setinggi ini? Ya. Lampu tingkat kedua menyala emas, dan tingkat di bawahnya beristirahat. Tariklah napas panjang. Lampu-lampu itu hanya menjawab. Apa yang dilakukan dengan jawaban itu, kamulah yang memutuskan.",
+        "sensoryCue": "Dengarkan derak roda gigi pintu air dan rintik hujan di atap seng.",
+        "image": "/images/relasi-rekursif-primitif/section-siaga.webp",
+        "conceptAnchor": "Fungsi $\\mathrm{cond}$ dan definisi per kasus: syarat yang lebih awal didahulukan"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang relasi rekursif primitif: dari apa itu fungsi karakteristik dan mengapa definisinya cukup menumpang pada fungsi, bagaimana $\\mathrm{IsZero}$, kesamaan, dan $\\le$ dirakit, rumus untuk $\\lnot$, $\\land$, $\\lor$, dan $\\to$, sampai kuantor terbatas, mengapa batasnya penting, fungsi $\\mathrm{cond}$, definisi per kasus, latihan kongruensi, dan apa yang menunggu di bagian berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu relasi rekursif primitif?",
+        "answer": "Sebuah relasi $R(\\vec x)$ pada bilangan asli disebut rekursif primitif bila fungsi karakteristiknya, $\\chi_R$, rekursif primitif. Fungsi karakteristik bernilai 1 bila $R(\\vec x)$ berlaku dan 0 bila tidak. Jadi relasi rekursif primitif adalah pertanyaan ya-tidak yang jawabannya bisa dirakit dari fungsi-fungsi dasar lewat komposisi dan rekursi primitif.",
+        "formula": "R \\text{ rekursif primitif} \\iff \\chi_R \\text{ rekursif primitif}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud relasi di sini?",
+        "answer": "Sifat atau hubungan antara bilangan asli yang, untuk setiap masukan, berlaku atau tidak berlaku. Contohnya $x = 0$ (sifat satu bilangan), $x \\le y$ (hubungan dua bilangan), dan $x \\equiv y \\bmod n$ (hubungan tiga bilangan). Lambang $\\vec x$ menyingkat deretan $x_0, \\dots, x_{n-1}$, jadi definisinya berlaku untuk banyak argumen berapa pun.",
+        "formula": "R(x_0, \\dots, x_{n-1}) \\quad \\text{berlaku atau tidak}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa relasi tidak langsung disebut fungsi?",
+        "answer": "Karena kelas fungsi rekursif primitif berisi fungsi dari $\\mathbb{N}^n$ ke $\\mathbb{N}$, sedangkan relasi tidak mengeluarkan bilangan. Definisi ini memberi jembatan: catat ya sebagai 1 dan tidak sebagai 0. Dengan begitu kita tidak perlu menambah fungsi dasar atau cara merakit baru; seluruh perkakas yang ada langsung bisa dipakai untuk relasi.",
+        "formula": "R(\\vec x) \\iff \\chi_R(\\vec x) = 1"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Relasi apa saja yang ditunjukkan rekursif primitif di naskah?",
+        "answer": "$\\mathrm{IsZero}(x)$, kesamaan $x = y$, dan $x \\le y$. Lalu dua proposisi menunjukkan bahwa rangkaian relasi rekursif primitif dengan $\\lnot$, $\\land$, $\\lor$, $\\to$, serta dengan kuantor terbatas, tetap rekursif primitif. Proposisi ketiga membenarkan definisi fungsi per kasus.",
+        "formula": "\\mathrm{IsZero}(x), \\quad x = y, \\quad x \\le y"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\chi_{\\mathrm{IsZero}}$ didefinisikan?",
+        "answer": "Dengan rekursi primitif: $\\chi_{\\mathrm{IsZero}}(0) = 1$ dan $\\chi_{\\mathrm{IsZero}}(x + 1) = 0$. Karena pola resmi rekursi primitif meminta argumen tambahan, kita bisa memakai trik yang sama seperti pada $\\mathrm{pred}$, atau menulis ringkas $\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x$; yang terakhir ini pengayaan di luar naskah.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\qquad \\chi_{\\mathrm{IsZero}}(x + 1) = 0"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana kesamaan dan $\\le$ dirakit?",
+        "answer": "Kesamaan $x = y$ didefinisikan oleh $\\mathrm{IsZero}(|x - y|)$, karena dua bilangan sama tepat bila jaraknya nol. Relasi $x \\le y$ didefinisikan oleh $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$, karena pengurangan terpotong bernilai nol tepat bila $x \\le y$. Keduanya komposisi fungsi rekursif primitif.",
+        "formula": "\\chi_{=}(x, y) = \\chi_{\\mathrm{IsZero}}(|x - y|), \\qquad \\chi_{\\le}(x, y) = \\chi_{\\mathrm{IsZero}}(x \\mathbin{\\dot{-}} y)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa rumus fungsi karakteristik untuk $\\lnot$, $\\land$, $\\lor$, dan $\\to$?",
+        "answer": "Menurut naskah: $\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P$; $\\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q$ atau $\\min(\\chi_P, \\chi_Q)$; $\\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)$; dan $\\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)$. Semua bahan ini rekursif primitif, jadi komposisinya juga.",
+        "formula": "\\chi_{P \\to Q}(\\vec x) = \\max(1 \\mathbin{\\dot{-}} \\chi_P(\\vec x), \\chi_Q(\\vec x))"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $(\\forall z < y)\\,R(\\vec x, z)$?",
+        "answer": "Dibaca: untuk setiap $z$ yang kurang dari $y$, $R(\\vec x, z)$ berlaku. Ini relasi tentang $\\vec x$ dan $y$; huruf $z$ diikat oleh kuantor. Begitu pula $(\\exists z < y)\\,R(\\vec x, z)$: ada $z$ yang kurang dari $y$ dengan $R(\\vec x, z)$. Menurut kesepakatan, untuk $y = 0$ yang pertama benar dan yang kedua salah.",
+        "formula": "(\\forall z < 0)\\,R(\\vec x, z) \\text{ benar}, \\qquad (\\exists z < 0)\\,R(\\vec x, z) \\text{ salah}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa disjungsi tidak ditulis $\\chi_P + \\chi_Q$?",
+        "answer": "Karena bila $P$ dan $Q$ sama-sama berlaku, jumlahnya 2, padahal fungsi karakteristik hanya boleh bernilai 0 atau 1. Rumus $\\max(\\chi_P, \\chi_Q)$ selalu tetap di 0 atau 1. Jalan lain yang juga sah, sebagai pengayaan, adalah $\\chi_{\\mathrm{IsZero}}(\\chi_{\\mathrm{IsZero}}(\\chi_P + \\chi_Q))$.",
+        "formula": "\\chi_P = \\chi_Q = 1 \\;\\Rightarrow\\; \\chi_P + \\chi_Q = 2, \\quad \\max(\\chi_P, \\chi_Q) = 1"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Untuk $750 \\le t$, mengapa yang dihitung $750 \\mathbin{\\dot{-}} t$, bukan $t \\mathbin{\\dot{-}} 750$?",
+        "answer": "Karena $x \\le y$ didefinisikan oleh $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$, dengan yang kecil di depan. Untuk $t = 800$: $750 \\mathbin{\\dot{-}} 800 = 0$, lampu menyala, benar. Bila dibalik, $800 \\mathbin{\\dot{-}} 750 = 50$ dan lampu padam, padahal $750 \\le 800$ berlaku. Bentuk terbalik itu justru menguji $t \\le 750$.",
+        "formula": "\\chi_{\\le}(750, 800) = \\chi_{\\mathrm{IsZero}}(0) = 1"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Dalam definisi per kasus, mengapa memakai $\\chi_{\\lnot R_0}$, bukan $\\chi_{R_0}$?",
+        "answer": "Karena $\\mathrm{cond}(x, y, z)$ memilih $y$ bila $x = 0$. Kita ingin $g_0$ terpilih ketika $R_0$ berlaku, yaitu ketika $\\chi_{R_0} = 1$. Maka penentunya harus bernilai 0 tepat pada keadaan itu, dan itulah $\\chi_{\\lnot R_0}$. Bila dipakai $\\chi_{R_0}$, kedua cabangnya tertukar.",
+        "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah proposisi kuantor juga berlaku untuk $(\\exists z)\\,R(\\vec x, z)$ tanpa batas?",
+        "answer": "Tidak. Proposisi naskah hanya menyebut kuantor terbatas, dan buktinya memakai rekursi primitif sepanjang $y$ langkah. Kuantor tanpa batas meminta pencarian yang bisa tak pernah selesai bila tak ada $z$ yang cocok. Bagian minimisasi terbatas sesudahnya menyebut bahwa pencarian tanpa batas membawa kita keluar dari wilayah fungsi rekursif primitif.",
+        "formula": "(\\exists z < y)\\,R \\text{ terjamin}, \\qquad (\\exists z)\\,R \\text{ tidak terjamin}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan lampu-lampu Menara Saklar dengan fungsi karakteristik?",
+        "answer": "Setiap lampu menjawab satu pertanyaan ya-tidak dan hanya punya dua keadaan, menyala (1) atau padam (0). Lampu Nol adalah $\\chi_{\\mathrm{IsZero}}$, Lampu Siaga 3 adalah $\\chi_{\\le}(750, t)$, dan lampu-lampu rangkaian adalah fungsi karakteristik dari relasi yang dirangkai dengan $\\lnot$, $\\land$, $\\lor$, $\\to$. Bahwa lampunya bisa dirakit dari modul dasar sejalan dengan syarat rekursif primitif.",
+        "formula": "\\text{lampu} = \\chi_R \\colon \\mathbb{N}^n \\to \\{0, 1\\}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa enam baris buku laporan cocok dengan kuantor terbatas?",
+        "answer": "Pertanyaan \"dalam enam jam terakhir, pernahkah air mencapai 850?\" hanya meminta enam pemeriksaan, jadi selalu selesai. Lampu Pernah Siaga 2 dimulai padam (0) dan setiap baris mengambil maksimum, persis rekursi untuk $(\\exists z < y)$. Pertanyaan \"pernahkah, kapan pun\" tidak punya baris terakhir, dan itulah kuantor tanpa batas.",
+        "formula": "(\\exists z < 6)\\,(850 \\le t_z)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apakah ada hubungan antara kuantor terbatas dan hasil kali berhingga?",
+        "answer": "Ada. Naskah menyebut bahwa kuantor semua yang terbatas bekerja seperti hasil kali berhingga atau minimum berulang. Untuk $y \\ge 1$, $\\chi_P(\\vec x, y) = \\prod_{z = 0}^{y - 1} \\chi_R(\\vec x, z)$, hasil kali yang bernilai 1 tepat bila semua faktornya 1. Hasil kali berhingga sudah terbukti mempertahankan sifat rekursif primitif di topik sebelumnya.",
+        "formula": "\\chi_P(\\vec x, y) = \\prod_{z = 0}^{y - 1} \\chi_R(\\vec x, z) \\quad (y \\ge 1)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan latihan kongruensi modulo $n$?",
+        "answer": "Satu jalan: $x \\equiv y \\bmod n$ berarti $n$ membagi $|x - y|$, yaitu ada $k$ dengan $k \\cdot n = |x - y|$. Bila $n \\ge 1$, $k$ tak mungkin melebihi $|x - y|$, jadi pencariannya bisa dibatasi: $(\\exists k < |x - y| + 1)\\,(k \\cdot n = |x - y|)$. Relasi di dalamnya rekursif primitif sebagai komposisi kesamaan, perkalian, dan jarak; kuantornya terbatas; dan batasnya dipasang lewat komposisi. Bila $n = 0$, rumus ini memberi $x = y$, sesuai kesepakatan lazim bahwa 0 hanya membagi 0.",
+        "formula": "x \\equiv y \\bmod n \\iff (\\exists k < |x - y| + 1)\\,(k \\cdot n = |x - y|)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathrm{cond}$ rekursif primitif padahal rekursinya pada argumen pertama?",
+        "answer": "Naskah mendefinisikan $\\mathrm{cond}(0, y, z) = y$ dan $\\mathrm{cond}(x + 1, y, z) = z$, merekursi argumen pertama. Pola resmi merekursi argumen terakhir, tetapi kita bisa mendefinisikan dulu $c(y, z, x)$ dengan rekursi pada $x$, lalu menyusun ulang argumennya lewat komposisi dengan fungsi proyeksi. Rincian ini pengayaan di luar naskah.",
+        "formula": "\\mathrm{cond}(x, y, z) = c(P^3_1(x, y, z), P^3_2(x, y, z), P^3_0(x, y, z))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana definisi per kasus untuk $m$ lebih dari 1 disusun?",
+        "answer": "Bertingkat. Untuk $m = 2$: $f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), f'(\\vec x))$, dengan $f'(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_1}(\\vec x), g_1(\\vec x), g_2(\\vec x))$. Fungsi $f'$ rekursif primitif menurut kasus $m = 1$, jadi $f$ juga. Syarat \"dan bukan $R_0$\" terjaga dengan sendirinya, karena $f'$ hanya dipakai bila $R_0$ tidak berlaku.",
+        "formula": "f = \\mathrm{cond}(\\chi_{\\lnot R_0}, g_0, \\mathrm{cond}(\\chi_{\\lnot R_1}, g_1, g_2))"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah relasi rekursif primitif selalu bisa diputuskan oleh komputer?",
+        "answer": "Ya. Topik sebelumnya menunjukkan bahwa setiap fungsi rekursif primitif dapat dihitung. Maka untuk relasi rekursif primitif, $\\chi_R(\\vec x)$ dapat dihitung untuk setiap $\\vec x$, dan hasilnya, 1 atau 0, langsung menjawab apakah $R(\\vec x)$ berlaku. Kaitan ini disimpulkan dari topik sebelumnya, bukan dinyatakan di naskah bagian ini.",
+        "formula": "\\chi_R \\text{ terhitung} \\;\\Rightarrow\\; R \\text{ terputuskan}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Minimisasi terbatas: bukan hanya apakah ada $z < y$ dengan $R(\\vec x, z)$, tetapi berapa $z$ terkecil itu. Fungsi $(\\min z < y)\\,R(\\vec x, z)$, yang bernilai $y$ bila tak ada, juga rekursif primitif, dan buktinya memakai definisi per kasus. Sesudah itu relasi-relasi rekursif primitif dipakai untuk bilangan prima, barisan, dan pohon.",
+        "formula": "(\\min z < y)\\,R(\\vec x, z)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang relasi rekursif primitif, bagian dari bab Recursive Functions di Open Logic: definisi lewat fungsi karakteristik, contoh $\\mathrm{IsZero}$, kesamaan, dan $\\le$, proposisi ketertutupan terhadap operasi Boolean dengan buktinya, proposisi ketertutupan terhadap kuantifikasi terbatas dengan buktinya, latihan kongruensi modulo $n$, fungsi kondisional $\\mathrm{cond}$, dan proposisi definisi per kasus dengan buktinya. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, $\\mathrm{IsZero}$ menurut pola resmi, urutan argumen $\\mathrm{cond}$, tabel kebenaran, jejak kuantor terbatas, contoh bilangan kuadrat dan status Siaga, mengapa batas itu penting, kaitan dengan keterputusan, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Relasi Rekursif Primitif",
+        "body": "Sejauh ini bab ini merakit fungsi rekursif primitif. Bagian ini memperluas gagasan itu ke relasi, yaitu sifat dan hubungan antara bilangan asli yang berlaku atau tidak berlaku, dengan meminjam fungsi karakteristiknya."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Relasi Rekursif Primitif",
+        "body": "Sebuah relasi $R(\\vec x)$ disebut rekursif primitif bila fungsi karakteristiknya,\n$\\chi_R(\\vec x) = 1$ bila $R(\\vec x)$, dan $\\chi_R(\\vec x) = 0$ bila tidak,\nadalah fungsi rekursif primitif.",
+        "formula": "\\chi_R(\\vec x) = \\begin{cases} 1 & \\text{bila } R(\\vec x) \\\\ 0 & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Dengan Kata Lain",
+        "body": "Dengan kata lain, bila seseorang membicarakan relasi rekursif primitif $R(\\vec x)$, yang ia maksud adalah relasi berbentuk $\\chi_R(\\vec x) = 1$, dengan $\\chi_R$ fungsi rekursif primitif yang, untuk masukan apa pun, mengeluarkan 1 atau 0. Misalnya, relasi $\\mathrm{IsZero}(x)$, yang berlaku jika dan hanya jika $x = 0$, bersesuaian dengan fungsi $\\chi_{\\mathrm{IsZero}}$, yang didefinisikan dengan rekursi primitif oleh\n$\\chi_{\\mathrm{IsZero}}(0) = 1$,\n$\\chi_{\\mathrm{IsZero}}(x + 1) = 0$.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\qquad \\chi_{\\mathrm{IsZero}}(x + 1) = 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Komposisi dengan Fungsi Lain",
+        "body": "Seharusnya jelas bahwa relasi bisa dikomposisikan dengan fungsi rekursif primitif lain. Jadi relasi-relasi berikut juga rekursif primitif:\n1. Relasi kesamaan, $x = y$, yang didefinisikan oleh $\\mathrm{IsZero}(|x - y|)$.\n2. Relasi kurang dari atau sama dengan, $x \\le y$, yang didefinisikan oleh $\\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)$.",
+        "formula": "x = y \\;:\\; \\mathrm{IsZero}(|x - y|), \\qquad x \\le y \\;:\\; \\mathrm{IsZero}(x \\mathbin{\\dot{-}} y)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Ketertutupan terhadap Operasi Boolean",
+        "body": "Himpunan relasi rekursif primitif tertutup terhadap operasi Boolean, yaitu: bila $P(\\vec x)$ dan $Q(\\vec x)$ rekursif primitif, maka begitu pula\n1. $\\lnot P(\\vec x)$\n2. $P(\\vec x) \\land Q(\\vec x)$\n3. $P(\\vec x) \\lor Q(\\vec x)$\n4. $P(\\vec x) \\to Q(\\vec x)$",
+        "formula": "\\lnot P, \\quad P \\land Q, \\quad P \\lor Q, \\quad P \\to Q"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Misalkan $P(\\vec x)$ dan $Q(\\vec x)$ rekursif primitif, yaitu fungsi karakteristiknya $\\chi_P$ dan $\\chi_Q$ rekursif primitif. Kita harus menunjukkan bahwa fungsi karakteristik $\\lnot P(\\vec x)$, dan seterusnya, juga rekursif primitif.\nFungsi $\\chi_{\\lnot P}(\\vec x)$ bernilai 0 bila $\\chi_P(\\vec x) = 1$, dan 1 bila tidak. Kita bisa mendefinisikan $\\chi_{\\lnot P}(\\vec x)$ sebagai $1 \\mathbin{\\dot{-}} \\chi_P(\\vec x)$.\nFungsi $\\chi_{P \\land Q}(\\vec x)$ bernilai 1 bila $\\chi_P(\\vec x) = \\chi_Q(\\vec x) = 1$, dan 0 bila tidak. Kita bisa mendefinisikan $\\chi_{P \\land Q}(\\vec x)$ sebagai $\\chi_P(\\vec x) \\cdot \\chi_Q(\\vec x)$ atau sebagai $\\min(\\chi_P(\\vec x), \\chi_Q(\\vec x))$.\nDengan cara serupa,\n$\\chi_{P \\lor Q}(\\vec x) = \\max(\\chi_P(\\vec x), \\chi_Q(\\vec x))$ dan\n$\\chi_{P \\to Q}(\\vec x) = \\max(1 \\mathbin{\\dot{-}} \\chi_P(\\vec x), \\chi_Q(\\vec x))$.",
+        "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\quad \\chi_{P \\land Q} = \\chi_P \\cdot \\chi_Q, \\quad \\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q), \\quad \\chi_{P \\to Q} = \\max(1 \\mathbin{\\dot{-}} \\chi_P, \\chi_Q)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Ketertutupan terhadap Kuantifikasi Terbatas",
+        "body": "Himpunan relasi rekursif primitif tertutup terhadap kuantifikasi terbatas, yaitu: bila $R(\\vec x, z)$ relasi rekursif primitif, maka begitu pula relasi\n$(\\forall z < y)\\,R(\\vec x, z)$ dan\n$(\\exists z < y)\\,R(\\vec x, z)$.\n$(\\forall z < y)\\,R(\\vec x, z)$ berlaku untuk $\\vec x$ dan $y$ jika dan hanya jika $R(\\vec x, z)$ berlaku untuk setiap $z$ yang kurang dari $y$, dan serupa untuk $(\\exists z < y)\\,R(\\vec x, z)$.",
+        "formula": "(\\forall z < y)\\,R(\\vec x, z), \\qquad (\\exists z < y)\\,R(\\vec x, z)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Menurut kesepakatan, kita menganggap $(\\forall z < 0)\\,R(\\vec x, z)$ benar (dengan alasan sepele bahwa tidak ada $z$ yang kurang dari 0) dan $(\\exists z < 0)\\,R(\\vec x, z)$ salah. Kuantor semua yang terbatas bekerja persis seperti hasil kali berhingga atau minimum berulang, yaitu: bila $P(\\vec x, y)$ didefinisikan sebagai $(\\forall z < y)\\,R(\\vec x, z)$, maka $\\chi_P(\\vec x, y)$ bisa didefinisikan oleh\n$\\chi_P(\\vec x, 0) = 1$\n$\\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))$.\nKuantifikasi ada yang terbatas bisa didefinisikan dengan cara serupa memakai $\\max$. Sebagai alternatif, ia bisa didefinisikan dari kuantifikasi semua yang terbatas, memakai kesetaraan $(\\exists z < y)\\,R(\\vec x, z) \\leftrightarrow \\lnot (\\forall z < y)\\,\\lnot R(\\vec x, z)$. Perhatikan bahwa, misalnya, kuantor terbatas berbentuk $(\\exists x \\le y)\\,\\dots x \\dots$ setara dengan $(\\exists x < y + 1)\\,\\dots x \\dots$.",
+        "formula": "\\chi_P(\\vec x, 0) = 1, \\qquad \\chi_P(\\vec x, y + 1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan dari Naskah: Kongruensi",
+        "body": "Tunjukkan bahwa relasi tiga tempat $x \\equiv y \\bmod n$ (kongruensi modulo $n$) rekursif primitif.",
+        "formula": "x \\equiv y \\bmod n"
+      },
+      {
+        "kind": "explain",
+        "title": "Fungsi Kondisional",
+        "body": "Fungsi rekursif primitif lain yang berguna adalah fungsi kondisional, $\\mathrm{cond}(x, y, z)$, yang didefinisikan oleh\n$\\mathrm{cond}(x, y, z) = y$ bila $x = 0$, dan $z$ bila tidak.\nFungsi ini didefinisikan secara rekursif oleh\n$\\mathrm{cond}(0, y, z) = y$,\n$\\mathrm{cond}(x + 1, y, z) = z$.\nKita bisa memakainya untuk membenarkan definisi fungsi rekursif primitif per kasus dari relasi rekursif primitif.",
+        "formula": "\\mathrm{cond}(0, y, z) = y, \\qquad \\mathrm{cond}(x + 1, y, z) = z"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Definisi per Kasus",
+        "body": "Bila $g_0(\\vec x), \\dots, g_m(\\vec x)$ fungsi rekursif primitif, dan $R_0(\\vec x), \\dots, R_{m-1}(\\vec x)$ relasi rekursif primitif, maka fungsi $f$ yang didefinisikan oleh\n$f(\\vec x) = g_0(\\vec x)$ bila $R_0(\\vec x)$;\n$f(\\vec x) = g_1(\\vec x)$ bila $R_1(\\vec x)$ dan bukan $R_0(\\vec x)$;\n$\\vdots$\n$f(\\vec x) = g_{m-1}(\\vec x)$ bila $R_{m-1}(\\vec x)$ dan tak satu pun yang sebelumnya berlaku;\n$f(\\vec x) = g_m(\\vec x)$ bila tidak demikian,\njuga rekursif primitif.",
+        "formula": "f(\\vec x) = \\begin{cases} g_0(\\vec x) & \\text{bila } R_0(\\vec x) \\\\ g_1(\\vec x) & \\text{bila } R_1(\\vec x) \\text{ dan bukan } R_0(\\vec x) \\\\ \\vdots & \\\\ g_m(\\vec x) & \\text{bila tidak demikian} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (terjemahan naskah)",
+        "body": "Bila $m = 1$, fungsi ini tidak lain adalah fungsi yang didefinisikan oleh\n$f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))$.\nUntuk $m$ yang lebih besar dari 1, kita cukup menyusun definisi-definisi berbentuk ini.",
+        "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\chi_R$ dibaca khi R: fungsi karakteristik relasi $R$. $\\vec x$ menyingkat deretan argumen $x_0, \\dots, x_{n-1}$. $x \\mathbin{\\dot{-}} y$ adalah pengurangan terpotong: $x - y$ bila $x \\ge y$, dan 0 bila $x < y$. $|x - y|$ adalah jarak, $(x \\mathbin{\\dot{-}} y) + (y \\mathbin{\\dot{-}} x)$. $\\max$ dan $\\min$ adalah yang terbesar dan terkecil dari dua bilangan. $(\\forall z < y)$ dibaca untuk setiap $z$ yang kurang dari $y$; $(\\exists z < y)$ dibaca ada $z$ yang kurang dari $y$. Semua fungsi ini sudah terbukti rekursif primitif di topik contoh fungsi rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: IsZero Menurut Pola Resmi",
+        "body": "Pengayaan di luar naskah. Definisi resmi rekursi primitif meminta fungsi $f$ berargumen $k \\ge 1$, jadi fungsi yang direkursi punya paling sedikit dua argumen. Persamaan $\\chi_{\\mathrm{IsZero}}(0) = 1$, $\\chi_{\\mathrm{IsZero}}(x + 1) = 0$ belum berbentuk resmi, sama seperti persamaan $\\mathrm{pred}$ di topik sebelumnya.\nJalan pertama: definisikan $h(x, 0) = \\mathrm{const}_1(x)$ dan $h(x, y + 1) = g(x, y, h(x, y))$ dengan $g(x, y, z) = \\mathrm{Zero}(P^3_0(x, y, z)) = 0$; lalu $\\chi_{\\mathrm{IsZero}}(y) = h(\\mathrm{Zero}(y), P^1_0(y))$.\nJalan kedua, lebih ringkas: $\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x = \\mathrm{const}_1(x) \\mathbin{\\dot{-}} P^1_0(x)$, komposisi fungsi yang sudah rekursif primitif.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(x) = 1 \\mathbin{\\dot{-}} x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Urutan Argumen pada cond",
+        "body": "Pengayaan di luar naskah. Definisi $\\mathrm{cond}$ merekursi argumen pertama, sedangkan pola resmi merekursi argumen terakhir. Definisikan $c(y, z, 0) = P^2_0(y, z) = y$ dan $c(y, z, x + 1) = P^4_1(y, z, x, c(y, z, x)) = z$. Itu rekursi primitif resmi dengan $k = 2$. Lalu $\\mathrm{cond}(x, y, z) = c(P^3_1(x, y, z), P^3_2(x, y, z), P^3_0(x, y, z))$, komposisi dengan proyeksi. Cara yang sama memindahkan argumen rekursi ke tempat mana pun.",
+        "formula": "\\mathrm{cond}(x, y, z) = c(y, z, x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Memeriksa Tabel Kebenaran",
+        "body": "Untuk memastikan rumus-rumus Boolean benar, cukup periksa empat keadaan $(\\chi_P, \\chi_Q)$.\n$(1, 1)$: $1 \\mathbin{\\dot{-}} 1 = 0$; $1 \\cdot 1 = 1$; $\\max(1, 1) = 1$; $\\max(0, 1) = 1$.\n$(1, 0)$: ingkaran $P$ bernilai 0; $1 \\cdot 0 = 0$; $\\max(1, 0) = 1$; $\\max(0, 0) = 0$.\n$(0, 1)$: ingkaran $P$ bernilai 1; $0 \\cdot 1 = 0$; $\\max(0, 1) = 1$; $\\max(1, 1) = 1$.\n$(0, 0)$: ingkaran $P$ bernilai 1; $0 \\cdot 0 = 0$; $\\max(0, 0) = 0$; $\\max(1, 0) = 1$.\nKolom-kolom ini cocok dengan tabel kebenaran $\\lnot$, $\\land$, $\\lor$, dan $\\to$ yang kamu kenal dari logika proposisional, dengan 1 untuk benar dan 0 untuk salah. Dan setiap hasilnya 0 atau 1, jadi semuanya sah sebagai fungsi karakteristik.",
+        "formula": "\\chi_{P \\to Q} = 0 \\iff \\chi_P = 1 \\text{ dan } \\chi_Q = 0"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Melacak Kuantor Terbatas",
+        "body": "Ambil $R(x, z) \\iff z \\cdot z = x$ dan $x = 9$. Lacak $\\chi_E(9, y)$ untuk $E(x, y) \\iff (\\exists z < y)\\,R(x, z)$, dengan $\\chi_E(x, 0) = 0$ dan $\\chi_E(x, y + 1) = \\max(\\chi_E(x, y), \\chi_R(x, y))$.\n$\\chi_E(9, 0) = 0$. $\\chi_E(9, 1) = \\max(0, \\chi_R(9, 0)) = 0$, karena $0 \\cdot 0 \\ne 9$. $\\chi_E(9, 2) = 0$ dan $\\chi_E(9, 3) = 0$, karena $1 \\cdot 1$ dan $2 \\cdot 2$ bukan 9. $\\chi_E(9, 4) = \\max(0, \\chi_R(9, 3)) = 1$, karena $3 \\cdot 3 = 9$. Sesudah itu nilainya tetap 1.\nUntuk $\\chi_A$ dengan $A(x, y) \\iff (\\forall z < y)\\,R(x, z)$, nilainya mulai 1 lalu langsung menjadi 0 di $y = 1$, karena $0 \\cdot 0 \\ne 9$, dan tetap 0 selamanya.",
+        "formula": "\\chi_E(9, y) = 0, 0, 0, 0, 1, 1, \\dots \\quad (y = 0, 1, 2, 3, 4, 5, \\dots)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Bilangan Kuadrat",
+        "body": "Contoh di luar naskah. Sifat $\\mathrm{Kuadrat}(x) \\iff (\\exists z < x + 1)\\,(z \\cdot z = x)$ rekursif primitif. Relasi $z \\cdot z = x$ rekursif primitif karena fungsi karakteristiknya $\\chi_{=}(z \\cdot z, x)$; kuantor ada terbatas mempertahankannya, menghasilkan relasi $S(x, y) \\iff (\\exists z < y)\\,(z \\cdot z = x)$; dan $\\mathrm{Kuadrat}(x) = S(x, x + 1)$ diperoleh lewat komposisi dengan penerus. Batas $x + 1$ cukup karena bila $z \\cdot z = x$, maka $z \\le x$.",
+        "formula": "\\mathrm{Kuadrat}(9): \\; 3 \\cdot 3 = 9, \\qquad \\lnot \\mathrm{Kuadrat}(8)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Status Siaga",
+        "body": "Contoh di luar naskah, dengan $m = 3$. Dengan $R_0(t) \\iff 950 \\le t$, $R_1(t) \\iff 850 \\le t$, $R_2(t) \\iff 750 \\le t$, dan $g_0, g_1, g_2, g_3$ fungsi konstan 1, 2, 3, 4, definisi per kasus menghasilkan\n$\\mathrm{status}(t) = \\mathrm{cond}(\\chi_{\\lnot R_0}(t), 1, \\mathrm{cond}(\\chi_{\\lnot R_1}(t), 2, \\mathrm{cond}(\\chi_{\\lnot R_2}(t), 3, 4)))$.\nNilai: $\\mathrm{status}(980) = 1$, $\\mathrm{status}(880) = 2$, $\\mathrm{status}(760) = 3$, $\\mathrm{status}(600) = 4$. Untuk 980, syarat $R_1$ juga berlaku, tetapi $R_0$ diperiksa lebih dulu.",
+        "formula": "\\mathrm{status}(880) = 2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Batas Itu Penting",
+        "body": "Tautan ke bagian berikutnya. Bukti kuantor terbatas memakai rekursi primitif pada batas $y$: nilai $\\chi_P(\\vec x, y)$ dihitung dalam tepat $y$ langkah. Untuk kuantor tanpa batas $(\\exists z)\\,R(\\vec x, z)$, tidak ada $y$ yang bisa dijadikan sandaran rekursi. Pencariannya, $z = 0, 1, 2, \\dots$, berhenti bila ada saksi, tetapi berjalan terus tanpa ujung bila tidak ada. Bagian minimisasi terbatas membahas bahwa pencarian tanpa batas seperti ini membawa kita keluar dari fungsi rekursif primitif, dan bagian fungsi rekursif parsial kemudian membangun kelas fungsi yang lebih luas dengan pencarian tanpa batas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tabel Berhingga dan Contoh Berjalan",
+        "body": "Pengayaan di luar naskah. Dalam cerita, catatan tinggi air per jam diperlakukan sebagai fungsi $t(z)$. Apakah fungsi seperti itu rekursif primitif? Bila ditentukan oleh tabel berhingga dan bernilai 0 di luar tabel, ya: $t(z) = \\sum_{i < k} c_i \\cdot \\chi_{=}(z, i)$, jumlah berhingga dari fungsi konstan dikali lampu kesamaan. Jadi pertanyaan seperti $(\\exists z < 6)\\,(850 \\le t(z))$ memang relasi rekursif primitif. Tetapi catatan tinggi air yang terus bertambah tanpa akhir, dan tak diketahui aturannya, bukan sesuatu yang bisa kita jamin rekursif primitif.",
+        "formula": "t(z) = \\sum_{i < k} c_i \\cdot \\chi_{=}(z, i)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Relasi Rekursif Primitif Bisa Diputuskan",
+        "body": "Kesimpulan dari topik sebelumnya, bukan pernyataan naskah bagian ini. Setiap fungsi rekursif primitif dapat dihitung: ada prosedur langkah demi langkah yang selalu selesai. Maka untuk relasi rekursif primitif $R$, kita bisa menghitung $\\chi_R(\\vec x)$ untuk setiap $\\vec x$, dan hasilnya langsung memutuskan apakah $R(\\vec x)$ berlaku. Relasi seperti ini kelak disebut terputuskan. Arah sebaliknya tidak berlaku untuk fungsi: bagian fungsi yang tidak rekursif primitif menunjukkan ada fungsi yang dapat dihitung tetapi tidak rekursif primitif."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Genap dan Kurang Dari",
+        "body": "Tunjukkan bahwa relasi berikut rekursif primitif, dengan memakai hanya hasil di bagian ini dan topik-topik sebelumnya: (a) $x < y$; (b) $x \\ne y$; (c) $\\mathrm{Genap}(x)$, yaitu ada $z$ dengan $z + z = x$. Petunjuk: untuk (a), pakai $\\le$ dan ingkaran, atau $\\mathrm{IsZero}((x + 1) \\mathbin{\\dot{-}} y)$; untuk (c), batasi pencarian $z$ seperti pada contoh bilangan kuadrat."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Tiga Rumus Konjungsi",
+        "body": "Naskah memberi dua rumus untuk $\\chi_{P \\land Q}$: $\\chi_P \\cdot \\chi_Q$ dan $\\min(\\chi_P, \\chi_Q)$. Tunjukkan bahwa $\\chi_{\\le}(2, \\chi_P + \\chi_Q)$ juga merupakan fungsi karakteristik $P \\land Q$. Lalu tulis rumus serupa untuk $P \\lor Q$ yang memakai $\\chi_{\\le}$ dan penjumlahan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Tarif Bertingkat",
+        "body": "Seorang tukang ojek menetapkan tarif, dalam ribuan rupiah untuk jarak $x$ kilometer bulat: 10 bila $x \\le 2$; $4 \\cdot x$ bila $2 < x \\le 10$; dan $40 + 3 \\cdot (x \\mathbin{\\dot{-}} 10)$ bila tidak demikian. Tuliskan fungsi ini sebagai definisi per kasus dengan $m = 2$, susun bertingkat dengan $\\mathrm{cond}$, dan hitung nilainya untuk $x = 1$, $x = 7$, dan $x = 12$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Menara Saklar di Manggarai",
+        "body": "Dalam cerita, Pak Sanusi menjaga Pintu Air Manggarai dan setiap jam menentukan status Siaga. Nadia merakit Menara Saklar: Lampu Nol ($\\chi_{\\mathrm{IsZero}}$), Lampu Sama ($\\chi_{=}$ lewat jarak), dan Lampu Siaga 3 ($\\chi_{\\le}(750, t)$). Di warung Mpok Imah, gerbang tap KRL menjadi contoh ingkaran dan konjungsi, dan tutup botol Bang Jaka menguji tabel kebenaran implikasi. Pukul dua pagi, Lampu Pernah Siaga 2 dan Lampu Semua Aman menjadi kuantor terbatas atas enam baris buku laporan, sementara pertanyaan \"pernahkah, kapan pun\" menunjukkan mengapa batas dibutuhkan. Saklar pemilih adalah $\\mathrm{cond}$, dan status Siaga serta tarif ojek Bang Jaka adalah definisi per kasus. Pertanyaan Pak Sanusi pagi harinya, jam berapa air pertama kali sampai 850, adalah minimisasi terbatas di bagian berikutnya."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Primitive Recursive Relations}\n\n\\begin{defn}\nA relation $R(\\vec x)$ is said to be primitive recursive if its characteristic\nfunction,\n\\[\n\\Char{R}(\\vec x) = \\left\\{\n  \\begin{array}{ll}\n  1 & \\mbox{if $R(\\vec x)$} \\\\\n  0 & \\mbox{otherwise}\n  \\end{array}\n\\right.\n\\]\nis primitive recursive.\n\\end{defn}\n\nIn other words, when one speaks of a primitive recursive relation\n$R(\\vec x)$, one is referring to a relation of the form $\\Char{R}(\\vec\nx) = 1$, where $\\Char{R}$ is a primitive recursive function which, on\nany input, returns either 1 or 0. For example, the relation\n$\\fn{IsZero}(x)$, which holds if and only if $x = 0$, corresponds to the\nfunction $\\Char{\\fn{IsZero}}$, defined using primitive recursion by\n\\begin{align*}\n\\Char{\\fn{IsZero}}(0) & = 1,\\\\\n\\Char{\\fn{IsZero}}(x+1) & = 0.\n\\end{align*}\n\nIt should be clear that one can compose relations with other primitive\nrecursive functions. So the following are also primitive recursive:\n\\begin{enumerate}\n\\item The equality relation, $x = y$, defined by $\\fn{IsZero}(\\left|x -\n  y\\right|)$\n\\item The less-than-or-equal relation, $x \\leq y$, defined by $\\fn{IsZero}(x\n  \\tsub y)$\n\\end{enumerate}\n\n\\begin{prop}\n  The set of primitive recursive relations is closed under Boolean\n  operations, that is, \n  if $P(\\vec x)$ and $Q(\\vec x)$ are primitive recursive, so are\n  \\begin{enumerate}\n  \\item $\\lnot P(\\vec x)$\n  \\item $P(\\vec x) \\land Q(\\vec x)$\n  \\item $P(\\vec x) \\lor Q(\\vec x)$\n  \\item $P(\\vec x) \\lif Q(\\vec x)$\n  \\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\n  Suppose $P(\\vec x)$ and $Q(\\vec x)$ are primitive recursive, i.e.,\n  their characteristic functions $\\Char{P}$ and $\\Char{Q}$ are.  We\n  have to show that the characteristic functions of $\\lnot P(\\vec x)$,\n  etc., are also primitive recursive.\n  [...]\n  We can define $\\Char{\\lnot P}(\\vec x)$ as $1 \\tsub \\Char{P}(\\vec x)$.\n  [...]\n  We can define $\\Char{P \\land Q}(\\vec x)$ as $\\Char{P}(\\vec x) \\cdot\n  \\Char{Q}(\\vec x)$ or as $\\fn{min}(\\Char{P}(\\vec x), \\Char{Q}(\\vec\n  x))$. Similarly, \n  \\begin{align*}\n    \\Char{P \\lor Q}(\\vec x) & = \\fn{max}(\\Char{P}(\\vec x), \\Char{Q}(\\vec x)) \\text{ and}\\\\\n    \\Char{P \\lif Q}(\\vec x) & = \\fn{max}(1 \\tsub\n  \\Char{P}(\\vec x), \\Char{Q}(\\vec x)).\n  \\end{align*}\n\\end{proof}\n\n\\begin{prop}\n  The set of primitive recursive relations is closed under bounded\n  quantification, i.e., if $R(\\vec x, z)$ is a primitive recursive\n  relation, then so are the relations\n  \\begin{align*}\n    & \\bforall{z < y}{R(\\vec x, z)} \\text{ and}\\\\\n    & \\bexists{z < y}{R(\\vec x, z)}.\n  \\end{align*}\n\\end{prop}\n\n\\begin{proof}\n  By convention, we take $\\bforall{z < 0}{R(\\vec x, z)}$ to be true\n  (for the trivial reason that there are no $z$ less than~$0$) and\n  $\\bexists{z < 0}{R(\\vec x, z)}$ to be false. [...]\n  \\begin{align*}\n    \\Char{P}(\\vec x, 0) & = 1\\\\\n    \\Char{P}(\\vec x, y+1) & =\n    \\fn{min}(\\Char{P}(\\vec x, y), \\Char{R}(\\vec x, y)).\n  \\end{align*}\n  [...]\n\\end{proof}\n\nAnother useful primitive recursive function is the conditional\nfunction, $\\fn{cond}(x,y,z)$, [...]\n\\begin{align*}\n\\fn{cond}(0,y,z) & = y,\\\\\n\\fn{cond}(x+1,y,z) & = z.\n\\end{align*}\n\n\\begin{proof}\n  When $m = 1$, this is just the function defined by\n  \\[\n  f(\\vec x) = \\fn{cond}(\\Char{\\lnot R_0}(\\vec x),g_0(\\vec x),g_1(\\vec\n  x)).\n  \\]\n  For $m$ greater than $1$, one can just compose definitions of this\n  form.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Characteristic Functions",
+        "text": "A relation is called primitive recursive when its characteristic function, which returns 1 where the relation holds and 0 elsewhere, is primitive recursive. IsZero is the first example.",
+        "formula": "\\chi_{\\mathrm{IsZero}}(0) = 1, \\quad \\chi_{\\mathrm{IsZero}}(x+1) = 0"
+      },
+      {
+        "heading": "Closure under Boolean Operations",
+        "text": "Negation, conjunction, disjunction and the conditional of primitive recursive relations are again primitive recursive, using truncated subtraction, multiplication or minimum, and maximum.",
+        "formula": "\\chi_{\\lnot P} = 1 \\mathbin{\\dot{-}} \\chi_P, \\quad \\chi_{P \\lor Q} = \\max(\\chi_P, \\chi_Q)"
+      },
+      {
+        "heading": "Bounded Quantification",
+        "text": "Quantifiers bounded by a number keep a relation primitive recursive: the bounded universal behaves like an iterated minimum, the bounded existential like an iterated maximum.",
+        "formula": "\\chi_P(\\vec x, y+1) = \\min(\\chi_P(\\vec x, y), \\chi_R(\\vec x, y))"
+      },
+      {
+        "heading": "Definition by Cases",
+        "text": "The conditional function cond lets primitive recursive functions be defined by cases from primitive recursive relations; several cases are handled by nesting.",
+        "formula": "f(\\vec x) = \\mathrm{cond}(\\chi_{\\lnot R_0}(\\vec x), g_0(\\vec x), g_1(\\vec x))"
+      }
+    ]
+  }
+}
